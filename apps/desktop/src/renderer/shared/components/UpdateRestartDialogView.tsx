@@ -1,5 +1,6 @@
 export type {
 	UpdateRestartDialogAction,
+	UpdateRestartDialogBadge,
 	UpdateRestartDialogStatus,
 	UpdateRestartDialogViewProps,
 } from "@centfox-org/theme-ui/overlays";
