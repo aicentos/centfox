@@ -1,0 +1,136 @@
+/* Marketing hosts import this entry — include SendButton morph CSS so arrow/stop
+   states work without relying only on component side-effect imports. */
+@import "./chat/send-button.css";
+/* VS Code–style syntax token defaults for CodeMirror file editor. */
+@import "./file-preview/syntax-tokens.css";
+/* Command Menu 的一次性装饰动效（组件侧也会 side-effect import）。 */
+@import "./overlays/command-menu.css";
+
+@keyframes pulse {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.4;
+	}
+}
+
+@keyframes context-ring-spin {
+	from {
+		transform: rotate(0deg);
+	}
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes session-title-marquee {
+	0%,
+	15% {
+		transform: translateX(0);
+	}
+	85%,
+	100% {
+		transform: translateX(var(--session-title-marquee-distance));
+	}
+}
+
+.session-title-marquee-track {
+	animation: session-title-marquee var(--session-title-marquee-duration) linear infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.session-title-marquee-track {
+		animation: none;
+		transform: none;
+	}
+}
+
+/* ─── 「进行中」指示器 ───
+   .processing-shimmer / .astravia-live-dot / .tool-call-shimmer-text / .send-button-ripple-* /
+   .todo-label-sheen / .todo-marker-spin / .activity-dot-* 这些类在 CSS 里只写静止态，
+   不写 infinite 关键帧：macOS 主窗口带毛玻璃，页面每出一帧系统都要整窗重合成，各自 60fps 的
+   呼吸/波纹叠在一起足以把 GPU 顶到几成。呼吸由宿主（apps/desktop shared/lib/live-animations.ts）
+   用 Web Animations API 挂上 steps(16) 的合成器动画，并把所有指示器的 startTime 锁到同一相位，
+   整页每秒最多多出 10 帧（实测 4 个指示器合计约 20 帧/秒，主线程每步一次极轻的样式同步）。
+   没有宿主动画时它们就是静止的正常外观。 */
+.processing-shimmer {
+	color: var(--foreground);
+}
+
+textarea::placeholder {
+	color: var(--muted-foreground);
+	opacity: 0.5;
+}
+
+/* 截图标记要在 guest 页面上保持鲜明，与宿主主题无关。 */
+@theme {
+	--color-browser-selection: #008cff;
+}
+
+@theme inline {
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-background: var(--background);
+	--color-border: var(--border);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-chart-1: var(--chart-1);
+	--color-chart-2: var(--chart-2);
+	--color-chart-3: var(--chart-3);
+	--color-chart-4: var(--chart-4);
+	--color-chart-5: var(--chart-5);
+	--color-destructive: var(--destructive);
+	--color-destructive-foreground: var(--destructive-foreground);
+	--color-foreground: var(--foreground);
+	--color-input: var(--input);
+	--color-input-bar-bg: var(--input-bar-bg);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-ring: var(--ring);
+	/* 设置侧栏图标的彩色底：值由主题变量 `--settings-icon-N` 给出，深浅主题共用。 */
+	--color-settings-icon-1: var(--settings-icon-1);
+	--color-settings-icon-2: var(--settings-icon-2);
+	--color-settings-icon-3: var(--settings-icon-3);
+	--color-settings-icon-4: var(--settings-icon-4);
+	--color-settings-icon-5: var(--settings-icon-5);
+	--color-settings-icon-6: var(--settings-icon-6);
+	--color-settings-icon-7: var(--settings-icon-7);
+	--color-settings-icon-8: var(--settings-icon-8);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+}
+
+/*
+ * 顶栏动作的「调整」模式：按钮轻微左右抖动，表示可以拖动排序。
+ * 幅度很小（±1.5deg）：这是提示「这里可以动」，不是装饰动画。
+ */
+@keyframes header-action-wiggle {
+	0%,
+	100% {
+		transform: rotate(-1.5deg);
+	}
+	50% {
+		transform: rotate(1.5deg);
+	}
+}
+
+/*
+ * 模型选择面板的开合：只用不透明度与极小位移，不跑 spring。
+ * 面板每次弹出都带三栏与虚拟列表，弹簧动画会在打开瞬间叠一次布局重算。
+ */
+@keyframes model-selector-in {
+	from {
+		opacity: 0;
+		transform: translateY(4px) scale(0.985);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+	}
+}

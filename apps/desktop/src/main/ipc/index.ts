@@ -1,0 +1,218 @@
+import type { WebContents } from "electron";
+import type { ActionApprovalBroker } from "../app-actions/approval-broker.js";
+import { getMessageAnnotationService } from "../message-annotations/host.js";
+import { registerNotificationIpc } from "../notifications/index.js";
+import type { PluginActionService } from "../plugins/plugin-action-service.js";
+import { registerAbilitiesIpc } from "./abilities.js";
+import { registerActionApprovalIpc } from "./action-approval.js";
+import { registerAgentTeamsIpc } from "./agent-teams.js";
+import { registerAppIconIpc } from "./app-icon.js";
+import { registerAppMonitorIpc } from "./app-monitor.js";
+import { registerAppshotIpc } from "./appshot.js";
+import { registerBrowserCaptureIpc } from "./browser-capture.js";
+import { registerClipboardIpc } from "./clipboard.js";
+import { registerConversationTagsIpc } from "./conversation-tags.js";
+import { registerDebugIpc } from "./debug.js";
+import { registerDiagnosticsIpc } from "./diagnostics.js";
+import { registerDialogIpc } from "./dialog.js";
+import { registerDownloadsIpc } from "./downloads.js";
+import { registerFileTransferIpc } from "./file-transfer.js";
+import { registerFsIpc } from "./fs.js";
+import { registerImIpc } from "./im.js";
+import { registerMarkdownIpc } from "./markdown.js";
+import { registerMediaIpc } from "./media.js";
+import { registerMemoryIpc } from "./memory.js";
+import { registerMessageAnnotationsIpc } from "./message-annotations.js";
+import { registerOnboardingIpc } from "./onboarding.js";
+import { registerPermissionsIpc } from "./permissions.js";
+import { registerPetIpc } from "./pet.js";
+import { registerPluginCapabilitiesIpc } from "./plugin-capabilities.js";
+import { registerPluginMediaProvidersIpc } from "./plugin-media-providers.js";
+import { registerPluginOcrProvidersIpc } from "./plugin-ocr-providers.js";
+import { registerPluginsIpc } from "./plugins.js";
+import { registerProjectCloneIpc } from "./project-clone.js";
+import { registerProjectExportIpc } from "./project-export.js";
+import { registerProjectsIpc } from "./projects.js";
+import { registerQuickPanelIpc } from "./quickpanel.js";
+import { registerRemotePairingIpc } from "./remote-pairing.js";
+import { registerRuntimeConfigurationIpc } from "./runtime-configuration.js";
+import { registerRuntimesIpc } from "./runtimes.js";
+import { registerSessionIpc } from "./session.js";
+import { registerSessionPinsIpc } from "./session-pins.js";
+import { registerSettingsIpc } from "./settings.js";
+import { registerSkillsIpc } from "./skills.js";
+import { registerSpacesIpc } from "./spaces.js";
+import { registerSpeechInputIpc } from "./speech-input.js";
+import { registerSshIpc } from "./ssh.js";
+import { registerStorageIpc } from "./storage.js";
+import { registerTerminalIpc } from "./terminal.js";
+import { registerThemesIpc } from "./themes.js";
+import { registerUiZoomIpc } from "./ui-zoom.js";
+import { registerUpdaterIpc } from "./updater.js";
+import { registerWebhookIpc } from "./webhook.js";
+
+interface IpcTeardown {
+	teardownBrowserCapture: () => void;
+	teardownMessageAnnotations: () => void;
+	teardownAbilities: () => void;
+	teardownMarkdown: () => void;
+	teardownAgentTeams: () => void;
+	teardownActionApproval: () => void;
+	teardownAppMonitor: () => void;
+	teardownSession: () => void;
+	teardownSettings: () => void;
+	teardownUpdater: () => void;
+	teardownSkills: () => void;
+	teardownSpaces: () => void;
+	teardownSpeechInput: () => void;
+	teardownThemes: () => void;
+	teardownUiZoom: () => void;
+	teardownAppIcon: () => void;
+	teardownDialog: () => void;
+	teardownClipboard: () => void;
+	teardownFs: () => void;
+	teardownFileTransfer: () => void;
+	teardownDownloads: () => void;
+	teardownMemory: () => void;
+	teardownIm: () => void;
+	teardownMedia: () => void;
+	teardownDebug: () => void;
+	teardownProjectClone: () => void;
+	teardownProjectExport: () => void;
+	teardownProjects: () => void;
+	teardownSsh: () => void;
+	teardownWebhook: () => void;
+	teardownRuntimes: () => void;
+	teardownRuntimeConfiguration: () => void;
+	teardownPermissions: () => void;
+	teardownPlugins: () => void;
+	teardownPluginCapabilities: () => void;
+	teardownPluginMediaProviders: () => void;
+	teardownPluginOcrProviders: () => void;
+	teardownNotifications: () => void;
+	teardownPet: () => void;
+	teardownTerminal: () => void;
+	teardownConversationTags: () => void;
+	teardownSessionPins: () => void;
+	teardownQuickPanel: () => void;
+	teardownAppshot: () => void;
+	teardownDiagnostics: () => void;
+	teardownOnboarding: () => void;
+	teardownRemotePairing: () => void;
+	teardownStorage: () => void;
+}
+
+export function registerAllIpc(
+	webContents: WebContents,
+	options: {
+		actionApprovalBroker: ActionApprovalBroker;
+		pluginActionService: PluginActionService;
+		remoteAccessManager: import("../remote-control/desktop-remote-access-manager.js").DesktopRemoteAccessManager;
+	},
+): IpcTeardown {
+	return {
+		teardownBrowserCapture: registerBrowserCaptureIpc(webContents),
+		teardownMessageAnnotations: registerMessageAnnotationsIpc(webContents, getMessageAnnotationService()),
+		teardownAbilities: registerAbilitiesIpc(),
+		teardownMarkdown: registerMarkdownIpc(webContents),
+		teardownAgentTeams: registerAgentTeamsIpc(),
+		teardownActionApproval: registerActionApprovalIpc(options.actionApprovalBroker),
+		teardownAppMonitor: registerAppMonitorIpc(),
+		teardownSession: registerSessionIpc(webContents),
+		teardownSettings: registerSettingsIpc(),
+		teardownUpdater: registerUpdaterIpc(),
+		teardownSkills: registerSkillsIpc(),
+		teardownSpaces: registerSpacesIpc(),
+		teardownSpeechInput: registerSpeechInputIpc(webContents),
+		teardownThemes: registerThemesIpc(),
+		teardownUiZoom: registerUiZoomIpc(),
+		teardownAppIcon: registerAppIconIpc(),
+		teardownDialog: registerDialogIpc(),
+		teardownClipboard: registerClipboardIpc(),
+		teardownFs: registerFsIpc(),
+		teardownFileTransfer: registerFileTransferIpc(),
+		teardownDownloads: registerDownloadsIpc(webContents),
+		teardownMemory: registerMemoryIpc(),
+		teardownIm: registerImIpc(webContents),
+		teardownMedia: registerMediaIpc(),
+		teardownDebug: registerDebugIpc(),
+		teardownProjectClone: registerProjectCloneIpc(),
+		teardownProjectExport: registerProjectExportIpc(),
+		teardownProjects: registerProjectsIpc(),
+		teardownSsh: registerSshIpc(),
+		teardownWebhook: registerWebhookIpc(),
+		teardownRuntimes: registerRuntimesIpc(),
+		teardownRuntimeConfiguration: registerRuntimeConfigurationIpc(webContents),
+		teardownPermissions: registerPermissionsIpc(),
+		teardownPlugins: registerPluginsIpc(options.pluginActionService),
+		teardownPluginCapabilities: registerPluginCapabilitiesIpc(),
+		teardownPluginMediaProviders: registerPluginMediaProvidersIpc(),
+		teardownPluginOcrProviders: registerPluginOcrProvidersIpc(),
+		teardownNotifications: registerNotificationIpc(webContents),
+		teardownPet: registerPetIpc(),
+		teardownTerminal: registerTerminalIpc(),
+		teardownConversationTags: registerConversationTagsIpc(webContents),
+		teardownSessionPins: registerSessionPinsIpc(webContents),
+		teardownQuickPanel: registerQuickPanelIpc(),
+		teardownAppshot: registerAppshotIpc(),
+		teardownDiagnostics: registerDiagnosticsIpc(),
+		teardownOnboarding: registerOnboardingIpc(),
+		teardownRemotePairing: registerRemotePairingIpc(options.remoteAccessManager),
+		teardownStorage: registerStorageIpc(),
+	};
+}
+
+export function teardownAllIpc(teardown: IpcTeardown): void {
+	teardown.teardownBrowserCapture();
+	teardown.teardownMessageAnnotations();
+	teardown.teardownAbilities();
+	teardown.teardownMarkdown();
+	teardown.teardownAgentTeams();
+	teardown.teardownActionApproval();
+	teardown.teardownAppMonitor();
+	teardown.teardownSession();
+	teardown.teardownSettings();
+	teardown.teardownUpdater();
+	teardown.teardownSkills();
+	teardown.teardownSpaces();
+	teardown.teardownSpeechInput();
+	teardown.teardownThemes();
+	teardown.teardownUiZoom();
+	teardown.teardownDialog();
+	teardown.teardownClipboard();
+	teardown.teardownFs();
+	teardown.teardownFileTransfer();
+	teardown.teardownDownloads();
+	teardown.teardownMemory();
+	teardown.teardownIm();
+	teardown.teardownMedia();
+	teardown.teardownDebug();
+	teardown.teardownProjectClone();
+	teardown.teardownProjectExport();
+	teardown.teardownProjects();
+	teardown.teardownSsh();
+	teardown.teardownWebhook();
+	teardown.teardownRuntimes();
+	teardown.teardownRuntimeConfiguration();
+	teardown.teardownPermissions();
+	teardown.teardownPlugins();
+	teardown.teardownPluginCapabilities();
+	teardown.teardownPluginMediaProviders();
+	teardown.teardownPluginOcrProviders();
+	teardown.teardownNotifications();
+	teardown.teardownPet();
+	teardown.teardownTerminal();
+	teardown.teardownConversationTags();
+	teardown.teardownSessionPins();
+	teardown.teardownQuickPanel();
+	teardown.teardownAppshot();
+	teardown.teardownDiagnostics();
+	teardown.teardownOnboarding();
+	teardown.teardownRemotePairing();
+	teardown.teardownStorage();
+}
+
+export { registerBatchTasksIpc } from "./batch-tasks.js";
+export { registerSchedulerIpc } from "./scheduler.js";
+
+export type { IpcTeardown };

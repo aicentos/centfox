@@ -1,0 +1,704 @@
+name: desktop-release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      cloud_enabled:
+        description: "Desktop edition. default = release target (GitHub=open-source, R2=commercial)."
+        type: choice
+        options: [default, "true", "false"]
+        default: default
+      server_url:
+        description: "ASTRAVIA_SERVER_URL override. Required for a commercial build."
+        type: string
+        required: false
+      site_url:
+        description: "ASTRAVIA_SITE_URL override. Empty keeps Environment / repo value."
+        type: string
+        required: false
+      marketplace_repository:
+        description: "Optional GitHub marketplace source for either edition. Empty keeps Environment / repo value."
+        type: string
+        required: false
+      marketplace_ref:
+        description: "Optional marketplace Git ref. Empty keeps Environment / repo value, then lets Desktop choose gh-pages for the official source and main for forks."
+        type: string
+        required: false
+      tenant:
+        description: "ASTRAVIA_TENANT override (packages/plugins/tenants.json)."
+        type: string
+        required: false
+      speech_input:
+        description: "ASTRAVIA_SPEECH_INPUT_ENABLED. default = Environment / repo variable."
+        type: choice
+        options: [default, "true", "false"]
+        default: default
+      channel:
+        description: "Rewrite update URL / R2 prefix to stable or test when those path segments exist. Dedicated ASTRAVIA_*_TEST / _STABLE vars win."
+        type: choice
+        options: [default, stable, test]
+        default: default
+      build_version:
+        description: "Test channel only. Semver override for an upgrade candidate, for example 0.5.47."
+        type: string
+        required: false
+      update_url:
+        description: "ASTRAVIA_UPDATE_URL override."
+        type: string
+        required: false
+      r2_prefix:
+        description: "ASTRAVIA_R2_PREFIX override (publish job only)."
+        type: string
+        required: false
+      release_target:
+        description: "Where a matching tag or stable/test dispatch publishes. default = ASTRAVIA_RELEASE_TARGET or github."
+        type: choice
+        options: [default, r2, github]
+        default: default
+      notes:
+        description: "Shown on the run summary. Not a secret; do not paste keys."
+        type: string
+        required: false
+      auto_promote:
+        description: "Publish R2 update metadata automatically once every platform build succeeds. Off = run desktop-promote yourself."
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: resolve desktop release scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.channel == 'test' && 'desktop-test' || 'desktop-production' }}
+    outputs:
+      should-build: ${{ steps.scope.outputs.should-build }}
+      should-publish: ${{ steps.config.outputs.should_publish }}
+      build-version: ${{ steps.config.outputs.build_version }}
+      release-version: ${{ steps.version.outputs.release-version }}
+      channel: ${{ steps.config.outputs.channel }}
+      cloud_enabled: ${{ steps.config.outputs.cloud_enabled }}
+      marketplace_repository: ${{ steps.config.outputs.marketplace_repository }}
+      marketplace_ref: ${{ steps.config.outputs.marketplace_ref }}
+      notes: ${{ steps.config.outputs.notes }}
+      r2_bucket: ${{ steps.config.outputs.r2_bucket }}
+      r2_prefix: ${{ steps.config.outputs.r2_prefix }}
+      release_target: ${{ steps.config.outputs.release_target }}
+      server_url: ${{ steps.config.outputs.server_url }}
+      site_url: ${{ steps.config.outputs.site_url }}
+      speech_input: ${{ steps.config.outputs.speech_input }}
+      tenant: ${{ steps.config.outputs.tenant }}
+      update_provider: ${{ steps.config.outputs.update_provider }}
+      update_url: ${{ steps.config.outputs.update_url }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Match workflow event to desktop version
+        id: scope
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [[ "${EVENT_NAME}" == "workflow_dispatch" ]]; then
+            echo "should-build=true" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          VERSION="$(node -p "require('./apps/desktop/package.json').version")"
+          if [[ "${REF_NAME}" == "v${VERSION}" ]]; then
+            echo "should-build=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "::notice::Ignoring ${REF_NAME}; desktop package version is ${VERSION}."
+            echo "should-build=false" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Resolve release configuration
+        if: steps.scope.outputs.should-build == 'true'
+        id: config
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          INPUT_BUILD_VERSION: ${{ github.event.inputs.build_version }}
+          INPUT_CHANNEL: ${{ github.event.inputs.channel }}
+          INPUT_CLOUD_ENABLED: ${{ github.event.inputs.cloud_enabled }}
+          INPUT_MARKETPLACE_REPOSITORY: ${{ github.event.inputs.marketplace_repository }}
+          INPUT_MARKETPLACE_REF: ${{ github.event.inputs.marketplace_ref }}
+          INPUT_NOTES: ${{ github.event.inputs.notes }}
+          INPUT_R2_PREFIX: ${{ github.event.inputs.r2_prefix }}
+          INPUT_RELEASE_TARGET: ${{ github.event.inputs.release_target }}
+          INPUT_SERVER_URL: ${{ github.event.inputs.server_url }}
+          INPUT_SITE_URL: ${{ github.event.inputs.site_url }}
+          INPUT_SPEECH_INPUT: ${{ github.event.inputs.speech_input }}
+          INPUT_TENANT: ${{ github.event.inputs.tenant }}
+          INPUT_UPDATE_URL: ${{ github.event.inputs.update_url }}
+          VAR_CLOUD_ENABLED: ${{ vars.ASTRAVIA_CLOUD_ENABLED }}
+          VAR_MARKETPLACE_REPOSITORY: ${{ vars.ASTRAVIA_OPEN_MARKETPLACE_REPOSITORY }}
+          VAR_MARKETPLACE_REF: ${{ vars.ASTRAVIA_OPEN_MARKETPLACE_REF }}
+          VAR_R2_BUCKET: ${{ vars.ASTRAVIA_R2_BUCKET }}
+          VAR_R2_PREFIX: ${{ vars.ASTRAVIA_R2_PREFIX }}
+          VAR_R2_PREFIX_STABLE: ${{ vars.ASTRAVIA_R2_PREFIX_STABLE }}
+          VAR_R2_PREFIX_TEST: ${{ vars.ASTRAVIA_R2_PREFIX_TEST }}
+          VAR_RELEASE_CHANNEL: ${{ vars.ASTRAVIA_RELEASE_CHANNEL }}
+          VAR_TEST_BUILD_VERSION: ${{ vars.ASTRAVIA_TEST_BUILD_VERSION }}
+          VAR_RELEASE_TARGET: ${{ vars.ASTRAVIA_RELEASE_TARGET }}
+          VAR_SERVER_URL: ${{ vars.ASTRAVIA_SERVER_URL }}
+          VAR_SITE_URL: ${{ vars.ASTRAVIA_SITE_URL }}
+          VAR_SPEECH_INPUT: ${{ vars.ASTRAVIA_SPEECH_INPUT_ENABLED }}
+          VAR_TENANT: ${{ vars.ASTRAVIA_TENANT }}
+          VAR_UPDATE_URL: ${{ vars.ASTRAVIA_UPDATE_URL }}
+          VAR_UPDATE_URL_STABLE: ${{ vars.ASTRAVIA_UPDATE_URL_STABLE }}
+          VAR_UPDATE_URL_TEST: ${{ vars.ASTRAVIA_UPDATE_URL_TEST }}
+        run: node scripts/release/resolve-desktop-release-config.mjs --github-output >> "${GITHUB_OUTPUT}"
+
+      - name: Resolve release version
+        if: steps.scope.outputs.should-build == 'true'
+        id: version
+        shell: bash
+        env:
+          BUILD_VERSION: ${{ steps.config.outputs.build_version }}
+        run: echo "release-version=${BUILD_VERSION:-$(node -p "require('./apps/desktop/package.json').version")}" >> "${GITHUB_OUTPUT}"
+
+      - name: Write resolved config to the job summary
+        if: steps.scope.outputs.should-build == 'true'
+        env:
+          OUTPUT_BUILD_VERSION: ${{ steps.config.outputs.build_version }}
+          OUTPUT_CHANNEL: ${{ steps.config.outputs.channel }}
+          OUTPUT_CLOUD_ENABLED: ${{ steps.config.outputs.cloud_enabled }}
+          OUTPUT_MARKETPLACE_REPOSITORY: ${{ steps.config.outputs.marketplace_repository }}
+          OUTPUT_MARKETPLACE_REF: ${{ steps.config.outputs.marketplace_ref }}
+          OUTPUT_NOTES: ${{ steps.config.outputs.notes }}
+          OUTPUT_R2_BUCKET: ${{ steps.config.outputs.r2_bucket }}
+          OUTPUT_R2_PREFIX: ${{ steps.config.outputs.r2_prefix }}
+          OUTPUT_RELEASE_TARGET: ${{ steps.config.outputs.release_target }}
+          OUTPUT_SHOULD_PUBLISH: ${{ steps.config.outputs.should_publish }}
+          OUTPUT_SERVER_URL: ${{ steps.config.outputs.server_url }}
+          OUTPUT_SITE_URL: ${{ steps.config.outputs.site_url }}
+          OUTPUT_SPEECH_INPUT: ${{ steps.config.outputs.speech_input }}
+          OUTPUT_TENANT: ${{ steps.config.outputs.tenant }}
+          OUTPUT_UPDATE_PROVIDER: ${{ steps.config.outputs.update_provider }}
+          OUTPUT_UPDATE_URL: ${{ steps.config.outputs.update_url }}
+        run: node scripts/release/resolve-desktop-release-config.mjs --from-outputs --summary >> "${GITHUB_STEP_SUMMARY}"
+
+  quality:
+    name: validate and test Desktop release
+    needs: prepare
+    if: needs.prepare.outputs.should-build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-bun-dependencies
+
+      # im-gateway 的 Go 测试不在 `bun run check` 覆盖范围内，而 im-gateway.yml
+      # 只在改动命中 apps/im-gateway/** 时触发、且与本流水线没有 needs 依赖。
+      # 缺了这一步，一个测试失败的 sidecar 依然会被 prepare-pack.js 交叉编译进
+      # 发布包。lint 留在 im-gateway.yml 管：风格问题不该拦发版，行为回归该拦。
+      - name: Set up Go for IM gateway
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/im-gateway/go.mod
+          cache: false
+
+      - name: Test IM gateway sidecar
+        working-directory: apps/im-gateway
+        run: go test ./...
+
+      # 发布说明就是 GitHub Release 的正文。放在这里失败，而不是等四个平台
+      # 签名公证跑完两小时后才发现没有正文可发。
+      - name: Verify release notes exist
+        run: node scripts/release/release-notes.mjs --check
+
+      - name: Run repository checks
+        run: bun run check:full
+
+      - name: Test quality and release configuration
+        run: bun run test:quality
+
+      - name: Test GitHub installer publishing
+        run: bun scripts/quality/run-vitest.mjs --run scripts/release/publish-github-installers.test.mjs
+
+      - name: Verify Desktop packaging contract
+        run: bun run verify:desktop:contracts
+
+      - name: Test Desktop packaging helpers
+        run: bun run test:desktop:packaging
+
+  build:
+    name: build ${{ matrix.platform }}
+    needs: [prepare, quality]
+    if: needs.prepare.outputs.should-build == 'true'
+    runs-on: ${{ matrix.runner }}
+    # macOS 发布构建要对内置 node/python 运行时和各个 sidecar 二进制逐个签名再上传
+    # 公证，比未签名构建多出 10~30 分钟。
+    timeout-minutes: 120
+    environment: ${{ needs.prepare.outputs.channel == 'test' && 'desktop-test' || 'desktop-production' }}
+    # 每个平台构建完直接把安装包追加到 GitHub Release，需要写 Release 的权限。
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            runner: windows-latest
+            command: dist:win
+            macArch: ""
+          # arm64 与 x64 必须分两次构建：内置的 node/python 运行时按
+          # ASTRAVIA_VENDOR_PLATFORM 单架构落盘，一次构建出不了两套。两次都会写同名的
+          # latest-mac.yml，因此各自重命名后上传，由发布任务合并回单一元数据。
+          # 两个架构各自使用匹配的 GitHub-hosted runner：签名与公证凭据来自 CI Secret，
+          # notarytool 只需要网络，不依赖任何一台固定的签名机。
+          - platform: macos-arm64
+            runner: macos-26
+            command: dist:mac:arm64
+            macArch: arm64
+          - platform: macos-x64
+            runner: macos-26-intel
+            command: dist:mac:x64
+            macArch: x64
+          - platform: linux
+            runner: ubuntu-latest
+            command: dist:linux
+            macArch: ""
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare Windows sandbox
+        if: runner.os == 'Windows'
+        uses: ./.github/actions/prepare-windows-sandbox
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Set up Go for IM gateway
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/im-gateway/go.mod
+          cache: false
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-bun-dependencies
+
+      # Windows 签名：配置了凭据就签（智能应用控制 / SmartScreen 对未签名包会拦），
+      # 没配置就产出免签名包——免签名是本项目的支持路径，不做强制。
+      # 需要强制时在仓库变量里设 ASTRAVIA_REQUIRE_WINDOWS_SIGNATURE=1。
+      - name: Configure Windows signing
+        if: runner.os == 'Windows'
+        shell: bash
+        env:
+          SECRET_WINDOWS_CERTIFICATE_PFX_BASE64: ${{ secrets.WINDOWS_CERTIFICATE_PFX_BASE64 }}
+          SECRET_WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+          REQUIRE_WINDOWS_SIGNATURE: ${{ vars.ASTRAVIA_REQUIRE_WINDOWS_SIGNATURE }}
+        run: |
+          set -u
+          if [ -n "${SECRET_WINDOWS_CERTIFICATE_PFX_BASE64:-}" ] && [ -n "${SECRET_WINDOWS_CERTIFICATE_PASSWORD:-}" ]; then
+            echo "WIN_CSC_LINK=${SECRET_WINDOWS_CERTIFICATE_PFX_BASE64}" >> "${GITHUB_ENV}"
+            echo "WIN_CSC_KEY_PASSWORD=${SECRET_WINDOWS_CERTIFICATE_PASSWORD}" >> "${GITHUB_ENV}"
+            echo "ASTRAVIA_REQUIRE_WINDOWS_SIGNATURE=1" >> "${GITHUB_ENV}"
+            echo "Using Windows signing certificate from repository secrets."
+          elif [ "${REQUIRE_WINDOWS_SIGNATURE:-}" = "1" ]; then
+            echo "::error::ASTRAVIA_REQUIRE_WINDOWS_SIGNATURE=1 但缺少签名凭据（WINDOWS_CERTIFICATE_PFX_BASE64 / WINDOWS_CERTIFICATE_PASSWORD）。见 docs/deploy/windows-code-signing.md" >&2
+            exit 1
+          else
+            echo "::warning::未配置 Windows 签名凭据，产出免签名安装包；首次运行仍可能被 SmartScreen 提示「仍要运行」。"
+          fi
+
+      - name: Install Linux packaging dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y build-essential libcap-dev meson ninja-build pkg-config xz-utils rpm xvfb
+
+      - name: Configure macOS signing and notarization
+        if: matrix.macArch != ''
+        shell: bash
+        env:
+          # 一律加 SECRET_ 前缀：runner 环境可能自带同名的 APPLE_* 变量（自持签名机
+          # 场景），未配置的 Secret 会展开成空串并把它们盖掉。
+          SECRET_MACOS_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
+          SECRET_MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          SECRET_APPLE_API_KEY_P8_BASE64: ${{ secrets.APPLE_API_KEY_P8_BASE64 }}
+          SECRET_APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          SECRET_APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          SECRET_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          REQUIRE_RELEASE_SIGNATURE: ${{ needs.prepare.outputs.should-publish == 'true' }}
+        run: |
+          # 托管 runner 上凭据全部来自下面的 CI Secret。这个分支只在 runner 自身环境
+          # 已经提供凭据时生效（自持签名机把它们放在 runner 目录的 .env 里）。
+          if [[ -n "${CSC_LINK:-}${CSC_NAME:-}" && -n "${APPLE_TEAM_ID:-}" ]]; then
+            HAS_API_KEY=0
+            HAS_APPLE_ID=0
+            [[ -n "${APPLE_API_KEY:-}" && -n "${APPLE_API_KEY_ID:-}" && -n "${APPLE_API_ISSUER:-}" ]] && HAS_API_KEY=1
+            [[ -n "${APPLE_ID:-}" && -n "${APPLE_APP_SPECIFIC_PASSWORD:-}" ]] && HAS_APPLE_ID=1
+            if [[ "${HAS_API_KEY}" -eq 0 && "${HAS_APPLE_ID}" -eq 0 ]]; then
+              echo "Runner-provided macOS signing configuration is missing notarization credentials." >&2
+              exit 1
+            fi
+            echo "ASTRAVIA_REQUIRE_MAC_SIGNATURE=1" >> "${GITHUB_ENV}"
+            echo "Using macOS signing credentials provided by the runner environment."
+            exit 0
+          fi
+
+          REQUIRED=(
+            SECRET_MACOS_CERTIFICATE_P12_BASE64
+            SECRET_MACOS_CERTIFICATE_PASSWORD
+            SECRET_APPLE_API_KEY_P8_BASE64
+            SECRET_APPLE_API_KEY_ID
+            SECRET_APPLE_API_ISSUER
+            SECRET_APPLE_TEAM_ID
+          )
+          PROVIDED=0
+          MISSING=()
+          for NAME in "${REQUIRED[@]}"; do
+            if [[ -n "${!NAME}" ]]; then
+              PROVIDED=$((PROVIDED + 1))
+            else
+              MISSING+=("${NAME}")
+            fi
+          done
+          if [[ "${PROVIDED}" -eq 0 ]]; then
+            echo "No macOS signing credentials configured; building an unsigned package."
+            exit 0
+          fi
+          if [[ "${#MISSING[@]}" -ne 0 ]]; then
+            echo "Incomplete macOS signing configuration: ${MISSING[*]}" >&2
+            exit 1
+          fi
+
+          CERTIFICATE_PATH="${RUNNER_TEMP}/astravia-developer-id.p12"
+          API_KEY_PATH="${RUNNER_TEMP}/AuthKey_${SECRET_APPLE_API_KEY_ID}.p8"
+          PAYLOAD="${SECRET_MACOS_CERTIFICATE_P12_BASE64}" OUTPUT_PATH="${CERTIFICATE_PATH}" \
+            node -e 'require("node:fs").writeFileSync(process.env.OUTPUT_PATH, Buffer.from(process.env.PAYLOAD, "base64"))'
+          PAYLOAD="${SECRET_APPLE_API_KEY_P8_BASE64}" OUTPUT_PATH="${API_KEY_PATH}" \
+            node -e 'require("node:fs").writeFileSync(process.env.OUTPUT_PATH, Buffer.from(process.env.PAYLOAD, "base64"))'
+          chmod 600 "${CERTIFICATE_PATH}" "${API_KEY_PATH}"
+          {
+            echo "CSC_LINK=${CERTIFICATE_PATH}"
+            echo "CSC_KEY_PASSWORD=${SECRET_MACOS_CERTIFICATE_PASSWORD}"
+            echo "APPLE_API_KEY=${API_KEY_PATH}"
+            echo "APPLE_API_KEY_ID=${SECRET_APPLE_API_KEY_ID}"
+            echo "APPLE_API_ISSUER=${SECRET_APPLE_API_ISSUER}"
+            echo "APPLE_TEAM_ID=${SECRET_APPLE_TEAM_ID}"
+            echo "ASTRAVIA_REQUIRE_MAC_SIGNATURE=1"
+          } >> "${GITHUB_ENV}"
+
+      # release/ 不在版本控制里，actions/checkout 清不掉。复用工作目录的 runner 上
+      # 残留的旧版本 latest*.yml 会让合并与发布脚本读到多个版本直接失败。
+      - name: Clean previous release artifacts
+        shell: bash
+        run: rm -rf apps/desktop/release
+
+      - name: Apply resolved release configuration
+        shell: bash
+        env:
+          OUTPUT_BUILD_VERSION: ${{ needs.prepare.outputs.build-version }}
+          OUTPUT_CHANNEL: ${{ needs.prepare.outputs.channel }}
+          OUTPUT_CLOUD_ENABLED: ${{ needs.prepare.outputs.cloud_enabled }}
+          OUTPUT_MARKETPLACE_REPOSITORY: ${{ needs.prepare.outputs.marketplace_repository }}
+          OUTPUT_MARKETPLACE_REF: ${{ needs.prepare.outputs.marketplace_ref }}
+          OUTPUT_NOTES: ${{ needs.prepare.outputs.notes }}
+          OUTPUT_R2_BUCKET: ${{ needs.prepare.outputs.r2_bucket }}
+          OUTPUT_R2_PREFIX: ${{ needs.prepare.outputs.r2_prefix }}
+          OUTPUT_RELEASE_TARGET: ${{ needs.prepare.outputs.release_target }}
+          OUTPUT_SHOULD_PUBLISH: ${{ needs.prepare.outputs.should-publish }}
+          OUTPUT_SERVER_URL: ${{ needs.prepare.outputs.server_url }}
+          OUTPUT_SITE_URL: ${{ needs.prepare.outputs.site_url }}
+          OUTPUT_SPEECH_INPUT: ${{ needs.prepare.outputs.speech_input }}
+          OUTPUT_TENANT: ${{ needs.prepare.outputs.tenant }}
+          OUTPUT_UPDATE_PROVIDER: ${{ needs.prepare.outputs.update_provider }}
+          OUTPUT_UPDATE_URL: ${{ needs.prepare.outputs.update_url }}
+        run: node scripts/release/resolve-desktop-release-config.mjs --from-outputs --export-env >> "${GITHUB_ENV}"
+
+      - name: Build updater artifacts
+        working-directory: apps/desktop
+        env:
+          # 由 prepare 解析：dispatch 表单 > desktop-production Environment/仓库 Variables。
+          # fork 不配任何值就得到开源版。空 optional 键不会写入 GITHUB_ENV。
+          # Linux runner 上的 chrome-sandbox 不是 root:4755，非交互发起的 Electron
+          # 会直接 FATAL。这一步只需要 nativeImage 把源图缩成各档 PNG，不需要沙箱。
+          ELECTRON_DISABLE_SANDBOX: "1"
+        # Linux 构建要在没有显示服务器的 runner 上跑 Electron：应用图标的多尺寸 ICO
+        # 靠 nativeImage.resize 生成，没有 X 时也起不来，所以再过一层 xvfb。
+        # 显式声明 bash：Windows runner 默认用 PowerShell，`if [ ... ]` 会被当成
+        # PowerShell 语法直接报 ParserError。
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            xvfb-run --auto-servernum bun run ${{ matrix.command }}
+          else
+            bun run ${{ matrix.command }}
+          fi
+
+      # 更新清单改名前校验：verify-update-artifacts 按 latest-mac.yml 识别 macOS。
+      # Windows 的校验会真实安装一遍，发版不做（与此前在 Linux 发布任务里跳过一致）。
+      - name: Verify updater artifacts
+        if: needs.prepare.outputs.should-publish == 'true' && runner.os != 'Windows'
+        working-directory: apps/desktop
+        run: node scripts/verify-update-artifacts.mjs
+
+      - name: Name macOS update metadata per architecture
+        if: matrix.macArch != ''
+        working-directory: apps/desktop
+        shell: bash
+        run: mv release/latest-mac.yml "release/latest-mac-${{ matrix.macArch }}.yml"
+
+      - name: Upload updater artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.platform }}
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+          overwrite: true
+          path: |
+            apps/desktop/release/*.AppImage
+            apps/desktop/release/*.blockmap
+            apps/desktop/release/*.deb
+            apps/desktop/release/*.dmg
+            apps/desktop/release/*.exe
+            apps/desktop/release/*.msi
+            apps/desktop/release/*.rpm
+            apps/desktop/release/*.zip
+            apps/desktop/release/latest*.yml
+
+      # 各平台构建完立即上传自己的安装包，不等其他平台。更新清单（latest*.yml）
+      # 只放到 <prefix>/pending/<版本>/，客户端读不到；何时上线由开发者手动决定。
+      - name: Publish installers to R2 and stage update metadata
+        if: needs.prepare.outputs.should-publish == 'true' && needs.prepare.outputs.release_target == 'r2'
+        working-directory: apps/desktop
+        env:
+          ASTRAVIA_R2_ACCOUNT_ID: ${{ secrets.ASTRAVIA_R2_ACCOUNT_ID }}
+          ASTRAVIA_R2_ACCESS_KEY_ID: ${{ secrets.ASTRAVIA_R2_ACCESS_KEY_ID }}
+          ASTRAVIA_R2_SECRET_ACCESS_KEY: ${{ secrets.ASTRAVIA_R2_SECRET_ACCESS_KEY }}
+        run: node scripts/publish-update-artifacts-r2.mjs --stage-metadata
+
+      # R2 是更新源，GitHub Release 是对外的下载入口和版本说明归档，两者同时发布；
+      # test 渠道的构建不进正式 Release 列表。第一个完成的平台创建 Release，
+      # 其余平台追加安装包。清单（latest*.yml）要等全部平台构建完、macOS 两架构合并后
+      # 才能定稿，统一由 publish-update-metadata（github 目标）或 desktop-promote（r2 目标）处理。
+      - name: Add installers to GitHub Release
+        if: needs.prepare.outputs.should-publish == 'true' && needs.prepare.outputs.channel != 'test'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ needs.prepare.outputs.release-version }}
+        run: node scripts/release/publish-github-installers.mjs --platform desktop --directory apps/desktop/release
+
+  # 开源版的更新源是 R2 的 `app/latest*.yml`（由 publish-update-channel 发布），Release 上的
+  # 清单仍然保留：旧版本客户端和 fork 走的还是 GitHub 资产，缺失时 electron-updater 报
+  # ERR_UPDATER_CHANNEL_FILE_NOT_FOUND，用户点「检查更新」只会看到失败。
+  # R2 目标由 desktop-promote 从暂存目录提升清单，这条路径没有 R2 目录，所以必须单独汇总上传。
+  publish-update-metadata:
+    name: publish update metadata → GitHub Release
+    needs: [prepare, build]
+    if: needs.prepare.outputs.should-publish == 'true' && needs.prepare.outputs.release_target == 'github' && needs.prepare.outputs.channel != 'test'
+    # 被调 workflow 声明了这两个 scope；workflow_call 只能降不能升，缺一项就直接报错。
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/desktop-publish-update-metadata.yml
+    with:
+      version: ${{ needs.prepare.outputs.release-version }}
+
+  # 官网下载按钮指向 R2 直链，所以产物必须先上 CDN、再改官网版本号：两个 job 的依赖顺序
+  # 就是这条约束，漏一步用户点下去就是 404。
+  publish-r2:
+    name: publish installers → R2
+    # 等元数据作业把 Release 定稿后再拉资产：两者原本同时从 build 出发，R2 的下载
+    # 可能赶在最后一个平台的安装包传完之前，拿到 0 个匹配资产而直接失败。
+    needs: [prepare, build, publish-update-metadata]
+    if: needs.prepare.outputs.should-publish == 'true' && needs.prepare.outputs.release_target == 'github' && needs.prepare.outputs.channel != 'test'
+    uses: ./.github/workflows/upload-release-to-r2.yml
+    with:
+      version: ${{ needs.prepare.outputs.release-version }}
+      # 同一个 tag 的 Release 上还挂着手机端 IPA / APK（由 client-mobile-release 上传）。这里限定
+      # 桌面格式，否则它们会被一并拷到 app/v<version>/，跟桌面下载目录搅在一起。
+      # *.yml 是更新清单：它引用的安装包和 blockmap 都在同一个目录，一起放才自洽，
+      # 也让 dl.astravia.dev 能独立当一份完整的更新源。
+      patterns: "*.AppImage,*.blockmap,*.deb,*.dmg,*.exe,*.msi,*.rpm,*.yml,*.zip"
+    secrets: inherit
+
+  # 开源版的更新清单从 R2 读取：客户端把 `https://dl.astravia.dev/app` 当 generic 源，
+  # 只请求 `app/latest*.yml`，所以清单里的产物引用要改成相对当前版本的 `v<版本>/<文件>`，
+  # 而安装包本身已经是 `app/v<版本>/` 下的对象，不需要再拷一份。
+  # Release 上的清单是各平台合并后的定稿字节，直接取来改写，避免重新合并 macOS 两个架构。
+  publish-update-channel:
+    name: publish update channel → R2
+    needs: [prepare, publish-r2]
+    if: needs.prepare.outputs.should-publish == 'true' && needs.prepare.outputs.release_target == 'github' && needs.prepare.outputs.channel != 'test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      ASTRAVIA_R2_ACCOUNT_ID: ${{ secrets.ASTRAVIA_R2_ACCOUNT_ID }}
+      ASTRAVIA_R2_ACCESS_KEY_ID: ${{ secrets.ASTRAVIA_R2_ACCESS_KEY_ID }}
+      ASTRAVIA_R2_SECRET_ACCESS_KEY: ${{ secrets.ASTRAVIA_R2_SECRET_ACCESS_KEY }}
+      ASTRAVIA_R2_BUCKET: ${{ secrets.ASTRAVIA_R2_BUCKET }}
+      ASTRAVIA_UPDATE_PROVIDER: generic
+      ASTRAVIA_UPDATE_URL: ${{ needs.prepare.outputs.update_url }}
+      RELEASE_VERSION: ${{ needs.prepare.outputs.release-version }}
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-bun-dependencies
+
+      - name: Download published update metadata
+        shell: bash
+        run: |
+          mkdir -p "${RUNNER_TEMP}/update-channel"
+          gh release download "v${RELEASE_VERSION#v}" \
+            --pattern "latest*.yml" \
+            --dir "${RUNNER_TEMP}/update-channel" \
+            --clobber
+
+      - name: Publish channel manifests
+        working-directory: apps/desktop
+        shell: bash
+        run: node scripts/publish-update-channel-r2.mjs --metadata-dir "${RUNNER_TEMP}/update-channel" --expect-version "${RELEASE_VERSION#v}"
+
+  # 把官网 5 个文件的版本号推到发布分支并开 PR。分支由 CI 拥有，和 tag 一一对应，
+  # 重跑就覆盖；升版 PR 只是把版本号送回 dev，上线用的分支另从 main 派生。
+  publish-website:
+    name: prepare website release branches
+    needs: [prepare, publish-update-channel]
+    if: needs.prepare.outputs.should-publish == 'true' && needs.prepare.outputs.release_target == 'github' && needs.prepare.outputs.channel != 'test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      ref: ${{ steps.publish.outputs.ref }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+
+      - name: Bump website version, open the follow-up pull request, stage the deploy branch
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.prepare.outputs.release-version }}
+          BRANCH: release/website-v${{ needs.prepare.outputs.release-version }}
+          DEPLOY_BRANCH: release/website-deploy-v${{ needs.prepare.outputs.release-version }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          node scripts/release/bump-website-version.mjs --version "${VERSION}"
+
+          if git diff --quiet -- website; then
+            echo "官网下载版本已是 ${VERSION}，dev 上不需要升版提交。"
+            website_changed=false
+          else
+            website_changed=true
+            git switch -C "${BRANCH}"
+            git add -- website
+            git commit -m "chore(website): 下载入口跟进 ${VERSION}"
+            # 分支由 CI 独占（release/website-v<版本>），重跑覆盖是预期行为。
+            git push --force origin "HEAD:refs/heads/${BRANCH}"
+          fi
+
+          # 上线的页面只取 main：版本分支从 dev 派生，dev 落后于 main 时会拿旧首页覆盖生产
+          # （0.5.77 就这样丢过知识库/定价/FAQ）。部署分支 = main + 版本号，不涉及 dev，
+          # 合回 main 依旧走人工的 dev→main 常规流程。
+          git switch -C "${DEPLOY_BRANCH}" origin/main
+          node scripts/release/bump-website-version.mjs --version "${VERSION}"
+          git add -- website
+          if git diff --cached --quiet; then
+            echo "main 的官网已是 ${VERSION}，直接按 main 部署。"
+          else
+            git commit -m "chore(website): 生产部署页面按 main 对齐到 ${VERSION}"
+          fi
+          git push --force origin "HEAD:refs/heads/${DEPLOY_BRANCH}"
+          echo "ref=${DEPLOY_BRANCH}" >> "${GITHUB_OUTPUT}"
+          if [ "${website_changed:-false}" = "true" ]; then
+            cat > /tmp/website-pr.md <<EOF
+          ## Why
+
+          官网下载按钮指向 \`https://dl.astravia.dev/app/v${VERSION}/\`，产物已随本次发布上传到 R2。
+          这个 PR 只把官网 5 个文件的版本号从上一版对齐到 ${VERSION}，由 `desktop-release` 自动生成。
+          （线上部署取自 main，与本分支无关，所以 dev 落后也不会再把官网发成旧版。）
+
+          ## What users will see
+
+          官网下载入口给出 ${VERSION} 的安装包；在此之前页面一直是上一版，点下载拿到的是旧版本。
+
+          ## Surface area
+
+          - [x] **None**
+
+          ## Validation
+
+          由 desktop-release 流水线运行：\`node scripts/release/bump-website-version.mjs --version ${VERSION}\`，
+          站点按 main 的页面 + 该版本号部署，并已核对线上版本号。
+          EOF
+
+            # PR 只是把版本号送回 dev 的记账；建 PR 失败不能挡住站点上线，所以降成警告。
+            pr_title="chore(website): 下载入口跟进 ${VERSION}"
+            if gh pr view "${BRANCH}" --json number > /dev/null 2>&1; then
+              gh pr edit "${BRANCH}" --title "${pr_title}" --body-file /tmp/website-pr.md
+            else
+              gh pr create --base dev --head "${BRANCH}" --title "${pr_title}" --body-file /tmp/website-pr.md \
+                || echo "::warning::跟进 PR 创建失败，站点仍会按 ${BRANCH} 部署，请手动开 PR"
+            fi
+          fi
+
+  # 站点先上线：部署分支是 main + 版本号，用户立刻能下到新版本，且不会比 main 更旧；
+  # 版本号合回 main 依旧走人工的 dev→main 常规流程。
+  deploy-website:
+    name: deploy website → Cloudflare Pages
+    needs: [prepare, publish-website]
+    if: needs.prepare.outputs.should-publish == 'true' && needs.prepare.outputs.release_target == 'github' && needs.prepare.outputs.channel != 'test'
+    # 被调 workflow 自己声明了这三个 scope；workflow_call 只能降不能升，缺一项就直接报错。
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy-website.yml
+    with:
+      ref: ${{ needs.publish-website.outputs.ref }}
+    secrets: inherit
+
+  # 全部平台构建成功后自动上线更新清单；任一平台失败时跳过，修好后重跑失败的平台会一并重跑本任务。
+  # 以 GitHub Release 为更新源的构建没有 R2 暂存目录，清单由 publish-update-metadata 直接附到 Release。
+  promote:
+    name: promote update metadata
+    needs: [prepare, build]
+    if: needs.prepare.outputs.should-publish == 'true' && needs.prepare.outputs.release_target == 'r2' && github.event.inputs.auto_promote != 'false'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/desktop-promote.yml
+    with:
+      version: ${{ needs.prepare.outputs.release-version }}
+      channel: ${{ needs.prepare.outputs.channel }}
+    secrets: inherit

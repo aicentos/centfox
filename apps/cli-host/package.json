@@ -1,0 +1,42 @@
+{
+	"name": "@astravia/cli-host",
+	"version": "0.0.1",
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"bin": {
+		"astravia": "dist/cli.js",
+		"astravia-agent": "dist/agent-cli.js",
+		"astravia-cli-app": "dist/cli.js",
+		"astravia-agent-rpc": "dist/agent-rpc-cli.js"
+	},
+	"files": ["dist"],
+	"scripts": {
+		"clean": "rm -rf dist",
+		"build": "tsgo -p tsconfig.build.json",
+		"typecheck": "tsgo --noEmit -p tsconfig.json",
+		"test": "bun ../../scripts/quality/run-vitest.mjs --run",
+		"verify:artifact:installed": "bun ../../scripts/quality/run-vitest.mjs --run test/installed-artifact-runtime.test.ts",
+		"verify:runtime-contract": "bun ../../scripts/quality/run-vitest.mjs --run --maxWorkers=4 contract.test.ts test/runtime-host.test.ts test/agent-runtime-selection.test.ts test/rpc-session-adapter.test.ts test/session-resource-close.test.ts test/agent-runtime-initialization-failure.test.ts test/agent-print-mode.test.ts"
+	},
+	"dependencies": {
+		"@astravia/ai": "workspace:*",
+		"@astravia/action-rpc": "workspace:*",
+		"@astravia/coding-agent": "workspace:*",
+		"@astravia/ecosystem-adapter": "workspace:*",
+		"@astravia/runtime-core": "workspace:*",
+		"@astravia/runtime-mcp": "workspace:*",
+		"@astravia/runtime-node": "workspace:*",
+		"@astravia/runtime-storage": "workspace:*",
+		"@astravia/runtime-subagents": "workspace:*",
+		"chalk": "^5.5.0",
+		"zod": "^4.4.3"
+	},
+	"optionalDependencies": {
+		"@mariozechner/clipboard": "^0.3.2"
+	},
+	"devDependencies": {
+		"typescript": "^5.9.2",
+		"@types/node": "^22.10.5"
+	}
+}

@@ -1,0 +1,46 @@
+{
+  "default": "common",
+  "defaultProfile": "development",
+  "profiles": {
+    "development": {
+      "common": [
+        "astravia-actions",
+        "preset-agent",
+        "astravia-ui-design",
+        "image-gen",
+        "media-viewer",
+        "office-viewer",
+        "svg-viewer",
+        "chart-renderer",
+        "git",
+        "scripts",
+        "plugin-workbench",
+        "comfyui-media-provider",
+        "content-creation",
+        "browser",
+        "open-in-app",
+        "prompt-optimize"
+      ]
+    },
+    "production": {
+      "common": [
+        "astravia-actions",
+        "preset-agent",
+        "astravia-ui-design",
+        "image-gen",
+        "media-viewer",
+        "office-viewer",
+        "svg-viewer",
+        "chart-renderer",
+        "git",
+        "scripts",
+        "plugin-workbench",
+        "comfyui-media-provider",
+        "content-creation",
+        "browser",
+        "open-in-app",
+        "prompt-optimize"
+      ]
+    }
+  }
+}

@@ -1,0 +1,118 @@
+name: desktop-publish-update-metadata
+
+# Release 上的更新清单是对外下载入口和版本归档的一部分：electron-updater 的 GitHubProvider
+# 会请求 releases/download/v<版本>/latest-mac.yml（Windows 是 latest.yml，Linux 是
+# latest-linux.yml），拿不到就以 ERR_UPDATER_CHANNEL_FILE_NOT_FOUND 失败；开源版客户端
+# 现在读的是 R2 的 `app/latest*.yml`（见 desktop-release 的 publish-update-channel），
+# 而这份清单正是从 Release 上取来改写的，所以两者都不能缺。
+#
+# R2 目标那条链由 desktop-promote 把清单从 pending 提升到 live；以 GitHub Release 为更新源
+# 时没有 R2 暂存目录，清单只存在于各平台的构建产物里，而且 macOS 两份按架构命名的清单必须
+# 合并成一份。这里做这件事：汇总产物 → 合并 macOS 清单 → 附到同一个 Release → 复核公网 feed。
+#
+# 由 desktop-release 在所有平台构建成功后自动调用；也可以手动 dispatch，用 run_id 补发某一版
+# （例如清单漏传、需要修复历史 Release 时）。
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      run_id:
+        description: "上传 desktop-* 产物的 run。空表示当前 run。"
+        type: string
+        default: ""
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "要补发清单的版本，例如 0.5.79。"
+        type: string
+        required: true
+      run_id:
+        description: "产出 desktop-* 产物的 run id，空表示当前 run。"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: publish ${{ inputs.version }} metadata
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # 附资产要写 Release；跨 run 取产物要读 Actions。
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: desktop-update-metadata-${{ inputs.version }}
+      cancel-in-progress: false
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-bun-dependencies
+
+      # 四个平台的产物合并到同一个目录：latest*.yml 各自名字不同，不会互相覆盖。
+      #
+      # 拆成两步是必需的，不能靠「run-id 留空即取当前 run」：只要传了 github-token，
+      # download-artifact 就走跨 run 的 API 路径，把空的 run-id 拼成 NaN，直接报
+      # `Fetching artifact list for workflow run NaN` / `Not Found`。v0.5.79 首发时
+      # 就是这个错误让清单没附到 Release 上，旧版客户端的「检查更新」一无所获。
+      - name: Download updater artifacts (this run)
+        if: inputs.run_id == ''
+        uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+          path: apps/desktop/release
+
+      - name: Download updater artifacts (another run)
+        if: inputs.run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+          path: apps/desktop/release
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+
+      # arm64 与 x64 两次构建各写一份 latest-mac-<arch>.yml，不合并的话
+      # MacUpdater.filterFilesForArch 会在其中一种架构上找不到 ZIP。
+      - name: Merge macOS per-architecture metadata
+        working-directory: apps/desktop
+        run: node scripts/merge-mac-update-metadata.mjs
+
+      - name: Attach update metadata to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        shell: bash
+        run: gh release upload "v${RELEASE_VERSION#v}" apps/desktop/release/latest*.yml --clobber
+
+      # 下一步拿的是公网地址。草稿状态的 Release 对匿名请求是 404，而上传用的
+      # GITHUB_TOKEN 能读能写，于是「本地成功、公网 404」。这里显式置为已发布：
+      # 已发布的 Release 上这个命令是幂等的。
+      - name: Ensure the release is published
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        shell: bash
+        run: gh release edit "v${RELEASE_VERSION#v}" --draft=false
+
+      # 客户端读到的是公网地址，本地写成功不代表用户拿得到；三份清单引用的产物也必须可读。
+      - name: Verify update feed
+        working-directory: apps/desktop
+        env:
+          ASTRAVIA_DESKTOP_RELEASE_VERSION: ${{ inputs.version }}
+          ASTRAVIA_UPDATE_PROVIDER: github
+          ASTRAVIA_UPDATE_GITHUB_OWNER: ${{ github.repository_owner }}
+          ASTRAVIA_UPDATE_GITHUB_REPO: ${{ github.event.repository.name }}
+        run: node scripts/verify-update-feed.mjs

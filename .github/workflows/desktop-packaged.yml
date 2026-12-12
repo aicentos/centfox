@@ -1,0 +1,160 @@
+name: desktop-packaged
+
+on:
+  push:
+    branches:
+      - dev
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    name: Desktop packaging contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # 这些用例读的是打包脚本本身，但其中几个需要仓库依赖：embed-exe-icon 用 resedit
+      # 改写 PE 资源，stage-dev-native-binaries 复用打包脚本的导出。没有依赖时它们会
+      # 以「找不到模块」失败，而不是报告真正的契约问题——所以先装依赖再跑。
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-bun-dependencies
+
+      - name: Test packaging contract helpers
+        run: >-
+          node --test
+          apps/desktop/scripts/desktop-packaging-layout.test.mjs
+          apps/desktop/scripts/electron-e2e-service-options.node-test.mjs
+          apps/desktop/scripts/embed-exe-icon.node-test.mjs
+          apps/desktop/scripts/packaged-e2e-binary.node-test.mjs
+          apps/desktop/scripts/packaged-native-dependencies.test.mjs
+          apps/desktop/scripts/stage-dev-native-binaries.node-test.mjs
+          apps/desktop/scripts/windows-sandbox-packaging.test.mjs
+          apps/desktop/scripts/windows-version-layout.node-test.mjs
+
+  scope:
+    name: Detect packaged smoke scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      packaged-smoke: ${{ steps.detect.outputs.packaged-smoke }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect packaging-sensitive changes
+        id: detect
+        env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_BASE_REF: ${{ github.base_ref }}
+          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: node scripts/quality/desktop-packaging-scope.mjs
+
+  smoke:
+    name: ${{ matrix.platform }} packaged E2E
+    needs: scope
+    if: needs.scope.outputs.packaged-smoke == 'true'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Windows
+            runner: windows-latest
+            build-command: pack:win:test
+          - platform: macOS
+            runner: macos-latest
+            build-command: dist:mac:test
+          - platform: Linux
+            runner: ubuntu-latest
+            build-command: dist:linux:test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare Windows sandbox
+        if: runner.os == 'Windows'
+        uses: ./.github/actions/prepare-windows-sandbox
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Set up Go for IM gateway
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/im-gateway/go.mod
+          cache-dependency-path: apps/im-gateway/go.sum
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-bun-dependencies
+
+      - name: Install Linux packaging dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y build-essential libcap-dev meson ninja-build pkg-config xz-utils xvfb
+
+      - name: Install Linux Electron runtime dependencies
+        if: runner.os == 'Linux'
+        # Ubuntu 24.04's libasound2t64 provides the libasound.so.2 linked by Electron.
+        run: sudo apt-get install --no-install-recommends -y libasound2t64
+
+      - name: Build unpacked Desktop package
+        working-directory: apps/desktop
+        env:
+          ASTRAVIA_BUILD_ENV: test
+          ASTRAVIA_CLOUD_ENABLED: "false"
+          ASTRAVIA_OPEN_MARKETPLACE_REPOSITORY: maomaochong-ai/astravia-official-marketplace
+          ASTRAVIA_SPEECH_INPUT_ENABLED: "false"
+          ASTRAVIA_UPDATE_GITHUB_OWNER: maomaochong-ai
+          ASTRAVIA_UPDATE_GITHUB_REPO: open-astravia
+          ASTRAVIA_UPDATE_PROVIDER: github
+          # 与 desktop-release 保持一致：Linux runner 的 chrome-sandbox 不是 root:4755，
+          # 构建期起 Electron 缩应用图标会 FATAL；图标靠 nativeImage.resize 生成，
+          # runner 又没有显示服务器，所以禁用沙箱再过一层 xvfb。
+          ELECTRON_DISABLE_SANDBOX: "1"
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            xvfb-run --auto-servernum bun run ${{ matrix.build-command }}
+          else
+            bun run ${{ matrix.build-command }}
+          fi
+
+      - name: Run packaged Electron smoke and updater E2E
+        working-directory: apps/desktop
+        env:
+          ASTRAVIA_E2E_PACKAGED: "1"
+          ASTRAVIA_BUILD_ENV: test
+          ASTRAVIA_SPEECH_INPUT_ENABLED: "false"
+        shell: bash
+        run: |
+          if [[ "${{ matrix.platform }}" == "Linux" ]]; then
+            xvfb-run --auto-servernum bun run test:e2e:packaged
+          else
+            bun run test:e2e:packaged
+          fi
+
+      - name: Upload packaged diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.platform }}-packaged-e2e-diagnostics
+          if-no-files-found: ignore
+          retention-days: 7
+          path: |
+            apps/desktop/release/**
+            apps/desktop/.wdio-electron-user-data/**

@@ -1,0 +1,11 @@
+/* 导入 theme 层 + utilities 层（不要 preflight，避免 reset 污染宿主全局）。
+   只 @import utilities 会漏掉依赖 theme 变量的工具类，故 theme 层必须一并导入。
+   语义色（bg-card / text-muted-foreground …）由 astraviaPluginFederation 在编译前注入宿主 Token 契约，
+   分组卡片与按钮都来自宿主组件，这里不再自绘样式。 */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* 宿主深色模式是根元素上的 [data-mode="dark"]，不是系统偏好； Tailwind 默认的 prefers-color-scheme
+   会让深色分隔线在深色系统 + 浅色应用时反而脏掉，这里对齐渲染进程的变体定义。 */
+@custom-variant dark (&:is([data-mode="dark"] *));

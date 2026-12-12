@@ -1,0 +1,16 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@plugin "@iconify/tailwind4";
+@source "../**/*.{ts,tsx}";
+
+/* Host semantic Tailwind colors are injected automatically by @astravia-org/plugin-vite. */
+
+/* 宿主深色模式是根元素上的 [data-mode="dark"]，不是系统偏好； Tailwind 默认的 prefers-color-scheme
+   会让深色分隔线在深色系统 + 浅色应用时反而脏掉，这里对齐渲染进程的变体定义。 */
+@custom-variant dark (&:is([data-mode="dark"] *));
+
+/* Component / feature styles (React Flow internals + local animations).
+   设置页已全部改用宿主的设置卡片与控件，不再需要自绘样式。 */
+@import "../canvas/GraphWorkspace.css";
+@import "../node/ContentNodeSurface.css";

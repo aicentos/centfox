@@ -1,0 +1,32 @@
+{
+	"name": "@astravia/runtime-ssh",
+	"version": "0.0.1",
+	"description": "Coding Agent tool environment that executes against a remote host over SSH.",
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		}
+	},
+	"files": [
+		"dist"
+	],
+	"scripts": {
+		"clean": "rm -rf dist",
+		"build": "tsgo -p tsconfig.build.json",
+		"test": "bun ../../scripts/quality/run-vitest.mjs --run --testTimeout=30000"
+	},
+	"dependencies": {
+		"@astravia/runtime-core": "workspace:*",
+		"@astravia/runtime-node": "workspace:*",
+		"@astravia/runtime-tools": "workspace:*",
+		"@astravia/ssh-transport": "workspace:*"
+	},
+	"devDependencies": {
+		"@types/node": "^22.10.5",
+		"typescript": "^5.9.2"
+	}
+}
