@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withBasePath } from "../base-path";
 import { localeConfig, type DocsLanguage } from "../i18n";
 import { getLocalizedSite, getSiteOrigin, site, toAbsoluteUrl, toCanonicalPath, toMarkdownPath } from "../site";
 
@@ -46,8 +47,8 @@ export function buildRootMetadata(origin = getSiteOrigin()): Metadata {
 			},
 		},
 		icons: {
-			icon: "/favicon.svg",
-			apple: site.logoPath,
+			icon: withBasePath("/favicon.svg"),
+			apple: withBasePath(site.logoPath),
 		},
 		openGraph: {
 			type: "website",

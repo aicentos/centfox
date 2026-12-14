@@ -1,3 +1,4 @@
+import { withBasePath } from "@/lib/base-path";
 import { getDocsMessages, type DocsLanguage } from "@/lib/i18n";
 
 export function BrandMark({ language = "zh" }: { language?: DocsLanguage }) {
@@ -10,7 +11,7 @@ export function BrandMark({ language = "zh" }: { language?: DocsLanguage }) {
 				aria-hidden="true"
 			>
 				<img
-					src="/images/centfox-app-icon.webp"
+					src={withBasePath("/images/centfox-app-icon.webp")}
 					alt=""
 					width="32"
 					height="32"

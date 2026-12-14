@@ -15,6 +15,7 @@ import {
 import {
 	HomeExamples,
 	HomeFooter,
+	BaseLink,
 	HomeHero,
 	HomeIndex,
 	HomeIndexGroup,
@@ -101,6 +102,7 @@ export function getMDXComponents(language: DocsLanguage = "zh", components?: MDX
 		PanelItem,
 		Continue: (props) => <ReadingContinue {...props} language={language} />,
 		ContinueLink,
+		BaseLink,
 		HomeHero,
 		HomeSteps,
 		HomeStep,
