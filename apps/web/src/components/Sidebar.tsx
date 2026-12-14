@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { MessageSquare, PanelLeftClose, Pin, Plus, RefreshCw, Search, Unplug, X } from "lucide-react";
+import { Bell, BellOff, BellRing, MessageSquare, PanelLeftClose, Pin, Plus, RefreshCw, Search, Unplug, X } from "lucide-react";
 import type { MessageKey } from "../lib/i18n";
+import type { NotificationToggleState } from "../lib/notifications";
 import { filterSessions, formatSessionDate, projectFacets, relativeTime } from "../lib/session-list";
 import type { Lang } from "../lib/storage";
 import type { AppState } from "../lib/store";
@@ -20,6 +21,9 @@ interface SidebarProps {
 	readonly onCollapse?: () => void;
 	/** 语言切换放侧边栏底部，避免右上角浮层在窄屏遮挡会话头。 */
 	readonly onToggleLang?: () => void;
+	/** 本地通知开关态；unsupported 时不渲染。点击才申请权限。 */
+	readonly notifyState: NotificationToggleState;
+	readonly onToggleNotify: () => void;
 }
 
 const STATUS_KEYS: Record<LinkStatus, MessageKey> = {
@@ -44,6 +48,8 @@ export function Sidebar({
 	onUnpair,
 	onCollapse,
 	onToggleLang,
+	notifyState,
+	onToggleNotify,
 }: SidebarProps) {
 	const { link, sessions, projects, activeSessionId, device, deviceStatus, tabRole } = state;
 	const online = link.status === "online";
@@ -228,10 +234,29 @@ export function Sidebar({
 				))}
 			</nav>
 
+			{notifyState === "denied" ? <p className="muted small pad">{t.notifyDenied}</p> : null}
 			<footer className="sidebar-foot">
 				<button type="button" className="ghost danger" onClick={onUnpair}>
 					<Unplug size={14} aria-hidden /> {t.unpair}
 				</button>
+				{notifyState !== "unsupported" ? (
+					<button
+						type="button"
+						className="ghost notify-toggle"
+						onClick={onToggleNotify}
+						aria-pressed={notifyState === "on"}
+						title={notifyState === "on" ? t.notifyDisable : t.notifyEnable}
+					>
+						{notifyState === "on" ? (
+							<BellRing size={14} aria-hidden />
+						) : notifyState === "needs-permission" ? (
+							<Bell size={14} aria-hidden />
+						) : (
+							<BellOff size={14} aria-hidden />
+						)}
+						{t.notify}
+					</button>
+				) : null}
 				{onToggleLang ? (
 					<button type="button" className="ghost lang-in-sidebar" onClick={onToggleLang}>
 						{t.langToggle}

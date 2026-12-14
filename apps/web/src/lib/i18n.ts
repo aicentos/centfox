@@ -143,6 +143,13 @@ const zh = {
 	closeFiles: "关闭文件预览",
 	backToFiles: "返回目录",
 	updateAvailable: "新版本可用，刷新后生效。",
+	notify: "通知",
+	notifyEnable: "开启通知：Agent 提问或会话完成时提醒（页面开着时）",
+	notifyDisable: "关闭通知",
+	notifyDenied: "浏览器已拒绝通知权限，请在浏览器站点设置里允许通知。",
+	notifyQuestion: "Agent 在等你回答",
+	notifyFinished: "会话已完成",
+	notifyFailed: "会话出错了",
 } as const;
 
 export type MessageKey = keyof typeof zh;
@@ -302,6 +309,14 @@ const en: Record<MessageKey, string> = {
 	closeFiles: "Close file preview",
 	backToFiles: "Back to folder",
 	updateAvailable: "A new version is available. Reload to apply it.",
+	notify: "Notifications",
+	notifyEnable:
+		"Turn on notifications: get alerted when the agent asks or a session finishes (while this page is open)",
+	notifyDisable: "Turn off notifications",
+	notifyDenied: "The browser blocked notifications. Allow them in the browser's site settings.",
+	notifyQuestion: "The agent is waiting for your answer",
+	notifyFinished: "Session finished",
+	notifyFailed: "Session ran into an error",
 };
 
 export function messages(lang: Lang): Record<MessageKey, string> {
