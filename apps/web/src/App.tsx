@@ -16,6 +16,7 @@ import {
 	sidebarVisibility,
 	toggleSidebar,
 } from "./lib/layout";
+import type { ErrorKind } from "./lib/errors";
 import { AppStore } from "./lib/store";
 import { consumePairHash, type PairHashParams } from "./lib/pairing";
 import { loadLang, saveLang, type Lang } from "./lib/storage";
@@ -36,6 +37,17 @@ const SessionView = lazy(() =>
 		.then((module) => ({ default: module.SessionView }))
 		.catch(() => ({ default: SessionViewLoadFailed })),
 );
+
+const NOTICE_KEYS: Record<ErrorKind, MessageKey> = {
+	timeout: "errTimeout",
+	"peer-offline": "errPeerOffline",
+	"transport-closed": "errTransportClosed",
+	"link-not-ready": "errLinkNotReady",
+	replaced: "errReplaced",
+	revoked: "errRevoked",
+	remote: "errRemote",
+	unknown: "errUnknown",
+};
 
 function SessionViewLoadFailed({ t }: { readonly t: Record<MessageKey, string> }) {
 	return (
@@ -250,7 +262,11 @@ export function App() {
 			{state.notice ? (
 				<div className="notice" role="alert">
 					<span>
-						{t.actionFailed}: {state.notice}
+						{t[NOTICE_KEYS[state.notice.kind]]}
+						{/* 原始英文细节降级为诊断小字，不直出为主文案。 */}
+						<small className="notice-detail">
+							{t.diagLastError}: {state.notice.detail}
+						</small>
 					</span>
 					<button type="button" className="ghost" onClick={() => store.dismissNotice()}>
 						{t.cancel}

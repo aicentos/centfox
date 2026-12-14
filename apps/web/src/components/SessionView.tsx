@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { ChevronDown, Send, Square, Wrench } from "lucide-react";
+import { ChevronDown, RotateCcw, Send, Square, Wrench, X } from "lucide-react";
 import { LazyMarkdown } from "./LazyMarkdown";
 import type {
 	RemoteQuestionAnswer,
 	RemoteToolCallSummary,
 	RemoteTranscriptEntry,
 } from "@centfox/remote-control";
+import { classifyError } from "../lib/errors";
 import type { MessageKey } from "../lib/i18n";
-import type { AppState, AppStore } from "../lib/store";
+import type { AppState, AppStore, QueuedPrompt } from "../lib/store";
 import type { LiveToolCall } from "../lib/transcript";
 
 interface SessionViewProps {
@@ -71,8 +72,30 @@ export function SessionView({ t, state, store }: SessionViewProps) {
 					<p className="muted center">{t.loadingHistory}</p>
 				) : null}
 				{transcript.entries.map((entry) => (
-					<EntryView key={entry.id} entry={entry} t={t} store={store} canFetchFull={state.deviceStatus?.toolResult === true} />
+					<EntryView
+						key={entry.id}
+						entry={entry}
+						t={t}
+						store={store}
+						canFetchFull={state.deviceStatus?.toolResult === true}
+						queued={state.outbox.find((item) => `local-${item.id}` === entry.id)}
+					/>
 				))}
+				{/* 排队条目乐观气泡被历史合并抵消等极端情况下，仍单独展示可取消。 */}
+				{state.outbox
+					.filter(
+						(item) =>
+							item.sessionId === activeSessionId &&
+							!transcript.entries.some((entry) => entry.id === `local-${item.id}`),
+					)
+					.map((item) => (
+						<div key={item.id} className="entry user">
+							<div className="bubble-wrap">
+								<div className="bubble">{item.text}</div>
+								<QueuedBadge t={t} store={store} item={item} />
+							</div>
+						</div>
+					))}
 				{transcript.live ? (
 					<div className="entry assistant live">
 						{transcript.live.thinking ? (
@@ -88,11 +111,7 @@ export function SessionView({ t, state, store }: SessionViewProps) {
 						<span className="cursor" aria-hidden />
 					</div>
 				) : null}
-				{sessionState?.error ? (
-					<p className="error" role="alert">
-						{t.sessionError}: {sessionState.error.message}
-					</p>
-				) : null}
+				{sessionState?.error ? <SessionError t={t} message={sessionState.error.message} /> : null}
 			</div>
 
 			{state.question ? <QuestionPanel t={t} state={state} store={store} /> : null}
@@ -101,21 +120,86 @@ export function SessionView({ t, state, store }: SessionViewProps) {
 	);
 }
 
+/** 会话错误：能分类的连接类错误显示人话+诊断小字，其余保留桌面原文。 */
+function SessionError({ t, message }: { readonly t: Record<MessageKey, string>; readonly message: string }) {
+	const classified = classifyError(new Error(message));
+	if (classified.kind === "unknown" || classified.kind === "remote") {
+		return (
+			<p className="error" role="alert">
+				{t.sessionError}: {message}
+			</p>
+		);
+	}
+	const keys: Record<string, MessageKey> = {
+		timeout: "errTimeout",
+		"peer-offline": "errPeerOffline",
+		"transport-closed": "errTransportClosed",
+		"link-not-ready": "errLinkNotReady",
+		replaced: "errReplaced",
+		revoked: "errRevoked",
+	};
+	return (
+		<p className="error" role="alert">
+			{t.sessionError}: {t[keys[classified.kind]]}
+			<small className="notice-detail">
+				{t.diagLastError}: {classified.detail}
+			</small>
+		</p>
+	);
+}
+
+/** 排队/发送中/失败徽标：失败可重试，排队与失败可取消。 */
+function QueuedBadge({
+	t,
+	store,
+	item,
+}: {
+	readonly t: Record<MessageKey, string>;
+	readonly store: AppStore;
+	readonly item: QueuedPrompt;
+}) {
+	return (
+		<div className={`queued-badge ${item.status}`} role="status">
+			<span>{item.status === "queued" ? t.queued : item.status === "sending" ? t.sending : t.sendFailedRetry}</span>
+			{item.status === "failed" ? (
+				<button type="button" className="queued-action" onClick={() => store.retryQueuedPrompt(item.id)}>
+					<RotateCcw size={13} aria-hidden /> {t.retry}
+				</button>
+			) : null}
+			{item.status !== "sending" ? (
+				<button
+					type="button"
+					className="queued-action"
+					onClick={() => store.cancelQueuedPrompt(item.id)}
+					aria-label={t.cancelQueued}
+				>
+					<X size={13} aria-hidden /> {t.cancel}
+				</button>
+			) : null}
+		</div>
+	);
+}
+
 function EntryView({
 	entry,
 	t,
 	store,
 	canFetchFull,
+	queued,
 }: {
 	readonly entry: RemoteTranscriptEntry;
 	readonly t: Record<MessageKey, string>;
 	readonly store: AppStore;
 	readonly canFetchFull: boolean;
+	readonly queued?: QueuedPrompt;
 }) {
 	if (entry.kind === "user") {
 		return (
 			<div className="entry user">
-				<div className="bubble">{entry.text}</div>
+				<div className="bubble-wrap">
+					<div className="bubble">{entry.text}</div>
+					{queued ? <QueuedBadge t={t} store={store} item={queued} /> : null}
+				</div>
 			</div>
 		);
 	}
@@ -317,38 +401,36 @@ function Composer({
 	running,
 }: SessionViewProps & { readonly running: boolean }) {
 	const [text, setText] = useState("");
-	const [sending, setSending] = useState(false);
-	const [error, setError] = useState<string | undefined>();
 	const online = state.link.status === "online";
+	// 离线/重连中可输入发送（排队等上线）；次标签/被顶替/已撤销时队列
+	// 永远发不出去，禁用并靠侧栏状态说明，不假装排队。
+	const queueable =
+		state.tabRole !== "follower" &&
+		state.tabRole !== "electing" &&
+		state.link.status !== "replaced" &&
+		state.link.status !== "revoked" &&
+		state.link.status !== "failed";
 
-	async function submit(event?: FormEvent) {
+	function submit(event?: FormEvent) {
 		event?.preventDefault();
 		const value = text.trim();
-		if (!value || sending || !online) return;
-		setSending(true);
-		setError(undefined);
-		try {
-			await store.sendPrompt(value);
-			setText("");
-		} catch {
-			setError(t.sendFailed);
-		} finally {
-			setSending(false);
-		}
+		if (!value || !queueable) return;
+		store.sendPrompt(value);
+		setText("");
 	}
 
 	function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
 		if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
 			event.preventDefault();
-			void submit();
+			submit();
 		}
 	}
 
 	return (
-		<form className="composer" onSubmit={(event) => void submit(event)}>
-			{error ? (
-				<p className="error" role="alert">
-					{error}
+		<form className="composer" onSubmit={submit}>
+			{!online && queueable ? (
+				<p className="muted small composer-hint" role="status">
+					{t.composerOfflineHint}
 				</p>
 			) : null}
 			<div className="composer-row">
@@ -358,7 +440,7 @@ function Composer({
 					onKeyDown={onKeyDown}
 					placeholder={t.composerPlaceholder}
 					rows={2}
-					disabled={!online}
+					disabled={!queueable}
 				/>
 				{running ? (
 					<button
@@ -369,7 +451,7 @@ function Composer({
 						<Square size={15} aria-hidden /> {t.abort}
 					</button>
 				) : null}
-				<button type="submit" className="primary send" disabled={!online || sending || !text.trim()}>
+				<button type="submit" className="primary send" disabled={!queueable || !text.trim()}>
 					<Send size={15} aria-hidden /> {t.send}
 				</button>
 			</div>

@@ -73,7 +73,8 @@ describe("AppStore refreshAfterOnline", () => {
 		await vi.waitFor(() => expect(store.getState().sessionsLoaded).toBe(true));
 		await vi.waitFor(() => expect(store.getState().models).toHaveLength(1));
 		expect(store.getState().sessions.map((s) => s.id)).toEqual(["s1"]);
-		expect(store.getState().notice).toContain("project.list");
+		expect(store.getState().notice).toMatchObject({ kind: "timeout" });
+		expect(store.getState().notice?.detail).toContain("project.list");
 		expect(connection.calls.map((c) => c.method)).toEqual(["session.list", "project.list", "model.list"]);
 		expect(connection.calls[2].sessionId).toBe("s1");
 	});
@@ -185,5 +186,134 @@ describe("AppStore 多标签选举集成", () => {
 		store.pair(device);
 		expect(store.getState().tabRole).toBe("leader");
 		expect(connections).toHaveLength(1);
+	});
+});
+
+describe("AppStore 发送队列与断线体验", () => {
+	/** 可编程假连接：prompt 行为与各 method 失败由测试控制。 */
+	class QueueConnection implements LinkConnection {
+		listener: ((event: RemoteConnectionEvent) => void) | undefined;
+		readonly prompts: string[] = [];
+		promptError: Error | undefined;
+		failMethods = new Map<string, Error>();
+
+		onEvent(listener: (event: RemoteConnectionEvent) => void): () => void {
+			this.listener = listener;
+			return () => {
+				this.listener = undefined;
+			};
+		}
+		async connect(): Promise<void> {}
+		async close(): Promise<void> {}
+		async request(method: string, payload?: unknown): Promise<unknown> {
+			const failure = this.failMethods.get(method);
+			if (failure) throw failure;
+			if (method === "session.list") {
+				return {
+					sessions: [
+						{
+							id: "s1",
+							projectCwd: "/p",
+							projectName: "p",
+							title: "t",
+							updatedAt: 1,
+							status: "idle",
+							live: true,
+						},
+					],
+				};
+			}
+			if (method === "project.list") return { projects: [] };
+			if (method === "model.list") return { models: [] };
+			if (method === "session.history") return { entries: [], hasMore: false, state: { status: "idle" } };
+			if (method === "session.prompt") {
+				if (this.promptError) throw this.promptError;
+				this.prompts.push((payload as { text: string }).text);
+				return { accepted: true };
+			}
+			return {};
+		}
+		get lastEventSequence(): number {
+			return 0;
+		}
+		emitOnline(): void {
+			this.listener?.({ type: "state", state: "online" });
+		}
+		emitPeerOffline(): void {
+			this.listener?.({ type: "peer-status", online: false });
+		}
+	}
+
+	async function onlineStore() {
+		const connection = new QueueConnection();
+		const store = new AppStore({ createConnection: () => connection, createTabElection: () => undefined });
+		store.pair(device);
+		connection.emitOnline();
+		await vi.waitFor(() => expect(store.getState().sessionsLoaded).toBe(true));
+		await store.openSession("s1");
+		return { store, connection };
+	}
+
+	it("离线发送排队可取消，上线后按序自动发送", async () => {
+		const { store, connection } = await onlineStore();
+		connection.emitPeerOffline();
+		expect(store.getState().link.status).toBe("peer-offline");
+		store.sendPrompt("第一条");
+		store.sendPrompt("第二条");
+		store.sendPrompt("取消这条");
+		expect(store.getState().outbox.map((item) => item.status)).toEqual(["queued", "queued", "queued"]);
+		expect(store.getState().transcript.entries).toHaveLength(3);
+		const cancelId = store.getState().outbox[2].id;
+		store.cancelQueuedPrompt(cancelId);
+		expect(store.getState().outbox).toHaveLength(2);
+		expect(store.getState().transcript.entries).toHaveLength(2);
+
+		connection.emitOnline();
+		await vi.waitFor(() => expect(store.getState().outbox).toHaveLength(0));
+		expect(connection.prompts).toEqual(["第一条", "第二条"]);
+	});
+
+	it("发送超时标失败可重试，重试复用乐观条目不重复", async () => {
+		const { store, connection } = await onlineStore();
+		connection.promptError = new Error("remote request timed out: session.prompt");
+		store.sendPrompt("跑测试");
+		await vi.waitFor(() => expect(store.getState().outbox[0]?.status).toBe("failed"));
+		expect(store.getState().notice).toMatchObject({ kind: "timeout" });
+		expect(store.getState().transcript.entries).toHaveLength(1);
+
+		connection.promptError = undefined;
+		store.retryQueuedPrompt(store.getState().outbox[0].id);
+		await vi.waitFor(() => expect(store.getState().outbox).toHaveLength(0));
+		expect(connection.prompts).toEqual(["跑测试"]);
+		expect(store.getState().transcript.entries).toHaveLength(1);
+	});
+
+	it("确定没送达（桌面离线）退回排队，不标失败不弹 notice", async () => {
+		const { store, connection } = await onlineStore();
+		connection.promptError = new Error("remote peer is offline");
+		store.sendPrompt("等桌面回来");
+		await vi.waitFor(() => expect(store.getState().outbox[0]?.status).toBe("queued"));
+		expect(store.getState().notice).toBeUndefined();
+
+		connection.promptError = undefined;
+		connection.emitPeerOffline();
+		connection.emitOnline();
+		await vi.waitFor(() => expect(store.getState().outbox).toHaveLength(0));
+		expect(connection.prompts).toEqual(["等桌面回来"]);
+	});
+
+	it("createSession/configureModel/abortSession 失败补 notice 且仍抛出", async () => {
+		const { store, connection } = await onlineStore();
+		connection.failMethods.set("session.create", new Error("link is reconnecting"));
+		await expect(store.createSession()).rejects.toThrow("link is reconnecting");
+		expect(store.getState().notice).toMatchObject({ kind: "link-not-ready" });
+
+		connection.failMethods.set("session.configure", new Error("remote peer is offline"));
+		await expect(store.configureModel("m1")).rejects.toThrow("offline");
+		expect(store.getState().notice).toMatchObject({ kind: "peer-offline" });
+
+		connection.failMethods.set("session.abort", new Error("remote connection closed"));
+		await expect(store.abortSession()).rejects.toThrow("closed");
+		expect(store.getState().notice).toMatchObject({ kind: "transport-closed" });
 	});
 });

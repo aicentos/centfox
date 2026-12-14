@@ -6,7 +6,9 @@ import {
 	applyMessageEvent,
 	applyToolEvent,
 	EMPTY_TRANSCRIPT,
+	mergeHistory,
 	prependHistory,
+	removeLocalUserMessage,
 } from "../src/lib/transcript";
 
 const history: RemoteTranscriptEntry[] = [
@@ -71,6 +73,46 @@ describe("transcript 归并", () => {
 		state = applyMessageEvent(state, { kind: "turn_end", at: 11 }, 11);
 		expect(state.entries).toHaveLength(0);
 		expect(state.live).toBeUndefined();
+	});
+
+	it("排队连发多条，回声按 FIFO 对齐不重复", () => {
+		let state = appendLocalUserMessage(EMPTY_TRANSCRIPT, "第一条", 100, "local-q1");
+		state = appendLocalUserMessage(state, "第二条", 101, "local-q2");
+		state = applyMessageEvent(state, { kind: "user", text: "第一条", at: 102 }, 102);
+		state = applyMessageEvent(state, { kind: "user", text: "第二条", at: 103 }, 103);
+		expect(state.entries).toHaveLength(2);
+		expect(state.entries.every((entry) => !entry.id.startsWith("local-"))).toBe(true);
+	});
+
+	it("取消排队移除乐观条目", () => {
+		let state = appendLocalUserMessage(EMPTY_TRANSCRIPT, "别发了", 100, "local-q1");
+		state = removeLocalUserMessage(state, "local-q1");
+		expect(state.entries).toHaveLength(0);
+	});
+
+	it("重连合并：保留排队条目与未落定 live，历史已含的抵消", () => {
+		let state = applyHistory(history, false);
+		state = appendLocalUserMessage(state, "排队中的", 100, "local-q1");
+		state = appendLocalUserMessage(state, "你好", 101, "local-q2");
+		state = applyMessageEvent(state, { kind: "assistant_delta", text: "流式一半" }, 102);
+		// 历史含「你好」一条（抵消 local-q2 一份），不含「排队中的」。
+		const merged = mergeHistory(state, history, false);
+		expect(merged.entries.map((entry) => entry.id)).toEqual(["u1", "a1", "local-q1"]);
+		expect(merged.live?.text).toBe("流式一半");
+	});
+
+	it("重连合并：live 已在历史落定则丢弃，本地落定尾条历史没有则保留", () => {
+		let state = applyHistory(history, false);
+		state = applyMessageEvent(state, { kind: "assistant_delta", text: "你好" }, 100);
+		// 历史末条 assistant「你好！」以 live 文本为前缀 → 已落定。
+		expect(mergeHistory(state, history, false).live).toBeUndefined();
+
+		let settled = applyHistory(history, false);
+		settled = applyMessageEvent(settled, { kind: "assistant_delta", text: "新尾条" }, 100);
+		settled = applyMessageEvent(settled, { kind: "turn_end", at: 101 }, 101);
+		const merged = mergeHistory(settled, history, false);
+		expect(merged.entries).toHaveLength(3);
+		expect(merged.entries[2]).toMatchObject({ kind: "assistant", text: "新尾条" });
 	});
 
 	it("乐观 user 消息与桌面回声对齐不重复", () => {

@@ -18,18 +18,34 @@ import {
 	readToolEvent,
 	readTranscriptEntries,
 } from "@centfox/remote-control";
+import { type ClassifiedError, classifyError } from "./errors";
 import { clearPairedDevice, loadPairedDevice, type PairedDevice, savePairedDevice } from "./storage";
 import { type LinkConnectionFactory, type LinkSnapshot, LinkSupervisor } from "./supervisor";
 import { createTabLeaderElection, type TabLeaderElection, type TabRole } from "./tab-leader";
 import {
 	appendLocalUserMessage,
-	applyHistory,
 	applyMessageEvent,
 	applyToolEvent,
 	EMPTY_TRANSCRIPT,
+	mergeHistory,
 	prependHistory,
+	removeLocalUserMessage,
 	type TranscriptState,
 } from "./transcript";
+
+/**
+ * 发送队列条目：离线/重连中也能发，先排队，上线后按序自动发送。
+ * queued=等上线（确定没送达，可自动发）；sending=请求在途；
+ * failed=结果未知或桌面明确拒绝，不自动重发（可能已执行），人工重试。
+ * 乐观转写条目 id 为 local-<id>，重试复用同一条目不重复。
+ */
+export interface QueuedPrompt {
+	readonly id: string;
+	readonly sessionId: string;
+	readonly text: string;
+	readonly status: "queued" | "sending" | "failed";
+	readonly error?: ClassifiedError;
+}
 
 export interface AppState {
 	readonly device: PairedDevice | undefined;
@@ -49,7 +65,9 @@ export interface AppState {
 	readonly historyLoading: boolean;
 	readonly models: readonly RemoteModelOption[];
 	readonly question: RemoteQuestionRequest | undefined;
-	readonly notice: string | undefined;
+	/** 已分类的错误：UI 按 kind 显示人话，detail 降级诊断小字。 */
+	readonly notice: ClassifiedError | undefined;
+	readonly outbox: readonly QueuedPrompt[];
 }
 
 const INITIAL_STATE: AppState = {
@@ -69,6 +87,7 @@ const INITIAL_STATE: AppState = {
 	models: [],
 	question: undefined,
 	notice: undefined,
+	outbox: [],
 };
 
 /**
@@ -97,6 +116,8 @@ export class AppStore {
 	private initialized = false;
 	private sequenceSaveTimer: ReturnType<typeof setTimeout> | undefined;
 	private wasOnline = false;
+	private flushingOutbox = false;
+	private queueCounter = 0;
 
 	constructor(options?: AppStoreOptions) {
 		this.createTabElection = options?.createTabElection ?? createTabLeaderElection;
@@ -220,20 +241,29 @@ export class AppStore {
 	}
 
 	async createSession(projectCwd?: string): Promise<void> {
-		const payload = await this.supervisor.request("session.create", projectCwd ? { projectCwd } : undefined);
-		const session = readSessionSummary((payload as { session?: unknown } | undefined)?.session);
-		if (session) {
-			this.upsertSession(session);
-			await this.openSession(session.id);
+		try {
+			const payload = await this.supervisor.request("session.create", projectCwd ? { projectCwd } : undefined);
+			const session = readSessionSummary((payload as { session?: unknown } | undefined)?.session);
+			if (session) {
+				this.upsertSession(session);
+				await this.openSession(session.id);
+			}
+		} catch (error) {
+			// 以前被调用方 catch 吞掉无感知；补 notice 后仍抛出保持调用方语义。
+			this.notice(error);
+			throw error;
 		}
 	}
 
 	async openSession(sessionId: string): Promise<void> {
+		const sameSession = this.state.activeSessionId === sessionId;
 		this.setState({
 			activeSessionId: sessionId,
-			transcript: EMPTY_TRANSCRIPT,
-			sessionState: undefined,
-			question: undefined,
+			// 重连对齐重开同一会话时保留现有转写（含 live 流式与排队条目），
+			// 历史回来后 mergeHistory 合并；切会话才清空。
+			transcript: sameSession ? this.state.transcript : EMPTY_TRANSCRIPT,
+			sessionState: sameSession ? this.state.sessionState : undefined,
+			question: sameSession ? this.state.question : undefined,
 			historyLoading: true,
 		});
 		try {
@@ -272,26 +302,105 @@ export class AppStore {
 		}
 	}
 
-	async sendPrompt(text: string): Promise<void> {
+	/**
+	 * 发送一律入队：在线立即发，离线/重连中排队等上线自动发。
+	 * 乐观条目立即上屏并带排队状态；不再抛错，失败落在条目本身。
+	 */
+	sendPrompt(text: string): void {
 		const sessionId = this.state.activeSessionId;
 		const trimmed = text.trim();
 		if (!sessionId || !trimmed) return;
-		this.setState({ transcript: appendLocalUserMessage(this.state.transcript, trimmed) });
-		await this.supervisor.request("session.prompt", { text: trimmed }, sessionId);
+		const id = `${Date.now()}-${this.queueCounter++}`;
+		this.setState({
+			transcript: appendLocalUserMessage(this.state.transcript, trimmed, Date.now(), `local-${id}`),
+			outbox: [...this.state.outbox, { id, sessionId, text: trimmed, status: "queued" }],
+		});
+		void this.flushOutbox();
+	}
+
+	/** 取消排队/放弃失败条目：队列与乐观条目一起移除。发送中不可取消。 */
+	cancelQueuedPrompt(id: string): void {
+		const item = this.state.outbox.find((entry) => entry.id === id);
+		if (!item || item.status === "sending") return;
+		this.setState({
+			outbox: this.state.outbox.filter((entry) => entry.id !== id),
+			transcript:
+				item.sessionId === this.state.activeSessionId
+					? removeLocalUserMessage(this.state.transcript, `local-${id}`)
+					: this.state.transcript,
+		});
+	}
+
+	/** 人工重试失败条目：复用同一乐观条目（不重复上屏），在线立即发。 */
+	retryQueuedPrompt(id: string): void {
+		this.setState({
+			outbox: this.state.outbox.map((entry) =>
+				entry.id === id && entry.status === "failed" ? { ...entry, status: "queued", error: undefined } : entry,
+			),
+		});
+		void this.flushOutbox();
+	}
+
+	/**
+	 * 按序发送队列。确定没送达（没上线/桌面离线）退回 queued 等下次
+	 * 上线；结果未知（超时/断线）标 failed 停自动重发，防桌面执行两遍，
+	 * 由用户看条目状态决定重试。任一条目失败即停本轮，保持顺序。
+	 */
+	private async flushOutbox(): Promise<void> {
+		if (this.flushingOutbox || this.state.link.status !== "online") return;
+		this.flushingOutbox = true;
+		try {
+			for (;;) {
+				const next = this.state.outbox.find((entry) => entry.status === "queued");
+				if (!next || this.state.link.status !== "online") return;
+				this.patchOutbox(next.id, { status: "sending", error: undefined });
+				try {
+					await this.supervisor.request("session.prompt", { text: next.text }, next.sessionId);
+					this.setState({ outbox: this.state.outbox.filter((entry) => entry.id !== next.id) });
+				} catch (error) {
+					const classified = classifyError(error);
+					if (classified.definitelyNotSent) {
+						this.patchOutbox(next.id, { status: "queued" });
+					} else {
+						this.patchOutbox(next.id, { status: "failed", error: classified });
+						this.notice(error);
+					}
+					return;
+				}
+			}
+		} finally {
+			this.flushingOutbox = false;
+		}
+	}
+
+	private patchOutbox(id: string, patch: Partial<QueuedPrompt>): void {
+		this.setState({
+			outbox: this.state.outbox.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)),
+		});
 	}
 
 	async abortSession(): Promise<void> {
 		const sessionId = this.state.activeSessionId;
 		if (!sessionId) return;
-		await this.supervisor.request("session.abort", undefined, sessionId);
+		try {
+			await this.supervisor.request("session.abort", undefined, sessionId);
+		} catch (error) {
+			this.notice(error);
+			throw error;
+		}
 	}
 
 	async configureModel(modelKey: string): Promise<void> {
 		const sessionId = this.state.activeSessionId;
 		if (!sessionId) return;
-		const payload = await this.supervisor.request("session.configure", { modelKey }, sessionId);
-		const state = readSessionState((payload as { state?: unknown } | undefined)?.state);
-		this.setState({ sessionState: state });
+		try {
+			const payload = await this.supervisor.request("session.configure", { modelKey }, sessionId);
+			const state = readSessionState((payload as { state?: unknown } | undefined)?.state);
+			this.setState({ sessionState: state });
+		} catch (error) {
+			this.notice(error);
+			throw error;
+		}
 	}
 
 	async respondQuestion(
@@ -301,7 +410,12 @@ export class AppStore {
 	): Promise<void> {
 		const sessionId = this.state.activeSessionId;
 		if (!sessionId) return;
-		await this.supervisor.request("session.respond", { requestId, cancelled, answers }, sessionId);
+		try {
+			await this.supervisor.request("session.respond", { requestId, cancelled, answers }, sessionId);
+		} catch (error) {
+			this.notice(error);
+			throw error;
+		}
 		if (this.state.question?.requestId === requestId) this.setState({ question: undefined });
 	}
 
@@ -319,6 +433,8 @@ export class AppStore {
 		if (link.status === "online" && !this.wasOnline) {
 			this.wasOnline = true;
 			void this.refreshAfterOnline();
+			// 排队消息不等列表/历史对齐完，上线即按序发出。
+			void this.flushOutbox();
 		} else if (link.status !== "online") {
 			this.wasOnline = false;
 		}
@@ -328,7 +444,8 @@ export class AppStore {
 			clearPairedDevice();
 			this.election?.stop("unpaired");
 			this.election = undefined;
-			this.setState({ tabRole: "none" });
+			// 配对已撤销，排队消息永远发不出去，清队列免得误以为还会发。
+			this.setState({ tabRole: "none", outbox: [] });
 		}
 	}
 
@@ -373,8 +490,18 @@ export class AppStore {
 		if (this.state.activeSessionId !== sessionId) return;
 		const record = payload as { hasMore?: unknown; state?: unknown } | undefined;
 		const state = readSessionState(record?.state);
+		// 合并而非整表替换：保留未落定 live、排队/失败乐观条目与本地
+		// 已落定尾条（见 mergeHistory 取舍）。切回某会话时其排队条目
+		// 不在当前转写里，先补回再合并，历史已包含的会被抵消。
+		let transcript = this.state.transcript;
+		for (const item of this.state.outbox) {
+			if (item.sessionId !== sessionId) continue;
+			if (!transcript.entries.some((entry) => entry.id === `local-${item.id}`)) {
+				transcript = appendLocalUserMessage(transcript, item.text, Date.now(), `local-${item.id}`);
+			}
+		}
 		this.setState({
-			transcript: applyHistory(readTranscriptEntries(payload), record?.hasMore === true),
+			transcript: mergeHistory(transcript, readTranscriptEntries(payload), record?.hasMore === true),
 			sessionState: state,
 			question: state.pendingQuestion ?? this.state.question,
 		});
@@ -449,7 +576,7 @@ export class AppStore {
 	}
 
 	private notice(error: unknown): void {
-		this.setState({ notice: error instanceof Error ? error.message : String(error) });
+		this.setState({ notice: classifyError(error) });
 	}
 
 	private setState(patch: Partial<AppState>): void {
