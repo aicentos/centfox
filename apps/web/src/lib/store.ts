@@ -7,6 +7,7 @@ import {
 	type RemoteProjectSummary,
 	type RemoteQuestionAnswer,
 	type RemoteQuestionRequest,
+	type RemoteScreenStatus,
 	type RemoteSessionState,
 	type RemoteSessionSummary,
 	readDeviceStatus,
@@ -17,6 +18,7 @@ import {
 	readModelOptions,
 	readProjectSummaries,
 	readQuestionRequest,
+	readScreenStatus,
 	readSessionState,
 	readSessionSummaries,
 	readSessionSummary,
@@ -73,6 +75,8 @@ export interface AppState {
 	readonly question: RemoteQuestionRequest | undefined;
 	/** 各会话待答提问（含非当前会话）：本地通知正文与侧栏状态要用。 */
 	readonly questionBySession: Readonly<Record<string, RemoteQuestionRequest>>;
+	/** 远程桌面状态（screen.subscribe 应答与 screen.status 事件）；未订阅为 undefined。 */
+	readonly screenStatus: RemoteScreenStatus | undefined;
 	/** 已分类的错误：UI 按 kind 显示人话，detail 降级诊断小字。 */
 	readonly notice: ClassifiedError | undefined;
 	readonly outbox: readonly QueuedPrompt[];
@@ -95,6 +99,7 @@ const INITIAL_STATE: AppState = {
 	models: [],
 	question: undefined,
 	questionBySession: {},
+	screenStatus: undefined,
 	notice: undefined,
 	outbox: [],
 };
@@ -480,6 +485,19 @@ export class AppStore {
 		return typeof result === "string" ? result : undefined;
 	}
 
+	/**
+	 * 远程桌面订阅：桌面只在订阅期间捕获屏幕。老桌面不声明 screen
+	 * 标志时绝不发这个 method（会断链），返回 undefined 由 UI 提示更新。
+	 * cursor 不请求：浏览器画面里有真实光标，不需要自己画指针。
+	 */
+	async subscribeScreen(active: boolean): Promise<RemoteScreenStatus | undefined> {
+		if (this.state.deviceStatus?.screen !== true) return undefined;
+		const payload = await this.supervisor.request("screen.subscribe", { active });
+		const status = readScreenStatus(payload);
+		this.setState({ screenStatus: active ? status : undefined });
+		return status;
+	}
+
 	private handleLinkStatus(link: LinkSnapshot): void {
 		this.setState({ link });
 		if (link.status === "online" && !this.wasOnline) {
@@ -489,6 +507,8 @@ export class AppStore {
 			void this.flushOutbox();
 		} else if (link.status !== "online") {
 			this.wasOnline = false;
+			// 断线后桌面忘了订阅；重连后由桌面视图重新 subscribe。
+			if (this.state.screenStatus) this.setState({ screenStatus: undefined });
 		}
 		if (link.status === "revoked") {
 			// 桌面已撤销：本地凭据作废，清掉免得下次还拿它连；其他标签
@@ -615,6 +635,11 @@ export class AppStore {
 						this.setState({ question: undefined });
 					}
 				}
+				return;
+			}
+			case "screen.status": {
+				const status = readScreenStatus(event.payload);
+				if (status) this.setState({ screenStatus: status });
 				return;
 			}
 			case "session.resync":

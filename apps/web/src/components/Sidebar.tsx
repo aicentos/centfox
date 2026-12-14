@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Bell, BellOff, BellRing, MessageSquare, PanelLeftClose, Pin, Plus, RefreshCw, Search, Unplug, X } from "lucide-react";
+import { Bell, BellOff, BellRing, MessageSquare, Monitor, PanelLeftClose, Pin, Plus, RefreshCw, Search, Unplug, X } from "lucide-react";
 import type { MessageKey } from "../lib/i18n";
 import type { NotificationToggleState } from "../lib/notifications";
 import { filterSessions, formatSessionDate, projectFacets, relativeTime } from "../lib/session-list";
@@ -24,6 +24,9 @@ interface SidebarProps {
 	/** 本地通知开关态；unsupported 时不渲染。点击才申请权限。 */
 	readonly notifyState: NotificationToggleState;
 	readonly onToggleNotify: () => void;
+	/** 远程桌面入口；次标签不持有控制通道时禁用并靠状态区说明。 */
+	readonly desktopOpen: boolean;
+	readonly onOpenDesktop: () => void;
 }
 
 const STATUS_KEYS: Record<LinkStatus, MessageKey> = {
@@ -50,6 +53,8 @@ export function Sidebar({
 	onToggleLang,
 	notifyState,
 	onToggleNotify,
+	desktopOpen,
+	onOpenDesktop,
 }: SidebarProps) {
 	const { link, sessions, projects, activeSessionId, device, deviceStatus, tabRole } = state;
 	const online = link.status === "online";
@@ -139,6 +144,18 @@ export function Sidebar({
 					<RefreshCw size={14} aria-hidden /> {t.reconnectNow}
 				</button>
 			) : null}
+
+			<button
+				type="button"
+				className={`desktop-entry${desktopOpen ? " active" : ""}`}
+				onClick={onOpenDesktop}
+				disabled={otherTab || electing}
+				aria-pressed={desktopOpen}
+				title={otherTab ? t.statusOtherTab : t.remoteDesktop}
+			>
+				<Monitor size={15} aria-hidden />
+				<span>{t.remoteDesktop}</span>
+			</button>
 
 			{state.sessionsLoaded && sessions.length > 0 ? (
 				<div className="session-tools">

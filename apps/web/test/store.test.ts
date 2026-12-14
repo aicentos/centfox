@@ -371,3 +371,55 @@ describe("AppStore 非当前会话状态（本地通知数据源）", () => {
 		expect(store.getState().sessions[0]?.status).toBe("completed");
 	});
 });
+
+describe("AppStore 远程桌面订阅门控", () => {
+	it("无 screen 标志不发 screen.subscribe；有标志订阅并记录状态，事件更新", async () => {
+		const connection = new FakeConnection();
+		const store = new AppStore({ createConnection: () => connection, createTabElection: () => undefined });
+		store.pair(device);
+		connection.listener?.({ type: "state", state: "online" });
+		await vi.waitFor(() => expect(store.getState().sessionsLoaded).toBe(true));
+
+		// 还没收到 device.status（或老桌面不声明 screen）：绝不发这个 method。
+		expect(await store.subscribeScreen(true)).toBeUndefined();
+		expect(connection.calls.some((c) => c.method === "screen.subscribe")).toBe(false);
+
+		connection.listener?.({
+			type: "remote-event",
+			event: {
+				type: "event",
+				eventId: "d1",
+				sequence: 1,
+				name: "device.status",
+				payload: {
+					deviceName: "Mac",
+					lanEndpoints: [],
+					relayEnabled: true,
+					runningSessionCount: 0,
+					screen: true,
+					desktopControl: true,
+				},
+			},
+		});
+		expect(store.getState().deviceStatus?.screen).toBe(true);
+
+		// FakeConnection 对未知 method 返回 {}，状态解析不出但请求确实发出。
+		await store.subscribeScreen(true);
+		expect(connection.calls.some((c) => c.method === "screen.subscribe")).toBe(true);
+
+		connection.listener?.({
+			type: "remote-event",
+			event: {
+				type: "event",
+				eventId: "d2",
+				sequence: 2,
+				name: "screen.status",
+				payload: { screen: "permission_denied", input: "permission_denied" },
+			},
+		});
+		expect(store.getState().screenStatus).toEqual({ screen: "permission_denied", input: "permission_denied" });
+
+		await store.subscribeScreen(false);
+		expect(store.getState().screenStatus).toBeUndefined();
+	});
+});

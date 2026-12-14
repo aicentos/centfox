@@ -7,6 +7,7 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			"@centfox/remote-control": fileURLToPath(new URL("../../packages/remote-control/src/index.ts", import.meta.url)),
+			"@centfox/remote-desktop": fileURLToPath(new URL("../../packages/remote-desktop/src/index.ts", import.meta.url)),
 		},
 	},
 	test: {

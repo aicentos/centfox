@@ -150,6 +150,32 @@ const zh = {
 	notifyQuestion: "Agent 在等你回答",
 	notifyFinished: "会话已完成",
 	notifyFailed: "会话出错了",
+	remoteDesktop: "远程桌面",
+	desktopClose: "关闭远程桌面",
+	desktopConnecting: "正在连接桌面画面…",
+	desktopLive: "画面已连接",
+	desktopTakeoverNote: "打开画面会接管这个配对的远程桌面，手机端正在看的画面会断开。",
+	desktopNotAllowed:
+		"这个浏览器的远程控制还没打开。请在电脑上的 Centfox「设置 → 远程连接」里，打开这个浏览器的「远程控制」。",
+	desktopOffline: "电脑在线时，这里会显示它的屏幕。",
+	desktopUpdate: "请把电脑上的 Centfox 更新到最新版本，才能在浏览器里查看它的屏幕。",
+	desktopScreenPermission:
+		"电脑还没允许 Centfox 录制屏幕。请在 Mac 的「系统设置 → 隐私与安全性 → 屏幕录制」里打开 Centfox，然后重启 Centfox。授权后这里会自动恢复。",
+	desktopUnavailable: "电脑没能共享屏幕。可以点重试，或关闭本页后重新打开。",
+	desktopInputPermission:
+		"只能看、不能操作：请在 Mac 的「系统设置 → 隐私与安全性 → 辅助功能」里允许 Centfox，鼠标和键盘才会生效。",
+	desktopInputUnsupported: "只能看、不能操作：这台电脑不支持远程操作。",
+	desktopIceFailed:
+		"没能与电脑直连（当前网络无法打洞，且没有中转服务器兜底）。聊天不受影响；换一个网络，或确认电脑与浏览器不在严格 NAT 后面，再重试。",
+	desktopNoOffer: "桌面没有响应画面请求。确认电脑开机、Centfox 在运行且云端访问已开启，再重试。",
+	desktopSignalingFailed: "连不上画面的信令通道（可能已在别处打开，或桌面离线）。关掉别处的画面后重试。",
+	desktopEnded: "桌面已结束画面共享。",
+	desktopDisconnected: "画面连接中断，正在等待恢复…",
+	desktopRetry: "重试",
+	desktopFullscreen: "全屏",
+	desktopKeyboard: "键盘",
+	desktopHint:
+		"点击画面后可用鼠标和键盘操作，滚轮滚动、右键打开菜单。浏览器保留组合键（Ctrl/⌘+W、T、N，⌘+Q、Alt+Tab 等）无法转发到桌面。",
 } as const;
 
 export type MessageKey = keyof typeof zh;
@@ -317,6 +343,35 @@ const en: Record<MessageKey, string> = {
 	notifyQuestion: "The agent is waiting for your answer",
 	notifyFinished: "Session finished",
 	notifyFailed: "Session ran into an error",
+	remoteDesktop: "Remote desktop",
+	desktopClose: "Close remote desktop",
+	desktopConnecting: "Connecting to the desktop screen…",
+	desktopLive: "Screen connected",
+	desktopTakeoverNote:
+		"Opening the screen takes over this pairing's remote desktop; a phone watching it will be disconnected.",
+	desktopNotAllowed:
+		"Remote control is off for this browser. Turn it on in Centfox on your computer: Settings → Remote access → this browser.",
+	desktopOffline: "Your computer's screen shows here once it is online.",
+	desktopUpdate: "Update Centfox on your computer to see its screen from this browser.",
+	desktopScreenPermission:
+		"Your computer hasn't let Centfox record its screen yet. On the Mac, open System Settings → Privacy & Security → Screen Recording, turn on Centfox, then restart Centfox. This page recovers on its own once allowed.",
+	desktopUnavailable: "Your computer couldn't share its screen. Retry, or close this page and open it again.",
+	desktopInputPermission:
+		"View only: mouse and keyboard won't reach the computer until Centfox is allowed in System Settings → Privacy & Security → Accessibility on the Mac.",
+	desktopInputUnsupported: "View only: this computer can't be operated remotely.",
+	desktopIceFailed:
+		"Couldn't connect directly to your computer (this network blocks peer-to-peer, and there is no relay fallback). Chats still work; try another network, or check that neither side sits behind a strict NAT, then retry.",
+	desktopNoOffer:
+		"The desktop didn't answer the screen request. Make sure the computer is on, Centfox is running, and cloud access is enabled, then retry.",
+	desktopSignalingFailed:
+		"Couldn't reach the screen signaling channel (it may be open elsewhere, or the desktop is offline). Close the other view and retry.",
+	desktopEnded: "The desktop ended screen sharing.",
+	desktopDisconnected: "Screen connection interrupted, waiting to recover…",
+	desktopRetry: "Retry",
+	desktopFullscreen: "Fullscreen",
+	desktopKeyboard: "Keyboard",
+	desktopHint:
+		"Click the picture to use mouse and keyboard; scroll with the wheel, right-click for menus. Browser-reserved shortcuts (Ctrl/⌘+W, T, N, ⌘+Q, Alt+Tab, …) can't be forwarded to the desktop.",
 };
 
 export function messages(lang: Lang): Record<MessageKey, string> {
