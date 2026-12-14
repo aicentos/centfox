@@ -16,19 +16,19 @@ type Meta = { title: string; description: string };
 export const ROUTE_META: Record<RoutePath, Record<Lang, Meta>> = {
 	"/": {
 		zh: {
-			title: "星轨 Centfox：开源 AI Agent，写代码、做设计、处理文档",
+			title: "Centfox：Aicentos 桌面 AI Agent，写代码、做设计、处理文档",
 			description:
-				"星轨 Centfox 是开源的桌面 AI Agent，支持 macOS、Windows 和 Linux。它能读代码、跑命令、审阅改动、用 Git 提交，还能设计真实的 React 页面，并处理文档、表格与演示文稿。装在你自己的电脑上，用你自己的模型。",
+				"Centfox 是 Aicentos 的桌面 AI Agent 客户端，支持 macOS、Windows 和 Linux。粘贴 Aicentos Key 即用，双协议接入并自动拉取模型；它能读代码、跑命令、审阅改动、用 Git 提交，还能设计真实的 React 页面，并处理文档、表格与演示文稿。",
 		},
 		en: {
-			title: "Centfox: an open-source AI agent for code, design and documents",
+			title: "Centfox: the Aicentos desktop AI agent for code, design and documents",
 			description:
-				"Centfox is an open-source desktop AI agent for macOS, Windows and Linux. It reads code, runs commands, reviews diffs, commits with Git, designs real React pages, and works through documents, spreadsheets and decks — on your own machine, with your own models.",
+				"Centfox is the Aicentos desktop AI agent client for macOS, Windows and Linux. Paste your Aicentos key and go — both protocols, models loaded automatically. It reads code, runs commands, reviews diffs, commits with Git, designs real React pages, and works through documents, spreadsheets and decks.",
 		},
 	},
 	"/features": {
 		zh: {
-			title: "功能 · 星轨 Centfox",
+			title: "功能 · Centfox",
 			description: "日常事务、编程协作、多形态回答、批量任务、能力广场、并行工作流与主动澄清。",
 		},
 		en: {
@@ -39,7 +39,7 @@ export const ROUTE_META: Record<RoutePath, Record<Lang, Meta>> = {
 	},
 	"/download": {
 		zh: {
-			title: "下载 · 星轨 Centfox",
+			title: "下载 · Centfox",
 			description: "macOS、Windows、Linux 桌面客户端与手机端，免费开源，无需注册。",
 		},
 		en: {
@@ -49,7 +49,7 @@ export const ROUTE_META: Record<RoutePath, Record<Lang, Meta>> = {
 	},
 	"/about": {
 		zh: {
-			title: "关于 · 星轨 Centfox",
+			title: "关于 · Centfox",
 			description: "Centfox 从哪里开始、是什么、为什么选择开源，以及我们要去的地方。",
 		},
 		en: {

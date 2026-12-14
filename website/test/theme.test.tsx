@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { initTheme, useTheme } from "../src/app/theme";
 
 /**
- * 主题是站点级状态：页头切一次，所有依赖它的区块（产品截图、社群海报）都要换。
+ * 主题是站点级状态：页头切一次，所有依赖它的区块（产品截图）都要换。
  * 之前每个 useTheme 各持一份 useState，切主题后图不变——这条用例守的就是那个回归。
  */
 

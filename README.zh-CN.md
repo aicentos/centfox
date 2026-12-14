@@ -6,10 +6,10 @@
 > 以下为 Centfox 原始文档。
 
 <p align="center">
-  <img src="docs/assets/banner-zh.webp" alt="Centfox 星轨——开源 Agent，为真实工作而生">
+  <img src="docs/assets/banner-zh.webp" alt="Centfox——Aicentos 开源桌面 AI Agent，为真实工作而生">
 </p>
 
-<h1 align="center">Centfox · 星轨</h1>
+<h1 align="center">Centfox</h1>
 
 <p align="center">
   面向真实工作的开源桌面 AI Agent——本地优先、可扩展、由你掌控。
@@ -27,7 +27,7 @@
   <a href="README.md">English</a> ·
   <a href="https://centfox.aicentos.com/#download">下载</a> ·
   <a href="https://centfox.aicentos.com/docs/getting-started/">快速开始</a> ·
-  <a href="https://github.com/maomaochong-ai/open-astravia/discussions">社区讨论</a> ·
+  <a href="https://github.com/aicentos/centfox/discussions">社区讨论</a> ·
   <a href="CONTRIBUTING.zh-CN.md">参与贡献</a>
 </p>
 
@@ -68,9 +68,9 @@ Centfox 把模型、项目文件、本机工具和可复用能力放进同一个
 需要 **Bun 1.3+** 与 **Node.js 20+**。
 
 ```bash
-git clone https://github.com/maomaochong-ai/open-astravia.git
-cd open-centfox
-git switch dev
+git clone https://github.com/aicentos/centfox.git
+cd centfox
+git switch centfox
 bun install
 cd apps/desktop
 bun run dev
@@ -297,9 +297,9 @@ bun run test:pkg <package-name>  # 定向包测试
 bun run test:changed             # 运行当前 diff 影响的测试
 ```
 
-Pull Request 发往 **`dev`** 分支。贡献地图、测试要求与评审门槛见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md)。架构与 Agent 协作规则见 [`AGENTS.md`](AGENTS.md)。
+Pull Request 发往 **`centfox`** 分支（`main` 是干净的上游镜像）。贡献地图、测试要求与评审门槛见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md)。架构与 Agent 协作规则见 [`AGENTS.md`](AGENTS.md)。
 
-问题与早期想法请发到 [GitHub Discussions](https://github.com/maomaochong-ai/open-astravia/discussions)。安全漏洞请通过 [GitHub Security Advisories](https://github.com/maomaochong-ai/open-astravia/security/advisories/new) 私下报告。
+问题与早期想法请发到 [GitHub Discussions](https://github.com/aicentos/centfox/discussions)。安全漏洞请通过 [GitHub Security Advisories](https://github.com/aicentos/centfox/security/advisories/new) 私下报告。
 
 ## 文档
 
@@ -314,34 +314,9 @@ Pull Request 发往 **`dev`** 分支。贡献地图、测试要求与评审门�
 
 文档站同时提供 [`llms.txt`](https://centfox.aicentos.com/docs/llms.txt)、[`llms-full.txt`](https://centfox.aicentos.com/docs/llms-full.txt)，以及每页的 Markdown 版本，方便 Agent 消费。
 
-## 加入社群
-
-扫码加入，交流使用经验、反馈问题、获取版本动态。
-
-<p align="center">
-  <table width="100%" style="border-collapse:separate;border-spacing:16px 0;">
-    <tr>
-      <td align="center" style="border:1px solid #d0d7de;border-radius:12px;padding:20px 16px;background:#f6f8fa;vertical-align:top;">
-        <div style="display:inline-block;padding:3px 10px;border-radius:20px;background:#12b7f5;color:#fff;font-size:12px;font-weight:600;margin-bottom:12px;">QQ</div><br />
-        <img src="docs/assets/community/qq-group.png" width="200" alt="QQ 群" style="border-radius:6px;" /><br />
-        <p style="margin:12px 0 0 0;font-weight:600;font-size:15px;">QQ 官方群</p>
-        <p style="margin:4px 0 0 0;color:#656d76;font-size:13px;">日常交流 · 问题反馈</p>
-      </td>
-      <td align="center" style="border:1px solid #d0d7de;border-radius:12px;padding:20px 16px;background:#f6f8fa;vertical-align:top;">
-        <div style="display:inline-block;padding:3px 10px;border-radius:20px;background:#07c160;color:#fff;font-size:12px;font-weight:600;margin-bottom:12px;">微信</div><br />
-        <img src="docs/assets/community/wechat-group.png" width="200" alt="微信群" style="border-radius:6px;" /><br />
-        <p style="margin:12px 0 0 0;font-weight:600;font-size:15px;">微信官方群</p>
-        <p style="margin:4px 0 0 0;color:#656d76;font-size:13px;">版本更新 · 内测招募</p>
-      </td>
-    </tr>
-  </table>
-</p>
-
-需要可检索的长讨论仍请发到 [GitHub Discussions](https://github.com/maomaochong-ai/open-astravia/discussions)；漏洞请走 [GitHub Security Advisories](https://github.com/maomaochong-ai/open-astravia/security/advisories/new)，不要发在群里。
-
 ## 致谢与许可
 
-**特别致谢 [Open Vetta](https://github.com/openvetta/open-vetta)。** Centfox 是它的衍生项目：桌面应用、智能体团队运行时、插件 SDK、主题系统与预设插件都源自该项目，在此之上完成了品牌化、本地化与大量功能扩展。没有 Open Vetta 打下的基础，就没有今天的 Centfox；其版权与 Apache-2.0 许可条款一并保留，完整署名见 [`NOTICE`](NOTICE)。
+**特别致谢 [Open Astravia](https://github.com/maomaochong-ai/open-astravia) 与 [Open Vetta](https://github.com/openvetta/open-vetta)。** Centfox 基于 Open Astravia 二次开发，而 Astravia 源自 Open Vetta：桌面应用、智能体团队运行时、插件 SDK、主题系统与预设插件都来自这一脉络，在此之上完成了 Aicentos 品牌化与大量功能扩展。没有这两个项目打下的基础，就没有今天的 Centfox；其版权与 Apache-2.0 许可条款一并保留，完整署名见 [`NOTICE`](NOTICE)。
 
 Centfox 同时也建立在更广泛的开源生态之上，包括 pi、Codex CLI、MCP、Electron、React、Bun、models.dev，以及 [`NOTICE`](NOTICE) 中列出的项目。完整第三方清单与原始版权声明以该文件为准。
 
@@ -349,20 +324,3 @@ Centfox 同时也建立在更广泛的开源生态之上，包括 pi、Codex CLI
 
 - **友情链接：** [LINUX DO](https://linux.do/) - 一个面向技术爱好者的中文社区。
 
-## 贡献者
-
-感谢每一位为 Centfox 做出贡献的人。想加入的话，从 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) 开始。
-
-<a href="https://github.com/maomaochong-ai/open-astravia/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=maomaochong-ai/open-astravia" alt="Astravia 贡献者">
-</a>
-
-## Star 趋势
-
-<a href="https://www.star-history.com/?repos=maomaochong-ai%2Fopen-centfox&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=maomaochong-ai/open-astravia&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=maomaochong-ai/open-astravia&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=maomaochong-ai/open-astravia&type=date&legend=top-left" />
- </picture>
-</a>

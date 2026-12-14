@@ -1,4 +1,4 @@
-# 星轨 Centfox 官网
+# Centfox 官网
 
 官网源码。产品与下载信息以仓库根 [README.zh-CN.md](../README.zh-CN.md) 为准。
 
@@ -39,14 +39,14 @@ bun run test       # 组件渲染契约 + 资源守卫
 website/
 ├── index.html          # 唯一入口：主题预设 + <div id="root">
 ├── vite.config.ts      # React 插件、单入口构建、无扩展名路由回落
-├── public/             # 原样复制的静态资源（截图、二维码、插件图标、字体）
+├── public/             # 原样复制的静态资源（截图、插件图标、字体）
 ├── src/
 │   ├── main.tsx        # 挂载 + 按路由选页面
 │   ├── app/
 │   │   ├── router.ts   # 路由表、标题描述、navigate、useRoutePath
 │   │   ├── theme.ts    # 深浅主题（localStorage + 系统偏好）
 │   │   ├── ui.tsx      # Link / ExternalLink / 图标集 / 滚动显现
-│   │   └── layout.tsx  # 页头（胶囊导航）、页脚（链接 + 社群二维码）
+│   │   └── layout.tsx  # 页头（胶囊导航）、页脚（链接）
 │   ├── pages/          # home / features / download / about
 │   ├── lib/            # 下载平台解析、手机端链接（纯函数，便于单测）
 │   └── style.css       # 设计令牌与全部样式
@@ -63,7 +63,7 @@ website/
 - 字体：标题 Hanken Grotesk（变量字重 300–800），代码与数字 IBM Plex Mono，两者都随包提供
 - 动效克制：滚动显现 14px 位移；分段切换只做 0.16s 淡入；首屏服务商条是 30s 循环跑马灯；`prefers-reduced-motion` 下全部关闭
 - 主题切换不做颜色过渡（半透明表面逐层插值会闪白）
-- **主题是站点级 store**：`app/theme.ts` 用 `useSyncExternalStore`，所有 `useTheme()` 共享同一份状态；切主题会同步 `data-theme`、`<meta name=theme-color>`、localStorage 与依赖主题的图片（走查里的产品截图、页脚社群海报）。新增主题相关图片时不要再各自 `useState`
+- **主题是站点级 store**：`app/theme.ts` 用 `useSyncExternalStore`，所有 `useTheme()` 共享同一份状态；切主题会同步 `data-theme`、`<meta name=theme-color>`、localStorage 与依赖主题的图片（走查里的产品截图）。新增主题相关图片时不要再各自 `useState`
 - 首页模块节奏对齐参考站：首屏 688px、承诺段两栏（文案 535 / 三列 681）、走查段左栏 284 + 右栏窗口 640、生态段左文案 + 中心角色 + 右三段面板、知识库右栏文件卡 + 角色、收尾左文右拼贴
 - 角色素材：原图是奶油底的工作室照片，**在生成阶段就抠成透明并裁掉留白**，页面上只负责加投影与背后一圈暖光；不要退回「整块奶油色卡片」的旧做法
 - 品牌图标：统一取 `brand-logo/v1/icon.png`（暗色星环 + 吉祥物），同样先裁掉透明留白再按 512/180/128/32 输出；导航、页脚、favicon、apple-touch-icon、聊天头像与轨道中心用同一张
@@ -78,7 +78,7 @@ website/
   为什么不自己算：影棚地面与石台都接近白底/深底，颜色阀值要么留下地板要么把石台削掉；模型抠图能分清半透明边、毛发与石台。
   源图与脚本不落户仓库；新增或删除图片必须同步更新引用，`test/no-zombie-assets.test.ts` 会拦住没人用的图
 - **分段切换**：页面内用 `useState` 控制，只切内容不换路由；新增分段要同时更新可访问属性（`role="tab"` / `aria-selected`）
-- **品牌叙事（重要）**：官网**不得出现**任何竞品名称或「基于某产品改造」「源于 / 复用某产品」等表述。星轨定位为独立自研产品。这条由 `test/site-sections.test.ts` 的品牌口径用例守着
+- **品牌叙事（重要）**：Centfox 定位为 Aicentos 的桌面 AI Agent 客户端，官网 GitHub 入口统一指向 `aicentos/centfox`（仓库私有，不拉取/展示 Star 数）；上游署名只在 about 页保留一处「基于 Open Astravia」链接，其余页面不出现上游仓库链接。这条由 `test/site-sections.test.ts` 的品牌口径用例守着
 - **品牌图标**：统一用 `Desktop/maomaochong-pet/brand-logo/v2/icon-1024.png`（暗底圆角 + 角色），导出 `banner-rounded.png`（128，导航与页脚）、`favicon.png`（512）、`favicon-32.png`、`apple-touch-icon.png`（180）与 `mascot/icon.webp`（256，轨道中心、问答头像）。
 - **收尾拼贴**：`3 + 2` 马赛克，`grid-template-rows` 必须写 px（用 1fr/auto 时 `img{height:100%}` 会退回自身 520px 把行撑开）；角色用 `object-fit: contain`，卡片底色是一圈暖光而不是实底
 - **升级版本号**（发版后）：由 `desktop-release` 自动跑 `scripts/release/bump-website-version.mjs`，改齐 4 个文件

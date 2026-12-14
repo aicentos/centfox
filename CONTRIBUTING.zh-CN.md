@@ -6,7 +6,7 @@
 
 最有杠杆的贡献通常是一个目录——插件、Skill、主题、市场条目或文档页——而不是框架重写。本文说明每类改动该放哪里，以及 PR 要过的门槛。
 
-提问、半成型想法、「这个项目还维护吗」请走 [GitHub Discussions](https://github.com/maomaochong-ai/open-astravia/discussions)，不要开 Issue。
+提问、半成型想法、「这个项目还维护吗」请走 [GitHub Discussions](https://github.com/aicentos/centfox/discussions)，不要开 Issue。
 
 ---
 
@@ -22,7 +22,7 @@
 | 翻译界面文案 | i18n 词条 | 桌面端语言包；用户可见文案不得硬编码 | 一个 PR |
 | 修 bug 或加产品功能 | 代码 | 已经拥有该行为的 `apps/` 或 `packages/` | 正常 PR |
 
-拿不准自己属于哪一行，先开 [Discussion](https://github.com/maomaochong-ai/open-astravia/discussions/new?category=ideas)。
+拿不准自己属于哪一行，先开 [Discussion](https://github.com/aicentos/centfox/discussions/new?category=ideas)。
 
 ---
 
@@ -31,9 +31,9 @@
 最短路径见 [`QUICKSTART.zh-CN.md`](QUICKSTART.zh-CN.md)。摘要：
 
 ```bash
-git clone https://github.com/maomaochong-ai/open-astravia.git
-cd open-centfox
-git checkout dev
+git clone https://github.com/aicentos/centfox.git
+cd centfox
+git checkout centfox
 bun install                 # 需要 Bun 1.3+
 cd apps/desktop
 bun run dev                 # Vite renderer + Electron，数据在 ~/.centfox-dev
@@ -45,7 +45,7 @@ bun run dev                 # Vite renderer + Electron，数据在 ~/.centfox-de
 
 ## Pull Request
 
-PR 请发到 **`dev`**，不要发到 `main`。`dev` 是集成分支，`main` 是较慢的快照。
+PR 请发到 **`centfox`**，不要发到 `main`。`centfox` 是承载全部 Centfox 改动的集成分支，`main` 是干净的上游镜像。
 
 - **一个 PR 只做一件事。** Skill + 重构 + 升依赖是三个 PR。
 - **填完整 PR 模板。** Why / Validation 留空会退回。
@@ -63,9 +63,8 @@ PR 请发到 **`dev`**，不要发到 `main`。`dev` 是集成分支，`main` �
 
 - 自动化只在 PR 上留**一条置顶评论**并原地更新，不会每次推送都新开一条。
 - 仓库成员、协作者、已贡献过的作者（`CONTRIBUTOR`）和受信任机器人通过约定检查后自动获得 `automerge` 标签；首次提交的外部贡献者与其他人由维护者手动加标签即表示同意合并。
-- 自动合并一律使用 squash，并合入 PR 自己的 base 分支（贡献走 `dev`）。它会等齐全部必需检查，且绝不合并 draft 或存在冲突的分支。
+- 自动合并一律使用 squash，并合入 PR 自己的 base 分支（贡献走 `centfox`）。它会等齐全部必需检查，且绝不合并 draft 或存在冲突的分支。
 - `do-not-merge` 才是粘性停止开关。移除 `automerge` **不会**停下 PR——下一次同步会把符合条件的 PR 重新标回。
-- `dev` 全绿后自动推进到 `main`；历史分叉时改为开 PR，要求用 merge commit 合并。
 - CodeRabbit 仍是第一轮 AI 审查，**不是**门禁：它的意见仅供参考，不会挡住合并。
 
 维护者需要的配置、开关、可选 PAT 与排障见 [`docs/dev/pr-automation.md`](docs/dev/pr-automation.md)。
@@ -102,7 +101,7 @@ PR 请发到 **`dev`**，不要发到 `main`。`dev` 是集成分支，`main` �
 
 ## 安全
 
-漏洞请通过 [GitHub Security Advisories](https://github.com/maomaochong-ai/open-astravia/security/advisories/new) 私下报告，不要开公开 Issue。详见 [`SECURITY.md`](SECURITY.md)。
+漏洞请通过 [GitHub Security Advisories](https://github.com/aicentos/centfox/security/advisories/new) 私下报告，不要开公开 Issue。详见 [`SECURITY.md`](SECURITY.md)。
 
 ---
 

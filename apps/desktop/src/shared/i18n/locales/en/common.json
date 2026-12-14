@@ -53,13 +53,13 @@
 		"close": "Close (Esc)"
 	},
 	"login": {
-		"oauthButton": "Authorize & Sign In",
+		"oauthButton": "Authorize",
 		"waitingTitle": "Waiting for browser authorization",
-		"waitingHint": "You'll be signed in automatically",
+		"waitingHint": "You'll continue automatically",
 		"reopen": "Open the link again",
 		"retry": "Authorize again",
 		"openFailed": "Couldn't open your browser. Please try again.",
-		"rejected": "This authorization link is no longer valid. Please sign in again."
+		"rejected": "This authorization link is no longer valid. Please authorize again."
 	},
 	"actionApproval": {
 		"reject": "Reject",
@@ -1133,11 +1133,11 @@
 			"theme": "Color theme"
 		},
 		"login": {
-			"title": "Sign in",
-			"subtitle": "Sign in for cloud features and subscription. You can skip and sign in later",
-			"optionalHint": "Optional — tap Next to continue",
-			"signedInTitle": "Signed in",
-			"signedInDesc": "Welcome back, {{name}}",
+			"title": "Set up your Aicentos Key",
+			"subtitle": "Add an Aicentos Key to use model services — no cloud account needed. You can skip and add it later in Settings",
+			"optionalHint": "Optional — tap Next to continue; add your Key later in Settings",
+			"signedInTitle": "Configured",
+			"signedInDesc": "Welcome, {{name}}",
 			"signedInFallback": "User"
 		},
 		"welcome": {

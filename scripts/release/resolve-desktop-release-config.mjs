@@ -105,12 +105,11 @@ export function resolveDesktopReleaseConfig(request = {}) {
 		pick("cloud_enabled", "CENTFOX_CLOUD_ENABLED"),
 		"cloud_enabled",
 	);
-	const cloudEnabled = configuredCloudEnabled || (releaseTarget === "github" ? "false" : "true");
+	// Centfox：lite 形态（cloud_enabled=false，只靠 Aicentos Key）是默认且
+	// 唯一形态，R2 发布 lite 包；不再强制 R2=商业版。
+	const cloudEnabled = configuredCloudEnabled || "false";
 	if (releaseTarget === "github" && cloudEnabled !== "false") {
 		throw new Error("GitHub Releases can only publish the open-source build (cloud_enabled=false)");
-	}
-	if (releaseTarget === "r2" && cloudEnabled !== "true") {
-		throw new Error("R2 can only publish the commercial build (cloud_enabled=true)");
 	}
 	const speechInput = parseFlag(pick("speech_input", "CENTFOX_SPEECH_INPUT_ENABLED"), "speech_input");
 
@@ -136,7 +135,7 @@ export function resolveDesktopReleaseConfig(request = {}) {
 		(eventName === "workflow_dispatch" && (channel === "test" || channel === "stable"));
 
 	const serverUrl = cloudEnabled === "true" ? pick("server_url", "CENTFOX_SERVER_URL") : "";
-	const siteUrl = cloudEnabled === "true" ? pick("site_url", "CENTFOX_SITE_URL") : "";
+	const siteUrl = pick("site_url", "CENTFOX_SITE_URL");
 	const marketplaceRepository = pick("marketplace_repository", "CENTFOX_OPEN_MARKETPLACE_REPOSITORY");
 	const marketplaceRef = pick("marketplace_ref", "CENTFOX_OPEN_MARKETPLACE_REF");
 	const tenant = pick("tenant", "CENTFOX_TENANT");

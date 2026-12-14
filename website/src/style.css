@@ -198,6 +198,11 @@ body {
 	z-index: 1;
 }
 
+/* Aicentos 接入段：标题块与三列要点之间留一档空白（promises 本身无上边距） */
+[data-section="aicentos"] .promises {
+	margin-top: 40px;
+}
+
 /* FAQ 段上下留白对齐参考站，标题到列表之间也留出同样的空白 */
 [data-section="faq"] {
 	padding-top: 96px;
@@ -599,20 +604,7 @@ code {
 	justify-self: end;
 }
 
-/* 只给读屏器的文字：页头星星数需要一个人能听懂的名字 */
-.sr-only {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	padding: 0;
-	margin: -1px;
-	overflow: hidden;
-	clip: rect(0, 0, 0, 0);
-	white-space: nowrap;
-	border: 0;
-}
-
-/* GitHub 入口：徽标 + 星形 + 数字三段 */
+/* GitHub 入口：静态徽标链接（仓库私有，不展示 Star 数） */
 .nav__gh {
 	display: inline-flex;
 	align-items: center;
@@ -636,20 +628,9 @@ code {
 	border-color: color-mix(in srgb, var(--fg) 22%, transparent);
 }
 
-/* GitHub 徽标：不参与悬停位移，否则会和旁边的数字一起抽动 */
+/* GitHub 徽标：不参与悬停位移 */
 .nav__gh-logo {
 	flex: none;
-}
-
-/* 星形小图标：用 accent 色，读起来是「图标 + 值」 */
-.nav__gh-star {
-	display: inline-flex;
-	align-items: center;
-	color: color-mix(in srgb, var(--accent) 75%, var(--fg-muted));
-}
-
-.nav__gh-count {
-	font-variant-numeric: tabular-nums;
 }
 
 .nav__theme {
@@ -4333,7 +4314,7 @@ code {
 
 .footer__grid {
 	display: grid;
-	grid-template-columns: 1.25fr 1.5fr 0.9fr;
+	grid-template-columns: 1.25fr 1.5fr;
 	gap: 48px;
 }
 
@@ -4407,62 +4388,6 @@ code {
 
 .footer__link-group a:hover {
 	color: var(--fg-strong);
-}
-
-.qr-row {
-	display: flex;
-	gap: 10px;
-}
-
-.qr-card {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 8px;
-	padding: 6px;
-	border: 1px solid var(--line-soft);
-	border-radius: 10px;
-	background: var(--surface);
-	transition: border-color 0.2s ease;
-}
-
-.qr-card:hover {
-	border-color: var(--line);
-}
-
-.qr-card__plate {
-	display: block;
-	padding: 4px;
-	border-radius: 7px;
-	background: #fff;
-}
-
-.qr-card__plate img {
-	display: block;
-	width: 62px;
-	height: 62px;
-}
-
-.qr-card__label {
-	display: inline-flex;
-	align-items: center;
-	gap: 5px;
-	font-size: 11px;
-	color: var(--fg-muted);
-}
-
-.qr-card__dot {
-	width: 6px;
-	height: 6px;
-	border-radius: 50%;
-}
-
-.qr-card__dot--qq {
-	background: #12b7f5;
-}
-
-.qr-card__dot--wechat {
-	background: #07c160;
 }
 
 /* ---------- 页脚底栏 ----------
@@ -7016,10 +6941,6 @@ code {
 	align-items: flex-start;
 }
 
-.footer__community {
-	min-width: 0;
-}
-
 /* 收尾段的环境光：与首屏同一套，但只在 CTA 后面淡出一层 */
 .closer__glow {
 	position: absolute;
@@ -8115,8 +8036,7 @@ code {
 
 .close-band--art .footer__brand-desc,
 .close-band--art .footer__link-group a,
-.close-band--art .footer__social a,
-.close-band--art .qr-card__label {
+.close-band--art .footer__social a {
 	color: color-mix(in srgb, var(--fg-strong) 84%, transparent);
 }
 
@@ -8135,13 +8055,8 @@ code {
 	);
 }
 
-.close-band--art .footer__social a,
-.close-band--art .qr-card {
+.close-band--art .footer__social a {
 	border-color: color-mix(in srgb, var(--fg-strong) 22%, transparent);
-}
-
-.close-band--art .qr-card {
-	background: color-mix(in srgb, var(--bg) 52%, transparent);
 }
 
 @media (max-width: 900px) {

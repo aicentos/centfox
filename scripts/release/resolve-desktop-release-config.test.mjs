@@ -227,12 +227,13 @@ describe("resolveDesktopReleaseConfig", () => {
 				inputs: { release_target: "github", cloud_enabled: "true" },
 			}),
 		).toThrow(/open-source build/);
-		expect(() =>
+		// Centfox lite build publishes to R2 with cloud disabled.
+		expect(
 			resolveDesktopReleaseConfig({
 				eventName: "workflow_dispatch",
 				inputs: { release_target: "r2", cloud_enabled: "false" },
 			}),
-		).toThrow(/commercial build/);
+		).toMatchObject({ releaseTarget: "r2", cloudEnabled: "false" });
 	});
 
 	it("omits empty optional keys from GITHUB_ENV", () => {
@@ -248,7 +249,7 @@ describe("resolveDesktopReleaseConfig", () => {
 		);
 		expect(env).toContain("CENTFOX_UPDATE_PROVIDER=generic");
 		expect(env).toContain("CENTFOX_UPDATE_URL=https://releases.example.com/desktop/stable");
-		expect(env).toContain("CENTFOX_CLOUD_ENABLED=true");
+		expect(env).toContain("CENTFOX_CLOUD_ENABLED=false");
 		expect(env).not.toContain("CENTFOX_TENANT=");
 	});
 

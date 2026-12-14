@@ -129,19 +129,19 @@ const TRACE_TIME = ["0.4s", "0.3s", "1.1s"];
 const FAQ = [
 	{
 		key: "what",
-		q: "什么是星轨 Centfox？",
+		q: "什么是 Centfox？",
 		hint: "产品与品牌形象",
-		a: "一套开源、本地优先的 AI Agent 桌面应用：对话、编码、文档、数据库、批量任务、定时任务与设计画布都在同一个工作区里，模型与密钥由你自己配置。",
+		a: "Aicentos 的桌面 AI Agent 客户端：一套本地优先的 AI Agent 桌面应用，对话、编码、文档、数据库、批量任务、定时任务与设计画布都在同一个工作区里。粘贴 Aicentos Key 即用，也可以连接自己的模型与端点。",
 	},
 	{
 		key: "open",
-		q: "星轨是开源的吗？",
+		q: "Centfox 是开源的吗？",
 		hint: "可查看、可自用、可参与",
 		a: "是。Apache-2.0 许可，客户端与服务端的可开源部分都在 GitHub 上，可查看、可自托管、可二次开发。",
 	},
 	{
 		key: "extend",
-		q: "星轨能扩展哪些能力？",
+		q: "Centfox 能扩展哪些能力？",
 		hint: "官方与社区，都能装、也能自己写",
 		a: "插件与技能能给应用加面板、加工具，MCP 能接外部服务；三者都能自己写，也能从能力市场装。官方与社区并行，装不装由你决定。",
 	},
@@ -202,7 +202,7 @@ function Hero() {
 							<Icon.Download />
 							<span>{t("下载客户端")}</span>
 						</Link>
-						<ExternalLink href="https://github.com/maomaochong-ai/open-astravia" className="link-arrow">
+						<ExternalLink href="https://github.com/aicentos/centfox" className="link-arrow">
 							{t("在 GitHub 上探索")}
 							<span>
 								<Icon.GitHub size={14} />
@@ -299,6 +299,82 @@ function Privacy() {
 						))}
 					</ul>
 				</div>
+			</div>
+		</section>
+	);
+}
+
+/* ---------- Aicentos 接入 ---------- */
+
+const AICENTOS_POINTS = [
+	{
+		title: "粘贴 Key 即用",
+		desc: "在 Centfox 里粘贴你的 Aicentos Key，预置已配好，不用手动填端点与协议细节。",
+		icon: (
+			<>
+				<circle cx="8" cy="15" r="4.5" />
+				<path d="m11.2 11.8 8.3-8.3" />
+				<path d="m16 7 3 3" />
+			</>
+		),
+	},
+	{
+		title: "双协议接入",
+		desc: "Claude 格式走 https://aicentos.com，OpenAI 格式走 https://aicentos.com/v1，同一把 Key 两种格式都能用。",
+		icon: (
+			<>
+				<path d="M8 7h11l-3-3" />
+				<path d="M16 17H5l3 3" />
+			</>
+		),
+	},
+	{
+		title: "自动拉取模型",
+		desc: "连接后自动拉取 Aicentos 可用模型列表，选好模型就能开始，不用逐个手填模型名。",
+		icon: (
+			<>
+				<path d="M12 3v10" />
+				<path d="m7.5 9.5 4.5 4.5 4.5-4.5" />
+				<path d="M4 19h16" />
+			</>
+		),
+	},
+];
+
+function AicentosAccess() {
+	const t = useTr();
+	return (
+		<section className="band band--tight" data-section="aicentos">
+			<div className="wrap">
+				<div className="section-head reveal">
+					<p className="eyebrow">{t("Aicentos 接入")}</p>
+					<h2 className="display display--md">{t("粘贴 Aicentos Key，即刻开工。")}</h2>
+					<p className="lede">
+						{t("Centfox 内置 Aicentos 双协议预置：粘贴 Key 即用，模型自动拉取；也可以继续连接你自己的模型与端点。")}
+					</p>
+				</div>
+				<ul className="promises">
+					{AICENTOS_POINTS.map((item, index) => (
+						<li className="promise reveal" key={t(item.title)} style={{ "--i": index } as CSSProperties}>
+							<span className="promise__ico" aria-hidden="true">
+								<svg
+									width="18"
+									height="18"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth="1.5"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+								>
+									{item.icon}
+								</svg>
+							</span>
+							<h3 className="promise__title">{t(item.title)}</h3>
+							<p className="promise__desc">{t(item.desc)}</p>
+						</li>
+					))}
+				</ul>
 			</div>
 		</section>
 	);
@@ -977,7 +1053,7 @@ function Closing() {
 							<Icon.Download />
 							<span>{t("下载客户端")}</span>
 						</Link>
-						<ExternalLink href="https://github.com/maomaochong-ai/open-astravia" className="link-arrow">
+						<ExternalLink href="https://github.com/aicentos/centfox" className="link-arrow">
 							{t("在 GitHub 上探索")}
 							<span>
 								<Icon.GitHub size={14} />
@@ -1049,6 +1125,7 @@ export function HomePage() {
 			<Hero />
 			<AppShot />
 			<Privacy />
+			<AicentosAccess />
 			<Journey />
 			<Ecosystem />
 			<Knowledge />

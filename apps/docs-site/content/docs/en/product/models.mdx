@@ -5,6 +5,15 @@ description: Add a preset or custom provider, verify its connection, and choose 
 
 Open **Settings → Model configuration**. Select a preset provider, enter the API key, pull the available models, and set one as the default. For a custom provider, specify its API type, Base URL, model ID, and credential explicitly.
 
+## Aicentos presets
+
+Two Aicentos presets are built in and listed first among the preset providers:
+
+- **Aicentos Claude** — Claude format, Base URL `https://aicentos.com` (no `/v1` suffix).
+- **Aicentos** — OpenAI format, Base URL `https://aicentos.com/v1`.
+
+Both presets share the same API key (get one at [aicentos.com](https://aicentos.com)). Select either preset, paste your key, and Centfox automatically fetches the model list available to your account — no manual model registration needed. Pick the format that matches the models and tooling you use, or add both.
+
 ## Verification checklist
 
 - Use a short test request before starting a large task.

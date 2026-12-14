@@ -24,8 +24,8 @@ describe("路由表", () => {
 		// 首页标题带完整的品牌主张，其余页面用「栏目 · 品牌」的形状。
 		expect(ROUTE_META["/"].zh.title).toContain("Centfox");
 		expect(ROUTE_META["/"].en.title).toContain("Centfox");
-		expect(ROUTE_META["/features"].zh.title).toBe("功能 · 星轨 Centfox");
-		expect(ROUTE_META["/about"].zh.title).toBe("关于 · 星轨 Centfox");
+		expect(ROUTE_META["/features"].zh.title).toBe("功能 · Centfox");
+		expect(ROUTE_META["/about"].zh.title).toBe("关于 · Centfox");
 	})
 
 	it("未知路径回落到首页，尾斜杠被规范化", () => {
@@ -66,7 +66,7 @@ describe("外链", () => {
 		const tags = [...markup.matchAll(/<a\b[^>]*target="_blank"[^>]*>/g)].map((m) => m[0]);
 		expect(tags.length).toBeGreaterThan(0);
 		for (const tag of tags) {
-			// 二维码海报是站内文件，也走新窗口；外站则必须是完整 http(s) 地址。
+			// 外站链接必须是完整 http(s) 地址。
 			expect(tag).toMatch(/rel="noopener noreferrer"/);
 			expect(tag).toMatch(/href="(?:https?:\/\/|\/)[^"]+"/);
 		}

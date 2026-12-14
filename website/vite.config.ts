@@ -1,7 +1,7 @@
 import { defineConfig, type Connect, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
-// 星轨官网：Vite + React 的客户端应用。
+// Centfox 官网：Vite + React 的客户端应用。
 // 页面由 src/pages 组装、文案在 src/content，路由走 History API，
 // 所以 /features、/download、/about 都是同一个 index.html 渲染出来的。
 const ROOT = import.meta.dirname;

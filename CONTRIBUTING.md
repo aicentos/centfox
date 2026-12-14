@@ -6,7 +6,7 @@ Thanks for considering a contribution. This repository is the open-source client
 
 The highest-leverage contributions are usually one folder — a plugin, a skill, a theme, a marketplace entry, or a docs page — not a framework rewrite. This guide tells you where each kind of change goes and what a PR has to clear.
 
-Questions, half-formed ideas, and “is this still maintained?” belong in [GitHub Discussions](https://github.com/maomaochong-ai/open-astravia/discussions), not Issues.
+Questions, half-formed ideas, and “is this still maintained?” belong in [GitHub Discussions](https://github.com/aicentos/centfox/discussions), not Issues.
 
 ---
 
@@ -22,7 +22,7 @@ Questions, half-formed ideas, and “is this still maintained?” belong in [Git
 | Translate UI copy | i18n strings | desktop locale catalogs; never hardcode user-visible text | one PR |
 | Fix a bug or add a product feature | code | `apps/` or `packages/` that already own the behavior | normal PR |
 
-If you are not sure which row you are in, [open a Discussion](https://github.com/maomaochong-ai/open-astravia/discussions/new?category=ideas) first.
+If you are not sure which row you are in, [open a Discussion](https://github.com/aicentos/centfox/discussions/new?category=ideas) first.
 
 ---
 
@@ -31,9 +31,9 @@ If you are not sure which row you are in, [open a Discussion](https://github.com
 The short path is in [`QUICKSTART.md`](QUICKSTART.md). TL;DR:
 
 ```bash
-git clone https://github.com/maomaochong-ai/open-astravia.git
-cd open-centfox
-git checkout dev
+git clone https://github.com/aicentos/centfox.git
+cd centfox
+git checkout centfox
 bun install                 # Bun 1.3+
 cd apps/desktop
 bun run dev                 # Vite renderer + Electron, isolated in ~/.centfox-dev
@@ -45,7 +45,7 @@ Do **not** run `bun run dev` or `bun run build` at the repository root — those
 
 ## Pull requests
 
-Open PRs against **`dev`**, not `main`. `dev` is the integration branch; `main` tracks a slower snapshot.
+Open PRs against **`centfox`**, not `main`. `centfox` is the integration branch carrying all Centfox changes; `main` is a clean upstream mirror.
 
 - **One concern per PR.** A skill + a refactor + a dependency bump is three PRs.
 - **Fill the PR template.** Empty “Why” / “Validation” sections come back for revision.
@@ -63,9 +63,8 @@ Review is mechanical first: a required `PR conventions` check reads this reposit
 
 - The automation posts **one sticky comment** on the PR and updates it in place; it never opens a new thread per push.
 - Repository members, collaborators, returning contributors and trusted bots get the `automerge` label automatically once their PR passes the conventions check. First-time contributors and everyone else opt in when a maintainer adds the label.
-- Auto-merge is squash-only and merges into the PR's base branch (`dev` for contributions). It waits for every required check, and never merges a draft or a conflicted branch.
+- Auto-merge is squash-only and merges into the PR's base branch (`centfox` for contributions). It waits for every required check, and never merges a draft or a conflicted branch.
 - `do-not-merge` is the sticky stop switch. Removing `automerge` does **not** stop the PR — the next sync adds it back to an eligible PR.
-- Green `dev` is promoted to `main` automatically; a diverged history becomes a pull request that asks for a merge commit instead.
 - CodeRabbit stays the first-round AI review and is **not** a gate: its findings are advisory and never block a merge.
 
 Maintainers: configuration, kill switch, optional PAT and troubleshooting are documented in [`docs/dev/pr-automation.md`](docs/dev/pr-automation.md).
@@ -102,7 +101,7 @@ If you are unsure, open a Discussion before writing the code.
 
 ## Security
 
-Report vulnerabilities privately via [GitHub Security Advisories](https://github.com/maomaochong-ai/open-astravia/security/advisories/new). Do not file a public issue. Details in [`SECURITY.md`](SECURITY.md).
+Report vulnerabilities privately via [GitHub Security Advisories](https://github.com/aicentos/centfox/security/advisories/new). Do not file a public issue. Details in [`SECURITY.md`](SECURITY.md).
 
 ---
 
