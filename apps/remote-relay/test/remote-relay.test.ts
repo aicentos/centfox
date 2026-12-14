@@ -36,6 +36,26 @@ describe("remote relay Worker (protocol v2)", () => {
 		expect(legacy.status).toBe(404);
 	});
 
+	it("serves /health with CORS for the web client origin only", async () => {
+		const allowed = await SELF.fetch("https://relay.test/health", {
+			headers: { Origin: "https://app.aicentos.com" },
+		});
+		expect(allowed.status).toBe(200);
+		expect(allowed.headers.get("Access-Control-Allow-Origin")).toBe("https://app.aicentos.com");
+
+		const preflight = await SELF.fetch("https://relay.test/health", {
+			method: "OPTIONS",
+			headers: { Origin: "http://127.0.0.1:5173", "Access-Control-Request-Method": "GET" },
+		});
+		expect(preflight.status).toBe(204);
+		expect(preflight.headers.get("Access-Control-Allow-Origin")).toBe("http://127.0.0.1:5173");
+
+		const other = await SELF.fetch("https://relay.test/health", {
+			headers: { Origin: "https://evil.example" },
+		});
+		expect(other.headers.get("Access-Control-Allow-Origin")).toBeNull();
+	});
+
 	it("rejects missing protocols, phones before the desktop, and desktops without a peer hash", async () => {
 		const room = "room_auth_0123456789abcdef";
 		const missing = await SELF.fetch(`https://relay.test/v2/relay/${room}/desktop`, {

@@ -21,7 +21,7 @@ object InviteCode {
     const val ASSOCIATED_DATA = "centfox-invite-v1"
 
     /** The relay a desktop uses unless it was set up with its own. */
-    const val DEFAULT_RELAY_BASE_URL = "wss://relay.flowerwine.dpdns.org"
+    const val DEFAULT_RELAY_BASE_URL = "wss://relay.aicentos.com"
 
     private const val ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
     private const val BOX_ID_PREFIX = "centfox-invite-box-v1:"

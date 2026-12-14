@@ -27,16 +27,50 @@ const securityHeaders = {
 	"X-Content-Type-Options": "nosniff",
 } as const;
 
+/**
+ * Web 远程控制客户端（app.aicentos.com）要跨域读 invite 信箱与 /health；
+ * 信箱内容是密文、凭连接码寻址，放行这两个 origin 不扩大信任面。
+ * localhost 任意端口供本地开发。WebSocket 路由不受 CORS 约束，不加。
+ */
+const CORS_ALLOWED_ORIGIN = "https://app.aicentos.com";
+const CORS_LOCAL_ORIGIN = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/;
+
+function corsHeaders(request: Request): Record<string, string> {
+	const origin = request.headers.get("Origin");
+	if (!origin || (origin !== CORS_ALLOWED_ORIGIN && !CORS_LOCAL_ORIGIN.test(origin))) return {};
+	return {
+		"Access-Control-Allow-Origin": origin,
+		"Access-Control-Allow-Methods": "GET, PUT, DELETE, OPTIONS",
+		"Access-Control-Allow-Headers": "Content-Type, X-Centfox-Invite-Token, X-Vetta-Invite-Token",
+		"Access-Control-Max-Age": "86400",
+		Vary: "Origin",
+	};
+}
+
+function withCors(request: Request, response: Response): Response {
+	const headers = corsHeaders(request);
+	if (Object.keys(headers).length === 0) return response;
+	const merged = new Headers(response.headers);
+	for (const [name, value] of Object.entries(headers)) merged.set(name, value);
+	return new Response(response.body, { status: response.status, headers: merged });
+}
+
 export { RemoteDesktopRoom, RemoteInviteBox, RemotePairRoom };
 
 export default {
 	async fetch(request: Request, env: Env): Promise<Response> {
 		const url = new URL(request.url);
-		if (request.method === "GET" && url.pathname === "/health") {
-			return json({ status: "ok", protocolVersion: REMOTE_PROTOCOL_VERSION });
+		if (url.pathname === "/health") {
+			if (request.method === "OPTIONS") return withCors(request, new Response(null, { status: 204 }));
+			if (request.method === "GET") {
+				return withCors(request, json({ status: "ok", protocolVersion: REMOTE_PROTOCOL_VERSION }));
+			}
 		}
 		const inviteRoute = parseInviteRoute(url.pathname);
-		if (inviteRoute) return handleInvite(request, env, inviteRoute.boxId);
+		if (inviteRoute) {
+			if (request.method === "OPTIONS") return withCors(request, new Response(null, { status: 204 }));
+			return withCors(request, await handleInvite(request, env, inviteRoute.boxId));
+		}
 		const controlRoute = parseRelayRoute(url.pathname);
 		const desktopRoute = parseDesktopRoute(url.pathname);
 		const route = controlRoute ?? desktopRoute;

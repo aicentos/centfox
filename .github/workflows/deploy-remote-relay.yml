@@ -1,0 +1,80 @@
+name: Deploy Remote Relay
+
+description: |
+  部署远程控制中继（apps/remote-relay，Cloudflare Worker + Durable Objects）
+  到 relay.aicentos.com。桌面与移动端默认中继地址都指向这里，Web 远程控制
+  客户端的 invite 信箱跨域读取也依赖它的 CORS 头。
+
+  凭据用仓库 Secrets CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID（与官网
+  部署同一套）。注意：现有 token 只验证过 Cloudflare Pages 编辑权限，
+  Workers 部署还需要 Workers Scripts 编辑、Durable Objects、Workers Routes
+  （自定义域名绑定）与 aicentos.com zone 的 DNS 编辑权限；权限不够时
+  wrangler deploy 会直接报错，需要给 token 补权限或新建专用 token 后
+  更新 secret 再重跑。
+
+  触发时机：
+  1. push 到 centfox 分支且中继或其协议依赖包变更
+  2. workflow_dispatch 手动触发
+
+on:
+  push:
+    branches: [centfox]
+    paths:
+      - "apps/remote-relay/**"
+      - "packages/remote-control/**"
+      - "packages/remote-desktop/**"
+      - ".github/workflows/deploy-remote-relay.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-remote-relay
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: build & deploy → relay.aicentos.com
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-bun-dependencies
+
+      # relay 的两个 workspace 依赖 exports 指向 dist/（gitignore），
+      # 全新检出必须先构建，否则 wrangler 打包找不到入口。
+      - name: Build protocol packages
+        run: |
+          bun run --cwd packages/remote-control build
+          bun run --cwd packages/remote-desktop build
+
+      - name: Test relay
+        run: bun run --cwd apps/remote-relay test
+
+      - name: Deploy to Cloudflare Workers
+        working-directory: apps/remote-relay
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bun run deploy
+
+      - name: Verify relay responds
+        run: |
+          for attempt in 1 2 3 4 5; do
+            body="$(curl -fsS https://relay.aicentos.com/health || true)"
+            echo "attempt $attempt: $body"
+            case "$body" in
+              *'"status":"ok"'*) exit 0 ;;
+            esac
+            sleep 5
+          done
+          echo "relay.aicentos.com/health did not report ok" >&2
+          exit 1
