@@ -44,6 +44,7 @@ export {
 	createNodeShellEnvironment,
 	type ExecutableLookupOptions,
 	findExecutableOnPath,
+	findExecutableOnPathAsync,
 	getNodeShellCommandPrefix,
 	isWindowsPowerShellShell,
 	type NodeShellKind,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findExecutableOnPath } from "../../src/coding/host/node-shell.js";
+import { findExecutableOnPath, findExecutableOnPathAsync } from "../../src/coding/host/node-shell.js";
 
 /**
  * 回归：`where` / `which` 是同步 spawn，实测一次 180–280 ms。
@@ -58,5 +58,17 @@ describe("findExecutableOnPath", () => {
 		const later = { ...options, now: () => at + 61_000 };
 		expect(findExecutableOnPath("stale-shell", later)).toBe(process.execPath);
 		expect(lookups).toBe(2);
+	});
+
+	it("async lookup reuses the sync cache instead of spawning again", async () => {
+		// 用一个真实 PATH 上不存在的命令名预热缓存：异步版若自己 spawn `which`，
+		// 结果会是 undefined；拿到预热值就证明它读的是同一份缓存。
+		const primed = findExecutableOnPath("centfox-async-cache-probe", {
+			platform: "linux",
+			runLookup: () => process.execPath,
+			fileExists: () => true,
+		});
+		expect(primed).toBe(process.execPath);
+		await expect(findExecutableOnPathAsync("centfox-async-cache-probe", "linux")).resolves.toBe(process.execPath);
 	});
 });
