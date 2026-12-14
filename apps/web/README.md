@@ -3,8 +3,8 @@
 在浏览器里操控自己电脑上运行的桌面 Centfox：看会话、发消息、回答 Agent
 提问、切换模型、中断运行。文件与工具仍在桌面端执行，浏览器只是遥控器。
 
-部署在独立子域 `app.aicentos.com`（Cloudflare Pages 项目 `centfox-web`），
-经自有中继 `relay.aicentos.com` 与桌面端通信，协议为
+部署在独立子域 `app.centfox.aicentos.com`（旧 `app.aicentos.com` 兼容期双绑）（Cloudflare Pages 项目 `centfox-web`），
+经自有中继 `relay.aicentos.com`（新 `relay.centfox.aicentos.com` 双绑，默认待同批切换） 与桌面端通信，协议为
 `@centfox/remote-control` v2（端到端加密，relay 只转发密文）。
 
 ## 形态与边界
@@ -47,5 +47,5 @@ bun run --cwd apps/web build
 
 `.github/workflows/deploy-web.yml`：push `centfox` 分支且
 `apps/web/**`（或协议/markdown 包）变更时构建并部署 Pages，绑定
-`app.aicentos.com`。凭据用仓库 Secrets `CLOUDFLARE_API_TOKEN` /
+`app.centfox.aicentos.com` 与旧 `app.aicentos.com`。凭据用仓库 Secrets `CLOUDFLARE_API_TOKEN` /
 `CLOUDFLARE_ACCOUNT_ID`。

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { resolveDownloadOs, resolveDownloadTarget } from "../src/lib/download-target";
 
 const VERSION = "0.1.0";
-const BASE = "https://dl.aicentos.com/app";
+const BASE = "https://dl.centfox.aicentos.com/app";
 
 /** Apple Silicon 上的 Chrome / Safari 同样上报 "Intel Mac OS X"，这是 issue #5 的根因。 */
 const MAC_UA =

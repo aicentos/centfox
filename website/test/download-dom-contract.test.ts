@@ -27,12 +27,13 @@ describe("下载入口的 DOM 契约", () => {
 	});
 
 	it("首页与页头都不挂安装包链接", () => {
+		expect(home).not.toContain("dl.centfox.aicentos.com");
 		expect(home).not.toContain("dl.aicentos.com");
 		expect(home).toContain('href="/download"');
 	});
 
 	it("页面里所有产物链接与 DOWNLOAD_VERSION 一致", () => {
-		const files = [...download.matchAll(/href="https:\/\/dl\.aicentos\.com\/app\/([^"]+)"/g)].map((match) => match[1]);
+		const files = [...download.matchAll(/href="https:\/\/dl\.centfox\.aicentos\.com\/app\/([^"]+)"/g)].map((match) => match[1]);
 		expect(files.length).toBeGreaterThan(0);
 		for (const file of files) {
 			expect(file).not.toContain("/");

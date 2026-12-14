@@ -174,7 +174,7 @@ function PairingAside({
 
 /** Centfox Web 一键授权链接：凭据只放 fragment，不发服务器、不进日志。 */
 export function webPairingLink(code: string, password: string): string {
-	return `https://app.aicentos.com/#pair=${encodeURIComponent(code)}&pw=${encodeURIComponent(password)}`;
+	return `https://app.centfox.aicentos.com/#pair=${encodeURIComponent(code)}&pw=${encodeURIComponent(password)}`;
 }
 
 function PairingPanel({ model }: { model: RemotePairingSettingsModel }): JSX.Element {
