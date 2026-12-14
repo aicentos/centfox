@@ -34,7 +34,7 @@ concurrency:
 
 jobs:
   deploy:
-    name: build & deploy → app.aicentos.com
+    name: build & deploy → app.centfox.aicentos.com
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -85,7 +85,7 @@ jobs:
           PROJECT="centfox-web"
           API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT/domains"
 
-          for domain in "app.aicentos.com"; do
+          for domain in "app.centfox.aicentos.com" "app.aicentos.com"; do
             echo ">>> Binding $domain ..."
             RESP=$(curl -sS -X POST "$API" \
               -H "Content-Type: application/json" \
@@ -100,7 +100,7 @@ jobs:
         shell: bash
         run: |
           sleep 20
-          for url in "https://centfox-web.pages.dev" "https://app.aicentos.com"; do
+          for url in "https://centfox-web.pages.dev" "https://app.centfox.aicentos.com" "https://app.aicentos.com"; do
             status=$(curl -sI "$url" | head -1 || echo "FETCH_FAILED")
             echo "$url → $status"
           done

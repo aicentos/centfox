@@ -16,7 +16,7 @@ export const CSP_POLICY = [
 	"style-src 'self'",
 	"img-src 'self' data: https:",
 	"font-src 'self'",
-	"connect-src 'self' https://relay.aicentos.com wss://relay.aicentos.com",
+	"connect-src 'self' https://relay.centfox.aicentos.com wss://relay.centfox.aicentos.com https://relay.aicentos.com wss://relay.aicentos.com",
 	"object-src 'none'",
 	"base-uri 'none'",
 	"form-action 'none'",
