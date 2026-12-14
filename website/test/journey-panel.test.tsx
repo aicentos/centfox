@@ -62,7 +62,7 @@ afterEach(() => {
 
 describe("任务走查的右侧面板", () => {
 	it("默认停在新会话页并开着自动演示", () => {
-		expect(host.textContent).toContain("你好，毛毛虫");
+		expect(host.textContent).toContain("你好，小狐狸");
 		expect(host.querySelectorAll(".ns__files li")).toHaveLength(3);
 		expect(autoButton().getAttribute("aria-pressed")).toBe("true");
 		expect(autoButton().textContent).toContain("自动演示中");

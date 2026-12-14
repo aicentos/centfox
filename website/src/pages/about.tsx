@@ -101,7 +101,7 @@ export function AboutPage() {
 				<div className="page-hero__glow" aria-hidden="true" />
 				<div className="wrap about-hero__inner">
 					<p className="eyebrow reveal">{zh ? "关于 Centfox" : "About Centfox"}</p>
-					<h1 className="display about-hero__title reveal">{zh ? "大家好，我叫毛毛虫。" : "Hi, I'm the caterpillar."}</h1>
+					<h1 className="display about-hero__title reveal">{zh ? "大家好，我叫小狐狸。" : "Hi, I'm the little fox."}</h1>
 					<p className="about-hero__sub reveal">
 						{zh
 							? "我是住在你电脑里的 AI 伙伴。Centfox 是一个为真实工作而生的开源 AI Agent——我陪你完成各类真实任务，把想法、资料与目标，一步步变成真正可交付的结果。"

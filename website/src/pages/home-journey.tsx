@@ -250,7 +250,7 @@ function NewSessionPanel() {
 					<span className="ns__avatar ns__avatar--c">K</span>
 					<span className="ns__more">+2</span>
 				</span>
-				<p className="ns__greet">{t("你好，毛毛虫")}</p>
+				<p className="ns__greet">{t("你好，小狐狸")}</p>
 				<p className="ns__sub">{t("我可以帮助你处理工作，有什么我可以帮你的吗？")}</p>
 			</div>
 

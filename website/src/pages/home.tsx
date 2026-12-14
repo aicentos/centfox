@@ -159,7 +159,7 @@ const FAQ = [
 	},
 ];
 
-/** 收尾拼贴：同一只毛毛虫的几种日常。 */
+/** 收尾拼贴：品牌标志的几种日常。 */
 const COLLAGE = [
 	{ src: "/mascot/laptop.webp", slot: "a" },
 	{ src: "/mascot/headphones.webp", slot: "b" },
@@ -248,7 +248,7 @@ function Hero() {
 					src="/mascot/hero.webp"
 					width="560"
 					height="560"
-					alt={t("Centfox 的伙伴毛毛虫：红色绒毛、米白围领、奶油色球鞋，双手交叠站在你面前")}
+					alt={t("Centfox 标志")}
 					decoding="async"
 				/>
 			</figure>
@@ -1044,7 +1044,7 @@ function Closing() {
 			<div className="scene scene--fade-top" aria-hidden="true" />
 			<div className="wrap close-band__inner close-band__inner--split stage__content">
 				<div className="close-copy reveal">
-					<h2 className="display display--md">{t("你好，我叫毛毛虫。")}</h2>
+					<h2 className="display display--md">{t("你好，我叫小狐狸。")}</h2>
 					<p className="lede">
 						{t("我是住在你电脑里的 AI 伙伴。在你自己的机器上开始——把想法、资料与目标，一步步变成真正可交付的结果。")}
 					</p>
