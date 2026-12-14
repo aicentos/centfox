@@ -10,6 +10,9 @@
 	--color-centfox-coral: var(--centfox-coral);
 	--color-centfox-binding: var(--centfox-binding);
 	--color-centfox-binding-fg: var(--centfox-binding-fg);
+	--color-centfox-binding-muted: var(--centfox-binding-muted);
+	--color-centfox-binding-accent: var(--centfox-binding-accent);
+	--color-centfox-binding-border: var(--centfox-binding-border);
 	--animate-enter: centfox-enter 420ms ease-out both;
 }
 
@@ -18,8 +21,13 @@
 		--centfox-paper: #fffdf9;
 		--centfox-ink: #252321;
 		--centfox-coral: #b64512;
+		/* binding 是双主题都保持深色的「书脊」面（Plate / MediaFrame / 品牌圆标），
+		   面上的文字/强调/描边必须用 binding-* token，不能跟随页面主题翻转。 */
 		--centfox-binding: #292421;
 		--centfox-binding-fg: #fffdf9;
+		--centfox-binding-muted: #c9beb2;
+		--centfox-binding-accent: #ffab72;
+		--centfox-binding-border: color-mix(in srgb, var(--centfox-binding-fg) 14%, transparent);
 		--color-fd-background: var(--centfox-paper);
 		--color-fd-foreground: var(--centfox-ink);
 		--color-fd-muted: #f5f2eb;
@@ -37,6 +45,16 @@
 		--color-fd-accent-foreground: var(--centfox-ink);
 		--color-fd-ring: var(--centfox-coral);
 		--color-fd-overlay: color-mix(in srgb, var(--centfox-ink) 28%, transparent);
+		/* fumadocs 语义色只有单值定义，浅色下压暗保证对比度（Callout/Tabs/diff 共用） */
+		--color-fd-info: oklch(52% 0.19 259.815);
+		--color-fd-warning: oklch(55% 0.15 70.08);
+		--color-fd-error: oklch(52% 0.21 25.331);
+		--color-fd-success: oklch(50% 0.16 149.579);
+		--color-fd-idea: oklch(55% 0.15 60.849);
+		--color-fd-diff-remove: rgba(200, 10, 100, 0.1);
+		--color-fd-diff-remove-symbol: rgb(190, 18, 80);
+		--color-fd-diff-add: rgba(14, 150, 90, 0.12);
+		--color-fd-diff-add-symbol: rgb(8, 130, 70);
 		color-scheme: light;
 	}
 
@@ -44,6 +62,12 @@
 		--centfox-paper: #191817;
 		--centfox-ink: #faf3eb;
 		--centfox-coral: #ffab72;
+		/* 深色下 binding 略提亮，与页面底色拉开层次，仍是深色面 */
+		--centfox-binding: #2b2521;
+		--centfox-binding-fg: #faf3eb;
+		--centfox-binding-muted: #c0b6aa;
+		--centfox-binding-accent: #ffab72;
+		--centfox-binding-border: color-mix(in srgb, var(--centfox-binding-fg) 14%, transparent);
 		--color-fd-background: var(--centfox-paper);
 		--color-fd-foreground: var(--centfox-ink);
 		--color-fd-muted: #272422;
@@ -61,7 +85,27 @@
 		--color-fd-accent-foreground: var(--centfox-ink);
 		--color-fd-ring: var(--centfox-coral);
 		--color-fd-overlay: color-mix(in srgb, #000 48%, transparent);
+		--color-fd-info: oklch(72% 0.16 259.815);
+		--color-fd-warning: oklch(80% 0.15 70.08);
+		--color-fd-error: oklch(72% 0.18 25.331);
+		--color-fd-success: oklch(76% 0.17 149.579);
+		--color-fd-idea: oklch(76% 0.15 60.849);
+		--color-fd-diff-remove: rgba(230, 60, 120, 0.16);
+		--color-fd-diff-remove-symbol: rgb(255, 110, 150);
+		--color-fd-diff-add: rgba(40, 200, 120, 0.14);
+		--color-fd-diff-add-symbol: rgb(80, 220, 150);
 		color-scheme: dark;
+	}
+
+	/* neutral.css 在 .dark #nd-sidebar 里写了中性灰，盖掉暖色 token，这里同选择器夺回 */
+	.dark #nd-sidebar {
+		--color-fd-muted: #2b2724;
+		--color-fd-secondary: #2b2724;
+		--color-fd-muted-foreground: #c0b6aa;
+	}
+
+	html {
+		scrollbar-color: color-mix(in srgb, var(--centfox-ink) 32%, transparent) transparent;
 	}
 
 	body {
@@ -263,6 +307,40 @@
 	.docs-article-body figure {
 		border-radius: 8px;
 		box-shadow: none;
+	}
+
+	/* Plate 是双主题深色面：里面的代码必须始终用 shiki 深色 token，
+	   否则浅色模式下 github-light 的深色字压在深色底上几乎看不见。 */
+	.docs-plate .shiki code span {
+		color: var(--shiki-dark);
+		font-style: var(--shiki-dark-font-style);
+	}
+
+	.docs-plate .shiki {
+		--fd-counter-color: var(--centfox-binding-muted);
+	}
+
+	.docs-plate button {
+		color: var(--centfox-binding-muted);
+	}
+
+	.docs-plate button:hover {
+		color: var(--centfox-binding-fg);
+	}
+
+	.docs-plate :not(pre) > code {
+		border-color: var(--centfox-binding-border);
+		background: color-mix(in srgb, var(--centfox-binding-fg) 10%, transparent);
+		color: var(--centfox-binding-fg);
+	}
+
+	/* 正文配图加描边，深色下浅色截图不至于和底色糊成一片/刺眼 */
+	.docs-article-body img {
+		border: 1px solid var(--color-fd-border);
+	}
+
+	.docs-media-frame img {
+		border: 0;
 	}
 
 	.docs-article-body blockquote {
