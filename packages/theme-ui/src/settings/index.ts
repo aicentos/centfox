@@ -176,6 +176,7 @@ export type {
 	PresetProviderModelRowView,
 	PresetProviderModelsListViewLabels,
 	PresetProviderModelsListViewProps,
+	PresetProviderModelsToolbar,
 	PresetProviderModelTestState,
 } from "./PresetProviderModelsListView";
 export { PresetProviderModelsListView } from "./PresetProviderModelsListView";

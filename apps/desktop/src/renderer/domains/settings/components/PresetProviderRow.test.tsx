@@ -32,6 +32,12 @@ const labels: PresetProvidersSectionLabels = {
 	perMillionTokens: "/M tokens",
 	refreshModels: "Refresh models",
 	refreshingModels: "Refreshing models",
+	batchTestModels: "Test all",
+	cancelBatchTest: "Cancel test",
+	enableAvailableModels: "Enable available",
+	syncChannelModels: "Sync models",
+	syncingChannelModels: "Syncing",
+	modelDisabled: "Disabled",
 	refreshCatalog: "Refresh catalog",
 	copyApiKey: "Copy API key",
 	testModel: (model) => `Test ${model}`,
@@ -83,6 +89,10 @@ function renderRow(row: PresetProviderRowModel, onOpenManagedGuide: () => void =
 			onRefreshModels={noop}
 			onCopyApiKey={noop}
 			onOpenManagedGuide={onOpenManagedGuide}
+			onBatchTestModels={noop}
+			onCancelBatchTest={vi.fn()}
+			batchTesting={false}
+			onEnableAvailableModels={noop}
 		/>,
 	);
 }

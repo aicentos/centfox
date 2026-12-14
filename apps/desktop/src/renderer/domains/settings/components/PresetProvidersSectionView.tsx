@@ -31,6 +31,10 @@ export function PresetProvidersSectionView({ model }: { model: PresetProvidersSe
 					testStates={model.modelTestStates}
 					onRefreshModels={model.onRefreshModels}
 					onCopyApiKey={model.onCopyApiKey}
+					onBatchTestModels={model.onBatchTestModels}
+					onCancelBatchTest={model.onCancelBatchTest}
+					batchTesting={model.batchTestingId === row.id}
+					onEnableAvailableModels={model.onEnableAvailableModels}
 				/>
 			))}
 		/>

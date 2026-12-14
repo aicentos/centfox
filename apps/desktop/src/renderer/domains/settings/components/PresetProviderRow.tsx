@@ -23,6 +23,10 @@ export function PresetProviderRow({
 	testStates,
 	onRefreshModels,
 	onCopyApiKey,
+	onBatchTestModels,
+	onCancelBatchTest,
+	batchTesting,
+	onEnableAvailableModels,
 }: {
 	row: PresetProviderRowModel;
 	draftKey: string;
@@ -39,7 +43,14 @@ export function PresetProviderRow({
 	testStates: Readonly<Record<string, PresetProviderModelTestState>>;
 	onRefreshModels: (row: PresetProviderRowModel) => Promise<void>;
 	onCopyApiKey: (row: PresetProviderRowModel) => Promise<void>;
+	onBatchTestModels: (row: PresetProviderRowModel) => Promise<void>;
+	onCancelBatchTest: () => void;
+	batchTesting: boolean;
+	onEnableAvailableModels: (row: PresetProviderRowModel) => Promise<void>;
 }): JSX.Element {
+	const hasTestResults = Object.entries(testStates).some(
+		([key, state]) => key.startsWith(`${row.id}/`) && (state.status === "ok" || state.status === "fail"),
+	);
 	return (
 		<PresetProviderRowView
 			row={row}
@@ -60,6 +71,19 @@ export function PresetProviderRow({
 				<PresetProviderModelsList
 					labels={labels}
 					row={row}
+					{...(row.adopted && row.hasApiKey
+						? {
+								toolbar: {
+									batchTesting,
+									canEnableAvailable: hasTestResults,
+									syncing: row.refreshing,
+									onBatchTest: () => void onBatchTestModels(row),
+									onCancelBatchTest,
+									onEnableAvailable: () => void onEnableAvailableModels(row),
+									onSyncModels: () => void onRefreshModels(row),
+								},
+							}
+						: {})}
 					{...(onTestModel ? { onTestModel: (model: string) => void onTestModel(row.id, model) } : {})}
 					{...(testStates ? { testStates: Object.fromEntries(
 						Object.entries(testStates)

@@ -5,8 +5,9 @@ import { magpieHandoverDialogAtom } from "@shared/store/magpie-handover-atoms";
 import { showToast } from "@shared/store/toast-atoms";
 import type { TFunction } from "i18next";
 import { useSetAtom } from "jotai";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { applyTestResults, diffSyncModels, runWithConcurrency } from "./model-batch";
 import { isInvalidKey, translatePresetError } from "./translatePresetError";
 
 type ProviderEntry = ModelsConfigData["providers"][string];
@@ -15,6 +16,7 @@ type CostLabelKey = "costInput" | "costCacheRead" | "costCacheWrite" | "costOutp
 
 export interface PresetProviderModelRow {
 	reasoningLevels?: readonly string[];
+	disabled?: boolean;
 	id: string;
 	name: string;
 	contextWindow?: number;
@@ -25,6 +27,8 @@ export interface PresetProviderModelRow {
 
 export interface PresetProviderRow {
 	id: string;
+	/** 对应预置 id；导入新增的条目 id 与预置不同时靠它拉取/同步。 */
+	templateId?: string;
 	displayName: string;
 	api: string;
 	baseUrl?: string;
@@ -86,6 +90,12 @@ export interface PresetProvidersSectionLabels {
 	perMillionTokens: string;
 	refreshModels: string;
 	refreshingModels: string;
+	batchTestModels: string;
+	cancelBatchTest: string;
+	enableAvailableModels: string;
+	syncChannelModels: string;
+	syncingChannelModels: string;
+	modelDisabled: string;
 	refreshCatalog: string;
 	copyApiKey: string;
 }
@@ -109,6 +119,12 @@ export interface PresetProvidersSectionModel {
 	onTestModel: (rowId: string, model: string) => Promise<void>;
 	modelTestStates: Readonly<Record<string, PresetProviderModelTestState>>;
 	onRefreshModels: (row: PresetProviderRow) => Promise<void>;
+	/** 批量真实测试该服务商全部模型（受控并发，可取消）。 */
+	onBatchTestModels: (row: PresetProviderRow) => Promise<void>;
+	onCancelBatchTest: () => void;
+	batchTestingId: string | null;
+	/** 按最近测试结果一键只启用通过的模型。 */
+	onEnableAvailableModels: (row: PresetProviderRow) => Promise<void>;
 	onCopyApiKey: (row: PresetProviderRow) => Promise<void>;
 	/** 外部管理的行(Magpie)打开接入说明弹窗。 */
 	onOpenManagedGuide: () => void;
@@ -176,15 +192,19 @@ export function usePresetProvidersSectionModel({
 			.filter(([id, provider]) => provider.source === "template" && !presetIds.has(id))
 			.map(([id, provider]) => ({
 				id,
+				// 导入新增等条目 templateId 仍在目录里：扶正为正常行（可刷新/同步/开关），
+				// 只有模板已下线的才算 offline。
+				templateId: provider.templateId,
 				displayName: provider.displayName ?? id,
 				api: provider.api ?? "",
 				baseUrl: provider.baseUrl,
 				icon: provider.icon,
 				models: provider.models ?? [],
-				offline: true,
+				offline: !(provider.templateId && presetIds.has(provider.templateId)),
 			}));
 		const presetRows: BaseRow[] = presets.map((preset) => ({
 			id: preset.id,
+			templateId: preset.id,
 			displayName: preset.displayName,
 			api: preset.api,
 			baseUrl: config.providers[preset.id]?.baseUrl ?? preset.baseUrl,
@@ -263,7 +283,7 @@ export function usePresetProvidersSectionModel({
 				// 预设服务商全是云端 API,拉不通时启用它也没有任何模型可用;放行「非认证类失败」
 				// 会让用户以为已生效,还得自己去发现它是个空壳。面板与草稿保留,改完再点一次即可。
 				// 已下线的旧条目不在内置目录里,没有可校验的上游,只改 key 不校验。
-				const fetched = row.offline ? null : await refreshModels(row.id, key, baseUrl);
+				const fetched = row.offline ? null : await refreshModels(row.templateId ?? row.id, key, baseUrl);
 				if (fetched && (fetched.error || fetched.models.length === 0)) {
 					const error = fetched.error ?? { code: "empty-models" as const };
 					notifyKeyRejected(row.displayName, error, t);
@@ -279,14 +299,14 @@ export function usePresetProvidersSectionModel({
 						...config.providers,
 						[row.id]: {
 							source: "template",
-							templateId: row.id,
+							templateId: row.templateId ?? row.id,
 							displayName: row.displayName,
 							icon: row.icon,
 							api: row.api,
 							baseUrl,
 							apiKey: key,
 							...(headers ? { headers } : {}),
-							models: fetched?.models ?? row.models,
+							models: fetched ? diffSyncModels(row.models, fetched.models).merged : row.models,
 							...(fetched ? { modelsSyncedAt: new Date().toISOString() } : {}),
 						},
 					},
@@ -304,24 +324,35 @@ export function usePresetProvidersSectionModel({
 		[config, draftKeys, saveConfig, t],
 	);
 
+	/** 同步渠道模型：重拉上游列表 diff 合并，保留本地停用选择，汇报新增/移除。 */
 	const refresh = useCallback(
 		async (row: PresetProviderRow): Promise<void> => {
 			const provider = config.providers[row.id];
 			if (!provider?.apiKey) return;
 			setRefreshingId(row.id);
 			try {
-				const result = await refreshModels(row.id);
+				const result = await refreshModels(row.templateId ?? row.id, undefined, provider.baseUrl, row.id);
 				setModelsErrors((prev) => withError(prev, row.id, result.error, t));
 				if (result.error) {
 					notifyPresetError(row.displayName, result.error, t);
 				}
 				if (result.models.length === 0) return;
+				const diff = diffSyncModels(provider.models ?? [], result.models);
 				await saveConfig({
 					...config,
 					providers: {
 						...config.providers,
-						[row.id]: { ...provider, models: result.models, modelsSyncedAt: new Date().toISOString() },
+						[row.id]: { ...provider, models: diff.merged, modelsSyncedAt: new Date().toISOString() },
 					},
+				});
+				showToast({
+					variant: "success",
+					message: t("modelsSynced", {
+						provider: row.displayName,
+						added: diff.addedIds.length,
+						removed: diff.removedIds.length,
+						total: diff.merged.length,
+					}),
 				});
 			} finally {
 				setRefreshingId(null);
@@ -386,28 +417,94 @@ export function usePresetProvidersSectionModel({
 
 	// 移除会连同本地保存的 Key 和模型配置一起删掉，且无法撤销，所以先二次确认；
 	// 真正执行放在确认回调里，点「取消」什么都不会发生。
-	/** 连通测试状态；同一模型并发只保留一次请求，结果留在行上直到下次测试。 */
+	/** 真实可用性测试状态；结果留在行上直到下次测试，一键启用据此启停。 */
 	const [modelTestStates, setModelTestStates] = useState<Record<string, PresetProviderModelTestState>>({});
-	const testModel = useCallback(async (rowId: string, model: string): Promise<void> => {
+	const [batchTestingId, setBatchTestingId] = useState<string | null>(null);
+	const batchCancelRef = useRef(false);
+
+	const testOneModel = useCallback(async (rowId: string, model: string): Promise<boolean> => {
 		const key = `${rowId}/${model}`;
-		setModelTestStates((prev) =>
-			prev[key]?.status === "testing" ? prev : { ...prev, [key]: { status: "testing" } },
-		);
+		setModelTestStates((prev) => ({ ...prev, [key]: { status: "testing" } }));
 		try {
-			const result = await window.centfox.models.probe({ provider: rowId, model });
+			const result = await window.centfox.models.testModel(rowId, model);
 			setModelTestStates((prev) => ({
 				...prev,
 				[key]: result.ok
-					? { status: "ok", ...(result.message ? { message: result.message } : {}) }
-					: { status: "fail", ...(result.error ? { message: result.error } : {}) },
+					? { status: "ok", durationMs: result.durationMs }
+					: { status: "fail", durationMs: result.durationMs, ...(result.error ? { message: result.error } : {}) },
 			}));
+			return result.ok;
 		} catch (err) {
 			setModelTestStates((prev) => ({
 				...prev,
 				[key]: { status: "fail", message: err instanceof Error ? err.message : String(err) },
 			}));
+			return false;
 		}
 	}, []);
+
+	const testModel = useCallback(
+		async (rowId: string, model: string): Promise<void> => {
+			await testOneModel(rowId, model);
+		},
+		[testOneModel],
+	);
+
+	/** 批量测试全部模型：4 并发，取消后不再调度新模型（在飞的等其结束）。 */
+	const batchTestModels = useCallback(
+		async (row: PresetProviderRow): Promise<void> => {
+			if (batchTestingId) return;
+			batchCancelRef.current = false;
+			setBatchTestingId(row.id);
+			try {
+				await runWithConcurrency(
+					row.models.map((model) => model.id),
+					4,
+					async (modelId) => {
+						await testOneModel(row.id, modelId);
+					},
+					() => batchCancelRef.current,
+				);
+			} finally {
+				setBatchTestingId(null);
+			}
+		},
+		[batchTestingId, testOneModel],
+	);
+
+	const cancelBatchTest = useCallback((): void => {
+		batchCancelRef.current = true;
+	}, []);
+
+	/** 一键启用可用：按最近测试结果启停，没测过的保持原样。 */
+	const enableAvailableModels = useCallback(
+		async (row: PresetProviderRow): Promise<void> => {
+			const provider = config.providers[row.id];
+			if (!provider?.models) return;
+			const results = new Map<string, boolean>();
+			for (const model of provider.models) {
+				const state = modelTestStates[`${row.id}/${model.id}`];
+				if (state?.status === "ok") results.set(model.id, true);
+				else if (state?.status === "fail") results.set(model.id, false);
+			}
+			if (results.size === 0) return;
+			const models = applyTestResults(provider.models, results);
+			const enabledCount = models.filter((model) => !model.disabled).length;
+			await saveConfig({
+				...config,
+				providers: { ...config.providers, [row.id]: { ...provider, models } },
+			});
+			showToast({
+				variant: "success",
+				message: t("enableAvailableDone", {
+					provider: row.displayName,
+					enabled: enabledCount,
+					total: models.length,
+				}),
+			});
+		},
+		[config, modelTestStates, saveConfig, t],
+	);
 
 	const toggleEnabled = useCallback(
 		async (row: PresetProviderRow, enabled: boolean): Promise<void> => {
@@ -480,6 +577,12 @@ export function usePresetProvidersSectionModel({
 			perMillionTokens: t("perMillionTokens"),
 			refreshModels: t("refreshModels"),
 			refreshingModels: t("refreshingModels"),
+			batchTestModels: t("batchTestModels"),
+			cancelBatchTest: t("cancelBatchTest"),
+			enableAvailableModels: t("enableAvailableModels"),
+			syncChannelModels: t("syncChannelModels"),
+			syncingChannelModels: t("syncingChannelModels"),
+			modelDisabled: t("modelDisabled"),
 			refreshCatalog: t("refreshCatalog"),
 			copyApiKey: t("copyApiKey"),
 			apiKeyLabel: t("apiKeyLabel"),
@@ -500,6 +603,10 @@ export function usePresetProvidersSectionModel({
 		onTestModel: testModel,
 		modelTestStates,
 		onRefreshModels: refresh,
+		onBatchTestModels: batchTestModels,
+		onCancelBatchTest: cancelBatchTest,
+		batchTestingId,
+		onEnableAvailableModels: enableAvailableModels,
 		onCopyApiKey: copyApiKey,
 		onOpenManagedGuide: () => setMagpieHandoverDialog({ reason: "guide" }),
 		refreshingCatalog,
@@ -513,6 +620,7 @@ function toModelRow(
 ): PresetProviderModelRow {
 	return {
 		id: model.id,
+		...(model.disabled ? { disabled: true } : {}),
 		name: model.name || model.id,
 		contextWindow: model.contextWindow,
 		hasVision: model.input?.includes("image") ?? false,
@@ -524,6 +632,7 @@ function toModelRow(
 
 interface BaseRow {
 	id: string;
+	templateId?: string;
 	displayName: string;
 	api: string;
 	baseUrl?: string;
@@ -537,9 +646,10 @@ async function refreshModels(
 	providerId: string,
 	apiKey?: string,
 	baseUrl?: string,
+	savedProviderId?: string,
 ): Promise<{ models: NonNullable<ProviderEntry["models"]>; error?: PresetError }> {
 	try {
-		return await window.centfox.models.refreshPresetModels(providerId, apiKey, baseUrl);
+		return await window.centfox.models.refreshPresetModels(providerId, apiKey, baseUrl, savedProviderId);
 	} catch (err) {
 		return { models: [], error: { code: "network", detail: err instanceof Error ? err.message : String(err) } };
 	}

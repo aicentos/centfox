@@ -183,6 +183,7 @@ export async function refreshPresetModels(
 	providerId: string,
 	apiKey?: string,
 	baseUrl?: string,
+	savedProviderId?: string,
 ): Promise<PresetModelsResult> {
 	const preset = getPresetProvider(providerId);
 	if (!preset) return { models: [], error: { code: "unknown-provider", params: { provider: providerId } } };
@@ -190,7 +191,7 @@ export async function refreshPresetModels(
 	let key = apiKey?.trim();
 	let url = baseUrl?.trim();
 	if (!key || !url) {
-		const saved = (await getDesktopModelSettingsService().getConfig()).providers[providerId];
+		const saved = (await getDesktopModelSettingsService().getConfig()).providers[savedProviderId ?? providerId];
 		key = key || saved?.apiKey?.trim();
 		// 用户改过地址（如 Magpie 换端口）时以已保存的为准，否则回到内置默认。
 		url = url || saved?.baseUrl?.trim();
@@ -258,13 +259,16 @@ export async function syncAdoptedPresets(): Promise<void> {
 	for (const { id, result } of results) {
 		const provider = latest.providers[id];
 		if (!provider || provider.source !== "template") continue;
+		// 同步整表替换时保留模型级停用选择，不被上游列表冲掉。
+		const disabledIds = new Set((provider.models ?? []).filter((m) => m.disabled).map((m) => m.id));
+		const mergedModels = result.models.map((m) => (disabledIds.has(m.id) ? { ...m, disabled: true } : m));
 		if (result.error || result.models.length === 0) {
 			presetLog.warn(
 				`同步预设服务商 ${id} 模型失败：${result.error?.code ?? "empty"} ${result.error?.detail ?? ""}`,
 			);
 			continue;
 		}
-		latest.providers[id] = { ...provider, models: result.models, modelsSyncedAt: syncedAt };
+		latest.providers[id] = { ...provider, models: mergedModels, modelsSyncedAt: syncedAt };
 		changed = true;
 	}
 	if (changed) await service.replaceConfig(latest);
