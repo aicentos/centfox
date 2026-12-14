@@ -56,7 +56,7 @@ export const APP_ICON_PREVIEWS: Record<AppIconId, string> = {
 };
 
 /**
- * 出厂图标（砖块字母 M）的展示地址。任何要展示「本应用」标识的地方都引用它，
+ * 出厂图标（Centfox 狐狸）的展示地址。任何要展示「本应用」标识的地方都引用它，
  * 不要再用已经不存在的 `./icon.png` 或旧品牌的 `app-icons/default.png`。
  */
 export const APP_ICON_DEFAULT_PREVIEW = APP_ICON_PREVIEWS["monogram-m"];
