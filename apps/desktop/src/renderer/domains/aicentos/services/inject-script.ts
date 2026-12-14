@@ -3,6 +3,7 @@
  *
  * 只在 /keys 页工作：用页面自己的登录态调 new-api 现有接口
  * （POST /api/user/auth/refresh 换 access token → GET /api/token/ 列 token →
+ * GET /api/user/self/groups 核对分组是否仍可用 →
  * POST /api/token/{id}/key 拿完整 key，接口形状已从线上前端 chunk 核实），
  * 给每行 token 注入「导入到 Centfox」按钮。点击后完整 key 只写进
  * `window.__centfoxPendingImport` 等宿主取走，不进 URL、不打日志。
@@ -69,6 +70,10 @@ function aicentosGuestMain(labels: AicentosInjectLabels): void {
 	let items: GuestTokenItem[] = [];
 	let itemsFetchedAt = 0;
 	let itemsFetchFailedAt = 0;
+	// 用户可用分组名集合；null 表示还没拿到可靠数据（未拉/拉失败/形状不对），此时不据此拦截。
+	let usableGroups: Set<string> | null = null;
+	let groupsFetchedAt = 0;
+	let groupsFetchFailedAt = 0;
 	let scanTimer: number | undefined;
 
 	function isKeysPage(): boolean {
@@ -158,16 +163,35 @@ function aicentosGuestMain(labels: AicentosInjectLabels): void {
 	}
 
 	/**
+	 * 拉用户可用分组：GET /api/user/self/groups 返回
+	 * { success, data: { [分组名]: { ratio, desc } } }（new-api 上游前端
+	 * web/src/lib/api.ts 的 getUserGroups 与 controller/group.go 已核实；
+	 * data 的键是「分组倍率表 ∩ 用户可用分组」外加 auto）。
+	 * 分组被删除后不再出现在键里，token.group 对不上即视为已删分组。
+	 * 拉取失败或 data 不是普通对象（旧版站点无此路由/形状变化）时抛错，
+	 * 调用方保留旧集合或继续为 null，降级为不据此拦截，避免误杀正常 key。
+	 */
+	async function fetchGroups(): Promise<void> {
+		const data: unknown = await api("/api/user/self/groups");
+		if (!data || typeof data !== "object" || Array.isArray(data)) {
+			throw new Error("unexpected groups shape");
+		}
+		usableGroups = new Set(Object.keys(data));
+		groupsFetchedAt = Date.now();
+	}
+
+	/**
 	 * 可导入判断以 /api/token/ 数据为准：禁用/过期/额度耗尽（status 非 1）、
-	 * 已过 expired_time、非无限额度且 remain_quota<=0、无分组，任一命中不注入。
-	 * 字段缺失（接口形状变化）时不据此拦截，避免误杀正常 key。
-	 * 注：分组名非空但分组已被删除，token 列表接口本身看不出来，不在此覆盖。
+	 * 已过 expired_time、非无限额度且 remain_quota<=0、无分组，任一命中不注入；
+	 * 分组名非空但不在用户可用分组里（分组已删/权限已收回）同样不注入。
+	 * 字段缺失（接口形状变化）或可用分组没拿到可靠数据时不据此拦截，避免误杀正常 key。
 	 */
 	function isImportable(item: GuestTokenItem): boolean {
 		if (item.status !== undefined && item.status !== 1) return false;
 		if (item.expiredTime !== undefined && item.expiredTime > 0 && item.expiredTime * 1000 <= Date.now()) return false;
 		if (item.unlimitedQuota !== true && item.remainQuota !== undefined && item.remainQuota <= 0) return false;
 		if (item.group !== undefined && item.group.trim() === "") return false;
+		if (usableGroups !== null && item.group !== undefined && !usableGroups.has(item.group.trim())) return false;
 		return true;
 	}
 
@@ -340,6 +364,16 @@ function aicentosGuestMain(labels: AicentosInjectLabels): void {
 			} catch {
 				itemsFetchFailedAt = Date.now();
 				return;
+			}
+		}
+		// 可用分组与 token 列表同节奏刷新；拉不到只降级为不拦截分组，不挡按钮注入。
+		const groupsStale = now - groupsFetchedAt > 20000;
+		const groupsRecentlyFailed = now - groupsFetchFailedAt < 10000;
+		if ((usableGroups === null || groupsStale) && !groupsRecentlyFailed) {
+			try {
+				await fetchGroups();
+			} catch {
+				groupsFetchFailedAt = Date.now();
 			}
 		}
 		const importable = new Map<number, GuestTokenItem>();
