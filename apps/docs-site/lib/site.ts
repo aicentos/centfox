@@ -12,7 +12,7 @@ export const site = {
 	openGraphLocale: localeConfig.zh.openGraphLocale,
 	marketingUrl: "https://centfox.aicentos.com",
 	downloadUrl: "https://centfox.aicentos.com/download",
-	githubUrl: "https://github.com/maomaochong-ai/open-astravia",
+	githubUrl: "https://github.com/aicentos/centfox",
 	// Feedback address shared by the sidebar and the homepage footer. Content
 	// files read it through `CommunityInvite` instead of hardcoding the link.
 	communityUrl: "mailto:aicentos.ai@gmail.com",

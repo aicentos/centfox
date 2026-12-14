@@ -316,7 +316,7 @@ Pull Request 发往 **`centfox`** 分支（`main` 是干净的上游镜像）。
 
 Centfox 同时也建立在更广泛的开源生态之上，包括 pi、Codex CLI、MCP、Electron、React、Bun、models.dev，以及 [`NOTICE`](NOTICE) 中列出的项目。完整第三方清单与原始版权声明以该文件为准。
 
-上游项目 Open Astravia 采用 [Apache-2.0](LICENSE) 许可。Centfox 仓库暂未公开。
+Centfox 采用 [Apache-2.0](LICENSE) 许可（上游署名见 [`NOTICE`](NOTICE)），仓库已公开：[github.com/aicentos/centfox](https://github.com/aicentos/centfox)。
 
 - **友情链接：** [LINUX DO](https://linux.do/) - 一个面向技术爱好者的中文社区。
 
