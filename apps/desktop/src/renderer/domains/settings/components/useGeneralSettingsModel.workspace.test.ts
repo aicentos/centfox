@@ -2,6 +2,7 @@
 
 import { renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { DEFAULT_NOTIFICATION_PREFERENCES } from "@/shared/notification-preferences";
 
 /**
  * 工作区路径的持久化契约：只有主进程写入成功才算「改好了」。
@@ -46,7 +47,10 @@ beforeEach(() => {
 	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: {
-			config: { get: vi.fn(async () => ({})), set: mocks.configSet },
+			config: {
+				get: vi.fn(async () => ({ notificationPreferences: DEFAULT_NOTIFICATION_PREFERENCES })),
+				set: mocks.configSet,
+			},
 			dialog: { selectFolder: mocks.selectFolder },
 			updates: { getState: vi.fn(async () => ({})) },
 		},

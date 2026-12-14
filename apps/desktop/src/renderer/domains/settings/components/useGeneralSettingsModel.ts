@@ -136,7 +136,7 @@ export function useGeneralSettingsModel(): GeneralSettingsModel {
 	useEffect(() => {
 		void window.centfox.config.get().then((config) => {
 			setNotificationsEnabled(config.notificationsEnabled !== false);
-			setNotificationPreferences(config.notificationPreferences);
+			setNotificationPreferences(config.notificationPreferences ?? DEFAULT_NOTIFICATION_PREFERENCES);
 			const mode = config.defaultExecutionMode ?? "full-access";
 			setExecutionMode(mode);
 			localStorage.setItem("centfox-session-execution-mode", mode);
