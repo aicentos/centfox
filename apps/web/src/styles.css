@@ -428,6 +428,93 @@ select:focus {
 	}
 }
 
+/* 会话搜索 + 项目筛选：窄屏 chips 横向滑动，不挤压列表。 */
+.session-tools {
+	padding: 0.2rem 0.9rem 0.5rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.session-search {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--surface-2);
+	padding: 0 0.4rem 0 0.7rem;
+	color: var(--fg-faint);
+	min-height: 40px;
+}
+
+.session-search input {
+	border: none;
+	background: none;
+	padding: 0.45rem 0;
+	min-width: 0;
+}
+
+.session-search input:focus {
+	outline: none;
+}
+
+.session-search:focus-within {
+	outline: 2px solid var(--signal);
+	outline-offset: 1px;
+}
+
+.search-clear {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 40px;
+	min-height: 40px;
+	color: var(--fg-muted);
+	flex: none;
+}
+
+.project-chips {
+	display: flex;
+	gap: 0.4rem;
+	overflow-x: auto;
+	padding-bottom: 0.15rem;
+	scrollbar-width: none;
+}
+
+.project-chips::-webkit-scrollbar {
+	display: none;
+}
+
+.project-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	min-height: 40px;
+	padding: 0.35rem 0.75rem;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	color: var(--fg-muted);
+	white-space: nowrap;
+	flex: none;
+}
+
+.project-chip:hover {
+	background: var(--surface-2);
+	color: var(--fg);
+}
+
+.project-chip.active {
+	border-color: var(--signal);
+	color: var(--fg-strong);
+	background: rgba(255, 90, 42, 0.12);
+}
+
+.chip-count {
+	font-size: 0.82em;
+	color: var(--fg-faint);
+}
+
 .session-list {
 	flex: 1;
 	overflow-y: auto;
@@ -981,8 +1068,12 @@ select:focus {
 	}
 
 	/* 16px 防 iOS 聚焦自动缩放；输入区随 dvh 贴底。 */
-	.composer textarea {
+	.composer textarea,
+	.session-search input {
 		font-size: 16px;
+	}
+
+	.composer textarea {
 		min-height: 44px;
 	}
 

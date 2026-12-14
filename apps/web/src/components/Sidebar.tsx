@@ -1,13 +1,18 @@
-import { MessageSquare, PanelLeftClose, Pin, Plus, RefreshCw, Unplug } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { MessageSquare, PanelLeftClose, Pin, Plus, RefreshCw, Search, Unplug, X } from "lucide-react";
 import type { MessageKey } from "../lib/i18n";
+import { filterSessions, formatSessionDate, projectFacets, relativeTime } from "../lib/session-list";
+import type { Lang } from "../lib/storage";
 import type { AppState } from "../lib/store";
 import type { LinkStatus } from "../lib/supervisor";
 
 interface SidebarProps {
 	readonly t: Record<MessageKey, string>;
+	readonly lang: Lang;
 	readonly state: AppState;
 	readonly onSelect: (sessionId: string) => void;
-	readonly onCreate: () => void;
+	/** projectCwd 为筛选选中的项目（新建默认该项目），未选则桌面默认项目。 */
+	readonly onCreate: (projectCwd?: string) => void;
 	readonly onReconnect: () => void;
 	readonly onTakeoverTab: () => void;
 	readonly onUnpair: () => void;
@@ -30,6 +35,7 @@ const STATUS_KEYS: Record<LinkStatus, MessageKey> = {
 
 export function Sidebar({
 	t,
+	lang,
 	state,
 	onSelect,
 	onCreate,
@@ -39,10 +45,27 @@ export function Sidebar({
 	onCollapse,
 	onToggleLang,
 }: SidebarProps) {
-	const { link, sessions, activeSessionId, device, deviceStatus, tabRole } = state;
+	const { link, sessions, projects, activeSessionId, device, deviceStatus, tabRole } = state;
 	const online = link.status === "online";
 	const otherTab = tabRole === "follower";
 	const electing = tabRole === "electing";
+	// 项目筛选与搜索是列表本地状态；筛选选中项目时新建默认该项目。
+	const [projectCwd, setProjectCwd] = useState<string | undefined>();
+	const [query, setQuery] = useState("");
+	// 相对时间每分钟刷新一档（刚刚→x 分钟前），不逐秒重渲染列表。
+	const [now, setNow] = useState(() => Date.now());
+	useEffect(() => {
+		const timer = setInterval(() => setNow(Date.now()), 60_000);
+		return () => clearInterval(timer);
+	}, []);
+	const facets = useMemo(() => projectFacets(projects, sessions), [projects, sessions]);
+	// 筛选的项目从列表消失（桌面删了/会话拉取变化）时回落全部，不卡空列表。
+	const selectedProject = facets.find((facet) => facet.cwd === projectCwd);
+	const visible = useMemo(
+		() => filterSessions(sessions, { projectCwd: selectedProject?.cwd, query }),
+		[sessions, selectedProject?.cwd, query],
+	);
+
 	return (
 		<aside className="sidebar">
 			<header className="sidebar-head">
@@ -62,7 +85,15 @@ export function Sidebar({
 					<img src="/favicon-32.png" alt="" width={24} height={24} />
 					<strong>{t.appName}</strong>
 				</div>
-				<button type="button" className="icon-button" onClick={onCreate} disabled={!online} title={t.newSession}>
+				<button
+					type="button"
+					className="icon-button"
+					onClick={() => onCreate(selectedProject?.cwd)}
+					disabled={!online}
+					title={
+						selectedProject ? t.newSessionInProject.replace("{project}", selectedProject.name) : t.newSession
+					}
+				>
 					<Plus size={16} aria-hidden />
 					<span>{t.newSession}</span>
 				</button>
@@ -103,10 +134,74 @@ export function Sidebar({
 				</button>
 			) : null}
 
+			{state.sessionsLoaded && sessions.length > 0 ? (
+				<div className="session-tools">
+					<label className="session-search">
+						<Search size={15} aria-hidden />
+						<input
+							type="search"
+							value={query}
+							onChange={(event) => setQuery(event.target.value)}
+							placeholder={t.searchSessions}
+							aria-label={t.searchSessions}
+						/>
+						{query ? (
+							<button
+								type="button"
+								className="search-clear"
+								onClick={() => setQuery("")}
+								aria-label={t.clearFilter}
+							>
+								<X size={14} aria-hidden />
+							</button>
+						) : null}
+					</label>
+					{facets.length > 1 ? (
+						<div className="project-chips" role="group" aria-label={t.sessions}>
+							<button
+								type="button"
+								className={`project-chip${!selectedProject ? " active" : ""}`}
+								aria-pressed={!selectedProject}
+								onClick={() => setProjectCwd(undefined)}
+							>
+								{t.allProjects} <span className="chip-count">{sessions.length}</span>
+							</button>
+							{facets.map((facet) => (
+								<button
+									key={facet.cwd}
+									type="button"
+									className={`project-chip${selectedProject?.cwd === facet.cwd ? " active" : ""}`}
+									aria-pressed={selectedProject?.cwd === facet.cwd}
+									title={facet.cwd}
+									onClick={() => setProjectCwd(facet.cwd)}
+								>
+									{facet.name} <span className="chip-count">{facet.count}</span>
+								</button>
+							))}
+						</div>
+					) : null}
+				</div>
+			) : null}
+
 			<nav className="session-list" aria-label={t.sessions}>
 				{!state.sessionsLoaded ? <p className="muted small pad">{t.loadingSessions}</p> : null}
 				{state.sessionsLoaded && sessions.length === 0 ? <p className="muted small pad">{t.noSessions}</p> : null}
-				{sessions.map((session) => (
+				{state.sessionsLoaded && sessions.length > 0 && visible.length === 0 ? (
+					<>
+						<p className="muted small pad">{t.noMatchingSessions}</p>
+						<button
+							type="button"
+							className="ghost pad"
+							onClick={() => {
+								setQuery("");
+								setProjectCwd(undefined);
+							}}
+						>
+							{t.clearFilter}
+						</button>
+					</>
+				) : null}
+				{visible.map((session) => (
 					<button
 						key={session.id}
 						type="button"
@@ -120,7 +215,7 @@ export function Sidebar({
 								{session.title || session.projectName}
 							</span>
 							<span className="session-sub">
-								{session.projectName}
+								{session.projectName} · {relativeLabel(t, lang, session.updatedAt, now)}
 								{session.status === "running" || session.status === "thinking" ? ` · ${t.running}` : ""}
 								{session.status === "waiting_input" ? ` · ${t.waitingInput}` : ""}
 							</span>
@@ -145,4 +240,20 @@ export function Sidebar({
 			</footer>
 		</aside>
 	);
+}
+
+function relativeLabel(t: Record<MessageKey, string>, lang: Lang, updatedAt: number, now: number): string {
+	const relative = relativeTime(updatedAt, now);
+	switch (relative.kind) {
+		case "justNow":
+			return t.justNow;
+		case "minutesAgo":
+			return t.minutesAgo.replace("{n}", String(relative.minutes));
+		case "hoursAgo":
+			return t.hoursAgo.replace("{n}", String(relative.hours));
+		case "yesterday":
+			return t.yesterday;
+		case "date":
+			return formatSessionDate(relative.at, now, lang);
+	}
 }
