@@ -32,20 +32,20 @@ test("resolves provider-specific public feed bases", () => {
 	);
 	assert.equal(
 		resolveUpdateFeedBase({
-			env: { CENTFOX_UPDATE_PROVIDER: "github", CENTFOX_UPDATE_GITHUB_OWNER: "maomaochong-ai", CENTFOX_UPDATE_GITHUB_REPO: "open-centfox" },
+			env: { CENTFOX_UPDATE_PROVIDER: "github", CENTFOX_UPDATE_GITHUB_OWNER: "aicentos", CENTFOX_UPDATE_GITHUB_REPO: "centfox" },
 			version,
 		}),
-		"https://github.com/maomaochong-ai/open-astravia/releases/download/v0.5.46/",
+		"https://github.com/aicentos/centfox/releases/download/v0.5.46/",
 	);
 });
 
 test("accepts a Git tag version with the leading v", () => {
 	assert.equal(
 		resolveUpdateFeedBase({
-			env: { CENTFOX_UPDATE_PROVIDER: "github", CENTFOX_UPDATE_GITHUB_OWNER: "maomaochong-ai", CENTFOX_UPDATE_GITHUB_REPO: "open-centfox" },
+			env: { CENTFOX_UPDATE_PROVIDER: "github", CENTFOX_UPDATE_GITHUB_OWNER: "aicentos", CENTFOX_UPDATE_GITHUB_REPO: "centfox" },
 		version: "v0.5.46",
 		}),
-		"https://github.com/maomaochong-ai/open-astravia/releases/download/v0.5.46/",
+		"https://github.com/aicentos/centfox/releases/download/v0.5.46/",
 	);
 });
 

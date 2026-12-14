@@ -10,6 +10,7 @@ const commercialEnv = {
 	CENTFOX_CLOUD_ENABLED: "true",
 	CENTFOX_SERVER_URL: "https://api.example.com/api/v1",
 	CENTFOX_UPDATE_PROVIDER: "generic",
+	CENTFOX_UPDATE_URL: "https://dl.aicentos.com/app",
 	CENTFOX_VENDOR_PLATFORM: "win32-x64",
 };
 
