@@ -83,6 +83,12 @@ const BUILTIN_NAV_ITEMS = [
 	},
 	{
 		type: "route",
+		path: "/aicentos" as const,
+		labelKey: "sidebar.nav.aicentos",
+		icon: "icon-[solar--key-minimalistic-square-linear]",
+	},
+	{
+		type: "route",
 		settingsTab: "models" as const,
 		labelKey: "sidebar.nav.modelSettings",
 		icon: "icon-[solar--cpu-bolt-linear]",

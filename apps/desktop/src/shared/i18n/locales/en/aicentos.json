@@ -1,0 +1,31 @@
+{
+	"import": {
+		"confirm": "Import",
+		"confirmMessage": "Import key “{{name}}” ({{key}}) from aicentos.com into Centfox. This configures both Aicentos and Aicentos Claude providers and fetches the model list.",
+		"confirmTitle": "Import Aicentos key",
+		"confirmUpdateMessage": "Aicentos providers are already configured. This updates the key to “{{name}}” ({{key}}) from aicentos.com and refetches models, without creating duplicates.",
+		"failedGeneric": "Something went wrong during import; nothing was saved. Please retry.",
+		"failedModels": "Fetching the {{provider}} model list with this key failed; nothing was saved. Make sure the key is enabled and has quota.",
+		"failedTitle": "Import failed",
+		"successMessage": "Both providers are enabled with {{count}} models fetched.",
+		"successTitle": "Aicentos configured",
+		"unnamed": "Unnamed key",
+		"viewModels": "View model settings"
+	},
+	"inject": {
+		"failed": "Import failed, retry",
+		"import": "Import to Centfox",
+		"imported": "Sent to Centfox",
+		"importing": "Importing…"
+	},
+	"toolbar": {
+		"back": "Back",
+		"failed": "Page failed to load. Check your network and retry.",
+		"forward": "Forward",
+		"hint": "Aicentos relay: on the API Keys page, click “Import to Centfox” to configure models in one step",
+		"loading": "Loading…",
+		"openExternal": "Open in browser",
+		"reload": "Reload",
+		"retry": "Retry"
+	}
+}

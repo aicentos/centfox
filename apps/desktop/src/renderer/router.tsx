@@ -7,6 +7,7 @@ import { RootLayout } from "./App";
 import {
 	loadAbilitiesPage,
 	loadAgentCenterPage,
+	loadAicentosPage,
 	loadAutomationPage,
 	loadBatchTasksPage,
 	loadChatPage,
@@ -35,6 +36,7 @@ const AutomationPage = lazyRoutePage(loadAutomationPage);
 const BatchTasksPage = lazyRoutePage(loadBatchTasksPage);
 const AbilitiesPage = lazyRoutePage(loadAbilitiesPage);
 const AgentCenterPage = lazyRoutePage(loadAgentCenterPage);
+const AicentosPage = lazyRoutePage(loadAicentosPage);
 const TeamChatPage = lazyRoutePage(async () => ({
 	default: (await import("./domains/conversation/connectors/team/TeamChatPage")).TeamChatPage,
 }));
@@ -190,6 +192,14 @@ const knowledgeRoute = createRoute({
 	component: KnowledgeBasePage,
 });
 
+/** 内嵌 Aicentos 中转站（aicentos.com），/keys 页可一键导入 Key。 */
+const aicentosRoute = createRoute({
+	getParentRoute: () => rootRoute,
+	path: "/aicentos",
+	component: AicentosPage,
+	pendingComponent: NoPendingComponent,
+});
+
 const knowledgeListRoute = createRoute({
 	getParentRoute: () => rootRoute,
 	path: "/knowledge/all",
@@ -281,6 +291,7 @@ const routeTree = rootRoute.addChildren([
 	teamSettingsRedirectRoute,
 	knowledgeRoute,
 	knowledgeListRoute,
+	aicentosRoute,
 	abilitiesRoute,
 	abilityDetailRedirectRoute,
 	skillsRedirectRoute,

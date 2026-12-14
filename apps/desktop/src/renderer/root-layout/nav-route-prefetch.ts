@@ -2,6 +2,7 @@ import type { SidebarNavItem } from "@centfox-org/theme-sdk/sidebar";
 import {
 	loadAbilitiesPage,
 	loadAgentCenterPage,
+	loadAicentosPage,
 	loadAutomationPage,
 	loadBatchTasksPage,
 	loadKnowledgeBasePage,
@@ -27,6 +28,8 @@ export function navItemPageLoader(item: SidebarNavItem): PageLoader | null {
 			return loadAutomationPage;
 		case "/batch-tasks":
 			return loadBatchTasksPage;
+		case "/aicentos":
+			return loadAicentosPage;
 		case "/knowledge":
 			return loadKnowledgeBasePage;
 		default:
