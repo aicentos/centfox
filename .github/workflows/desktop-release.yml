@@ -512,7 +512,6 @@ jobs:
   # ERR_UPDATER_CHANNEL_FILE_NOT_FOUND，用户点「检查更新」只会看到失败。
   # R2 目标由 desktop-promote 从暂存目录提升清单，这条路径没有 R2 目录，所以必须单独汇总上传。
   publish-update-metadata:
-    continue-on-error: true
     name: publish update metadata → GitHub Release
     needs: [prepare, build]
     if: needs.prepare.outputs.should-publish == 'true' && needs.prepare.outputs.release_target == 'github' && needs.prepare.outputs.channel != 'test'
@@ -527,7 +526,6 @@ jobs:
   # 官网下载按钮指向 R2 直链，所以产物必须先上 CDN、再改官网版本号：两个 job 的依赖顺序
   # 就是这条约束，漏一步用户点下去就是 404。
   publish-r2:
-    continue-on-error: true
     name: publish installers → R2
     # 等元数据作业把 Release 定稿后再拉资产：两者原本同时从 build 出发，R2 的下载
     # 可能赶在最后一个平台的安装包传完之前，拿到 0 个匹配资产而直接失败。
@@ -686,7 +684,6 @@ jobs:
   # 站点先上线：部署分支是 main + 版本号，用户立刻能下到新版本，且不会比 main 更旧；
   # 版本号合回 main 依旧走人工的 dev→main 常规流程。
   deploy-website:
-    continue-on-error: true
     name: deploy website → Cloudflare Pages
     needs: [prepare, publish-website]
     if: needs.prepare.outputs.should-publish == 'true' && needs.prepare.outputs.release_target == 'github' && needs.prepare.outputs.channel != 'test'
@@ -703,7 +700,6 @@ jobs:
   # 全部平台构建成功后自动上线更新清单；任一平台失败时跳过，修好后重跑失败的平台会一并重跑本任务。
   # 以 GitHub Release 为更新源的构建没有 R2 暂存目录，清单由 publish-update-metadata 直接附到 Release。
   promote:
-    continue-on-error: true
     name: promote update metadata
     needs: [prepare, build]
     if: needs.prepare.outputs.should-publish == 'true' && needs.prepare.outputs.release_target == 'r2' && github.event.inputs.auto_promote != 'false'
