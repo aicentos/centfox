@@ -1,6 +1,6 @@
 import type { RemoteConnectionEvent } from "@centfox/remote-control";
 import { describe, expect, it, vi } from "vitest";
-import type { PairedDevice } from "../src/lib/storage";
+import { type PairedDevice, savePairedDevice } from "../src/lib/storage";
 import { AppStore } from "../src/lib/store";
 import type { LinkConnection } from "../src/lib/supervisor";
 
@@ -76,5 +76,114 @@ describe("AppStore refreshAfterOnline", () => {
 		expect(store.getState().notice).toContain("project.list");
 		expect(connection.calls.map((c) => c.method)).toEqual(["session.list", "project.list", "model.list"]);
 		expect(connection.calls[2].sessionId).toBe("s1");
+	});
+});
+
+describe("AppStore 多标签选举集成", () => {
+	/** 假选举：手动驱动角色变化，记录 store 的接管/停止调用。 */
+	class FakeElection {
+		started = false;
+		takeovers = 0;
+		stoppedWith: Array<string | undefined> = [];
+		constructor(readonly callbacks: { onRoleChange: (role: string) => void; onUnpaired: () => void }) {}
+		start(): void {
+			this.started = true;
+			this.callbacks.onRoleChange("electing");
+		}
+		stop(notify?: string): void {
+			this.stoppedWith.push(notify);
+			this.callbacks.onRoleChange("none");
+		}
+		takeover(): void {
+			this.takeovers += 1;
+		}
+		wake(): void {}
+		emit(role: string): void {
+			this.callbacks.onRoleChange(role);
+		}
+	}
+
+	function makeStore() {
+		const connections: FakeConnection[] = [];
+		let election: FakeElection | undefined;
+		const store = new AppStore({
+			createConnection: () => {
+				const connection = new FakeConnection();
+				connections.push(connection);
+				return connection;
+			},
+			// 测试替身只实现 store 用到的选举面。
+			createTabElection: (_pairingId, callbacks) => {
+				election = new FakeElection(callbacks as never);
+				return election as never;
+			},
+		});
+		return { store, connections, election: () => election as FakeElection };
+	}
+
+	it("次标签不启动 supervisor，晋升后才连接，一键接管转发选举", () => {
+		const { store, connections, election } = makeStore();
+		store.pair({ ...device, remember: true });
+		expect(store.getState().tabRole).toBe("electing");
+		election().emit("follower");
+		expect(store.getState().tabRole).toBe("follower");
+		expect(connections).toHaveLength(0);
+		// 次标签回前台重连不抢连接。
+		store.reconnectNow();
+		expect(connections).toHaveLength(0);
+
+		store.takeoverTab();
+		expect(election().takeovers).toBe(1);
+		election().emit("leader");
+		expect(store.getState().tabRole).toBe("leader");
+		expect(connections).toHaveLength(1);
+
+		// 被接管让位：停 supervisor 回次标签。
+		election().emit("follower");
+		expect(store.getState().tabRole).toBe("follower");
+		expect(store.getState().link.status).toBe("idle");
+	});
+
+	it("晋升时重读存储的事件序号与配对变更", () => {
+		const { store, connections, election } = makeStore();
+		store.pair({ ...device, remember: true, lastEventSequence: 1 });
+		election().emit("follower");
+		// 主标签期间推进序号并落盘（同浏览器共享 localStorage）。
+		savePairedDevice({ ...device, remember: true, lastEventSequence: 99 });
+		election().emit("leader");
+		expect(store.getState().device?.lastEventSequence).toBe(99);
+		expect(connections).toHaveLength(1);
+	});
+
+	it("解除配对广播 unpaired；收到远端 unpaired 同步回未配对", () => {
+		const { store, election } = makeStore();
+		store.pair({ ...device, remember: true });
+		election().emit("leader");
+		store.unpair();
+		expect(election().stoppedWith).toEqual(["unpaired"]);
+		expect(store.getState().device).toBeUndefined();
+		expect(store.getState().tabRole).toBe("none");
+
+		const second = makeStore();
+		second.store.pair({ ...device, remember: true });
+		second.election().emit("follower");
+		second.election().callbacks.onUnpaired();
+		expect(second.store.getState().device).toBeUndefined();
+		expect(second.store.getState().tabRole).toBe("none");
+	});
+
+	it("无 BroadcastChannel 时降级直连（现状单标签行为）", () => {
+		const connections: FakeConnection[] = [];
+		const store = new AppStore({
+			createConnection: () => {
+				const connection = new FakeConnection();
+				connections.push(connection);
+				return connection;
+			},
+			createTabElection: () => undefined,
+		});
+		store.pair(device);
+		expect(store.getState().tabRole).toBe("leader");
+		expect(connections).toHaveLength(1);
 	});
 });

@@ -64,6 +64,7 @@ export function App() {
 				onSelect={(sessionId) => void store.openSession(sessionId)}
 				onCreate={() => void store.createSession().catch(() => undefined)}
 				onReconnect={() => store.reconnectNow()}
+				onTakeoverTab={() => store.takeoverTab()}
 				onUnpair={() => setConfirmUnpair(true)}
 			/>
 			<SessionView t={t} state={state} store={store} />

@@ -33,6 +33,11 @@ const zh = {
 	statusPeerOffline: "桌面离线",
 	statusReconnecting: "重连中…",
 	statusReplaced: "已在另一处打开",
+	statusElecting: "正在确认标签页…",
+	statusOtherTab: "已在另一标签页打开",
+	otherTabHint:
+		"这个配对已在另一个标签页连接，本页不会重复连接以免互相顶替。关掉另一页后本页会自动接管，也可以现在就在本页接管。",
+	takeOverTab: "在此标签页接管",
 	replacedHint:
 		"这个配对已在另一个标签页或浏览器里连接，relay 只允许一处在线。关掉另一处后点「立即重连」，或就在这里抢回连接。",
 	diagDeviceStatus: "桌面状态",
@@ -126,6 +131,11 @@ const en: Record<MessageKey, string> = {
 	statusPeerOffline: "Desktop offline",
 	statusReconnecting: "Reconnecting…",
 	statusReplaced: "Open elsewhere",
+	statusElecting: "Checking other tabs…",
+	statusOtherTab: "Open in another tab",
+	otherTabHint:
+		"This pairing is connected in another tab, so this tab stays idle instead of fighting over the connection. Close the other tab and this one takes over automatically, or take over here now.",
+	takeOverTab: "Take over in this tab",
 	replacedHint:
 		"This pairing is connected in another tab or browser; the relay allows only one. Close the other one, then reconnect here to take over.",
 	diagDeviceStatus: "Desktop status",

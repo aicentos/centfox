@@ -20,6 +20,7 @@ import {
 } from "@centfox/remote-control";
 import { clearPairedDevice, loadPairedDevice, type PairedDevice, savePairedDevice } from "./storage";
 import { type LinkConnectionFactory, type LinkSnapshot, LinkSupervisor } from "./supervisor";
+import { createTabLeaderElection, type TabLeaderElection, type TabRole } from "./tab-leader";
 import {
 	appendLocalUserMessage,
 	applyHistory,
@@ -32,6 +33,8 @@ import {
 
 export interface AppState {
 	readonly device: PairedDevice | undefined;
+	/** 多标签选举角色：follower 不连 supervisor，electing 探活裁决中。 */
+	readonly tabRole: TabRole;
 	readonly link: LinkSnapshot;
 	readonly deviceStatus: RemoteDeviceStatus | undefined;
 	/** device.status 最近到达时刻（诊断：区分链路通但桌面没发状态）。 */
@@ -51,6 +54,7 @@ export interface AppState {
 
 const INITIAL_STATE: AppState = {
 	device: undefined,
+	tabRole: "none",
 	link: { status: "idle", peerOnline: false, attempt: 0 },
 	deviceStatus: undefined,
 	deviceStatusAt: undefined,
@@ -75,14 +79,27 @@ const INITIAL_STATE: AppState = {
  * 直接断链。所以只发基线 method；tool.result 等带功能标志的（见
  * device.status）必须等标志确认后才发。MVP 不用 file/screen/actions。
  */
+export interface AppStoreOptions {
+	readonly createConnection?: LinkConnectionFactory;
+	/** 测试注入假选举；返回 undefined 表示无 BroadcastChannel，降级直连。 */
+	readonly createTabElection?: (
+		pairingId: string,
+		callbacks: { onRoleChange: (role: TabRole) => void; onUnpaired: () => void },
+	) => TabLeaderElection | undefined;
+}
+
 export class AppStore {
 	private state: AppState = INITIAL_STATE;
 	private readonly listeners = new Set<() => void>();
 	private readonly supervisor: LinkSupervisor;
+	private readonly createTabElection: NonNullable<AppStoreOptions["createTabElection"]>;
+	private election: TabLeaderElection | undefined;
+	private initialized = false;
 	private sequenceSaveTimer: ReturnType<typeof setTimeout> | undefined;
 	private wasOnline = false;
 
-	constructor(options?: { readonly createConnection?: LinkConnectionFactory }) {
+	constructor(options?: AppStoreOptions) {
+		this.createTabElection = options?.createTabElection ?? createTabLeaderElection;
 		this.supervisor = new LinkSupervisor({
 			onRemoteEvent: (event) => this.handleRemoteEvent(event),
 			onStatus: (link) => this.handleLinkStatus(link),
@@ -98,30 +115,104 @@ export class AppStore {
 		return () => this.listeners.delete(listener);
 	};
 
-	/** 页面加载：有存量配对就直接连。 */
+	/** 页面加载：有存量配对就参选主标签，胜出才连。StrictMode 双调用幂等。 */
 	init(): void {
+		if (this.initialized) return;
+		this.initialized = true;
 		const device = loadPairedDevice();
 		if (device) {
 			this.setState({ device });
-			this.supervisor.start(device);
+			this.startElection(device);
 		}
 	}
 
 	pair(device: PairedDevice): void {
+		this.initialized = true;
 		savePairedDevice(device);
+		this.supervisor.stop();
 		this.setState({ ...INITIAL_STATE, device });
-		this.supervisor.start(device);
+		this.startElection(device);
 	}
 
 	unpair(): void {
-		this.supervisor.stop();
+		// 广播 unpaired：其他标签同步回未配对，免得次标签晋升后拿已清的
+		// 凭据继续连。凭据先清再广播，收到广播的标签重读存储已是空。
 		clearPairedDevice();
+		this.election?.stop("unpaired");
+		this.election = undefined;
+		this.supervisor.stop();
 		this.wasOnline = false;
 		this.setState(INITIAL_STATE);
 	}
 
 	reconnectNow(): void {
+		if (this.state.tabRole === "follower" || this.state.tabRole === "electing") {
+			// 非主标签不抢连接；回前台只确认主标签死活，死了自动晋升。
+			this.election?.wake();
+			return;
+		}
+		this.election?.wake();
 		this.supervisor.reconnectNow();
+	}
+
+	/** 次标签一键接管：请主标签让位，拿到主标签后自动连接。 */
+	takeoverTab(): void {
+		this.election?.takeover();
+	}
+
+	private startElection(device: PairedDevice): void {
+		// 旧配对的选举先让位：旧频道次标签晋升后重读存储会发现配对已换，
+		// 随之切到新配对参选（见 handleTabRole 的晋升重读）。
+		this.election?.stop("bye");
+		this.election = this.createTabElection(device.pairingId, {
+			onRoleChange: (role) => this.handleTabRole(role),
+			onUnpaired: () => this.handleRemoteUnpair(),
+		});
+		if (!this.election) {
+			// 无 BroadcastChannel（旧浏览器）：降级现状单标签行为直连，
+			// 多开仍靠 supervisor 的 4001 replaced 停重连兜底。
+			this.setState({ tabRole: "leader" });
+			this.supervisor.start(device);
+			return;
+		}
+		this.election.start();
+	}
+
+	private handleTabRole(role: TabRole): void {
+		if (role === "leader") {
+			// 晋升时重读存储：主标签期间推进的事件序号、甚至另一标签换了
+			// 配对/解除了配对，都以存储为准，不拿本标签的旧快照连。
+			const stored = loadPairedDevice();
+			const current = this.state.device;
+			if (!current) return;
+			if (!stored && current.remember) {
+				this.handleRemoteUnpair();
+				return;
+			}
+			if (stored && stored.pairingId !== current.pairingId) {
+				this.supervisor.stop();
+				this.setState({ ...INITIAL_STATE, device: stored });
+				this.startElection(stored);
+				return;
+			}
+			const device = stored ?? current;
+			this.setState({ tabRole: "leader", device });
+			this.supervisor.start(device);
+			return;
+		}
+		// electing/follower/none：不持有连接。让位时 supervisor.stop 同步
+		// 断开，选举模块随后才广播 yield，接管者连接不与本页重叠。
+		this.supervisor.stop();
+		this.wasOnline = false;
+		this.setState({ tabRole: role });
+	}
+
+	private handleRemoteUnpair(): void {
+		this.election?.stop();
+		this.election = undefined;
+		this.supervisor.stop();
+		this.wasOnline = false;
+		this.setState(INITIAL_STATE);
 	}
 
 	dismissNotice(): void {
@@ -232,8 +323,12 @@ export class AppStore {
 			this.wasOnline = false;
 		}
 		if (link.status === "revoked") {
-			// 桌面已撤销：本地凭据作废，清掉免得下次还拿它连。
+			// 桌面已撤销：本地凭据作废，清掉免得下次还拿它连；其他标签
+			// 同步回未配对，免得次标签晋升后拿作废凭据重连。
 			clearPairedDevice();
+			this.election?.stop("unpaired");
+			this.election = undefined;
+			this.setState({ tabRole: "none" });
 		}
 	}
 

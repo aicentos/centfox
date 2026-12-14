@@ -9,6 +9,7 @@ interface SidebarProps {
 	readonly onSelect: (sessionId: string) => void;
 	readonly onCreate: () => void;
 	readonly onReconnect: () => void;
+	readonly onTakeoverTab: () => void;
 	readonly onUnpair: () => void;
 }
 
@@ -23,9 +24,11 @@ const STATUS_KEYS: Record<LinkStatus, MessageKey> = {
 	failed: "statusFailed",
 };
 
-export function Sidebar({ t, state, onSelect, onCreate, onReconnect, onUnpair }: SidebarProps) {
-	const { link, sessions, activeSessionId, device, deviceStatus } = state;
+export function Sidebar({ t, state, onSelect, onCreate, onReconnect, onTakeoverTab, onUnpair }: SidebarProps) {
+	const { link, sessions, activeSessionId, device, deviceStatus, tabRole } = state;
 	const online = link.status === "online";
+	const otherTab = tabRole === "follower";
+	const electing = tabRole === "electing";
 	return (
 		<aside className="sidebar">
 			<header className="sidebar-head">
@@ -39,16 +42,25 @@ export function Sidebar({ t, state, onSelect, onCreate, onReconnect, onUnpair }:
 				</button>
 			</header>
 
-			<div className={`status-pill status-${link.status}`} role="status">
+			<div className={`status-pill status-${otherTab ? "replaced" : electing ? "connecting" : link.status}`} role="status">
 				<span className="status-dot" aria-hidden />
 				<span>
-					{t[STATUS_KEYS[link.status]]}
+					{otherTab ? t.statusOtherTab : electing ? t.statusElecting : t[STATUS_KEYS[link.status]]}
 					{device ? ` · ${deviceStatus?.deviceName ?? device.desktopName}` : ""}
 					{online && link.rttMs !== undefined ? ` · ${link.rttMs}ms` : ""}
 				</span>
 			</div>
+			{otherTab ? (
+				<>
+					<p className="muted small pad">{t.otherTabHint}</p>
+					<button type="button" className="ghost pad" onClick={onTakeoverTab}>
+						<RefreshCw size={14} aria-hidden /> {t.takeOverTab}
+					</button>
+				</>
+			) : null}
 			{link.status === "peer-offline" ? <p className="muted small pad">{t.peerOfflineHint}</p> : null}
 			{link.status === "replaced" ? <p className="muted small pad">{t.replacedHint}</p> : null}
+			{otherTab || electing ? null : (
 			<p className="muted small pad diag">
 				{t.diagDeviceStatus}: {state.deviceStatusAt ? t.diagArrived : t.diagNotArrived}
 				{link.lastCloseCode !== undefined || link.lastCloseReason
@@ -56,9 +68,10 @@ export function Sidebar({ t, state, onSelect, onCreate, onReconnect, onUnpair }:
 					: ""}
 				{link.lastError ? ` · ${t.diagLastError}: ${link.lastError}` : ""}
 			</p>
+			)}
 			{link.status === "revoked" ? <p className="muted small pad">{t.revokedHint}</p> : null}
 			{link.status === "failed" ? <p className="muted small pad">{t.failedHint}</p> : null}
-			{!online && link.status !== "revoked" && link.status !== "failed" ? (
+			{!online && !otherTab && !electing && link.status !== "revoked" && link.status !== "failed" ? (
 				<button type="button" className="ghost pad" onClick={onReconnect}>
 					<RefreshCw size={14} aria-hidden /> {t.reconnectNow}
 				</button>
