@@ -5,8 +5,8 @@ import {
 	KEEPALIVE_PONG,
 	parseRemoteFrame,
 	REMOTE_PROTOCOL_VERSION,
-	type RemoteFrame,
 	type RemoteClientKind,
+	type RemoteFrame,
 	type RemoteHello,
 } from "@centfox/remote-control";
 import type { RelayRole } from "./auth.js";

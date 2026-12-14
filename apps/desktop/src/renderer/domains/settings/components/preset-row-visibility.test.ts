@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { partitionPresetRows, type PresetRowVisibilityInput } from "./preset-row-visibility";
+import { type PresetRowVisibilityInput, partitionPresetRows } from "./preset-row-visibility";
 
 function row(id: string, templateId: string | undefined, adopted: boolean): PresetRowVisibilityInput {
 	return { id, templateId, adopted };
@@ -30,10 +30,7 @@ describe("partitionPresetRows", () => {
 	});
 
 	it("只有一个预置有导入时，另一个占位仍展示", () => {
-		const { alwaysVisible, foldable } = partitionPresetRows([
-			...placeholders,
-			row("aicentos-7", "aicentos", true),
-		]);
+		const { alwaysVisible, foldable } = partitionPresetRows([...placeholders, row("aicentos-7", "aicentos", true)]);
 		expect(alwaysVisible.map((r) => r.id)).toEqual(["aicentos-claude", "aicentos-7"]);
 		expect(foldable.map((r) => r.id)).toEqual(["aicentos"]);
 	});

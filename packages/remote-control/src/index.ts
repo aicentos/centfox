@@ -122,8 +122,8 @@ export {
 export type {
 	RemoteAck,
 	RemoteCapabilities,
-	RemoteConnectionEvent,
 	RemoteClientKind,
+	RemoteConnectionEvent,
 	RemoteConnectionOptions,
 	RemoteConnectionSnapshot,
 	RemoteConnectionState,
