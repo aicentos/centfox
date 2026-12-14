@@ -97,6 +97,20 @@ const zh = {
 	themeNote: "跟随系统深浅色",
 	sendFailed: "发送失败，连接可能已断开。",
 	actionFailed: "操作失败",
+	queued: "排队中，上线后自动发送",
+	sending: "发送中…",
+	sendFailedRetry: "发送失败，可能已送达桌面。确认会话里没有这条再重试。",
+	retry: "重试",
+	cancelQueued: "取消排队",
+	composerOfflineHint: "当前离线：现在发送会排队，连接恢复后自动发出。",
+	errTimeout: "等桌面响应超时了。确认电脑开机且 Centfox 在运行，稍后重试。",
+	errPeerOffline: "桌面不在线。确认电脑开机、Centfox 在运行且云端访问已开启，回来后会自动连上。",
+	errTransportClosed: "连接中途断了，结果不确定。等重连后先看会话状态，再决定是否重试。",
+	errLinkNotReady: "还没连上桌面。等状态变成「已连接」后再试，消息已排队的会自动发送。",
+	errReplaced: "这个配对已在另一标签页或浏览器连接。关掉另一处，或在本页抢回连接后再试。",
+	errRevoked: "配对已被桌面撤销或校验失败，需要重新配对。",
+	errRemote: "桌面拒绝了这次操作。看会话状态后重试，或在桌面上确认。",
+	errUnknown: "操作没成功。检查连接状态后重试。",
 } as const;
 
 export type MessageKey = keyof typeof zh;
@@ -205,6 +219,24 @@ const en: Record<MessageKey, string> = {
 	themeNote: "Follows system theme",
 	sendFailed: "Send failed; the connection may have dropped.",
 	actionFailed: "Action failed",
+	queued: "Queued — will send when back online",
+	sending: "Sending…",
+	sendFailedRetry: "Send failed; it may already have reached the desktop. Check the session before retrying.",
+	retry: "Retry",
+	cancelQueued: "Cancel queued message",
+	composerOfflineHint: "You're offline: messages sent now will queue and go out automatically once reconnected.",
+	errTimeout: "Timed out waiting for the desktop. Make sure the computer is on and Centfox is running, then retry.",
+	errPeerOffline:
+		"The desktop is offline. Make sure the computer is on, Centfox is running, and cloud access is enabled; it will reconnect automatically.",
+	errTransportClosed:
+		"The connection dropped mid-request, so the result is unknown. After reconnecting, check the session before retrying.",
+	errLinkNotReady:
+		"Not connected to the desktop yet. Wait for Connected, then retry; queued messages send automatically.",
+	errReplaced:
+		"This pairing is connected in another tab or browser. Close the other one, or take over the connection here, then retry.",
+	errRevoked: "The pairing was revoked by the desktop or failed verification. Pair again to continue.",
+	errRemote: "The desktop rejected this action. Check the session state and retry, or confirm on the desktop.",
+	errUnknown: "That didn't go through. Check the connection and retry.",
 };
 
 export function messages(lang: Lang): Record<MessageKey, string> {
