@@ -17,13 +17,23 @@ function jsonResponse(body: unknown, status = 200): Response {
 	} as Response;
 }
 
-function stubFetch(items: unknown[]): ReturnType<typeof vi.fn> {
+const DEFAULT_GROUPS = {
+	default: { ratio: 1, desc: "默认分组" },
+	vip: { ratio: 2, desc: "VIP 分组" },
+};
+
+/** groups 传 "fail" 模拟接口不可用（旧版站点无此路由），传其他值原样作为 data 返回。 */
+function stubFetch(items: unknown[], groups: unknown = DEFAULT_GROUPS): ReturnType<typeof vi.fn> {
 	const fetchMock = vi.fn(async (path: string, init?: { method?: string }) => {
 		if (path === "/api/user/auth/refresh") {
 			return jsonResponse({
 				success: true,
 				data: { access_token: "test-access-token", access_expires_at: Math.floor(Date.now() / 1000) + 3600 },
 			});
+		}
+		if (path === "/api/user/self/groups") {
+			if (groups === "fail") return jsonResponse({ success: false }, 404);
+			return jsonResponse({ success: true, data: groups });
 		}
 		if (path.startsWith("/api/token/?")) {
 			return jsonResponse({ success: true, data: { items, total: items.length } });
@@ -256,6 +266,55 @@ describe("aicentos 注入脚本", () => {
 		// 切回恢复：立即扫一轮补按钮，且只有一个。
 		// biome-ignore lint/security/noGlobalEval: 同 inject()，模拟宿主 executeJavaScript
 		window.eval(buildSetScanPausedScript(false));
+		await flush();
+		expect(document.querySelectorAll("[data-centfox-import-id]")).toHaveLength(1);
+	});
+
+	it("分组已删（不在用户可用分组）的行不注入按钮", async () => {
+		stubFetch(
+			[
+				{ id: 1, name: "正常", key: "aaaa****1111", status: 1, remain_quota: 100, group: "default" },
+				{ id: 2, name: "分组已删", key: "bbbb****2222", status: 1, remain_quota: 100, group: "deleted-group" },
+				{ id: 3, name: "auto 分组", key: "cccc****3333", status: 1, remain_quota: 100, group: "auto" },
+			],
+			{
+				default: { ratio: 1, desc: "默认分组" },
+				auto: { ratio: "auto", desc: "自动分组" },
+			},
+		);
+		document.body.innerHTML = `
+			<table><tbody>
+				<tr><td>正常</td><td>sk-aaaa****1111</td><td><button>复制</button></td></tr>
+				<tr><td>分组已删</td><td>sk-bbbb****2222</td><td><button>复制</button></td></tr>
+				<tr><td>auto 分组</td><td>sk-cccc****3333</td><td><button>复制</button></td></tr>
+			</tbody></table>`;
+		inject();
+		await flush();
+		await new Promise((resolve) => setTimeout(resolve, 500));
+		const ids = Array.from(document.querySelectorAll("[data-centfox-import-id]")).map((el) =>
+			el.getAttribute("data-centfox-import-id"),
+		);
+		expect(ids.sort()).toEqual(["1", "3"]);
+	});
+
+	it("可用分组接口不可用或形状不对时降级：不据此拦截", async () => {
+		const items = [{ id: 1, name: "主力", key: "aaaa****1111", status: 1, remain_quota: 100, group: "default" }];
+		document.body.innerHTML = `<table><tbody><tr><td>主力</td><td>sk-aaaa****1111</td><td></td></tr></tbody></table>`;
+
+		// 接口 404（旧版站点无此路由）：按钮照常注入。
+		stubFetch(items, "fail");
+		inject();
+		await flush();
+		expect(document.querySelectorAll("[data-centfox-import-id]")).toHaveLength(1);
+	});
+
+	it("可用分组返回非对象形状时降级：不据此拦截", async () => {
+		stubFetch(
+			[{ id: 1, name: "主力", key: "aaaa****1111", status: 1, remain_quota: 100, group: "default" }],
+			["default"],
+		);
+		document.body.innerHTML = `<table><tbody><tr><td>主力</td><td>sk-aaaa****1111</td><td></td></tr></tbody></table>`;
+		inject();
 		await flush();
 		expect(document.querySelectorAll("[data-centfox-import-id]")).toHaveLength(1);
 	});
