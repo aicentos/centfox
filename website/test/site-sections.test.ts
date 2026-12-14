@@ -210,13 +210,13 @@ describe("关于页", () => {
 describe("品牌口径", () => {
 	it("任何页面都不出现竞品名称或衍生表述", () => {
 		for (const page of [home, features, download, about]) {
-			expect(page).not.toMatch(/Vetta|Vivi|openvetta|源码一直公开|源码可自行核对|github\.com\/aicentos\/centfox/i);
+			expect(page).not.toMatch(/Vetta|Vivi|openvetta|源码一直公开|源码可自行核对/i);
 		}
 	});
 
-	it("介绍密钥用法和本地优先，不宣称仓库公开", () => {
+	it("介绍密钥用法和本地优先，不宣称开源", () => {
 		expect(home).toContain("Aicentos Key");
-		expect(home).not.toMatch(/开源|Apache-2.0|github\.com\/aicentos/);
+		expect(home).not.toMatch(/开源|Apache-2.0/);
 		expect(home).toContain("一切跑在你自己的机器上。");
 	});
 
