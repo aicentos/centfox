@@ -48,7 +48,7 @@ website/
 │   │   ├── theme.ts    # 深浅主题（localStorage + 系统偏好）
 │   │   ├── ui.tsx      # Link / ExternalLink / 图标集 / 滚动显现
 │   │   └── layout.tsx  # 页头（主导航和下载入口）、页脚（链接）
-│   ├── pages/          # home / features / download / about
+│   ├── pages/          # home / features / download / about；首页 FAQ 区块已拆为 home-faq.tsx + home-faq.css（数据/组件/专属样式同处）
 │   ├── lib/            # 下载平台解析、手机端链接（纯函数，便于单测）
 │   └── style.css       # 设计令牌与全部样式
 └── test/               # 渲染契约、路由、资源守卫
@@ -67,7 +67,7 @@ website/
 - **主题是站点级 store**：`app/theme.ts` 用 `useSyncExternalStore`，所有 `useTheme()` 共享同一份状态；切主题会同步 `data-theme`、`<meta name=theme-color>`、localStorage 与依赖主题的图片（走查里的产品截图）。新增主题相关图片时不要再各自 `useState`
 ## 内容维护
 
-- **文案**：改对应页面里的数据常量（如 `pages/home.tsx` 的 `JOURNEY` / `FAQ` / `PROMISES`），不要散落在 JSX 里
+- **文案**：改对应页面里的数据常量（如 `pages/home.tsx` 的 `JOURNEY` / `PROMISES`、`pages/home-faq.tsx` 的 `FAQ`），不要散落在 JSX 里
 - **角色素材**：`public/mascot/` 中使用原创小狐狸插画，替换时保持文件名不变。
   源图与脚本不落户仓库；新增或删除图片必须同步更新引用，`test/no-zombie-assets.test.ts` 会拦住没人用的图
 - **分段切换**：页面内用 `useState` 控制，只切内容不换路由；新增分段要同时更新可访问属性（`role="tab"` / `aria-selected`）

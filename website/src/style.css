@@ -296,12 +296,6 @@ body {
 	margin-top: 40px;
 }
 
-/* FAQ 段上下留白对齐参考站，标题到列表之间也留出同样的空白 */
-[data-section="faq"] {
-	padding-top: 96px;
-	padding-bottom: 96px;
-}
-
 [data-section]:not([data-section="app"])::before {
 	content: "";
 	position: absolute;
@@ -3856,100 +3850,6 @@ code {
 	opacity: 0.5;
 }
 
-/* ---------- FAQ ---------- */
-/* 两栏等高：左列把余量摊进条目间距，右列撑满整行，底部不会再错开一截 */
-.faq-layout {
-	display: grid;
-	grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-	gap: 32px;
-	margin-top: 56px;
-	align-items: stretch;
-}
-
-.faq-list {
-	display: grid;
-	gap: 10px;
-	align-content: space-between;
-	height: 100%;
-}
-
-.faq-q {
-	position: relative;
-	display: grid;
-	gap: 6px;
-	padding: 18px 18px 18px 16px;
-	border: 1px solid var(--line-soft);
-	border-radius: 13px;
-	background: var(--surface);
-	color: var(--fg);
-	font-family: inherit;
-	font-size: 13.5px;
-	line-height: 1.5;
-	text-align: left;
-	cursor: pointer;
-	overflow: hidden;
-	transition:
-		border-color 0.3s var(--ease),
-		background-color 0.3s var(--ease),
-		transform 0.3s var(--ease);
-}
-
-/* 编号与问题分成两栏，长问题换行时和第一行对齐 */
-.faq-q__ask {
-	display: grid;
-	grid-template-columns: 24px minmax(0, 1fr);
-	gap: 10px;
-	align-items: baseline;
-}
-
-.faq-q__num {
-	font-family: var(--mono);
-	font-size: 10.5px;
-	color: var(--fg-faint);
-	transition: color 0.3s ease;
-}
-
-.faq-q__text {
-	font-weight: 500;
-}
-
-.faq-q em {
-	padding-left: 34px;
-	font-style: normal;
-	font-size: 11.5px;
-	color: var(--fg-faint);
-}
-
-.faq-q:hover {
-	border-color: var(--line);
-}
-
-/* 选中只换底色和描边：既不加左侧竖条，也不横向位移——位移会让整列看起来在抖 */
-.faq-q.is-active {
-	border-color: color-mix(in srgb, var(--fg) 24%, transparent);
-	background: var(--surface-2);
-}
-
-.faq-q.is-active .faq-q__num {
-	color: var(--accent);
-}
-
-.faq-q.is-active em {
-	color: var(--fg-muted);
-}
-
-/* 当前这一问的读秒条：走完就换下一问，和知识库分段用同一套节拍 */
-.faq-q__bar {
-	position: absolute;
-	left: 0;
-	bottom: 0;
-	width: 100%;
-	height: 2px;
-	transform-origin: left center;
-	background: color-mix(in srgb, var(--accent) 70%, transparent);
-	animation: tab-progress linear both;
-}
-
 .chat {
 	border: 1px solid var(--line-card);
 	border-radius: var(--radius-lg);
@@ -6085,10 +5985,6 @@ code {
 		grid-template-columns: repeat(3, 1fr);
 	}
 
-	.faq-layout {
-		grid-template-columns: 1fr;
-	}
-
 	.footer__grid {
 		grid-template-columns: 1fr 1fr;
 	}
@@ -7318,7 +7214,6 @@ code {
 	.orbit__links path.is-live,
 	.kb-tab__bar,
 	.kb-panel,
-	.faq-q__bar,
 	.chat__body,
 	.chat__typing,
 	.chat__typing i,
