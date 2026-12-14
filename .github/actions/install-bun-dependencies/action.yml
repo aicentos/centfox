@@ -4,5 +4,21 @@ description: Install the frozen workspace dependencies with bounded retries for 
 runs:
   using: composite
   steps:
+    # Centfox: cache the Bun package cache plus Electron/electron-builder
+    # download caches so repeat CI runs skip re-downloading dependencies
+    # and the Electron binary on every platform build.
+    - uses: actions/cache@v4
+      with:
+        path: |
+          ~/.bun/install/cache
+          ~/.cache/electron
+          ~/.cache/electron-builder
+          ~/Library/Caches/electron
+          ~/Library/Caches/electron-builder
+          ~/AppData/Local/electron/Cache
+          ~/AppData/Local/electron-builder/Cache
+        key: ${{ runner.os }}-${{ runner.arch }}-bun-${{ hashFiles('bun.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-bun-
     - shell: bash
       run: node scripts/quality/install-ci-dependencies.mjs
