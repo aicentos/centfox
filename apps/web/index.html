@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<!-- csp-meta -->
+		<title>Centfox Web — 远程控制</title>
+		<meta name="description" content="在浏览器里操控自己电脑上的桌面 Centfox：看会话、发消息、回答 Agent 提问。" />
+		<meta name="theme-color" content="#0f1117" />
+		<meta name="robots" content="noindex" />
+		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<style>
+			/* 首屏底板：样式表与 React 到达前先定住底色，避免闪白。 */
+			html {
+				background-color: #0f1117;
+			}
+			@media (prefers-color-scheme: light) {
+				html {
+					background-color: #ffffff;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div id="root"></div>
+		<script type="module" src="/src/main.tsx"></script>
+	</body>
+</html>

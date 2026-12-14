@@ -265,6 +265,24 @@
         "wrangler": "^4.39.0",
       },
     },
+    "apps/web": {
+      "name": "@centfox/web",
+      "version": "0.1.0",
+      "dependencies": {
+        "@centfox/markdown": "workspace:*",
+        "@centfox/remote-control": "workspace:*",
+        "lucide-react": "^1.27.0",
+        "react": "^19.1.1",
+        "react-dom": "^19.1.1",
+      },
+      "devDependencies": {
+        "@types/react": "^19.1.0",
+        "@types/react-dom": "^19.1.0",
+        "@vitejs/plugin-react": "^5.0.0",
+        "typescript": "^5.9.2",
+        "vite": "^7.1.7",
+      },
+    },
     "packages/action-rpc": {
       "name": "@centfox/action-rpc",
       "version": "0.0.1",
@@ -1609,6 +1627,8 @@
     "@centfox/theme-xianxia": ["@centfox/theme-xianxia@workspace:packages/themes/builtin/xianxia"],
 
     "@centfox/toolkit": ["@centfox/toolkit@workspace:packages/toolkit"],
+
+    "@centfox/web": ["@centfox/web@workspace:apps/web"],
 
     "@chevrotain/cst-dts-gen": ["@chevrotain/cst-dts-gen@13.2.0", "https://registry.npmmirror.com/@chevrotain/cst-dts-gen/-/cst-dts-gen-13.2.0.tgz", { "dependencies": { "@chevrotain/gast": "13.2.0", "@chevrotain/types": "13.2.0" } }, "sha512-bA9dvWlhAUcHkNwU+8w9yiUxJPlj/Lm3VqS7MD+NbIR/7LmpNLuK/AWNFdCo/T3SK5ND0/UHf3IJvl/Jn/i6yg=="],
 
