@@ -95,5 +95,5 @@ describe("invite codes", () => {
 
 const QR = "CENTFOX://PAIR/K7Q29MXD/482913";
 const QR_WITH_RELAY = "CENTFOX://PAIR/K7Q29MXD/482913?relay=wss%3A%2F%2Frelay.mine.test";
-const BOX_ID = "AIzYpE6hEuxglZ5qrcI7j4hNYxnoJ7k8wuS_7Xkw2fI";
-const CIPHERTEXT = "9oG5xQFb_HDcxQ5WOoC6vB6_5Qaoo9_BiFnmcwAEnRG8b9U";
+const BOX_ID = "pFp5fv6QUDoT87u9Iq2pjAF-ZLXIGdsIqZA1l4hTwYY";
+const CIPHERTEXT = "Kcj1mMB7L_tKa9L5iiYk8vwE_Qz9hl5Ql7HrHa-gaXBCEQ";

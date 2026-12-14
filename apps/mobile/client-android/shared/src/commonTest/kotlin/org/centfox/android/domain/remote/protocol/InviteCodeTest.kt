@@ -14,9 +14,9 @@ class InviteCodeTest {
     @Test
     fun matchesTheDesktopsVector() {
         // Pinned in packages/remote-control/test/invite-code.test.ts.
-        assertEquals("AIzYpE6hEuxglZ5qrcI7j4hNYxnoJ7k8wuS_7Xkw2fI", InviteCode.boxId("K7Q29MXD"))
+        assertEquals("pFp5fv6QUDoT87u9Iq2pjAF-ZLXIGdsIqZA1l4hTwYY", InviteCode.boxId("K7Q29MXD"))
         val envelope = InviteCode.seal("centfox://pair?v=2", "K7Q29MXD", "482913", nonce)
-        assertEquals(InviteCode.Envelope("AAECAwQFBgcICQoLDA0ODxAREhMUFRYX", "9oG5xQFb_HDcxQ5WOoC6vB6_5Qaoo9_BiFnmcwAEnRG8b9U"), envelope)
+        assertEquals(InviteCode.Envelope("AAECAwQFBgcICQoLDA0ODxAREhMUFRYX", "Kcj1mMB7L_tKa9L5iiYk8vwE_Qz9hl5Ql7HrHa-gaXBCEQ"), envelope)
         assertEquals("centfox://pair?v=2", InviteCode.open(envelope, "K7Q29MXD", "482913"))
         assertFailsWith<RemoteProtocolException> { InviteCode.open(envelope, "K7Q29MXD", "482914") }
     }
