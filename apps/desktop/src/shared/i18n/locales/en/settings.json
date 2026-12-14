@@ -2983,5 +2983,6 @@
 	"providerTransferErrorWrongFormat": "This is not a Centfox provider config file and cannot be imported.",
 	"providerTransferErrorUnsupportedVersion": "Config file version {{detail}} is not supported. Update Centfox and try again.",
 	"providerTransferErrorNoProviders": "The file contains no provider entries to import.",
-	"providerTransferErrorInvalidEntry": "An entry in the file is damaged ({{detail}}) and cannot be imported."
+	"providerTransferErrorInvalidEntry": "An entry in the file is damaged ({{detail}}) and cannot be imported.",
+	"presetPlaceholderSuperseded": "(already imported)"
 }

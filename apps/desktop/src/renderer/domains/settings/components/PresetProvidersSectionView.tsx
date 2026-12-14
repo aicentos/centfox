@@ -2,8 +2,8 @@ import { PresetProvidersSectionView as ThemePresetProvidersSectionView } from "@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SETTINGS_SECTION } from "../registry";
+import { partitionPresetRows } from "./preset-row-visibility";
 import { PresetProviderRow } from "./PresetProviderRow";
-import { isAicentosProvider } from "./provider-icon-symbol";
 import type { PresetProvidersSectionModel } from "./usePresetProvidersSectionModel";
 
 const VISIBILITY_KEY = "centfox.settings.visibleExtraPresets";
@@ -18,15 +18,14 @@ function readVisibleExtras(): Set<string> {
 	return new Set();
 }
 
-function isAicentos(row: PresetProvidersSectionModel["rows"][number]): boolean {
-	return isAicentosProvider(row);
-}
-
 export function PresetProvidersSectionView({ model }: { model: PresetProvidersSectionModel }): JSX.Element {
 	const { t } = useTranslation("settings");
 	const [visibleExtras, setVisibleExtras] = useState(readVisibleExtras);
-	const extras = model.rows.filter((row) => !isAicentos(row));
-	const visibleRows = model.rows.filter((row) => isAicentos(row) || visibleExtras.has(row.id));
+	// Aicentos 占位条目已有导入/已配置条目时折叠进「更多服务商」，不再与导入条目并排；
+	// 勾选后仍可显示并手动填 Key。划分口径见 preset-row-visibility。
+	const { alwaysVisible, foldable: extras, supersededPlaceholderIds } = partitionPresetRows(model.rows);
+	const alwaysVisibleIds = new Set(alwaysVisible.map((row) => row.id));
+	const visibleRows = model.rows.filter((row) => alwaysVisibleIds.has(row.id) || visibleExtras.has(row.id));
 
 	function toggleVisibility(id: string, visible: boolean): void {
 		const next = new Set(visibleExtras);
@@ -69,6 +68,9 @@ export function PresetProvidersSectionView({ model }: { model: PresetProvidersSe
 										/>
 										<span className="truncate" title={row.displayName}>
 											{row.displayName}
+											{supersededPlaceholderIds.has(row.id) && (
+												<span className="text-muted-foreground"> {t("presetPlaceholderSuperseded")}</span>
+											)}
 										</span>
 									</label>
 								))}
