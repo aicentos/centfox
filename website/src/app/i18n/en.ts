@@ -15,10 +15,7 @@ export const EN: Record<string, string> = {
 	更新日志: "Changelog",
 	"关于 Centfox": "About Centfox",
 	联系我们: "Contact us",
-	社群: "Community",
 	资源: "Resources",
-	"QQ 群": "QQ group",
-	微信群: "WeChat group",
 	"跳到主要内容": "Skip to main content",
 
 	// ---------- 首页 · 首屏 ----------
@@ -38,6 +35,21 @@ export const EN: Record<string, string> = {
 	"支持的模型服务商": "Supported model providers",
 	"Centfox 的伙伴毛毛虫：红色绒毛、米白围领、奶油色球鞋，双手交叠站在你面前":
 		"Centfox's caterpillar companion: red fur, cream collar, cream sneakers, hands folded in front",
+
+	// ---------- 首页 · Aicentos 接入 ----------
+	"Aicentos 接入": "Aicentos access",
+	"粘贴 Aicentos Key，即刻开工。": "Paste your Aicentos key and get to work.",
+	"Centfox 内置 Aicentos 双协议预置：粘贴 Key 即用，模型自动拉取；也可以继续连接你自己的模型与端点。":
+		"Centfox ships with built-in Aicentos presets for both protocols: paste your key, models load automatically — or keep connecting your own models and endpoints.",
+	"粘贴 Key 即用": "Paste your key and go",
+	"在 Centfox 里粘贴你的 Aicentos Key，预置已配好，不用手动填端点与协议细节。":
+		"Paste your Aicentos key into Centfox and the presets are already configured — no endpoints or protocol details to fill in by hand.",
+	双协议接入: "Both protocols",
+	"Claude 格式走 https://aicentos.com，OpenAI 格式走 https://aicentos.com/v1，同一把 Key 两种格式都能用。":
+		"Claude format via https://aicentos.com, OpenAI format via https://aicentos.com/v1 — one key works with both.",
+	自动拉取模型: "Models load automatically",
+	"连接后自动拉取 Aicentos 可用模型列表，选好模型就能开始，不用逐个手填模型名。":
+		"Once connected, Centfox pulls the available Aicentos model list automatically. Pick a model and start — no typing model names one by one.",
 
 	// ---------- 首页 · 隐私段 ----------
 	"为掌控而设计": "Designed for control",
@@ -59,8 +71,8 @@ export const EN: Record<string, string> = {
 	"任务步骤": "Task steps",
 	"01 · 提出需求": "01 · Brief it",
 	"交给 Centfox 材料，也告诉它最终目标": "Hand over the material and state the goal",
-	"选好项目与工作模式，把已经确认的材料挂上来，再用一句话说明希望拿到什么结果。":
-		"Pick the project and the mode, attach the approved material, and say in one sentence what you want back.",
+	"选好项目与工作模式，粘贴 Aicentos Key 即用、模型自动拉取，把已经确认的材料挂上来，再用一句话说明希望拿到什么结果。":
+		"Pick the project and the mode, paste your Aicentos key and models load automatically, attach the approved material, and say in one sentence what you want back.",
 	"输入已准备": "Input ready",
 	"已添加 3 个源文件": "3 source files attached",
 	"02 · 执行任务": "02 · Run it",
@@ -278,15 +290,15 @@ export const EN: Record<string, string> = {
 	"关于开源、隐私、能力与插件的真实问题，用产品本身来回答。":
 		"Real questions about open source, privacy, capabilities and plugins — answered by the product itself.",
 	"产品常见问题": "Product FAQ",
-	"什么是星轨 Centfox？": "What is Centfox?",
+	"什么是 Centfox？": "What is Centfox?",
 	"产品与品牌形象": "Product and brand",
-	"一套开源、本地优先的 AI Agent 桌面应用：对话、编码、文档、数据库、批量任务、定时任务与设计画布都在同一个工作区里，模型与密钥由你自己配置。":
-		"An open-source, local-first AI agent for the desktop: chat, coding, documents, databases, batch tasks, scheduled jobs and a design canvas in one workspace, with your own models and keys.",
-	"星轨是开源的吗？": "Is Centfox open source?",
+	"Aicentos 的桌面 AI Agent 客户端：一套本地优先的 AI Agent 桌面应用，对话、编码、文档、数据库、批量任务、定时任务与设计画布都在同一个工作区里。粘贴 Aicentos Key 即用，也可以连接自己的模型与端点。":
+		"The Aicentos desktop AI agent client: a local-first desktop app with chat, coding, documents, databases, batch tasks, scheduled jobs and a design canvas in one workspace. Paste your Aicentos key and go, or connect your own models and endpoints.",
+	"Centfox 是开源的吗？": "Is Centfox open source?",
 	"可查看、可自用、可参与": "Read it, run it, join in",
 	"是。Apache-2.0 许可，客户端与服务端的可开源部分都在 GitHub 上，可查看、可自托管、可二次开发。":
 		"Yes. Apache-2.0, with the open-source parts of the client and server on GitHub — read it, self-host it, build on it.",
-	"星轨能扩展哪些能力？": "What can I extend?",
+	"Centfox 能扩展哪些能力？": "What can I extend?",
 	"官方与社区，都能装、也能自己写": "Official and community — install or write your own",
 	"插件与技能能给应用加面板、加工具，MCP 能接外部服务；三者都能自己写，也能从能力市场装。官方与社区并行，装不装由你决定。":
 		"Plugins and skills add panels and tools; MCP connects external services. All three can be written by you or installed from the marketplace. Official and community sit side by side — you decide what to install.",

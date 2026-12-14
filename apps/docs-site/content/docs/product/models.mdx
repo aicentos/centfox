@@ -15,8 +15,10 @@ description: 在设置中添加预设或自定义服务商、登记模型并选�
 
 <Tabs items={["预设服务商", "自定义服务商"]}>
   <Tab value="预设服务商">
-    当前内置预设包括（以应用实际列表为准）：
+    当前内置预设包括（以应用实际列表为准），Aicentos 双预置排在最前：
 
+    - **Aicentos Claude**（Claude 格式，Base URL `https://aicentos.com`，不带 `/v1`）
+    - **Aicentos**（OpenAI 格式，Base URL `https://aicentos.com/v1`）
     - Claude
     - OpenAI
     - DeepSeek
@@ -36,6 +38,8 @@ description: 在设置中添加预设或自定义服务商、登记模型并选�
         ### 填写 API Key
 
         按服务商要求填写密钥。占位提示支持 `sk-...` 等形式。
+
+        Aicentos 双预置共用同一个 Key（在 [aicentos.com](https://aicentos.com) 获取）：选中 **Aicentos Claude** 或 **Aicentos** 后粘贴 Key，客户端会自动拉取该账号可用的模型列表，无需手动登记模型 ID。两个预置的区别只是协议格式——Claude 格式走 `https://aicentos.com`（不带 `/v1`），OpenAI 格式走 `https://aicentos.com/v1`，按你要用的模型与工具链选其一即可，也可以两个都添加。
       </Step>
       <Step>
         ### 拉取或添加模型

@@ -74,15 +74,11 @@ describe("收尾区块压在插图上", () => {
 			".close-band--art .footer__brand-desc",
 			".close-band--art .footer__link-group a",
 			".close-band--art .footer__social a",
-			".close-band--art .qr-card__label",
 		]) {
 			expect(declarations(selector)).toContain("color: color-mix(in srgb, var(--fg-strong) 84%, transparent)");
 		}
 		expect(declarations(".close-band--art .footer__bottom")).toContain(
 			"color: color-mix(in srgb, var(--fg-strong) 72%, transparent)",
-		);
-		expect(declarations(".close-band--art .qr-card")).toContain(
-			"background: color-mix(in srgb, var(--bg) 52%, transparent)",
 		);
 	});
 });

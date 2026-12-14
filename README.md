@@ -28,7 +28,7 @@
   <b>English</b> ·
   <a href="https://centfox.aicentos.com/#download">Download</a> ·
   <a href="https://centfox.aicentos.com/docs/getting-started/">Get started</a> ·
-  <a href="https://github.com/maomaochong-ai/open-astravia/discussions">Discussions</a> ·
+  <a href="https://github.com/aicentos/centfox/discussions">Discussions</a> ·
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
@@ -69,9 +69,9 @@ It is more than a chat interface: Centfox can inspect a workspace, use tools wit
 Requires **Bun 1.3+** and **Node.js 20+**.
 
 ```bash
-git clone https://github.com/maomaochong-ai/open-astravia.git
-cd open-centfox
-git switch dev
+git clone https://github.com/aicentos/centfox.git
+cd centfox
+git switch centfox
 bun install
 cd apps/desktop
 bun run dev
@@ -298,9 +298,9 @@ bun run test:pkg <package-name>  # focused package tests
 bun run test:changed             # tests affected by the current diff
 ```
 
-Pull requests target the **`dev`** branch. The contribution map, test expectations, and review bar are in [`CONTRIBUTING.md`](CONTRIBUTING.md). Architecture and Agent collaboration rules are in [`AGENTS.md`](AGENTS.md).
+Pull requests target the **`centfox`** branch (`main` is a clean upstream mirror). The contribution map, test expectations, and review bar are in [`CONTRIBUTING.md`](CONTRIBUTING.md). Architecture and Agent collaboration rules are in [`AGENTS.md`](AGENTS.md).
 
-Questions and early ideas belong in [GitHub Discussions](https://github.com/maomaochong-ai/open-astravia/discussions). Report vulnerabilities privately through [GitHub Security Advisories](https://github.com/maomaochong-ai/open-astravia/security/advisories/new).
+Questions and early ideas belong in [GitHub Discussions](https://github.com/aicentos/centfox/discussions). Report vulnerabilities privately through [GitHub Security Advisories](https://github.com/aicentos/centfox/security/advisories/new).
 
 ## Documentation
 
@@ -315,34 +315,9 @@ Questions and early ideas belong in [GitHub Discussions](https://github.com/maom
 
 The documentation site also publishes [`llms.txt`](https://centfox.aicentos.com/docs/llms.txt), [`llms-full.txt`](https://centfox.aicentos.com/docs/llms-full.txt), and a Markdown representation of each page for Agent consumption.
 
-## Community
-
-Scan the codes to join, share usage notes, report problems, and follow releases.
-
-<p align="center">
-  <table width="100%" style="border-collapse:separate;border-spacing:16px 0;">
-    <tr>
-      <td align="center" style="border:1px solid #d0d7de;border-radius:12px;padding:20px 16px;background:#f6f8fa;vertical-align:top;">
-        <div style="display:inline-block;padding:3px 10px;border-radius:20px;background:#12b7f5;color:#fff;font-size:12px;font-weight:600;margin-bottom:12px;">QQ</div><br />
-        <img src="docs/assets/community/qq-group.png" width="200" alt="QQ group" style="border-radius:6px;" /><br />
-        <p style="margin:12px 0 0 0;font-weight:600;font-size:15px;">QQ group</p>
-        <p style="margin:4px 0 0 0;color:#656d76;font-size:13px;">Daily chat · problem reports</p>
-      </td>
-      <td align="center" style="border:1px solid #d0d7de;border-radius:12px;padding:20px 16px;background:#f6f8fa;vertical-align:top;">
-        <div style="display:inline-block;padding:3px 10px;border-radius:20px;background:#07c160;color:#fff;font-size:12px;font-weight:600;margin-bottom:12px;">WeChat</div><br />
-        <img src="docs/assets/community/wechat-group.png" width="200" alt="WeChat group" style="border-radius:6px;" /><br />
-        <p style="margin:12px 0 0 0;font-weight:600;font-size:15px;">WeChat group</p>
-        <p style="margin:4px 0 0 0;color:#656d76;font-size:13px;">Release news · beta recruiting</p>
-      </td>
-    </tr>
-  </table>
-</p>
-
-Longer, searchable threads still belong in [GitHub Discussions](https://github.com/maomaochong-ai/open-astravia/discussions), and vulnerabilities go through [GitHub Security Advisories](https://github.com/maomaochong-ai/open-astravia/security/advisories/new) — please do not report them in the chat groups.
-
 ## Credits and license
 
-**Special thanks to [Open Vetta](https://github.com/openvetta/open-vetta).** Centfox is a derivative work of that project: the desktop application, agent-team runtime, plugin SDK, theme system, and preset plugins originate from it, and have been rebranded, localized, and substantially extended here. Centfox would not exist without the foundation Open Vetta laid; its copyright and Apache-2.0 license terms are retained, with full attribution in [`NOTICE`](NOTICE).
+**Special thanks to [Open Astravia](https://github.com/maomaochong-ai/open-astravia) and [Open Vetta](https://github.com/openvetta/open-vetta).** Centfox is based on Open Astravia, which itself originates from Open Vetta: the desktop application, agent-team runtime, plugin SDK, theme system, and preset plugins come from that lineage, and have been rebranded for Aicentos and substantially extended here. Centfox would not exist without the foundation those projects laid; their copyright and Apache-2.0 license terms are retained, with full attribution in [`NOTICE`](NOTICE).
 
 Centfox also builds on work from the wider open-source ecosystem, including pi, Codex CLI, MCP, Electron, React, Bun, models.dev, and the projects listed in [`NOTICE`](NOTICE). The complete third-party inventory and original notices live there.
 
@@ -350,20 +325,3 @@ Licensed under [Apache-2.0](LICENSE).
 
 - **Friends & Links:** [LINUX DO](https://linux.do/) — a Chinese community for technology enthusiasts.
 
-## Contributors
-
-Thanks to everyone who has contributed to Centfox. Want to join them? Start with [`CONTRIBUTING.md`](CONTRIBUTING.md).
-
-<a href="https://github.com/maomaochong-ai/open-astravia/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=maomaochong-ai/open-astravia" alt="Astravia contributors">
-</a>
-
-## Star History
-
-<a href="https://www.star-history.com/?repos=maomaochong-ai%2Fopen-centfox&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=maomaochong-ai/open-astravia&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=maomaochong-ai/open-astravia&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=maomaochong-ai/open-astravia&type=date&legend=top-left" />
- </picture>
-</a>

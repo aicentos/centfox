@@ -66,7 +66,8 @@ describe("产品首页", () => {
 		}
 		expect(html).toContain("你好，我叫毛毛虫");
 		expect(html).toContain('href="/download"');
-		expect(html).toContain("github.com/maomaochong-ai/open-astravia");
+		expect(html).toContain("github.com/aicentos/centfox");
+		expect(html).not.toContain("maomaochong-ai/open-astravia");
 	});
 
 	it("首屏有可读的产品主张与下载入口", () => {
@@ -115,10 +116,18 @@ describe("产品首页", () => {
 		expect(html).toContain("资料在你这边");
 	});
 
+	it("Aicentos 接入段讲清粘贴 Key、双协议与自动拉取模型", () => {
+		const html = section(home, "aicentos");
+		expect(html).toContain("粘贴 Aicentos Key，即刻开工。");
+		expect(html).toContain("Claude 格式走 https://aicentos.com");
+		expect(html).toContain("OpenAI 格式走 https://aicentos.com/v1");
+		expect(html).toContain("自动拉取 Aicentos 可用模型列表");
+	});
+
 	it("FAQ 是五个问题，默认回答第一个", () => {
 		const html = section(home, "faq");
 		expect([...html.matchAll(/class="faq-q(?=[ "])/g)]).toHaveLength(5);
-		expect(html).toContain("什么是星轨 Centfox？");
+		expect(html).toContain("什么是 Centfox？");
 		// 默认展开第一条：会话区里应当已经带着它的回答。
 		expect(html).toContain("本地优先的 AI Agent 桌面应用");
 	});
@@ -208,5 +217,18 @@ describe("品牌口径", () => {
 	it("保留开源与本地优先的事实表述", () => {
 		expect(home).toContain("Apache-2.0");
 		expect(home).toContain("一切跑在你自己的机器上。");
+	});
+
+	it("旧品牌名不再出现，上游署名只在关于页保留一处", () => {
+		for (const page of [home, features, download, about]) {
+			expect(page).not.toContain("星轨");
+		}
+		for (const page of [home, features, download]) {
+			expect(page).not.toContain("maomaochong-ai/open-astravia");
+		}
+		expect(about).toContain("基于开源项目");
+		expect(about).toContain("Open Astravia");
+		expect([...about.matchAll(/maomaochong-ai\/open-astravia/g)]).toHaveLength(1);
+		expect(about).toContain("github.com/aicentos/centfox");
 	});
 });

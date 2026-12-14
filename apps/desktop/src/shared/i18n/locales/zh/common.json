@@ -53,13 +53,13 @@
 		"close": "关闭 (Esc)"
 	},
 	"login": {
-		"oauthButton": "授权登录",
+		"oauthButton": "授权连接",
 		"waitingTitle": "正在等待浏览器授权",
-		"waitingHint": "完成后将自动登录",
+		"waitingHint": "完成后将自动继续",
 		"reopen": "重新打开链接",
 		"retry": "重新授权",
 		"openFailed": "浏览器打开失败，请重试",
-		"rejected": "授权链接已失效，请重新登录"
+		"rejected": "授权链接已失效，请重新授权"
 	},
 	"actionApproval": {
 		"reject": "拒绝",
@@ -1133,11 +1133,11 @@
 			"theme": "主题配色"
 		},
 		"login": {
-			"title": "登录账号",
-			"subtitle": "登录后可同步云端能力与订阅；也可先跳过，稍后再登录",
-			"optionalHint": "登录可选，点「下一步」继续",
-			"signedInTitle": "已登录",
-			"signedInDesc": "欢迎回来，{{name}}",
+			"title": "配置 Aicentos Key",
+			"subtitle": "填入 Aicentos Key 即可使用模型服务，无需注册云账号；也可先跳过，稍后在设置中填写",
+			"optionalHint": "可选，点「下一步」继续；稍后可在设置中填写 Key",
+			"signedInTitle": "已配置",
+			"signedInDesc": "欢迎使用，{{name}}",
 			"signedInFallback": "用户"
 		},
 		"welcome": {

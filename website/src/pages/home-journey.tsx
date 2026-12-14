@@ -47,7 +47,7 @@ const JOURNEY: JourneyStep[] = [
 		id: "需求",
 		num: "01 · 提出需求",
 		title: "交给 Centfox 材料，也告诉它最终目标",
-		desc: "选好项目与工作模式，把已经确认的材料挂上来，再用一句话说明希望拿到什么结果。",
+		desc: "选好项目与工作模式，粘贴 Aicentos Key 即用、模型自动拉取，把已经确认的材料挂上来，再用一句话说明希望拿到什么结果。",
 		chipLabel: "输入已准备",
 		chipText: "已添加 3 个源文件",
 		view: "新会话",

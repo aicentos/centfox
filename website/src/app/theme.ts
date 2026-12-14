@@ -15,7 +15,7 @@ function readTheme(): Theme {
  * 主题是站点级状态，不是某个组件的局部状态。
  *
  * 之前每个 `useTheme()` 各持一份 `useState`：页头的按钮只更新它自己那份，
- * 依赖主题换图的区块（产品截图、社群海报）根本收不到通知，于是切了主题图不变。
+ * 依赖主题换图的区块（产品截图）根本收不到通知，于是切了主题图不变。
  * 这里改成模块级 store：一次写入，所有订阅者一起重渲染。
  */
 let current: Theme = typeof document === "undefined" ? "dark" : readTheme();

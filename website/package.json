@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.6.47",
   "type": "module",
-  "description": "星轨 Centfox 官网 — 本地优先的开源 AI 桌面助手",
+  "description": "Centfox 官网 — Aicentos 桌面 AI Agent 客户端",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

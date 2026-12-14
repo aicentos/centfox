@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { type RoutePath, useRoutePath } from "./router";
 import { useTheme } from "./theme";
 import { useLang } from "./lang";
-import { formatStars, useGitHubStars } from "./github-stars";
 import { ExternalLink, Icon, Link, useReveal } from "./ui";
 
 type NavItem = {
@@ -49,24 +48,12 @@ const NAV_ICONS = {
 	),
 };
 
-/**
- * GitHub 入口：左侧 GitHub 徽标，右侧星星数。
- * 数字在拿到前只显示星形占位，不用「0」冒充——「0 颗星」是错误信息。
- */
-function GitHubBadge({ count, label }: { count: number | null; label: string }) {
+/** GitHub 入口：静态徽标链接。仓库为私有，不拉取也不展示 Star 数。 */
+function GitHubBadge() {
 	return (
-		<>
-			<svg className="nav__gh-logo" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-				<path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z" />
-			</svg>
-			<span className="nav__gh-star" aria-hidden="true">
-				<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
-					<path d="m12 3 2.6 5.6 6.1.8-4.5 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.3 9.4l6.1-.8Z" />
-				</svg>
-			</span>
-			<span className="nav__gh-count">{count === null ? "—" : formatStars(count)}</span>
-			<span className="sr-only">{label}</span>
-		</>
+		<svg className="nav__gh-logo" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+			<path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z" />
+		</svg>
 	);
 }
 
@@ -74,7 +61,6 @@ export function SiteHeader() {
 	const { theme, toggle } = useTheme();
 	const { lang, toggle: toggleLang } = useLang();
 	const path = useRoutePath();
-	const stars = useGitHubStars();
 	const toggleRef = useRef<HTMLButtonElement | null>(null);
 	const [open, setOpen] = useState(false);
 
@@ -135,11 +121,11 @@ export function SiteHeader() {
 
 				<div className="nav__actions">
 					<ExternalLink
-						href="https://github.com/maomaochong-ai/open-astravia"
+						href="https://github.com/aicentos/centfox"
 						className="nav__gh"
-						ariaLabel={lang === "zh" ? "在 GitHub 上查看源码与 Star 数" : "View source and stars on GitHub"}
+						ariaLabel={lang === "zh" ? "在 GitHub 上查看 Centfox" : "View Centfox on GitHub"}
 					>
-						<GitHubBadge count={stars} label={lang === "zh" ? "GitHub 星标数" : "GitHub stars"} />
+						<GitHubBadge />
 					</ExternalLink>
 					<button
 						className="nav__lang"
@@ -196,11 +182,8 @@ export function SiteHeader() {
 
 export function SiteFooter() {
 	const year = new Date().getFullYear();
-	const { theme } = useTheme();
 	const { lang } = useLang();
 	const zh = lang === "zh";
-	// 海报自带底色：深色主题用深底那张，浅色主题换浅底那张，否则和界面撞出粗边框。
-	const wechatPoster = theme === "light" ? "/community/wechat-group-light.png" : "/community/wechat-group.png";
 
 	return (
 		<footer className="footer">
@@ -218,7 +201,7 @@ export function SiteFooter() {
 						</p>
 						<ul className="footer__social" aria-label={zh ? "项目入口" : "Project links"}>
 							<li>
-								<ExternalLink href="https://github.com/maomaochong-ai/open-astravia" ariaLabel="GitHub">
+								<ExternalLink href="https://github.com/aicentos/centfox" ariaLabel="GitHub">
 									<Icon.GitHub />
 								</ExternalLink>
 							</li>
@@ -257,7 +240,7 @@ export function SiteFooter() {
 									<ExternalLink href="https://centfox.aicentos.com/docs">{zh ? "文档" : "Docs"}</ExternalLink>
 								</li>
 								<li>
-									<ExternalLink href="https://github.com/maomaochong-ai/open-astravia">{zh ? "开源" : "Source"}</ExternalLink>
+									<ExternalLink href="https://github.com/aicentos/centfox">{zh ? "开源" : "Source"}</ExternalLink>
 								</li>
 								<li>
 									<ExternalLink href="https://github.com/aicentos/centfox/releases">{zh ? "更新日志" : "Changelog"}</ExternalLink>
@@ -280,41 +263,6 @@ export function SiteFooter() {
 						</div>
 					</nav>
 
-					<div className="footer__community">
-						<p className="footer__link-heading">{zh ? "社群" : "Community"}</p>
-						<div className="qr-row">
-							<a
-								className="qr-card"
-								href="/community/qq-group.png"
-								target="_blank"
-								rel="noopener noreferrer"
-								aria-label={zh ? "查看 QQ 群官方海报" : "Open the QQ group poster"}
-							>
-								<span className="qr-card__plate">
-									<img src="/community/qr-qq.png" width="528" height="528" alt={zh ? "QQ 官方群二维码" : "QQ group QR code"} loading="lazy" decoding="async" />
-								</span>
-								<span className="qr-card__label">
-									<i className="qr-card__dot qr-card__dot--qq" aria-hidden="true" />
-									{zh ? "QQ 群" : "QQ group"}
-								</span>
-							</a>
-							<a
-								className="qr-card"
-								href={wechatPoster}
-								target="_blank"
-								rel="noopener noreferrer"
-								aria-label={zh ? "查看微信群官方海报" : "Open the WeChat group poster"}
-							>
-								<span className="qr-card__plate">
-									<img src="/community/qr-wechat.png" width="784" height="784" alt={zh ? "微信官方群二维码" : "WeChat group QR code"} loading="lazy" decoding="async" />
-								</span>
-								<span className="qr-card__label">
-									<i className="qr-card__dot qr-card__dot--wechat" aria-hidden="true" />
-									{zh ? "微信群" : "WeChat group"}
-								</span>
-							</a>
-						</div>
-					</div>
 				</div>
 
 				<div className="footer__bottom">

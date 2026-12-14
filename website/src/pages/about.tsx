@@ -112,7 +112,7 @@ export function AboutPage() {
 							<Icon.Download />
 							<span>{zh ? "下载客户端" : "Download"}</span>
 						</Link>
-						<ExternalLink href="https://github.com/maomaochong-ai/open-astravia" className="link-arrow">
+						<ExternalLink href="https://github.com/aicentos/centfox" className="link-arrow">
 							{zh ? "在 GitHub 上探索" : "Explore on GitHub"}
 							<span>
 								<Icon.Arrow />
@@ -148,6 +148,11 @@ export function AboutPage() {
 						{zh
 							? "在这条通向 AI 未来的道路上，Centfox 希望与每一位用户、每一位开发者和每一家企业共同创造，也共同见证新的工作方式如何发生。"
 							: "On the road to that future, Centfox wants to build with every user, every developer and every company — and to see new ways of working take shape together."}
+					</p>
+					<p className="lede reveal">
+						{zh ? "Centfox 基于开源项目 " : "Centfox is based on the open-source project "}
+						<ExternalLink href="https://github.com/maomaochong-ai/open-astravia">Open Astravia</ExternalLink>
+						{zh ? " 二次开发，遵循 Apache-2.0 许可。" : ", under the Apache-2.0 licence."}
 					</p>
 				</div>
 			</section>
