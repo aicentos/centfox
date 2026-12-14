@@ -190,6 +190,8 @@ jobs:
           secret_access_key = ${SECRET_ACCESS_KEY}
           no_check_bucket = true
           chunk_size = 32M
+          # rclone 默认给 PutObject 带 CRC64NVME/aws-chunked 校验，R2 不支持返回 501
+          disable_checksum = true
           EOF
 
       - name: Upload website to R2
