@@ -29,14 +29,14 @@ describe("resolveMobilePlatform", () => {
 describe("resolveMobileInstall", () => {
 	it("iOS 给 IPA 并说明要自己签名", () => {
 		const target = resolveMobileInstall("ios");
-		expect(target.href).toBe("https://dl.aicentos.com/client-mobile/Centfox-ios.ipa");
+		expect(target.href).toBe("https://dl.centfox.aicentos.com/client-mobile/Centfox-ios.ipa");
 		expect(target.label).toBe("下载 IPA");
 		expect(target.meta).toContain("Apple ID");
 	});
 
 	it("Android 给固定文件名的 APK", () => {
 		const target = resolveMobileInstall("android");
-		expect(target.href).toBe("https://dl.aicentos.com/client-mobile/Centfox-arm64-v8a.apk");
+		expect(target.href).toBe("https://dl.centfox.aicentos.com/client-mobile/Centfox-arm64-v8a.apk");
 		expect(target.label).toBe("下载 APK");
 	});
 
@@ -62,7 +62,7 @@ describe("下载页的手机端区块", () => {
 	});
 
 	it("两个入口都指向 client-mobile 下的固定产物", () => {
-		expect(block).toContain("https://dl.aicentos.com/client-mobile/Centfox-ios.ipa");
-		expect(block).toContain("https://dl.aicentos.com/client-mobile/Centfox-arm64-v8a.apk");
+		expect(block).toContain("https://dl.centfox.aicentos.com/client-mobile/Centfox-ios.ipa");
+		expect(block).toContain("https://dl.centfox.aicentos.com/client-mobile/Centfox-arm64-v8a.apk");
 	});
 });

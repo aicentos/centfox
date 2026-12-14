@@ -7,7 +7,7 @@
  * 同时把 Intel 版留在「其他版本」里明确标注，并在版本标签上指路。
  */
 
-export const DESKTOP_DOWNLOAD_BASE = "https://dl.aicentos.com/app";
+export const DESKTOP_DOWNLOAD_BASE = "https://dl.centfox.aicentos.com/app";
 
 export type DownloadOs = "macos" | "windows" | "linux" | "mobile";
 

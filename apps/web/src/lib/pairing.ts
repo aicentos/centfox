@@ -141,7 +141,7 @@ export function deviceFromInvite(invite: RemotePairingInvite, options: { readonl
 	};
 }
 
-/** 桌面「一键浏览器授权」链接：https://app.aicentos.com/#pair=<连接码>&pw=<密码>。 */
+/** 桌面「一键浏览器授权」链接：https://app.centfox.aicentos.com/#pair=<连接码>&pw=<密码>。 */
 export interface PairHashParams {
 	readonly code: string;
 	readonly password: string;

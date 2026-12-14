@@ -366,7 +366,7 @@ describe("远程连接设置", () => {
 		Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
 		render(<RemotePairingSettings />);
 
-		const link = "https://app.aicentos.com/#pair=K7Q2-9MXD&pw=482913";
+		const link = "https://app.centfox.aicentos.com/#pair=K7Q2-9MXD&pw=482913";
 		await user.click(await screen.findByRole("button", { name: /remote\.pairing\.webOpen/ }));
 		const shell = (window as unknown as { centfox: { shell: { openExternal: ReturnType<typeof vi.fn> } } }).centfox
 			.shell;
