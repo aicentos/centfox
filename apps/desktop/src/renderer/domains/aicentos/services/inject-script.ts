@@ -18,6 +18,15 @@ export interface AicentosInjectLabels {
 	failed: string;
 }
 
+/**
+ * 保活隐藏时暂停 guest 注入扫描（observer/轮询回调直接返回），恢复时立即扫一轮。
+ * 暂停标志挂 window：宿主重复注入脚本会被 __centfoxAicentosInjected 挡下，标志不丢；
+ * guest 整页导航后新 window 无标志，宿主在注入后按 active 状态补发一次。
+ */
+export function buildSetScanPausedScript(paused: boolean): string {
+	return `(() => { window.__centfoxScanPaused = ${paused ? "true" : "false"}; if (!window.__centfoxScanPaused) window.__centfoxScheduleScan?.(); })()`;
+}
+
 /** 宿主取走待导入请求并立即清掉 guest 侧的副本。 */
 export const TAKE_PENDING_IMPORT_SCRIPT =
 	"(() => { const p = window.__centfoxPendingImport; window.__centfoxPendingImport = null; return p || null; })()";
@@ -44,6 +53,8 @@ interface GuestTokenItem {
 interface GuestWindow extends Window {
 	__centfoxAicentosInjected?: boolean;
 	__centfoxPendingImport?: unknown;
+	__centfoxScanPaused?: boolean;
+	__centfoxScheduleScan?: () => void;
 	MutationObserver: typeof MutationObserver;
 }
 
@@ -319,7 +330,7 @@ function aicentosGuestMain(labels: AicentosInjectLabels): void {
 	}
 
 	async function scan(): Promise<void> {
-		if (!isKeysPage()) return;
+		if (win.__centfoxScanPaused || !isKeysPage()) return;
 		const now = Date.now();
 		const stale = now - itemsFetchedAt > 20000;
 		const recentlyFailed = now - itemsFetchFailedAt < 10000;
@@ -349,6 +360,7 @@ function aicentosGuestMain(labels: AicentosInjectLabels): void {
 	}
 
 	function scheduleScan(): void {
+		if (win.__centfoxScanPaused) return;
 		if (scanTimer !== undefined) win.clearTimeout(scanTimer);
 		scanTimer = win.setTimeout(() => {
 			scanTimer = undefined;
@@ -356,6 +368,7 @@ function aicentosGuestMain(labels: AicentosInjectLabels): void {
 		}, 300);
 	}
 
+	win.__centfoxScheduleScan = scheduleScan;
 	const observer = new win.MutationObserver(scheduleScan);
 	observer.observe(win.document.documentElement, { childList: true, subtree: true });
 	win.addEventListener("popstate", scheduleScan);

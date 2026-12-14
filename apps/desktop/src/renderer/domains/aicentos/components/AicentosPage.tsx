@@ -7,9 +7,9 @@ import { ImportConfirmDialog } from "./ImportConfirmDialog";
  * 内嵌 Aicentos 中转站：登录、充值、管 key 都在应用内完成；
  * /keys 页每行 token 有注入的「导入到 Centfox」按钮，一键配置双预置。
  */
-export function AicentosPage(): JSX.Element {
+export function AicentosPage({ active = true }: { active?: boolean }): JSX.Element {
 	const { t } = useTranslation("aicentos");
-	const model = useAicentosPageModel();
+	const model = useAicentosPageModel(active);
 	return (
 		<div className="flex min-h-0 flex-1 flex-col">
 			<div className="flex shrink-0 items-center gap-2 border-b border-border/60 px-3 py-1.5">
@@ -48,7 +48,7 @@ export function AicentosPage(): JSX.Element {
 					{t("toolbar.openExternal")}
 				</Button>
 			</div>
-			<div className="relative flex min-h-0 flex-1">
+			<div className="relative flex min-h-0 flex-1 bg-muted">
 				{/* src 用静态 about:blank 让 guest 立即挂载，真实地址由 model 在 dom-ready 后加载。 */}
 				<webview
 					ref={model.webviewRef}
@@ -57,7 +57,13 @@ export function AicentosPage(): JSX.Element {
 					allowpopups={true}
 					className="h-full w-full"
 				/>
-				{model.loading && (
+				{model.showSkeleton && (
+					<div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 bg-muted">
+						<span className="icon-[solar--refresh-linear] h-6 w-6 animate-spin text-muted-foreground/60" />
+						<span className="text-[12px] text-muted-foreground/70">{t("toolbar.loading")}</span>
+					</div>
+				)}
+				{model.loading && !model.showSkeleton && (
 					<div className="pointer-events-none absolute right-2 top-2 flex items-center gap-1.5 rounded-md bg-background/80 px-2 py-1 text-[11px] text-muted-foreground shadow-sm">
 						<span className="icon-[solar--refresh-linear] h-3.5 w-3.5 animate-spin" />
 						{t("toolbar.loading")}
