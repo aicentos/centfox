@@ -6,6 +6,7 @@ All notable changes to `@centfox/runtime-core` are documented in this file.
 
 ### Fixed
 
+- 「立即发送」「继续发送」、压缩后接力和后台通知唤醒等 Session 自启回合现在统一经过宿主接入的执行器：失败后会话回到空闲（不再一直显示停止按钮、点停止也清不掉），可重试错误同样自动重试；等待重试期间开新一轮会先终结旧轮并取消重试，点停止也会一并取消压着的后台续跑（openvetta/open-vetta#144）。
 - 后台任务与子代理通知不再缓冲到整轮结束才续跑：AgentSession 把续跑上下文交给活动 Turn，Engine 在工具批次全部结束后、下一次模型调用前并入，等待者跟随该 Turn 结束；队列上下文写回存储前先等待前置事件落盘，避免版本冲突中断回合。
 
 
