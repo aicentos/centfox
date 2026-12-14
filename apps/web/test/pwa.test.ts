@@ -3,25 +3,29 @@ import { registerServiceWorker } from "../src/lib/pwa";
 
 function fakeNavigator() {
 	const listeners: Record<string, Array<() => void>> = {};
+	const on = (key: string, cb: () => void) => {
+		if (!listeners[key]) listeners[key] = [];
+		listeners[key].push(cb);
+	};
 	const worker = {
 		state: "installing",
 		postMessage: vi.fn(),
 		addEventListener: (type: string, cb: () => void) => {
-			(listeners[`worker:${type}`] ??= []).push(cb);
+			on(`worker:${type}`, cb);
 		},
 	};
 	const registration = {
 		waiting: null as typeof worker | null,
 		installing: worker as typeof worker | null,
 		addEventListener: (type: string, cb: () => void) => {
-			(listeners[`reg:${type}`] ??= []).push(cb);
+			on(`reg:${type}`, cb);
 		},
 	};
 	const serviceWorker = {
 		controller: {} as object | null,
 		register: vi.fn(async () => registration),
 		addEventListener: (type: string, cb: () => void) => {
-			(listeners[`sw:${type}`] ??= []).push(cb);
+			on(`sw:${type}`, cb);
 		},
 	};
 	const emit = (key: string) => {

@@ -1,8 +1,8 @@
 import {
 	type RemoteDeviceStatus,
+	type RemoteEvent,
 	type RemoteFileEntry,
 	type RemoteFileInfo,
-	type RemoteEvent,
 	type RemoteModelOption,
 	type RemoteProjectSummary,
 	type RemoteQuestionAnswer,
