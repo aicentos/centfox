@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "@centfox/markdown/markdown.css";
+// markdown.css 不在这里引：它随 Markdown 分包懒加载（见 MarkdownChunk）。
 import "./styles.css";
 import { App } from "./App";
 

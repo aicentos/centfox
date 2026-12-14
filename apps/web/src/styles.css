@@ -512,6 +512,16 @@ select:focus {
 	font-size: 0.98rem;
 }
 
+/* Markdown 分包未到/加载失败时的纯文本降级（LazyMarkdown fallback）：
+   保持正文字体与换行，流式增长时不跳版式。 */
+.md-plain {
+	margin: 0;
+	font: inherit;
+	line-height: inherit;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
 .thinking {
 	border-left: 3px solid var(--line);
 	padding-left: 0.8rem;

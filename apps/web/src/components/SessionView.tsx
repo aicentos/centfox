@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { ChevronDown, Send, Square, Wrench } from "lucide-react";
-import { MarkdownView } from "@centfox/markdown";
+import { LazyMarkdown } from "./LazyMarkdown";
 import type {
 	RemoteQuestionAnswer,
 	RemoteToolCallSummary,
@@ -84,7 +84,7 @@ export function SessionView({ t, state, store }: SessionViewProps) {
 						{transcript.live.toolCalls.map((call) => (
 							<ToolBlock key={call.toolCallId} call={call} t={t} store={store} canFetchFull={false} />
 						))}
-						{transcript.live.text ? <MarkdownView content={transcript.live.text} className="md" /> : null}
+						{transcript.live.text ? <LazyMarkdown content={transcript.live.text} className="md" /> : null}
 						<span className="cursor" aria-hidden />
 					</div>
 				) : null}
@@ -133,7 +133,7 @@ function EntryView({
 			{entry.toolCalls.map((call) => (
 				<ToolBlock key={call.toolCallId} call={call} t={t} store={store} canFetchFull={canFetchFull} />
 			))}
-			{entry.text ? <MarkdownView content={entry.text} className="md" /> : null}
+			{entry.text ? <LazyMarkdown content={entry.text} className="md" /> : null}
 			{entry.error ? (
 				<p className="error" role="alert">
 					{entry.error}
