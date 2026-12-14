@@ -65,6 +65,7 @@ function installRemotePairing(options: {
 	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: {
+			shell: { openExternal: vi.fn(async () => undefined) },
 			remotePairing: {
 				getState: vi.fn(async () => initial),
 				createInvite,
@@ -345,6 +346,33 @@ describe("远程连接设置", () => {
 		expect(screen.getByText("remote.pairing.codeHint")).toBeTruthy();
 		expect(screen.getByText("K7Q2-9MXD")).toBeTruthy();
 		expect(screen.getByText("482913")).toBeTruthy();
+	});
+
+	it("连接码就绪时可一键在浏览器打开或复制授权链接", async () => {
+		installRemotePairing({
+			initial: {
+				...inviteState(),
+				invite: {
+					...inviteState().invite!,
+					code: { code: "K7Q2-9MXD", password: "482913", status: "ready" },
+				},
+			},
+		});
+		const user = userEvent.setup();
+		const writeText = vi.fn(async () => undefined);
+		Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+		render(<RemotePairingSettings />);
+
+		const link = "https://app.aicentos.com/#pair=K7Q2-9MXD&pw=482913";
+		await user.click(await screen.findByRole("button", { name: /remote\.pairing\.webOpen/ }));
+		const shell = (window as unknown as { centfox: { shell: { openExternal: ReturnType<typeof vi.fn> } } }).centfox
+			.shell;
+		expect(shell.openExternal).toHaveBeenCalledWith(link);
+
+		await user.click(screen.getByRole("button", { name: /remote\.pairing\.webCopy/ }));
+		expect(writeText).toHaveBeenCalledWith(link);
+		expect(await screen.findByText(/remote\.pairing\.webCopied/)).toBeTruthy();
+		expect(screen.getByText("remote.pairing.webHint")).toBeTruthy();
 	});
 
 	it("中继收不下连接码时仍保留二维码，并说明原因", async () => {

@@ -1,12 +1,20 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Globe } from "lucide-react";
 import type { MessageKey } from "../lib/i18n";
-import { claimInviteCode, claimPastedText, deviceFromInvite, PairingError } from "../lib/pairing";
+import {
+	claimInviteCode,
+	claimPastedText,
+	deviceFromInvite,
+	PairingError,
+	type PairHashParams,
+} from "../lib/pairing";
 import type { PairedDevice } from "../lib/storage";
 
 interface PairingViewProps {
 	readonly t: Record<MessageKey, string>;
 	readonly onPaired: (device: PairedDevice) => void;
+	/** 桌面一键授权链接带入的连接码+密码：预填并自动发起配对。 */
+	readonly initialPair?: PairHashParams;
 }
 
 const ERROR_KEYS: Record<string, MessageKey> = {
@@ -19,10 +27,10 @@ const ERROR_KEYS: Record<string, MessageKey> = {
 	network: "errNetwork",
 };
 
-export function PairingView({ t, onPaired }: PairingViewProps) {
+export function PairingView({ t, onPaired, initialPair }: PairingViewProps) {
 	const [mode, setMode] = useState<"code" | "paste">("code");
-	const [code, setCode] = useState("");
-	const [password, setPassword] = useState("");
+	const [code, setCode] = useState(initialPair?.code ?? "");
+	const [password, setPassword] = useState(initialPair?.password ?? "");
 	const [pasted, setPasted] = useState("");
 	const [remember, setRemember] = useState(true);
 	const [busy, setBusy] = useState(false);
@@ -46,6 +54,14 @@ export function PairingView({ t, onPaired }: PairingViewProps) {
 			setBusy(false);
 		}
 	}
+
+	const autoSubmitted = useRef(false);
+	useEffect(() => {
+		if (!initialPair || autoSubmitted.current) return;
+		autoSubmitted.current = true;
+		void submit({ preventDefault: () => undefined } as FormEvent);
+		// 只在挂载时自动领取一次；失败后表单已预填，用户可改后手动重试。
+	}, []);
 
 	return (
 		<main className="pairing">

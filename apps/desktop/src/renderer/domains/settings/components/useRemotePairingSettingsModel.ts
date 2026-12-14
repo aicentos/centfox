@@ -74,6 +74,10 @@ export interface RemotePairingSettingsModel {
 			/** The relay did not answer at all: the address or the network is wrong. */
 			readonly codeUnreachable: string;
 			readonly codeHint: string;
+			readonly webOpen: string;
+			readonly webCopy: string;
+			readonly webCopied: string;
+			readonly webHint: string;
 			readonly codePreparing: string;
 			readonly password: string;
 			readonly create: string;
@@ -272,6 +276,10 @@ export function useRemotePairingSettingsModel(): RemotePairingSettingsModel {
 				code: t("remote.pairing.code"),
 				password: t("remote.pairing.password"),
 				codeHint: t("remote.pairing.codeHint"),
+				webOpen: t("remote.pairing.webOpen"),
+				webCopy: t("remote.pairing.webCopy"),
+				webCopied: t("remote.pairing.webCopied"),
+				webHint: t("remote.pairing.webHint"),
 				codePreparing: t("remote.pairing.codePreparing"),
 				codeFailed: t("remote.pairing.codeFailed"),
 				codeNoMailbox: t("remote.pairing.codeNoMailbox"),

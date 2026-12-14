@@ -10,10 +10,12 @@ import { describe, expect, it } from "vitest";
 import {
 	claimInviteCode,
 	claimPastedText,
+	consumePairHash,
 	DEFAULT_RELAY_BASE_URL,
 	deviceFromInvite,
 	type FetchLike,
 	PairingError,
+	parsePairHash,
 } from "../src/lib/pairing";
 
 const desktopIdentity = generateIdentityKeyPair();
@@ -112,5 +114,41 @@ describe("deviceFromInvite", () => {
 		// 两次配对 identity 不同：桌面 pin 首个领取者，不能共用。
 		const again = deviceFromInvite(invite, { remember: true });
 		expect(again.identitySecretKey).not.toBe(device.identitySecretKey);
+	});
+});
+
+describe("一键授权链接 hash", () => {
+	it("解析 pair/pw 参数（带连字符连接码）", () => {
+		expect(parsePairHash("#pair=K7Q2-9MXD&pw=482913")).toEqual({ code: "K7Q2-9MXD", password: "482913" });
+		expect(parsePairHash("pair=K7Q29MXD&pw=482913")).toEqual({ code: "K7Q29MXD", password: "482913" });
+	});
+
+	it("无参数或畸形参数返回 undefined", () => {
+		expect(parsePairHash("")).toBeUndefined();
+		expect(parsePairHash("#")).toBeUndefined();
+		expect(parsePairHash("#pair=K7Q2-9MXD")).toBeUndefined();
+		expect(parsePairHash("#pw=482913")).toBeUndefined();
+		expect(parsePairHash("#pair=SHORT&pw=482913")).toBeUndefined();
+		expect(parsePairHash("#pair=K7Q2-9MXD&pw=12345")).toBeUndefined();
+		expect(parsePairHash("#other=1")).toBeUndefined();
+	});
+
+	it("consume 后清除 hash，凭据不留地址栏", () => {
+		const replaced: string[] = [];
+		const params = consumePairHash(
+			{ hash: "#pair=K7Q2-9MXD&pw=482913", pathname: "/", search: "" },
+			{ replaceState: (_data, _unused, url) => replaced.push(url ?? "") },
+		);
+		expect(params).toEqual({ code: "K7Q2-9MXD", password: "482913" });
+		expect(replaced).toEqual(["/"]);
+	});
+
+	it("畸形 hash 也清除，无 hash 不动 history", () => {
+		const replaced: string[] = [];
+		const history = { replaceState: (_d: unknown, _u: string, url?: string) => replaced.push(url ?? "") };
+		expect(consumePairHash({ hash: "#pair=BAD", pathname: "/x", search: "?a=1" }, history)).toBeUndefined();
+		expect(replaced).toEqual(["/x?a=1"]);
+		expect(consumePairHash({ hash: "", pathname: "/", search: "" }, history)).toBeUndefined();
+		expect(replaced).toHaveLength(1);
 	});
 });

@@ -140,3 +140,34 @@ export function deviceFromInvite(invite: RemotePairingInvite, options: { readonl
 		remember: options.remember,
 	};
 }
+
+/** 桌面「一键浏览器授权」链接：https://app.aicentos.com/#pair=<连接码>&pw=<密码>。 */
+export interface PairHashParams {
+	readonly code: string;
+	readonly password: string;
+}
+
+/** 解析授权链接 fragment；无参数或畸形返回 undefined（不抛错，页面按手动配对走）。 */
+export function parsePairHash(hash: string): PairHashParams | undefined {
+	const raw = hash.startsWith("#") ? hash.slice(1) : hash;
+	if (!raw) return undefined;
+	const params = new URLSearchParams(raw);
+	const code = params.get("pair")?.trim();
+	const password = params.get("pw")?.trim();
+	if (!code || !password) return undefined;
+	if (!normalizeInviteCode(code) || !isValidInvitePassword(password)) return undefined;
+	return { code, password };
+}
+
+/**
+ * 启动时领取 fragment 里的授权参数并立即清除 hash：
+ * 凭据不留在地址栏与浏览器历史里，无论后续配对成功失败。
+ */
+export function consumePairHash(
+	loc: { hash: string; pathname: string; search: string } = window.location,
+	history: { replaceState: (data: unknown, unused: string, url?: string) => void } = window.history,
+): PairHashParams | undefined {
+	const params = parsePairHash(loc.hash);
+	if (loc.hash) history.replaceState(null, "", `${loc.pathname}${loc.search}`);
+	return params;
+}
