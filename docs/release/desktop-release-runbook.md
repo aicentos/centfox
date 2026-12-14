@@ -177,13 +177,13 @@ GitHub target 的手动发布会以当前 workflow SHA 创建对应版本 Releas
 
 1. `publish-update-metadata`（`needs: [prepare, build]`）调用 [desktop-publish-update-metadata.yml](../../.github/workflows/desktop-publish-update-metadata.yml)：把各平台构建产物里的 `latest.yml` / `latest-linux.yml` / `latest-mac-<arch>.yml` 汇总，macOS 两个架构合并成一份 `latest-mac.yml`，再附到同一个 GitHub Release，最后从公网地址复核清单与它引用的产物。它既是版本归档，也是后面改写渠道清单的源；缺任何一份，`electron-updater` 都会以 `ERR_UPDATER_CHANNEL_FILE_NOT_FOUND` 失败——用户看到的只有「检查更新失败」，且不会随重试自行好转。
 2. `publish-r2`（`needs: [prepare, build, publish-update-metadata]`）调用 [upload-release-to-r2.yml](../../.github/workflows/upload-release-to-r2.yml)，把 GitHub Release 上的安装包和更新清单（`latest*.yml`）传到 `app/v<version>`。它等元数据定稿后再拉资产，否则最后一个平台的安装包可能还没传完。手机端产物不在这条链上（见下文「手机端发布」）。
-3. `publish-update-channel`（`needs: [prepare, publish-r2]`）用 `gh release download --pattern "latest*.yml"` 取第 1 步的定稿清单，由 [publish-update-channel-r2.mjs](../../apps/desktop/scripts/publish-update-channel-r2.mjs) 把每条产物引用改写成同目录的相对路径 `v<version>/<文件>`，再写成 `app/latest.yml` / `app/latest-mac.yml` / `app/latest-linux.yml`。开源版客户端把 `https://dl.centfox.dev/app` 当 `generic` 源，只请求这三个稳定路径，然后按相对引用去取对应版本的安装包——所以安装包不用再拷一份。发布前它会逐个 HEAD 引用的对象，大小与清单不符或对象不存在就直接失败：指向 404 的清单比不发更糟。
+3. `publish-update-channel`（`needs: [prepare, publish-r2]`）用 `gh release download --pattern "latest*.yml"` 取第 1 步的定稿清单，由 [publish-update-channel-r2.mjs](../../apps/desktop/scripts/publish-update-channel-r2.mjs) 把每条产物引用改写成同目录的相对路径 `v<version>/<文件>`，再写成 `app/latest.yml` / `app/latest-mac.yml` / `app/latest-linux.yml`。开源版客户端把 `https://dl.aicentos.com/app` 当 `generic` 源，只请求这三个稳定路径，然后按相对引用去取对应版本的安装包——所以安装包不用再拷一份。发布前它会逐个 HEAD 引用的对象，大小与清单不符或对象不存在就直接失败：指向 404 的清单比不发更糟。
 4. `publish-website`（`needs: [prepare, publish-update-channel]`）在 `dev` 上跑 [bump-website-version.mjs](../../scripts/release/bump-website-version.mjs)，把官网 5 个文件的版本号对齐到新版本，推 `release/website-v<version>` 分支并向 `dev` 开 PR。版本号已经是新版本时不提交，直接部署 `dev`。它排在渠道之后：清单没上线的版本不该先被官网推荐。
 下载桶根目录同时存着 `app/`、`client-mobile/`、`plugins/`，站点也住在同一层的根目录。清理只在站点独占的目录（根目录文件与 `assets/`、`community/`、`download/`、`fonts/`、`mascot/`、`scene/`）里算差集，那三个前缀永不进候选，所以最坏情况也只会让站点自己的旧文件滞留。
 
 两个必须记住的约束：
 
-- **顺序不能换**。官网下载按钮指向 `https://dl.centfox.dev/app/v<version>/`，客户端检查更新读的是 `app/latest*.yml`；两者都指向旧版本时才是一致的，所以产物、渠道清单、官网版本号必须按这个顺序推进。
+- **顺序不能换**。官网下载按钮指向 `https://dl.aicentos.com/app/v<version>/`，客户端检查更新读的是 `app/latest*.yml`；两者都指向旧版本时才是一致的，所以产物、渠道清单、官网版本号必须按这个顺序推进。
 - **PR 需要人工合并**。`dev` 和 `main` 都要求 6 项 required check，而 workflow 用 `GITHUB_TOKEN` 推的分支不会再触发 `pull_request` 事件，check 永远不上报。可以由人看过 diff 后 bypass 合并，或关掉再重开 PR 让 check 重跑。站点不依赖这次合并，已经在第 4 步上线了。
 
 `release_target=r2`（商业版）和 `channel=test` 不走这些步骤：前者的产物不进 GitHub 下载目录，清单由 `desktop-promote` 从 R2 暂存目录提升到 `desktop/stable` 的 live 前缀；后者不该动官网。

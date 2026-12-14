@@ -16,8 +16,8 @@
 </p>
 
 <p align="center">
-  <a href="https://www.centfox.dev"><img src="https://img.shields.io/badge/官网-centfox.dev-0b7285" alt="官方网站"></a>
-  <a href="https://docs.centfox.dev"><img src="https://img.shields.io/badge/文档-docs.centfox.dev-f06449" alt="文档站"></a>
+  <a href="https://centfox.aicentos.com"><img src="https://img.shields.io/badge/官网-centfox.aicentos.com-0b7285" alt="官方网站"></a>
+  <a href="https://centfox.aicentos.com/docs"><img src="https://img.shields.io/badge/文档-centfox.aicentos.com-f06449" alt="文档站"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/许可-Apache--2.0-blue" alt="Apache-2.0 许可"></a>
   <img src="https://img.shields.io/badge/平台-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey" alt="macOS、Windows 与 Linux">
 </p>
@@ -25,8 +25,8 @@
 <p align="center">
   <b>简体中文</b> ·
   <a href="README.md">English</a> ·
-  <a href="https://www.centfox.dev/#download">下载</a> ·
-  <a href="https://docs.centfox.dev/getting-started/">快速开始</a> ·
+  <a href="https://centfox.aicentos.com/#download">下载</a> ·
+  <a href="https://centfox.aicentos.com/docs/getting-started/">快速开始</a> ·
   <a href="https://github.com/maomaochong-ai/open-astravia/discussions">社区讨论</a> ·
   <a href="CONTRIBUTING.zh-CN.md">参与贡献</a>
 </p>
@@ -56,11 +56,11 @@ Centfox 把模型、项目文件、本机工具和可复用能力放进同一个
 
 | 我想… | 从这里开始 |
 |---|---|
-| 装上就用 | [下载 macOS、Windows 或 Linux 客户端](https://www.centfox.dev/#download)，再按[安装与更新](https://docs.centfox.dev/getting-started/installation-and-updates/)完成首次设置。 |
-| 跑通一个真实任务 | 跟着[运行第一个任务](https://docs.centfox.dev/getting-started/first-task/)走一遍。 |
-| 理解产品边界 | 读[使用指南概览](https://docs.centfox.dev/product/overview/)与[安全与数据边界](https://docs.centfox.dev/reference/security-and-data/)。 |
-| 让任务自己跑 | 从[批量任务](https://docs.centfox.dev/product/batch-tasks/)和[自动化](https://docs.centfox.dev/product/automation/)开始。 |
-| 开发扩展 | 在[技能、MCP、插件、主题、SDK、RPC、CLI](https://docs.centfox.dev/developers/overview/)之间选一条路径。 |
+| 装上就用 | [下载 macOS、Windows 或 Linux 客户端](https://centfox.aicentos.com/#download)，再按[安装与更新](https://centfox.aicentos.com/docs/getting-started/installation-and-updates/)完成首次设置。 |
+| 跑通一个真实任务 | 跟着[运行第一个任务](https://centfox.aicentos.com/docs/getting-started/first-task/)走一遍。 |
+| 理解产品边界 | 读[使用指南概览](https://centfox.aicentos.com/docs/product/overview/)与[安全与数据边界](https://centfox.aicentos.com/docs/reference/security-and-data/)。 |
+| 让任务自己跑 | 从[批量任务](https://centfox.aicentos.com/docs/product/batch-tasks/)和[自动化](https://centfox.aicentos.com/docs/product/automation/)开始。 |
+| 开发扩展 | 在[技能、MCP、插件、主题、SDK、RPC、CLI](https://centfox.aicentos.com/docs/developers/overview/)之间选一条路径。 |
 | 参与代码开发 | 读 [`QUICKSTART.zh-CN.md`](QUICKSTART.zh-CN.md) 与 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md)。 |
 
 ### 从源码运行
@@ -83,11 +83,11 @@ bun run dev
 - **在项目与会话里工作。** 任务历史、文件、上下文、产物和执行详情放在一起，随时回到上一次的现场。
 - **用本机与外部工具。** 运行命令、读写文件、连接 MCP 服务、操作真实浏览器，敏感操作逐次征求同意。
 - **处理专业产物。** 预览和编辑源码、PDF、Office 文件、表格、图片、音视频、SVG，以及在设计画布上生成可运行的界面。
-- **放大已经跑通的流程。** 同一提示扇出到多个目录做[批量任务](https://docs.centfox.dev/product/batch-tasks/)，或交给[自动化](https://docs.centfox.dev/product/automation/)按天、按小时执行，也可以用[专家团队](https://docs.centfox.dev/product/agent-teams/)拆工。
-- **复用组织知识。** 把本地资料做成[知识库](https://docs.centfox.dev/product/knowledge-base/)，从[能力市场](https://docs.centfox.dev/product/abilities/)安装技能、MCP、插件与套装。
-- **离开电脑也继续。** 通过 IM 网关接入飞书、钉钉、企业微信等渠道，或用[手机](https://docs.centfox.dev/product/remote-control/)接着看这台电脑上的会话。
+- **放大已经跑通的流程。** 同一提示扇出到多个目录做[批量任务](https://centfox.aicentos.com/docs/product/batch-tasks/)，或交给[自动化](https://centfox.aicentos.com/docs/product/automation/)按天、按小时执行，也可以用[专家团队](https://centfox.aicentos.com/docs/product/agent-teams/)拆工。
+- **复用组织知识。** 把本地资料做成[知识库](https://centfox.aicentos.com/docs/product/knowledge-base/)，从[能力市场](https://centfox.aicentos.com/docs/product/abilities/)安装技能、MCP、插件与套装。
+- **离开电脑也继续。** 通过 IM 网关接入飞书、钉钉、企业微信等渠道，或用[手机](https://centfox.aicentos.com/docs/product/remote-control/)接着看这台电脑上的会话。
 
-产品文档里有每一类工作的完整任务指南与截图：[浏览全部产品能力](https://docs.centfox.dev/product/overview/)。
+产品文档里有每一类工作的完整任务指南与截图：[浏览全部产品能力](https://centfox.aicentos.com/docs/product/overview/)。
 
 ## Git 与代码审查
 
@@ -133,7 +133,7 @@ bun run dev
 - **主机上的终端。** 会话终端直接开在远端项目目录里，Git 面板也作用于远端仓库。
 - **后台任务不会断。** 只要主机上能跑 Centfox 的小 helper，智能体起的 dev server 就不会因为连接断开而一起死。
 
-远端主机需要 Linux 或 macOS，本机可以从 macOS、Windows、Linux 连过去。远程项目没有沙箱，命令以你登录账号的权限执行。详见[平台支持](https://docs.centfox.dev/reference/compatibility/)。
+远端主机需要 Linux 或 macOS，本机可以从 macOS、Windows、Linux 连过去。远程项目没有沙箱，命令以你登录账号的权限执行。详见[平台支持](https://centfox.aicentos.com/docs/reference/compatibility/)。
 
 ## 设计画布
 
@@ -150,7 +150,7 @@ bun run dev
 - **回到任意版本。** 每次改完自动存一个版本，还原某个版本时当前状态也会先存下来。
 - **带走成品。** 可以导出图片、PDF 或渲染图，也可以发一个 `.astd` 分享包；设计本身就是一堆源码文件，能直接进 Git。
 
-从侧栏的「设计」进去，可以从空白设计或现成风格开始。详见 [设计画布使用指南](https://docs.centfox.dev/product/design/)。
+从侧栏的「设计」进去，可以从空白设计或现成风格开始。详见 [设计画布使用指南](https://centfox.aicentos.com/docs/product/design/)。
 
 ### 多设备设计
 
@@ -197,7 +197,7 @@ Logo 和应用图标也可以用设计画布来做。
 - **检查文件是否真的生成。** 写明每个目录必须产出哪些文件，文件齐了才算完成。
 - **只重跑失败的。** 重置失败的目录，已完成的不受影响。
 
-自动化在你的电脑上执行，需要 Centfox 开着、电脑没有睡眠。错过的执行会记录下来，但不会补跑。详见[自动化](https://docs.centfox.dev/product/automation/)和[批量任务](https://docs.centfox.dev/product/batch-tasks/)指南。
+自动化在你的电脑上执行，需要 Centfox 开着、电脑没有睡眠。错过的执行会记录下来，但不会补跑。详见[自动化](https://centfox.aicentos.com/docs/product/automation/)和[批量任务](https://centfox.aicentos.com/docs/product/batch-tasks/)指南。
 
 ## 插件系统
 
@@ -221,11 +221,11 @@ Centfox 把扩展分成几层，简单的工作流不必写成一个完整插件
 
 | 扩展 | 用来做什么 | 指南 |
 |---|---|---|
-| **技能** | 教 Agent 一套可重复的方法或领域流程。 | [能力](https://docs.centfox.dev/product/abilities/) |
-| **MCP** | 用标准协议接入外部工具与数据。 | [MCP 连接器](https://docs.centfox.dev/product/mcp/) |
-| **插件** | 扩展桌面界面、文件、消息、Agent 工具与宿主动作。 | [插件开发](https://docs.centfox.dev/plugins/overview/) |
-| **主题** | 替换视觉系统，并提供主题专属页面。 | [主题开发](https://docs.centfox.dev/themes/overview/) |
-| **SDK / RPC / CLI** | 从另一个应用或进程内嵌或驱动 Agent。 | [开发者入口](https://docs.centfox.dev/developers/overview/) |
+| **技能** | 教 Agent 一套可重复的方法或领域流程。 | [能力](https://centfox.aicentos.com/docs/product/abilities/) |
+| **MCP** | 用标准协议接入外部工具与数据。 | [MCP 连接器](https://centfox.aicentos.com/docs/product/mcp/) |
+| **插件** | 扩展桌面界面、文件、消息、Agent 工具与宿主动作。 | [插件开发](https://centfox.aicentos.com/docs/plugins/overview/) |
+| **主题** | 替换视觉系统，并提供主题专属页面。 | [主题开发](https://centfox.aicentos.com/docs/themes/overview/) |
+| **SDK / RPC / CLI** | 从另一个应用或进程内嵌或驱动 Agent。 | [开发者入口](https://centfox.aicentos.com/docs/developers/overview/) |
 
 ### 从任意目录构建插件
 
@@ -250,7 +250,7 @@ npx @centfox-org/plugin-cli init hub --name my-market \
 
 这会生成索引骨架、`abilities/` 目录约定、仓库级 `AGENTS.md`，以及跑 `centfox-plugin-cli sync --check` 的 CI——它让 `.centfox/marketplace.json` 与每个能力包保持一致。日常命令总是作用于最近的能力目录，因此在市场仓库里开发和开发独立插件没有区别。
 
-插件在 `plugin.json` 里声明自己的能力，特权操作由宿主授权、运行时再次校验。插件运行在桌面渲染进程内，应当被视为经过筛选的代码，而不是任意代码沙箱；分发之前请先读[插件的信任与权限模型](https://docs.centfox.dev/plugins/manifest-and-permissions/)。
+插件在 `plugin.json` 里声明自己的能力，特权操作由宿主授权、运行时再次校验。插件运行在桌面渲染进程内，应当被视为经过筛选的代码，而不是任意代码沙箱；分发之前请先读[插件的信任与权限模型](https://centfox.aicentos.com/docs/plugins/manifest-and-permissions/)。
 
 ## 数据与构建模式
 
@@ -260,8 +260,8 @@ npx @centfox-org/plugin-cli init hub --name my-market \
 
 本地优先不等于没有网络流量。模型 Provider、MCP 服务、插件、Webhook、IM 渠道和更新源各自形成自己的数据边界。请对照：
 
-- [安全与数据边界](https://docs.centfox.dev/reference/security-and-data/)
-- [配置路径](https://docs.centfox.dev/reference/configuration-paths/)
+- [安全与数据边界](https://centfox.aicentos.com/docs/reference/security-and-data/)
+- [配置路径](https://centfox.aicentos.com/docs/reference/configuration-paths/)
 - [构建模式与环境变量](docs/desktop/build-modes.md)
 - [安全策略](SECURITY.md)
 
@@ -273,7 +273,7 @@ npx @centfox-org/plugin-cli init hub --name my-market \
 |---|---|
 | [`apps/desktop`](apps/desktop) | Electron 桌面宿主与渲染层 |
 | [`apps/cli-host`](apps/cli-host) | Coding Agent 的 CLI 宿主 |
-| [`apps/docs-site`](apps/docs-site) | Next.js 文档站，发布在 `docs.centfox.dev` |
+| [`apps/docs-site`](apps/docs-site) | Next.js 文档站，发布在 `centfox.aicentos.com/docs` |
 | [`apps/mobile/client-apple`](apps/mobile/client-apple) | Swift/SwiftUI 原生 iOS 客户端（经局域网或中继与桌面配对，端到端加密） |
 | [`apps/mobile/client-android`](apps/mobile/client-android) | Kotlin Multiplatform Android 客户端（远程协议 v2，可查看并操作桌面） |
 | [`apps/im-gateway`](apps/im-gateway) | Go 编写的 IM 旁路网关 |
@@ -284,7 +284,7 @@ npx @centfox-org/plugin-cli init hub --name my-market \
 | [`packages/coding-agent`](packages/coding-agent) · `packages/runtime-*` | 产品组合、运行时合同、工具、存储、MCP 与宿主适配 |
 | [`packages/plugins`](packages/plugins) · [`packages/themes`](packages/themes) | 扩展 SDK、预置插件与主题 |
 
-架构细节与公共集成合同见[开发者文档](https://docs.centfox.dev/developers/architecture/)与 [`docs/adr/`](docs/adr/)。
+架构细节与公共集成合同见[开发者文档](https://centfox.aicentos.com/docs/developers/architecture/)与 [`docs/adr/`](docs/adr/)。
 
 ## 开发与贡献
 
@@ -303,16 +303,16 @@ Pull Request 发往 **`dev`** 分支。贡献地图、测试要求与评审门�
 
 ## 文档
 
-- [产品与使用指南](https://docs.centfox.dev/product/overview/)
-- [插件开发](https://docs.centfox.dev/plugins/overview/)
-- [主题开发](https://docs.centfox.dev/themes/overview/)
-- [SDK、RPC、CLI 与架构](https://docs.centfox.dev/developers/overview/)
-- [故障排查](https://docs.centfox.dev/troubleshooting/)
+- [产品与使用指南](https://centfox.aicentos.com/docs/product/overview/)
+- [插件开发](https://centfox.aicentos.com/docs/plugins/overview/)
+- [主题开发](https://centfox.aicentos.com/docs/themes/overview/)
+- [SDK、RPC、CLI 与架构](https://centfox.aicentos.com/docs/developers/overview/)
+- [故障排查](https://centfox.aicentos.com/docs/troubleshooting/)
 - [`QUICKSTART.zh-CN.md`](QUICKSTART.zh-CN.md)：仓库环境准备
 - [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md)：贡献流程
 - [`docs/adr/`](docs/adr/)：架构决策记录
 
-文档站同时提供 [`llms.txt`](https://docs.centfox.dev/llms.txt)、[`llms-full.txt`](https://docs.centfox.dev/llms-full.txt)，以及每页的 Markdown 版本，方便 Agent 消费。
+文档站同时提供 [`llms.txt`](https://centfox.aicentos.com/docs/llms.txt)、[`llms-full.txt`](https://centfox.aicentos.com/docs/llms-full.txt)，以及每页的 Markdown 版本，方便 Agent 消费。
 
 ## 加入社群
 

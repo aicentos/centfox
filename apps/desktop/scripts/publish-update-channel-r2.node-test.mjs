@@ -73,11 +73,11 @@ test("rewriteChannelMetadata refuses metadata for another version or without ins
 });
 
 test("resolveChannelPrefix accepts a version directory and rejects a bare host", () => {
-	assert.equal(resolveChannelPrefix("https://dl.centfox.dev/app"), "app");
-	assert.equal(resolveChannelPrefix("https://dl.centfox.dev/app/"), "app");
+	assert.equal(resolveChannelPrefix("https://dl.aicentos.com/app"), "app");
+	assert.equal(resolveChannelPrefix("https://dl.aicentos.com/app/"), "app");
 	assert.equal(resolveChannelPrefix("https://example.com/releases/desktop/"), "releases/desktop");
-	assert.throws(() => resolveChannelPrefix("https://dl.centfox.dev"), /must point at a directory/);
-	assert.throws(() => resolveChannelPrefix("https://dl.centfox.dev/app?token=1"), /must not contain/);
+	assert.throws(() => resolveChannelPrefix("https://dl.aicentos.com"), /must point at a directory/);
+	assert.throws(() => resolveChannelPrefix("https://dl.aicentos.com/app?token=1"), /must not contain/);
 });
 
 test("readChannelMetadata publishes only the metadata files clients read", async () => {

@@ -531,11 +531,11 @@ jobs:
       # 同一个 tag 的 Release 上还挂着手机端 IPA / APK（由 client-mobile-release 上传）。这里限定
       # 桌面格式，否则它们会被一并拷到 app/v<version>/，跟桌面下载目录搅在一起。
       # *.yml 是更新清单：它引用的安装包和 blockmap 都在同一个目录，一起放才自洽，
-      # 也让 dl.centfox.dev 能独立当一份完整的更新源。
+      # 也让 dl.aicentos.com 能独立当一份完整的更新源。
       patterns: "*.AppImage,*.blockmap,*.deb,*.dmg,*.exe,*.msi,*.rpm,*.yml,*.zip"
     secrets: inherit
 
-  # 开源版的更新清单从 R2 读取：客户端把 `https://dl.centfox.dev/app` 当 generic 源，
+  # 开源版的更新清单从 R2 读取：客户端把 `https://dl.aicentos.com/app` 当 generic 源，
   # 只请求 `app/latest*.yml`，所以清单里的产物引用要改成相对当前版本的 `v<版本>/<文件>`，
   # 而安装包本身已经是 `app/v<版本>/` 下的对象，不需要再拷一份。
   # Release 上的清单是各平台合并后的定稿字节，直接取来改写，避免重新合并 macOS 两个架构。
@@ -645,7 +645,7 @@ jobs:
             cat > /tmp/website-pr.md <<EOF
           ## Why
 
-          官网下载按钮指向 \`https://dl.centfox.dev/app/v${VERSION}/\`，产物已随本次发布上传到 R2。
+          官网下载按钮指向 \`https://dl.aicentos.com/app/v${VERSION}/\`，产物已随本次发布上传到 R2。
           这个 PR 只把官网 5 个文件的版本号从上一版对齐到 ${VERSION}，由 `desktop-release` 自动生成。
           （线上部署取自 main，与本分支无关，所以 dev 落后也不会再把官网发成旧版。）
 

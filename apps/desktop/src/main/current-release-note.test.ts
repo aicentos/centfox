@@ -22,7 +22,7 @@ const BILINGUAL = [
 	"",
 	"- 新功能 A。",
 	"",
-	"**Full Changelog**: https://github.com/opencentfox/open-centfox/compare/v1.2.2...v1.2.3",
+	"**Full Changelog**: https://github.com/aicentos/centfox/compare/v1.2.2...v1.2.3",
 	"",
 ].join("\n");
 

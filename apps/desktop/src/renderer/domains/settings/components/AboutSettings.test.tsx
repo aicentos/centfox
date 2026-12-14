@@ -154,7 +154,7 @@ describe("设置页「关于」", () => {
 			});
 		}
 		expect(openExternal.mock.calls.map((call) => String(call[0]))).toEqual([
-			"https://www.centfox.dev",
+			"https://centfox.aicentos.com",
 			"https://x.com/perfectyork",
 			"mailto:perfectyork@163.com",
 		]);

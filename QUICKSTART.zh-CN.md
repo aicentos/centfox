@@ -8,9 +8,9 @@
 
 macOS、Windows、Linux 安装包：
 
-**→ [www.centfox.dev](https://www.centfox.dev)**
+**→ [centfox.aicentos.com](https://centfox.aicentos.com)**
 
-官方安装包发布在官网 CDN。本仓库提供源码。安装后引导会带你配置模型（BYOK）和权限。产品文档：[docs.centfox.dev](https://docs.centfox.dev)。
+官方安装包发布在官网 CDN。本仓库提供源码。安装后引导会带你配置模型（BYOK）和权限。产品文档：[centfox.aicentos.com/docs](https://centfox.aicentos.com/docs)。
 
 从源码检出得到的是 **lite** 构建：无 Centfox 登录、无订阅，密钥留在本机。官方安装包可能是 **full** 构建。两种形态见[构建模式](docs/desktop/build-modes.md)。
 

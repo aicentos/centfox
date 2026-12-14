@@ -17,8 +17,8 @@
 </p>
 
 <p align="center">
-  <a href="https://www.centfox.dev"><img src="https://img.shields.io/badge/website-centfox.dev-0b7285" alt="Website"></a>
-  <a href="https://docs.centfox.dev"><img src="https://img.shields.io/badge/docs-docs.centfox.dev-f06449" alt="Documentation"></a>
+  <a href="https://centfox.aicentos.com"><img src="https://img.shields.io/badge/website-centfox.aicentos.com-0b7285" alt="Website"></a>
+  <a href="https://centfox.aicentos.com/docs"><img src="https://img.shields.io/badge/docs-centfox.aicentos.com-f06449" alt="Documentation"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache-2.0 license"></a>
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey" alt="macOS, Windows, and Linux">
 </p>
@@ -26,8 +26,8 @@
 <p align="center">
   <a href="README.zh-CN.md">简体中文</a> ·
   <b>English</b> ·
-  <a href="https://www.centfox.dev/#download">Download</a> ·
-  <a href="https://docs.centfox.dev/getting-started/">Get started</a> ·
+  <a href="https://centfox.aicentos.com/#download">Download</a> ·
+  <a href="https://centfox.aicentos.com/docs/getting-started/">Get started</a> ·
   <a href="https://github.com/maomaochong-ai/open-astravia/discussions">Discussions</a> ·
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
@@ -57,11 +57,11 @@ It is more than a chat interface: Centfox can inspect a workspace, use tools wit
 
 | I want to… | Start with |
 |---|---|
-| Use the desktop app | [Download for macOS, Windows, or Linux](https://www.centfox.dev/#download), then follow [installation and first setup](https://docs.centfox.dev/getting-started/installation-and-updates/). |
-| Complete a real task | Follow the [first-task walkthrough](https://docs.centfox.dev/getting-started/first-task/). |
-| Understand the product | Read the [product guide](https://docs.centfox.dev/product/overview/) and [security and data boundaries](https://docs.centfox.dev/reference/security-and-data/). |
-| Put work on a schedule | Start with [batch tasks](https://docs.centfox.dev/product/batch-tasks/) and [automation](https://docs.centfox.dev/product/automation/). |
-| Build an extension | Choose between [skills, MCP, plugins, themes, SDK, RPC, and CLI](https://docs.centfox.dev/developers/overview/). |
+| Use the desktop app | [Download for macOS, Windows, or Linux](https://centfox.aicentos.com/#download), then follow [installation and first setup](https://centfox.aicentos.com/docs/getting-started/installation-and-updates/). |
+| Complete a real task | Follow the [first-task walkthrough](https://centfox.aicentos.com/docs/getting-started/first-task/). |
+| Understand the product | Read the [product guide](https://centfox.aicentos.com/docs/product/overview/) and [security and data boundaries](https://centfox.aicentos.com/docs/reference/security-and-data/). |
+| Put work on a schedule | Start with [batch tasks](https://centfox.aicentos.com/docs/product/batch-tasks/) and [automation](https://centfox.aicentos.com/docs/product/automation/). |
+| Build an extension | Choose between [skills, MCP, plugins, themes, SDK, RPC, and CLI](https://centfox.aicentos.com/docs/developers/overview/). |
 | Contribute code | Read [`QUICKSTART.md`](QUICKSTART.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md). |
 
 ### Run from source
@@ -84,11 +84,11 @@ The development app uses `~/.centfox-dev` by default, keeping installed-app data
 - **Work in projects and sessions.** Keep task history, files, context, artifacts, and execution details together, and return to where you left off.
 - **Use local and external tools.** Run commands, inspect files, connect MCP services, drive a real browser, and approve sensitive operations explicitly.
 - **Handle professional artifacts.** Preview and work with source code, PDF, Office files, spreadsheets, images, audio, video, SVG, and generated UI on the design canvas.
-- **Scale a proven task.** Run the same workflow across directories with [batch tasks](https://docs.centfox.dev/product/batch-tasks/), schedule it as [automation](https://docs.centfox.dev/product/automation/), or split the work with [expert teams](https://docs.centfox.dev/product/agent-teams/).
-- **Reuse organizational knowledge.** Build local [knowledge bases](https://docs.centfox.dev/product/knowledge-base/) and install skills, MCP servers, plugins, and bundles from [Capabilities](https://docs.centfox.dev/product/abilities/).
-- **Keep working away from the desk.** Reach your sessions through the IM gateway or follow them from your [phone](https://docs.centfox.dev/product/remote-control/).
+- **Scale a proven task.** Run the same workflow across directories with [batch tasks](https://centfox.aicentos.com/docs/product/batch-tasks/), schedule it as [automation](https://centfox.aicentos.com/docs/product/automation/), or split the work with [expert teams](https://centfox.aicentos.com/docs/product/agent-teams/).
+- **Reuse organizational knowledge.** Build local [knowledge bases](https://centfox.aicentos.com/docs/product/knowledge-base/) and install skills, MCP servers, plugins, and bundles from [Capabilities](https://centfox.aicentos.com/docs/product/abilities/).
+- **Keep working away from the desk.** Reach your sessions through the IM gateway or follow them from your [phone](https://centfox.aicentos.com/docs/product/remote-control/).
 
-The public documentation has the current task guides and screenshots: [browse all product capabilities](https://docs.centfox.dev/product/overview/).
+The public documentation has the current task guides and screenshots: [browse all product capabilities](https://centfox.aicentos.com/docs/product/overview/).
 
 ## Git and code review
 
@@ -134,7 +134,7 @@ Open a folder on an SSH host as a project. The agent's commands, file edits, and
 - **A terminal on the host.** The session terminal opens in the remote project folder, and the Git panel works on the remote repository.
 - **Background tasks keep running.** Dev servers the agent starts survive a dropped connection when Centfox's small helper can run on the host.
 
-Remote hosts need Linux or macOS; you can connect from macOS, Windows, or Linux. Remote projects have no sandbox, so commands run with the permissions of your login account. See [platform support](https://docs.centfox.dev/reference/compatibility/).
+Remote hosts need Linux or macOS; you can connect from macOS, Windows, or Linux. Remote projects have no sandbox, so commands run with the permissions of your login account. See [platform support](https://centfox.aicentos.com/docs/reference/compatibility/).
 
 ## Design canvas
 
@@ -151,7 +151,7 @@ The design canvas is built into the desktop app. Describe the screens you need, 
 - **Go back to any version.** Centfox saves a version after each change it completes, and restoring one keeps your current state too.
 - **Take it with you.** Export images, PDF, or mockups, or send an `.astd` share file. The design itself is a folder of source files that can live in Git.
 
-Open **Design** in the sidebar to start from a blank design or a ready-made style. See the [design canvas guide](https://docs.centfox.dev/product/design/).
+Open **Design** in the sidebar to start from a blank design or a ready-made style. See the [design canvas guide](https://centfox.aicentos.com/docs/product/design/).
 
 ### Designs for every device
 
@@ -198,7 +198,7 @@ Once a task works in a normal session, put it on a schedule or run it across man
 - **Check for real files.** List the files each folder must end up with; a task only counts as done when they exist.
 - **Rerun only the failures.** Reset the failed folders without touching the finished ones.
 
-Automations run on your computer, so Centfox must be open and the computer awake. Missed runs are recorded but not made up later. See the [automation](https://docs.centfox.dev/product/automation/) and [batch task](https://docs.centfox.dev/product/batch-tasks/) guides.
+Automations run on your computer, so Centfox must be open and the computer awake. Missed runs are recorded but not made up later. See the [automation](https://centfox.aicentos.com/docs/product/automation/) and [batch task](https://centfox.aicentos.com/docs/product/batch-tasks/) guides.
 
 ## Plugins
 
@@ -222,11 +222,11 @@ Centfox exposes several extension levels so a simple workflow does not need to b
 
 | Extension | Use it for | Guide |
 |---|---|---|
-| **Skill** | Teach the agent a repeatable method or domain workflow. | [Abilities](https://docs.centfox.dev/product/abilities/) |
-| **MCP** | Connect external tools and data over a standard protocol. | [MCP connectors](https://docs.centfox.dev/product/mcp/) |
-| **Plugin** | Extend the desktop UI, files, messages, tools, and host actions. | [Plugin development](https://docs.centfox.dev/plugins/overview/) |
-| **Theme** | Replace the visual system and provide theme-specific pages. | [Theme development](https://docs.centfox.dev/themes/overview/) |
-| **SDK / RPC / CLI** | Embed or drive the agent from another application or process. | [Developer paths](https://docs.centfox.dev/developers/overview/) |
+| **Skill** | Teach the agent a repeatable method or domain workflow. | [Abilities](https://centfox.aicentos.com/docs/product/abilities/) |
+| **MCP** | Connect external tools and data over a standard protocol. | [MCP connectors](https://centfox.aicentos.com/docs/product/mcp/) |
+| **Plugin** | Extend the desktop UI, files, messages, tools, and host actions. | [Plugin development](https://centfox.aicentos.com/docs/plugins/overview/) |
+| **Theme** | Replace the visual system and provide theme-specific pages. | [Theme development](https://centfox.aicentos.com/docs/themes/overview/) |
+| **SDK / RPC / CLI** | Embed or drive the agent from another application or process. | [Developer paths](https://centfox.aicentos.com/docs/developers/overview/) |
 
 ### Build a plugin from any directory
 
@@ -251,7 +251,7 @@ npx @centfox-org/plugin-cli init hub --name my-market \
 
 That lays down the index, the `abilities/` layout, a repository-level `AGENTS.md`, and CI running `centfox-plugin-cli sync --check`, which keeps `.centfox/marketplace.json` reconciled with each ability package. Development commands always act on the nearest ability directory, so working inside a marketplace is identical to working on a standalone plugin.
 
-Plugins declare capabilities in `plugin.json`; privileged operations are authorized by the host and checked again at runtime. Plugins run inside the desktop renderer and should be treated as curated code, not as an arbitrary-code sandbox. Read the [plugin trust and permission model](https://docs.centfox.dev/plugins/manifest-and-permissions/) before distributing one.
+Plugins declare capabilities in `plugin.json`; privileged operations are authorized by the host and checked again at runtime. Plugins run inside the desktop renderer and should be treated as curated code, not as an arbitrary-code sandbox. Read the [plugin trust and permission model](https://centfox.aicentos.com/docs/plugins/manifest-and-permissions/) before distributing one.
 
 ## Data and build modes
 
@@ -261,8 +261,8 @@ Official installers may enable the optional Centfox Serv integration for account
 
 Local-first does not mean zero network traffic. Model providers, MCP servers, plugins, webhooks, IM integrations, and update sources can each create their own data boundary. Review:
 
-- [Security and data boundaries](https://docs.centfox.dev/reference/security-and-data/)
-- [Configuration paths](https://docs.centfox.dev/reference/configuration-paths/)
+- [Security and data boundaries](https://centfox.aicentos.com/docs/reference/security-and-data/)
+- [Configuration paths](https://centfox.aicentos.com/docs/reference/configuration-paths/)
 - [Build modes and environment variables](docs/desktop/build-modes.en.md)
 - [Security policy](SECURITY.md)
 
@@ -274,7 +274,7 @@ This is a Bun/TypeScript monorepo with additional Swift, Kotlin and Go applicati
 |---|---|
 | [`apps/desktop`](apps/desktop) | Electron desktop host and renderer |
 | [`apps/cli-host`](apps/cli-host) | CLI host for the coding agent |
-| [`apps/docs-site`](apps/docs-site) | Next.js documentation site published at `docs.centfox.dev` |
+| [`apps/docs-site`](apps/docs-site) | Next.js documentation site published at `centfox.aicentos.com/docs` |
 | [`apps/mobile/client-apple`](apps/mobile/client-apple) | Native iOS client in Swift/SwiftUI (pairs with the desktop over LAN or relay, end-to-end encrypted) |
 | [`apps/mobile/client-android`](apps/mobile/client-android) | Kotlin Multiplatform Android client (remote protocol v2; view and drive the desktop) |
 | [`apps/im-gateway`](apps/im-gateway) | Go IM sidecar gateway |
@@ -285,7 +285,7 @@ This is a Bun/TypeScript monorepo with additional Swift, Kotlin and Go applicati
 | [`packages/coding-agent`](packages/coding-agent) · `packages/runtime-*` | Product composition, runtime contracts, tools, storage, MCP, and host adapters |
 | [`packages/plugins`](packages/plugins) · [`packages/themes`](packages/themes) | Extension SDKs, presets, and themes |
 
-Architecture details and public integration contracts live in the [developer documentation](https://docs.centfox.dev/developers/architecture/) and [`docs/adr/`](docs/adr/).
+Architecture details and public integration contracts live in the [developer documentation](https://centfox.aicentos.com/docs/developers/architecture/) and [`docs/adr/`](docs/adr/).
 
 ## Develop and contribute
 
@@ -304,16 +304,16 @@ Questions and early ideas belong in [GitHub Discussions](https://github.com/maom
 
 ## Documentation
 
-- [User and product guides](https://docs.centfox.dev/product/overview/)
-- [Plugin development](https://docs.centfox.dev/plugins/overview/)
-- [Theme development](https://docs.centfox.dev/themes/overview/)
-- [SDK, RPC, CLI, and architecture](https://docs.centfox.dev/developers/overview/)
-- [Troubleshooting](https://docs.centfox.dev/troubleshooting/)
+- [User and product guides](https://centfox.aicentos.com/docs/product/overview/)
+- [Plugin development](https://centfox.aicentos.com/docs/plugins/overview/)
+- [Theme development](https://centfox.aicentos.com/docs/themes/overview/)
+- [SDK, RPC, CLI, and architecture](https://centfox.aicentos.com/docs/developers/overview/)
+- [Troubleshooting](https://centfox.aicentos.com/docs/troubleshooting/)
 - [`QUICKSTART.md`](QUICKSTART.md) for repository setup
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) for contributions
 - [`docs/adr/`](docs/adr/) for architecture decisions
 
-The documentation site also publishes [`llms.txt`](https://docs.centfox.dev/llms.txt), [`llms-full.txt`](https://docs.centfox.dev/llms-full.txt), and a Markdown representation of each page for Agent consumption.
+The documentation site also publishes [`llms.txt`](https://centfox.aicentos.com/docs/llms.txt), [`llms-full.txt`](https://centfox.aicentos.com/docs/llms-full.txt), and a Markdown representation of each page for Agent consumption.
 
 ## Community
 

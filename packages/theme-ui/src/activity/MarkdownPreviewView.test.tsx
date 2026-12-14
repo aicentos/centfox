@@ -133,14 +133,14 @@ describe("MarkdownPreviewView", () => {
 			'<h1 align="center">Centfox · title</h1>',
 			"",
 			'<p align="center">',
-			'  <a href="https://www.centfox.dev"><img src="https://img.shields.io/badge/site-0b7285" alt="site"></a>',
+			'  <a href="https://centfox.aicentos.com"><img src="https://img.shields.io/badge/site-0b7285" alt="site"></a>',
 			'  <a href="LICENSE"><img src="https://img.shields.io/badge/license-blue" alt="license"></a>',
 			'</p>',
 			"",
 			'<p align="center">',
 			"  <b>Chinese</b> ·",
 			'  <a href="README.md">English</a> ·',
-			'  <a href="https://docs.centfox.dev">Docs</a>',
+			'  <a href="https://centfox.aicentos.com/docs">Docs</a>',
 			'</p>',
 		].join("\n");
 		const { container } = render(
@@ -215,8 +215,8 @@ describe("MarkdownPreviewView", () => {
 	it("keeps a badge row on one line without per-image action buttons", async () => {
 		const content = [
 			'<p align="center">',
-			'  <a href="https://www.centfox.dev"><img src="https://img.shields.io/badge/site-0b7285" alt="site"></a>',
-			'  <a href="https://docs.centfox.dev"><img src="https://img.shields.io/badge/docs-f06449" alt="docs"></a>',
+			'  <a href="https://centfox.aicentos.com"><img src="https://img.shields.io/badge/site-0b7285" alt="site"></a>',
+			'  <a href="https://centfox.aicentos.com/docs"><img src="https://img.shields.io/badge/docs-f06449" alt="docs"></a>',
 			"</p>",
 		].join("\n");
 		const { container } = render(
@@ -277,7 +277,7 @@ describe("MarkdownPreviewView", () => {
 	it("keeps an unlinked badge in line with linked badges", async () => {
 		const content = [
 			'<p align="center">',
-			'  <a href="https://www.centfox.dev"><img src="https://img.shields.io/badge/site-0b7285" alt="site"></a>',
+			'  <a href="https://centfox.aicentos.com"><img src="https://img.shields.io/badge/site-0b7285" alt="site"></a>',
 			'  <img src="https://img.shields.io/badge/platform-lightgrey" alt="platform">',
 			"</p>",
 		].join("\n");

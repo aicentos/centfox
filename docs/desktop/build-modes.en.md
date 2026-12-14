@@ -38,7 +38,7 @@ marketplace. See [GitHub marketplace format](../open-marketplace.md) for source 
 
 ## Building the open-source edition
 
-Windows, macOS, and Linux use the same entry point. It selects the host platform, disables cloud, and takes updates from the `https://dl.centfox.dev/app` channel manifests (installers and `latest*.yml` live in the same R2 directory, so the client never talks to GitHub). GitHub ability sources come only from environment configuration, not script defaults.
+Windows, macOS, and Linux use the same entry point. It selects the host platform, disables cloud, and takes updates from the `https://dl.aicentos.com/app` channel manifests (installers and `latest*.yml` live in the same R2 directory, so the client never talks to GitHub). GitHub ability sources come only from environment configuration, not script defaults.
 
 ```bash
 cd apps/desktop
@@ -111,10 +111,10 @@ This is what our team uses for official releases. Your production endpoint, upda
 
 ```bash
 CENTFOX_CLOUD_ENABLED=true
-CENTFOX_SERVER_URL=https://api.centfox.dev/api/v1
-CENTFOX_SITE_URL=https://www.centfox.dev
+CENTFOX_SERVER_URL=https://aicentos.com/api/v1
+CENTFOX_SITE_URL=https://centfox.aicentos.com
 CENTFOX_UPDATE_PROVIDER=generic
-CENTFOX_UPDATE_URL=https://releases.centfox.dev/desktop/stable
+CENTFOX_UPDATE_URL=https://dl.aicentos.com/desktop/stable
 CENTFOX_R2_BUCKET=centfox-releases
 CENTFOX_R2_PREFIX=desktop/stable
 CENTFOX_TENANT=common
@@ -128,7 +128,7 @@ CENTFOX_CLOUD_ENABLED=true
 CENTFOX_SERVER_URL=http://127.0.0.1:8080/api/v1
 # The default provider is stable; override CENTFOX_UPDATE_URL for a dedicated test feed.
 CENTFOX_UPDATE_PROVIDER=generic
-CENTFOX_UPDATE_URL=https://releases.centfox.dev/desktop/test
+CENTFOX_UPDATE_URL=https://dl.aicentos.com/desktop/test
 ```
 
 ---
@@ -165,7 +165,7 @@ CENTFOX_UPDATE_URL=https://releases.centfox.dev/desktop/test
 | Variable | Description |
 | --- | --- |
 | `CENTFOX_UPDATE_PROVIDER` | `generic` (the default); commercial builds must be `generic`. Open-source builds default to `generic` pointing at R2, and may opt into `github` |
-| `CENTFOX_UPDATE_URL` | For `generic`: R2, self-hosted object storage, or any static HTTP/CDN root; open-source builds default to `https://dl.centfox.dev/app` |
+| `CENTFOX_UPDATE_URL` | For `generic`: R2, self-hosted object storage, or any static HTTP/CDN root; open-source builds default to `https://dl.aicentos.com/app` |
 | `CENTFOX_UPDATE_GITHUB_OWNER` · `CENTFOX_UPDATE_GITHUB_REPO` | For `github` |
 | `CENTFOX_R2_BUCKET` · `CENTFOX_R2_PREFIX` | R2 upload target, used only by `publish:updates:r2` |
 

@@ -34,7 +34,7 @@ GitHub 提交不会自动发布到 Centfox Serv 市场。来源与升级语义�
 
 ## 开源版构建
 
-Windows、macOS、Linux 使用同一个入口；脚本按当前宿主选择平台，关闭 cloud，并通过 `https://dl.centfox.dev/app` 的更新清单更新（安装包和 `latest*.yml` 都在同一个 R2 目录下，客户端不访问 GitHub）。GitHub 能力来源仅取环境配置，不由脚本自动补充。
+Windows、macOS、Linux 使用同一个入口；脚本按当前宿主选择平台，关闭 cloud，并通过 `https://dl.aicentos.com/app` 的更新清单更新（安装包和 `latest*.yml` 都在同一个 R2 目录下，客户端不访问 GitHub）。GitHub 能力来源仅取环境配置，不由脚本自动补充。
 
 ```bash
 cd apps/desktop
@@ -107,10 +107,10 @@ bun run pack:test                           # 等价于 CENTFOX_BUILD_ENV=test
 
 ```bash
 CENTFOX_CLOUD_ENABLED=true
-CENTFOX_SERVER_URL=https://api.centfox.dev/api/v1
-CENTFOX_SITE_URL=https://www.centfox.dev
+CENTFOX_SERVER_URL=https://aicentos.com/api/v1
+CENTFOX_SITE_URL=https://centfox.aicentos.com
 CENTFOX_UPDATE_PROVIDER=generic
-CENTFOX_UPDATE_URL=https://releases.centfox.dev/desktop/stable
+CENTFOX_UPDATE_URL=https://dl.aicentos.com/desktop/stable
 CENTFOX_R2_BUCKET=centfox-releases
 CENTFOX_R2_PREFIX=desktop/stable
 CENTFOX_TENANT=common
@@ -124,7 +124,7 @@ CENTFOX_CLOUD_ENABLED=true
 CENTFOX_SERVER_URL=http://127.0.0.1:8080/api/v1
 # 未配置 provider 时默认使用 stable 更新源；测试专用地址可显式覆盖 CENTFOX_UPDATE_URL。
 CENTFOX_UPDATE_PROVIDER=generic
-CENTFOX_UPDATE_URL=https://releases.centfox.dev/desktop/test
+CENTFOX_UPDATE_URL=https://dl.aicentos.com/desktop/test
 ```
 
 ---
@@ -161,7 +161,7 @@ CENTFOX_UPDATE_URL=https://releases.centfox.dev/desktop/test
 | 变量 | 说明 |
 | --- | --- |
 | `CENTFOX_UPDATE_PROVIDER` | `generic`（缺省即此值）；商业版必须是 `generic`。开源版默认 `generic` 指向 R2，也可自行改成 `github` |
-| `CENTFOX_UPDATE_URL` | `generic` 用，适用于 R2、自建对象存储或任意静态 HTTP/CDN 根路径；开源版缺省为 `https://dl.centfox.dev/app` |
+| `CENTFOX_UPDATE_URL` | `generic` 用，适用于 R2、自建对象存储或任意静态 HTTP/CDN 根路径；开源版缺省为 `https://dl.aicentos.com/app` |
 | `CENTFOX_UPDATE_GITHUB_OWNER` · `CENTFOX_UPDATE_GITHUB_REPO` | `github` 用 |
 | `CENTFOX_R2_BUCKET` · `CENTFOX_R2_PREFIX` | R2 上传目标，仅 `publish:updates:r2` 使用 |
 

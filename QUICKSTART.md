@@ -8,9 +8,9 @@ Two ways in: install a build, or run the desktop app from this repository.
 
 Installers for macOS, Windows, and Linux:
 
-**→ [www.centfox.dev](https://www.centfox.dev)**
+**→ [centfox.aicentos.com](https://centfox.aicentos.com)**
 
-Official installers are published on the website CDN. This repository is the source. After install, the setup wizard walks through model configuration (BYOK) and permissions. Product guides: [docs.centfox.dev](https://docs.centfox.dev).
+Official installers are published on the website CDN. This repository is the source. After install, the setup wizard walks through model configuration (BYOK) and permissions. Product guides: [centfox.aicentos.com/docs](https://centfox.aicentos.com/docs).
 
 A source checkout produces the **lite** build: no Centfox login, no subscription, keys stay on your machine. Official installers may be the **full** build. The two shapes are documented in [Build Modes](docs/desktop/build-modes.en.md).
 

@@ -1,6 +1,6 @@
 import { getDocsMessages, localeConfig, type DocsLanguage } from "./i18n";
 
-export const DEFAULT_DOCS_SITE_URL = "https://docs.centfox.dev";
+export const DEFAULT_DOCS_SITE_URL = "https://centfox.aicentos.com/docs";
 
 export const site = {
 	name: "Centfox",
@@ -9,8 +9,8 @@ export const site = {
 		"Centfox 把模型、本地文件和本机工具放进同一个桌面 Agent 工作台。本站提供快速开始、实战示例，以及权限、批量、自动化、插件、主题与 SDK 指南。",
 	locale: localeConfig.zh.intlLocale,
 	openGraphLocale: localeConfig.zh.openGraphLocale,
-	marketingUrl: "https://www.centfox.dev",
-	downloadUrl: "https://www.centfox.dev",
+	marketingUrl: "https://centfox.aicentos.com",
+	downloadUrl: "https://centfox.aicentos.com",
 	githubUrl: "https://github.com/maomaochong-ai/open-astravia",
 	// Community invite shared by the sidebar and the homepage footer. Content
 	// files read it through `CommunityInvite` instead of hardcoding the link.

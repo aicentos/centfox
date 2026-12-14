@@ -75,7 +75,7 @@ test("writes the update feed into the versioned resources every Windows target s
 		version: "1.2.3",
 		publishConfig: {
 			provider: "generic",
-			url: "https://releases.centfox.dev/desktop",
+			url: "https://dl.aicentos.com/desktop",
 			useMultipleRangeRequest: true,
 		},
 	});
@@ -83,6 +83,6 @@ test("writes the update feed into the versioned resources every Windows target s
 	assert.equal(configPath, windowsAppUpdateConfigPath(directory, "1.2.3"));
 	const config = await readFile(configPath, "utf8");
 	assert.match(config, /provider: generic/);
-	assert.match(config, /url: https:\/\/releases\.centfox\.dev\/desktop/);
+	assert.match(config, /url: https:\/\/dl\.aicentos\.com\/desktop/);
 	assert.match(config, /updaterCacheDirName: centfox-updater/);
 });

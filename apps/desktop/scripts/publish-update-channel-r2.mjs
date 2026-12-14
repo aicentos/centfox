@@ -1,6 +1,6 @@
 // 把发版流水线已经发布到 GitHub Release 的更新清单，放到客户端真正读取的固定入口
 // <prefix>/latest*.yml：清单里的安装包引用改写成相对路径 v<版本>/<文件名>，于是同一个
-// app/ 目录既放按版本命名的安装包，也放"当前版本"清单，https://dl.centfox.dev/app
+// app/ 目录既放按版本命名的安装包，也放"当前版本"清单，https://dl.aicentos.com/app
 // 成为稳定的 generic 更新源，客户端不再需要访问 GitHub。
 import { readFile, readdir } from "node:fs/promises";
 import { join, posix } from "node:path";
@@ -72,7 +72,7 @@ export function resolveChannelPrefix(updateUrl) {
 	const prefix = normalizeUrlPrefix(updateUrl);
 	if (!prefix) {
 		throw new Error(
-			"[update-channel-r2] CENTFOX_UPDATE_URL must point at a directory such as https://dl.centfox.dev/app",
+			"[update-channel-r2] CENTFOX_UPDATE_URL must point at a directory such as https://dl.aicentos.com/app",
 		);
 	}
 	return prefix;

@@ -817,7 +817,7 @@ export function FeaturesPage() {
 							</li>
 						))}
 						<li className="tool-card reveal">
-							<ExternalLink href="https://docs.centfox.dev" className="tool-card__link">
+							<ExternalLink href="https://centfox.aicentos.com/docs" className="tool-card__link">
 								<span className="tool-card__ico" aria-hidden="true">
 									<Glyph icon={TOOL_CARD_ICONS["插件与 SDK"]} size={14} />
 								</span>

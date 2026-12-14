@@ -43,7 +43,7 @@ describe("导航", () => {
 		for (const href of ['href="/"', 'href="/features"', 'href="/download"', 'href="/about"']) {
 			expect(markup).toContain(href);
 		}
-		expect(markup).toContain('href="https://docs.centfox.dev"');
+		expect(markup).toContain('href="https://centfox.aicentos.com/docs"');
 	});
 
 	it("站内链接不出现 .html 后缀", () => {
