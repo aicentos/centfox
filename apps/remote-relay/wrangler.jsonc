@@ -1,12 +1,11 @@
 {
 	"$schema": "./node_modules/wrangler/config-schema.json",
 	"name": "centfox-remote-relay",
-	"account_id": "0357cf29270289865e31d10d38ffecec",
 	"main": "src/index.ts",
 	"compatibility_date": "2026-03-10",
 	"workers_dev": true,
 	"routes": [
-		{ "pattern": "relay.flowerwine.dpdns.org", "custom_domain": true }
+		{ "pattern": "relay.aicentos.com", "custom_domain": true }
 	],
 	"observability": {
 		"enabled": true,

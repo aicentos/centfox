@@ -76,6 +76,54 @@ describe("invite mailbox", () => {
 		expect((await SELF.fetch(`https://relay.test/v2/invite/${boxId}`)).status).toBe(404);
 	});
 
+	it("answers CORS preflight and echoes allowed origins for the web client", async () => {
+		const boxId = inviteBoxId("CORS0001");
+		const envelope = await sealInvite("centfox://pair?v=2", "CORS0001", "000111");
+		expect((await put(boxId, { envelope })).status).toBe(204);
+
+		const preflight = await SELF.fetch(`https://relay.test/v2/invite/${boxId}`, {
+			method: "OPTIONS",
+			headers: {
+				Origin: "https://app.aicentos.com",
+				"Access-Control-Request-Method": "GET",
+			},
+		});
+		expect(preflight.status).toBe(204);
+		expect(preflight.headers.get("Access-Control-Allow-Origin")).toBe("https://app.aicentos.com");
+		expect(preflight.headers.get("Access-Control-Allow-Methods")).toContain("GET");
+		expect(preflight.headers.get("Access-Control-Allow-Headers")).toContain("X-Centfox-Invite-Token");
+
+		const read = await SELF.fetch(`https://relay.test/v2/invite/${boxId}`, {
+			headers: { Origin: "https://app.aicentos.com" },
+		});
+		expect(read.status).toBe(200);
+		expect(read.headers.get("Access-Control-Allow-Origin")).toBe("https://app.aicentos.com");
+		expect(read.headers.get("Vary")).toBe("Origin");
+
+		const local = await SELF.fetch(`https://relay.test/v2/invite/${boxId}`, {
+			headers: { Origin: "http://localhost:5173" },
+		});
+		expect(local.headers.get("Access-Control-Allow-Origin")).toBe("http://localhost:5173");
+	});
+
+	it("does not grant CORS to other origins", async () => {
+		const boxId = inviteBoxId("CORS0002");
+		const envelope = await sealInvite("centfox://pair?v=2", "CORS0002", "000111");
+		expect((await put(boxId, { envelope })).status).toBe(204);
+
+		const read = await SELF.fetch(`https://relay.test/v2/invite/${boxId}`, {
+			headers: { Origin: "https://evil.example" },
+		});
+		expect(read.status).toBe(200);
+		expect(read.headers.get("Access-Control-Allow-Origin")).toBeNull();
+
+		const preflight = await SELF.fetch(`https://relay.test/v2/invite/${boxId}`, {
+			method: "OPTIONS",
+			headers: { Origin: "https://evil.example", "Access-Control-Request-Method": "GET" },
+		});
+		expect(preflight.headers.get("Access-Control-Allow-Origin")).toBeNull();
+	});
+
 	it("rejects malformed names, envelopes and methods", async () => {
 		expect((await SELF.fetch("https://relay.test/v2/invite/K7Q29MXD")).status).toBe(404);
 		const boxId = inviteBoxId("BAD00000");
