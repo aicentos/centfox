@@ -68,8 +68,8 @@
 	   否则白底上每一块卡片都糊一团重黑。用法 rgb(var(--shadow-rgb) / calc(0.4 * var(--shadow-alpha-scale))) */
 	--shadow-rgb: 0 0 0;
 	--shadow-alpha-scale: 1;
-	/* 演示面板（固定深色墨水）的底色：浅色主题下抬一档，
-	   仍是深色「截图」，但不再是纯黑窟窿 */
+	/* 演示面板底色：跟随主题，浅色下是带一点蓝灰的近白，
+	   与页面纯白底拉开一档，仍读得出是「一扇窗口」 */
 	--mock-bg: #0c0c0e;
 	/* 代码面板不属于固定深色演示区，要跟页面主题走 */
 	--code-bg: color-mix(in srgb, #000 55%, var(--bg-raise));
@@ -108,7 +108,7 @@
 	--ember: #b23a14;
 	--shadow-rgb: 13 27 48;
 	--shadow-alpha-scale: 0.38;
-	--mock-bg: #171a21;
+	--mock-bg: #fbfcfd;
 	--code-bg: #f4f6f9;
 	--tok-k: #6f42c1;
 	--tok-s: #0550ae;
@@ -116,14 +116,14 @@
 	color-scheme: light;
 }
 
-/* ---------- 演示面板的固定墨水 ----------
-   这些卡片（应用面板、问答窗、知识库面板、生态节点、三段面板）在两种主题下
-   都是黑色界面：它们是「产品截图」，不是页面正文。但内部文字与描边走
-   --fg* / --mock-*，浅色主题下会翻成深灰，压在黑底上直接读不出字。
-   在容器上把深色那一套重新声明一遍，后代继承到的就是深色主题的值，
-   不需要给任何一处 JSX 加开关。
+/* ---------- 演示面板的作用域墨水 ----------
+   这些卡片（应用面板、问答窗、知识库面板、生态节点、三段面板）是
+   「产品窗口」演示，配色跟随页面主题：深色主题深色窗口，浅色主题
+   浅色窗口。内部文字与描边走 --fg* / --mock-*，但窗口底色比页面底
+   深/浅一档，所以在容器上把整套 token 按主题重新声明，后代继承到的
+   就是窗口自己的值，不需要给任何一处 JSX 加开关。
    --mock-edge* 与 --mock-inner-glow 由 --fg-strong 混色而来，且在 :root 上
-   已经算成了具体值，所以必须一起重新声明，否则浅色主题下是黑描边压黑底。 */
+   已经算成了具体值，所以必须一起重新声明。 */
 .appwin,
 .chat,
 .kb-panels,
@@ -151,6 +151,77 @@
 	--mock-edge: color-mix(in srgb, #ffffff 14%, transparent);
 	--mock-edge-soft: color-mix(in srgb, #ffffff 6%, transparent);
 	--mock-inner-glow: inset 0 1px 0 color-mix(in srgb, #ffffff 8%, transparent);
+}
+
+/* 浅色主题：同一批演示容器换浅色窗口配色。底色带一点蓝灰与页面纯白
+   拉开，表面用实心近白（窗口是实心的，透出页面环境光会读不清），
+   文字层级与页面浅色 token 同口径。 */
+[data-theme="light"] .appwin,
+[data-theme="light"] .chat,
+[data-theme="light"] .kb-panels,
+[data-theme="light"] .kb-card,
+[data-theme="light"] .hub-node,
+[data-theme="light"] .eco-rail,
+[data-theme="light"] .eco-tools__list {
+	--bg: #f7f8fa;
+	--bg-raise: rgba(255, 255, 255, 0.92);
+	--surface: rgba(255, 255, 255, 0.78);
+	--surface-2: rgba(244, 246, 249, 0.9);
+	--surface-3: rgba(236, 239, 244, 0.94);
+	--fg: #1d1d1d;
+	--fg-strong: #15171d;
+	--fg-muted: #525964;
+	--fg-faint: #737373;
+	--line: rgba(17, 24, 39, 0.1);
+	--line-soft: rgba(17, 24, 39, 0.06);
+	--line-card: rgba(15, 30, 60, 0.12);
+	--accent: #0a63c9;
+	--accent-dim: #1a7cea;
+	--ok: #1a7f37;
+	--warn: #9a6700;
+	--danger: #c9251a;
+	--mock-edge: color-mix(in srgb, #0f1e3c 14%, transparent);
+	--mock-edge-soft: color-mix(in srgb, #0f1e3c 7%, transparent);
+	--mock-inner-glow: inset 0 1px 0 color-mix(in srgb, #ffffff 65%, transparent);
+}
+
+/* 演示窗口内的彩色徽标：粉彩色是给深底调的，浅底上压深一档才读得出 */
+[data-theme="light"] .ff__ext--html {
+	border-color: color-mix(in srgb, #c2512c 42%, transparent);
+	color: #c2512c;
+}
+
+[data-theme="light"] .ff__ext--css {
+	border-color: color-mix(in srgb, #1d6fd1 42%, transparent);
+	color: #1d6fd1;
+}
+
+[data-theme="light"] .ff__ext--ts {
+	border-color: color-mix(in srgb, #2273a5 42%, transparent);
+	color: #2273a5;
+}
+
+[data-theme="light"] .kb-card__ico--pdf {
+	color: #c9251a;
+}
+
+[data-theme="light"] .kb-card__ico--doc {
+	color: #1a6fd4;
+}
+
+[data-theme="light"] .kb-card__ico--csv {
+	color: #1a7f37;
+}
+
+[data-theme="light"] .kb-card__ico--md {
+	color: #7c4dd1;
+}
+
+/* 问答窗的问题气泡：深色下白底黑字是强调，浅色下同口径会变成
+   一块黑胶囊，换成浅蓝气泡 + 深字，与浅色窗口同属一套 */
+[data-theme="light"] .chat__q {
+	background: color-mix(in srgb, var(--accent) 13%, var(--surface));
+	color: var(--fg-strong);
 }
 
 /* ---------- 基础 ---------- */
@@ -674,6 +745,28 @@ code {
 .nav__theme:hover {
 	color: var(--fg-strong);
 	border-color: color-mix(in srgb, var(--fg) 22%, transparent);
+}
+
+/* 太阳/月亮随主题换图（key 变化重挂）：旋转着淡入，看得出状态翻了 */
+.nav__theme-icon {
+	animation: nav-theme-icon-in 0.32s var(--ease) both;
+}
+
+@keyframes nav-theme-icon-in {
+	from {
+		opacity: 0;
+		transform: rotate(-70deg) scale(0.7);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.nav__theme-icon {
+		animation: none;
+	}
 }
 
 /* 语言切换：纯图标按钮，与主题按钮同一尺寸档 */
@@ -3393,7 +3486,9 @@ code {
 	padding: 18px;
 	border-radius: 12px;
 	border: 1px solid var(--line-soft);
-	background: color-mix(in srgb, #000 22%, transparent);
+	/* 内层面板比外框再沉一档：两种主题都靠 --bg/--fg-strong 混色，
+	   写死黑在浅色窗口里就是一块深灰 */
+	background: color-mix(in srgb, var(--bg) 88%, var(--fg-strong));
 	animation: kb-swap 0.5s var(--ease) both;
 }
 
@@ -6829,8 +6924,8 @@ code {
 		0 52px 110px rgb(var(--shadow-rgb) / calc(0.46 * var(--shadow-alpha-scale)));
 }
 
-/* 浅色主题下演示面板仍是深色「截图」，但外框要跟白底衔接：
-   描边换成蓝灰、补一圈浅色衬边与收淡的投影，避免黑卡直接糊在白底上。 */
+/* 浅色主题下演示面板是浅色窗口，外框描边换蓝灰、补一圈衬边与
+   收淡的投影，与页面白底衔接出「一扇窗」的边界。 */
 [data-theme="light"] .appwin,
 [data-theme="light"] .chat,
 [data-theme="light"] .kb-panels,

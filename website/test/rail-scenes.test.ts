@@ -8,7 +8,8 @@ import { renderPage } from "./render";
 /**
  * 生态底部三段能力：三栏等宽，每栏底部一件自己会动的小场景。
  * 这里钉住两件事——三块场景都在静态标记里（不靠 JS 才出现），
- * 以及演示卡片在浅色主题下仍然按黑底白字渲染（否则浅色下这些字直接消失）。
+ * 以及演示卡片的作用域墨水跟随主题（深色黑底白字、浅色浅底深字，
+ * 任一套缺失都会让对应主题下这些字直接消失）。
  */
 /** jsdom 环境下 import.meta.url 不是文件 URL，按 cwd 找样式表（仓库根或 website 目录启动都能跑）。 */
 function readCss(): string {
@@ -60,11 +61,15 @@ describe("生态底部的三段能力", () => {
 		}
 	});
 
-	it("演示卡片在两种主题下都是黑底白字", () => {
+	it("演示卡片的作用域墨水跟随主题", () => {
 		for (const selector of [".appwin", ".chat", ".kb-panels", ".eco-rail"]) {
+			// 深色主题：黑底白字
 			expect(declarations(selector)).toContain("--fg-strong: #ffffff");
+			// 浅色主题：同一批容器换浅底深字
+			expect(declarations(`[data-theme="light"] ${selector}`)).toContain("--fg-strong: #15171d");
 		}
-		// --mock-* 在 :root 上已经算成具体值，不跟着重新声明就是黑描边压黑底
+		// --mock-* 在 :root 上已经算成具体值，不跟着重新声明就是描边与底色同色
 		expect(declarations(".appwin")).toContain("--mock-edge:");
+		expect(declarations('[data-theme="light"] .appwin')).toContain("--mock-edge:");
 	});
 });
