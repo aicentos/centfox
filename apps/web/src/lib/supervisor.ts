@@ -9,6 +9,7 @@ import {
 	relayControlUrl,
 	WebSocketRemoteTransport,
 } from "@centfox/remote-control";
+import { webDeviceName } from "./device-name";
 import type { PairedDevice } from "./storage";
 
 /**
@@ -65,7 +66,8 @@ export interface SupervisorOptions {
 const KEEPALIVE_INTERVAL_MS = 25_000;
 const REQUEST_TIMEOUT_MS = 20_000;
 
-export function createRelayConnection(device: PairedDevice, resumeFrom: number): LinkConnection {
+/** userAgent 可注入便于测试，默认读 navigator.userAgent 生成设备名。 */
+export function createRelayConnection(device: PairedDevice, resumeFrom: number, userAgent?: string): LinkConnection {
 	const transport = new WebSocketRemoteTransport(relayControlUrl(device.relayBaseUrl, device.pairingId, "mobile"), {
 		pairingSecret: device.mobileSecret,
 		keepaliveIntervalMs: KEEPALIVE_INTERVAL_MS,
@@ -73,7 +75,7 @@ export function createRelayConnection(device: PairedDevice, resumeFrom: number):
 	const connection = new RemoteConnection(transport, {
 		role: "mobile",
 		deviceId: device.deviceId,
-		deviceName: "Web 浏览器",
+		deviceName: webDeviceName(userAgent),
 		capabilities: { chat: true, sessionRead: true },
 		identity: identityKeyPairFromSecret(fromBase64Url(device.identitySecretKey)),
 		expectedPeerIdentityKey: decodePublicKey(device.desktopIdentityKey, "desktopIdentityKey"),
