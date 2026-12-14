@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Moon, Sun } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { type RoutePath, useRoutePath } from "./router";
 import { useTheme } from "./theme";
@@ -86,25 +86,20 @@ export function SiteHeader() {
 						</svg>
 					</button>
 					<button
-						className={theme === "dark" ? "nav__theme is-dark" : "nav__theme is-light"}
+						className="nav__theme"
 						type="button"
 						aria-pressed={theme === "dark"}
 						aria-label={theme === "dark" ? (lang === "zh" ? "切换到浅色模式" : "Switch to light mode") : lang === "zh" ? "切换到深色模式" : "Switch to dark mode"}
 						onClick={toggle}
 					>
-						<svg
-							aria-hidden="true"
-							width="15"
-							height="15"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							strokeWidth="1.6"
-							strokeLinecap="round"
-							strokeLinejoin="round"
-						>
-							<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
-						</svg>
+						{/* 图标表示「点它切到什么」，与 aria-label 同口径：
+						    深色时显示太阳（切浅色），浅色时显示月亮（切深色）。
+						    key 随主题换，触发 CSS 的旋转淡入。 */}
+						{theme === "dark" ? (
+							<Sun key="sun" className="nav__theme-icon" size={15} strokeWidth={1.6} aria-hidden="true" />
+						) : (
+							<Moon key="moon" className="nav__theme-icon" size={15} strokeWidth={1.6} aria-hidden="true" />
+						)}
 					</button>
 					<Link to="/download" className="nav-install" onClick={() => setOpen(false)}>
 						{lang === "zh" ? "下载客户端" : "Get Centfox"}
