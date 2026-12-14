@@ -31,7 +31,7 @@ function applyTheme(next: Theme, persist: boolean) {
 		document.documentElement.dataset.theme = next;
 		document
 			.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-			?.setAttribute("content", next === "dark" ? "#0d0d0d" : "#ffffff");
+			?.setAttribute("content", next === "dark" ? "#0f1117" : "#ffffff");
 	}
 	if (persist) {
 		try {
