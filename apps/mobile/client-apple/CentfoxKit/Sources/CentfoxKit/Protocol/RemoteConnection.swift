@@ -310,6 +310,7 @@ public final class RemoteConnection {
 			try transport.send(.helloAck(RemoteHelloAck(
 				connectionId: hello.connectionId,
 				peerDeviceId: options.deviceId,
+				peerDeviceName: options.deviceName,
 				peerIdentityKey: Base64URL.encode(options.identity.publicKey),
 				peerEphemeralKey: Base64URL.encode(ephemeral.publicKey)
 			)))

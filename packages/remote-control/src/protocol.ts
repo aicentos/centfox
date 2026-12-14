@@ -100,6 +100,11 @@ function requiredString(value: unknown, field: string, maxLength = 512): string 
 	return value;
 }
 
+function optionalString(value: unknown, field: string, maxLength = 512): string | undefined {
+	if (value === undefined) return undefined;
+	return requiredString(value, field, maxLength);
+}
+
 function requiredBoolean(value: unknown, field: string): boolean {
 	if (typeof value !== "boolean") throw new RemoteProtocolError(`${field} must be boolean`);
 	return value;
@@ -175,6 +180,7 @@ export function decodeRemoteFrame(value: unknown): RemoteFrame {
 				protocolVersion: requiredVersion(input.protocolVersion),
 				connectionId: requiredString(input.connectionId, "connectionId", 256),
 				peerDeviceId: requiredString(input.peerDeviceId, "peerDeviceId", 256),
+				peerDeviceName: optionalString(input.peerDeviceName, "peerDeviceName", 128),
 				peerIdentityKey: publicKey(input.peerIdentityKey, "peerIdentityKey"),
 				peerEphemeralKey: publicKey(input.peerEphemeralKey, "peerEphemeralKey"),
 			} satisfies RemoteHelloAck;

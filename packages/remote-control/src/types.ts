@@ -26,8 +26,8 @@ export interface RemoteCapabilities {
 /**
  * Plaintext handshake. Both identity and ephemeral keys are X25519 public keys
  * encoded as base64url without padding. The relay reads this frame to validate
- * the declared role and to copy the keys into the peer's `hello_ack`; it never
- * sees anything after the handshake in clear.
+ * the declared role and to copy the keys and device name into the peer's
+ * `hello_ack`; it never sees anything after the handshake in clear.
  */
 export interface RemoteHello {
 	readonly type: "hello";
@@ -46,6 +46,13 @@ export interface RemoteHelloAck {
 	readonly protocolVersion: typeof REMOTE_PROTOCOL_VERSION;
 	readonly connectionId: string;
 	readonly peerDeviceId: string;
+	/**
+	 * The peer's self-reported device name from its `hello`, copied by the
+	 * relay (or sent by an acceptor about itself). Optional so older relays
+	 * and acceptors that do not send it stay compatible; consumers fall back
+	 * to whatever name they already hold.
+	 */
+	readonly peerDeviceName?: string;
 	readonly peerIdentityKey: string;
 	readonly peerEphemeralKey: string;
 }
@@ -269,7 +276,11 @@ export interface RemoteConnectionOptions {
 
 export interface RemoteConnectionSnapshot extends RemoteDiagnostics {
 	readonly peerDeviceId?: string;
-	/** The name the peer gave in its hello; only the accepting end hears one. */
+	/**
+	 * The name the peer gave in its hello: the accepting end hears it directly,
+	 * the initiating end via `hello_ack.peerDeviceName` when the relay or
+	 * acceptor sends one.
+	 */
 	readonly peerDeviceName?: string;
 	/** What the peer declared in its hello; only the accepting end hears one. */
 	readonly peerCapabilities?: RemoteCapabilities;

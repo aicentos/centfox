@@ -83,7 +83,7 @@ describe("remote relay Worker (protocol v2)", () => {
 		const desktop = await requireSocket(await upgrade("desktop", desktopSecret, room, mobileHash));
 		const mobile = await requireSocket(await upgrade("mobile", mobileSecret, room));
 		const desktopHello = hello("desktop", "desktop-1", "desktop-connection");
-		const mobileHello = hello("mobile", "phone-1", "mobile-connection");
+		const mobileHello = hello("mobile", "phone-1", "mobile-connection", "Chrome · macOS");
 		const desktopAck = nextFrame(desktop);
 		const mobileAck = nextFrame(mobile);
 		desktop.send(encodeRemoteFrame(desktopHello));
@@ -94,6 +94,7 @@ describe("remote relay Worker (protocol v2)", () => {
 			protocolVersion: 2,
 			connectionId: "desktop-connection",
 			peerDeviceId: "phone-1",
+			peerDeviceName: "Chrome · macOS",
 			peerIdentityKey: mobileHello.identityKey,
 			peerEphemeralKey: mobileHello.ephemeralKey,
 		});
@@ -102,6 +103,7 @@ describe("remote relay Worker (protocol v2)", () => {
 			protocolVersion: 2,
 			connectionId: "mobile-connection",
 			peerDeviceId: "desktop-1",
+			peerDeviceName: "desktop-1",
 			peerIdentityKey: desktopHello.identityKey,
 			peerEphemeralKey: desktopHello.ephemeralKey,
 		});
@@ -132,7 +134,11 @@ describe("remote relay Worker (protocol v2)", () => {
 		const firstAck = nextFrame(desktop);
 		const firstHello = hello("mobile", "phone-2", "mobile-connection-a");
 		firstMobile.send(encodeRemoteFrame(firstHello));
-		await expect(firstAck).resolves.toMatchObject({ type: "hello_ack", peerEphemeralKey: firstHello.ephemeralKey });
+		await expect(firstAck).resolves.toMatchObject({
+			type: "hello_ack",
+			peerDeviceName: "phone-2",
+			peerEphemeralKey: firstHello.ephemeralKey,
+		});
 
 		const gone = nextFrame(desktop);
 		firstMobile.close(1000, "phone left");
@@ -223,13 +229,18 @@ describe("remote relay Worker (protocol v2)", () => {
 	});
 });
 
-function hello(role: "mobile" | "desktop", deviceId: string, connectionId: string): RemoteHello {
+function hello(
+	role: "mobile" | "desktop",
+	deviceId: string,
+	connectionId: string,
+	deviceName: string = deviceId,
+): RemoteHello {
 	return {
 		type: "hello",
 		protocolVersion: 2,
 		role,
 		deviceId,
-		deviceName: deviceId,
+		deviceName,
 		capabilities: { chat: true, sessionRead: true },
 		connectionId,
 		identityKey: toBase64Url(generateIdentityKeyPair().publicKey),

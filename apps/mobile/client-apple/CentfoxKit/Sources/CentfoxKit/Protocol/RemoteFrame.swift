@@ -54,6 +54,8 @@ public struct RemoteHello: Equatable, Sendable {
 public struct RemoteHelloAck: Equatable, Sendable {
 	public var connectionId: String
 	public var peerDeviceId: String
+	/// Peer's self-reported name from its hello; older relays/acceptors omit it.
+	public var peerDeviceName: String? = nil
 	public var peerIdentityKey: String
 	public var peerEphemeralKey: String
 }
@@ -324,6 +326,7 @@ extension RemoteFrame {
 			return .helloAck(RemoteHelloAck(
 				connectionId: try requiredString(input["connectionId"], "connectionId", maxLength: 256),
 				peerDeviceId: try requiredString(input["peerDeviceId"], "peerDeviceId", maxLength: 256),
+				peerDeviceName: try optionalString(input["peerDeviceName"], "peerDeviceName", maxLength: 128),
 				peerIdentityKey: try publicKey(input["peerIdentityKey"], "peerIdentityKey"),
 				peerEphemeralKey: try publicKey(input["peerEphemeralKey"], "peerEphemeralKey")
 			))
@@ -423,6 +426,7 @@ extension RemoteFrame {
 			fields["protocolVersion"] = .number(Double(remoteProtocolVersion))
 			fields["connectionId"] = .string(ack.connectionId)
 			fields["peerDeviceId"] = .string(ack.peerDeviceId)
+			if let peerDeviceName = ack.peerDeviceName { fields["peerDeviceName"] = .string(peerDeviceName) }
 			fields["peerIdentityKey"] = .string(ack.peerIdentityKey)
 			fields["peerEphemeralKey"] = .string(ack.peerEphemeralKey)
 		case let .pairingPending(pending):

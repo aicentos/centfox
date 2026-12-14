@@ -105,6 +105,7 @@ describe("RemoteConnection over a direct link (LAN)", () => {
 		expect(host.getSnapshot().state).toBe("online");
 		expect(phone.getSnapshot().peerDeviceId).toBe("desktop-1");
 		expect(host.getSnapshot().peerDeviceName).toBe("Phone");
+		expect(phone.getSnapshot().peerDeviceName).toBe("MacBook");
 		expect(host.getSnapshot().peerCapabilities).toEqual(capabilities);
 		expect(phone.getSnapshot().peerCapabilities).toBeUndefined();
 		expect(host.getSnapshot().peerIdentityKey).toBe(toBase64Url(mobileIdentity.publicKey));
@@ -284,6 +285,10 @@ describe("RemoteConnection through a relay", () => {
 		expect(host.getSnapshot().state).toBe("online");
 		expect(phone.getSnapshot().peerDeviceId).toBe("desktop-1");
 		expect(host.getSnapshot().peerDeviceId).toBe("phone-1");
+		// The relay copies each hello's deviceName into the peer's hello_ack,
+		// so the desktop learns the Web/phone name without a direct hello.
+		expect(phone.getSnapshot().peerDeviceName).toBe("MacBook");
+		expect(host.getSnapshot().peerDeviceName).toBe("Phone");
 	});
 
 	it("ignores a hello acknowledgement for a stale connection", async () => {

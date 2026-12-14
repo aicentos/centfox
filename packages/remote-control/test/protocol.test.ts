@@ -73,6 +73,25 @@ describe("remote protocol v2", () => {
 		).toThrow(RemoteProtocolError);
 	});
 
+	it("carries the peer device name in hello_ack and stays compatible without it", () => {
+		const ack = {
+			type: "hello_ack",
+			protocolVersion: 2,
+			connectionId: "conn-1",
+			peerDeviceId: "phone-1",
+			peerIdentityKey: identity,
+			peerEphemeralKey: ephemeral,
+		} as const;
+		// Older relays/acceptors omit peerDeviceName.
+		expect(decodeRemoteFrame(ack)).toMatchObject({ peerDeviceId: "phone-1" });
+		expect(decodeRemoteFrame({ ...ack, peerDeviceName: "Chrome · macOS" })).toMatchObject({
+			peerDeviceName: "Chrome · macOS",
+		});
+		for (const peerDeviceName of ["", "x".repeat(129), 42, null]) {
+			expect(() => decodeRemoteFrame({ ...ack, peerDeviceName })).toThrow(RemoteProtocolError);
+		}
+	});
+
 	it("validates sealed envelopes without looking inside", () => {
 		const nonce = "A".repeat(32);
 		expect(decodeRemoteFrame({ type: "sealed", nonce, ciphertext: "abc_-123" })).toEqual({

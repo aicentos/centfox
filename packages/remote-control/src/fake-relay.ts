@@ -17,8 +17,8 @@ interface RelayRoom {
 /**
  * Deterministic in-memory relay used by connector and recovery integration
  * tests. Mirrors the Cloudflare relay contract: it consumes `hello`, answers
- * both sides with `hello_ack` carrying the peer's keys, forwards sealed frames
- * unchanged and announces peer presence.
+ * both sides with `hello_ack` carrying the peer's keys and device name,
+ * forwards sealed frames unchanged and announces peer presence.
  */
 export class FakeRelay {
 	private readonly rooms = new Map<string, RelayRoom>();
@@ -73,6 +73,7 @@ export class FakeRelay {
 			protocolVersion: REMOTE_PROTOCOL_VERSION,
 			connectionId: mobile.hello.connectionId,
 			peerDeviceId: desktop.hello.deviceId,
+			peerDeviceName: desktop.hello.deviceName,
 			peerIdentityKey: desktop.hello.identityKey,
 			peerEphemeralKey: desktop.hello.ephemeralKey,
 		});
@@ -81,6 +82,7 @@ export class FakeRelay {
 			protocolVersion: REMOTE_PROTOCOL_VERSION,
 			connectionId: desktop.hello.connectionId,
 			peerDeviceId: mobile.hello.deviceId,
+			peerDeviceName: mobile.hello.deviceName,
 			peerIdentityKey: mobile.hello.identityKey,
 			peerEphemeralKey: mobile.hello.ephemeralKey,
 		});

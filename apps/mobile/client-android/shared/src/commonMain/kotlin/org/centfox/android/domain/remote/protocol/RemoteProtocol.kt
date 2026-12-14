@@ -53,6 +53,11 @@ object RemoteProtocol {
                 requireVersion(frame.protocolVersion)
                 requireText(frame.connectionId, "connectionId")
                 requireText(frame.peerDeviceId, "peerDeviceId")
+                frame.peerDeviceName?.let {
+                    if (it.isEmpty() || it.length > 128) {
+                        throw RemoteProtocolException("peerDeviceName must be a non-empty string")
+                    }
+                }
                 requirePublicKey(frame.peerIdentityKey, "peerIdentityKey")
                 requirePublicKey(frame.peerEphemeralKey, "peerEphemeralKey")
             }

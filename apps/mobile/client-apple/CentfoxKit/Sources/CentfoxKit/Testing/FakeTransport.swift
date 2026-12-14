@@ -137,12 +137,14 @@ public final class FakeRelay {
 		mobile.transport.deliver(.helloAck(RemoteHelloAck(
 			connectionId: mobileHello.connectionId,
 			peerDeviceId: desktopHello.deviceId,
+			peerDeviceName: desktopHello.deviceName,
 			peerIdentityKey: desktopHello.identityKey,
 			peerEphemeralKey: desktopHello.ephemeralKey
 		)))
 		desktop.transport.deliver(.helloAck(RemoteHelloAck(
 			connectionId: desktopHello.connectionId,
 			peerDeviceId: mobileHello.deviceId,
+			peerDeviceName: mobileHello.deviceName,
 			peerIdentityKey: mobileHello.identityKey,
 			peerEphemeralKey: mobileHello.ephemeralKey
 		)))

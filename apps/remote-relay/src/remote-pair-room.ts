@@ -24,6 +24,8 @@ interface ConnectionAttachment {
 	readonly authenticated: boolean;
 	readonly superseded?: boolean;
 	readonly deviceId?: string;
+	/** From `hello.deviceName`; absent on attachments serialized before it was kept. */
+	readonly deviceName?: string;
 	readonly connectionId?: string;
 	readonly identityKey?: string;
 	readonly ephemeralKey?: string;
@@ -36,8 +38,8 @@ const MAX_MESSAGE_CHARS = 1_500_000;
 /**
  * One room per paired phone. The desktop registers it and stays parked while
  * the phone comes and goes. After each side's plaintext `hello`, the room only
- * copies public keys into `hello_ack`s and forwards sealed envelopes; it never
- * interprets session traffic and cannot decrypt it.
+ * copies public keys and device names into `hello_ack`s and forwards sealed
+ * envelopes; it never interprets session traffic and cannot decrypt it.
  */
 export class RemotePairRoom extends DurableObject<Env> {
 	private readonly authorization = new RoomAuthorization(this.ctx);
@@ -178,6 +180,7 @@ export class RemotePairRoom extends DurableObject<Env> {
 			...attachment,
 			authenticated: true,
 			deviceId: hello.deviceId,
+			deviceName: hello.deviceName,
 			connectionId: hello.connectionId,
 			identityKey: hello.identityKey,
 			ephemeralKey: hello.ephemeralKey,
@@ -200,6 +203,7 @@ export class RemotePairRoom extends DurableObject<Env> {
 				protocolVersion: REMOTE_PROTOCOL_VERSION,
 				connectionId: mobileAttachment.connectionId,
 				peerDeviceId: desktopAttachment.deviceId,
+				peerDeviceName: desktopAttachment.deviceName,
 				peerIdentityKey: desktopAttachment.identityKey,
 				peerEphemeralKey: desktopAttachment.ephemeralKey,
 			}),
@@ -210,6 +214,7 @@ export class RemotePairRoom extends DurableObject<Env> {
 				protocolVersion: REMOTE_PROTOCOL_VERSION,
 				connectionId: desktopAttachment.connectionId,
 				peerDeviceId: mobileAttachment.deviceId,
+				peerDeviceName: mobileAttachment.deviceName,
 				peerIdentityKey: mobileAttachment.identityKey,
 				peerEphemeralKey: mobileAttachment.ephemeralKey,
 			}),

@@ -50,6 +50,8 @@ data class RemoteHelloAck(
     val protocolVersion: Int = REMOTE_PROTOCOL_VERSION,
     val connectionId: String,
     val peerDeviceId: String,
+    /** Peer's self-reported name from its hello; older relays/acceptors omit it. */
+    val peerDeviceName: String? = null,
     val peerIdentityKey: String,
     val peerEphemeralKey: String,
 ) : RemoteFrame
