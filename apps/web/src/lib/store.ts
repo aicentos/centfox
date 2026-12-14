@@ -1,0 +1,347 @@
+import {
+	type RemoteDeviceStatus,
+	type RemoteEvent,
+	type RemoteModelOption,
+	type RemoteProjectSummary,
+	type RemoteQuestionAnswer,
+	type RemoteQuestionRequest,
+	type RemoteSessionState,
+	type RemoteSessionSummary,
+	readDeviceStatus,
+	readMessageEvent,
+	readModelOptions,
+	readProjectSummaries,
+	readQuestionRequest,
+	readSessionState,
+	readSessionSummaries,
+	readSessionSummary,
+	readToolEvent,
+	readTranscriptEntries,
+} from "@centfox/remote-control";
+import { clearPairedDevice, loadPairedDevice, type PairedDevice, savePairedDevice } from "./storage";
+import { type LinkSnapshot, LinkSupervisor } from "./supervisor";
+import {
+	appendLocalUserMessage,
+	applyHistory,
+	applyMessageEvent,
+	applyToolEvent,
+	EMPTY_TRANSCRIPT,
+	prependHistory,
+	type TranscriptState,
+} from "./transcript";
+
+export interface AppState {
+	readonly device: PairedDevice | undefined;
+	readonly link: LinkSnapshot;
+	readonly deviceStatus: RemoteDeviceStatus | undefined;
+	readonly projects: readonly RemoteProjectSummary[];
+	readonly sessions: readonly RemoteSessionSummary[];
+	readonly sessionsLoaded: boolean;
+	readonly activeSessionId: string | undefined;
+	readonly sessionState: RemoteSessionState | undefined;
+	readonly transcript: TranscriptState;
+	readonly historyLoading: boolean;
+	readonly models: readonly RemoteModelOption[];
+	readonly question: RemoteQuestionRequest | undefined;
+	readonly notice: string | undefined;
+}
+
+const INITIAL_STATE: AppState = {
+	device: undefined,
+	link: { status: "idle", peerOnline: false, attempt: 0 },
+	deviceStatus: undefined,
+	projects: [],
+	sessions: [],
+	sessionsLoaded: false,
+	activeSessionId: undefined,
+	sessionState: undefined,
+	transcript: EMPTY_TRANSCRIPT,
+	historyLoading: false,
+	models: [],
+	question: undefined,
+	notice: undefined,
+};
+
+/**
+ * 应用状态层：supervisor 管连接，这里管业务状态（会话/转写/提问/模型）。
+ * 框架无关的可观察 store，React 用 useSyncExternalStore 订阅。
+ *
+ * 功能门控：method 白名单是断链式前向兼容——老桌面收到不认识的 method
+ * 直接断链。所以只发基线 method；tool.result 等带功能标志的（见
+ * device.status）必须等标志确认后才发。MVP 不用 file/screen/actions。
+ */
+export class AppStore {
+	private state: AppState = INITIAL_STATE;
+	private readonly listeners = new Set<() => void>();
+	private readonly supervisor: LinkSupervisor;
+	private sequenceSaveTimer: ReturnType<typeof setTimeout> | undefined;
+	private wasOnline = false;
+
+	constructor() {
+		this.supervisor = new LinkSupervisor({
+			onRemoteEvent: (event) => this.handleRemoteEvent(event),
+			onStatus: (link) => this.handleLinkStatus(link),
+			onSequence: (sequence) => this.persistSequence(sequence),
+		});
+	}
+
+	getState = (): AppState => this.state;
+
+	subscribe = (listener: () => void): (() => void) => {
+		this.listeners.add(listener);
+		return () => this.listeners.delete(listener);
+	};
+
+	/** 页面加载：有存量配对就直接连。 */
+	init(): void {
+		const device = loadPairedDevice();
+		if (device) {
+			this.setState({ device });
+			this.supervisor.start(device);
+		}
+	}
+
+	pair(device: PairedDevice): void {
+		savePairedDevice(device);
+		this.setState({ ...INITIAL_STATE, device });
+		this.supervisor.start(device);
+	}
+
+	unpair(): void {
+		this.supervisor.stop();
+		clearPairedDevice();
+		this.wasOnline = false;
+		this.setState(INITIAL_STATE);
+	}
+
+	reconnectNow(): void {
+		this.supervisor.reconnectNow();
+	}
+
+	dismissNotice(): void {
+		this.setState({ notice: undefined });
+	}
+
+	async createSession(projectCwd?: string): Promise<void> {
+		const payload = await this.supervisor.request("session.create", projectCwd ? { projectCwd } : undefined);
+		const session = readSessionSummary((payload as { session?: unknown } | undefined)?.session);
+		if (session) {
+			this.upsertSession(session);
+			await this.openSession(session.id);
+		}
+	}
+
+	async openSession(sessionId: string): Promise<void> {
+		this.setState({
+			activeSessionId: sessionId,
+			transcript: EMPTY_TRANSCRIPT,
+			sessionState: undefined,
+			question: undefined,
+			historyLoading: true,
+		});
+		try {
+			const opened = await this.supervisor.request("session.open", undefined, sessionId);
+			if (this.state.activeSessionId !== sessionId) return;
+			const state = readSessionState((opened as { state?: unknown } | undefined)?.state);
+			this.setState({ sessionState: state, question: state.pendingQuestion });
+			await this.loadHistory(sessionId);
+		} catch (error) {
+			this.notice(error);
+		} finally {
+			if (this.state.activeSessionId === sessionId) this.setState({ historyLoading: false });
+		}
+	}
+
+	async loadOlderHistory(): Promise<void> {
+		const sessionId = this.state.activeSessionId;
+		const first = this.state.transcript.entries[0];
+		if (!sessionId || !first || this.state.historyLoading) return;
+		this.setState({ historyLoading: true });
+		try {
+			const payload = await this.supervisor.request("session.history", { limit: 120, before: first.id }, sessionId);
+			if (this.state.activeSessionId !== sessionId) return;
+			const record = payload as { hasMore?: unknown } | undefined;
+			this.setState({
+				transcript: prependHistory(this.state.transcript, readTranscriptEntries(payload), record?.hasMore === true),
+			});
+		} catch (error) {
+			this.notice(error);
+		} finally {
+			this.setState({ historyLoading: false });
+		}
+	}
+
+	async sendPrompt(text: string): Promise<void> {
+		const sessionId = this.state.activeSessionId;
+		const trimmed = text.trim();
+		if (!sessionId || !trimmed) return;
+		this.setState({ transcript: appendLocalUserMessage(this.state.transcript, trimmed) });
+		await this.supervisor.request("session.prompt", { text: trimmed }, sessionId);
+	}
+
+	async abortSession(): Promise<void> {
+		const sessionId = this.state.activeSessionId;
+		if (!sessionId) return;
+		await this.supervisor.request("session.abort", undefined, sessionId);
+	}
+
+	async configureModel(modelKey: string): Promise<void> {
+		const sessionId = this.state.activeSessionId;
+		if (!sessionId) return;
+		const payload = await this.supervisor.request("session.configure", { modelKey }, sessionId);
+		const state = readSessionState((payload as { state?: unknown } | undefined)?.state);
+		this.setState({ sessionState: state });
+	}
+
+	async respondQuestion(
+		requestId: string,
+		cancelled: boolean,
+		answers: readonly RemoteQuestionAnswer[],
+	): Promise<void> {
+		const sessionId = this.state.activeSessionId;
+		if (!sessionId) return;
+		await this.supervisor.request("session.respond", { requestId, cancelled, answers }, sessionId);
+		if (this.state.question?.requestId === requestId) this.setState({ question: undefined });
+	}
+
+	/** 工具结果全文；老桌面无此 method，必须等 device.status 标志确认。 */
+	async fetchToolResult(toolCallId: string): Promise<string | undefined> {
+		const sessionId = this.state.activeSessionId;
+		if (!sessionId || this.state.deviceStatus?.toolResult !== true) return undefined;
+		const payload = await this.supervisor.request("tool.result", { toolCallId }, sessionId);
+		const result = (payload as { result?: unknown } | undefined)?.result;
+		return typeof result === "string" ? result : undefined;
+	}
+
+	private handleLinkStatus(link: LinkSnapshot): void {
+		this.setState({ link });
+		if (link.status === "online" && !this.wasOnline) {
+			this.wasOnline = true;
+			void this.refreshAfterOnline();
+		} else if (link.status !== "online") {
+			this.wasOnline = false;
+		}
+		if (link.status === "revoked") {
+			// 桌面已撤销：本地凭据作废，清掉免得下次还拿它连。
+			clearPairedDevice();
+		}
+	}
+
+	private async refreshAfterOnline(): Promise<void> {
+		try {
+			const [projectsPayload, sessionsPayload, modelsPayload] = await Promise.all([
+				this.supervisor.request("project.list"),
+				this.supervisor.request("session.list"),
+				this.supervisor.request("model.list"),
+			]);
+			this.setState({
+				projects: readProjectSummaries(projectsPayload),
+				sessions: sortSessions(readSessionSummaries(sessionsPayload)),
+				sessionsLoaded: true,
+				models: readModelOptions(modelsPayload),
+			});
+			// 重连后把当前会话的历史与状态对齐一遍（事件重放可能有断档）。
+			const active = this.state.activeSessionId;
+			if (active) await this.openSession(active);
+		} catch (error) {
+			this.notice(error);
+		}
+	}
+
+	private async loadHistory(sessionId: string): Promise<void> {
+		const payload = await this.supervisor.request("session.history", { limit: 240 }, sessionId);
+		if (this.state.activeSessionId !== sessionId) return;
+		const record = payload as { hasMore?: unknown; state?: unknown } | undefined;
+		const state = readSessionState(record?.state);
+		this.setState({
+			transcript: applyHistory(readTranscriptEntries(payload), record?.hasMore === true),
+			sessionState: state,
+			question: state.pendingQuestion ?? this.state.question,
+		});
+	}
+
+	private handleRemoteEvent(event: RemoteEvent): void {
+		const active = this.state.activeSessionId;
+		switch (event.name) {
+			case "device.status": {
+				const status = readDeviceStatus(event.payload);
+				if (status) this.setState({ deviceStatus: status });
+				return;
+			}
+			case "session.list":
+				this.setState({ sessions: sortSessions(readSessionSummaries(event.payload)), sessionsLoaded: true });
+				return;
+			case "session.state":
+				if (event.sessionId === active) {
+					const state = readSessionState(event.payload);
+					this.setState({ sessionState: state, question: state.pendingQuestion ?? this.state.question });
+				}
+				return;
+			case "session.message": {
+				if (event.sessionId !== active) return;
+				const message = readMessageEvent(event.payload);
+				if (message) this.setState({ transcript: applyMessageEvent(this.state.transcript, message) });
+				return;
+			}
+			case "session.tool": {
+				if (event.sessionId !== active) return;
+				const tool = readToolEvent(event.payload);
+				if (tool) this.setState({ transcript: applyToolEvent(this.state.transcript, tool) });
+				return;
+			}
+			case "session.input": {
+				if (event.sessionId !== active) return;
+				const payload = event.payload as { kind?: unknown; request?: unknown; requestId?: unknown } | undefined;
+				if (payload?.kind === "question") {
+					const question = readQuestionRequest(payload.request);
+					if (question) this.setState({ question });
+				} else if (payload?.kind === "resolved" && this.state.question?.requestId === payload.requestId) {
+					this.setState({ question: undefined });
+				}
+				return;
+			}
+			case "session.resync":
+				// 事件序号断档：整表重拉，不猜中间发生了什么。
+				void this.refreshAfterOnline();
+				return;
+			default:
+				return;
+		}
+	}
+
+	private upsertSession(session: RemoteSessionSummary): void {
+		const rest = this.state.sessions.filter((entry) => entry.id !== session.id);
+		this.setState({ sessions: sortSessions([session, ...rest]) });
+	}
+
+	private persistSequence(sequence: number): void {
+		const device = this.state.device;
+		if (!device || sequence <= device.lastEventSequence) return;
+		const updated = { ...device, lastEventSequence: sequence };
+		this.state = { ...this.state, device: updated };
+		// 流式事件很密，落盘节流到 1s 一次；丢最后一小段只多重放几条。
+		if (this.sequenceSaveTimer) return;
+		this.sequenceSaveTimer = setTimeout(() => {
+			this.sequenceSaveTimer = undefined;
+			if (this.state.device) savePairedDevice(this.state.device);
+		}, 1_000);
+	}
+
+	private notice(error: unknown): void {
+		this.setState({ notice: error instanceof Error ? error.message : String(error) });
+	}
+
+	private setState(patch: Partial<AppState>): void {
+		this.state = { ...this.state, ...patch };
+		for (const listener of this.listeners) listener();
+	}
+}
+
+function sortSessions(sessions: readonly RemoteSessionSummary[]): RemoteSessionSummary[] {
+	return [...sessions].sort((a, b) => {
+		const pinA = a.pinnedAt ?? 0;
+		const pinB = b.pinnedAt ?? 0;
+		if (pinA !== pinB) return pinB - pinA;
+		return b.updatedAt - a.updatedAt;
+	});
+}

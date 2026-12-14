@@ -1,0 +1,108 @@
+name: Deploy Web Remote
+
+description: |
+  构建 Web 远程控制客户端（apps/web，Vite + React 静态站）并部署到
+  Cloudflare Pages 的 `centfox-web` 项目，绑定 app.aicentos.com。
+
+  这是独立 origin：配对凭据（identity 私钥 + mobileSecret）存在浏览器
+  localStorage，隔离与严格 CSP（apps/web/public/_headers）是安全底线，
+  不要把这个站合并到官网 origin 下，也不要放宽 connect-src。
+
+  凭据用仓库 Secrets CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID
+  （与官网、relay 部署同一套，需 Pages 编辑 + aicentos.com zone DNS 权限）。
+
+  触发时机：
+  1. push 到 centfox 分支且 apps/web 或其协议/展示依赖包变更
+  2. workflow_dispatch 手动触发
+
+on:
+  push:
+    branches: [centfox]
+    paths:
+      - "apps/web/**"
+      - "packages/remote-control/**"
+      - "packages/markdown/**"
+      - ".github/workflows/deploy-web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: build & deploy → app.aicentos.com
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-bun-dependencies
+
+      # 协议包与 markdown 都走源码别名/exports，不需要先构建 dist。
+      - name: Test web client
+        run: bun run --cwd apps/web test
+
+      - name: Build web client
+        run: bun run --cwd apps/web build
+
+      - name: Ensure Pages project exists
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx wrangler pages project create centfox-web \
+            --production-branch centfox \
+            || echo "Project may already exist, continuing..."
+
+      - name: Deploy to Cloudflare Pages
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          # 与官网同理：钉到生产分支，否则检出点会被当成分支名只生成预览部署。
+          npx wrangler pages deploy apps/web/dist \
+            --project-name=centfox-web \
+            --branch centfox
+
+      - name: Bind custom domain via Cloudflare API
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          PROJECT="centfox-web"
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT/domains"
+
+          for domain in "app.aicentos.com"; do
+            echo ">>> Binding $domain ..."
+            RESP=$(curl -sS -X POST "$API" \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              -d "{\"name\": \"$domain\"}")
+            echo "$RESP" | python3 -c "import sys,json; d=json.load(sys.stdin); print('✅ Added!' if d.get('success') else f'⚠️  {d.get(\"errors\",[{\"message\":\"unknown\"}])[0].get(\"message\",\"\")}')"
+            # 不让 "已存在" 阻塞 workflow
+            true
+          done
+
+      - name: Verify web client responds
+        shell: bash
+        run: |
+          sleep 20
+          for url in "https://centfox-web.pages.dev" "https://app.aicentos.com"; do
+            status=$(curl -sI "$url" | head -1 || echo "FETCH_FAILED")
+            echo "$url → $status"
+          done
+          # exit 0 兜底：DNS 传播需要时间，不阻塞 workflow
+          exit 0
