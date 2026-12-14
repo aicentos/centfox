@@ -26,11 +26,34 @@ const LOCKED_NAV_KEYS: readonly string[] = [NEW_SESSION_NAV_KEY, EXTENSIONS_NAV_
 /** 置顶区容量上限（含「新会话」）。 */
 export const MAX_PINNED_NAV_ITEMS = 5;
 
+/**
+ * 首次使用（或布局里从没记过该 key）时的默认置顶集合：「能力」「专家团」
+ * 「Aicentos」和设计画廊，其余入口默认收纳进「更多」。Aicentos 是中转站
+ * 入口，必须默认展示，不能藏在「更多」里。顺序由目录（catalog）决定，
+ * 即「新会话 / 能力 / 专家团 / Aicentos / 设计」；含「新会话」正好占满
+ * {@link MAX_PINNED_NAV_ITEMS} 个位置，用户想再置顶别的入口需先收纳一个。
+ *
+ * 只改默认值、不做版本迁移强制补位：已记过 `/aicentos` 的布局（手动收纳，
+ * 或曾排布过任意入口而整表落盘，两者在存储里无法区分）保持原样，尊重
+ * 用户已有的偏好；这类用户可从「更多」手动置顶或重置布局。
+ *
+ * 设计画廊的 key 是 `workspaceViewNavKey("centfox-ui-design", "gallery")`
+ * 的展开形式——本模块是纯逻辑，不依赖插件注册表，故直接写字面量。
+ */
+export const DEFAULT_PINNED_NAV_KEYS: readonly string[] = [
+	"/abilities",
+	"/agents",
+	"/aicentos",
+	"workspace:centfox-ui-design/gallery",
+];
+
 export const SIDEBAR_NAV_LAYOUT_STORAGE_KEY = "centfox-sidebar-nav-layout";
 
 /**
- * 布局存储版本。默认置顶集合只对「从没记过这个 key」的入口生效，所以给老用户
- * 新增默认置顶项必须靠一次性迁移：版本号每加一，就把该版本对应的 key 补进置顶区。
+ * 布局存储版本。默认置顶集合只对「从没记过这个 key」的入口生效；若要让已记过
+ * 该 key 的老用户也补进置顶区，只能靠一次性迁移：版本号每加一，就把该版本
+ * 对应的 key 补进置顶区。是否迁移逐项决定——如 `/aicentos` 只改默认值、
+ * 不迁移，以免覆盖手动收纳过它的用户（见 {@link DEFAULT_PINNED_NAV_KEYS}）。
  */
 export const SIDEBAR_NAV_LAYOUT_VERSION = 1;
 
