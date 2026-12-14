@@ -142,6 +142,7 @@ const zh = {
 	filesHtmlNote: "HTML 按源码文本展示，不内联渲染。",
 	closeFiles: "关闭文件预览",
 	backToFiles: "返回目录",
+	updateAvailable: "新版本可用，刷新后生效。",
 } as const;
 
 export type MessageKey = keyof typeof zh;
@@ -300,6 +301,7 @@ const en: Record<MessageKey, string> = {
 	filesHtmlNote: "HTML is shown as source text, not rendered inline.",
 	closeFiles: "Close file preview",
 	backToFiles: "Back to folder",
+	updateAvailable: "A new version is available. Reload to apply it.",
 };
 
 export function messages(lang: Lang): Record<MessageKey, string> {

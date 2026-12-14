@@ -28,6 +28,7 @@ import {
 import { consumePairHash, type PairHashParams } from "./lib/pairing";
 import { loadLang, saveLang, type Lang } from "./lib/storage";
 import { preloadMarkdown } from "./components/LazyMarkdown";
+import { type PwaUpdateHandle, registerServiceWorker } from "./lib/pwa";
 // PairingView 不懒加载：未配对首屏就是它，懒加载只会给首屏加一次
 // 瀑布请求；它本身只有几 KB，且 pairing/storage 等依赖本就在首包。
 import { PairingView } from "./components/PairingView";
@@ -90,6 +91,7 @@ export function App() {
 	const [migratedDevice, setMigratedDevice] = useState(() => consumeMigrateHash());
 	const [confirmMigrate, setConfirmMigrate] = useState(false);
 	const [migrationDismissed, setMigrationDismissed] = useState(() => loadMigrationDismissed());
+	const [pwaUpdate, setPwaUpdate] = useState<PwaUpdateHandle | undefined>();
 	// 自适应布局：断点模式 + 侧边栏状态（桌面收起偏好从 localStorage 恢复）。
 	const [mode, setMode] = useState<LayoutMode>(() => layoutModeForWidth(window.innerWidth));
 	const [sidebar, setSidebar] = useState<SidebarState>(() => ({
@@ -99,6 +101,7 @@ export function App() {
 	const t = messages(lang);
 
 	useEffect(() => {
+		registerServiceWorker(setPwaUpdate);
 		store.init();
 		// 回到前台/网络恢复立刻重连，不等退避（休眠唤醒后 socket 常半开）。
 		const wake = () => {
@@ -205,6 +208,17 @@ export function App() {
 				>
 					{t.langToggle}
 				</button>
+				{pwaUpdate ? (
+					<div className="migration-banner update-banner" role="status">
+						<span>{t.updateAvailable}</span>
+						<button type="button" className="primary" onClick={() => pwaUpdate.applyUpdate()}>
+							{t.reloadPage}
+						</button>
+						<button type="button" className="ghost" onClick={() => setPwaUpdate(undefined)}>
+							{t.cancel}
+						</button>
+					</div>
+				) : null}
 				<PairingView t={t} initialPair={linkPair} onPaired={(device) => store.pair(device)} />
 			</>
 		);
@@ -308,6 +322,17 @@ export function App() {
 						}}
 					>
 						{t.migrateDismiss}
+					</button>
+				</div>
+			) : null}
+			{pwaUpdate ? (
+				<div className="migration-banner update-banner" role="status">
+					<span>{t.updateAvailable}</span>
+					<button type="button" className="primary" onClick={() => pwaUpdate.applyUpdate()}>
+						{t.reloadPage}
+					</button>
+					<button type="button" className="ghost" onClick={() => setPwaUpdate(undefined)}>
+						{t.cancel}
 					</button>
 				</div>
 			) : null}
