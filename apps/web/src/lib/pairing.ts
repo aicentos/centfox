@@ -74,7 +74,9 @@ export async function claimInviteCode(input: {
 		throw new PairingError("mailbox_not_found", "invite mailbox is empty or expired");
 	}
 	if (!response.ok) throw new PairingError("network", `relay mailbox answered ${response.status}`);
-	const envelope = readInviteEnvelope(await response.json().catch(() => undefined));
+	// relay 信箱响应是 {"envelope": {...}} 包裹层，readInviteEnvelope 吃裸 envelope。
+	const body = (await response.json().catch(() => undefined)) as { envelope?: unknown } | undefined;
+	const envelope = readInviteEnvelope(body?.envelope);
 	if (!envelope) throw new PairingError("mailbox_unreadable", "invite mailbox payload is malformed");
 	let uri: string;
 	try {

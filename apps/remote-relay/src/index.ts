@@ -32,12 +32,12 @@ const securityHeaders = {
  * 信箱内容是密文、凭连接码寻址，放行这两个 origin 不扩大信任面。
  * localhost 任意端口供本地开发。WebSocket 路由不受 CORS 约束，不加。
  */
-const CORS_ALLOWED_ORIGIN = "https://app.aicentos.com";
+const CORS_ALLOWED_ORIGINS = new Set(["https://app.aicentos.com", "https://centfox-web.pages.dev"]);
 const CORS_LOCAL_ORIGIN = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/;
 
 function corsHeaders(request: Request): Record<string, string> {
 	const origin = request.headers.get("Origin");
-	if (!origin || (origin !== CORS_ALLOWED_ORIGIN && !CORS_LOCAL_ORIGIN.test(origin))) return {};
+	if (!origin || (!CORS_ALLOWED_ORIGINS.has(origin) && !CORS_LOCAL_ORIGIN.test(origin))) return {};
 	return {
 		"Access-Control-Allow-Origin": origin,
 		"Access-Control-Allow-Methods": "GET, PUT, DELETE, OPTIONS",
