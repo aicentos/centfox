@@ -14,9 +14,6 @@ const config = {
 	async headers() {
 		return [{ source: "/:path*", headers: securityHeaders }];
 	},
-	async rewrites() {
-		return [{ source: "/:path*.md", destination: "/llms.mdx/:path*" }];
-	},
 };
 
 export default createMDX()(config);

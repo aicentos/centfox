@@ -6,7 +6,6 @@ import { ArrowUp } from "lucide-react";
 import {
 	APPSHOT_FACT_ICONS,
 	Glyph,
-	HERO_META_ICONS,
 	HUB_NODE_ICONS,
 	KB_CHIP_ICONS,
 	TOOL_STACK_ICONS,
@@ -14,8 +13,7 @@ import {
 } from "../app/icons";
 import { useTr } from "../app/i18n";
 import { SiteFooter } from "../app/layout";
-import { AsciiNoise } from "../app/fx/AsciiNoise";
-import { PixelSnow } from "../app/fx/PixelSnow";
+import { WorkPreview } from "./work-preview";
 import { Journey } from "./home-journey";
 
 /* ---------- 数据 ---------- */
@@ -174,28 +172,24 @@ function Hero() {
 	const t = useTr();
 	return (
 		<section className="hero stage">
-			{/* 参考站叠法：位图插图（背景图，深浅各一张）→ 像素飘雪 → 内容 → 角色 */}
 			<div className="scene" aria-hidden="true" />
-			<PixelSnow />
 			<div className="wrap hero__inner stage__content">
 				<div className="hero__copy">
+					<Link to="/features" className="hero-release">
+						<img src="/banner-rounded.png" alt="" width="18" height="18" />
+						Centfox Desktop
+						<Icon.Arrow size={13} />
+					</Link>
 					<h1 className="hero__title">
 						<span className="hero__line">
 							{t("硬核")}{" "}
-							<span className="hero__sel">
-								{t("Harness")}
-								<span className="hero__sel-box" aria-hidden="true" />
-								<span className="hero__sel-handle hero__sel-handle--tl" aria-hidden="true" />
-								<span className="hero__sel-handle hero__sel-handle--tr" aria-hidden="true" />
-								<span className="hero__sel-handle hero__sel-handle--bl" aria-hidden="true" />
-								<span className="hero__sel-handle hero__sel-handle--br" aria-hidden="true" />
-							</span>{" "}
+							<span className="hero__sel">{t("Harness")}</span>{" "}
 							{t("平台，")}
-						</span>
+						</span>{" "}
 						<span className="hero__line">{t("顺手到不想关。")}</span>
 					</h1>
 					<p className="hero__sub">
-						{t("跑在你自己的电脑上。指给它一个文件夹，说你想要什么，然后去泡杯咖啡。")}
+						{t("让 Centfox 在你的电脑上分析数据、整理文档、编写代码。")}
 					</p>
 					<div className="hero__actions">
 						<Link to="/download" className="btn btn--solid btn--lg">
@@ -209,12 +203,13 @@ function Hero() {
 							</span>
 						</ExternalLink>
 					</div>
-					{/* 卖点行与图标条是 Centfox 自己的内容（参考站首屏只有标题 + 副标题 + 两个按钮），
-					    贴着「下载客户端」下方这一条，落在插图的地平线过渡带上 */}
-					<ul className="hero__meta">
-						{["可扩展", "隐私优先", "私有化部署", "跨平台"].map((label) => (
+				</div>
+				<div className="appshot" data-section="app">
+					<WorkPreview />
+					<ul className="appshot__facts reveal">
+						{["同一个窗口：会话 / 文件 / 任务 / 面板", "深浅主题随系统切换", "工作区文件保存在本机"].map((label) => (
 							<li key={label}>
-								<Glyph icon={HERO_META_ICONS[label]} size={13} />
+								<Glyph icon={APPSHOT_FACT_ICONS[label]} size={13} />
 								{t(label)}
 							</li>
 						))}
@@ -241,17 +236,6 @@ function Hero() {
 					</div>
 				</div>
 			</div>
-
-			<figure className="hero__mascot">
-				<div className="hero__mascot-spot" aria-hidden="true" />
-				<img
-					src="/mascot/hero.webp"
-					width="560"
-					height="560"
-					alt={t("Centfox 标志")}
-					decoding="async"
-				/>
-			</figure>
 		</section>
 	);
 }
@@ -260,11 +244,8 @@ function Hero() {
 
 function Privacy() {
 	const t = useTr();
-	// 信号区：整段包成橙色 + ASCII 噪点，做法同参考站「跑一下午」那一段
-	// （整块 signal 底 + 字符噪点 + 上下遮罩淡出）。文字在橙底上改成近黑。
 	return (
 		<section className="signal-band">
-			<AsciiNoise className="signal-band__noise" fill={0.4} opacity={0.42} />
 			<div className="band band--tight signal-band__inner">
 				<div className="wrap privacy">
 					<div className="privacy__intro reveal">
@@ -1046,7 +1027,7 @@ function Closing() {
 				<div className="close-copy reveal">
 					<h2 className="display display--md">{t("你好，我叫小狐狸。")}</h2>
 					<p className="lede">
-						{t("我是住在你电脑里的 AI 伙伴。在你自己的机器上开始——把想法、资料与目标，一步步变成真正可交付的结果。")}
+						{t("下次打开项目时，试着问我「这周改了什么？」我可以把零散的改动整理成一份周报。")}
 					</p>
 					<div className="close-actions">
 						<Link to="/download" className="btn btn--solid btn--lg">
@@ -1076,54 +1057,10 @@ function Closing() {
 	);
 }
 
-/* ---------- 应用截图（一等公民） ----------
-   桌面工作区在首屏之后立刻出场：深浅主题共用同一张。 */
-function AppShot() {
-	const t = useTr();
-	// 深浅主题共用一张截图
-	const shot = "/app/app-dark.webp";
-
-	return (
-		<section className="appshot" data-section="app">
-			<div className="appshot__glow" aria-hidden="true" />
-			<div className="wrap">
-				<header className="appshot__head reveal">
-					<p className="eyebrow">{t("桌面工作区")}</p>
-					<h2 className="display display--md">{t("在同一个工作区里对话和处理文件")}</h2>
-					<p className="lede">
-						{t("会话、任务、文件与工具面板在同一个窗口里，深浅两套主题都自带。")}
-					</p>
-				</header>
-
-				<figure className="appshot__frame reveal">
-					<img
-						className="appshot__img"
-						src={shot}
-						width="2400"
-						height="1502"
-						alt={t("Centfox 品牌插图")}
-						decoding="async"
-					/>
-				</figure>
-
-				<ul className="appshot__facts reveal">
-					{["同一个窗口：会话 / 文件 / 任务 / 面板", "深浅主题随系统切换", "全部在本机运行"].map((label) => (
-						<li key={label}>
-							<Glyph icon={APPSHOT_FACT_ICONS[label]} size={13} />
-							{t(label)}
-						</li>
-					))}
-				</ul>
-			</div>
-		</section>
-	);
-}
-
 export function HomePage() {
 	return (
 		<>
 			<Hero />
-			<AppShot />
 			<Privacy />
 			<AicentosAccess />
 			<Journey />

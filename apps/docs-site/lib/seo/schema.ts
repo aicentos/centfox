@@ -45,8 +45,7 @@ export function buildOrganizationNode(origin = getSiteOrigin()): JsonLdNode {
 	return {
 		"@type": "Organization",
 		"@id": organizationId(origin),
-		name: site.name,
-		url: site.marketingUrl,
+		...site.publisher,
 		logo: {
 			"@type": "ImageObject",
 			url: toAbsoluteUrl(site.logoPath, origin),

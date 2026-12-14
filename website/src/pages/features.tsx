@@ -306,13 +306,14 @@ export function FeaturesPage() {
 				<div className="hero__grid" aria-hidden="true" />
 				<div className="page-hero__glow" aria-hidden="true" />
 				<div className="wrap">
+					<p className="fox-label">Centfox <span>/</span> {t("使用场景")}</p>
 					<ModeSwitch mode={mode} onChange={setMode} />
 
 					{mode === "work" ? (
 						<div className="mode-panel is-active">
 							<h1 className="display page-hero__title reveal">{t("让 Centfox 协助你的日常工作")}</h1>
 							<p className="page-hero__sub reveal">
-								{t("邮件处理、文档撰写、表格整理、日程与待办——Centfox Work 围绕你每天的真实事务构建，把重复工作交给可掌控的智能体，并在关键分叉主动向你确认，而不是替你瞎猜。")}
+								{t("从收件箱里找出待办，把资料整理成文档，或安排下一次会议。选择下方场景，查看工作过程。")}
 							</p>
 
 							<div className="work">

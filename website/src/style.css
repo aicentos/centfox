@@ -1,7 +1,4 @@
-/* ==========================================================================
-   Centfox 官网样式
-   设计语言：纯黑底、近白正文、1px 冷色描边、克制的单色强调。
-   层次只靠明度、留白与描边区分，不用彩色分区。
+/* Centfox 官网样式
    ========================================================================== */
 
 @font-face {
@@ -30,7 +27,7 @@
 
 /* ---------- 令牌 ---------- */
 :root {
-	--bg: #0a0a0a;
+	--bg: #0f1117;
 	--bg-raise: rgba(10, 10, 12, 0.72);
 	/* 毛玻璃表面：半透明 + 背景模糊，叠在环境光上才能看出「一层玻璃」 */
 	--surface: rgba(20, 20, 23, 0.52);
@@ -81,10 +78,10 @@
 	--surface-2: rgba(248, 248, 250, 0.74);
 	--surface-3: rgba(238, 238, 242, 0.82);
 	--fg: #1d1d1d;
-	--fg-strong: #000000;
-	--fg-muted: #5b5b5b;
+	--fg-strong: #15171d;
+	--fg-muted: #525964;
 	/* 浅色下 #8a8a8a 对白底只有 3.45:1，不到 WCAG AA 的 4.5；#737373 是 4.74:1，
-	   既过线又保留与 --fg-muted(#5b5b5b) 的层级差 */
+	   既过线又保留与 --fg-muted(#525964) 的层级差 */
 	--fg-faint: #737373;
 	--line: rgba(17, 24, 39, 0.1);
 	--line-soft: rgba(17, 24, 39, 0.06);
@@ -113,7 +110,7 @@
 .kb-card,
 .hub-node,
 .eco-rail {
-	--bg: #0a0a0a;
+	--bg: #0f1117;
 	--bg-raise: rgba(10, 10, 12, 0.72);
 	--surface: rgba(20, 20, 23, 0.52);
 	--surface-2: rgba(30, 30, 34, 0.58);
@@ -209,7 +206,7 @@ body {
 	padding-bottom: 96px;
 }
 
-[data-section]::before {
+[data-section]:not([data-section="app"])::before {
 	content: "";
 	position: absolute;
 	inset: 0;
@@ -717,21 +714,6 @@ code {
 }
 
 /* ---------- 首屏 ---------- */
-/* 底是从纯黑往下提亮的斜向渐变：首屏结束后与下一段衔接处不再是硬切。 */
-.hero {
-	position: relative;
-	/* 插图是 480×400、按 1440×1200 的 3 倍网格作画的像素画。
-	   首屏取 1080：1440×1080 只裁掉顶上 10% 的纯渐变天空，
-	   抬到 1200 反而会在 CTA 与角色之间撑出 320px 空白雪地。 */
-	display: flex;
-	flex-direction: column;
-	justify-content: flex-start;
-	min-height: 1080px;
-	overflow: hidden;
-	padding: 176px 0 120px;
-	background: var(--bg);
-}
-
 .hero__grid {
 	position: absolute;
 	inset: 0;
@@ -745,143 +727,8 @@ code {
 	pointer-events: none;
 }
 
-/* 上游首屏是单列居中：内容 1200 宽、水平居中、文字也居中 */
-.hero__inner {
-	position: relative;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	text-align: center;
-	width: 100%;
-	max-width: 1200px;
-	margin: 0 auto;
-	gap: 0;
-}
-
-/* 首屏给图更多位置：内容是配角，角色本身才是封面 */
-.hero > .wrap {
-	max-width: 1280px;
-}
-
-/* 标题：上游实测 72px / 行高 72px / 600 / 0.02em。
-   窄屏按 vw 收，但不低于 34px——再小就撑不出那两行的气势。 */
-.hero__title {
-	font-size: clamp(34px, 5.2vw, 72px);
-	line-height: 1.02;
-	font-weight: 600;
-	letter-spacing: 0.02em;
-	color: var(--fg-strong);
-	text-wrap: balance;
-	/* 上游标题是纯色，不做渐变裁字 */
-	background: none;
-	-webkit-background-clip: border-box;
-	background-clip: border-box;
-}
-
-.hero__line {
-	display: block;
-}
-
-/* 副标题：上游 18px / 27px / ink 色 / 最大宽 644px */
-.hero__sub {
-	margin-top: 28px;
-	font-size: 18px;
-	line-height: 1.5;
-	color: color-mix(in srgb, var(--fg-strong) 82%, transparent);
-	max-width: 644px;
-	/* 外层 .hero__copy 是收缩到标题宽度的 flex 子项，644px 的盒子会贴左；
-	   居中得靠自己的 auto 外边距，别去动和别的页共用的 .hero__copy */
-	margin-inline: auto;
-	/* 中文在 644px 内容易从词中间断开（上一版断成「可扩/展」）；
-	   balance 把两行长度拉平，断点自然落到标点处 */
-	text-wrap: balance;
-}
-
-.hero__actions {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 16px;
-	margin-top: 40px;
-	flex-wrap: wrap;
-}
-
-.hero__meta {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: center;
-	gap: 10px 18px;
-	margin: 34px 0 0;
-	padding: 0;
-	list-style: none;
-	font-size: 13px;
-	/* 这行贴着下载按钮，落在插图天空与地平线的过渡带上：
-	   --fg-muted 在浅色主题下几乎看不见，取 fg-strong 的高比例混色 */
-	color: color-mix(in srgb, var(--fg-strong) 88%, transparent);
-}
-
-.hero__meta li {
-	display: inline-flex;
-	align-items: center;
-	gap: 7px;
-}
-
-/* 图标颜色跟着文字走，不再另画一个空盒子 */
-.hero__meta svg {
-	flex: none;
-	color: color-mix(in srgb, var(--fg-strong) 55%, transparent);
-}
-
 .hero__providers {
 	margin-top: 26px;
-}
-
-/* 应用真实截图段：宽幅、带描边与浮起阴影，占满一个视口的宽度 */
-.appshot {
-	position: relative;
-	padding: 24px 0 96px;
-	overflow: hidden;
-}
-
-.appshot__glow {
-	position: absolute;
-	inset: 20% -10% 0;
-	background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 68%);
-	filter: blur(60px);
-	pointer-events: none;
-}
-
-.appshot__head {
-	position: relative;
-	max-width: 720px;
-	margin: 0 auto 34px;
-	text-align: center;
-}
-
-.appshot__head .lede {
-	margin-left: auto;
-	margin-right: auto;
-}
-
-.appshot__frame {
-	position: relative;
-	margin: 0;
-	/* 封面自带透明圆角：不再套 1px 描边与内边距，否则会出现双层边 */
-	border-radius: 14px;
-	padding: 0;
-	filter: drop-shadow(0 40px 90px rgba(0, 0, 0, 0.55));
-}
-
-[data-theme="light"] .appshot__frame {
-	filter: drop-shadow(0 30px 70px rgba(20, 30, 60, 0.16));
-}
-
-.appshot__img {
-	display: block;
-	width: 100%;
-	height: auto;
-	/* 与图片自身的 14px 圆角对齐；多写一层避免旧浏览器漏切 */
-	border-radius: 14px;
 }
 
 .appshot__facts {
@@ -973,29 +820,6 @@ code {
 	filter: saturate(0.92);
 }
 
-/* 吉祥物：素材在生成阶段抠成透明并裁掉留白，这里只负责投影与背后一圈暖光。
-   图底部对齐并向下溢出，让角色像站在首屏下沿，而不是被装进一张卡片。 */
-.hero__mascot {
-	position: relative;
-	align-self: end;
-	justify-self: end;
-	margin: 0 -24px -10px 0;
-	width: 100%;
-	/* 素材是竖构图（700×1470，含石台）：按宽限流，角色高度跟着走，不把首屏撑高 */
-	max-width: 306px;
-}
-
-.hero__mascot-spot {
-	position: absolute;
-	inset: 2% -16% -6%;
-	background: radial-gradient(circle at 50% 44%, rgba(255, 176, 140, 0.32), transparent 66%);
-	filter: blur(36px);
-	pointer-events: none;
-}
-
-[data-theme="light"] .hero__mascot-spot {
-	opacity: 0.45;
-}
 
 /* ---------- 隐私承诺 ---------- */
 .privacy {
@@ -4457,10 +4281,6 @@ code {
 	max-width: 40em;
 }
 
-.page-hero .hero__meta {
-	margin-top: 26px;
-}
-
 .mode-switch {
 	position: relative;
 	display: inline-flex;
@@ -5709,7 +5529,6 @@ code {
 }
 
 /* ---------- 下载页 ---------- */
-/* 首屏：服务商图标撒在标题两侧的空白里，中间一列留给大字与描边胶囊 */
 .dl-hero {
 	position: relative;
 	padding: 184px 0 84px;
@@ -5722,98 +5541,6 @@ code {
 	flex-direction: column;
 	align-items: center;
 	text-align: center;
-}
-
-/* 8 个图标不再排成一条弧，而是撒在标题与描述两侧的空白里——中间那列永远是文字。
-   位置全部锚在 .dl-hero__inner 上（它已经是 position: relative）：横向按百分比，
-   纵向按像素，左右各四枚、高低错开，读起来像随手撒下而不是摆盘。
-   窄到 1120px 以下两侧就没有余量了，那里退回标题上方的一行网格。 */
-.dl-arc {
-	position: absolute;
-	inset: 0;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-	pointer-events: none;
-}
-
-.dl-arc li {
-	position: absolute;
-	display: grid;
-	place-items: center;
-	width: 52px;
-	height: 52px;
-	border-radius: 50%;
-	border: 1px solid color-mix(in srgb, var(--fg-strong) 10%, transparent);
-	background: color-mix(in srgb, #0d0d10 88%, transparent);
-	box-shadow:
-		0 10px 24px rgba(0, 0, 0, 0.55),
-		inset 0 1px 0 color-mix(in srgb, var(--fg-strong) 8%, transparent);
-	backdrop-filter: var(--glass-blur);
-	-webkit-backdrop-filter: var(--glass-blur);
-}
-
-.dl-arc img {
-	width: 30px;
-	height: 30px;
-	border-radius: 8px;
-	object-fit: contain;
-}
-
-.dl-arc li:nth-child(1) {
-	left: 1%;
-	top: 4px;
-	width: 44px;
-	height: 44px;
-}
-
-.dl-arc li:nth-child(2) {
-	left: 6%;
-	top: 96px;
-	width: 38px;
-	height: 38px;
-}
-
-.dl-arc li:nth-child(3) {
-	left: 0;
-	top: 188px;
-	width: 48px;
-	height: 48px;
-}
-
-.dl-arc li:nth-child(4) {
-	left: 7%;
-	top: 274px;
-	width: 40px;
-	height: 40px;
-}
-
-.dl-arc li:nth-child(5) {
-	right: 1%;
-	top: 16px;
-	width: 46px;
-	height: 46px;
-}
-
-.dl-arc li:nth-child(6) {
-	right: 6%;
-	top: 108px;
-	width: 40px;
-	height: 40px;
-}
-
-.dl-arc li:nth-child(7) {
-	right: 0;
-	top: 200px;
-	width: 50px;
-	height: 50px;
-}
-
-.dl-arc li:nth-child(8) {
-	right: 7%;
-	top: 286px;
-	width: 36px;
-	height: 36px;
 }
 
 .dl-hero__title {
@@ -5893,101 +5620,6 @@ code {
 
 .dl-hero__cta .dl__others-toggle {
 	margin-top: 8px;
-}
-
-.dl-arc li:first-child,
-.dl-arc li:last-child {
-	opacity: 0.92;
-}
-
-/* 每个图标的初速、初始倾角都不一样，落下只占前 13%，之后一直停住；
-   整条动画 9 秒一轮，首屏滚动到眼前时总能看见它正在落，不用赶时间。 */
-.dl-arc li {
-	--drop-rot: -10deg;
-	--drop-delay: 0s;
-	animation: dl-icon-drop 9s var(--ease) var(--drop-delay) infinite backwards;
-}
-
-.dl-arc li:nth-child(2) {
-	--drop-rot: 9deg;
-	--drop-delay: 0.15s;
-}
-
-.dl-arc li:nth-child(3) {
-	--drop-rot: -7deg;
-	--drop-delay: 0.3s;
-}
-
-.dl-arc li:nth-child(4) {
-	--drop-rot: 13deg;
-	--drop-delay: 0.08s;
-}
-
-.dl-arc li:nth-child(5) {
-	--drop-rot: -12deg;
-	--drop-delay: 0.24s;
-}
-
-.dl-arc li:nth-child(6) {
-	--drop-rot: 6deg;
-	--drop-delay: 0.38s;
-}
-
-.dl-arc li:nth-child(7) {
-	--drop-rot: -14deg;
-	--drop-delay: 0.19s;
-}
-
-.dl-arc li:nth-child(8) {
-	--drop-rot: 11deg;
-	--drop-delay: 0.33s;
-}
-
-@keyframes dl-icon-drop {
-	0% {
-		opacity: 0;
-		transform: translateY(-150px) rotate(var(--drop-rot)) scale(0.86);
-	}
-	4% {
-		opacity: 1;
-	}
-	9% {
-		transform: translateY(5px) rotate(0deg) scale(1);
-	}
-	11% {
-		transform: translateY(-3px);
-	}
-	13% {
-		opacity: 1;
-		transform: none;
-	}
-	100% {
-		opacity: 1;
-		transform: none;
-	}
-}
-
-/* 两侧留白不到 210px 时图标落不到文字旁边，回到标题上方的一行 */
-@media (max-width: 1120px) {
-	.dl-arc {
-		position: relative;
-		inset: auto;
-		display: grid;
-		grid-template-columns: repeat(8, auto);
-		justify-content: center;
-		width: auto;
-		margin: 0 auto 30px;
-	}
-
-	.dl-arc li {
-		position: static;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.dl-arc li {
-		animation: none;
-	}
 }
 
 /* 展开后两列：10 个产物单列排会把首屏从 678px 撑到 1122px */
@@ -6280,15 +5912,6 @@ code {
 		gap: 40px;
 	}
 
-	.hero {
-		padding-top: 140px;
-	}
-
-	.hero__mascot {
-		justify-self: center;
-		max-width: 420px;
-	}
-
 	.close-band__inner {
 		grid-template-columns: 1fr;
 		gap: 40px;
@@ -6473,13 +6096,6 @@ code {
 		transform: none;
 	}
 
-	/* 窄屏落到四列两行；尺寸仍沿用上面的 nth-child，高低大小错开一点 */
-	.dl-arc {
-		grid-template-columns: repeat(4, auto);
-		gap: 8px;
-		margin-bottom: 22px;
-	}
-
 	/* 手机宽度上两列只剩 167px，长标签会顶出格子；退回单列 */
 	.dl-hero__cta .dl__others-list {
 		grid-template-columns: 1fr;
@@ -6487,11 +6103,6 @@ code {
 
 	.dl__others-item {
 		white-space: normal;
-	}
-
-	.dl-arc img {
-		width: 24px;
-		height: 24px;
 	}
 
 	.dl-hero {
@@ -6849,18 +6460,6 @@ code {
 /* 标题列里的第一段不需要再让一次上边距 */
 .story-block__body > .story-block__para:first-of-type {
 	margin-top: 0;
-}
-
-/* 段落里的一句结论：左边一道竖线，和参考站的行内引语一致 */
-.story-quote {
-	grid-column: 2;
-	margin-top: 20px;
-	padding: 2px 0 2px 16px;
-	border-left: 2px solid color-mix(in srgb, var(--fg-strong) 40%, transparent);
-	font-size: 15px;
-	line-height: 1.85;
-	color: var(--fg-strong);
-	text-wrap: pretty;
 }
 
 .about-vision {
@@ -7681,13 +7280,6 @@ code {
 	}
 }
 
-/* ---------- 雪景 / 噪点 / 信号区（照搬参考站的做法） ----------
-   参考站的视觉系统可以拆成三层，这里逐层照搬做法：
-     1. 区块背景插图 —— 位图像素画铺满 + `image-rendering: pixelated`，顶部遮罩淡入
-     2. 飘雪 —— canvas 画 3px 网格上的白色小方块，铺在插图之上   → <PixelSnow>
-     3. 信号区 —— 整块 signal 橙 + ASCII 字符噪点 + 横向遮罩      → <AsciiNoise>
-   插图不再自己画：位图就是参考站那张，深浅主题各一张、窄屏一张竖版。 */
-
 /* ---- 区块背景：插图 + 上下淡出 ---- */
 .scene {
 	position: absolute;
@@ -7700,17 +7292,6 @@ code {
 .scene--fade-top {
 	-webkit-mask-image: linear-gradient(#0000, rgba(0, 0, 0, 0.35) 14%, #000 34%);
 	mask-image: linear-gradient(#0000, rgba(0, 0, 0, 0.35) 14%, #000 34%);
-}
-
-/* 像素雪：canvas 尺寸用 CSS 像素（不乘 DPR），3px 吸附的方块才是硬边；
-   乘 DPR 会把雪点磨成一团半透明白雾。填充色直接读这里的 `color`。 */
-.scene__snow {
-	position: absolute;
-	inset: 0;
-	z-index: 2;
-	width: 100%;
-	height: 100%;
-	color: #fff;
 }
 
 /* ---- 插图位图 ----
@@ -7777,98 +7358,14 @@ code {
 	}
 }
 
-/* ---- 信号区：整块橙色 + ASCII 噪点 ---- */
 .signal-band {
-	position: relative;
-	overflow: hidden;
-	isolation: isolate;
-	color: var(--signal-ink, #1a0c06);
-	/* 从页面底色升到信号橙、再落回页面底色；两段渐变都在上下留白里走完，
-	   正文不会落在半调的底色上，也不会出现一条抹开的过渡带 */
-	background: linear-gradient(
-		to bottom,
-		var(--bg) 0,
-		var(--signal) 132px,
-		var(--signal) calc(100% - 140px),
-		var(--bg) 100%
-	);
+	background: var(--surface-2);
+	border-block: 1px solid var(--line-soft);
 }
-
-.signal-band__noise {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	/* 深赭色 + 较高不透明度：参考站里这层字符是能"看见"的纹理，
-	   第一版用 --ember + 0.34 在橙底上完全消失 */
-	color: #7a2306;
-	opacity: 0.7;
-	pointer-events: none;
-	z-index: 1;
-	/* 横向遮罩：只在中间带出现字符，上下留白 */
-	-webkit-mask-image: linear-gradient(#0000, #000 14%, #000 86%, #0000);
-	mask-image: linear-gradient(#0000, #000 14%, #000 86%, #0000);
-}
-
-.signal-band__inner {
-	position: relative;
-	z-index: 3;
-	/* 留白要长过 132px/140px 的渐变段，正文才完全落在纯色里 */
-	padding: 150px 0 158px;
-}
-
-/* 橙色底上的文字与卡片：底色太浅，正文改成近黑 */
-.signal-band .lede,
-.signal-band .display,
-.signal-band h2,
-.signal-band h3,
-.signal-band p {
-	color: #1f0d05;
-}
-
-.signal-band .display {
-	background-image: none;
-	-webkit-background-clip: border-box;
-	background-clip: border-box;
-	color: #1f0d05;
-}
-
-/* 橙色底上的玻璃卡片：白底更透，描边更深 */
-.signal-band .window,
-.signal-band .queue,
-.signal-band .tool-card {
-	background: color-mix(in srgb, #ffffff 62%, transparent);
-	border-color: color-mix(in srgb, #1f0d05 18%, transparent);
-	box-shadow:
-		inset 0 1px 0 rgba(255, 255, 255, 0.5),
-		0 12px 32px rgba(120, 40, 10, 0.28),
-		0 40px 90px rgba(120, 40, 10, 0.22);
-}
-
-/* 图标在橙底上会糊掉：换成白底芯片 + 深色描边，与卡片同一套语言 */
-.signal-band .promise__ico {
-	background: color-mix(in srgb, #ffffff 84%, transparent);
-	border-color: color-mix(in srgb, #1f0d05 14%, transparent);
-	color: #1f0d05;
-	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
-}
-
-/* 小标题在橙底上要再重一档，否则读起来像灰字 */
-.signal-band .promise__title {
-	color: #140803;
-}
-
-.signal-band .promise__desc {
-	color: color-mix(in srgb, #1f0d05 78%, transparent);
-}
-
-.signal-band .eyebrow {
-	color: color-mix(in srgb, #1f0d05 62%, transparent);
-}
+.signal-band__inner { padding: var(--section-y) 0; }
 
 /* 首屏与收尾的插图舞台：内容压在插图之上。
-   图层顺序（必须钉死，否则雪会落到文字底下）：
-     0 插图 .scene → 2 飘雪 → 3 内容 */
+   背景插图与正文独立分层。 */
 .stage {
 	position: relative;
 	overflow: hidden;
@@ -7884,90 +7381,6 @@ code {
 	z-index: 3;
 }
 
-/* ---------- 首屏：严格对齐参考站 ----------
-   参考站的三条硬规矩（实测）：
-     1. 插图是贴顶的固定高度盒子，底边自己收到页面底色，不做遮罩；
-     2. 飘雪 canvas 与插图**完全同盒**；
-     3. 内容 max-width 1200、水平居中、文字也居中。
-   位图的最后几行就是页面底色，所以接缝交给图自己——
-   加 mask 反而会把雪坡的脊线切掉。 */
-
-/* 首屏内容要压在插图之上 */
-.hero__inner {
-	z-index: 3;
-}
-
-/* 上游用 app 窗口 + 角色压住首屏下沿；Centfox 只留角色。
-   第一版给到 420px 宽、643px 高，直接顶穿首屏上沿变成一张巨型贴纸；
-   这里收到 260px 并贴住右下角，脚踩在雪坡上。 */
-.hero__mascot {
-	position: absolute;
-	right: 4%;
-	bottom: 0;
-	z-index: 2;
-	width: clamp(150px, 19vw, 260px);
-	margin: 0;
-	pointer-events: none;
-}
-
-.hero__mascot img {
-	position: relative;
-	display: block;
-	width: 100%;
-	height: auto;
-	filter: drop-shadow(0 24px 42px rgba(0, 0, 0, 0.32));
-}
-
-/* ---- 选中框装饰：2px signal 描边 + 四角手柄 + 光标标签 ---- */
-.hero__sel {
-	position: relative;
-	display: inline-block;
-	/* 给描边留出空间，避免被行盒裁掉 */
-	padding: 0 0.06em;
-}
-
-.hero__sel-box {
-	position: absolute;
-	/* 上游的 -inset-x-[0.14em]：左右各外扩 0.14em */
-	inset: 0.02em -0.14em;
-	border: 2px solid var(--signal);
-	pointer-events: none;
-}
-
-.hero__sel-handle {
-	position: absolute;
-	width: 8px;
-	height: 8px;
-	border: 1.5px solid var(--signal);
-	background: var(--bg);
-	pointer-events: none;
-}
-
-.hero__sel-handle--tl {
-	left: -0.14em;
-	top: 0.02em;
-	transform: translate(-50%, -50%);
-}
-
-.hero__sel-handle--tr {
-	right: -0.14em;
-	top: 0.02em;
-	transform: translate(50%, -50%);
-}
-
-.hero__sel-handle--bl {
-	left: -0.14em;
-	bottom: 0.02em;
-	transform: translate(-50%, 50%);
-}
-
-.hero__sel-handle--br {
-	right: -0.14em;
-	bottom: 0.02em;
-	transform: translate(50%, 50%);
-}
-
-/* ---- CTA：上游 48px 高、圆角 12px、纯 ink 底 ---- */
 .hero .btn--lg {
 	height: 48px;
 	padding: 0 20px;
@@ -7988,37 +7401,17 @@ code {
 	font-size: 15px;
 }
 
-/* ---- 首屏在窄屏上：标题换成三行也不至于压到角色 ---- */
-@media (max-width: 900px) {
-	.hero {
-		min-height: 0;
-		padding: 132px 0 96px;
-	}
-
-	.hero__mascot {
-		position: relative;
-		right: auto;
-		bottom: auto;
-		width: min(72vw, 320px);
-		margin: 40px auto 0;
-	}
-}
-
-/* ---------- 收尾：插图、内容与页脚同处一个区块 ----------
-   参考站把页脚做成插图区块的最后一个子元素（`mt-auto` 顶到插图下沿），
-   于是页面以插图的蓝色山脊收尾，而不是在插图下面再接一条纯色页脚。
-   高度取 1080：480x300 在 1440 宽时是 3.6 倍，山脊与雪坡都完整。 */
 .close-band--art {
 	display: flex;
-	min-height: 1080px;
+	min-height: 0;
 	flex-direction: column;
 	padding: 0;
 	border-top: 0;
 }
 
 .close-band--art .close-band__inner {
-	padding-top: 240px;
-	padding-bottom: 96px;
+	padding-top: 136px;
+	padding-bottom: 152px;
 }
 
 /* 页脚直接压在蓝色山体上，和插图之间不做任何渐变：参考站就是让插图一路压到页面底边，
@@ -8083,58 +7476,6 @@ code {
 
 [data-theme="light"] .hero .provider-strip img {
 	filter: none;
-}
-
-/* meta 行同样压在坡上，提深一档 */
-.hero__meta {
-	color: color-mix(in srgb, var(--fg-strong) 74%, transparent);
-}
-
-/* ---------- 封面叠在插图背景上 ----------
-   首屏的插图画到 1080，但内容只到 604，中间 476px 是纯插画；
-   「真实界面」区块从 1080 才开始，读起来是「插图上、封面下」两块拼在一起。
-   这里把整个区块（标题 + 封面）上移 560px，让它压进插图的下半段，
-   与参考站「插图画到底、app 窗口叠在上面」的舞台感一致。
-   上移量用 vw 参与计算：窄屏插图更矮，固定 560px 会把标题顶到副标题上。 */
-
-.appshot {
-	/* 与首屏插图的底边对齐：插图高 1080，内容底 604，留 36px 呼吸 */
-	margin-top: clamp(-380px, -38vw, -180px);
-	padding-top: 0;
-	background: transparent;
-	z-index: 2;
-}
-
-/* 上移后这层蓝色光晕会和插图打架，去掉 */
-.appshot__glow {
-	display: none;
-}
-
-/* 标题叠在雪坡上。
-   实测：--fg-muted(#5b5b5b) 压在浅色雪坡上只有 2.97:1，达不到 AA 的 4.5；
-   这里把 eyebrow / lede 都往 --fg-strong 靠，实测提到 8~9:1（标题本身 9.11:1）。 */
-.appshot__head {
-	margin-bottom: 28px;
-}
-
-.appshot__head .eyebrow {
-	color: color-mix(in srgb, var(--fg-strong) 84%, transparent);
-}
-
-.appshot__head .lede {
-	color: color-mix(in srgb, var(--fg-strong) 88%, transparent);
-}
-
-/* facts 行同理，压在插图下沿时不能太淡 */
-.appshot__facts {
-	color: color-mix(in srgb, var(--fg-strong) 72%, transparent);
-}
-
-@media (max-width: 900px) {
-	/* 窄屏首屏是 760 高、内容到 700 上下，只上移一小段避免压字 */
-	.appshot {
-		margin-top: -60px;
-	}
 }
 
 /* ---------- 演示面板的自动操作 ----------
@@ -8363,4 +7704,284 @@ code {
 		transform: none;
 		clip-path: none;
 	}
+}
+
+/* 产品站导航 */
+:root {
+	--fox: #ff9a64;
+	--wash: color-mix(in srgb, var(--fox) 10%, transparent);
+}
+[data-theme="light"] { --fox: #ce4b16; }
+.nav { border-bottom-color: var(--line-soft); }
+.nav__inner { max-width: var(--wrap); }
+.nav__brand { font-size: 23px; font-weight: 760; gap: 7px; letter-spacing: -.04em; }
+.nav__name { display: inline; }
+.nav__mark { width: 34px; height: 34px; }
+.nav__lang, .nav__theme { border: 0; background: transparent; }
+.nav__lang svg, .nav__theme svg { width: 18px; height: 18px; }
+.nav-install {
+	font-size: 14px;
+	font-weight: 550;
+	background: var(--fg-strong);
+	color: var(--bg);
+	padding: 9px 17px;
+	border-radius: 10px;
+	margin-left: 8px;
+}
+.nav-install:hover { background: var(--fox); color: var(--bg); }
+.work-row.is-active, .mode-switch__btn.is-active { color: var(--fox); background: var(--wash); }
+@media (min-width: 861px) {
+	.nav__pill { background: none; border: 0; box-shadow: none; }
+	.nav__link { font-size: 15px; font-weight: 500; gap: 4px; }
+	.nav__link[aria-current="page"] { color: var(--fg-strong); font-weight: 720; background: transparent; }
+}
+@media (max-width: 940px) {
+	.nav-install { display: none; }
+}
+
+.fox-label {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	text-transform: uppercase;
+	letter-spacing: .11em;
+	font: 500 13px var(--mono);
+	color: var(--fg-muted);
+}
+.fox-label::before {
+	content: "";
+	width: 10px;
+	height: 10px;
+	background: var(--fox);
+	transform: rotate(45deg);
+	border-radius: 2px;
+}
+.fox-label span, .eyebrow, .story-block__num { color: var(--fox); }
+.hero { padding: clamp(118px, 10vw, 160px) 0 56px; }
+.hero__inner { max-width: 1260px; }
+.hero > .scene {
+	background-size: 100% 100%;
+	opacity: .84;
+	mask-image: linear-gradient(transparent 0%, #0003 19%, black 52%, transparent 89%);
+}
+.hero__copy { text-align: center; }
+.hero-release {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 5px 11px 5px 8px;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: 40px;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--fg);
+}
+.hero-release:hover { border-color: var(--fox); }
+.hero__title {
+	font-size: clamp(38px, 4.5vw, 66px);
+	font-weight: 720;
+	letter-spacing: -.045em;
+	line-height: 1.22;
+	color: var(--fg-strong);
+	margin: 24px 0 16px;
+	text-wrap: balance;
+}
+.hero__sel {
+	font: italic 500 1.14em/1 Georgia, "Times New Roman", serif;
+	letter-spacing: -.06em;
+	color: var(--fox);
+}
+.hero__sub {
+	font-size: clamp(16px, 1.42vw, 20px);
+	line-height: 1.7;
+	color: var(--fg-muted);
+	text-wrap: balance;
+}
+.hero__actions { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 28px; }
+.hero__actions .link-arrow, .hero .btn--lg {
+	border-radius: 12px;
+	height: 50px;
+	padding-inline: 24px;
+	font-size: 16px;
+	font-weight: 550;
+	box-shadow: 0 2px 4px #1528460a;
+}
+.appshot { margin: clamp(44px, 4.6vw, 72px) auto 0; max-width: 1060px; padding: 0; }
+.appshot__frame {
+	border-radius: 18px;
+	background: var(--bg);
+	border: 1px solid var(--line-card);
+	box-shadow: 0 0 0 7px #ffffff48, 0 25px 60px -25px #0c305552, 0 4px 14px #0417370a;
+	overflow: hidden;
+	font-size: 14px;
+	line-height: 1.65;
+	text-align: left;
+	color: var(--fg-muted);
+}
+.preview-bar, .preview-bar span, .preview-options button, .preview-task div,
+.preview-task header, .preview-task aside, .preview-output small {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.preview-bar {
+	padding: 0 20px;
+	height: 49px;
+	background: var(--surface-2);
+	border-bottom: 1px solid var(--line);
+}
+.preview-bar::before {
+	content: "";
+	width: 11px;
+	height: 11px;
+	border-radius: 50%;
+	background: #ff6259;
+	box-shadow: 18px 0 #ffbd44, 36px 0 #26ca4c;
+	margin-right: 57px;
+}
+.preview-bar span { margin-left: 20px; font-size: 13px; color: var(--fg); font-weight: 550; }
+.preview-bar em { font-style: normal; }
+.preview-bar b { font-weight: 400; color: var(--fg-faint); }
+.preview-bar small { margin-left: auto; font-size: 12px; }
+.preview-body { display: grid; grid-template-columns: 19% 39% 42%; min-height: 363px; }
+.preview-options {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	padding: 24px 14px;
+	background: var(--surface-2);
+	border-right: 1px solid var(--line);
+}
+.preview-options small { margin: 0 10px 8px; color: var(--fg-faint); font-size: 12px; }
+.preview-options button {
+	background: transparent;
+	border: 0;
+	cursor: pointer;
+	padding: 10px 9px;
+	font-size: 14px;
+	color: var(--fg-muted);
+	border-radius: 9px;
+}
+.preview-options button:hover { background: var(--surface-3); }
+.preview-options button[aria-pressed="true"] { color: var(--fox); background: var(--wash); font-weight: 600; }
+.preview-options img { width: 96px; height: auto; margin: auto auto 0; }
+.preview-task, .preview-output { min-width: 0; padding: clamp(20px, 2vw, 32px); }
+.preview-task p {
+	padding: 13px 17px;
+	color: var(--fg);
+	background: var(--surface-3);
+	border-radius: 15px 15px 3px 15px;
+	margin: 0 0 24px 24px;
+}
+.preview-task header { font-size: 16px; color: var(--fg-strong); font-weight: 700; }
+.preview-task div { margin-top: 12px; }
+.preview-task div svg { color: #19996f; flex: none; }
+.preview-task aside {
+	width: fit-content;
+	margin-top: 20px;
+	padding: 7px 14px;
+	border-radius: 9px;
+	border: 1px solid var(--line);
+	color: var(--fg);
+	font: 13px var(--mono);
+}
+.preview-task aside svg { color: var(--fox); }
+.preview-output { border-left: 1px solid var(--line); }
+.preview-output small { font: 13px var(--mono); }
+.preview-output h3 { margin: 22px 0 8px; color: var(--fg-strong); font-size: 23px; }
+.preview-output strong { color: var(--fox); margin-left: 6px; }
+.preview-output p { margin-bottom: 16px; }
+.preview-output pre { margin: 22px 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/2 var(--mono); }
+.preview-output del { color: #dd5555; }
+.preview-output ins { color: #159964; text-decoration: none; }
+.appshot__img { display: block; width: 100%; height: auto; background: repeating-linear-gradient(var(--line-soft) 0 1px, transparent 1px 24%); }
+.chart-labels { display: flex; justify-content: space-between; font: 11px var(--mono); margin-top: 8px; }
+.appshot__facts { margin-top: 44px; color: var(--fg-muted); }
+.hero__marquee { max-width: 600px; }
+.hero .provider-strip { gap: 25px; }
+.hero .hero__marquee .provider-strip { padding-right: 25px; }
+.close-band > .scene { opacity: .48; }
+.close-band--art .footer { margin-top: 0; }
+.collage__frame img { filter: drop-shadow(0 6px 4px #381f1224); transition: transform .25s var(--ease); }
+@media (prefers-reduced-motion: no-preference) {
+	.collage__frame:hover img { transform: translateY(-12px) rotate(-6deg); }
+}
+
+/* 三个内页共享标题区，场景选择与安装入口各自保留原有焦点顺序 */
+.page-hero, .dl-hero, .about-hero {
+	background: linear-gradient(170deg, color-mix(in srgb, var(--bg) 85%, #87baff), var(--bg) 76%);
+}
+.page-hero__glow { opacity: .3; }
+.page-hero .fox-label { margin-bottom: 20px; }
+.page-hero__title { font-weight: 750; }
+.work { margin-top: 40px; gap: 28px; }
+.work__stage, .mob-card, .tool-card { box-shadow: 0 12px 36px -18px #5e361c26; }
+.work-row.is-active::before { background: var(--fox); }
+.work-row.is-active .work-row__ico { color: var(--fox); }
+.dl-hero { padding: 110px 0 62px; }
+.installer-art { width: 92px; margin: 14px auto 28px; }
+.installer-art img { display: block; width: 100%; height: auto; }
+.dl-hero__title { margin-top: 12px; font-size: clamp(44px, 5vw, 68px); }
+.dl-primary, .btn--solid { border-radius: 12px; background: var(--fg-strong); color: var(--bg); }
+.dl-primary:hover, .btn--solid:hover { background: var(--fox); color: var(--bg); }
+.dl-primary__switch { color: inherit; border-color: currentColor; }
+#dlMobile { scroll-margin-top: 76px; }
+.about-hero__inner { grid-template-columns: 1.3fr 1fr; align-items: center; }
+.about-hero__sub, .about-hero__actions { grid-column: 1; grid-row: auto; margin-top: 24px; }
+.about-portrait { grid-column: 2; grid-row: 1 / 5; width: min(26vw, 315px); margin: auto; }
+.about-story .wrap { display: grid; gap: 20px; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.story-block, .story-block:first-child {
+	display: block;
+	padding: clamp(24px, 3vw, 44px);
+	background: var(--surface);
+	border: 1px solid var(--line-card);
+	border-radius: 20px;
+}
+.story-block__num { font-size: 16px; }
+.story-block__body { display: block; }
+.story-block__title { margin: 18px 0; }
+.about-vision { padding: 35px 0 60px; }
+.about-vision .lede a { color: var(--fox); text-decoration: underline; }
+@media (max-width: 980px) {
+	.preview-body { grid-template-columns: 1fr 1fr; min-height: 0; }
+	.preview-options { grid-column: 1 / -1; flex-direction: row; padding: 10px; border-bottom: 1px solid var(--line); }
+	.preview-options img, .preview-options small { display: none; }
+	.preview-options button { flex: 1; justify-content: center; padding: 9px 2px; font-size: 13px; gap: 4px; }
+	.preview-output { min-height: 284px; }
+}
+@media (max-width: 900px) {
+	.hero { padding: 108px 0 42px; }
+	.hero__title { font-size: clamp(30px, 7.7vw, 53px); margin-top: 18px; }
+	.hero__line { display: block; }
+	.hero__actions { gap: 10px; margin-top: 22px; }
+	.hero__actions .link-arrow, .hero .btn--lg { font-size: 14px; padding: 0 14px; height: 44px; }
+	.about-story .wrap { grid-template-columns: 1fr; }
+	.about-hero { padding: 110px 0 32px; }
+	.about-portrait { display: block; width: 150px; margin: 0 0 34px 8px; }
+	.close-band--art .close-band__inner { grid-template-columns: 1fr; padding-block: 80px; }
+	.close-band--art .collage { transform: none; margin: 0 auto; width: 100%; flex-wrap: nowrap; }
+	.collage__frame { transform: none; }
+	.dl-hero { padding-top: 104px; }
+}
+@media (max-width: 540px) {
+	.preview-bar { min-height: 40px; height: auto; padding: 6px 14px; }
+	.preview-bar span { margin: 0; font-size: 12px; gap: 6px; }
+	.preview-bar::before { margin-right: 40px; width: 9px; height: 9px; box-shadow: 15px 0 #ffbd44, 30px 0 #26ca4c; }
+	.preview-options svg, .preview-bar svg { display: none; }
+	.preview-body { display: block; }
+	.preview-task, .preview-output { padding: 18px; font-size: 13px; }
+	.preview-output { border-left: 0; border-top: 1px solid var(--line); }
+	.preview-task p { margin-left: 0; margin-bottom: 14px; }
+	.preview-task aside { margin-top: 14px; }
+	.preview-task div { margin-top: 7px; }
+	.hero > .scene { background-size: 100% 70%; background-position: center top; }
+	.appshot__facts { gap: 7px 12px; }
+	.fox-label { font-size: 11px; }
+	.hero__providers { margin-top: 18px; }
+}
+@media (max-width: 380px) {
+	.preview-bar b, .preview-bar em { display: none; }
+	.preview-options button { font-size: 12px; }
+	.hero__actions .link-arrow, .hero .btn--lg { padding-inline: 11px; }
 }

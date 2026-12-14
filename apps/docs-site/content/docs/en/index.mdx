@@ -1,69 +1,51 @@
 ---
 title: Centfox Documentation
-description: From your first local task to Agent workflows that are reviewable, reusable, batchable, and automatable.
+description: Install Centfox, connect an Aicentos key and work with local projects, extensions and automation.
 full: true
 ---
 
 <HomeHero>
-  <HomeHeroCopy>
-    <DocsKicker>CENTFOX / DOCUMENTATION</DocsKicker>
-    <HomeTitle>Let your Agent finish work in <span className="whitespace-normal lg:whitespace-nowrap">the <HomeEmphasis>real workspace</HomeEmphasis></span>.</HomeTitle>
-    <HomeLead>Centfox brings models, project files, local tools, and reusable capabilities into one desktop workspace. Start with a verifiable task, then learn how to control execution, permissions, and scale.</HomeLead>
-    <HomeActions>
-      <HomePrimary href="/getting-started/">Complete initial setup <span aria-hidden="true">→</span></HomePrimary>
-      <HomeSecondary href="/getting-started/first-task/">Run your first task</HomeSecondary>
-    </HomeActions>
-    <HomeProof>
-      <li><strong>Local workspace</strong><span>Files and execution stay in your environment</span></li>
-      <li><strong>Inspectable process</strong><span>Tools, permissions, and results are recorded</span></li>
-      <li><strong>Reusable methods</strong><span>Skills, knowledge, batch tasks, and automation compound over time</span></li>
-    </HomeProof>
-  </HomeHeroCopy>
-  <HomeProduct>
-    <HomeProductBar><span>CENTFOX / WORKSPACE</span><span>LOCAL AGENT</span></HomeProductBar>
-    <HomeProductImage src="/images/product/workspace.webp" alt="Centfox" width={1920} height={1080} />
-    <HomeProductCaption>Projects, context, execution, and artifacts close the loop in one workspace.</HomeProductCaption>
-    <HomeMascot />
-  </HomeProduct>
+  <p>Centfox / Documentation</p>
+  <h1>Let your Agent finish work in <span>your workspace.</span></h1>
+  <p>Install Centfox, enter your Aicentos key and choose a project folder. Try a code review, a research brief or a scheduled report.</p>
+  <div><a href="/getting-started/">Quick start →</a><a href="/examples/">Browse examples</a></div>
 </HomeHero>
 
-<HomeSection>
-  <HomeSectionHeading kicker="01 / MENTAL MODEL" title="Understand how work flows through Centfox" description="Start with the goal, context, execution, and result—not with a feature menu." />
-  <HomeFlow>
-    <li><span>01</span><strong>Choose a workspace</strong><small>Define the project boundary the Agent can understand and change</small></li>
-    <li><span>02</span><strong>Describe the task</strong><small>Provide the goal, context, constraints, and acceptance criteria</small></li>
-    <li><span>03</span><strong>Inspect execution</strong><small>Review permissions, tool calls, todos, and background work</small></li>
-    <li><span>04</span><strong>Verify the result</strong><small>Check files, artifacts, tests, and remaining human work</small></li>
-    <li><span>05</span><strong>Reuse the method</strong><small>Turn a successful task into a capability, batch task, or automation</small></li>
-  </HomeFlow>
-  <HomeInlineLink href="/core/overview/">Understand core workflows <span aria-hidden="true">→</span></HomeInlineLink>
-</HomeSection>
+<HomeSteps>
+  <HomeStep href="/getting-started/installation-and-updates/" title="Install Centfox" description="Find the installer for your computer" />
+  <HomeStep href="/product/models/" title="Connect a model" description="Choose the Claude or OpenAI preset" />
+  <HomeStep href="/getting-started/first-task/" title="Run your first task" description="Open a project and verify the results" />
+</HomeSteps>
 
-<HomeSection>
-  <HomeSectionHeading kicker="02 / CHOOSE A PATH" title="Read the path that matches your next task" description="Each path starts with a runnable task and explains how to verify the result." />
-  <HomeIndex>
-    <HomeIndexGroup index="01" title="First use">
-      <HomeIndexLink href="/getting-started/" title="Install and configure" description="Sign in, configure a model, and open a project" />
-      <HomeIndexLink href="/getting-started/first-task/" title="Run a complete task" description="From a clear goal to a verifiable result" />
-      <HomeIndexLink href="/core/workspaces-and-sessions/" title="Projects and sessions" description="Understand boundaries and history" />
-      <HomeIndexLink href="/core/context-tools-and-permissions/" title="Context, tools, and permissions" description="Know what the Agent can see and do" />
-    </HomeIndexGroup>
-    <HomeIndexGroup index="02" title="Scale your work">
-      <HomeIndexLink href="/examples/" title="Start from an example" description="Copy a complete task and adapt it" />
-      <HomeIndexLink href="/product/abilities/" title="Install capabilities" description="Skills, MCP, plugins, and bundles" />
-      <HomeIndexLink href="/product/knowledge-base/" title="Reuse long-term knowledge" description="Import, process, and retrieve source material" />
-      <HomeIndexLink href="/product/batch-tasks/" title="Process directories in batch" description="Run independent targets from one configuration" />
-    </HomeIndexGroup>
-    <HomeIndexGroup index="03" title="Develop and integrate">
-      <HomeIndexLink href="/plugins/getting-started/" title="Create a plugin" description="Extend the UI, tools, and workspace" />
-      <HomeIndexLink href="/developers/sdk/" title="Embed the SDK" description="Create and manage Agent sessions in-process" />
-      <HomeIndexLink href="/developers/rpc/" title="Connect over RPC" description="Drive an isolated Agent process with NDJSON" />
-      <HomeIndexLink href="/reference/security-and-data/" title="Security and data boundaries" description="Files, credentials, permissions, and external services" />
-    </HomeIndexGroup>
-  </HomeIndex>
-</HomeSection>
+<HomeIndex>
+  <HomeIndexGroup icon="workspace" title="Workspace">
+    <HomeIndexLink href="/core/workspaces-and-sessions/" title="Projects and sessions" description="Choose a folder and resume a chat" />
+    <HomeIndexLink href="/core/context-tools-and-permissions/" title="Context and permissions" description="Control file access and tool calls" />
+    <HomeIndexLink href="/product/knowledge-base/" title="Knowledge base" description="Import and cite your own sources" />
+    <HomeIndexLink href="/reference/security-and-data/" title="Data and privacy" description="Check local storage and network requests" />
+  </HomeIndexGroup>
+  <HomeIndexGroup icon="workflow" title="Extensions">
+    <HomeIndexLink href="/product/abilities/" title="Marketplace" description="Install skills, plugins and bundles" />
+    <HomeIndexLink href="/product/mcp/" title="MCP connectors" description="Connect tools and data sources" />
+    <HomeIndexLink href="/product/batch-tasks/" title="Batch tasks" description="Run a task across multiple folders" />
+    <HomeIndexLink href="/product/automation/" title="Automation" description="Schedule tasks and inspect past runs" />
+  </HomeIndexGroup>
+  <HomeIndexGroup icon="code" title="Developers">
+    <HomeIndexLink href="/developers/overview/" title="Developer guide" description="Choose an integration for your project" />
+    <HomeIndexLink href="/plugins/getting-started/" title="Create a plugin" description="Add panels and tools to your workspace" />
+    <HomeIndexLink href="/developers/sdk/" title="Use the SDK" description="Manage sessions inside your app" />
+    <HomeIndexLink href="/developers/rpc/" title="Connect over RPC" description="Run the Agent in a separate process" />
+  </HomeIndexGroup>
+</HomeIndex>
 
-<HomeFooter kicker="03 / FOR HUMANS AND AGENTS">
-  <h2>One source of truth,<br />also ready for Agents.</h2>
-  <p>Use <a href="/llms.txt">llms.txt</a>, <a href="/llms-full.txt">full context</a>, or the Markdown version of any page.<br />Questions or feedback? <CommunityInvite>Email us</CommunityInvite>.</p>
+<HomeExamples title="Worked examples">
+  <HomeIndexLink href="/examples/review-and-fix-code/" title="Fix a bug" description="Reproduce the issue and verify a patch" />
+  <HomeIndexLink href="/examples/document-to-brief/" title="Write a decision brief" description="Summarize and cite multiple sources" />
+  <HomeIndexLink href="/examples/batch-project-audit/" title="Audit several projects" description="Try one directory before running a batch" />
+  <HomeIndexLink href="/examples/scheduled-project-report/" title="Schedule a project report" description="Turn a verified task into a recurring job" />
+</HomeExamples>
+
+<HomeFooter>
+  <div><a href="/troubleshooting/">Troubleshooting</a><CommunityInvite>Email us</CommunityInvite></div>
+  <div><a href="/llms.txt">llms.txt</a><a href="/llms-full.txt">Full documentation ↗</a></div>
 </HomeFooter>
