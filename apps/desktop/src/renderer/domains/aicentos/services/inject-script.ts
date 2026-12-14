@@ -30,6 +30,15 @@ interface GuestTokenItem {
 	id: number;
 	name: string;
 	key: string;
+	/** new-api token 状态：1 启用，2 禁用，3 过期，4 额度耗尽。缺失时不据此拦截。 */
+	status?: number;
+	/** 过期时间（秒级时间戳，<=0 表示不过期）。 */
+	expiredTime?: number;
+	/** 剩余额度（quota 单位）；unlimitedQuota 为 true 时不看此值。 */
+	remainQuota?: number;
+	unlimitedQuota?: boolean;
+	/** 所属分组名；接口明确返回空串表示无分组。缺失时不据此拦截。 */
+	group?: string;
 }
 
 interface GuestWindow extends Window {
@@ -107,12 +116,26 @@ function aicentosGuestMain(labels: AicentosInjectLabels): void {
 			const pageItems = Array.isArray(data?.items) ? data.items : [];
 			for (const raw of pageItems) {
 				if (!raw || typeof raw !== "object") continue;
-				const item = raw as { id?: unknown; name?: unknown; key?: unknown };
+				const item = raw as {
+					id?: unknown;
+					name?: unknown;
+					key?: unknown;
+					status?: unknown;
+					expired_time?: unknown;
+					remain_quota?: unknown;
+					unlimited_quota?: unknown;
+					group?: unknown;
+				};
 				if (typeof item.id === "number" && typeof item.key === "string" && item.key) {
 					collected.push({
 						id: item.id,
 						name: typeof item.name === "string" ? item.name : "",
 						key: item.key,
+						status: typeof item.status === "number" ? item.status : undefined,
+						expiredTime: typeof item.expired_time === "number" ? item.expired_time : undefined,
+						remainQuota: typeof item.remain_quota === "number" ? item.remain_quota : undefined,
+						unlimitedQuota: typeof item.unlimited_quota === "boolean" ? item.unlimited_quota : undefined,
+						group: typeof item.group === "string" ? item.group : undefined,
 					});
 				}
 			}
@@ -121,6 +144,45 @@ function aicentosGuestMain(labels: AicentosInjectLabels): void {
 		}
 		items = collected;
 		itemsFetchedAt = Date.now();
+	}
+
+	/**
+	 * 可导入判断以 /api/token/ 数据为准：禁用/过期/额度耗尽（status 非 1）、
+	 * 已过 expired_time、非无限额度且 remain_quota<=0、无分组，任一命中不注入。
+	 * 字段缺失（接口形状变化）时不据此拦截，避免误杀正常 key。
+	 * 注：分组名非空但分组已被删除，token 列表接口本身看不出来，不在此覆盖。
+	 */
+	function isImportable(item: GuestTokenItem): boolean {
+		if (item.status !== undefined && item.status !== 1) return false;
+		if (item.expiredTime !== undefined && item.expiredTime > 0 && item.expiredTime * 1000 <= Date.now()) return false;
+		if (item.unlimitedQuota !== true && item.remainQuota !== undefined && item.remainQuota <= 0) return false;
+		if (item.group !== undefined && item.group.trim() === "") return false;
+		return true;
+	}
+
+	// 按钮点击时按 id 取最新 item：React 复用行节点换数据后，旧闭包不能导错 key/备注名。
+	const itemById = new Map<number, GuestTokenItem>();
+
+	/**
+	 * 每轮 scan 对账已有按钮：不可导入/已不存在的移除；同一 id 只留一个；
+	 * 按钮所在行已不含该 token 的脱敏 key（React 复用节点换行数据）视为过期绑定，移除待重注入。
+	 */
+	function reconcileButtons(importable: Map<number, GuestTokenItem>): void {
+		const kept = new Set<number>();
+		for (const button of Array.from(win.document.querySelectorAll(`[${BUTTON_ATTR}]`))) {
+			const id = Number(button.getAttribute(BUTTON_ATTR));
+			const item = importable.get(id);
+			if (!item || kept.has(id)) {
+				button.remove();
+				continue;
+			}
+			const row = button.closest("tr") ?? button.parentElement;
+			if (row && !(row.textContent ?? "").includes(`sk-${item.key}`)) {
+				button.remove();
+				continue;
+			}
+			kept.add(id);
+		}
 	}
 
 	/** 按脱敏 key 文本（页面渲染为 `sk-<key>`）定位 token 所在行/卡片，找不到返回 null。 */
@@ -195,10 +257,24 @@ function aicentosGuestMain(labels: AicentosInjectLabels): void {
 		if (label) label.textContent = text;
 	}
 
-	function injectButton(item: GuestTokenItem): void {
-		if (win.document.querySelector(`[${BUTTON_ATTR}="${item.id}"]`)) return;
+	function injectButton(item: GuestTokenItem, claimed: Set<Element>): void {
 		const container = findRowContainer(item);
-		if (!container) return;
+		if (!container || claimed.has(container)) return;
+		claimed.add(container);
+		// 每行只保留一个按钮：清掉本行里绑定其他 token 的残留（React 复用节点累积），
+		// 以及同一 token 在别处的重复按钮；本行已有正确按钮则只更新绑定数据。
+		let existing: Element | null = null;
+		for (const button of Array.from(container.querySelectorAll(`[${BUTTON_ATTR}]`))) {
+			if (button.getAttribute(BUTTON_ATTR) === String(item.id) && !existing) {
+				existing = button;
+			} else {
+				button.remove();
+			}
+		}
+		for (const button of Array.from(win.document.querySelectorAll(`[${BUTTON_ATTR}="${item.id}"]`))) {
+			if (button !== existing) button.remove();
+		}
+		if (existing) return;
 		ensureButtonStyle();
 		const button = win.document.createElement("button");
 		button.type = "button";
@@ -209,7 +285,7 @@ function aicentosGuestMain(labels: AicentosInjectLabels): void {
 		button.innerHTML = `${DOWNLOAD_ICON}<span data-centfox-import-label></span>`;
 		setButtonLabel(button, labels.import, "idle");
 		button.addEventListener("click", () => {
-			void handleImport(item, button);
+			void handleImport(itemById.get(item.id) ?? item, button);
 		});
 		const target = appendTarget(container);
 		// 操作列不换行：按钮与行内图标同排对齐，不撑高行、不遮额度列（表格横向滚动）。
@@ -255,9 +331,17 @@ function aicentosGuestMain(labels: AicentosInjectLabels): void {
 				return;
 			}
 		}
+		const importable = new Map<number, GuestTokenItem>();
 		for (const item of items) {
+			itemById.set(item.id, item);
+			if (isImportable(item)) importable.set(item.id, item);
+		}
+		// 先对账清掉重复/过期绑定/已不可导入的按钮，再给可导入行补齐，scan 幂等。
+		reconcileButtons(importable);
+		const claimed = new Set<Element>();
+		for (const item of importable.values()) {
 			try {
-				injectButton(item);
+				injectButton(item, claimed);
 			} catch {
 				// 单行匹配失败不影响其他行，更不影响页面本身。
 			}
