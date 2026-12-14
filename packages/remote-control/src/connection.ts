@@ -384,6 +384,7 @@ export class RemoteConnection {
 				protocolVersion: REMOTE_PROTOCOL_VERSION,
 				connectionId: hello.connectionId,
 				peerDeviceId: this.options.deviceId,
+				peerDeviceName: this.options.deviceName,
 				peerIdentityKey: toBase64Url(this.options.identity.publicKey),
 				peerEphemeralKey: toBase64Url(this.ephemeral.publicKey),
 			} satisfies RemoteHelloAck);
@@ -434,6 +435,9 @@ export class RemoteConnection {
 		}
 		this.peerIdentityKey = peerIdentityKey;
 		this.peerDeviceId = frame.peerDeviceId;
+		// Older relays/acceptors omit the name; keep whatever we already hold
+		// rather than forgetting a name an earlier handshake provided.
+		if (frame.peerDeviceName) this.peerDeviceName = frame.peerDeviceName;
 		this.goOnline();
 	}
 

@@ -33,6 +33,8 @@ describe("FakeRelay", () => {
 		for (let index = 0; index < 4; index += 1) await new Promise((resolve) => setTimeout(resolve, 0));
 		expect(mobile.getSnapshot().state).toBe("online");
 		expect(desktop.getSnapshot().state).toBe("online");
+		expect(mobile.getSnapshot().peerDeviceName).toBe("desktop-1");
+		expect(desktop.getSnapshot().peerDeviceName).toBe("phone-1");
 
 		await expect(mobile.request("session.prompt", { text: "hello" }, "session-1")).resolves.toEqual({
 			received: { text: "hello" },

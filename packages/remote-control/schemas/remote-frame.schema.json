@@ -43,6 +43,7 @@
       "required": ["type", "protocolVersion", "connectionId", "peerDeviceId", "peerIdentityKey", "peerEphemeralKey"],
       "properties": {
         "type": { "const": "hello_ack" }, "protocolVersion": { "const": 2 }, "connectionId": { "$ref": "#/$defs/id" }, "peerDeviceId": { "$ref": "#/$defs/id" },
+        "peerDeviceName": { "type": "string", "minLength": 1, "maxLength": 128 },
         "peerIdentityKey": { "$ref": "#/$defs/publicKey" }, "peerEphemeralKey": { "$ref": "#/$defs/publicKey" }
       }
     },
