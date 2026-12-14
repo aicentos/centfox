@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	canPinMore,
+	DEFAULT_PINNED_NAV_KEYS,
 	EMPTY_SIDEBAR_NAV_LAYOUT,
 	EXTENSIONS_NAV_KEY,
 	MAX_PINNED_NAV_ITEMS,
@@ -82,6 +83,58 @@ describe("resolveSidebarNavLayout", () => {
 	it("重复 key 只保留第一次出现", () => {
 		const resolved = resolveSidebarNavLayout(CATALOG, { pinned: ["/automation", "/automation"], more: [] }, []);
 		expect(resolved.pinned).toEqual([NEW_SESSION_NAV_KEY, "/automation"]);
+	});
+});
+
+describe("默认置顶集合（Aicentos 入口默认展示）", () => {
+	// 与 useSidebarModel 的目录同序：内置入口在前、插件工作区视图在后。
+	const FULL_CATALOG = [
+		NEW_SESSION_NAV_KEY,
+		"/automation",
+		"/knowledge",
+		"/abilities",
+		"/agents",
+		"/batch-tasks",
+		"/aicentos",
+		"/settings/models",
+		EXTENSIONS_NAV_KEY,
+		"workspace:centfox-ui-design/gallery",
+	];
+
+	it("首次使用时 Aicentos 在置顶区默认展示，不藏进「更多」", () => {
+		const resolved = resolveSidebarNavLayout(FULL_CATALOG, EMPTY_SIDEBAR_NAV_LAYOUT, DEFAULT_PINNED_NAV_KEYS);
+		expect(resolved.pinned).toEqual([
+			NEW_SESSION_NAV_KEY,
+			"/abilities",
+			"/agents",
+			"/aicentos",
+			"workspace:centfox-ui-design/gallery",
+		]);
+		expect(resolved.more).not.toContain("/aicentos");
+		expect(resolved.pinned).toHaveLength(MAX_PINNED_NAV_ITEMS);
+	});
+
+	it("布局里从没记过 Aicentos 的老用户升级后也默认展示", () => {
+		const resolved = resolveSidebarNavLayout(
+			FULL_CATALOG,
+			{ pinned: ["/abilities", "/agents"], more: ["/automation", "/knowledge", "/batch-tasks"] },
+			DEFAULT_PINNED_NAV_KEYS,
+		);
+		expect(resolved.pinned).toContain("/aicentos");
+		expect(resolved.more).not.toContain("/aicentos");
+	});
+
+	it("手动收纳过 Aicentos 的用户保持收纳，不被默认值拉回", () => {
+		const resolved = resolveSidebarNavLayout(
+			FULL_CATALOG,
+			{
+				pinned: ["/abilities", "/agents", "workspace:centfox-ui-design/gallery"],
+				more: ["/aicentos", "/automation", "/knowledge", "/batch-tasks", "/settings/models"],
+			},
+			DEFAULT_PINNED_NAV_KEYS,
+		);
+		expect(resolved.pinned).not.toContain("/aicentos");
+		expect(resolved.more).toContain("/aicentos");
 	});
 });
 

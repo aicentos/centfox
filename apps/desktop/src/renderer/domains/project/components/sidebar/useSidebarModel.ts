@@ -21,6 +21,7 @@ import { useNewChatNavigation } from "../../hooks/useNewChatNavigation";
 import { toSidebarNavBadge } from "./sidebar-nav-badge";
 import {
 	canPinMore as canPinMoreKeys,
+	DEFAULT_PINNED_NAV_KEYS,
 	EXTENSIONS_NAV_KEY,
 	migrateSidebarNavLayout,
 	moveNavKeyToRegion,
@@ -112,12 +113,6 @@ const BUILTIN_NAV_ITEMS = [
 		icon: "icon-[solar--menu-dots-circle-linear]",
 	},
 ] as const;
-
-/**
- * 首次使用时的置顶区默认成员：留「能力」「专家团」和设计画廊，其余入口默认收纳。
- * 顺序由 navCatalog 决定（内置在前、插件视图在后），即「新会话 / 能力 / 专家团 / 设计」。
- */
-const DEFAULT_PINNED_NAV_KEYS = ["/abilities", "/agents", workspaceViewNavKey("centfox-ui-design", "gallery")];
 
 function loadStoredNavLayout(): SidebarNavLayout {
 	try {
