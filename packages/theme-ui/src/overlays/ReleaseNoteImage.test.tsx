@@ -7,7 +7,7 @@ import { ReleaseNoteMarkdown } from "./ReleaseNoteMarkdown";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
-const URL_ZH = "https://github.com/opencentfox/open-centfox/releases/download/v0.6.34/whats-new-zh.webp";
+const URL_ZH = "https://github.com/aicentos/centfox/releases/download/v0.6.34/whats-new-zh.webp";
 const mounted: Array<{ root: Root; container: HTMLDivElement }> = [];
 
 afterEach(() => {

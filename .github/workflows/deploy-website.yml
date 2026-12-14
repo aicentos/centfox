@@ -2,7 +2,7 @@ name: Deploy Website
 
 description: |
   构建官网（Vite + TypeScript 静态站），同时投递到两个目标：
-  1. Cloudflare Pages 的 `centfox-website` 项目，绑定 www.centfox.dev / centfox.dev，
+  1. Cloudflare Pages 的 `centfox-website` 项目，绑定 centfox.aicentos.com，
      当前对外域名由它提供；
   2. R2 桶的站点根目录，作为可挂自定义域名的静态镜像。桶名按 `r2_bucket` 输入 →
      仓库变量 CENTFOX_WEBSITE_R2_BUCKET → secret CENTFOX_R2_BUCKET 依次取值，都没有就
@@ -113,7 +113,7 @@ jobs:
           PROJECT="centfox-website"
           API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT/domains"
 
-          for domain in "www.centfox.dev" "centfox.dev"; do
+          for domain in "centfox.aicentos.com"; do
             echo ">>> Binding $domain ..."
             RESP=$(curl -sS -X POST "$API" \
               -H "Content-Type: application/json" \
@@ -268,7 +268,7 @@ jobs:
         shell: bash
         run: |
           sleep 20
-          for url in "https://centfox-website.pages.dev" "https://www.centfox.dev" "https://centfox.dev"; do
+          for url in "https://centfox-website.pages.dev" "https://centfox.aicentos.com"; do
             status=$(curl -sI "$url" | head -1 || echo "FETCH_FAILED")
             echo "$url → $status"
           done

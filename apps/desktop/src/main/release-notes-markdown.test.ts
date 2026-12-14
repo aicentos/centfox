@@ -34,7 +34,7 @@ describe("releaseNotesHtmlToMarkdown", () => {
 	});
 
 	it("keeps release images, preferring the original address over GitHub's camo proxy", () => {
-		const url = "https://github.com/opencentfox/open-centfox/releases/download/v0.6.34/whats-new-zh.webp";
+		const url = "https://github.com/aicentos/centfox/releases/download/v0.6.34/whats-new-zh.webp";
 		const html = [
 			"<h2>中文</h2>",
 			`<p><a target="_blank" rel="noopener noreferrer" href="${url}"><img src="https://camo.githubusercontent.com/abc" data-canonical-src="${url}" alt="本版[介绍]" style="max-width: 100%;"></a></p>`,

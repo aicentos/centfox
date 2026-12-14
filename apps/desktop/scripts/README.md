@@ -231,7 +231,7 @@ Windows ARM64 用 `bun run package:win:arm64`，同样一次生成 Inno、MSI �
 
 - `CENTFOX_UPDATE_PROVIDER=generic`：R2、自建对象存储或任意静态 HTTP/CDN。
 - `CENTFOX_UPDATE_PROVIDER=github`：公开 GitHub Releases。
-- 未设置 `CENTFOX_UPDATE_PROVIDER`：默认使用 stable 更新源 `https://releases.centfox.dev/desktop/stable`。
+- 未设置 `CENTFOX_UPDATE_PROVIDER`：默认使用 stable 更新源 `https://dl.aicentos.com/desktop/stable`。
 - `CENTFOX_UPDATE_PROVIDER=none`：不受支持，打包时直接失败；所有可打包产物都必须有更新源配置。
 
 发布 workflow 的最后一步会执行 `node scripts/verify-update-feed.mjs`：它读取三平台 metadata，确认版本与本次发布版本一致，并对每个引用的安装包执行公开可读性检查。CDN 不支持 HEAD 时会回退到 Range GET。只有不发布的手动构建跳过公开 feed 检查；手动 `test` / `stable` 发布与 tag 发布一样会在上传后执行该检查。
@@ -239,7 +239,7 @@ Windows ARM64 用 `bun run package:win:arm64`，同样一次生成 Inno、MSI �
 正式环境默认读取：
 
 ```text
-https://releases.centfox.dev/desktop/stable
+https://dl.aicentos.com/desktop/stable
 ```
 
 ### 使用 test 通道验证真实升级
@@ -290,7 +290,7 @@ CENTFOX_R2_ACCESS_KEY_ID
 CENTFOX_R2_SECRET_ACCESS_KEY
 CENTFOX_R2_BUCKET
 CENTFOX_R2_PREFIX=desktop/stable
-CENTFOX_UPDATE_URL=https://releases.centfox.dev/desktop/stable
+CENTFOX_UPDATE_URL=https://dl.aicentos.com/desktop/stable
 ```
 
 脚本解析 `latest*.yml`，发布清单引用的版本化安装包、对应 blockmap，以及与清单版本精确匹配的 Windows MSI/ZIP 补充制品；大文件使用 16 MiB S3 multipart 分片。上传前会读取公开通道的现有清单，拒绝用更低版本覆盖；安装包经公开域名验证可读后才覆盖 `latest*.yml`，避免客户端读到尚未完整发布的版本。R2 自定义域名应对安装包启用长期缓存；`latest*.yml` 保持短缓存，不要被 Cache Everything 规则强制长缓存。

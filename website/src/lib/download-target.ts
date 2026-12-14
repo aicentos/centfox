@@ -60,7 +60,7 @@ export function resolveMacArchitecture(signals: DownloadSignals): DownloadArchit
 
 export function resolveDownloadTarget(
 	signals: DownloadSignals,
-	{ version, base = `https://dl.centfox.dev/app/v${version}`, intelHint = true }: DownloadTargetOptions,
+	{ version, base = `https://dl.aicentos.com/app/v${version}`, intelHint = true }: DownloadTargetOptions,
 ): DownloadTarget {
 	const os = resolveDownloadOs(signals.userAgent);
 

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://centfox.dev/schemas/remote-frame.v2.json",
+  "$id": "https://centfox.aicentos.com/schemas/remote-frame.v2.json",
   "title": "Centfox Remote Control Frame v2",
   "description": "Handshake frames travel in clear; every other frame must be carried inside a sealed envelope after the handshake.",
   "oneOf": [

@@ -8,9 +8,9 @@ function renderNote(note: string): string {
 
 describe("ReleaseNoteMarkdown", () => {
 	it("opens web links in a new window so the host hands them to the system browser", () => {
-		const html = renderNote("See [the issue](https://github.com/opencentfox/open-centfox/issues/8).");
+		const html = renderNote("See [the issue](https://github.com/aicentos/centfox/issues/8).");
 
-		expect(html).toContain('href="https://github.com/opencentfox/open-centfox/issues/8"');
+		expect(html).toContain('href="https://github.com/aicentos/centfox/issues/8"');
 		expect(html).toContain('target="_blank"');
 		expect(html).toContain('rel="noopener noreferrer"');
 	});

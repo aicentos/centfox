@@ -17,7 +17,7 @@ const BILINGUAL = [
 	"",
 	"- 插件可以复用宿主的快捷键键帽。",
 	"",
-	"**Full Changelog**: https://github.com/opencentfox/open-centfox/compare/v0.6.13...v0.6.14",
+	"**Full Changelog**: https://github.com/aicentos/centfox/compare/v0.6.13...v0.6.14",
 	"",
 ].join("\n");
 

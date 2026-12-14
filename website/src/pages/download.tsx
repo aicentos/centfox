@@ -9,7 +9,7 @@ import { type LocalizedText, useLang } from "../app/lang";
 // 用户点下载就是 404。
 export const DOWNLOAD_VERSION = "0.1.0";
 
-const BASE = `https://dl.centfox.dev/app/v${DOWNLOAD_VERSION}`;
+const BASE = `https://dl.aicentos.com/app/v${DOWNLOAD_VERSION}`;
 
 /** 产物标签里只有「平台 / 架构 / 格式」这类专有名词，中英一致，只有少数带说明的才需要译。 */
 const OTHERS: { label: LocalizedText; href: string; rec?: boolean }[] = [
@@ -290,11 +290,11 @@ export function DownloadPage() {
 									<dd>
 										{zh ? (
 											<>
-												在 <a href="https://github.com/maomaochong-ai/centfox/releases" target="_blank" rel="noopener noreferrer">Releases</a> 查看变更与历史产物。
+												在 <a href="https://github.com/aicentos/centfox/releases" target="_blank" rel="noopener noreferrer">Releases</a> 查看变更与历史产物。
 											</>
 										) : (
 											<>
-												See <a href="https://github.com/maomaochong-ai/centfox/releases" target="_blank" rel="noopener noreferrer">Releases</a> for changelogs and past builds.
+												See <a href="https://github.com/aicentos/centfox/releases" target="_blank" rel="noopener noreferrer">Releases</a> for changelogs and past builds.
 											</>
 										)}
 									</dd>

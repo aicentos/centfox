@@ -17,7 +17,7 @@
 | `/features` | `pages/features.tsx` | Work / Coding 两档切换（默认 Work）：工作场景 tab + 邮件 mock；Work 下有丰富回答/批量队列/能力广场；Coding 下有内置 Git/插件生态 + SDK；两档共用并行工作流、主动澄清、工具箱 |
 | `/download` | `pages/download.tsx` | 居中首屏：服务商图标弧 + 大字「下载」+ 描边胶囊 + 版本 + 其他版本；其下平台矩阵、手机端、安装说明 |
 | `/about` | `pages/about.tsx` | 「大家好，我叫毛毛虫」开场 + 四个编号长文段（含行内引语）+ 千人千个 Agent + 收尾 CTA |
-| 文档 | 外链 | `https://docs.centfox.dev` |
+| 文档 | 外链 | `https://centfox.aicentos.com/docs` |
 
 路由表、标题与描述集中在 `src/app/router.ts`；新增页面要同时登记 `ROUTES`（运行时校验）与
 `vite.config.ts` 的 `ROUTES`（开发与预览服务器回落）。
@@ -84,7 +84,7 @@ website/
 - **升级版本号**（发版后）：由 `desktop-release` 自动跑 `scripts/release/bump-website-version.mjs`，改齐 4 个文件
   （`src/pages/download.tsx` 的 `DOWNLOAD_VERSION` 与产物链接、`package.json` 的 `version`、
   `test/download-target.test.ts` 的 `VERSION`）。只有手工补发时才需要自己跑（`--check` 可校对）
-- **下载链接**：指向 R2 直链 `https://dl.centfox.dev/app/v<版本>/<产物名>`，必须在产物上传完成后再改版本号，
+- **下载链接**：指向 R2 直链 `https://dl.aicentos.com/app/v<版本>/<产物名>`，必须在产物上传完成后再改版本号，
   否则链接 404。顺序见 [docs/release/desktop-release-runbook.md](../docs/release/desktop-release-runbook.md) 的「顺序不能换」
 
 ## 部署

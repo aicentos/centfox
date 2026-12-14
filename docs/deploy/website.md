@@ -5,7 +5,7 @@
 
 | 目标 | 状态 | 作用 |
 | --- | --- | --- |
-| Cloudflare Pages `centfox-website` | 始终执行 | 当前对外域名 `www.centfox.dev` / `centfox.dev` |
+| Cloudflare Pages `centfox-website` | 始终执行 | 当前对外域名 `centfox.aicentos.com` / `centfox.aicentos.com` |
 | Cloudflare R2 桶 | 桶名可解析时执行 | 可挂自定义域名的静态镜像，与 Pages 同一份产物 |
 
 两者的关系是「同一份内容投递两次」，不是主备切换：Pages 负责 SPA 回落，R2 只存文件。
@@ -80,7 +80,7 @@
 
 R2 桶绑定自定义域名后可以直接访问静态文件，但纯 R2 域名不做两件事：
 
-- **不解析目录索引**。`https://dl.centfox.dev/` 请求的是键为空的对象，实测回 404；`index.html`
+- **不解析目录索引**。`https://dl.aicentos.com/` 请求的是键为空的对象，实测回 404；`index.html`
   只能写全访问。
 - **不做 SPA 回落**。`/features`、`/download`、`/about` 这些路径在 R2 上并不存在对应对象，
   请求同样 404。

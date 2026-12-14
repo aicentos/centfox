@@ -20,7 +20,7 @@ test("refuses to build an installer whose packed version lost the update feed", 
 	await mkdir(resourcesDir, { recursive: true });
 	const publishConfig = resolveUpdatePublishConfig({
 		CENTFOX_UPDATE_PROVIDER: "generic",
-		CENTFOX_UPDATE_URL: "https://releases.centfox.dev/desktop/test",
+		CENTFOX_UPDATE_URL: "https://dl.aicentos.com/desktop/test",
 	});
 	assert.ok(publishConfig);
 

@@ -9,9 +9,9 @@ const roots = [];
 const fixtures = {
 	"website/src/pages/download.tsx": [
 		'export const DOWNLOAD_VERSION = "0.5.65";',
-		'<a href="https://dl.centfox.dev/app/v0.5.65/Centfox-0.5.65-arm64.dmg">dmg</a>',
+		'<a href="https://dl.aicentos.com/app/v0.5.65/Centfox-0.5.65-arm64.dmg">dmg</a>',
 		'<span>v0.5.65 · DMG</span>',
-		'<a href="https://dl.centfox.dev/app/v0.5.65/centfox_0.5.65_amd64.deb">deb</a>',
+		'<a href="https://dl.aicentos.com/app/v0.5.65/centfox_0.5.65_amd64.deb">deb</a>',
 		"",
 	].join("\n"),
 	"website/package.json": '{\n\t"name": "centfox-website",\n\t"version": "0.5.65"\n}\n',
@@ -52,7 +52,7 @@ describe("website download version", () => {
 		}
 		// 下载链接的目录和产物名都要跟着改，否则按钮指向不存在的对象。
 		expect(read(root, "website/src/pages/download.tsx")).toContain(
-			"https://dl.centfox.dev/app/v0.5.66/Centfox-0.5.66-arm64.dmg",
+			"https://dl.aicentos.com/app/v0.5.66/Centfox-0.5.66-arm64.dmg",
 		);
 		expect(readWebsiteVersion(root)).toBe("0.5.66");
 	});
@@ -82,7 +82,7 @@ describe("website download version", () => {
 		const root = fixtureRoot({
 			"website/package.json": '{\n\t"version": "0.5.64"\n}\n',
 			"website/test/download-target.test.ts": 'const VERSION = "0.5.64";\nexport { VERSION };\n',
-			"website/src/pages/download.tsx": 'export const DOWNLOAD_VERSION = "0.5.64";\n<a href="https://dl.centfox.dev/app/v0.5.64-4/a.dmg">dmg</a>\n',
+			"website/src/pages/download.tsx": 'export const DOWNLOAD_VERSION = "0.5.64";\n<a href="https://dl.aicentos.com/app/v0.5.64-4/a.dmg">dmg</a>\n',
 		});
 		expect(() => bumpWebsiteVersion({ version: "0.5.66", root })).toThrow(
 			/website\/src\/pages\/download\.tsx references other versions \(0\.5\.64-4\)/,

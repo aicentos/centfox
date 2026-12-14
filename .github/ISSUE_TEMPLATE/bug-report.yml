@@ -70,7 +70,7 @@ body:
     attributes:
       label: How did you install it?
       options:
-        - Official installer (centfox.dev)
+        - Official installer (centfox.aicentos.com)
         - Built from source (lite)
         - Built from source (full / CENTFOX_CLOUD_ENABLED)
         - Other

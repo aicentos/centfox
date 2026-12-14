@@ -223,12 +223,12 @@ export function SiteFooter() {
 								</ExternalLink>
 							</li>
 							<li>
-								<ExternalLink href="https://github.com/maomaochong-ai/centfox/issues" ariaLabel="Issues">
+								<ExternalLink href="https://github.com/aicentos/centfox/issues" ariaLabel="Issues">
 									<Icon.Issue />
 								</ExternalLink>
 							</li>
 							<li>
-								<a href="mailto:hello@centfox.dev" aria-label={zh ? "邮件联系" : "Email us"}>
+								<a href="mailto:hello@centfox.aicentos.com" aria-label={zh ? "邮件联系" : "Email us"}>
 									<Icon.Mail />
 								</a>
 							</li>
@@ -254,13 +254,13 @@ export function SiteFooter() {
 							<p className="footer__link-heading">{zh ? "资源" : "Resources"}</p>
 							<ul>
 								<li>
-									<ExternalLink href="https://docs.centfox.dev">{zh ? "文档" : "Docs"}</ExternalLink>
+									<ExternalLink href="https://centfox.aicentos.com/docs">{zh ? "文档" : "Docs"}</ExternalLink>
 								</li>
 								<li>
 									<ExternalLink href="https://github.com/maomaochong-ai/open-astravia">{zh ? "开源" : "Source"}</ExternalLink>
 								</li>
 								<li>
-									<ExternalLink href="https://github.com/maomaochong-ai/centfox/releases">{zh ? "更新日志" : "Changelog"}</ExternalLink>
+									<ExternalLink href="https://github.com/aicentos/centfox/releases">{zh ? "更新日志" : "Changelog"}</ExternalLink>
 								</li>
 							</ul>
 						</div>
@@ -271,10 +271,10 @@ export function SiteFooter() {
 									<Link to="/about">{zh ? "关于 Centfox" : "About Centfox"}</Link>
 								</li>
 								<li>
-									<ExternalLink href="https://github.com/maomaochong-ai/centfox/issues/new">{zh ? "联系我们" : "Contact us"}</ExternalLink>
+									<ExternalLink href="https://github.com/aicentos/centfox/issues/new">{zh ? "联系我们" : "Contact us"}</ExternalLink>
 								</li>
 								<li>
-									<ExternalLink href="https://github.com/maomaochong-ai/centfox/blob/main/LICENSE">Apache-2.0</ExternalLink>
+									<ExternalLink href="https://github.com/aicentos/centfox/blob/main/LICENSE">Apache-2.0</ExternalLink>
 								</li>
 							</ul>
 						</div>

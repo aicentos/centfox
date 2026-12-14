@@ -34,7 +34,7 @@ function routesPlugin(): Plugin {
 }
 
 /** 站点域名：sitemap 与 robots 里的绝对地址都用它。 */
-const SITE_URL = "https://www.centfox.dev";
+const SITE_URL = "https://centfox.aicentos.com";
 
 /**
  * robots.txt 与 sitemap.xml 在构建时生成，不入库。

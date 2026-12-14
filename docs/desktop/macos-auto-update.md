@@ -250,7 +250,7 @@ security find-identity -v -p codesigning        # 期望 1 valid identity
 ```dotenv
 # apps/desktop/.env.development
 CENTFOX_UPDATE_PROVIDER=generic
-CENTFOX_UPDATE_URL=https://releases.centfox.dev/desktop/test
+CENTFOX_UPDATE_URL=https://dl.aicentos.com/desktop/test
 ```
 
 ```bash
@@ -259,7 +259,7 @@ export CENTFOX_R2_ACCESS_KEY_ID=<access-key-id>
 export CENTFOX_R2_SECRET_ACCESS_KEY=<secret-access-key>
 export CENTFOX_R2_BUCKET=centfox-releases
 export CENTFOX_R2_PREFIX=desktop/test
-export CENTFOX_UPDATE_URL=https://releases.centfox.dev/desktop/test
+export CENTFOX_UPDATE_URL=https://dl.aicentos.com/desktop/test
 export CENTFOX_REQUIRE_MAC_SIGNATURE=1
 ```
 

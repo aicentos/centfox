@@ -28,7 +28,7 @@ describe("site URL helpers", () => {
 	});
 
 	it("prefers DOCS_SITE_URL without a trailing slash", () => {
-		expect(getSiteOrigin("https://docs.centfox.dev/")).toBe(DEFAULT_DOCS_SITE_URL);
+		expect(getSiteOrigin("https://centfox.aicentos.com/docs/")).toBe(DEFAULT_DOCS_SITE_URL);
 	});
 });
 
