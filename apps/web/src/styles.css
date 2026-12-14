@@ -1296,3 +1296,9 @@ select:focus {
 		border-left: none;
 	}
 }
+
+/* PWA 新版提示：复用 migration-banner 浮层，边框换品牌色。 */
+.update-banner {
+	border-color: var(--signal);
+	z-index: 45;
+}
