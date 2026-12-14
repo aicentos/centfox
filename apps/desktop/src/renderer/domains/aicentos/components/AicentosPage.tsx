@@ -1,6 +1,7 @@
 import { Button } from "@shared/components/ui/button";
 import { useTranslation } from "react-i18next";
 import { useAicentosPageModel } from "../hooks/useAicentosPageModel";
+import { ImportConfirmDialog } from "./ImportConfirmDialog";
 
 /**
  * 内嵌 Aicentos 中转站：登录、充值、管 key 都在应用内完成；
@@ -72,6 +73,12 @@ export function AicentosPage(): JSX.Element {
 					</div>
 				)}
 			</div>
+			<ImportConfirmDialog
+				pending={model.pendingImport}
+				onToggleProtocol={model.onToggleProtocol}
+				onConfirm={model.onConfirmImport}
+				onCancel={model.onCancelImport}
+			/>
 		</div>
 	);
 }

@@ -1,13 +1,17 @@
 {
 	"import": {
+		"cancel": "取消",
 		"confirm": "导入",
-		"confirmMessage": "将把 aicentos.com 的 Key「{{name}}」（{{key}}）导入 Centfox，自动配置 Aicentos 与 Aicentos Claude 两个服务商并拉取模型列表。",
+		"confirmMessage": "将把 aicentos.com 的 Key「{{name}}」（{{key}}）作为新增配置导入 Centfox，已有配置原样保留、不覆盖。请选择要导入的端点协议，确认后拉取模型列表。",
 		"confirmTitle": "导入 Aicentos Key",
-		"confirmUpdateMessage": "Aicentos 服务商已配置。将把 Key 更新为 aicentos.com 的「{{name}}」（{{key}}），并重新拉取模型列表，不会重复创建。",
 		"failedGeneric": "导入过程中出错，未保存任何配置，请重试。",
-		"failedModels": "用这把 Key 拉取 {{provider}} 模型列表失败，未保存任何配置。请确认 Key 已启用且有可用额度。",
+		"failedModels": "所选服务商都没拉到模型，未保存任何配置。{{detail}}。请确认 Key 已启用且有可用额度。",
 		"failedTitle": "导入失败",
-		"successMessage": "双服务商已启用，共拉取到 {{count}} 个模型。",
+		"protocolClaude": "Claude 格式",
+		"protocolHint": "端点协议（可多选）",
+		"protocolOpenai": "OpenAI 格式",
+		"successMessage": "已导入 {{providers}}，共拉取到 {{count}} 个模型。",
+		"successPartialMessage": "已导入 {{providers}}（共 {{count}} 个模型）；{{skipped}} 未拉到模型，已跳过——这把 Key 的分组可能不含该协议的模型。",
 		"successTitle": "Aicentos 已配置",
 		"unnamed": "未命名 Key",
 		"viewModels": "查看模型设置"

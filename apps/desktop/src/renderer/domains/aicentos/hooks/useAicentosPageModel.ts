@@ -1,20 +1,21 @@
-import { confirmDialogAtom } from "@shared/store/atoms";
 import { showToast } from "@shared/store/toast-atoms";
 import { useNavigate } from "@tanstack/react-router";
-import { useSetAtom } from "jotai";
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
 	AICENTOS_KEYS_URL,
 	AICENTOS_PARTITION,
-	AICENTOS_PRESET_IDS,
 	type AicentosImportRequest,
+	type AicentosPresetId,
+	collectImportOutcome,
+	describePresetFailure,
 	isAicentosOrigin,
 	maskKey,
 	mergeImportedProviders,
-	type PresetImportEntry,
+	type PresetImportAttempt,
+	type ProtocolSelection,
 	parseImportRequest,
-	planImport,
+	selectPresetIds,
 } from "../services/import-protocol";
 import { buildAicentosInjectScript, TAKE_PENDING_IMPORT_SCRIPT } from "../services/inject-script";
 
@@ -42,12 +43,20 @@ export interface AicentosPageModel {
 	onReload: () => void;
 	onOpenExternal: () => void;
 	onRetry: () => void;
+	/** 待确认的导入请求（确认框打开时非空），含脱敏 key 与协议选择。 */
+	pendingImport: {
+		name: string;
+		maskedKey: string;
+		selection: ProtocolSelection;
+	} | null;
+	onToggleProtocol: (protocol: keyof ProtocolSelection, checked: boolean) => void;
+	onConfirmImport: () => void;
+	onCancelImport: () => void;
 }
 
 export function useAicentosPageModel(): AicentosPageModel {
 	const { t } = useTranslation("aicentos");
 	const navigate = useNavigate();
-	const setConfirm = useSetAtom(confirmDialogAtom);
 	const webviewRef = useRef<AicentosWebviewElement | null>(null);
 	const readyRef = useRef(false);
 	const importingRef = useRef(false);
@@ -56,6 +65,9 @@ export function useAicentosPageModel(): AicentosPageModel {
 	const [canBack, setCanBack] = useState(false);
 	const [canForward, setCanForward] = useState(false);
 	const [currentUrl, setCurrentUrl] = useState(AICENTOS_KEYS_URL);
+	const [pending, setPending] = useState<{ request: AicentosImportRequest; selection: ProtocolSelection } | null>(
+		null,
+	);
 
 	const inject = useCallback((): void => {
 		const el = webviewRef.current;
@@ -70,7 +82,7 @@ export function useAicentosPageModel(): AicentosPageModel {
 	}, [t]);
 
 	const performImport = useCallback(
-		async (request: AicentosImportRequest): Promise<void> => {
+		async (request: AicentosImportRequest, presetIds: readonly AicentosPresetId[]): Promise<void> => {
 			if (importingRef.current) return;
 			importingRef.current = true;
 			try {
@@ -78,36 +90,68 @@ export function useAicentosPageModel(): AicentosPageModel {
 					window.centfox.models.get(),
 					window.centfox.models.listPresets(),
 				]);
-				const entries: PresetImportEntry[] = [];
-				for (const presetId of AICENTOS_PRESET_IDS) {
+				// 双预置同一把 key 两种协议，分组决定哪边有模型：两个都试，
+				// 至少一个拉到模型就保存成功的，失败的明示跳过；都失败才不落盘。
+				const attempts: PresetImportAttempt[] = [];
+				for (const presetId of presetIds) {
 					const preset = presets.providers.find((p) => p.id === presetId);
-					if (!preset) throw new Error(`preset missing: ${presetId}`);
-					// 填 key 即校验：拉不到模型一律不落盘（与设置页采纳预置同一口径）。
-					const fetched = await window.centfox.models.refreshPresetModels(presetId, request.key, preset.baseUrl);
-					if (fetched.error || fetched.models.length === 0) {
-						showToast({
-							variant: "error",
-							title: t("import.failedTitle"),
-							message: t("import.failedModels", { provider: preset.displayName }),
-							durationMs: 8000,
+					if (!preset) {
+						attempts.push({
+							id: presetId,
+							displayName: presetId,
+							icon: "",
+							api: "",
+							baseUrl: "",
+							fetched: { models: [], error: { code: "unknown-provider", params: { provider: presetId } } },
 						});
-						return;
+						continue;
 					}
-					entries.push({
+					let fetched: PresetImportAttempt["fetched"];
+					try {
+						fetched = await window.centfox.models.refreshPresetModels(presetId, request.key, preset.baseUrl);
+					} catch (err) {
+						fetched = {
+							models: [],
+							error: { code: "network", detail: err instanceof Error ? err.message : String(err) },
+						};
+					}
+					attempts.push({
 						id: presetId,
 						displayName: preset.displayName,
 						icon: preset.icon,
 						api: preset.api,
 						baseUrl: preset.baseUrl,
-						models: fetched.models,
+						fetched,
 					});
 				}
-				await window.centfox.models.set(mergeImportedProviders(config, request.key, entries));
+				const { entries, failures } = collectImportOutcome(attempts);
+				if (entries.length === 0) {
+					showToast({
+						variant: "error",
+						title: t("import.failedTitle"),
+						message: t("import.failedModels", { detail: failures.map(describePresetFailure).join("；") }),
+						durationMs: 8000,
+					});
+					return;
+				}
+				const merged = mergeImportedProviders(config, request.key, entries, {
+					name: request.name,
+					tokenId: request.tokenId,
+				});
+				await window.centfox.models.set(merged.config);
 				const modelCount = entries.reduce((sum, entry) => sum + entry.models.length, 0);
+				const providers = merged.created.map((entry) => entry.displayName).join("、");
 				showToast({
 					variant: "success",
 					title: t("import.successTitle"),
-					message: t("import.successMessage", { count: modelCount }),
+					message:
+						failures.length === 0
+							? t("import.successMessage", { providers, count: modelCount })
+							: t("import.successPartialMessage", {
+									providers,
+									count: modelCount,
+									skipped: failures.map((failure) => failure.displayName).join("、"),
+								}),
 					durationMs: 8000,
 					action: {
 						label: t("import.viewModels"),
@@ -128,29 +172,28 @@ export function useAicentosPageModel(): AicentosPageModel {
 		[navigate, t],
 	);
 
-	const handleImportRequest = useCallback(
-		async (request: AicentosImportRequest): Promise<void> => {
-			let alreadyConfigured = false;
-			try {
-				const config = await window.centfox.models.get();
-				alreadyConfigured = planImport(config).kind === "already-configured";
-			} catch {
-				// 读不到配置时按首次导入走，确认框仍然把关。
-			}
-			const name = request.name || t("import.unnamed");
-			setConfirm({
-				title: t("import.confirmTitle"),
-				message: alreadyConfigured
-					? t("import.confirmUpdateMessage", { name, key: maskKey(request.key) })
-					: t("import.confirmMessage", { name, key: maskKey(request.key) }),
-				confirmLabel: t("import.confirm"),
-				onConfirm: () => {
-					void performImport(request);
-				},
-			});
-		},
-		[performImport, setConfirm, t],
-	);
+	// 确认框不可跳过：先让用户选协议（默认两种都选），确认后才拉模型、新增配置。
+	const handleImportRequest = useCallback((request: AicentosImportRequest): void => {
+		setPending({ request, selection: { claude: true, openai: true } });
+	}, []);
+
+	const onToggleProtocol = useCallback((protocol: keyof ProtocolSelection, checked: boolean): void => {
+		setPending((prev) => (prev ? { ...prev, selection: { ...prev.selection, [protocol]: checked } } : prev));
+	}, []);
+
+	const onConfirmImport = useCallback((): void => {
+		setPending((prev) => {
+			if (!prev) return prev;
+			const presetIds = selectPresetIds(prev.selection);
+			if (presetIds.length === 0) return prev;
+			void performImport(prev.request, presetIds);
+			return null;
+		});
+	}, [performImport]);
+
+	const onCancelImport = useCallback((): void => {
+		setPending(null);
+	}, []);
 
 	useEffect(() => {
 		const el = webviewRef.current;
@@ -224,7 +267,7 @@ export function useAicentosPageModel(): AicentosPageModel {
 					if (!raw) return;
 					if (!isAicentosOrigin(el.getURL())) return;
 					const request = parseImportRequest(raw);
-					if (request) void handleImportRequest(request);
+					if (request) handleImportRequest(request);
 				})
 				.catch(() => undefined);
 		}, 600);
@@ -248,5 +291,15 @@ export function useAicentosPageModel(): AicentosPageModel {
 			setFailed(false);
 			webviewRef.current?.reload();
 		},
+		pendingImport: pending
+			? {
+					name: pending.request.name || t("import.unnamed"),
+					maskedKey: maskKey(pending.request.key),
+					selection: pending.selection,
+				}
+			: null,
+		onToggleProtocol,
+		onConfirmImport,
+		onCancelImport,
 	};
 }

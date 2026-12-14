@@ -161,37 +161,66 @@ function aicentosGuestMain(labels: AicentosInjectLabels): void {
 		return container;
 	}
 
+	/** 按钮样式只注入一次：浅蓝底蓝字小按钮，与 new-api 主色协调；深色靠 html.dark / 系统偏好切换。 */
+	function ensureButtonStyle(): void {
+		if (win.document.querySelector("style[data-centfox-import-style]")) return;
+		const style = win.document.createElement("style");
+		style.setAttribute("data-centfox-import-style", "");
+		style.textContent = [
+			".centfox-import-btn{display:inline-flex;align-items:center;gap:4px;height:24px;margin-left:6px;padding:0 8px;",
+			"border-radius:6px;border:1px solid rgba(47,107,255,.35);background:#eaf1ff;color:#2f6bff;",
+			"font-size:12px;line-height:1;font-weight:500;white-space:nowrap;cursor:pointer;vertical-align:middle;",
+			"transition:background .15s,color .15s,border-color .15s,opacity .15s}",
+			".centfox-import-btn:hover:not(:disabled){background:#2f6bff;color:#fff;border-color:#2f6bff}",
+			".centfox-import-btn:disabled{cursor:default;opacity:.75}",
+			".centfox-import-btn svg{width:12px;height:12px;flex:none}",
+			'.centfox-import-btn[data-state="imported"]{background:#e7f6ec;color:#1a9e4b;border-color:rgba(26,158,75,.4)}',
+			'.centfox-import-btn[data-state="failed"]{background:#fdecec;color:#d93a3a;border-color:rgba(217,58,58,.4)}',
+			"html.dark .centfox-import-btn{background:rgba(47,107,255,.18);color:#7aa5ff;border-color:rgba(122,165,255,.45)}",
+			"html.dark .centfox-import-btn:hover:not(:disabled){background:#2f6bff;color:#fff}",
+			'html.dark .centfox-import-btn[data-state="imported"]{background:rgba(26,158,75,.18);color:#4ade80;border-color:rgba(74,222,128,.4)}',
+			'html.dark .centfox-import-btn[data-state="failed"]{background:rgba(217,58,58,.18);color:#f87171;border-color:rgba(248,113,113,.4)}',
+			"@media (prefers-color-scheme:dark){html:not(.light) .centfox-import-btn{background:rgba(47,107,255,.18);color:#7aa5ff;border-color:rgba(122,165,255,.45)}",
+			"html:not(.light) .centfox-import-btn:hover:not(:disabled){background:#2f6bff;color:#fff}}",
+		].join("");
+		win.document.head.appendChild(style);
+	}
+
+	const DOWNLOAD_ICON =
+		'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 21h16"/></svg>';
+
+	function setButtonLabel(button: HTMLButtonElement, text: string, state: string): void {
+		button.setAttribute("data-state", state);
+		const label = button.querySelector("[data-centfox-import-label]");
+		if (label) label.textContent = text;
+	}
+
 	function injectButton(item: GuestTokenItem): void {
 		if (win.document.querySelector(`[${BUTTON_ATTR}="${item.id}"]`)) return;
 		const container = findRowContainer(item);
 		if (!container) return;
+		ensureButtonStyle();
 		const button = win.document.createElement("button");
 		button.type = "button";
+		button.className = "centfox-import-btn";
 		button.setAttribute(BUTTON_ATTR, String(item.id));
-		button.textContent = labels.import;
-		button.style.cssText = [
-			"margin-left:8px",
-			"padding:2px 10px",
-			"border-radius:999px",
-			"border:1px solid currentColor",
-			"background:transparent",
-			"color:inherit",
-			"font-size:12px",
-			"line-height:1.6",
-			"cursor:pointer",
-			"opacity:0.85",
-			"white-space:nowrap",
-		].join(";");
+		button.setAttribute("data-state", "idle");
+		// 内联下载图标 + 文案 span：状态切换只改 span，不丢图标。
+		button.innerHTML = `${DOWNLOAD_ICON}<span data-centfox-import-label></span>`;
+		setButtonLabel(button, labels.import, "idle");
 		button.addEventListener("click", () => {
 			void handleImport(item, button);
 		});
-		appendTarget(container).appendChild(button);
+		const target = appendTarget(container);
+		// 操作列不换行：按钮与行内图标同排对齐，不撑高行、不遮额度列（表格横向滚动）。
+		if (target.tagName === "TD") (target as HTMLElement).style.whiteSpace = "nowrap";
+		target.appendChild(button);
 	}
 
 	async function handleImport(item: GuestTokenItem, button: HTMLButtonElement): Promise<void> {
 		if (button.disabled) return;
 		button.disabled = true;
-		button.textContent = labels.importing;
+		setButtonLabel(button, labels.importing, "importing");
 		try {
 			const data = (await api(`/api/token/${item.id}/key`, { method: "POST" })) as { key?: unknown } | undefined;
 			if (!data || typeof data.key !== "string" || !data.key) throw new Error("empty key");
@@ -202,13 +231,13 @@ function aicentosGuestMain(labels: AicentosInjectLabels): void {
 				name: item.name,
 				tokenId: item.id,
 			};
-			button.textContent = labels.imported;
+			setButtonLabel(button, labels.imported, "imported");
 		} catch {
-			button.textContent = labels.failed;
+			setButtonLabel(button, labels.failed, "failed");
 		} finally {
 			win.setTimeout(() => {
 				button.disabled = false;
-				button.textContent = labels.import;
+				setButtonLabel(button, labels.import, "idle");
 			}, 3000);
 		}
 	}

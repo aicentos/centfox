@@ -1,13 +1,17 @@
 {
 	"import": {
+		"cancel": "Cancel",
 		"confirm": "Import",
-		"confirmMessage": "Import key “{{name}}” ({{key}}) from aicentos.com into Centfox. This configures both Aicentos and Aicentos Claude providers and fetches the model list.",
+		"confirmMessage": "Import key “{{name}}” ({{key}}) from aicentos.com as a new Centfox configuration. Existing configurations stay untouched. Choose the endpoint protocol(s) to import; models are fetched after you confirm.",
 		"confirmTitle": "Import Aicentos key",
-		"confirmUpdateMessage": "Aicentos providers are already configured. This updates the key to “{{name}}” ({{key}}) from aicentos.com and refetches models, without creating duplicates.",
 		"failedGeneric": "Something went wrong during import; nothing was saved. Please retry.",
-		"failedModels": "Fetching the {{provider}} model list with this key failed; nothing was saved. Make sure the key is enabled and has quota.",
+		"failedModels": "No selected provider returned models; nothing was saved. {{detail}}. Make sure the key is enabled and has quota.",
 		"failedTitle": "Import failed",
-		"successMessage": "Both providers are enabled with {{count}} models fetched.",
+		"protocolClaude": "Claude format",
+		"protocolHint": "Endpoint protocol (multiple allowed)",
+		"protocolOpenai": "OpenAI format",
+		"successMessage": "Imported {{providers}} with {{count}} models fetched.",
+		"successPartialMessage": "Imported {{providers}} ({{count}} models); {{skipped}} returned no models and was skipped — this key's group may not include models for that protocol.",
 		"successTitle": "Aicentos configured",
 		"unnamed": "Unnamed key",
 		"viewModels": "View model settings"
