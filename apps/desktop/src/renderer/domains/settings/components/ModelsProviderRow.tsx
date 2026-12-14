@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Button, cn } from "@centfox-org/ui";
 import { confirmDialogAtom } from "@shared/store/atoms";
 import { useSetAtom } from "jotai";
+import { resolveProviderIconSymbol } from "./provider-icon-symbol";
 import type { ModelsSettingsModel } from "./useModelsSettingsModel";
 
 /** 展开面板每次展示的模型数量；超出部分收进「查看更多」。 */
@@ -37,6 +38,7 @@ export function ModelsProviderRow({
 	useEffect(() => {
 		if (!isExpanded) setVisibleCount(MODEL_PAGE_SIZE);
 	}, [isExpanded]);
+	const iconSymbol = resolveProviderIconSymbol({ id: name, templateId: provider.templateId, icon: provider.icon });
 	const visibleModels = models.slice(0, visibleCount);
 	const remaining = models.length - visibleCount;
 	return (
@@ -59,8 +61,8 @@ export function ModelsProviderRow({
 						aria-hidden="true"
 					/>
 					<span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/60 bg-secondary/60">
-						{provider.icon ? (
-							<ProviderIcon symbol={provider.icon} className="h-5 w-5" />
+						{iconSymbol ? (
+							<ProviderIcon symbol={iconSymbol} className="h-5 w-5" />
 						) : (
 							<span className="icon-[mdi--server-outline] h-4 w-4 text-muted-foreground/70" aria-hidden="true" />
 						)}

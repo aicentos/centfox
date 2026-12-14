@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SETTINGS_SECTION } from "../registry";
 import { PresetProviderRow } from "./PresetProviderRow";
+import { isAicentosProvider } from "./provider-icon-symbol";
 import type { PresetProvidersSectionModel } from "./usePresetProvidersSectionModel";
 
 const VISIBILITY_KEY = "centfox.settings.visibleExtraPresets";
@@ -18,8 +19,7 @@ function readVisibleExtras(): Set<string> {
 }
 
 function isAicentos(row: PresetProvidersSectionModel["rows"][number]): boolean {
-	const template = row.templateId ?? row.id;
-	return template === "aicentos" || template === "aicentos-claude";
+	return isAicentosProvider(row);
 }
 
 export function PresetProvidersSectionView({ model }: { model: PresetProvidersSectionModel }): JSX.Element {
