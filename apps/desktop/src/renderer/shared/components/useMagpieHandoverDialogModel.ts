@@ -1,13 +1,13 @@
-import type { MagpieHandoverDialogViewLabels } from "@astravia-org/theme-ui/overlays";
+import type { MagpieHandoverDialogViewLabels } from "@centfox-org/theme-ui/overlays";
 import { magpieHandoverDialogAtom } from "@shared/store/magpie-handover-atoms";
 import { useAtom } from "jotai";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 /** 官方插件的包名:用户在 Magpie 插件页按它搜索。 */
-export const MAGPIE_PLUGIN_NAME = "magpie-astravia";
+export const MAGPIE_PLUGIN_NAME = "magpie-centfox";
 /** 插件自己的仓库:安装、版本要求与排错都写在那边的 README 里。 */
-export const MAGPIE_PLUGIN_REPO_URL = "https://github.com/maomaochong-ai/magpie-astravia#readme";
+export const MAGPIE_PLUGIN_REPO_URL = "https://github.com/maomaochong-ai/magpie-centfox#readme";
 const COPIED_RESET_MS = 1600;
 
 export interface MagpieHandoverDialogModel {
@@ -24,7 +24,7 @@ export interface MagpieHandoverDialogModel {
 
 /**
  * Magpie 接入说明弹窗。两种打开方式共用一个视图:
- * - 升级后首次启动:主进程删掉了旧版在 Astravia 里启用的 Magpie,这里领取那次提示并弹出;只给一次,窗口重新加载不会再弹。
+ * - 升级后首次启动:主进程删掉了旧版在 Centfox 里启用的 Magpie,这里领取那次提示并弹出;只给一次,窗口重新加载不会再弹。
  * - 设置里 Magpie 一行的「接入说明」按钮:只讲怎么接入,不提移除,也没有默认模型的提示。
  */
 export function useMagpieHandoverDialogModel(): MagpieHandoverDialogModel {
@@ -35,7 +35,7 @@ export function useMagpieHandoverDialogModel(): MagpieHandoverDialogModel {
 
 	useEffect(() => {
 		let cancelled = false;
-		window.astravia.models
+		window.centfox.models
 			.takeMagpieHandoverNotice()
 			.then((next) => {
 				if (!cancelled && next) {
@@ -66,7 +66,7 @@ export function useMagpieHandoverDialogModel(): MagpieHandoverDialogModel {
 			.catch(() => {});
 	}, []);
 	const onOpenGuide = useCallback(() => {
-		void window.astravia.shell.openExternal(MAGPIE_PLUGIN_REPO_URL).catch(() => {});
+		void window.centfox.shell.openExternal(MAGPIE_PLUGIN_REPO_URL).catch(() => {});
 	}, []);
 	const onClose = useCallback(() => setState(null), [setState]);
 	const upgrade = state?.reason === "upgrade";

@@ -53,7 +53,7 @@ vi.mock("../logger.js", () => ({
 vi.mock("./plugin-catalog.js", () => ({
 	listPlugins: () => [
 		{
-			id: "astravia-ui-design",
+			id: "centfox-ui-design",
 			enabled: true,
 			permissions: ["capture.offscreen"],
 			grantedPermissions: ["capture.offscreen"],
@@ -78,7 +78,7 @@ describe("离屏截图窗口不得持续逐帧绘制", () => {
 		["复用会话", { sessionKey: "design-raster:7788:0" }],
 		["一次性窗口", {}],
 	])("%s建窗后立即停绘", async (_label, extra) => {
-		await capturePluginOffscreen("astravia-ui-design", {
+		await capturePluginOffscreen("centfox-ui-design", {
 			url: "http://127.0.0.1:7788/",
 			width: 390,
 			height: 844,
@@ -98,7 +98,7 @@ describe("离屏截图窗口不得持续逐帧绘制", () => {
  */
 describe("离屏截图窗口的文档不进无障碍树", () => {
 	it("每次文档就绪都把文档标成 inert", async () => {
-		await capturePluginOffscreen("astravia-ui-design", {
+		await capturePluginOffscreen("centfox-ui-design", {
 			url: "http://127.0.0.1:7788/",
 			width: 390,
 			height: 844,

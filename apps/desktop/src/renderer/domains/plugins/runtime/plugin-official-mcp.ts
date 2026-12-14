@@ -1,10 +1,10 @@
-import type { PluginOfficialApi } from "@astravia-org/plugin-sdk";
+import type { PluginOfficialApi } from "@centfox-org/plugin-sdk";
 
 export function createOfficialMcpApi(
 	assertOfficial: () => void,
 	capabilitySessionId: string,
 ): PluginOfficialApi["mcp"] {
-	const mcp = window.astravia.plugins.internalCapabilities.mcp;
+	const mcp = window.centfox.plugins.internalCapabilities.mcp;
 	return {
 		list: async () => {
 			assertOfficial();

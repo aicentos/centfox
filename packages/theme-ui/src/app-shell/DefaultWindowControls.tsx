@@ -1,8 +1,8 @@
 import type { JSX } from "react";
-import { useThemeComponent } from "@astravia-org/theme-sdk";
-import type { WindowControlsComponentProps } from "@astravia-org/theme-sdk/app-shell";
-import { ButtonGroup, useInButtonGroup } from "@astravia-org/ui/button-group";
-import { cn } from "@astravia-org/ui/utils";
+import { useThemeComponent } from "@centfox-org/theme-sdk";
+import type { WindowControlsComponentProps } from "@centfox-org/theme-sdk/app-shell";
+import { ButtonGroup, useInButtonGroup } from "@centfox-org/ui/button-group";
+import { cn } from "@centfox-org/ui/utils";
 import { ThemeSurface } from "../appearance/ThemeSurface";
 import { WindowControlButton } from "./WindowControlButton";
 

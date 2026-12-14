@@ -1,5 +1,5 @@
-import type { TeamPublicationOperationRecord, TeamSessionDocument, TeamWorkItem } from "@astravia/agent-team";
-import type { ContextCompositionReport, HistoryEntry, SessionExecutionMode } from "@astravia/runtime-core";
+import type { TeamPublicationOperationRecord, TeamSessionDocument, TeamWorkItem } from "@centfox/agent-team";
+import type { ContextCompositionReport, HistoryEntry, SessionExecutionMode } from "@centfox/runtime-core";
 import type {
 	DesktopTeamConversationDisplay,
 	DesktopTeamMessageTimingProjection,

@@ -106,7 +106,7 @@ describe("Q&A note interaction", { timeout: 20_000 }, () => {
 			},
 		};
 		Object.assign(window, {
-			astravia: {
+			centfox: {
 				messageAnnotations: api,
 				session: { listSandboxGrants: async () => [] },
 				models: { get: async () => ({ providers: {} }), fetchRemote: async () => ({ providers: {} }) },

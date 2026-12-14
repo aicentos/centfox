@@ -1,5 +1,5 @@
 import type { JSX, ReactNode } from "react";
-import { Button, Popover, PopoverContent, PopoverTrigger, cn } from "@astravia-org/ui";
+import { Button, Popover, PopoverContent, PopoverTrigger, cn } from "@centfox-org/ui";
 
 export interface KnowledgeBaseSwitcherItemView {
 	readonly id: string;

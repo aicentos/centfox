@@ -3,7 +3,7 @@ import type {
 	RemoteInviteEnvelope,
 	RemoteSealed,
 	RemoteTransportHandlers,
-} from "@astravia/remote-control";
+} from "@centfox/remote-control";
 import {
 	FakeRelay,
 	FakeTransport,
@@ -17,7 +17,7 @@ import {
 	type RemoteHello,
 	readDevicePaired,
 	toBase64Url,
-} from "@astravia/remote-control";
+} from "@centfox/remote-control";
 import { describe, expect, it, vi } from "vitest";
 import type { DesktopConfig } from "../config/desktop-config-store.js";
 import type { CredentialRef } from "../credentials/credential-vault.js";
@@ -477,7 +477,7 @@ describe("DesktopRemoteAccessManager", () => {
 
 		release();
 		await vi.waitFor(() => expect(manager.getState().invite?.code?.status).toBe("ready"));
-		expect(manager.getState().invite?.qrText).toMatch(/^ASTRAVIA:\/\/PAIR\//);
+		expect(manager.getState().invite?.qrText).toMatch(/^CENTFOX:\/\/PAIR\//);
 		await manager.shutdown();
 	});
 

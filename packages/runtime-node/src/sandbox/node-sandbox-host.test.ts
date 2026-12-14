@@ -1,8 +1,8 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
-import type { SandboxShellGrant } from "@astravia/runtime-core/sandbox";
-import type { ForegroundCommandOperations } from "@astravia/runtime-tools";
+import type { SandboxShellGrant } from "@centfox/runtime-core/sandbox";
+import type { ForegroundCommandOperations } from "@centfox/runtime-tools";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildWindowsSandboxPolicy } from "./commands/windows-policy.js";
 import { findLinuxBubblewrapBinary, resolveLinuxBubblewrapPath } from "./executables.js";
@@ -30,7 +30,7 @@ describe("Node sandbox host", () => {
 	});
 
 	it("selects configured, bundled and system Bubblewrap without an external which command", async () => {
-		const root = await mkdtemp(join(tmpdir(), "astravia-sandbox-binaries-"));
+		const root = await mkdtemp(join(tmpdir(), "centfox-sandbox-binaries-"));
 		const cwd = vi.spyOn(process, "cwd").mockReturnValue(root);
 		try {
 			const bin = join(root, "bin");
@@ -41,12 +41,12 @@ describe("Node sandbox host", () => {
 			await writeFile(system, "", { mode: 0o755 });
 			await writeFile(bundledPath, "", { mode: 0o755 });
 			vi.stubEnv("PATH", [root, bin].join(delimiter));
-			vi.stubEnv("ASTRAVIA_LINUX_BWRAP_PATH", "");
+			vi.stubEnv("CENTFOX_LINUX_BWRAP_PATH", "");
 
 			expect(resolveLinuxBubblewrapPath()).toBe(system);
 			expect(findLinuxBubblewrapBinary({ bundledPath })).toEqual({ path: bundledPath, backend: "bundled-bwrap" });
 
-			vi.stubEnv("ASTRAVIA_LINUX_BWRAP_PATH", "bwrap");
+			vi.stubEnv("CENTFOX_LINUX_BWRAP_PATH", "bwrap");
 			expect(findLinuxBubblewrapBinary({ bundledPath })).toEqual({ path: system, backend: "system-bwrap" });
 			vi.stubEnv("PATH", bin);
 			expect(resolveLinuxBubblewrapPath("./bundled")).toBe(bundledPath);
@@ -59,8 +59,8 @@ describe("Node sandbox host", () => {
 	});
 
 	it("resolves workspace boundaries and propagates shell grants through the Node context", async () => {
-		const workspace = await mkdtemp(join(tmpdir(), "astravia-node-sandbox-workspace-"));
-		const outside = await mkdtemp(join(tmpdir(), "astravia-node-sandbox-outside-"));
+		const workspace = await mkdtemp(join(tmpdir(), "centfox-node-sandbox-workspace-"));
+		const outside = await mkdtemp(join(tmpdir(), "centfox-node-sandbox-outside-"));
 		try {
 			const host = createNodeSandboxHost({ platform: "win32", commandOperations: createOperations() });
 			if (!host) throw new Error("Missing Node sandbox host");
@@ -95,7 +95,7 @@ describe("Node sandbox host", () => {
 		expect(policy.allowNetwork).toBe(false);
 		expect(policy.allowReadRoots).toEqual(expect.arrayContaining([cwd, tempRoot, grantRoot]));
 		expect(policy.allowWriteRoots).toEqual(expect.arrayContaining([cwd, tempRoot, grantRoot]));
-		expect(policy.denyReadRoots).toContain(resolve("C:/Users/test/AppData/Roaming/Astravia"));
+		expect(policy.denyReadRoots).toContain(resolve("C:/Users/test/AppData/Roaming/Centfox"));
 		expect(policy.denyWriteRoots).toEqual(policy.denyReadRoots);
 		expect(policy.allowReadRoots).toContain(
 			dirname(resolve("C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe")),

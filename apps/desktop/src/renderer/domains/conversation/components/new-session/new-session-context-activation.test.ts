@@ -1,14 +1,14 @@
-import type { AgentProfile, TeamDefinition } from "@astravia/agent-team";
-import { pluginBlueprintId } from "@astravia/agent-team";
+import type { AgentProfile, TeamDefinition } from "@centfox/agent-team";
+import { pluginBlueprintId } from "@centfox/agent-team";
 import type { RegisteredNewSessionContext } from "@shared/store/plugin-atoms";
 import { describe, expect, it } from "vitest";
 import { resolveNewSessionContexts } from "./new-session-context-activation";
 
 function contribution(overrides: Partial<RegisteredNewSessionContext> = {}): RegisteredNewSessionContext {
 	return {
-		pluginId: "astravia-ui-design",
-		pluginName: "Astravia 设计",
-		contextId: "astravia-ui-design:design-resources",
+		pluginId: "centfox-ui-design",
+		pluginName: "Centfox 设计",
+		contextId: "centfox-ui-design:design-resources",
 		label: "设计资源",
 		activateWhen: { agents: ["designer"] },
 		width: "input",
@@ -53,7 +53,7 @@ function team(memberProfileIds: readonly string[]): TeamDefinition {
 	};
 }
 
-const DESIGNER_BLUEPRINT = pluginBlueprintId("astravia-ui-design", "designer");
+const DESIGNER_BLUEPRINT = pluginBlueprintId("centfox-ui-design", "designer");
 
 describe("new session context activation", () => {
 	it("activates when the selected agent is one the plugin contributed", () => {
@@ -115,13 +115,13 @@ describe("new session context activation", () => {
 
 	it("activates on a mentioned skill and reports which ones matched", () => {
 		const active = resolveNewSessionContexts({
-			contributions: [contribution({ activateWhen: { skills: ["astravia-ui-design"] } })],
-			mentionedSkills: ["astravia-ui-design", "something-else"],
+			contributions: [contribution({ activateWhen: { skills: ["centfox-ui-design"] } })],
+			mentionedSkills: ["centfox-ui-design", "something-else"],
 		});
 
 		expect(active).toHaveLength(1);
 		expect(active[0]?.strength).toBe("mention");
-		expect(active[0]?.mentionedSkills).toEqual(["astravia-ui-design"]);
+		expect(active[0]?.mentionedSkills).toEqual(["centfox-ui-design"]);
 	});
 
 	it("orders the selected target's plugin ahead of a merely mentioned one", () => {
@@ -139,14 +139,14 @@ describe("new session context activation", () => {
 		});
 
 		expect(active.map((entry) => entry.contribution.contextId)).toEqual([
-			"astravia-ui-design:design-resources",
+			"centfox-ui-design:design-resources",
 			"another-plugin:notes",
 		]);
 	});
 
 	it("keeps one plugin's several tabs adjacent and in registration order", () => {
-		const first = contribution({ contextId: "astravia-ui-design:a", order: 0 });
-		const second = contribution({ contextId: "astravia-ui-design:b", order: 1 });
+		const first = contribution({ contextId: "centfox-ui-design:a", order: 0 });
+		const second = contribution({ contextId: "centfox-ui-design:b", order: 1 });
 
 		const active = resolveNewSessionContexts({
 			contributions: [second, first],
@@ -154,8 +154,8 @@ describe("new session context activation", () => {
 		});
 
 		expect(active.map((entry) => entry.contribution.contextId)).toEqual([
-			"astravia-ui-design:a",
-			"astravia-ui-design:b",
+			"centfox-ui-design:a",
+			"centfox-ui-design:b",
 		]);
 	});
 });

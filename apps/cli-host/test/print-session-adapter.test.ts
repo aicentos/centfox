@@ -6,9 +6,9 @@ import {
 	CODING_AGENT_TODO_OBSERVATION,
 	type CodingAgentSubagentSnapshot,
 	type TodoItem,
-} from "@astravia/coding-agent/session-extensions";
-import type { SessionEvent } from "@astravia/runtime-core";
-import { sessionExtensionObservation } from "@astravia/runtime-core/session-extensions";
+} from "@centfox/coding-agent/session-extensions";
+import type { SessionEvent } from "@centfox/runtime-core";
+import { sessionExtensionObservation } from "@centfox/runtime-core/session-extensions";
 import { describe, expect, it } from "vitest";
 import { mapSupplementalSessionEvent } from "../src/print-session-adapter.js";
 

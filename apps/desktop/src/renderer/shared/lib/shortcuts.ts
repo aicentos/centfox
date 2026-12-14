@@ -27,7 +27,7 @@ export type { ShortcutActionDef } from "@/shared/shortcuts";
 /** @deprecated 使用 ShortcutBindings；保留别名避免旧 import 断裂。 */
 export type ShortcutMap = ShortcutBindings;
 
-const LEGACY_STORAGE_KEY = "astravia-shortcuts";
+const LEGACY_STORAGE_KEY = "centfox-shortcuts";
 
 function bindingsAsRecord(bindings: ShortcutBindings): Record<string, string> {
 	const out: Record<string, string> = {};
@@ -57,7 +57,7 @@ function clearLegacyLocalStorage(): void {
 
 /** 从 desktop-config 加载；若为空则迁移旧 localStorage 一次。 */
 export async function loadShortcutBindings(): Promise<ShortcutBindings> {
-	const config = await window.astravia.config.get();
+	const config = await window.centfox.config.get();
 	const fromConfig = normalizeShortcutBindings(config.shortcuts?.bindings ?? {});
 	if (Object.keys(fromConfig).length > 0) {
 		clearLegacyLocalStorage();
@@ -65,7 +65,7 @@ export async function loadShortcutBindings(): Promise<ShortcutBindings> {
 	}
 	const legacy = readLegacyLocalStorage();
 	if (Object.keys(legacy).length > 0) {
-		await window.astravia.config.set({ shortcuts: { bindings: bindingsAsRecord(legacy) } });
+		await window.centfox.config.set({ shortcuts: { bindings: bindingsAsRecord(legacy) } });
 		clearLegacyLocalStorage();
 		return legacy;
 	}
@@ -76,7 +76,7 @@ export async function loadShortcutBindings(): Promise<ShortcutBindings> {
 /** 整表写入自定义绑定（空对象 = 全部默认）。 */
 export async function saveShortcutBindings(bindings: ShortcutBindings): Promise<void> {
 	const normalized = normalizeShortcutBindings(bindings);
-	await window.astravia.config.set({ shortcuts: { bindings: bindingsAsRecord(normalized) } });
+	await window.centfox.config.set({ shortcuts: { bindings: bindingsAsRecord(normalized) } });
 }
 
 export function getEffectiveShortcut(actionId: string, customMap: ShortcutBindings): string {

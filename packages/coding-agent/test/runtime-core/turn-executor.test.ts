@@ -1,4 +1,4 @@
-import type { RuntimeSession } from "@astravia/runtime-core";
+import type { RuntimeSession } from "@centfox/runtime-core";
 import { describe, expect, it, vi } from "vitest";
 import {
 	type CodingAgentTurnExecutor,

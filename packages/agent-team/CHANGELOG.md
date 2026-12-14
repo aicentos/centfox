@@ -1,4 +1,4 @@
-# @astravia/agent-team
+# @centfox/agent-team
 
 ## [Unreleased]
 

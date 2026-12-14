@@ -4,7 +4,7 @@ import {
 	type RuntimeHostOptions,
 	type RuntimeQueuePromptIfRunningOutcome,
 	type RuntimeTurnPromptOutcome,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 import { getAvailableLinuxBubblewrapPath, getAvailableMacosSandboxExecPath } from "../sandbox/capability.js";
 import { resolveWindowsSandboxHostBinary } from "../sandbox/windows-binary-resolver.js";
 

@@ -1,4 +1,4 @@
-// Package protocol defines the wire format spoken between the Astravia desktop
+// Package protocol defines the wire format spoken between the Centfox desktop
 // app and the helper running on a remote project host.
 //
 // Framing is newline-delimited JSON over the SSH channel's stdio. Binary

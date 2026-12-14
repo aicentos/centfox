@@ -1,4 +1,4 @@
-import { SettingsAiAssistButtonView } from "@astravia-org/theme-ui/settings";
+import { SettingsAiAssistButtonView } from "@centfox-org/theme-ui/settings";
 import { useTranslation } from "react-i18next";
 
 export interface SettingsAiAssistButtonProps {

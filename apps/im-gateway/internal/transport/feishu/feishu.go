@@ -55,8 +55,8 @@ import (
 	larkim "github.com/larksuite/oapi-sdk-go/v3/service/im/v1"
 	larkws "github.com/larksuite/oapi-sdk-go/v3/ws"
 
-	"astravia-im-gateway/internal/transport"
-	"astravia-im-gateway/internal/transport/inbox"
+	"centfox-im-gateway/internal/transport"
+	"centfox-im-gateway/internal/transport/inbox"
 )
 
 // MaxInboundAttachmentBytes caps a single inbound media we will download +

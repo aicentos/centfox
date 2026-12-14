@@ -1,4 +1,4 @@
-import type { SessionContextRecord } from "@astravia/runtime-core/kernel";
+import type { SessionContextRecord } from "@centfox/runtime-core/kernel";
 import type {
 	TeamCompactionReference,
 	TeamContextImportRecord,

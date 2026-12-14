@@ -1,11 +1,11 @@
-import type { Api, Model } from "@astravia/ai";
+import type { Api, Model } from "@centfox/ai";
 import {
 	type RuntimeHostSessionAssembly,
 	RuntimeObservationHub,
 	type RuntimeSessionCreateRequest,
-} from "@astravia/runtime-core";
-import type { SessionContextRecord } from "@astravia/runtime-core/kernel";
-import type { McpRuntimeToolSource, McpRuntimeToolView } from "@astravia/runtime-mcp";
+} from "@centfox/runtime-core";
+import type { SessionContextRecord } from "@centfox/runtime-core/kernel";
+import type { McpRuntimeToolSource, McpRuntimeToolView } from "@centfox/runtime-mcp";
 import { describe, expect, it, vi } from "vitest";
 import type {
 	CodingAgentRuntimeComposition,

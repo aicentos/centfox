@@ -1,4 +1,4 @@
-import type { OAuthCredentials, OAuthLoginCallbacks, OAuthProviderId, OAuthProviderInterface } from "@astravia/ai";
+import type { OAuthCredentials, OAuthLoginCallbacks, OAuthProviderId, OAuthProviderInterface } from "@centfox/ai";
 
 export type ApiKeyCredential = {
 	readonly type: "api_key";

@@ -101,8 +101,8 @@ describe("AppActionRuntime logging", () => {
 
 describe("development approval policy", () => {
 	it("does not invoke the approval broker for a write action in dev", async () => {
-		vi.stubEnv("ASTRAVIA_CONFIG_DIR", ".astravia-dev");
-		vi.stubEnv("ASTRAVIA_DEV_AUTO_APPROVE_ACTIONS", "1");
+		vi.stubEnv("CENTFOX_CONFIG_DIR", ".centfox-dev");
+		vi.stubEnv("CENTFOX_DEV_AUTO_APPROVE_ACTIONS", "1");
 		const approvalRequester = { request: vi.fn(async () => ({ approved: false })) };
 		const run = vi.fn(async () => ({ status: "ok" as const }));
 		try {
@@ -128,13 +128,13 @@ describe("development approval policy", () => {
 		expect(
 			shouldBypassActionApproval(
 				{ source: "local-server" },
-				{ ASTRAVIA_CONFIG_DIR: ".astravia-dev", ASTRAVIA_DEV_AUTO_APPROVE_ACTIONS: "1" },
+				{ CENTFOX_CONFIG_DIR: ".centfox-dev", CENTFOX_DEV_AUTO_APPROVE_ACTIONS: "1" },
 			),
 		).toBe(true);
 		expect(
 			shouldBypassActionApproval(
 				{ source: "local-server" },
-				{ ASTRAVIA_CONFIG_DIR: ".astravia-dev", ASTRAVIA_DEV_AUTO_APPROVE_ACTIONS: "0" },
+				{ CENTFOX_CONFIG_DIR: ".centfox-dev", CENTFOX_DEV_AUTO_APPROVE_ACTIONS: "0" },
 			),
 		).toBe(false);
 	});
@@ -143,13 +143,13 @@ describe("development approval policy", () => {
 		expect(
 			shouldBypassActionApproval(
 				{ source: "local-server" },
-				{ ASTRAVIA_CONFIG_DIR: ".astravia", ASTRAVIA_DEV_AUTO_APPROVE_ACTIONS: "1" },
+				{ CENTFOX_CONFIG_DIR: ".centfox", CENTFOX_DEV_AUTO_APPROVE_ACTIONS: "1" },
 			),
 		).toBe(false);
 		expect(
 			shouldBypassActionApproval(
 				{ source: "internal" },
-				{ ASTRAVIA_CONFIG_DIR: ".astravia-dev", ASTRAVIA_DEV_AUTO_APPROVE_ACTIONS: "1" },
+				{ CENTFOX_CONFIG_DIR: ".centfox-dev", CENTFOX_DEV_AUTO_APPROVE_ACTIONS: "1" },
 			),
 		).toBe(false);
 	});

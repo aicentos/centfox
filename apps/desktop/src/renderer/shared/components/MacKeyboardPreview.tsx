@@ -1,2 +1,2 @@
-export type { MacKeyId, MacKeyboardPreviewProps } from "@astravia-org/theme-ui/shared";
-export { MacKeyboardPreview } from "@astravia-org/theme-ui/shared";
+export type { MacKeyId, MacKeyboardPreviewProps } from "@centfox-org/theme-ui/shared";
+export { MacKeyboardPreview } from "@centfox-org/theme-ui/shared";

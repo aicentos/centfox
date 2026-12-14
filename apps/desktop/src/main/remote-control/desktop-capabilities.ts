@@ -1,4 +1,4 @@
-import type { RemoteCapabilities } from "@astravia/remote-control";
+import type { RemoteCapabilities } from "@centfox/remote-control";
 
 /**
  * What this desktop tells every phone in its handshake, on the LAN and through

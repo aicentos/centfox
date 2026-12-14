@@ -1,5 +1,5 @@
-import { isSshProjectUri } from "@astravia/ssh-transport/project-uri";
-import { getFileIcon } from "@astravia-org/theme-ui/shared/fileIcons";
+import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
+import { getFileIcon } from "@centfox-org/theme-ui/shared/fileIcons";
 import { activeSessionCwdAtom, useOpenFilePreview } from "@shared/hooks/useOpenFilePreview";
 import { resolveLocalFilePath } from "@shared/lib/resolve-local-file-path";
 import type { RendererMarkdownModel } from "@shared/models/renderer-markdown-model";
@@ -39,12 +39,12 @@ export function useRendererMarkdownModel(
 		(path: string) => {
 			const resolved = resolveLocalFilePath(path, cwd);
 			// showItemInFolder 遇到不存在的路径会静默无反应，先确认文件还在。
-			void window.astravia.fs
+			void window.centfox.fs
 				.stat(resolved)
 				.catch(() => null)
 				.then((stat) => {
 					if (stat) {
-						void window.astravia.shell.showItemInFolder(resolved);
+						void window.centfox.shell.showItemInFolder(resolved);
 						return;
 					}
 					showToast({ variant: "warning", message: t("markdown.fileMissing", { path: resolved }) });
@@ -62,7 +62,7 @@ export function useRendererMarkdownModel(
 				openUrlInWorkspace({ workspaceId, url });
 				return;
 			}
-			void window.astravia.shell.openExternal(url).catch((error: unknown) => {
+			void window.centfox.shell.openExternal(url).catch((error: unknown) => {
 				console.warn("[markdown] open external link failed", error);
 			});
 		},

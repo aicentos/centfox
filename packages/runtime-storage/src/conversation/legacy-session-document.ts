@@ -3,7 +3,7 @@ import type {
 	ConversationDocumentCompactionEntry,
 	ConversationDocumentEntry,
 	ConversationDocumentEntryBase,
-} from "@astravia/runtime-core/conversation";
+} from "@centfox/runtime-core/conversation";
 import { Type } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 

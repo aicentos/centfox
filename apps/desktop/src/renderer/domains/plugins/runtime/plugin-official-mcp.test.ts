@@ -18,7 +18,7 @@ describe("createOfficialMcpApi", () => {
 		};
 		Object.defineProperty(globalThis, "window", {
 			configurable: true,
-			value: { astravia: { plugins: { internalCapabilities: { mcp } } } },
+			value: { centfox: { plugins: { internalCapabilities: { mcp } } } },
 		});
 		const assertOfficial = vi.fn();
 		const api = createOfficialMcpApi(assertOfficial, "capability-session");

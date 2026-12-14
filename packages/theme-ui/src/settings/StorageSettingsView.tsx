@@ -1,5 +1,5 @@
-import { Button } from "@astravia-org/ui/button";
-import { cn } from "@astravia-org/ui/utils";
+import { Button } from "@centfox-org/ui/button";
+import { cn } from "@centfox-org/ui/utils";
 import { type JSX, type ReactNode, useId, useState } from "react";
 import { formatFileSize } from "../knowledge/types";
 import { SegmentedControl } from "../shared/SegmentedControl";
@@ -70,7 +70,7 @@ export interface StorageSettingsViewProps {
 		readonly shares: readonly StorageShareView[];
 	} | null;
 	readonly cleanActions: readonly StorageCleanActionView[];
-	/** 需要 Astravia 判断才能清理的体积说明；没有时不显示。 */
+	/** 需要 Centfox 判断才能清理的体积说明；没有时不显示。 */
 	readonly assistPotential: string | null;
 	readonly explorer: StorageExplorerProps["explorer"];
 	readonly scanning: boolean;

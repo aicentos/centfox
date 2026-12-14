@@ -3,10 +3,10 @@ import { parseDebugCommand, runDebugCommand } from "./debug-command.js";
 import { type RunAgentCliOptions, runAgentCli } from "./run-agent-cli.js";
 
 const HELP_TEXT = `Usage:
-  astravia [options] [@files...] [messages...]
-  astravia action <subcommand> [options]
-  astravia debug <subcommand> [options]
-  astravia agent [options] [@files...] [messages...]
+  centfox [options] [@files...] [messages...]
+  centfox action <subcommand> [options]
+  centfox debug <subcommand> [options]
+  centfox agent [options] [@files...] [messages...]
 
 Options:
   -h, --help            Show this help text.
@@ -21,9 +21,9 @@ Commands:
   debug run             Run a Debug capability.
   agent                 Run the coding agent explicitly.
 
-Run "astravia agent --help" for coding-agent options.
-Run "astravia action --help" for GUI action options.
-Run "astravia debug --help" for development Debug options.
+Run "centfox agent --help" for coding-agent options.
+Run "centfox action --help" for GUI action options.
+Run "centfox debug --help" for development Debug options.
 `;
 
 function isTopLevelHelp(argv: string[]): boolean {

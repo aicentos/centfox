@@ -37,8 +37,8 @@ async function isValidLayoutRoot(root, expectedVersion) {
 		const manifest = JSON.parse(await readFile(join(root, "current.json"), "utf8"));
 		if (manifest?.version !== expectedVersion) return false;
 		await Promise.all([
-			assertNonEmptyFile(join(root, "Astravia.exe")),
-			assertNonEmptyFile(join(root, "versions", expectedVersion, "Astravia.exe")),
+			assertNonEmptyFile(join(root, "Centfox.exe")),
+			assertNonEmptyFile(join(root, "versions", expectedVersion, "Centfox.exe")),
 			assertNonEmptyFile(join(root, "versions", expectedVersion, "resources", "app.asar")),
 			// MSI 与 ZIP 曾经没有这张表，装上后应用内更新一律 ENOENT；缺了就当包不合格。
 			assertNonEmptyFile(join(root, "versions", expectedVersion, "resources", "app-update.yml")),
@@ -98,7 +98,7 @@ export async function verifyWindowsPackages({ releaseDir = defaultReleaseDir } =
 	const zipPath = join(releaseDir, zipFileName);
 	await Promise.all([assertNonEmptyFile(msiPath), assertNonEmptyFile(zipPath)]);
 
-	const extractionRoot = await mkdtemp(join(tmpdir(), "astravia-windows-packages-"));
+	const extractionRoot = await mkdtemp(join(tmpdir(), "centfox-windows-packages-"));
 	const msiRoot = join(extractionRoot, "msi");
 	const zipRoot = join(extractionRoot, "zip");
 	await Promise.all([mkdir(msiRoot, { recursive: true }), mkdir(zipRoot, { recursive: true })]);

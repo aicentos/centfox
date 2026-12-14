@@ -1,4 +1,4 @@
-import type { RuntimeToolDefinition } from "@astravia/runtime-core/kernel";
+import type { RuntimeToolDefinition } from "@centfox/runtime-core/kernel";
 
 /**
  * 工具披露策略（ADR-0208 第二段）：哪些工具每轮都下发，哪些只在索引里占一行。

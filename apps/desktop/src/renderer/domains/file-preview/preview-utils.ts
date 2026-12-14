@@ -1,5 +1,5 @@
-import type { FilePreviewItem } from "@astravia-org/theme-ui/file-preview";
-import { getExtension } from "@astravia-org/theme-ui/file-preview/types";
+import type { FilePreviewItem } from "@centfox-org/theme-ui/file-preview";
+import { getExtension } from "@centfox-org/theme-ui/file-preview/types";
 
 const TEXT_EXTENSIONS = new Set([
 	"md",

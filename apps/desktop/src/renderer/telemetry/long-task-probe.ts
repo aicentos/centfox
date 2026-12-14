@@ -9,14 +9,14 @@
  *
  * 开发构建默认开启；生产构建默认关闭，但保留一个显式开关：用户在「诊断」里遇到渲染层
  * 卡顿却拿不到证据时，可以在开发者工具里执行一次
- * `localStorage.setItem("astravia:diagnostics:long-task-probe", "1")`，刷新后生效。
+ * `localStorage.setItem("centfox:diagnostics:long-task-probe", "1")`，刷新后生效。
  * 探针自身是浏览器原生观察者，不额外计时。记录通过宿主通道交主进程写进诊断日志，
  * 随「导出诊断包」一起回收。
  */
 
 const DEFAULT_LONG_TASK_THRESHOLD_MS = 50;
 /** 生产构建的显式开关键；值等于 "1" 时启用。 */
-export const LONG_TASK_PROBE_STORAGE_KEY = "astravia:diagnostics:long-task-probe";
+export const LONG_TASK_PROBE_STORAGE_KEY = "centfox:diagnostics:long-task-probe";
 /** attribution 容器名里最长的两个 URL 段，够定位「哪个脚本」又不会太长。 */
 const MAX_ATTRIBUTION_URL_SEGMENTS = 2;
 

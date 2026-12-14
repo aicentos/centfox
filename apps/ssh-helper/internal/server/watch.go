@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"astravia-ssh-helper/internal/protocol"
+	"centfox-ssh-helper/internal/protocol"
 )
 
 // watcher reports changes to the directories the file tree has open.

@@ -1,4 +1,4 @@
-import type { PluginMediaInputSource } from "@astravia-org/plugin-sdk";
+import type { PluginMediaInputSource } from "@centfox-org/plugin-sdk";
 
 export type ContentGenerationModeId =
 	| "text-to-image"

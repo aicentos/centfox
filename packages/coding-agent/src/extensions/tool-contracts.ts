@@ -1,4 +1,4 @@
-import type { AgentToolResult, AgentToolUpdateCallback } from "@astravia/agent-core";
+import type { AgentToolResult, AgentToolUpdateCallback } from "@centfox/agent-core";
 import type { Static, TSchema } from "@sinclair/typebox";
 import type { ConversationScenario } from "../profiles/index.js";
 import type { Theme } from "../theme/index.js";

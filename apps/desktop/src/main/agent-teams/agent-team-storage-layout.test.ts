@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { codingAgentSessionShardPath } from "@astravia/coding-agent/bootstrap";
+import { codingAgentSessionShardPath } from "@centfox/coding-agent/bootstrap";
 import { afterEach, describe, expect, it } from "vitest";
 import {
 	createAgentTeamStorageKey,
@@ -27,9 +27,9 @@ describe("Agent Team storage layout", () => {
 	});
 
 	it("moves legacy definitions, workspaces and session references into layout v2", async () => {
-		const astraviaHome = await mkdtemp(join(tmpdir(), "astravia-agent-team-migration-"));
-		temporaryDirectories.push(astraviaHome);
-		const root = join(astraviaHome, "agent-teams");
+		const centfoxHome = await mkdtemp(join(tmpdir(), "centfox-agent-team-migration-"));
+		temporaryDirectories.push(centfoxHome);
+		const root = join(centfoxHome, "agent-teams");
 		const teamId = "builtin:team:dev";
 		const migratedTeamId = "2f631500-0d58-4458-a595-9e403affa08e";
 		const teamName = "研发团队";
@@ -73,7 +73,7 @@ describe("Agent Team storage layout", () => {
 		await writeFile(join(legacyAgentRoot, "description.md"), "Agent description", "utf8");
 		await writeFile(join(oldCwd, "artifact.txt"), "workspace data", "utf8");
 
-		const agentDir = join(astraviaHome, "agent");
+		const agentDir = join(centfoxHome, "agent");
 		const oldShard = codingAgentSessionShardPath(oldCwd, agentDir);
 		const oldSessionPath = join(oldShard, "session.conversation.jsonl");
 		await mkdir(oldShard, { recursive: true });
@@ -103,7 +103,7 @@ describe("Agent Team storage layout", () => {
 			"utf8",
 		);
 		await writeFile(
-			join(astraviaHome, "conversation-ownership.v1.json"),
+			join(centfoxHome, "conversation-ownership.v1.json"),
 			JSON.stringify({ records: [{ sessionPath: oldSessionPath }] }),
 			"utf8",
 		);
@@ -158,7 +158,7 @@ describe("Agent Team storage layout", () => {
 		expect(lines[2]).toMatchObject({ event: { message: { content: oldCwd } } });
 		// An exact retired id in message content is still user text, not a structured identity reference.
 		expect(lines[3]).toMatchObject({ event: { message: { content: teamId } } });
-		expect(JSON.parse(await readFile(join(astraviaHome, "conversation-ownership.v1.json"), "utf8"))).toEqual({
+		expect(JSON.parse(await readFile(join(centfoxHome, "conversation-ownership.v1.json"), "utf8"))).toEqual({
 			records: [{ sessionPath: newSessionPath }],
 		});
 
@@ -174,10 +174,10 @@ describe("Agent Team storage layout", () => {
 	});
 
 	it("keeps a deleted Team workspace as an explicit orphan", async () => {
-		const astraviaHome = await mkdtemp(join(tmpdir(), "astravia-agent-team-orphan-"));
-		temporaryDirectories.push(astraviaHome);
-		const root = join(astraviaHome, "agent-teams");
-		const teamId = "builtin:team:astravia";
+		const centfoxHome = await mkdtemp(join(tmpdir(), "centfox-agent-team-orphan-"));
+		temporaryDirectories.push(centfoxHome);
+		const root = join(centfoxHome, "agent-teams");
+		const teamId = "builtin:team:centfox";
 		const legacyRoot = join(root, encodeURIComponent(teamId));
 		await mkdir(join(legacyRoot, "workspace"), { recursive: true });
 		await writeFile(join(root, "index.json"), JSON.stringify({ schemaVersion: 1, revision: 1 }), "utf8");
@@ -190,7 +190,7 @@ describe("Agent Team storage layout", () => {
 			root,
 			".orphaned",
 			"workspaces",
-			`${createAgentTeamStorageKey("Astravia Team", migratedTeamId)}--percent`,
+			`${createAgentTeamStorageKey("Centfox Team", migratedTeamId)}--percent`,
 		);
 		expect(await readFile(join(orphanRoot, "kept.txt"), "utf8")).toBe("keep");
 		expect(existsSync(legacyRoot)).toBe(false);

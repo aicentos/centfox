@@ -3,7 +3,7 @@ import type {
 	PluginCliProviderApi,
 	PluginCommandSpawnExit,
 	PluginCommandSpawnHandle,
-} from "@astravia-org/plugin-sdk";
+} from "@centfox-org/plugin-sdk";
 import type { InstalledPlugin } from "@preload/api";
 
 const exitListeners = new Map<string, Set<(exit: PluginCommandSpawnExit) => void>>();
@@ -12,7 +12,7 @@ let exitSubscriptionInstalled = false;
 function ensureExitSubscription(): void {
 	if (exitSubscriptionInstalled) return;
 	exitSubscriptionInstalled = true;
-	window.astravia.plugins.onCliProviderSpawnExit((event) => {
+	window.centfox.plugins.onCliProviderSpawnExit((event) => {
 		const listeners = exitListeners.get(event.spawnId);
 		if (!listeners) return;
 		exitListeners.delete(event.spawnId);
@@ -31,20 +31,20 @@ export function createPluginCliProviderApi(
 		return providerId;
 	};
 	return {
-		getStatus: (providerId) => window.astravia.plugins.getCliProviderStatus(plugin.id, assertDeclared(providerId)),
+		getStatus: (providerId) => window.centfox.plugins.getCliProviderStatus(plugin.id, assertDeclared(providerId)),
 		onStatusChanged: (listener): Disposable => {
-			const unsubscribe = window.astravia.plugins.onCliProviderStatusChanged((event) => {
+			const unsubscribe = window.centfox.plugins.onCliProviderStatusChanged((event) => {
 				if (event.pluginId === plugin.id) listener(event.status);
 			});
 			disposers.push(unsubscribe);
 			return { dispose: unsubscribe };
 		},
-		retry: (providerId) => window.astravia.plugins.retryCliProvider(plugin.id, assertDeclared(providerId)),
+		retry: (providerId) => window.centfox.plugins.retryCliProvider(plugin.id, assertDeclared(providerId)),
 		run: (providerId, args, options) =>
-			window.astravia.plugins.runCliProvider(plugin.id, assertDeclared(providerId), args ?? [], options),
+			window.centfox.plugins.runCliProvider(plugin.id, assertDeclared(providerId), args ?? [], options),
 		spawn: async (providerId, args, options): Promise<PluginCommandSpawnHandle> => {
 			ensureExitSubscription();
-			const result = await window.astravia.plugins.spawnCliProvider(
+			const result = await window.centfox.plugins.spawnCliProvider(
 				plugin.id,
 				assertDeclared(providerId),
 				args ?? [],
@@ -54,14 +54,14 @@ export function createPluginCliProviderApi(
 			const stop = async (): Promise<void> => {
 				if (stopped) return;
 				stopped = true;
-				await window.astravia.plugins.stopCliProviderSpawn(plugin.id, result.spawnId);
+				await window.centfox.plugins.stopCliProviderSpawn(plugin.id, result.spawnId);
 			};
 			disposers.push(() => void stop());
 			return {
 				spawnId: result.spawnId,
 				pid: result.pid,
 				stop,
-				status: () => window.astravia.plugins.getCliProviderSpawnStatus(plugin.id, result.spawnId),
+				status: () => window.centfox.plugins.getCliProviderSpawnStatus(plugin.id, result.spawnId),
 				onExit: (listener) => {
 					const listeners = exitListeners.get(result.spawnId) ?? new Set();
 					listeners.add(listener);

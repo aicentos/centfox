@@ -2,9 +2,9 @@ import { spawn, spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, isAbsolute, join, resolve as resolvePath } from "node:path";
-import { getAstraviaHomePath } from "@astravia/action-rpc";
-import type { SandboxShellGrant } from "@astravia/runtime-core/sandbox";
-import type { ForegroundCommandOperations } from "@astravia/runtime-tools";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
+import type { SandboxShellGrant } from "@centfox/runtime-core/sandbox";
+import type { ForegroundCommandOperations } from "@centfox/runtime-tools";
 import { getSandboxShellGrant } from "../sandbox-permissions.js";
 import type { NodeSandboxEnvironment, NodeSandboxShell } from "./contracts.js";
 import { resolveGitGlobalConfig } from "./git-config.js";
@@ -26,13 +26,13 @@ const LINUX_ENV_WHITELIST = [
 	"PIP_TRUSTED_HOST",
 	"PIP_CONFIG_FILE",
 	"PIP_CACHE_DIR",
-	"ASTRAVIA_HOME",
-	"ASTRAVIA_ACTION_RPC_ENDPOINT_FILE",
-	"ASTRAVIA_DESKTOP_EXE",
-	"ASTRAVIA_CLI_APP_PATH",
+	"CENTFOX_HOME",
+	"CENTFOX_ACTION_RPC_ENDPOINT_FILE",
+	"CENTFOX_DESKTOP_EXE",
+	"CENTFOX_CLI_APP_PATH",
 ] as const;
-const SANDBOX_HOME = "/tmp/astravia-home";
-const SANDBOX_BIN_DIR = "/astravia-bin";
+const SANDBOX_HOME = "/tmp/centfox-home";
+const SANDBOX_BIN_DIR = "/centfox-bin";
 const STANDARD_READ_ONLY_ROOTS = ["/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc"] as const;
 
 export interface LinuxBubblewrapCommandOptions {
@@ -64,7 +64,7 @@ function findOnPathUnix(binary: string): string | undefined {
 }
 
 export function resolveLinuxBubblewrapPath(explicitPath?: string): string {
-	const explicitCandidates = [explicitPath, process.env.ASTRAVIA_LINUX_BWRAP_PATH].filter(
+	const explicitCandidates = [explicitPath, process.env.CENTFOX_LINUX_BWRAP_PATH].filter(
 		(value): value is string => typeof value === "string" && value.trim().length > 0,
 	);
 	for (const candidate of explicitCandidates) {
@@ -79,7 +79,7 @@ export function resolveLinuxBubblewrapPath(explicitPath?: string): string {
 	}
 	const searched = [...explicitCandidates, ...pathCandidates].map((item) => `  - ${item}`).join("\n");
 	throw new Error(
-		"Linux sandbox requires bubblewrap. Install `bwrap`/`bubblewrap` or set ASTRAVIA_LINUX_BWRAP_PATH." +
+		"Linux sandbox requires bubblewrap. Install `bwrap`/`bubblewrap` or set CENTFOX_LINUX_BWRAP_PATH." +
 			`\nSearched:\n${searched}`,
 	);
 }
@@ -156,11 +156,11 @@ function collectEnvReadOnlyMounts(env: NodeSandboxEnvironment | undefined): {
 		existingDir(env?.NPM_CONFIG_CACHE ?? process.env.NPM_CONFIG_CACHE),
 		existingDir(env?.PIP_CACHE_DIR ?? process.env.PIP_CACHE_DIR),
 	].filter((path): path is string => path !== undefined);
-	const astraviaHome = env?.ASTRAVIA_HOME ?? process.env.ASTRAVIA_HOME;
+	const centfoxHome = env?.CENTFOX_HOME ?? process.env.CENTFOX_HOME;
 	const endpointFile =
-		env?.ASTRAVIA_ACTION_RPC_ENDPOINT_FILE ??
-		process.env.ASTRAVIA_ACTION_RPC_ENDPOINT_FILE ??
-		(astraviaHome ? join(astraviaHome, "action-server.json") : undefined);
+		env?.CENTFOX_ACTION_RPC_ENDPOINT_FILE ??
+		process.env.CENTFOX_ACTION_RPC_ENDPOINT_FILE ??
+		(centfoxHome ? join(centfoxHome, "action-server.json") : undefined);
 	const files = [
 		env?.npm_config_userconfig ?? process.env.npm_config_userconfig,
 		env?.NPM_CONFIG_USERCONFIG ?? process.env.NPM_CONFIG_USERCONFIG,
@@ -173,47 +173,47 @@ function collectEnvReadOnlyMounts(env: NodeSandboxEnvironment | undefined): {
 	return { dirs, files };
 }
 
-function readConfiguredAstraviaPaths(env: NodeSandboxEnvironment | undefined): {
-	readonly astraviaAppPath?: string;
-	readonly astraviaCliAppPath?: string;
+function readConfiguredCentfoxPaths(env: NodeSandboxEnvironment | undefined): {
+	readonly centfoxAppPath?: string;
+	readonly centfoxCliAppPath?: string;
 } {
-	const configPath = join(env?.ASTRAVIA_HOME ?? getAstraviaHomePath(), "desktop-config.json");
+	const configPath = join(env?.CENTFOX_HOME ?? getCentfoxHomePath(), "desktop-config.json");
 	try {
 		const parsed = JSON.parse(readFileSync(configPath, "utf-8")) as {
-			astraviaAppPath?: unknown;
-			astraviaCliAppPath?: unknown;
+			centfoxAppPath?: unknown;
+			centfoxCliAppPath?: unknown;
 		};
 		return {
-			astraviaAppPath: typeof parsed.astraviaAppPath === "string" ? parsed.astraviaAppPath : undefined,
-			astraviaCliAppPath: typeof parsed.astraviaCliAppPath === "string" ? parsed.astraviaCliAppPath : undefined,
+			centfoxAppPath: typeof parsed.centfoxAppPath === "string" ? parsed.centfoxAppPath : undefined,
+			centfoxCliAppPath: typeof parsed.centfoxCliAppPath === "string" ? parsed.centfoxCliAppPath : undefined,
 		};
 	} catch {
 		return {};
 	}
 }
 
-function resolveAstraviaDesktopExe(env: NodeSandboxEnvironment | undefined): string | undefined {
+function resolveCentfoxDesktopExe(env: NodeSandboxEnvironment | undefined): string | undefined {
 	return existingFile(
-		env?.ASTRAVIA_DESKTOP_EXE ?? process.env.ASTRAVIA_DESKTOP_EXE ?? readConfiguredAstraviaPaths(env).astraviaAppPath,
+		env?.CENTFOX_DESKTOP_EXE ?? process.env.CENTFOX_DESKTOP_EXE ?? readConfiguredCentfoxPaths(env).centfoxAppPath,
 	);
 }
 
-function resolveAstraviaCliAppPath(env: NodeSandboxEnvironment | undefined): string | undefined {
+function resolveCentfoxCliAppPath(env: NodeSandboxEnvironment | undefined): string | undefined {
 	return existingFile(
-		env?.ASTRAVIA_CLI_APP_PATH ??
-			process.env.ASTRAVIA_CLI_APP_PATH ??
-			readConfiguredAstraviaPaths(env).astraviaCliAppPath,
+		env?.CENTFOX_CLI_APP_PATH ??
+			process.env.CENTFOX_CLI_APP_PATH ??
+			readConfiguredCentfoxPaths(env).centfoxCliAppPath,
 	);
 }
 
-function createAstraviaCliShim(
+function createCentfoxCliShim(
 	env: NodeSandboxEnvironment | undefined,
 ): { readonly hostDir: string; readonly hostPath: string } | undefined {
-	const astraviaCliAppPath = resolveAstraviaCliAppPath(env);
-	if (!astraviaCliAppPath) return undefined;
-	const hostDir = mkdtempSync(join(tmpdir(), "astravia-linux-sandbox-bin-"));
-	const hostPath = join(hostDir, "astravia");
-	writeFileSync(hostPath, ["#!/usr/bin/env sh", `exec "${astraviaCliAppPath}" "$@"`, ""].join("\n"), "utf8");
+	const centfoxCliAppPath = resolveCentfoxCliAppPath(env);
+	if (!centfoxCliAppPath) return undefined;
+	const hostDir = mkdtempSync(join(tmpdir(), "centfox-linux-sandbox-bin-"));
+	const hostPath = join(hostDir, "centfox");
+	writeFileSync(hostPath, ["#!/usr/bin/env sh", `exec "${centfoxCliAppPath}" "$@"`, ""].join("\n"), "utf8");
 	chmodSync(hostPath, 0o755);
 	return { hostDir, hostPath };
 }
@@ -224,7 +224,7 @@ export function buildLinuxSandboxArgs(
 	shell: NodeSandboxShell,
 	env: NodeSandboxEnvironment | undefined,
 	grant: SandboxShellGrant | undefined,
-	astraviaCliShimPath: string | undefined,
+	centfoxCliShimPath: string | undefined,
 ): string[] {
 	const args: string[] = ["--die-with-parent", "--new-session", "--unshare-pid", "--unshare-ipc", "--unshare-uts"];
 	const createdDirs = new Set<string>();
@@ -236,10 +236,10 @@ export function buildLinuxSandboxArgs(
 		mountedRoots.add(root);
 	}
 	const readOnlyMounts = collectEnvReadOnlyMounts(env);
-	const astraviaDesktopExe = resolveAstraviaDesktopExe(env);
-	const astraviaCliAppPath = resolveAstraviaCliAppPath(env);
-	const astraviaDesktopExeDir = astraviaDesktopExe ? resolvePath(astraviaDesktopExe, "..") : undefined;
-	const astraviaCliAppDir = astraviaCliAppPath ? resolvePath(astraviaCliAppPath, "..") : undefined;
+	const centfoxDesktopExe = resolveCentfoxDesktopExe(env);
+	const centfoxCliAppPath = resolveCentfoxCliAppPath(env);
+	const centfoxDesktopExeDir = centfoxDesktopExe ? resolvePath(centfoxDesktopExe, "..") : undefined;
+	const centfoxCliAppDir = centfoxCliAppPath ? resolvePath(centfoxCliAppPath, "..") : undefined;
 	for (const root of Array.from(new Set([...collectPathDirs(env), ...readOnlyMounts.dirs]))) {
 		if (mountedRoots.has(root)) continue;
 		appendParentDirs(args, root, createdDirs);
@@ -255,14 +255,14 @@ export function buildLinuxSandboxArgs(
 	args.push("--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp");
 	appendParentDirs(args, cwd, new Set());
 	args.push("--bind", cwd, cwd);
-	for (const root of [astraviaDesktopExeDir, astraviaCliAppDir]) {
+	for (const root of [centfoxDesktopExeDir, centfoxCliAppDir]) {
 		if (!root || mountedRoots.has(root)) continue;
 		appendParentDirs(args, root, createdDirs);
 		args.push("--ro-bind", root, root);
 		mountedRoots.add(root);
 	}
-	if (astraviaCliShimPath)
-		args.push("--dir", SANDBOX_BIN_DIR, "--ro-bind", astraviaCliShimPath, `${SANDBOX_BIN_DIR}/astravia`);
+	if (centfoxCliShimPath)
+		args.push("--dir", SANDBOX_BIN_DIR, "--ro-bind", centfoxCliShimPath, `${SANDBOX_BIN_DIR}/centfox`);
 	for (const root of grant?.allowWriteRoots ?? []) {
 		const normalizedRoot = resolvePath(root);
 		if (!existsSync(normalizedRoot) || mountedRoots.has(normalizedRoot)) continue;
@@ -273,7 +273,7 @@ export function buildLinuxSandboxArgs(
 	args.push("--dir", SANDBOX_HOME);
 
 	const baseEnv = env ?? process.env;
-	const pathValue = astraviaCliShimPath
+	const pathValue = centfoxCliShimPath
 		? [SANDBOX_BIN_DIR, baseEnv.PATH].filter((value): value is string => Boolean(value)).join(delimiter)
 		: baseEnv.PATH;
 	args.push("--clearenv");
@@ -281,10 +281,10 @@ export function buildLinuxSandboxArgs(
 		const value =
 			key === "PATH"
 				? pathValue
-				: key === "ASTRAVIA_DESKTOP_EXE"
-					? astraviaDesktopExe
-					: key === "ASTRAVIA_CLI_APP_PATH"
-						? astraviaCliAppPath
+				: key === "CENTFOX_DESKTOP_EXE"
+					? centfoxDesktopExe
+					: key === "CENTFOX_CLI_APP_PATH"
+						? centfoxCliAppPath
 						: baseEnv[key];
 		if (typeof value === "string" && value.length > 0) args.push("--setenv", key, value);
 	}
@@ -305,14 +305,14 @@ export function createLinuxBubblewrapCommandOperations(
 		exec: (command, cwd, { onData, signal, timeout, env }) =>
 			new Promise<{ exitCode: number | null }>((resolve, reject) => {
 				if (!existsSync(cwd)) return reject(new Error(`Working directory does not exist: ${cwd}`));
-				const astraviaCliShim = createAstraviaCliShim(env);
+				const centfoxCliShim = createCentfoxCliShim(env);
 				const args = buildLinuxSandboxArgs(
 					command,
 					cwd,
 					shell,
 					env,
 					getSandboxShellGrant(cwd),
-					astraviaCliShim?.hostPath,
+					centfoxCliShim?.hostPath,
 				);
 				const child = spawn(bubblewrapPath, args, { cwd, detached: true, stdio: ["ignore", "pipe", "pipe"] });
 				let timedOut = false;
@@ -333,7 +333,7 @@ export function createLinuxBubblewrapCommandOperations(
 				const cleanup = () => {
 					if (timeoutHandle) clearTimeout(timeoutHandle);
 					signal?.removeEventListener("abort", onAbort);
-					if (astraviaCliShim) rmSync(astraviaCliShim.hostDir, { recursive: true, force: true });
+					if (centfoxCliShim) rmSync(centfoxCliShim.hostDir, { recursive: true, force: true });
 				};
 				child.on("error", (error) => {
 					cleanup();

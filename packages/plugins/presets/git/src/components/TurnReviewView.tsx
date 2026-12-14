@@ -1,6 +1,6 @@
 import type { DiffLineAnnotation, SelectedLineRange } from "@pierre/diffs";
-import { useTranslation } from "@astravia-org/plugin-sdk";
-import { Button } from "@astravia-org/ui";
+import { useTranslation } from "@centfox-org/plugin-sdk";
+import { Button } from "@centfox-org/ui";
 import type { KeyboardEvent } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { turnFileVersions } from "../git/fileVersions";
@@ -27,7 +27,7 @@ const LIST_DEFAULT_WIDTH = 280;
 const LIST_MIN_WIDTH = 180;
 const DIFF_RESERVED_WIDTH = 260;
 /** Shared with the changes view, so both diffs open in the layout last picked. */
-const DIFF_STYLE_KEY = "astravia-git-diff-style";
+const DIFF_STYLE_KEY = "centfox-git-diff-style";
 
 type AnnotationData = { kind: "comment"; comment: ReviewComment } | { kind: "draft"; range: CommentRange };
 

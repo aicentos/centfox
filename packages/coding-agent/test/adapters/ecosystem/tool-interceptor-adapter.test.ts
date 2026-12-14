@@ -1,12 +1,12 @@
-import type { AgentTool } from "@astravia/agent-core";
+import type { AgentTool } from "@centfox/agent-core";
 import {
 	type EcosystemHookAdapter,
 	type EcosystemHookEvent,
 	EcosystemHookRuntime,
 	emptyHookDispatchOutcome,
 	type HookDispatchOutcome,
-} from "@astravia/ecosystem-adapter/hooks";
-import type { RuntimeToolDefinition } from "@astravia/runtime-core/kernel";
+} from "@centfox/ecosystem-adapter/hooks";
+import type { RuntimeToolDefinition } from "@centfox/runtime-core/kernel";
 import { type TSchema, Type } from "@sinclair/typebox";
 import { describe, expect, it, vi } from "vitest";
 import {

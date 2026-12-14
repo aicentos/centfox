@@ -5,7 +5,7 @@ import type {
 	ShortcutBindingResetResult,
 	ShortcutBindingsResult,
 	ShortcutSettings,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 import { BrowserWindow } from "electron";
 import {
 	findShortcutBindingConflict,

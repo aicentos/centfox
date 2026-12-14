@@ -1,43 +1,43 @@
 import { federation, type ModuleFederationOptions } from "@module-federation/vite";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { parsePluginManifest } from "@astravia-org/plugin-sdk/manifest";
+import { parsePluginManifest } from "@centfox-org/plugin-sdk/manifest";
 import type { Plugin, PluginOption } from "vite";
 import {
-	createAstraviaPluginDevPlugins,
-	isAstraviaPluginDevServer,
-	ASTRAVIA_PLUGIN_DEV_ENTRY_ID,
+	createCentfoxPluginDevPlugins,
+	isCentfoxPluginDevServer,
+	CENTFOX_PLUGIN_DEV_ENTRY_ID,
 } from "./dev-vite-plugins.js";
 import { createPluginBuildWarningFilter } from "./build-warning-filter.js";
 import { createHostThemeBridgePlugin } from "./host-theme.js";
-import { type CreateAstraviaPluginPackageOptions, createAstraviaPluginPackage } from "./pack.js";
+import { type CreateCentfoxPluginPackageOptions, createCentfoxPluginPackage } from "./pack.js";
 import { assertPluginPermissionContract } from "./permission-contract.js";
 import { createPluginStyleScopePlugin } from "./style-scope.js";
 import { createPluginLoggerBindingPlugin } from "./plugin-logger.js";
 
-const SHARED_REACT_COMMONJS_BRIDGE_ID = "virtual:astravia-plugin-shared-react-commonjs";
+const SHARED_REACT_COMMONJS_BRIDGE_ID = "virtual:centfox-plugin-shared-react-commonjs";
 const RESOLVED_SHARED_REACT_COMMONJS_BRIDGE_ID = `\0${SHARED_REACT_COMMONJS_BRIDGE_ID}`;
 const STATIC_REACT_REQUIRE_PATTERN = /\brequire\s*\(\s*(["'])react\1\s*\)/gu;
 
-export interface AstraviaPluginPackageOptions extends Omit<CreateAstraviaPluginPackageOptions, "rootDir" | "distDir"> {
+export interface CentfoxPluginPackageOptions extends Omit<CreateCentfoxPluginPackageOptions, "rootDir" | "distDir"> {
 	enabled?: boolean;
 }
 
-export interface AstraviaPluginFederationOptions {
+export interface CentfoxPluginFederationOptions {
 	name: string;
 	expose?: string;
 	entry?: string;
 	manifestFileName?: string;
 	remoteEntryFileName?: string;
-	/** Share the host design-system primitives exposed by `@astravia-org/ui`. */
+	/** Share the host design-system primitives exposed by `@centfox-org/ui`. */
 	hostUi?: boolean;
-	/** Share the narrow host UI contract exposed by `@astravia-org/theme-ui/plugin-ui`. */
+	/** Share the narrow host UI contract exposed by `@centfox-org/theme-ui/plugin-ui`. */
 	hostThemeUi?: boolean;
 	shared?: ModuleFederationOptions["shared"];
-	package?: boolean | AstraviaPluginPackageOptions;
+	package?: boolean | CentfoxPluginPackageOptions;
 }
 
-export function createAstraviaPluginFederationConfig(options: AstraviaPluginFederationOptions): ModuleFederationOptions {
+export function createCentfoxPluginFederationConfig(options: CentfoxPluginFederationOptions): ModuleFederationOptions {
 	const expose = options.expose ?? "./plugin";
 	const entry = options.entry ?? "./src/index.tsx";
 	return {
@@ -51,7 +51,7 @@ export function createAstraviaPluginFederationConfig(options: AstraviaPluginFede
 		},
 		dts: false,
 		shared: {
-			"@astravia-org/plugin-sdk": {
+			"@centfox-org/plugin-sdk": {
 				singleton: true,
 				import: false,
 				requiredVersion: "*",
@@ -75,7 +75,7 @@ export function createAstraviaPluginFederationConfig(options: AstraviaPluginFede
 			...(options.hostUi
 				? {
 						// Host design-system primitives; runtime provided by desktop-app share scope.
-						"@astravia-org/ui": {
+						"@centfox-org/ui": {
 							singleton: true,
 							import: false,
 							requiredVersion: "*",
@@ -85,7 +85,7 @@ export function createAstraviaPluginFederationConfig(options: AstraviaPluginFede
 			...(options.hostThemeUi
 				? {
 						// Host-built UI components (model selector, …); opt in to keep unrelated plugins decoupled.
-						"@astravia-org/theme-ui/plugin-ui": {
+						"@centfox-org/theme-ui/plugin-ui": {
 							singleton: true,
 							import: false,
 							requiredVersion: "*",
@@ -97,9 +97,9 @@ export function createAstraviaPluginFederationConfig(options: AstraviaPluginFede
 	};
 }
 
-function createBuildDefaultsPlugin(entry: string, options: Pick<AstraviaPluginFederationOptions, "hostUi">): Plugin {
+function createBuildDefaultsPlugin(entry: string, options: Pick<CentfoxPluginFederationOptions, "hostUi">): Plugin {
 	return {
-		name: "astravia-plugin-build-defaults",
+		name: "centfox-plugin-build-defaults",
 		apply: "build",
 		config() {
 			return {
@@ -111,18 +111,18 @@ function createBuildDefaultsPlugin(entry: string, options: Pick<AstraviaPluginFe
 					assetsInlineLimit: 32 * 1024,
 					rollupOptions: {
 						input: entry,
-						// Host-provided singletons (see desktop-app plugin-shared-modules + astravia-host protocol).
+						// Host-provided singletons (see desktop-app plugin-shared-modules + centfox-host protocol).
 						external: [
-							"@astravia-org/plugin-sdk",
+							"@centfox-org/plugin-sdk",
 							...(options.hostUi
 								? [
-										"@astravia-org/ui",
+										"@centfox-org/ui",
 										// 旧源码名仍映射到宿主；已构建的旧 remote 则由 Desktop share scope 兼容。
-										"@astravia/ui",
+										"@centfox/ui",
 									]
 								: []),
-							"@astravia-org/theme-ui/plugin-ui",
-							"@astravia/theme-ui/plugin-ui",
+							"@centfox-org/theme-ui/plugin-ui",
+							"@centfox/theme-ui/plugin-ui",
 						],
 						output: {
 							assetFileNames(assetInfo) {
@@ -131,11 +131,11 @@ function createBuildDefaultsPlugin(entry: string, options: Pick<AstraviaPluginFe
 									: "assets/[name]-[hash][extname]";
 							},
 							paths: {
-								"@astravia-org/plugin-sdk": "astravia-host://plugin-sdk",
-								"@astravia-org/ui": "astravia-host://ui",
-								"@astravia/ui": "astravia-host://ui",
-								"@astravia-org/theme-ui/plugin-ui": "astravia-host://theme-ui-plugin",
-								"@astravia/theme-ui/plugin-ui": "astravia-host://theme-ui-plugin",
+								"@centfox-org/plugin-sdk": "centfox-host://plugin-sdk",
+								"@centfox-org/ui": "centfox-host://ui",
+								"@centfox/ui": "centfox-host://ui",
+								"@centfox-org/theme-ui/plugin-ui": "centfox-host://theme-ui-plugin",
+								"@centfox/theme-ui/plugin-ui": "centfox-host://theme-ui-plugin",
 							},
 						},
 					},
@@ -150,7 +150,7 @@ function createBuildDefaultsPlugin(entry: string, options: Pick<AstraviaPluginFe
 // bindings stable when dependencies such as use-sync-external-store are bundled.
 function createSharedReactCommonJsBridgePlugin(): Plugin {
 	return {
-		name: "astravia-plugin-shared-react-commonjs-bridge",
+		name: "centfox-plugin-shared-react-commonjs-bridge",
 		apply: "build",
 		enforce: "pre",
 		transform(code) {
@@ -175,13 +175,13 @@ export default React;
 	};
 }
 
-function createPackagePlugin(options: AstraviaPluginPackageOptions): Plugin {
+function createPackagePlugin(options: CentfoxPluginPackageOptions): Plugin {
 	let rootDir = "";
 	let distDir = "";
 	let buildFailed = false;
 
 	return {
-		name: "astravia-plugin-package",
+		name: "centfox-plugin-package",
 		apply: "build",
 		buildStart() {
 			buildFailed = false;
@@ -197,12 +197,12 @@ function createPackagePlugin(options: AstraviaPluginPackageOptions): Plugin {
 			if (options.enabled === false || buildFailed) {
 				return;
 			}
-			const result = await createAstraviaPluginPackage({
+			const result = await createCentfoxPluginPackage({
 				...options,
 				rootDir,
 				distDir,
 			});
-			console.log(`[astravia-plugin-vite] Wrote ${result.outputPath} with ${result.files.length} runtime files`);
+			console.log(`[centfox-plugin-vite] Wrote ${result.outputPath} with ${result.files.length} runtime files`);
 		},
 	};
 }
@@ -210,7 +210,7 @@ function createPackagePlugin(options: AstraviaPluginPackageOptions): Plugin {
 function createPermissionContractPlugin(): Plugin {
 	let rootDir = "";
 	return {
-		name: "astravia-plugin-permission-contract",
+		name: "centfox-plugin-permission-contract",
 		apply: "build",
 		configResolved(config) {
 			rootDir = config.root;
@@ -229,28 +229,28 @@ function createPermissionContractPlugin(): Plugin {
 	};
 }
 
-export function astraviaPluginFederation(options: AstraviaPluginFederationOptions): PluginOption[] {
+export function centfoxPluginFederation(options: CentfoxPluginFederationOptions): PluginOption[] {
 	const packageOptions = typeof options.package === "object" ? options.package : {};
 	const entry = options.entry ?? "./src/index.tsx";
-	const devServer = isAstraviaPluginDevServer();
+	const devServer = isCentfoxPluginDevServer();
 	const plugins: PluginOption[] = [
 		createPluginBuildWarningFilter(),
 		createHostThemeBridgePlugin(),
 		createPluginLoggerBindingPlugin(),
-		...(devServer ? createAstraviaPluginDevPlugins(entry) : []),
+		...(devServer ? createCentfoxPluginDevPlugins(entry) : []),
 		createBuildDefaultsPlugin(entry, options),
 		createSharedReactCommonJsBridgePlugin(),
 		...federation({
-			...createAstraviaPluginFederationConfig(options),
+			...createCentfoxPluginFederationConfig(options),
 			exposes: {
-				[options.expose ?? "./plugin"]: devServer ? ASTRAVIA_PLUGIN_DEV_ENTRY_ID : entry,
+				[options.expose ?? "./plugin"]: devServer ? CENTFOX_PLUGIN_DEV_ENTRY_ID : entry,
 			},
 		}),
 		createPluginStyleScopePlugin(),
 		createPermissionContractPlugin(),
 	];
 	// 兼容旧宿主的 build-watch 流程：增量构建时不重复打 zip。
-	if (options.package !== false && process.env.ASTRAVIA_PLUGIN_DEV_WATCH !== "1") {
+	if (options.package !== false && process.env.CENTFOX_PLUGIN_DEV_WATCH !== "1") {
 		plugins.push(createPackagePlugin(packageOptions));
 	}
 	return plugins;

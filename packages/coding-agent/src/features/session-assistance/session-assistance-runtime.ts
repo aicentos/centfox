@@ -1,4 +1,4 @@
-import type { StreamFn } from "@astravia/agent-core";
+import type { StreamFn } from "@centfox/agent-core";
 import {
 	type Api,
 	getModelReasoningPreset,
@@ -10,9 +10,9 @@ import {
 	type Tool,
 	type ToolCall,
 	Type,
-} from "@astravia/ai";
-import type { RuntimeSessionModelView } from "@astravia/runtime-core";
-import { type RuntimeObservationPublisher, runtimeObservationFailure } from "@astravia/runtime-core/observation";
+} from "@centfox/ai";
+import type { RuntimeSessionModelView } from "@centfox/runtime-core";
+import { type RuntimeObservationPublisher, runtimeObservationFailure } from "@centfox/runtime-core/observation";
 import { CODING_AGENT_SESSION_ASSISTANCE_OBSERVATION } from "../../runtime-contracts/session-assistance-observability.js";
 import type {
 	CodingAgentSessionAssistanceOperation,

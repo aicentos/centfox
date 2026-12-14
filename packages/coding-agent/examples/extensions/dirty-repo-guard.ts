@@ -5,7 +5,7 @@
  * Useful to ensure work is committed before switching context.
  */
 
-import type { ExtensionAPI, ExtensionContext } from "@astravia/coding-agent";
+import type { ExtensionAPI, ExtensionContext } from "@centfox/coding-agent";
 
 async function checkDirtyRepo(
 	pi: ExtensionAPI,

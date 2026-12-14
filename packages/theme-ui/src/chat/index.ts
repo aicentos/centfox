@@ -6,7 +6,7 @@ import type { NewSessionGuidingWordsProps, NewSessionHeroProps, NewSessionSkillB
 import type { SkillCard } from "./SkillCard";
 import type { TodoStatusBarView } from "./TodoStatusBarView";
 
-declare module "@astravia-org/theme-sdk" {
+declare module "@centfox-org/theme-sdk" {
 	interface ThemeComponentRegistry {
 		readonly "chat.inputBarBackground"?: typeof InputBarBackground;
 		readonly "chat.inputBarPlaceholder"?: typeof InputBarPlaceholder;

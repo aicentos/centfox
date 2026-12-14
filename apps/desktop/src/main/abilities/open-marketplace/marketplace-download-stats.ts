@@ -22,7 +22,7 @@ export interface MarketplaceDownloadStatsOptions {
 
 /** 统计放在独立分支：gh-pages 每次发布都会重建，且内容变化会触发市场包重新下载。 */
 export function marketplaceDownloadStatsUrl(repository: string): string {
-	return process.env.ASTRAVIA_MARKETPLACE_STATS_URL?.trim() || `${repository}/raw/refs/heads/stats/stats.json`;
+	return process.env.CENTFOX_MARKETPLACE_STATS_URL?.trim() || `${repository}/raw/refs/heads/stats/stats.json`;
 }
 
 export function parseMarketplaceDownloadCounts(text: string): MarketplaceDownloadCounts {
@@ -79,7 +79,7 @@ export class MarketplaceDownloadStats {
 		this.nextRefreshAt = now + RETRY_INTERVAL_MS;
 		try {
 			const response = await (this.options.fetcher ?? fetch)(this.options.url, {
-				headers: { Accept: "application/json", "User-Agent": "Astravia-Desktop" },
+				headers: { Accept: "application/json", "User-Agent": "Centfox-Desktop" },
 				signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
 			});
 			if (!response.ok) throw new Error(`Marketplace stats download failed: ${response.status}`);

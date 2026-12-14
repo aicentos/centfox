@@ -1,4 +1,4 @@
-import { defineRuntimeObservation, type RuntimeObservationFailure } from "@astravia/runtime-core/observation";
+import { defineRuntimeObservation, type RuntimeObservationFailure } from "@centfox/runtime-core/observation";
 
 export interface CodingAgentSessionAssistanceObservation {
 	readonly operation: "title.generate" | "next-prompts.generate";

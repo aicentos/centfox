@@ -3,7 +3,7 @@ import type {
 	RuntimeToolDefinition,
 	RuntimeToolExecutionRequest,
 	RuntimeToolResult,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import type { ContributionRegistration, DynamicContributionCatalog } from "../contribution-catalog.js";
 import type { CodingAgentToolInterceptor, ToolInterceptionAfterResult, ToolInterceptionContext } from "./contracts.js";
 

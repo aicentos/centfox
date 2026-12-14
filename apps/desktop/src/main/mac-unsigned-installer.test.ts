@@ -16,7 +16,7 @@ import {
 const temporaryRoots: string[] = [];
 
 async function temporaryRoot(): Promise<string> {
-	const root = await mkdtemp(join(tmpdir(), "astravia-unsigned-"));
+	const root = await mkdtemp(join(tmpdir(), "centfox-unsigned-"));
 	temporaryRoots.push(root);
 	return root;
 }
@@ -83,8 +83,8 @@ describe("mac unsigned installer", () => {
 
 	it("waits for the running process before swapping the bundle in", async () => {
 		const script = createMacUnsignedInstallScript({
-			appPath: "/Applications/Astravia.app",
-			archivePath: "/Users/me/Library/Caches/astravia-updater/pending/Astravia-0.5.81-arm64-mac.zip",
+			appPath: "/Applications/Centfox.app",
+			archivePath: "/Users/me/Library/Caches/centfox-updater/pending/Centfox-0.5.81-arm64-mac.zip",
 			pid: 4242,
 			logPath: "/tmp/install.log",
 		});
@@ -106,25 +106,25 @@ describe("mac unsigned installer", () => {
 		expect(shellQuote("/Applications/My App.app")).toBe("'/Applications/My App.app'");
 		expect(shellQuote("it's here")).toBe("'it'\\''s here'");
 		const script = createMacUnsignedInstallScript({
-			appPath: "/Volumes/My Disk/Astravia.app",
+			appPath: "/Volumes/My Disk/Centfox.app",
 			archivePath: "/tmp/a b.zip",
 			pid: 1,
 			logPath: "/tmp/log with space.log",
 		});
-		expect(script).toContain("APP='/Volumes/My Disk/Astravia.app'");
+		expect(script).toContain("APP='/Volumes/My Disk/Centfox.app'");
 		expect(script).toContain("ARCHIVE='/tmp/a b.zip'");
 	});
 
 	it.skipIf(!onMacOS)("replaces the bundle and relaunches, end to end", async () => {
 		const root = await temporaryRoot();
-		const appPath = join(root, "Applications", "Astravia.app");
+		const appPath = join(root, "Applications", "Centfox.app");
 		await writeFakeApp(appPath, "0.5.80");
 
 		// 新版包：解包后脚本应当把它整体搬过去。
 		const staging = join(root, "staging");
-		await writeFakeApp(join(staging, "Astravia.app"), "0.5.81");
-		const archivePath = join(root, "Astravia-0.5.81-arm64-mac.zip");
-		// 与 electron-builder 一致：归档根是 `Astravia.app/`，不是它的内容。
+		await writeFakeApp(join(staging, "Centfox.app"), "0.5.81");
+		const archivePath = join(root, "Centfox-0.5.81-arm64-mac.zip");
+		// 与 electron-builder 一致：归档根是 `Centfox.app/`，不是它的内容。
 		await zipDirectory(staging, archivePath);
 
 		const pid = await spawnShortLivedProcess();
@@ -152,7 +152,7 @@ describe("mac unsigned installer", () => {
 
 	it.skipIf(!onMacOS)("leaves the bundle untouched when the old process never exits", async () => {
 		const root = await temporaryRoot();
-		const appPath = join(root, "Astravia.app");
+		const appPath = join(root, "Centfox.app");
 		await writeFakeApp(appPath, "0.5.80");
 		const scriptPath = await launchMacUnsignedInstaller({
 			appPath,
@@ -176,7 +176,7 @@ describe("mac unsigned installer", () => {
 
 	it.skipIf(!onMacOS)("keeps the old bundle when the archive cannot be unpacked", async () => {
 		const root = await temporaryRoot();
-		const appPath = join(root, "Astravia.app");
+		const appPath = join(root, "Centfox.app");
 		await writeFakeApp(appPath, "0.5.80");
 		const archivePath = join(root, "broken.zip");
 		await writeFile(archivePath, "not a zip", "utf8");
@@ -204,7 +204,7 @@ describe("mac unsigned installer", () => {
 
 	it.skipIf(!onMacOS)("relaunches the installed app even when the update cannot be applied", async () => {
 		const root = await temporaryRoot();
-		const appPath = join(root, "Astravia.app");
+		const appPath = join(root, "Centfox.app");
 		await writeFakeApp(appPath, "0.5.80");
 		const archivePath = join(root, "broken.zip");
 		await writeFile(archivePath, "not a zip", "utf8");
@@ -235,7 +235,7 @@ describe("mac unsigned installer", () => {
 
 	it.skipIf(!onMacOS)("does not start a second copy while the old process is still running", async () => {
 		const root = await temporaryRoot();
-		const appPath = join(root, "Astravia.app");
+		const appPath = join(root, "Centfox.app");
 		await writeFakeApp(appPath, "0.5.80");
 		const recorder = await writeRelaunchRecorder(root);
 
@@ -263,12 +263,12 @@ describe("mac unsigned installer", () => {
 
 	it("treats an ad-hoc bundle as one Squirrel cannot verify", () => {
 		// 不依赖本机签名状态：只验证判定函数在「无 Developer ID」时返回 true。
-		expect(isUnsignedMacBundle("/nonexistent/Astravia.app")).toBe(process.platform === "darwin");
+		expect(isUnsignedMacBundle("/nonexistent/Centfox.app")).toBe(process.platform === "darwin");
 	});
 
 	it("reports why a bundle cannot be handed to Squirrel", () => {
 		// 探针结论要能落到日志：真实发布包报的正是「没有 CodeResources」。
-		const report = inspectMacBundleSignature("/nonexistent/Astravia.app");
+		const report = inspectMacBundleSignature("/nonexistent/Centfox.app");
 		if (process.platform !== "darwin") {
 			expect(report.unsigned).toBe(false);
 			return;

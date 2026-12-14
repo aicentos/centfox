@@ -24,7 +24,7 @@ describe("useAnnotationModel", () => {
 			turns: [{ question: "Why?", answer: "Because", status: "completed", modelKey: "m" }],
 		}));
 		Object.assign(window, {
-			astravia: {
+			centfox: {
 				messageAnnotations: {
 					list: async () => [],
 					ask,

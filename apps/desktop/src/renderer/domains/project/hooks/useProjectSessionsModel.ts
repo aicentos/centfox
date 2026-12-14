@@ -1,4 +1,4 @@
-import type { ProjectSessionsViewLabels } from "@astravia-org/theme-ui/project";
+import type { ProjectSessionsViewLabels } from "@centfox-org/theme-ui/project";
 import type { SessionInfo } from "@shared/store/atoms";
 import { useTranslation } from "react-i18next";
 

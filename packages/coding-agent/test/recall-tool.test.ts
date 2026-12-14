@@ -1,4 +1,4 @@
-import type { AgentMessage } from "@astravia/agent-core";
+import type { AgentMessage } from "@centfox/agent-core";
 import { describe, expect, it } from "vitest";
 import {
 	createRecallTool,

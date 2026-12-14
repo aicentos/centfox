@@ -1,5 +1,5 @@
-import type { RuntimeConfigurationSnapshotSource } from "@astravia/runtime-core/configuration";
-import type { CodingToolRegistration } from "@astravia/runtime-tools";
+import type { RuntimeConfigurationSnapshotSource } from "@centfox/runtime-core/configuration";
+import type { CodingToolRegistration } from "@centfox/runtime-tools";
 import { createNodeSandboxHost, type NodeSandboxHost, type NodeSandboxHostOptions } from "../../sandbox/index.js";
 import { createForegroundCommandToolExecutor } from "../shared/foreground-command-executor.js";
 import { createBashToolRegistration } from "../tools/bash/index.js";

@@ -1,5 +1,5 @@
 import { Fragment, type JSX } from "react";
-import { cn } from "@astravia-org/ui";
+import { cn } from "@centfox-org/ui";
 import { describeKbdKeys, detectKbdPlatform, type KbdKey, type KbdPlatform, resolveKbdKeys } from "./kbd-keys";
 
 export type KbdSize = "xs" | "sm";

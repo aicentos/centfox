@@ -40,7 +40,7 @@ describe("useOAuthLogin", () => {
 			onUnauthorized: vi.fn(() => () => undefined),
 			onTokenRefreshed: vi.fn(() => () => undefined),
 		};
-		Object.defineProperty(window, "astravia", {
+		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: { auth } as unknown as DesktopApi,
 		});

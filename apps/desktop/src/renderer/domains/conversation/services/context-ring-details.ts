@@ -3,7 +3,7 @@ import type {
 	ContextSectionKind,
 	ContextSectionUsage,
 	ContextSourceOwner,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 
 export type ContextRingDetailGroupKind = "instructions" | "capabilities" | "tools" | "conversation" | "runtime";
 

@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"astravia-im-gateway/internal/transport"
-	"astravia-im-gateway/internal/transport/wechat/ilink"
+	"centfox-im-gateway/internal/transport"
+	"centfox-im-gateway/internal/transport/wechat/ilink"
 )
 
 // =============================================================================

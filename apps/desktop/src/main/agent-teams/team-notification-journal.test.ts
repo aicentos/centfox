@@ -1,5 +1,5 @@
-import type { TeamSessionDocument } from "@astravia/agent-team";
-import { type ConversationDocument, createEmptyConversationDocument } from "@astravia/runtime-core";
+import type { TeamSessionDocument } from "@centfox/agent-team";
+import { type ConversationDocument, createEmptyConversationDocument } from "@centfox/runtime-core";
 import { describe, expect, it } from "vitest";
 import { TeamCollaborationStore } from "./team-collaboration-store.js";
 import { TeamNotificationJournal, undeliveredTeamNotifications } from "./team-notification-journal.js";

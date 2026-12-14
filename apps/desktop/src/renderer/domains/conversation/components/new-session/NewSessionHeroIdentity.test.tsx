@@ -2,7 +2,7 @@
 
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createAgentTeamFixture } from "@astravia/agent-team";
+import { createAgentTeamFixture } from "@centfox/agent-team";
 import { createElement, type ReactNode, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetAgentTeamDirectoryForTest } from "./agent-team-directory";
@@ -33,7 +33,7 @@ function domProps(props: Record<string, unknown>): Record<string, unknown> {
 	return Object.fromEntries(Object.entries(props).filter(([key]) => !motionOnly.has(key)));
 }
 vi.mock("./ornament/HeroOrnamentSlot", () => ({ HeroOrnamentSlot: () => null }));
-vi.mock("@astravia-org/theme-sdk", () => ({ useThemeComponent: (_key: string, fallback: unknown) => fallback }));
+vi.mock("@centfox-org/theme-sdk", () => ({ useThemeComponent: (_key: string, fallback: unknown) => fallback }));
 vi.mock("react-i18next", () => ({
 	useTranslation: () => ({
 		t: (key: string, values?: Record<string, number>) =>
@@ -78,7 +78,7 @@ describe("new session hero identity", () => {
 			},
 		);
 		resetAgentTeamDirectoryForTest();
-		Object.defineProperty(window, "astravia", {
+		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: { agentTeams: { list: vi.fn(async () => document), onChanged: () => () => {} } },
 		});
@@ -133,7 +133,7 @@ describe("new session hero identity", () => {
 
 	it("leaves the avatar row alone when the team fits", async () => {
 		const smallTeam = { ...team, members: team.members.slice(0, 2) };
-		Object.defineProperty(window, "astravia", {
+		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: {
 				agentTeams: { list: vi.fn(async () => ({ ...document, teams: [smallTeam] })), onChanged: () => () => {} },

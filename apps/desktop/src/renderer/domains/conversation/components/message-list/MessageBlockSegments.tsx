@@ -1,5 +1,5 @@
-import { LiveThinkingView } from "@astravia-org/theme-ui/chat/LiveThinkingView";
-import { SegmentShell, ToolCallGroupView } from "@astravia-org/theme-ui/chat/MessageBlockSegmentsView";
+import { LiveThinkingView } from "@centfox-org/theme-ui/chat/LiveThinkingView";
+import { SegmentShell, ToolCallGroupView } from "@centfox-org/theme-ui/chat/MessageBlockSegmentsView";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { CompactionBlockView } from "../blocks/CompactionBlock";

@@ -1,5 +1,5 @@
-import { Button } from "@astravia-org/ui/button";
-import { SplashFooter, SplashTitleHeader } from "@astravia-org/theme-ui/overlays";
+import { Button } from "@centfox-org/ui/button";
+import { SplashFooter, SplashTitleHeader } from "@centfox-org/theme-ui/overlays";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

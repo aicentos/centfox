@@ -1,6 +1,6 @@
 import { isAbsolute } from "node:path";
-import type { PromptRequest } from "@astravia/runtime-core";
-import { isSshProjectUri, parseProjectLocation } from "@astravia/ssh-transport";
+import type { PromptRequest } from "@centfox/runtime-core";
+import { isSshProjectUri, parseProjectLocation } from "@centfox/ssh-transport";
 import { z } from "zod";
 import { BROWSER_CAPTURE_CONTEXT, parseBrowserCaptureContext } from "../../shared/browser-capture.js";
 

@@ -1,4 +1,4 @@
-import type { McpClientHandle, McpServerConfig } from "@astravia/runtime-mcp";
+import type { McpClientHandle, McpServerConfig } from "@centfox/runtime-mcp";
 import { describe, expect, it, vi } from "vitest";
 import { McpToolsService } from "./mcp-tools-service.js";
 

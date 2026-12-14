@@ -16,7 +16,7 @@ import type { HastElement, HastRoot, HastText } from "./nodes";
 /** 单段新文字的淡入时长。 */
 export const STREAMING_FADE_MS = 220;
 const FADE_EASING = "cubic-bezier(0.2, 0, 0, 1)";
-export const STREAMING_FADE_TAG = "astravia-reveal";
+export const STREAMING_FADE_TAG = "centfox-reveal";
 
 /** 一次放出：显示文本从 `start` 长到 `end`（UTF-16 下标），发生在 `at`（performance.now 时间基）。 */
 export interface StreamingReveal {
@@ -32,11 +32,11 @@ export function pruneReveals(reveals: readonly StreamingReveal[], now: number): 
 
 function isLiteralTag(tag: string): boolean {
 	// 代码、表格、SVG 预览由各自组件按原文渲染，不能拆开包裹。
-	return tag === "code" || tag === "pre" || tag === "table" || tag === "astravia-svg";
+	return tag === "code" || tag === "pre" || tag === "table" || tag === "centfox-svg";
 }
 
 /**
- * 把仍在淡入期的放出区间包成 `<astravia-reveal data-reveal-at>`。区间是文档源码坐标，按 hast 文本节点的
+ * 把仍在淡入期的放出区间包成 `<centfox-reveal data-reveal-at>`。区间是文档源码坐标，按 hast 文本节点的
  * position 对齐；节点源码长度与文字长度不一致（转义、实体）时整段按其末尾归属，不做逐字映射。
  * `offset` 是本文档在整段显示文本中的起始下标（尾块前面还有已冻结的块）。
  */

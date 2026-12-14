@@ -1,5 +1,5 @@
-import { providerAuthenticationError } from "@astravia/ai";
-import type { ContextCompactionRecord, ManualContextCompactionInput } from "@astravia/runtime-core/kernel";
+import { providerAuthenticationError } from "@centfox/ai";
+import type { ContextCompactionRecord, ManualContextCompactionInput } from "@centfox/runtime-core/kernel";
 import type {
 	CodingAgentCompactionExtensionRuntime,
 	CodingAgentContextRuntimeOptions,

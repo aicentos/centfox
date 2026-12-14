@@ -1,4 +1,4 @@
-import type { KnowledgeDropOverlayViewProps } from "@astravia-org/theme-ui/overlays";
+import type { KnowledgeDropOverlayViewProps } from "@centfox-org/theme-ui/overlays";
 import { knowledgeImportDraftAtom } from "@shared/store/atoms";
 import { useMatches, useNavigate } from "@tanstack/react-router";
 import { useSetAtom } from "jotai";
@@ -11,7 +11,7 @@ function hasExternalFiles(event: DragEvent): boolean {
 
 function toSourcePaths(dataTransfer: DataTransfer): string[] {
 	return Array.from(dataTransfer.files)
-		.map((file) => window.astravia.fs.pathForFile(file))
+		.map((file) => window.centfox.fs.pathForFile(file))
 		.filter(Boolean);
 }
 

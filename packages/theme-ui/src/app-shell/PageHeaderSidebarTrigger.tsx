@@ -1,6 +1,6 @@
 import { forwardRef, type JSX } from "react";
-import type { PageHeaderSidebarTriggerProps } from "@astravia-org/theme-sdk/app-shell";
-import { cn } from "@astravia-org/ui/utils";
+import type { PageHeaderSidebarTriggerProps } from "@centfox-org/theme-sdk/app-shell";
+import { cn } from "@centfox-org/ui/utils";
 
 export const PageHeaderSidebarTrigger = forwardRef<HTMLButtonElement, PageHeaderSidebarTriggerProps>(
 	function PageHeaderSidebarTrigger({ className, iconClassName, ...props }, ref): JSX.Element {

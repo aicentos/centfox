@@ -1,4 +1,4 @@
-import type { RuntimeToolResult } from "@astravia/runtime-core/kernel";
+import type { RuntimeToolResult } from "@centfox/runtime-core/kernel";
 import type {
 	IMcpClient,
 	McpAppAttachment,
@@ -47,7 +47,7 @@ export function attachMcpAppDescriptor(projected: RuntimeToolResult, attachment:
 			...details,
 			_meta: {
 				...meta,
-				"io.astravia/mcpApp": attachment,
+				"io.centfox/mcpApp": attachment,
 			},
 		},
 	};

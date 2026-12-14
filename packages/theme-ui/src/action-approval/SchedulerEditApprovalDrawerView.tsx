@@ -1,7 +1,7 @@
 import type { JSX, ReactNode } from "react";
-import { Button } from "@astravia-org/ui/button";
-import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from "@astravia-org/ui/drawer";
-import { cn } from "@astravia-org/ui/utils";
+import { Button } from "@centfox-org/ui/button";
+import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from "@centfox-org/ui/drawer";
+import { cn } from "@centfox-org/ui/utils";
 import { ThemeSurface } from "../appearance/ThemeSurface";
 
 export interface SchedulerEditApprovalDrawerViewLabels {

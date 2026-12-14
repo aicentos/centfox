@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { PluginPermission } from "@astravia-org/plugin-sdk";
+import type { PluginPermission } from "@centfox-org/plugin-sdk";
 import type { InstalledPlugin } from "@preload/api";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createPluginContext } from "./plugin-context";
@@ -13,7 +13,7 @@ function installedPlugin(grantedPermissions: PluginPermission[]): InstalledPlugi
 		version: "1.0.0",
 		activeVersion: "1.0.0",
 		pluginApiVersion: "^2.10.0",
-		entryUrl: "astravia-plugin://open-in-app/dist/mf-manifest.json",
+		entryUrl: "centfox-plugin://open-in-app/dist/mf-manifest.json",
 		moduleFederation: { remoteName: "open_in_app", expose: "./plugin" },
 		styleUrls: [],
 		permissions: ["shell.open-external-app", "ui.slot.header-action"],
@@ -61,7 +61,7 @@ const listExternalApplications = vi.fn(async () => []);
 beforeEach(() => {
 	vi.unstubAllGlobals();
 	listExternalApplications.mockClear();
-	vi.stubGlobal("astravia", {
+	vi.stubGlobal("centfox", {
 		plugins: { listExternalApplications, internalCapabilities: { filesystem: {}, storage: {} } },
 	});
 });

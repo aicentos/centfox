@@ -23,7 +23,7 @@
    （`spaces` 不含主空间 / `selected` / `projects` / `conversations` / `locations`）、
    `Space`（`id` / `name` / `icon` / `siblingProjects`）、`SpaceIcon`（solar 图标 **或一个 emoji**）。
    `SPACE_ICONS` 60 项、`SPACE_ICON_VALUES` 排除主空间专用的 `home`、`MAIN_SPACE_ICON`。
-   存储键 `astravia.desktop-spaces.v1`，带 `readSpaces` 容错与 `getOnInit`。
+   存储键 `centfox.desktop-spaces.v1`，带 `readSpaces` 容错与 `getOnInit`。
 2. **纯函数同名同义**：`spaceOf` / `assignSpace` / `selectSpace` / `reorderSpace` / `forgetSpace` /
    `spaceExists` / `spaceShowsSiblingProjects`，签名与上游一致。
 3. **归属用「没有记录 = 主空间」表达**：删掉一个工作空间只需清掉指向它的记录，不必把成员搬回
@@ -32,7 +32,7 @@
    `spaces`、带前缀的归属拆成 `projects` / `conversations`），只在「新配置为空且旧键存在」时执行，
    成功后删除旧键。迁移在首帧前完成（`main.tsx`），否则侧栏会先按空配置画一遍。
 5. **界面照搬参照实现的形态**：切换器是一排 32px 图标格，按宽度算格子数，摆不下的收进「更多」，
-   末格在放得下时是「新建」；拖拽排序用 `application/x-astravia-space`；溢出列表底部是「新建 /
+   末格在放得下时是「新建」；拖拽排序用 `application/x-centfox-space`；溢出列表底部是「新建 /
    工作空间设置」两枚等宽图标操作。编辑弹窗有名称、图标（solar 网格或直接输入一个 emoji）、
    删除、「会话能看见同空间项目」开关。
 6. **浮层同理，不再自写等价物**：Mermaid 图块、上下文用量环、导出诊断包弹窗都改为与参照实现

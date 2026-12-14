@@ -1,5 +1,5 @@
-import type { TeamDefinition, TeamSessionDocument } from "@astravia/agent-team";
-import { createAssistantMessage } from "@astravia/ai";
+import type { TeamDefinition, TeamSessionDocument } from "@centfox/agent-team";
+import { createAssistantMessage } from "@centfox/ai";
 import type {
 	DesktopTeamSessionSnapshot,
 	DesktopTeamSessionStreamEvent,
@@ -23,7 +23,7 @@ const session: TeamSessionDocument = {
 	name: "Team",
 	cwd: "C:/workspace",
 	leaderMemberId: "leader",
-	memberHandles: { leader: "astravia" },
+	memberHandles: { leader: "centfox" },
 	createdAt: 1,
 	updatedAt: 1,
 	events: [],
@@ -32,8 +32,8 @@ const session: TeamSessionDocument = {
 const member: TeamMemberViewModel = {
 	id: "leader",
 	kind: "agent",
-	name: "Astravia",
-	handle: "astravia",
+	name: "Centfox",
+	handle: "centfox",
 	blueprintId: "leader",
 	selected: false,
 	status: "idle",
@@ -48,7 +48,7 @@ const team: TeamDefinition = {
 	members: [
 		{
 			id: "leader",
-			handle: "astravia",
+			handle: "centfox",
 			binding: { kind: "reference", agentProfileId: "missing-profile" },
 		},
 	],
@@ -196,7 +196,7 @@ describe("team chat stream state", () => {
 		const reconciled = placeTeamErrorInTimeline(
 			items,
 			{
-				message: "Error invoking remote method 'astravia:agent-teams:send-message': Error: Internal Server Error",
+				message: "Error invoking remote method 'centfox:agent-teams:send-message': Error: Internal Server Error",
 				turnId: "failed-request",
 				authorId: "leader",
 			},
@@ -218,7 +218,7 @@ describe("team chat stream state", () => {
 		const items = placeTeamErrorInTimeline(
 			[],
 			{
-				message: "Error invoking remote method 'astravia:agent-teams:send-message': AIError: No available accounts",
+				message: "Error invoking remote method 'centfox:agent-teams:send-message': AIError: No available accounts",
 				turnId: "pool-empty",
 				authorId: "leader",
 			},
@@ -1180,14 +1180,14 @@ describe("team chat stream state", () => {
 		const sharedSnapshot = snapshot({
 			messages: [
 				userMessage("unaddressed", "request-1", "team only", 1),
-				userMessage("leader-direct", "request-2", "@astravia direct", 2),
+				userMessage("leader-direct", "request-2", "@centfox direct", 2),
 				userMessage("research-direct", "request-3", "@research direct", 3),
 			],
 			userMessageAnnotations: [
 				{
 					messageEntryId: "leader-direct",
 					participantIds: ["leader"],
-					mentions: [{ participantId: "leader", handle: "astravia", start: 0, end: 6 }],
+					mentions: [{ participantId: "leader", handle: "centfox", start: 0, end: 6 }],
 				},
 				{
 					messageEntryId: "research-direct",
@@ -1371,7 +1371,7 @@ describe("team chat stream state", () => {
 	it("projects user, delegation, and member output into the shared timeline order", () => {
 		const items = projectTeamConversationTimeline({
 			snapshot: snapshot({
-				session: { ...session, memberHandles: { leader: "astravia", reviewer: "reviewer" } },
+				session: { ...session, memberHandles: { leader: "centfox", reviewer: "reviewer" } },
 				messages: [
 					userMessage("user-event", "request", "Review the launch plan", 1),
 					agentMessage("member-event", "request", "reviewer", "Launch risks found", 3),

@@ -6,39 +6,39 @@
   nodejs,
   runCommand,
   testers,
-  astravia,
+  centfox,
   writeShellScriptBin,
   writeText,
   zip,
 }:
 
 let
-  dependencies = builtins.genList (i: builtins.toFile "astravia-test-data-${toString i}" "data") 3000;
-  manifest = builtins.toFile "astravia-test-manifest" (
+  dependencies = builtins.genList (i: builtins.toFile "centfox-test-data-${toString i}" "data") 3000;
+  manifest = builtins.toFile "centfox-test-manifest" (
     builtins.concatStringsSep "\n" dependencies + "\n"
   );
-  manifestLink = runCommand "astravia-test-manifest-link" { } ''ln -s ${manifest} "$out"'';
+  manifestLink = runCommand "centfox-test-manifest-link" { } ''ln -s ${manifest} "$out"'';
   largeTool = writeShellScriptBin "check-tool-data" ''
     manifest=$(readlink ${manifestLink}) || exit 1
     while IFS= read -r file; do
       [[ -r $file ]] || exit 1
     done < "$manifest"
   '';
-  linkedTool = runCommand "astravia-test-linked-tool" { } ''
+  linkedTool = runCommand "centfox-test-linked-tool" { } ''
     mkdir -p "$out/bin"
     ln -s ${largeTool}/bin/check-tool-data "$out/bin/check-tool-data"
   '';
 
   # Electron's Node mode has no app object for the desktop capability probe.
   electron = writeText "electron.mjs" "export const app = { isPackaged: true };";
-  runner = runCommand "astravia-sandbox-test.mjs" { nativeBuildInputs = [ esbuild ]; } ''
+  runner = runCommand "centfox-sandbox-test.mjs" { nativeBuildInputs = [ esbuild ]; } ''
     cd ${../src/main/sandbox}
     esbuild --bundle --platform=node --format=esm --alias:electron=${electron} \
-      --alias:@astravia/runtime-node=${../../../packages/runtime-node/src} \
-      --alias:@astravia/action-rpc=${../../../packages/action-rpc/src/endpoint-file.ts} \
+      --alias:@centfox/runtime-node=${../../../packages/runtime-node/src} \
+      --alias:@centfox/action-rpc=${../../../packages/action-rpc/src/endpoint-file.ts} \
       --outfile="$out" <<'JS'
     import { assertSandboxAvailableForMode } from "./capability.ts";
-    import { createLinuxBubblewrapCommandOperations, runWithSandboxShellGrant } from "@astravia/runtime-node/sandbox";
+    import { createLinuxBubblewrapCommandOperations, runWithSandboxShellGrant } from "@centfox/runtime-node/sandbox";
 
     await assertSandboxAvailableForMode("sandbox", async () => "sandbox");
     const shell = createLinuxBubblewrapCommandOperations({
@@ -58,16 +58,16 @@ let
   '';
 in
 testers.runNixOSTest {
-  name = "astravia-agent-sandbox";
+  name = "centfox-agent-sandbox";
   nodes.machine = {
     nix.settings.experimental-features = [ "nix-command" ];
     users.users.alice = {
       isNormalUser = true;
       packages = [ hello ];
     };
-    networking.hosts."127.0.0.1" = [ "astravia-sandbox.test" ];
+    networking.hosts."127.0.0.1" = [ "centfox-sandbox.test" ];
     time.timeZone = "Asia/Singapore";
-    environment.etc."astravia-test-host-only".text = "host fixture";
+    environment.etc."centfox-test-host-only".text = "host fixture";
     virtualisation.additionalPaths = [
       linkedTool
       nodejs
@@ -75,7 +75,7 @@ testers.runNixOSTest {
     environment.systemPackages = [
       gitMinimal
       glib.bin
-      astravia
+      centfox
       zip
     ];
   };
@@ -87,23 +87,23 @@ testers.runNixOSTest {
         return "su - alice -c " + shlex.quote(command)
 
     def sandbox(command, *write_roots, path=""):
-        args = shlex.join(["astravia", "${runner}", command, path, *write_roots])
+        args = shlex.join(["centfox", "${runner}", command, path, *write_roots])
         return as_user(f"cd workspace && ELECTRON_RUN_AS_NODE=1 {args}")
 
     machine.wait_for_unit("multi-user.target")
-    desktop_entry = "desktop-profile/share/applications/astravia.desktop"
+    desktop_entry = "desktop-profile/share/applications/centfox.desktop"
     machine.succeed(as_user(
-        "nix profile add --offline --profile desktop-profile ${astravia} "
-        "&& test -x desktop-profile/bin/astravia "
-        f"&& grep -Fx 'StartupWMClass=astravia' {desktop_entry} "
-        f"&& grep -Fx 'Icon=Astravia' {desktop_entry} "
-        "&& test -r desktop-profile/share/icons/hicolor/256x256/apps/Astravia.png"
+        "nix profile add --offline --profile desktop-profile ${centfox} "
+        "&& test -x desktop-profile/bin/centfox "
+        f"&& grep -Fx 'StartupWMClass=centfox' {desktop_entry} "
+        f"&& grep -Fx 'Icon=Centfox' {desktop_entry} "
+        "&& test -r desktop-profile/share/icons/hicolor/256x256/apps/Centfox.png"
     ))
     machine.succeed(as_user(
-        "touch package.json && zip -q plugin.astraviapkg package.json "
-        "&& gio info -a standard::content-type plugin.astraviapkg | grep -F 'application/vnd.astravia.plugin+zip' "
-        "&& gio mime application/vnd.astravia.plugin+zip | grep -F 'astravia.desktop' "
-        "&& gio mime x-scheme-handler/astravia | grep -F 'astravia.desktop'"
+        "touch package.json && zip -q plugin.centfoxpkg package.json "
+        "&& gio info -a standard::content-type plugin.centfoxpkg | grep -F 'application/vnd.centfox.plugin+zip' "
+        "&& gio mime application/vnd.centfox.plugin+zip | grep -F 'centfox.desktop' "
+        "&& gio mime x-scheme-handler/centfox | grep -F 'centfox.desktop'"
     ))
     machine.succeed(as_user(
         "mkdir workspace sibling && echo original > sibling/marker "
@@ -119,15 +119,15 @@ testers.runNixOSTest {
         "&& ln -s ${linkedTool}/bin/check-tool-data 'tool links/check-tool-data'"
     ))
     machine.succeed(sandbox(
-        "check-tool-data && test -r ${astravia}/share/applications/astravia.desktop "
-        "&& test ! -e ${astravia}/bin/astravia && test ! -w /nix/store "
+        "check-tool-data && test -r ${centfox}/share/applications/centfox.desktop "
+        "&& test ! -e ${centfox}/bin/centfox && test ! -w /nix/store "
         "&& test ! -e /etc/profiles/per-user/alice/bin/hello",
-        "${astravia}/share/applications",
+        "${centfox}/share/applications",
         path="/home/alice/tool links:/usr/bin",
     ))
     machine.succeed(sandbox(
-        "getent hosts astravia-sandbox.test && test -r /etc/resolv.conf "
-        "&& test ! -e /.host-etc/astravia-test-host-only"
+        "getent hosts centfox-sandbox.test && test -r /etc/resolv.conf "
+        "&& test ! -e /.host-etc/centfox-test-host-only"
     ))
     user_context = "id -un && grep -E '^Cap(Eff|Amb):' /proc/self/status"
     assert machine.succeed(sandbox(user_context)).strip() == machine.succeed(as_user(user_context)).strip()

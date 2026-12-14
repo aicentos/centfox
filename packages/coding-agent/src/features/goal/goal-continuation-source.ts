@@ -1,5 +1,5 @@
-import type { UserMessage } from "@astravia/ai";
-import type { ContinuationPolicyContext } from "@astravia/runtime-core/kernel";
+import type { UserMessage } from "@centfox/ai";
+import type { ContinuationPolicyContext } from "@centfox/runtime-core/kernel";
 import type { CodingAgentContinuationSource } from "../../runtime-contracts/index.js";
 import type { CodingAgentGoalRuntime } from "./goal-runtime.js";
 

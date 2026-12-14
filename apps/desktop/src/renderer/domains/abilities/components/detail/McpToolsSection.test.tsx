@@ -19,7 +19,7 @@ const item = {
 const model = { mcp: { config: null } } as AbilitiesModel;
 
 function api(listTools: ReturnType<typeof vi.fn>) {
-	(window as unknown as { astravia: unknown }).astravia = { mcp: { listTools } };
+	(window as unknown as { centfox: unknown }).centfox = { mcp: { listTools } };
 }
 
 describe("McpToolsSection", () => {

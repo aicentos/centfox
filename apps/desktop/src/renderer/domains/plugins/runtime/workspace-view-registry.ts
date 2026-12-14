@@ -1,5 +1,5 @@
-import { HOSTED_ROUTE_SEGMENT_PATTERN, isValidHostedRouteSegment } from "@astravia-org/capability-sdk";
-import type { PluginNavBadge, PluginNavBadgeTone } from "@astravia-org/plugin-sdk";
+import { HOSTED_ROUTE_SEGMENT_PATTERN, isValidHostedRouteSegment } from "@centfox-org/capability-sdk";
+import type { PluginNavBadge, PluginNavBadgeTone } from "@centfox-org/plugin-sdk";
 import { PLUGIN_HOSTED_ROUTE_PATH, pluginHostedRoutePath } from "@shared/hosted-routes/hosted-route-descriptors";
 import type { RegisteredWorkspaceView } from "@shared/store/atoms";
 import { pluginWorkspaceRoute } from "./plugin-hosted-route-capability.js";

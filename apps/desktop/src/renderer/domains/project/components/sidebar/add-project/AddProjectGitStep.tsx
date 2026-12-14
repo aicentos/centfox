@@ -1,5 +1,5 @@
-import { Button } from "@astravia-org/ui/button";
-import { SplashFooter, SplashInputHeader, SplashNotice } from "@astravia-org/theme-ui/overlays";
+import { Button } from "@centfox-org/ui/button";
+import { SplashFooter, SplashInputHeader, SplashNotice } from "@centfox-org/theme-ui/overlays";
 import { useTranslation } from "react-i18next";
 import { useEscapeKey } from "./useEscapeKey";
 import { useGitCloneModel } from "./useGitCloneModel";

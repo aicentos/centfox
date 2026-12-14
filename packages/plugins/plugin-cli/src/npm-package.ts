@@ -4,7 +4,7 @@ import { mkdtemp, readFile, realpath, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseAstraviaNpmPluginPackage } from "@astravia-org/plugin-sdk/npm-package";
+import { parseCentfoxNpmPluginPackage } from "@centfox-org/plugin-sdk/npm-package";
 import npa from "npm-package-arg";
 import { x as extractTar } from "tar";
 
@@ -25,7 +25,7 @@ export interface ResolvedNpmPluginArchive {
 export interface NpmPluginPackageManifest {
 	name: string;
 	version: string;
-	astravia: {
+	centfox: {
 		schemaVersion: 1;
 		type: "desktop-plugin";
 		pluginId: string;
@@ -172,7 +172,7 @@ export async function resolveNpmPluginArchive(
 	pack: NpmPackRunner = runNpmPack,
 ): Promise<ResolvedNpmPluginArchive> {
 	const requestedPackageName = registryPackageName(packageSpec);
-	const temporaryRoot = await mkdtemp(join(tmpdir(), "astravia-plugin-add-"));
+	const temporaryRoot = await mkdtemp(join(tmpdir(), "centfox-plugin-add-"));
 	const cleanup = () => rm(temporaryRoot, { recursive: true, force: true });
 	try {
 		const packed = await pack(packageSpec, temporaryRoot);
@@ -184,16 +184,16 @@ export async function resolveNpmPluginArchive(
 		}
 
 		const packageJsonPath = await extractRegularFile(tarballPath, temporaryRoot, "package.json");
-		const packageManifest = parseAstraviaNpmPluginPackage(JSON.parse(await readFile(packageJsonPath, "utf8")) as unknown);
+		const packageManifest = parseCentfoxNpmPluginPackage(JSON.parse(await readFile(packageJsonPath, "utf8")) as unknown);
 		if (packageManifest.name !== requestedPackageName) {
 			throw new Error(
 				`npm package name mismatch: requested ${requestedPackageName}, received ${packageManifest.name}`,
 			);
 		}
-		const archivePath = await extractRegularFile(tarballPath, temporaryRoot, packageManifest.astravia.archive);
+		const archivePath = await extractRegularFile(tarballPath, temporaryRoot, packageManifest.centfox.archive);
 		const archive = await readFile(archivePath);
 		if (archive.length > MAX_PLUGIN_ARCHIVE_BYTES) {
-			throw new Error("Astravia plugin archive exceeds the 512 MB limit");
+			throw new Error("Centfox plugin archive exceeds the 512 MB limit");
 		}
 
 		return {

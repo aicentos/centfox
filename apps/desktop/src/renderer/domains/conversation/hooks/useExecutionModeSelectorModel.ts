@@ -1,4 +1,4 @@
-import { isSshProjectUri } from "@astravia/ssh-transport/project-uri";
+import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
 import { decodeNewSessionCwd } from "@shared/app-shell/new-session-route";
 import { useSandboxAvailability } from "@shared/hooks/useSandboxAvailability";
 import {
@@ -45,13 +45,13 @@ export function useDefaultExecutionModeSelectorModel(): ExecutionModeSelectorVie
 		async (nextMode: SessionExecutionMode) => {
 			const previousMode = mode;
 			setMode(nextMode);
-			localStorage.setItem("astravia-session-execution-mode", nextMode);
+			localStorage.setItem("centfox-session-execution-mode", nextMode);
 			if (!activeSession) return;
 			try {
-				await window.astravia.session.setExecutionMode(activeSession.runtimeId, nextMode);
+				await window.centfox.session.setExecutionMode(activeSession.runtimeId, nextMode);
 			} catch (error) {
 				setMode(previousMode);
-				localStorage.setItem("astravia-session-execution-mode", previousMode);
+				localStorage.setItem("centfox-session-execution-mode", previousMode);
 				console.error("[ExecutionModeSelector] failed to switch execution mode:", error);
 			}
 		},

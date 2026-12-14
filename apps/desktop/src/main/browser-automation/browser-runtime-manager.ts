@@ -1,4 +1,4 @@
-import type { BrowserRuntimeInstallInput, BrowserRuntimeStatus } from "@astravia-org/capability-sdk";
+import type { BrowserRuntimeInstallInput, BrowserRuntimeStatus } from "@centfox-org/capability-sdk";
 import type { BrowserProcessRunner } from "./browser-process-runner.js";
 import type { BrowserAutomationLogger } from "./contracts.js";
 

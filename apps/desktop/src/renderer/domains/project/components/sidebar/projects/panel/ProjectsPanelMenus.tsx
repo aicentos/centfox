@@ -1,4 +1,4 @@
-import { ProjectsPanelMenusView } from "@astravia-org/theme-ui/project/ProjectsPanelMenusView";
+import { ProjectsPanelMenusView } from "@centfox-org/theme-ui/project/ProjectsPanelMenusView";
 import { ConversationTagEditorDialog } from "../../../ConversationTagEditorDialog";
 import { ManageSessionsSplash } from "../../../ManageSessionsSplash";
 import { useProjectsPanelMenusModel } from "../../../../hooks/useProjectsPanelMenusModel";

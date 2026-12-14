@@ -27,7 +27,7 @@
 
 ## 决策
 
-### 1. 两个 UI 原语，放在 `@astravia/ui`
+### 1. 两个 UI 原语，放在 `@centfox/ui`
 
 - **`ButtonGroup`**：半透明胶囊，`shape: "pill" | "square"`，`blur` 可关。组成员之间用
   `before` 伪元素画 1px 分隔线，**不占布局宽度**；选中项与它的右邻项都不画线，避免
@@ -57,7 +57,7 @@
 
 - 进入后全部动作都显示（不收纳），按钮轻微抖动表示可拖动；
 - 拖动改顺序，点击切换该动作是否进胶囊（隐藏的仍留在调整列表里，可恢复）；
-- 顺序与隐藏状态存在本地键 `astravia-header-actions`，只存 id：动作本身由宿主每次
+- 顺序与隐藏状态存在本地键 `centfox-header-actions`，只存 id：动作本身由宿主每次
   重新提供，插件卸载后残留的 id 会被忽略。
 
 三条解析规则（都有用例）：用户排过的在前、宿主新增的接在后面（升级后新按钮不会凭空
@@ -150,7 +150,7 @@ ctx.ui.registerHeaderAction({
    - `listExternalApplications(targetPath | null)` 返回本机可用的应用（含 `kind` 与图标 data URL），
      `targetPath` 为 `null` 时只列已安装应用；
    - `openPathWithApplication(targetPath | null, appId, kind)` 与 `openPathWithDefaultApplication(targetPath)`。
-   形状与宿主既有的 `window.astravia.shell` 一致，实现继续复用 `main/external-apps.ts`——
+   形状与宿主既有的 `window.centfox.shell` 一致，实现继续复用 `main/external-apps.ts`——
    三平台差异（注册表、`.desktop`、`open -a` / `explorer` / `xdg-open`）只存在这一处。
 3. **跨平台图标**：`ExternalApplication` 增加 `iconUrl`。macOS 沿用 ADR-0157 登记过的
    `.icns` 读取（`app.getFileIcon` 在 macOS 上会让主进程崩溃，不用）；Windows/Linux 用

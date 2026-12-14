@@ -30,7 +30,7 @@ R2 目标在**全部平台构建成功后**由 `promote` 任务自动调用 desk
 | 输入 | 说明 |
 | --- | --- |
 | `version` | 要上线的版本，如 `0.5.60` |
-| `channel` | `stable`、`test` 或 `default`（沿用仓库变量 `ASTRAVIA_RELEASE_CHANNEL`），决定 R2 目录与更新地址，解析规则与发版相同 |
+| `channel` | `stable`、`test` 或 `default`（沿用仓库变量 `CENTFOX_RELEASE_CHANNEL`），决定 R2 目录与更新地址，解析规则与发版相同 |
 | `platforms` | 默认 `windows,mac,linux`；只写部分平台时，其余平台的线上清单保持不变 |
 | `dry_run` | 只校验不发布，可先勾选跑一次看结果 |
 
@@ -42,8 +42,8 @@ R2 目标在**全部平台构建成功后**由 `promote` 任务自动调用 desk
 4. 上传到 `<prefix>/`，并通过公网地址复核清单与安装包可访问；CDN 有 60 秒缓存，复核会自动重试。
 5. 非 test 渠道把同一份清单附到 `v<版本>` 的 GitHub Release。
 
-有 R2 凭据时也可以在本地执行同一脚本：先设置 `ASTRAVIA_R2_ACCOUNT_ID`、`ASTRAVIA_R2_ACCESS_KEY_ID`、
-`ASTRAVIA_R2_SECRET_ACCESS_KEY`、`ASTRAVIA_R2_BUCKET`、`ASTRAVIA_R2_PREFIX`、`ASTRAVIA_UPDATE_URL`，再运行
+有 R2 凭据时也可以在本地执行同一脚本：先设置 `CENTFOX_R2_ACCOUNT_ID`、`CENTFOX_R2_ACCESS_KEY_ID`、
+`CENTFOX_R2_SECRET_ACCESS_KEY`、`CENTFOX_R2_BUCKET`、`CENTFOX_R2_PREFIX`、`CENTFOX_UPDATE_URL`，再运行
 `bun run --cwd apps/desktop promote:updates:r2 -- --version <版本> [--platforms mac] [--dry-run]`。
 
 以 GitHub Release 为更新源的构建（开源版）由 `publish-update-metadata` 自动发布清单：它在全部平台构建成功后下载 `desktop-*` 制品，用 `merge-mac-update-metadata.mjs` 合并双架构，`gh release upload --clobber` 附到同一个 Release，再从公网地址复核三份清单与它们引用的安装包。漏传时手动运行该 workflow，填 `version` 与产出制品的 `run_id` 即可补发（制品保留 30 天）。
@@ -52,10 +52,10 @@ R2 目标在**全部平台构建成功后**由 `promote` 任务自动调用 desk
 
 正式桌面发版（匹配桌面版本的 `v*` tag，或会发布的非 test 手动发版）会从同一提交构建 Android Release APK。
 运行 Android host tests 后，核对 APK 的应用 ID、Release 构建类型及 Android 自己的版本名与版本代码，并使用 `apksigner` 验证签名。
-只构建 `gradle.properties` 中 `astraviaAndroidAbi=arm64-v8a` 指定的 64 位 ARM APK，
-以 `Astravia-arm64-v8a.apk` 上传到同一个 GitHub Release，文件名不附桌面版本或 `android`。
+只构建 `gradle.properties` 中 `centfoxAndroidAbi=arm64-v8a` 指定的 64 位 ARM APK，
+以 `Centfox-arm64-v8a.apk` 上传到同一个 GitHub Release，文件名不附桌面版本或 `android`。
 APK 只包含 arm64-v8a 原生库，同时保留 30 天的 Actions 制品 `apk`。本地 Debug 构建保持原有通用 APK；
-本地需复现发布构建时使用 `./gradlew --no-daemon -PastraviaSplitApks=true :androidApp:assembleRelease`。
+本地需复现发布构建时使用 `./gradlew --no-daemon -PcentfoxSplitApks=true :androidApp:assembleRelease`。
 R2 桌面发布也会上传 APK 到 GitHub；APK 不进入桌面更新清单或 R2 安装包目录。test 渠道与不发布的手动构建不运行此任务。
 
 ### 首次配置固定签名
@@ -64,20 +64,20 @@ R2 桌面发布也会上传 APK 到 GitHub；APK 不进入桌面更新清单或 
 
 | Secret | 内容 |
 | --- | --- |
-| `ASTRAVIA_ANDROID_KEYSTORE_BASE64` | 固定 JKS 密钥库文件的 Base64 内容 |
-| `ASTRAVIA_ANDROID_KEYSTORE_PASSWORD` | 密钥库密码 |
-| `ASTRAVIA_ANDROID_KEY_ALIAS` | 签名私钥的 alias |
-| `ASTRAVIA_ANDROID_KEY_PASSWORD` | 签名私钥密码 |
+| `CENTFOX_ANDROID_KEYSTORE_BASE64` | 固定 JKS 密钥库文件的 Base64 内容 |
+| `CENTFOX_ANDROID_KEYSTORE_PASSWORD` | 密钥库密码 |
+| `CENTFOX_ANDROID_KEY_ALIAS` | 签名私钥的 alias |
+| `CENTFOX_ANDROID_KEY_PASSWORD` | 签名私钥密码 |
 
-密钥只生成一次。例如使用 JDK 的 `keytool -genkeypair -storetype JKS -keyalg RSA -keysize 4096 -validity 10000 -alias astravia-android -keystore astravia-android.jks`，
+密钥只生成一次。例如使用 JDK 的 `keytool -genkeypair -storetype JKS -keyalg RSA -keysize 4096 -validity 10000 -alias centfox-android -keystore centfox-android.jks`，
 按提示输入密码并生成密钥库；不要把文件或密码提交到仓库。配置 Secrets 后离线备份密钥库和密码，以后每次发版复用它们。
 上传已有密钥之前检查这四个 Secrets，避免替换已经用于分发的签名。CI 不生成新密钥，也不回退到 debug 签名；缺少任一配置时 Android 任务直接失败。
 密钥只在 runner 的临时目录解码，任务结束时删除，Gradle 的 Actions 缓存关闭，Actions 制品只含 APK。
 
 Android 的 `versionName` 与 `versionCode` 独立维护在
-[`gradle.properties`](../../apps/mobile/client-android/gradle.properties) 的 `astraviaAndroidVersionName` 与 `astraviaAndroidVersionCode` 中，
+[`gradle.properties`](../../apps/mobile/client-android/gradle.properties) 的 `centfoxAndroidVersionName` 与 `centfoxAndroidVersionCode` 中，
 桌面发版不改写它们。发布新的 Android 应用版本时调整版本名并递增版本代码；代码为 1–2,100,000,000 的整数。
-应用 ID 保持 `org.astravia.android`。先前安装的本地 Debug APK 使用另一把签名密钥，第一次换装正式包需要先卸载 Debug 版，
+应用 ID 保持 `org.centfox.android`。先前安装的本地 Debug APK 使用另一把签名密钥，第一次换装正式包需要先卸载 Debug 版，
 会清除手机本地的配对和缓存；此后的正式版本可直接覆盖升级。
 
 Android 任务失败不影响已成功的桌面平台发布或桌面更新清单上线。补齐配置后在原运行中重跑失败任务即可，
@@ -114,8 +114,8 @@ Android 任务失败不影响已成功的桌面平台发布或桌面更新清单
 曾经的下载缓存（ADR-0120）在 Windows 和 macOS 上得不偿失：约 700 MB 的 Bun 缓存下载只要几秒，
 解压却要 2.5～4 分钟，而直接安装只需半分钟左右；默认分支预热还额外占用四种 runner。
 
-Windows 命令沙盒不在本仓库编译：`maomaochong-ai/codex` 的 `astravia/windows-sandbox` 分支由
-`astravia-windows-sandbox` 工作流测试、编译并在推送 `astravia-sandbox-v*` tag 时发布 Release。
+Windows 命令沙盒不在本仓库编译：`maomaochong-ai/codex` 的 `centfox/windows-sandbox` 分支由
+`centfox-windows-sandbox` 工作流测试、编译并在推送 `centfox-sandbox-v*` tag 时发布 Release。
 [prepare-windows-sandbox](../../.github/actions/prepare-windows-sandbox/action.yml) 只下载固定 tag 的压缩包，
 校验压缩包 SHA-256、manifest 中的源码提交与各二进制哈希，再运行能力探测。升级沙盒时先在
 `maomaochong-ai/codex` 打新 tag，再同时更新 action 里的 tag、源码提交和压缩包 SHA-256。

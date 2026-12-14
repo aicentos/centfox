@@ -3,25 +3,25 @@
 
 export const QUICK_PANEL_CHANNELS = {
 	// panel(renderer) -> main (invoke)
-	GET_CONFIG: "astravia:quickpanel:get-config",
-	CREATE_CONVERSATION: "astravia:quickpanel:create-conversation",
-	OPEN_SESSION: "astravia:quickpanel:open-session",
-	LIST_RECENT: "astravia:quickpanel:list-recent",
-	HIDE: "astravia:quickpanel:hide",
+	GET_CONFIG: "centfox:quickpanel:get-config",
+	CREATE_CONVERSATION: "centfox:quickpanel:create-conversation",
+	OPEN_SESSION: "centfox:quickpanel:open-session",
+	LIST_RECENT: "centfox:quickpanel:list-recent",
+	HIDE: "centfox:quickpanel:hide",
 	// main -> panel(renderer) (event / webContents.send)
-	ON_SHOWN: "astravia:quickpanel:shown",
-	ON_GLASS: "astravia:quickpanel:glass",
+	ON_SHOWN: "centfox:quickpanel:shown",
+	ON_GLASS: "centfox:quickpanel:glass",
 	// settings(main renderer) -> main (invoke)
-	RELOAD_HOTKEY: "astravia:quickpanel:reload-hotkey",
+	RELOAD_HOTKEY: "centfox:quickpanel:reload-hotkey",
 	// main -> MAIN renderer (event)
-	RUN_PROMPT: "astravia:quickpanel:run-prompt",
+	RUN_PROMPT: "centfox:quickpanel:run-prompt",
 } as const;
 
 // session.ts 已广播的运行状态通道（面板 preload 直接订阅同名通道）。
 // 与 session.ts 中 CHANNELS 的字面量保持一致；Group 3 新增 pending-question 通道。
 export const QUICK_PANEL_SESSION_CHANNELS = {
-	RUNNING_CHANGED: "astravia:session:running-changed",
-	PENDING_QUESTION_CHANGED: "astravia:session:pending-question-changed",
+	RUNNING_CHANGED: "centfox:session:running-changed",
+	PENDING_QUESTION_CHANGED: "centfox:session:pending-question-changed",
 } as const;
 
 export type QuickPanelPostSendBehavior = "foreground" | "background";
@@ -71,7 +71,7 @@ export interface QuickPanelRunPromptPayload {
 	foreground: boolean;
 }
 
-// panel preload bridge（window.astraviaQuickPanel）
+// panel preload bridge（window.centfoxQuickPanel）
 export interface QuickPanelBridge {
 	// App 语言真相源（desktop-config）。preload 在暴露前 sendSync 同步取得，供面板 i18n
 	// 首帧前读取、与主窗口语言一致（不再用 navigator 猜测）。

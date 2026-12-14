@@ -4,10 +4,10 @@ import {
 	createAgentTeamFixture,
 	type TeamSessionDocument,
 	type TeamSessionSnapshot,
-} from "@astravia/agent-team";
+} from "@centfox/agent-team";
 import type { DesktopTeamSessionStreamEvent, DesktopTeamSessionSnapshot } from "@preload/api-types/team-conversation-display";
-import { createAssistantMessage } from "@astravia/ai";
-import type { ContextCompositionReport } from "@astravia/runtime-core";
+import { createAssistantMessage } from "@centfox/ai";
+import type { ContextCompositionReport } from "@centfox/runtime-core";
 import { reasoningByModelAtom, selectedModelAtom } from "@shared/store/atoms";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { createStore, Provider } from "jotai";
@@ -138,7 +138,7 @@ describe("useTeamChatModel streaming flow", () => {
 			snapshot: baseSnapshot,
 			sessions: [],
 		});
-		Object.defineProperty(window, "astravia", {
+		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: {
 				agentTeams: {
@@ -184,7 +184,7 @@ describe("useTeamChatModel streaming flow", () => {
 	});
 	it("switches to waiting for the model only after the real request-start event", async () => {
 		let resolveSend: ((value: DesktopTeamSessionSnapshot) => void) | undefined;
-		vi.mocked(window.astravia.agentTeams.sendMessage).mockReturnValueOnce(
+		vi.mocked(window.centfox.agentTeams.sendMessage).mockReturnValueOnce(
 			new Promise((resolve) => {
 				resolveSend = resolve;
 			}),
@@ -198,9 +198,9 @@ describe("useTeamChatModel streaming flow", () => {
 		act(() => {
 			sendPromise = result.current.actions.send();
 		});
-		await waitFor(() => expect(window.astravia.agentTeams.sendMessage).toHaveBeenCalledTimes(1));
+		await waitFor(() => expect(window.centfox.agentTeams.sendMessage).toHaveBeenCalledTimes(1));
 		expect(result.current.model.pendingLabel).toBe("chat.teamLoading");
-		const requestId = vi.mocked(window.astravia.agentTeams.sendMessage).mock.calls[0]?.[1].requestId;
+		const requestId = vi.mocked(window.centfox.agentTeams.sendMessage).mock.calls[0]?.[1].requestId;
 		if (!requestId) throw new Error("send request id is missing");
 
 		act(() => {
@@ -289,7 +289,7 @@ describe("useTeamChatModel streaming flow", () => {
 	});
 
 	it("发送结果已带自动标题时，即使错过标题事件也更新会话列表", async () => {
-		vi.mocked(window.astravia.agentTeams.sendMessage).mockResolvedValueOnce({
+		vi.mocked(window.centfox.agentTeams.sendMessage).mockResolvedValueOnce({
 			...baseSnapshot,
 			session: { ...baseSession, revision: 2, title: "Review deployment plan" },
 		});
@@ -638,7 +638,7 @@ describe("useTeamChatModel streaming flow", () => {
 		expect(result.current.model.canSend).toBe(true);
 		await act(async () => result.current.actions.send());
 
-		expect(window.astravia.agentTeams.sendMessage).toHaveBeenCalledWith(
+		expect(window.centfox.agentTeams.sendMessage).toHaveBeenCalledWith(
 			baseSession.id,
 			expect.objectContaining({
 				text: "@C:/workspace/brief.md",
@@ -653,7 +653,7 @@ describe("useTeamChatModel streaming flow", () => {
 
 		act(() => result.current.actions.setDraft(`plain @${leader.handle}`));
 		await act(async () => result.current.actions.send());
-		expect(window.astravia.agentTeams.sendMessage).toHaveBeenLastCalledWith(
+		expect(window.centfox.agentTeams.sendMessage).toHaveBeenLastCalledWith(
 			baseSession.id,
 			expect.objectContaining({ targetMemberIds: [], memberMentions: [] }),
 		);
@@ -666,7 +666,7 @@ describe("useTeamChatModel streaming flow", () => {
 			]),
 		);
 		await act(async () => result.current.actions.send());
-		expect(window.astravia.agentTeams.sendMessage).toHaveBeenLastCalledWith(
+		expect(window.centfox.agentTeams.sendMessage).toHaveBeenLastCalledWith(
 			baseSession.id,
 			expect.objectContaining({
 				text,
@@ -683,7 +683,7 @@ describe("useTeamChatModel streaming flow", () => {
 		await waitFor(() => expect(result.current.model.status).toBe("ready"));
 
 		await act(async () => result.current.actions.selectModel("openai/gpt-5"));
-		expect(window.astravia.agentTeams.updateModelSettings).toHaveBeenCalledWith(
+		expect(window.centfox.agentTeams.updateModelSettings).toHaveBeenCalledWith(
 			baseSession.id,
 			expect.objectContaining({ modelKey: "openai/gpt-5" }),
 		);
@@ -692,7 +692,7 @@ describe("useTeamChatModel streaming flow", () => {
 		act(() => result.current.actions.setDraft("Ship it"));
 		await act(async () => result.current.actions.selectReasoning("high"));
 		await act(async () => result.current.actions.send());
-		expect(window.astravia.agentTeams.sendMessage).toHaveBeenCalledWith(
+		expect(window.centfox.agentTeams.sendMessage).toHaveBeenCalledWith(
 			baseSession.id,
 			expect.objectContaining({
 				modelKey: "openai/gpt-5",
@@ -710,7 +710,7 @@ describe("useTeamChatModel streaming flow", () => {
 		renderHook(() => useTeamChatModel(team.id, undefined, undefined, false, 0), { wrapper });
 
 		await waitFor(() =>
-			expect(window.astravia.agentTeams.updateModelSettings).toHaveBeenCalledWith(baseSession.id, {
+			expect(window.centfox.agentTeams.updateModelSettings).toHaveBeenCalledWith(baseSession.id, {
 				modelKey: "openai/default",
 				reasoning: "medium",
 			}),
@@ -847,7 +847,7 @@ describe("useTeamChatModel streaming flow", () => {
 			snapshot: nextSnapshot,
 			sessions: [],
 		});
-		vi.mocked(window.astravia.agentTeams.sendMessage).mockResolvedValueOnce(nextSnapshot);
+		vi.mocked(window.centfox.agentTeams.sendMessage).mockResolvedValueOnce(nextSnapshot);
 		const { result, rerender } = renderHook(
 			({ preferredSessionId }: { preferredSessionId: string }) =>
 				useTeamChatModel(team.id, preferredSessionId),
@@ -868,7 +868,7 @@ describe("useTeamChatModel streaming flow", () => {
 		rerender({ preferredSessionId: nextSessionId });
 
 		await waitFor(() =>
-			expect(window.astravia.agentTeams.sendMessage).toHaveBeenCalledWith(
+			expect(window.centfox.agentTeams.sendMessage).toHaveBeenCalledWith(
 				nextSessionId,
 				expect.objectContaining({ requestId: "next-session-request" }),
 			),
@@ -876,7 +876,7 @@ describe("useTeamChatModel streaming flow", () => {
 		expect(createReservedTeamChatSession).toHaveBeenCalledWith(
 			expect.objectContaining({ teamId: team.id, sessionId: nextSessionId }),
 		);
-		expect(window.astravia.agentTeams.sendMessage).not.toHaveBeenCalledWith(
+		expect(window.centfox.agentTeams.sendMessage).not.toHaveBeenCalledWith(
 			baseSession.id,
 			expect.objectContaining({ requestId: "next-session-request" }),
 		);
@@ -911,11 +911,11 @@ describe("useTeamChatModel streaming flow", () => {
 		expect(result.current.model.editorEnabled).toBe(true);
 		expect(createReservedTeamChatSession).not.toHaveBeenCalled();
 		expect(loadTeamChatBootstrap).not.toHaveBeenCalled();
-		expect(window.astravia.agentTeams.sendMessage).not.toHaveBeenCalled();
+		expect(window.centfox.agentTeams.sendMessage).not.toHaveBeenCalled();
 
 		await act(async () => releasePaint?.());
 		await waitFor(() =>
-			expect(window.astravia.agentTeams.sendMessage).toHaveBeenCalledWith(
+			expect(window.centfox.agentTeams.sendMessage).toHaveBeenCalledWith(
 				baseSession.id,
 				expect.objectContaining({
 					requestId: "handoff-request",
@@ -954,7 +954,7 @@ describe("useTeamChatModel streaming flow", () => {
 		const { unmount } = renderHook(() => useTeamChatModel(team.id, baseSession.id));
 		await waitFor(() => expect(loadTeamChatBootstrap).toHaveBeenCalled());
 		await waitFor(() =>
-			expect(window.astravia.agentTeams.sendMessage).toHaveBeenCalledWith(
+			expect(window.centfox.agentTeams.sendMessage).toHaveBeenCalledWith(
 				baseSession.id,
 				expect.objectContaining({ requestId: "bootstrap-independent-request" }),
 			),
@@ -965,12 +965,12 @@ describe("useTeamChatModel streaming flow", () => {
 
 	it("persists the new-session composer model instead of the global default so delegated tasks inherit it", async () => {
 		const store = createStore();
-		store.set(selectedModelAtom, "astravia-go/stale-global");
+		store.set(selectedModelAtom, "centfox-go/stale-global");
 		const wrapper = ({ children }: { children: ReactNode }) => <Provider store={store}>{children}</Provider>;
 		// 真实后端的 send 快照带着已持久化的 modelSettings。
-		vi.mocked(window.astravia.agentTeams.updateModelSettings).mockImplementation(async (_id, settings) => {
+		vi.mocked(window.centfox.agentTeams.updateModelSettings).mockImplementation(async (_id, settings) => {
 			const configured = { ...baseSnapshot, session: { ...baseSession, modelSettings: settings } };
-			vi.mocked(window.astravia.agentTeams.sendMessage).mockResolvedValue(configured);
+			vi.mocked(window.centfox.agentTeams.sendMessage).mockResolvedValue(configured);
 			return configured;
 		});
 		stageTeamSessionHandoff({
@@ -988,15 +988,15 @@ describe("useTeamChatModel streaming flow", () => {
 
 		renderHook(() => useTeamChatModel(team.id, baseSession.id), { wrapper });
 
-		await waitFor(() => expect(window.astravia.agentTeams.sendMessage).toHaveBeenCalled());
+		await waitFor(() => expect(window.centfox.agentTeams.sendMessage).toHaveBeenCalled());
 		await act(async () => undefined);
-		expect(window.astravia.agentTeams.updateModelSettings).toHaveBeenCalledWith(baseSession.id, {
+		expect(window.centfox.agentTeams.updateModelSettings).toHaveBeenCalledWith(baseSession.id, {
 			modelKey: "cli-proxy-api.google/gemini-flash",
 			reasoning: "medium",
 		});
-		expect(window.astravia.agentTeams.updateModelSettings).not.toHaveBeenCalledWith(
+		expect(window.centfox.agentTeams.updateModelSettings).not.toHaveBeenCalledWith(
 			baseSession.id,
-			expect.objectContaining({ modelKey: "astravia-go/stale-global" }),
+			expect.objectContaining({ modelKey: "centfox-go/stale-global" }),
 		);
 	});
 
@@ -1008,7 +1008,7 @@ describe("useTeamChatModel streaming flow", () => {
 			}),
 		);
 		let resolveSend: ((value: DesktopTeamSessionSnapshot) => void) | undefined;
-		vi.mocked(window.astravia.agentTeams.sendMessage).mockReturnValueOnce(
+		vi.mocked(window.centfox.agentTeams.sendMessage).mockReturnValueOnce(
 			new Promise((resolve) => {
 				resolveSend = resolve;
 			}),
@@ -1036,7 +1036,7 @@ describe("useTeamChatModel streaming flow", () => {
 		expect(result.current.model.editorEnabled).toBe(true);
 
 		await act(async () => resolveCreation?.({ document, snapshot: baseSnapshot, sessions: [] }));
-		await waitFor(() => expect(window.astravia.agentTeams.sendMessage).toHaveBeenCalledTimes(1));
+		await waitFor(() => expect(window.centfox.agentTeams.sendMessage).toHaveBeenCalledTimes(1));
 		expect(peekTeamSessionHandoff(baseSession.id)).toBeUndefined();
 		expect(result.current.model.feedKey).toBe(initialFeedKey);
 		expect(result.current.model.feedItems.map((item) => item.renderKey)).toEqual(initialRenderKeys);
@@ -1076,11 +1076,11 @@ describe("useTeamChatModel streaming flow", () => {
 		// 上一轮还没结束时发新消息不会被丢掉，也不再另开一轮：与普通会话一致，
 		// 它进队列（抽屉里看得到），等这一轮结束再按顺序发出。
 		await act(async () => result.current.actions.send());
-		expect(window.astravia.agentTeams.sendMessage).toHaveBeenCalledTimes(1);
+		expect(window.centfox.agentTeams.sendMessage).toHaveBeenCalledTimes(1);
 		expect(result.current.model.queuedSends?.map((item) => item.displayText)).toEqual(["the next message"]);
 		expect(result.current.model.draft).toBe("");
 		expect(result.current.model.status).toBe("sending");
-		expect(window.astravia.agentTeams.sendMessage).toHaveBeenCalledWith(
+		expect(window.centfox.agentTeams.sendMessage).toHaveBeenCalledWith(
 			baseSession.id,
 			expect.objectContaining({ requestId, text: submittedText }),
 		);
@@ -1131,10 +1131,10 @@ describe("useTeamChatModel streaming flow", () => {
 			expect.objectContaining({ kind: "user", text: submittedText }),
 			expect.objectContaining({ kind: "agent", phase: "completed" }),
 		]);
-		vi.mocked(window.astravia.agentTeams.sendMessage).mockResolvedValue(finalSnapshot);
+		vi.mocked(window.centfox.agentTeams.sendMessage).mockResolvedValue(finalSnapshot);
 		// 空草稿再点发送是无操作：排队那条已经在上一轮结束时发出去了。
 		await act(async () => result.current.actions.send());
-		expect(window.astravia.agentTeams.sendMessage).toHaveBeenCalledTimes(2);
+		expect(window.centfox.agentTeams.sendMessage).toHaveBeenCalledTimes(2);
 	});
 
 	it("aborts a team that is still streaming after the send request already resolved", async () => {
@@ -1149,7 +1149,7 @@ describe("useTeamChatModel streaming flow", () => {
 		await waitFor(() => expect(result.current.model.status).toBe("streaming"));
 
 		await act(async () => result.current.actions.abort());
-		expect(window.astravia.agentTeams.abort).toHaveBeenCalledWith(baseSession.id);
+		expect(window.centfox.agentTeams.abort).toHaveBeenCalledWith(baseSession.id);
 		expect(result.current.model.feedItems).toEqual([
 			expect.objectContaining({ kind: "agent", phase: "aborted", text: "member still working" }),
 		]);
@@ -1167,8 +1167,8 @@ describe("useTeamChatModel streaming flow", () => {
 		vi.mocked(loadTeamChatSession).mockResolvedValueOnce({ document, snapshot, sessions: [] });
 		const navigateForEdit = vi.fn(async () => undefined);
 		const getSession = vi.fn(async () => snapshot);
-		Object.assign(window.astravia.agentTeams, { getSession });
-		Object.assign(window.astravia as unknown as Record<string, unknown>, {
+		Object.assign(window.centfox.agentTeams, { getSession });
+		Object.assign(window.centfox as unknown as Record<string, unknown>, {
 			session: { navigateForEdit, replaceLastUserMessage: vi.fn(async () => undefined) },
 		});
 
@@ -1189,7 +1189,7 @@ describe("useTeamChatModel streaming flow", () => {
 		await act(async () => result.current.actions.send());
 
 		expect(navigateForEdit).toHaveBeenCalledWith("coord-runtime", "entry-1");
-		expect(window.astravia.agentTeams.sendMessage).toHaveBeenCalledWith(
+		expect(window.centfox.agentTeams.sendMessage).toHaveBeenCalledWith(
 			baseSession.id,
 			expect.objectContaining({ text: "把超时降到 8 秒" }),
 		);
@@ -1354,7 +1354,7 @@ describe("useTeamChatModel streaming flow", () => {
 		expect(getStatus()).toBe("success");
 
 		let resolveContinue: ((value: DesktopTeamSessionSnapshot) => void) | undefined;
-		vi.mocked(window.astravia.agentTeams.sendMessage).mockReturnValueOnce(
+		vi.mocked(window.centfox.agentTeams.sendMessage).mockReturnValueOnce(
 			new Promise((resolve) => {
 				resolveContinue = resolve;
 			}),
@@ -1364,7 +1364,7 @@ describe("useTeamChatModel streaming flow", () => {
 		act(() => {
 			continuation = result.current.actions.send();
 		});
-		await waitFor(() => expect(window.astravia.agentTeams.sendMessage).toHaveBeenCalledTimes(1));
+		await waitFor(() => expect(window.centfox.agentTeams.sendMessage).toHaveBeenCalledTimes(1));
 		expect(getStatus()).toBe("success");
 		resolveContinue?.(baseSnapshot);
 		await act(async () => {
@@ -1448,7 +1448,7 @@ describe("useTeamChatModel streaming flow", () => {
 		expect(getStatus()).toBe("cancelled");
 
 		let resolveContinue: ((value: DesktopTeamSessionSnapshot) => void) | undefined;
-		vi.mocked(window.astravia.agentTeams.sendMessage).mockReturnValueOnce(
+		vi.mocked(window.centfox.agentTeams.sendMessage).mockReturnValueOnce(
 			new Promise((resolve) => {
 				resolveContinue = resolve;
 			}),
@@ -1458,7 +1458,7 @@ describe("useTeamChatModel streaming flow", () => {
 		act(() => {
 			continuation = result.current.actions.send();
 		});
-		await waitFor(() => expect(window.astravia.agentTeams.sendMessage).toHaveBeenCalledTimes(1));
+		await waitFor(() => expect(window.centfox.agentTeams.sendMessage).toHaveBeenCalledTimes(1));
 		// The wait was cancelled with the leader. Its durable historical tool-call
 		// record is still `toolUse`, so the terminal live overlay must win after continue.
 		expect(getStatus()).toBe("cancelled");
@@ -1482,7 +1482,7 @@ describe("useTeamChatModel streaming flow", () => {
 		// The retry keeps its send in flight, so the composer stays in the waiting state
 		// the user sees as "已等待 · n秒" while the member starts streaming again.
 		let resolveRetry: ((value: DesktopTeamSessionSnapshot) => void) | undefined;
-		vi.mocked(window.astravia.agentTeams.sendMessage).mockReturnValueOnce(
+		vi.mocked(window.centfox.agentTeams.sendMessage).mockReturnValueOnce(
 			new Promise((resolve) => {
 				resolveRetry = resolve;
 			}),
@@ -1492,7 +1492,7 @@ describe("useTeamChatModel streaming flow", () => {
 		act(() => {
 			retry = result.current.actions.send();
 		});
-		await waitFor(() => expect(window.astravia.agentTeams.sendMessage).toHaveBeenCalledTimes(2));
+		await waitFor(() => expect(window.centfox.agentTeams.sendMessage).toHaveBeenCalledTimes(2));
 
 		act(() => streamListener?.(streamEvent(1, "second answer")));
 		await waitFor(() => expect(result.current.model.status).toBe("streaming"));
@@ -1507,7 +1507,7 @@ describe("useTeamChatModel streaming flow", () => {
 
 	it("does not drop a streamed reply when the snapshot carrying it is rejected as stale", async () => {
 		// The send response advances the local snapshot revisions.
-		vi.mocked(window.astravia.agentTeams.sendMessage).mockResolvedValueOnce({
+		vi.mocked(window.centfox.agentTeams.sendMessage).mockResolvedValueOnce({
 			...baseSnapshot,
 			session: { ...baseSession, revision: 5 },
 			conversationRevision: 5,
@@ -1542,7 +1542,7 @@ describe("useTeamChatModel streaming flow", () => {
 	});
 
 	it("shows the in-flight turn from a session-snapshot even when its revisions look stale", async () => {
-		vi.mocked(window.astravia.agentTeams.sendMessage).mockResolvedValueOnce({
+		vi.mocked(window.centfox.agentTeams.sendMessage).mockResolvedValueOnce({
 			...baseSnapshot,
 			session: { ...baseSession, revision: 5 },
 			conversationRevision: 5,
@@ -1572,7 +1572,7 @@ describe("useTeamChatModel streaming flow", () => {
 
 	it.each(["failed", "aborted"] as const)("releases a %s send without overwriting a newer draft", async (outcome) => {
 		let rejectSend: ((reason: Error) => void) | undefined;
-		vi.mocked(window.astravia.agentTeams.sendMessage).mockReturnValueOnce(
+		vi.mocked(window.centfox.agentTeams.sendMessage).mockReturnValueOnce(
 			new Promise((_resolve, reject) => {
 				rejectSend = reject;
 			}),
@@ -1589,7 +1589,7 @@ describe("useTeamChatModel streaming flow", () => {
 		expect(result.current.model.canSend).toBe(false);
 		if (outcome === "aborted") {
 			await act(async () => result.current.actions.abort());
-			expect(window.astravia.agentTeams.abort).toHaveBeenCalledWith(baseSession.id);
+			expect(window.centfox.agentTeams.abort).toHaveBeenCalledWith(baseSession.id);
 		}
 		await act(async () => {
 			rejectSend?.(new Error("send stopped"));
@@ -1604,8 +1604,8 @@ describe("useTeamChatModel streaming flow", () => {
 		expect(result.current.model.canSend).toBe(true);
 		expect(result.current.model.feedItems.some((item) => item.kind === "agent" && item.phase === "pending")).toBe(false);
 		await act(async () => result.current.actions.send());
-		expect(window.astravia.agentTeams.sendMessage).toHaveBeenCalledTimes(2);
-		expect(window.astravia.agentTeams.sendMessage).toHaveBeenLastCalledWith(
+		expect(window.centfox.agentTeams.sendMessage).toHaveBeenCalledTimes(2);
+		expect(window.centfox.agentTeams.sendMessage).toHaveBeenLastCalledWith(
 			baseSession.id,
 			expect.objectContaining({ text: "edited while sending" }),
 		);
@@ -1656,7 +1656,7 @@ describe("useTeamChatModel streaming flow", () => {
 			resolveCreation?.({ document, snapshot: baseSnapshot, sessions: [] });
 			await sendPromise;
 		});
-		expect(window.astravia.agentTeams.sendMessage).toHaveBeenCalledWith(
+		expect(window.centfox.agentTeams.sendMessage).toHaveBeenCalledWith(
 			baseSession.id,
 			expect.objectContaining({ text: "Start immediately" }),
 		);

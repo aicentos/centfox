@@ -1,4 +1,4 @@
-import { cn } from "@astravia-org/ui/utils";
+import { cn } from "@centfox-org/ui/utils";
 import type { ComponentProps, JSX } from "react";
 
 export interface StageChoiceCardProps extends Omit<ComponentProps<"button">, "type" | "role"> {

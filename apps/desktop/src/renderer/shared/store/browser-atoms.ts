@@ -27,7 +27,7 @@ const BROWSER_TAB_KEY = "browser";
 
 export type LinkOpenTarget = "builtin" | "system";
 
-export const LINK_OPEN_TARGET_STORAGE_KEY = "astravia-link-open-target";
+export const LINK_OPEN_TARGET_STORAGE_KEY = "centfox-link-open-target";
 
 function readCachedLinkOpenTarget(): LinkOpenTarget {
 	try {

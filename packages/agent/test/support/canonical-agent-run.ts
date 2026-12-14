@@ -3,7 +3,7 @@ import {
 	canonicalizeAssistantEvents,
 	canonicalizeAssistantMessage,
 	canonicalizeJsonValue,
-} from "@astravia/ai/testkit";
+} from "@centfox/ai/testkit";
 import type { AgentEvent, AgentMessage } from "../../src/types.js";
 
 export interface CanonicalAgentRun {

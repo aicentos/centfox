@@ -132,9 +132,9 @@
 ### I5. 默认模型"清空"只清了配置，没清新会话读取的那份记忆
 
 - 证据：[useModelsSettingsModel.ts]（上游参照仓库同文件） 第 403–417 行：
-  设置默认模型时同步写 `localStorage["astravia-selected-model"]`，`next === undefined`（清空）时**不删**。
+  设置默认模型时同步写 `localStorage["centfox-selected-model"]`，`next === undefined`（清空）时**不删**。
 - 可验证判断：先把 A 设为默认（写入记忆），再清空默认 → 设置页显示"未设置"，但新会话仍按 localStorage 里的 A 发消息。
-- 影响：两个事实源（`desktop-config.defaultModel` 与 `astravia-selected-model`）在"清空"语义上分叉；
+- 影响：两个事实源（`desktop-config.defaultModel` 与 `centfox-selected-model`）在"清空"语义上分叉；
   ADR-0161 §5 只写了"改默认模型时同步写"，没定义清空时的归属。
 
 ---
@@ -207,4 +207,4 @@
 5. I2 → 用实测视口高度替换常量；
 6. I3 → 收敛并发改动后补回三个文案键，并在 `bun run check` 前用中英 diff 复核；
 7. I4 → 按代码现状改写 ADR-0157 的 `44o7` / `hhe6` / `vld7` 与 ADR-0165 的「后果」；
-8. I5 → 定义"清空默认模型"是否同时清 `astravia-selected-model`，二选一并写进 ADR-0161。
+8. I5 → 定义"清空默认模型"是否同时清 `centfox-selected-model`，二选一并写进 ADR-0161。

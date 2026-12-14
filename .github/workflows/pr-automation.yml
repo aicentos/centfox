@@ -3,7 +3,7 @@ name: pr-automation
 # Labels, the sticky conventions comment and the merge decision. Like
 # pr-quality.yml this workflow only reads the pull request through the API and
 # never checks out or runs contributor code, so `pull_request_target` is safe
-# here. The kill switch is the repository variable ASTRAVIA_AUTOMATION_ENABLED.
+# here. The kill switch is the repository variable CENTFOX_AUTOMATION_ENABLED.
 
 on:
   pull_request_target:
@@ -33,7 +33,7 @@ permissions:
 jobs:
   triage:
     name: PR triage
-    if: github.event_name == 'pull_request_target' && vars.ASTRAVIA_AUTOMATION_ENABLED != 'false'
+    if: github.event_name == 'pull_request_target' && vars.CENTFOX_AUTOMATION_ENABLED != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -49,12 +49,12 @@ jobs:
 
       - name: Sync labels and the conventions comment
         env:
-          GITHUB_TOKEN: ${{ secrets.ASTRAVIA_AUTOMATION_TOKEN || secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.CENTFOX_AUTOMATION_TOKEN || secrets.GITHUB_TOKEN }}
         run: node scripts/quality/pr-quality.mjs --sync
 
   merge:
     name: Auto-merge
-    if: vars.ASTRAVIA_AUTOMATION_ENABLED != 'false'
+    if: vars.CENTFOX_AUTOMATION_ENABLED != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -73,5 +73,5 @@ jobs:
 
       - name: Merge pull requests whose checks are green
         env:
-          GITHUB_TOKEN: ${{ secrets.ASTRAVIA_AUTOMATION_TOKEN || secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.CENTFOX_AUTOMATION_TOKEN || secrets.GITHUB_TOKEN }}
         run: node scripts/quality/pr-auto-merge.mjs

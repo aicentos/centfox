@@ -191,7 +191,7 @@ const noOutput = defineCapabilityNoOutputSchema();
 
 export const FOUNDATION_BROWSER_CAPABILITIES = {
 	RUNTIME_STATUS: defineCapability<BrowserRuntimeStatusInput, BrowserRuntimeStatus>({
-		id: "cap.foundation.astravia.browser.runtime-status",
+		id: "cap.foundation.centfox.browser.runtime-status",
 		kind: "query",
 		layer: CAPABILITY_LAYERS.FOUNDATION,
 		version: 1,
@@ -199,7 +199,7 @@ export const FOUNDATION_BROWSER_CAPABILITIES = {
 		output: runtimeStatusOutput,
 	}),
 	RUNTIME_INSTALL: defineCapability<BrowserRuntimeInstallInput, BrowserRuntimeStatus>({
-		id: "cap.foundation.astravia.browser.runtime-install",
+		id: "cap.foundation.centfox.browser.runtime-install",
 		kind: "command",
 		layer: CAPABILITY_LAYERS.FOUNDATION,
 		version: 1,
@@ -207,7 +207,7 @@ export const FOUNDATION_BROWSER_CAPABILITIES = {
 		output: runtimeStatusOutput,
 	}),
 	SESSION_CREATE: defineCapability<BrowserSessionCreateInput, BrowserSession>({
-		id: "cap.foundation.astravia.browser.session-create",
+		id: "cap.foundation.centfox.browser.session-create",
 		kind: "command",
 		layer: CAPABILITY_LAYERS.FOUNDATION,
 		version: 1,
@@ -215,7 +215,7 @@ export const FOUNDATION_BROWSER_CAPABILITIES = {
 		output: sessionOutput,
 	}),
 	SESSION_GET: defineCapability<BrowserSessionInput, BrowserSession>({
-		id: "cap.foundation.astravia.browser.session-get",
+		id: "cap.foundation.centfox.browser.session-get",
 		kind: "query",
 		layer: CAPABILITY_LAYERS.FOUNDATION,
 		version: 1,
@@ -223,7 +223,7 @@ export const FOUNDATION_BROWSER_CAPABILITIES = {
 		output: sessionOutput,
 	}),
 	SESSION_CLOSE: defineCapability<BrowserSessionInput, undefined>({
-		id: "cap.foundation.astravia.browser.session-close",
+		id: "cap.foundation.centfox.browser.session-close",
 		kind: "command",
 		layer: CAPABILITY_LAYERS.FOUNDATION,
 		version: 1,
@@ -231,7 +231,7 @@ export const FOUNDATION_BROWSER_CAPABILITIES = {
 		output: noOutput,
 	}),
 	NAVIGATE: defineCapability<BrowserNavigateInput, BrowserPageState>({
-		id: "cap.foundation.astravia.browser.navigate",
+		id: "cap.foundation.centfox.browser.navigate",
 		kind: "command",
 		layer: CAPABILITY_LAYERS.FOUNDATION,
 		version: 1,
@@ -239,7 +239,7 @@ export const FOUNDATION_BROWSER_CAPABILITIES = {
 		output: pageStateOutput,
 	}),
 	SNAPSHOT: defineCapability<BrowserSnapshotInput, BrowserSnapshot>({
-		id: "cap.foundation.astravia.browser.snapshot",
+		id: "cap.foundation.centfox.browser.snapshot",
 		kind: "query",
 		layer: CAPABILITY_LAYERS.FOUNDATION,
 		version: 1,
@@ -247,7 +247,7 @@ export const FOUNDATION_BROWSER_CAPABILITIES = {
 		output: snapshotOutput,
 	}),
 	READ_TEXT: defineCapability<BrowserReadTextInput, BrowserTextContent>({
-		id: "cap.foundation.astravia.browser.read-text",
+		id: "cap.foundation.centfox.browser.read-text",
 		kind: "query",
 		layer: CAPABILITY_LAYERS.FOUNDATION,
 		version: 1,
@@ -255,7 +255,7 @@ export const FOUNDATION_BROWSER_CAPABILITIES = {
 		output: textContentOutput,
 	}),
 	SCREENSHOT: defineCapability<BrowserScreenshotInput, BrowserScreenshot>({
-		id: "cap.foundation.astravia.browser.screenshot",
+		id: "cap.foundation.centfox.browser.screenshot",
 		kind: "query",
 		layer: CAPABILITY_LAYERS.FOUNDATION,
 		version: 1,
@@ -263,7 +263,7 @@ export const FOUNDATION_BROWSER_CAPABILITIES = {
 		output: screenshotOutput,
 	}),
 	ACT: defineCapability<BrowserActInput, BrowserActionResult>({
-		id: "cap.foundation.astravia.browser.act",
+		id: "cap.foundation.centfox.browser.act",
 		kind: "command",
 		layer: CAPABILITY_LAYERS.FOUNDATION,
 		version: 1,

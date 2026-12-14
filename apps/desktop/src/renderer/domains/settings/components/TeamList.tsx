@@ -1,4 +1,4 @@
-import { TeamListView } from "@astravia-org/theme-ui/settings";
+import { TeamListView } from "@centfox-org/theme-ui/settings";
 import type { TeamVO } from "@shared/lib/api";
 import { SETTINGS_SECTION } from "../registry";
 import type { TeamSettingsLabels } from "./useTeamSettingsModel";

@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"astravia-im-gateway/internal/transport"
+	"centfox-im-gateway/internal/transport"
 )
 
 // Status reactions the bridge attaches to the triggering inbound message on

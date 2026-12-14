@@ -1,32 +1,32 @@
 /**
  * 博客正文排版。所有颜色走 shadcn 主题变量（--foreground / --muted-foreground / --border / --primary /
  * --muted / --card），admin 与 site 各自的亮/暗主题都能直接继承，不在这里写死任何具体色值。
- * 全部选择器都挂在 .astravia-markdown 下，避免污染宿主页面。
+ * 全部选择器都挂在 .centfox-markdown 下，避免污染宿主页面。
  */
 
-.astravia-markdown {
+.centfox-markdown {
 	color: var(--foreground);
 	font-size: 1rem;
 	line-height: 1.75;
 	overflow-wrap: break-word;
 }
 
-.astravia-markdown > *:first-child {
+.centfox-markdown > *:first-child {
 	margin-top: 0;
 }
 
-.astravia-markdown > *:last-child {
+.centfox-markdown > *:last-child {
 	margin-bottom: 0;
 }
 
 /* ── 标题 ── */
 
-.astravia-markdown h1,
-.astravia-markdown h2,
-.astravia-markdown h3,
-.astravia-markdown h4,
-.astravia-markdown h5,
-.astravia-markdown h6 {
+.centfox-markdown h1,
+.centfox-markdown h2,
+.centfox-markdown h3,
+.centfox-markdown h4,
+.centfox-markdown h5,
+.centfox-markdown h6 {
 	margin: 2em 0 0.75em;
 	font-weight: 600;
 	line-height: 1.3;
@@ -34,41 +34,41 @@
 	scroll-margin-top: 6rem;
 }
 
-.astravia-markdown h1 {
+.centfox-markdown h1 {
 	font-size: 1.875em;
 }
 
-.astravia-markdown h2 {
+.centfox-markdown h2 {
 	font-size: 1.5em;
 	padding-bottom: 0.3em;
 	border-bottom: 1px solid var(--border);
 }
 
-.astravia-markdown h3 {
+.centfox-markdown h3 {
 	font-size: 1.25em;
 }
 
-.astravia-markdown h4 {
+.centfox-markdown h4 {
 	font-size: 1.05em;
 }
 
-.astravia-markdown h5,
-.astravia-markdown h6 {
+.centfox-markdown h5,
+.centfox-markdown h6 {
 	font-size: 1em;
 	color: var(--muted-foreground);
 }
 
 /* ── 段落与行内 ── */
 
-.astravia-markdown p {
+.centfox-markdown p {
 	margin: 1.15em 0;
 }
 
-.astravia-markdown strong {
+.centfox-markdown strong {
 	font-weight: 600;
 }
 
-.astravia-markdown a {
+.centfox-markdown a {
 	color: var(--primary);
 	text-decoration: underline;
 	text-underline-offset: 0.2em;
@@ -76,11 +76,11 @@
 	transition: text-decoration-color 150ms ease;
 }
 
-.astravia-markdown a:hover {
+.centfox-markdown a:hover {
 	text-decoration-color: var(--primary);
 }
 
-.astravia-markdown hr {
+.centfox-markdown hr {
 	margin: 2.5em 0;
 	border: 0;
 	border-top: 1px solid var(--border);
@@ -88,36 +88,36 @@
 
 /* ── 列表 ── */
 
-.astravia-markdown ul,
-.astravia-markdown ol {
+.centfox-markdown ul,
+.centfox-markdown ol {
 	margin: 1.15em 0;
 	padding-left: 1.5em;
 }
 
-.astravia-markdown ul {
+.centfox-markdown ul {
 	list-style: disc;
 }
 
-.astravia-markdown ol {
+.centfox-markdown ol {
 	list-style: decimal;
 }
 
-.astravia-markdown li {
+.centfox-markdown li {
 	margin: 0.4em 0;
 }
 
-.astravia-markdown li > ul,
-.astravia-markdown li > ol {
+.centfox-markdown li > ul,
+.centfox-markdown li > ol {
 	margin: 0.4em 0;
 }
 
 /* GFM 任务列表：去掉项目符号，复选框与文字基线对齐 */
-.astravia-markdown li:has(> input[type="checkbox"]) {
+.centfox-markdown li:has(> input[type="checkbox"]) {
 	list-style: none;
 	margin-left: -1.35em;
 }
 
-.astravia-markdown li > input[type="checkbox"] {
+.centfox-markdown li > input[type="checkbox"] {
 	margin-right: 0.5em;
 	vertical-align: middle;
 	accent-color: var(--primary);
@@ -125,37 +125,37 @@
 
 /* ── 引用 ── */
 
-.astravia-markdown blockquote {
+.centfox-markdown blockquote {
 	margin: 1.5em 0;
 	padding: 0.25em 0 0.25em 1.15em;
 	border-left: 3px solid color-mix(in srgb, var(--primary) 55%, transparent);
 	color: var(--muted-foreground);
 }
 
-.astravia-markdown blockquote > *:first-child {
+.centfox-markdown blockquote > *:first-child {
 	margin-top: 0;
 }
 
-.astravia-markdown blockquote > *:last-child {
+.centfox-markdown blockquote > *:last-child {
 	margin-bottom: 0;
 }
 
 /* ── 代码 ── */
 
-.astravia-markdown code {
+.centfox-markdown code {
 	font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 	font-size: 0.875em;
 }
 
 /* 行内代码（pre 里的块级代码在下面单独覆写） */
-.astravia-markdown :not(pre) > code {
+.centfox-markdown :not(pre) > code {
 	padding: 0.15em 0.4em;
 	border-radius: 0.35em;
 	background: color-mix(in srgb, var(--muted-foreground) 16%, transparent);
 	word-break: break-word;
 }
 
-.astravia-markdown pre {
+.centfox-markdown pre {
 	margin: 1.5em 0;
 	padding: 1em 1.15em;
 	border: 1px solid var(--border);
@@ -165,7 +165,7 @@
 	line-height: 1.6;
 }
 
-.astravia-markdown pre > code {
+.centfox-markdown pre > code {
 	display: block;
 	padding: 0;
 	background: none;
@@ -174,38 +174,38 @@
 
 /* ── 表格 ── */
 
-.astravia-markdown-table-scroll {
+.centfox-markdown-table-scroll {
 	margin: 1.5em 0;
 	overflow-x: auto;
 	border: 1px solid var(--border);
 	border-radius: 0.75em;
 }
 
-.astravia-markdown table {
+.centfox-markdown table {
 	width: 100%;
 	border-collapse: collapse;
 	font-size: 0.925em;
 }
 
-.astravia-markdown th,
-.astravia-markdown td {
+.centfox-markdown th,
+.centfox-markdown td {
 	padding: 0.6em 0.9em;
 	text-align: left;
 	border-bottom: 1px solid var(--border);
 }
 
-.astravia-markdown tr:last-child > td {
+.centfox-markdown tr:last-child > td {
 	border-bottom: 0;
 }
 
-.astravia-markdown thead th {
+.centfox-markdown thead th {
 	background: color-mix(in srgb, var(--muted-foreground) 10%, transparent);
 	font-weight: 600;
 }
 
 /* ── 图片 ── */
 
-.astravia-markdown img {
+.centfox-markdown img {
 	display: block;
 	max-width: 100%;
 	height: auto;
@@ -219,58 +219,58 @@
  * （那些文件写死背景色，会和上面的 pre 背景打架）。
  */
 
-.astravia-markdown .hljs-comment,
-.astravia-markdown .hljs-quote {
+.centfox-markdown .hljs-comment,
+.centfox-markdown .hljs-quote {
 	color: color-mix(in srgb, var(--muted-foreground) 85%, transparent);
 	font-style: italic;
 }
 
-.astravia-markdown .hljs-keyword,
-.astravia-markdown .hljs-selector-tag,
-.astravia-markdown .hljs-literal,
-.astravia-markdown .hljs-doctag {
+.centfox-markdown .hljs-keyword,
+.centfox-markdown .hljs-selector-tag,
+.centfox-markdown .hljs-literal,
+.centfox-markdown .hljs-doctag {
 	color: oklch(0.62 0.18 305);
 }
 
-.astravia-markdown .hljs-string,
-.astravia-markdown .hljs-regexp,
-.astravia-markdown .hljs-addition {
+.centfox-markdown .hljs-string,
+.centfox-markdown .hljs-regexp,
+.centfox-markdown .hljs-addition {
 	color: oklch(0.6 0.15 150);
 }
 
-.astravia-markdown .hljs-number,
-.astravia-markdown .hljs-symbol,
-.astravia-markdown .hljs-bullet {
+.centfox-markdown .hljs-number,
+.centfox-markdown .hljs-symbol,
+.centfox-markdown .hljs-bullet {
 	color: oklch(0.65 0.16 45);
 }
 
-.astravia-markdown .hljs-title,
-.astravia-markdown .hljs-section,
-.astravia-markdown .hljs-name {
+.centfox-markdown .hljs-title,
+.centfox-markdown .hljs-section,
+.centfox-markdown .hljs-name {
 	color: oklch(0.62 0.16 250);
 }
 
-.astravia-markdown .hljs-attr,
-.astravia-markdown .hljs-attribute,
-.astravia-markdown .hljs-variable,
-.astravia-markdown .hljs-template-variable {
+.centfox-markdown .hljs-attr,
+.centfox-markdown .hljs-attribute,
+.centfox-markdown .hljs-variable,
+.centfox-markdown .hljs-template-variable {
 	color: oklch(0.65 0.14 200);
 }
 
-.astravia-markdown .hljs-type,
-.astravia-markdown .hljs-built_in,
-.astravia-markdown .hljs-class .hljs-title {
+.centfox-markdown .hljs-type,
+.centfox-markdown .hljs-built_in,
+.centfox-markdown .hljs-class .hljs-title {
 	color: oklch(0.68 0.14 85);
 }
 
-.astravia-markdown .hljs-deletion {
+.centfox-markdown .hljs-deletion {
 	color: oklch(0.6 0.18 25);
 }
 
-.astravia-markdown .hljs-emphasis {
+.centfox-markdown .hljs-emphasis {
 	font-style: italic;
 }
 
-.astravia-markdown .hljs-strong {
+.centfox-markdown .hljs-strong {
 	font-weight: 600;
 }

@@ -1,6 +1,6 @@
-import type { JsonValue } from "@astravia/action-rpc";
+import type { JsonValue } from "@centfox/action-rpc";
 
-export type { JsonValue } from "@astravia/action-rpc";
+export type { JsonValue } from "@centfox/action-rpc";
 
 export interface DebugExample {
 	description: string;

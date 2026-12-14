@@ -1,4 +1,4 @@
-import { DiagnosticsExportDialogView } from "@astravia-org/theme-ui/overlays";
+import { DiagnosticsExportDialogView } from "@centfox-org/theme-ui/overlays";
 import { useDiagnosticsExportDialogModel } from "./useDiagnosticsExportDialogModel";
 
 /** Desktop 适配层：只把模型接到主题视图上。 */

@@ -1,5 +1,5 @@
 import type { SessionInfo } from "@shared/store/atoms";
-import { ProjectSessionsView } from "@astravia-org/theme-ui/project";
+import { ProjectSessionsView } from "@centfox-org/theme-ui/project";
 import { useProjectSessionsModel } from "../../../hooks/useProjectSessionsModel";
 
 interface ProjectSessionsProps {

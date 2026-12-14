@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"astravia-im-gateway/internal/hostproto"
+	"centfox-im-gateway/internal/hostproto"
 )
 
 // stubCoordinator records what the host runtime asked it to do. The runtime

@@ -132,7 +132,7 @@ vi.mock("../logger.js", () => ({
 vi.mock("./plugin-catalog.js", () => ({
 	listPlugins: () => [
 		{
-			id: "astravia-ui-design",
+			id: "centfox-ui-design",
 			enabled: true,
 			permissions: ["capture.offscreen"],
 			grantedPermissions: ["capture.offscreen"],
@@ -161,7 +161,7 @@ const base = { url: "http://127.0.0.1:7788/", width: 1080, height: 1440, format:
 
 describe("离屏截图的 pixelRatio", () => {
 	it("按 pixelRatio 放大窗口与页面缩放，返回实际倍率", async () => {
-		const result = await capturePluginOffscreen("astravia-ui-design", {
+		const result = await capturePluginOffscreen("centfox-ui-design", {
 			...base,
 			sessionKey: "design-raster:7788:delivery",
 			pixelRatio: 4,
@@ -173,7 +173,7 @@ describe("离屏截图的 pixelRatio", () => {
 	});
 
 	it("不传或不高于显示器缩放时按 1 倍出图", async () => {
-		const result = await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey: "k", pixelRatio: 1 });
+		const result = await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey: "k", pixelRatio: 1 });
 		expect(hooks.created[0]?.contentSize).toEqual([1080, 1440]);
 		expect(hooks.created[0]?.zoomCalls).toEqual([1]);
 		expect(result.scaleFactor).toBe(2);
@@ -181,7 +181,7 @@ describe("离屏截图的 pixelRatio", () => {
 
 	it("1× 显示器上要 2 倍：窗口与页面各放大一倍，位图翻倍", async () => {
 		hooks.nativeScale = 1;
-		const result = await capturePluginOffscreen("astravia-ui-design", {
+		const result = await capturePluginOffscreen("centfox-ui-design", {
 			...base,
 			sessionKey: "delivery",
 			pixelRatio: 2,
@@ -192,7 +192,7 @@ describe("离屏截图的 pixelRatio", () => {
 	});
 
 	it("放大后超出视口上限时降到放得下的倍率", async () => {
-		await capturePluginOffscreen("astravia-ui-design", { ...base, height: 3000, sessionKey: "k", pixelRatio: 4 });
+		await capturePluginOffscreen("centfox-ui-design", { ...base, height: 3000, sessionKey: "k", pixelRatio: 4 });
 		const win = hooks.created[0];
 		expect(win?.zoomCalls[0]).toBeCloseTo(4096 / 3000);
 		expect(win?.contentSize[1]).toBeLessThanOrEqual(4096);
@@ -201,14 +201,14 @@ describe("离屏截图的 pixelRatio", () => {
 	// 换过缩放的窗口出的字会带着上一个缩放的字形（实测字宽差约 3%），所以不复用。
 	// 新窗口起步用的是分区里上次记的缩放：等加载完再改，页面就先按旧缩放排过一遍。
 	it("页面一提交就定好缩放，不等加载完成", async () => {
-		await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey: "k", pixelRatio: 4 });
+		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey: "k", pixelRatio: 4 });
 		expect(hooks.created[0]?.events).toEqual(["commit", "zoom 2", "loaded"]);
 	});
 
 	it("同一会话换倍率时换一个新窗口：落在同一分区、重新加载；旧窗口清空页面后留着，不销毁", async () => {
 		const sessionKey = "design-raster:7788:delivery";
-		await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey, pixelRatio: 4 });
-		const result = await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey });
+		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey, pixelRatio: 4 });
+		const result = await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey });
 		expect(hooks.created).toHaveLength(2);
 		const [first, second] = hooks.created;
 		expect(first?.destroyed).toBe(false);
@@ -223,9 +223,9 @@ describe("离屏截图的 pixelRatio", () => {
 
 	it("换回原来的倍率时用回留着的那个窗口：不新建、不销毁，重新加载并按它原来的缩放出图", async () => {
 		const sessionKey = "design-raster:7788:delivery";
-		await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey, pixelRatio: 4 });
-		await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey });
-		const result = await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey, pixelRatio: 4 });
+		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey, pixelRatio: 4 });
+		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey });
+		const result = await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey, pixelRatio: 4 });
 		expect(hooks.created).toHaveLength(2);
 		const [first, second] = hooks.created;
 		expect(first?.destroyed).toBe(false);
@@ -238,12 +238,12 @@ describe("离屏截图的 pixelRatio", () => {
 
 	it("留着的窗口先离开页面所在的域名，接手的窗口定缩放时不会连带改到它", async () => {
 		const sessionKey = "design-raster:7788:delivery";
-		await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey, pixelRatio: 4 });
+		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey, pixelRatio: 4 });
 		let open = (): void => {};
 		hooks.blankGate = new Promise<void>((resolve) => {
 			open = resolve;
 		});
-		const pending = capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey });
+		const pending = capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey });
 		await vi.waitFor(() => expect(hooks.created[0]?.urls).toContain("about:blank"));
 		await new Promise((resolve) => setTimeout(resolve, 0));
 		// 旧窗口还没离开：接手的窗口这时不能已经在加载、定缩放了。
@@ -252,28 +252,28 @@ describe("离屏截图的 pixelRatio", () => {
 		hooks.blankGate = null;
 		await pending;
 		expect(hooks.created[0]?.zoomCalls).toEqual([2]);
-		await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey, pixelRatio: 4 });
+		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey, pixelRatio: 4 });
 		expect(hooks.created[1]?.zoomCalls).toEqual([1]);
 	});
 
 	it("清空页面后它还停在原地址：不留，销毁", async () => {
 		const sessionKey = "design-raster:7788:delivery";
-		await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey, pixelRatio: 4 });
+		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey, pixelRatio: 4 });
 		hooks.blankStays = true;
-		await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey });
+		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey });
 		expect(hooks.created.map((win) => win.destroyed)).toEqual([true, false]);
 	});
 
 	it("换窗口途中会话被释放：窗口销毁，不再新建，这次截图失败", async () => {
 		const sessionKey = "design-raster:7788:delivery";
-		await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey, pixelRatio: 4 });
+		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey, pixelRatio: 4 });
 		let open = (): void => {};
 		hooks.blankGate = new Promise<void>((resolve) => {
 			open = resolve;
 		});
-		const pending = capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey });
+		const pending = capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey });
 		await vi.waitFor(() => expect(hooks.created[0]?.urls).toContain("about:blank"));
-		releasePluginOffscreenSession("astravia-ui-design", sessionKey);
+		releasePluginOffscreenSession("centfox-ui-design", sessionKey);
 		open();
 		await expect(pending).rejects.toThrow("Capture session destroyed");
 		expect(hooks.created.map((win) => win.destroyed)).toEqual([true]);
@@ -281,14 +281,14 @@ describe("离屏截图的 pixelRatio", () => {
 
 	it("用回的窗口这次没加载成功：下一次换倍率照样换窗口，不拿它按别的缩放出图", async () => {
 		const sessionKey = "design-raster:7788:delivery";
-		await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey, pixelRatio: 4 });
-		await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey });
+		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey, pixelRatio: 4 });
+		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey });
 		hooks.loadFails = true;
 		await expect(
-			capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey, pixelRatio: 4 }),
+			capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey, pixelRatio: 4 }),
 		).rejects.toThrow("ERR_CONNECTION_REFUSED");
 		hooks.loadFails = false;
-		await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey });
+		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey });
 		const [first, second] = hooks.created;
 		expect(hooks.created).toHaveLength(2);
 		expect(first?.zoomCalls).toEqual([2]);
@@ -297,19 +297,19 @@ describe("离屏截图的 pixelRatio", () => {
 
 	it("请求的期限耗在清空旧窗口上：按超时失败，不再新建窗口", async () => {
 		const sessionKey = "design-raster:7788:delivery";
-		await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey, pixelRatio: 4 });
+		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey, pixelRatio: 4 });
 		hooks.blankGate = new Promise<void>(() => {});
 		await expect(
-			capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey, timeoutMs: 100 }),
+			capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey, timeoutMs: 100 }),
 		).rejects.toThrow("timed out");
 		expect(hooks.created.map((win) => win.destroyed)).toEqual([true]);
 	});
 
 	it("换到第三种倍率：留着的窗口对不上，销毁它再新建", async () => {
 		const sessionKey = "design-raster:7788:delivery";
-		await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey, pixelRatio: 4 });
-		await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey });
-		await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey, pixelRatio: 1, exactPixelRatio: true });
+		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey, pixelRatio: 4 });
+		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey });
+		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey, pixelRatio: 1, exactPixelRatio: true });
 		expect(hooks.created).toHaveLength(3);
 		expect(hooks.created.map((win) => win.destroyed)).toEqual([true, false, false]);
 		expect(hooks.created[2]?.zoomCalls).toEqual([0.5]);
@@ -317,24 +317,24 @@ describe("离屏截图的 pixelRatio", () => {
 
 	it("退下来的窗口清不掉页面就销毁，不留一个没响应的窗口", async () => {
 		const sessionKey = "design-raster:7788:delivery";
-		await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey, pixelRatio: 4 });
+		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey, pixelRatio: 4 });
 		hooks.blankFails = true;
-		await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey });
+		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey });
 		expect(hooks.created.map((win) => win.destroyed)).toEqual([true, false]);
 	});
 
 	it("回收会话时留着的窗口一并销毁", async () => {
 		const sessionKey = "design-raster:7788:delivery";
-		await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey, pixelRatio: 4 });
-		await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey });
-		releasePluginOffscreenSession("astravia-ui-design", sessionKey);
+		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey, pixelRatio: 4 });
+		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey });
+		releasePluginOffscreenSession("centfox-ui-design", sessionKey);
 		expect(hooks.created.map((win) => win.destroyed)).toEqual([true, true]);
 	});
 
 	it("倍率没变就复用窗口、不重新加载；exact 取整带来的缩放零头不算变", async () => {
 		const exact = { sessionKey: "design-raster:7788:0", pixelRatio: 1, exactPixelRatio: true } as const;
-		await capturePluginOffscreen("astravia-ui-design", { ...base, ...exact });
-		await capturePluginOffscreen("astravia-ui-design", { ...base, ...exact, width: 391, height: 844 });
+		await capturePluginOffscreen("centfox-ui-design", { ...base, ...exact });
+		await capturePluginOffscreen("centfox-ui-design", { ...base, ...exact, width: 391, height: 844 });
 		expect(hooks.created).toHaveLength(1);
 		expect(hooks.created[0]?.loads).toBe(1);
 		// 391 × 0.5 = 195.5 → 窗口 196px，缩放 196/391，与 0.5 只差取整的零头。
@@ -342,7 +342,7 @@ describe("离屏截图的 pixelRatio", () => {
 	});
 
 	it("exactPixelRatio 时低于显示器缩放也照办：窗口与页面同比缩小，CSS 视口不变", async () => {
-		const result = await capturePluginOffscreen("astravia-ui-design", {
+		const result = await capturePluginOffscreen("centfox-ui-design", {
 			...base,
 			sessionKey: "k",
 			pixelRatio: 1,
@@ -355,7 +355,7 @@ describe("离屏截图的 pixelRatio", () => {
 	});
 
 	it("exactPixelRatio 的页面缩放最低 0.25，再低按 0.25 出图并如实报告倍率", async () => {
-		const result = await capturePluginOffscreen("astravia-ui-design", {
+		const result = await capturePluginOffscreen("centfox-ui-design", {
 			...base,
 			sessionKey: "k",
 			pixelRatio: 0.2,
@@ -368,7 +368,7 @@ describe("离屏截图的 pixelRatio", () => {
 	});
 
 	it("exactPixelRatio 的窗口取整后反推缩放：CSS 宽度恰好是请求值", async () => {
-		const result = await capturePluginOffscreen("astravia-ui-design", {
+		const result = await capturePluginOffscreen("centfox-ui-design", {
 			...base,
 			width: 390,
 			height: 844,
@@ -384,7 +384,7 @@ describe("离屏截图的 pixelRatio", () => {
 	});
 
 	it("exactPixelRatio 在下限处取整不会让缩放跌破 0.25", async () => {
-		await capturePluginOffscreen("astravia-ui-design", {
+		await capturePluginOffscreen("centfox-ui-design", {
 			...base,
 			width: 390,
 			height: 844,
@@ -402,7 +402,7 @@ describe("离屏截图的 pixelRatio", () => {
 	it("显示器缩放不是整数时，exactPixelRatio 按显示器自己的倍率出图，换倍率也不换窗口", async () => {
 		hooks.nativeScale = 1.5;
 		for (const pixelRatio of [1, 2]) {
-			const result = await capturePluginOffscreen("astravia-ui-design", {
+			const result = await capturePluginOffscreen("centfox-ui-design", {
 				...base,
 				sessionKey: "k",
 				pixelRatio,
@@ -418,7 +418,7 @@ describe("离屏截图的 pixelRatio", () => {
 	it("不带 exactPixelRatio（或为 false）时低倍率仍按显示器缩放出图", async () => {
 		for (const exactPixelRatio of [undefined, false]) {
 			const sessionKey = `k-${String(exactPixelRatio)}`;
-			const result = await capturePluginOffscreen("astravia-ui-design", {
+			const result = await capturePluginOffscreen("centfox-ui-design", {
 				...base,
 				sessionKey,
 				pixelRatio: 0.5,
@@ -437,7 +437,7 @@ describe("离屏截图的 pixelRatio", () => {
 		const sessionKey = "design-raster:7788:0";
 		hooks.hang = true;
 		// 崩溃的渲染进程不会让在飞的求值失败，这次请求只能等到超时。
-		const stuck = capturePluginOffscreen("astravia-ui-design", {
+		const stuck = capturePluginOffscreen("centfox-ui-design", {
 			...base,
 			sessionKey,
 			prepareScript: "void 0",
@@ -450,17 +450,17 @@ describe("离屏截图的 pixelRatio", () => {
 		const [crashed] = hooks.created;
 		if (crashed) crashed.destroyed = true;
 		hooks.hang = false;
-		await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey });
+		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey });
 		expect(hooks.created).toHaveLength(2);
 		await expect(stuck).rejects.toThrow("timed out");
 		// 新会话还登记着：释放它，窗口才收得回来。
-		releasePluginOffscreenSession("astravia-ui-design", sessionKey);
+		releasePluginOffscreenSession("centfox-ui-design", sessionKey);
 		expect(hooks.created[1]?.destroyed).toBe(true);
 	});
 
 	it("不同会话键落在不同的内存分区，缩放互不串扰", async () => {
-		await capturePluginOffscreen("astravia-ui-design", { ...base, sessionKey: "design-raster:7788:0" });
-		await capturePluginOffscreen("astravia-ui-design", {
+		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey: "design-raster:7788:0" });
+		await capturePluginOffscreen("centfox-ui-design", {
 			...base,
 			sessionKey: "design-raster:7788:delivery",
 			pixelRatio: 4,

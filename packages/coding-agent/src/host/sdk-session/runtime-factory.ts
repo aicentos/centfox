@@ -6,7 +6,7 @@ import {
 	RuntimeHost,
 	type RuntimeHostSession,
 	type RuntimePreparedSessionBinding,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 import type {
 	CodingAgentRuntimeComposition,
 	CodingAgentRuntimeCompositionOptions,

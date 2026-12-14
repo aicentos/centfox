@@ -29,8 +29,8 @@ export interface MobileInstallTarget {
 	readonly meta: string;
 }
 
-const DEFAULT_IOS_BASE = "https://dl.astravia.dev/client-mobile";
-const DEFAULT_ANDROID_URL = "https://dl.astravia.dev/client-mobile/Astravia-arm64-v8a.apk";
+const DEFAULT_IOS_BASE = "https://dl.centfox.dev/client-mobile";
+const DEFAULT_ANDROID_URL = "https://dl.centfox.dev/client-mobile/Centfox-arm64-v8a.apk";
 
 export function resolveMobilePlatform(userAgent: string): MobilePlatform {
 	// iPad 的 UA 在 iPadOS 13 之后伪装成 Macintosh，只有手机端 UA 能可靠区分。
@@ -47,7 +47,7 @@ export function resolveMobileInstall(
 	if (platform === "ios") {
 		return {
 			platform,
-			href: `${iosBase}/Astravia-ios.ipa`,
+			href: `${iosBase}/Centfox-ios.ipa`,
 			label: "下载 IPA",
 			meta: "IPA · 需自备 Apple ID 签名",
 		};

@@ -10,7 +10,7 @@ import {
 	type CapabilityId,
 	type CapabilityInvokeOptions,
 	type CapabilityToken,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 import { type CapabilityConstraintEvaluator, namespaceConstraintEvaluator } from "./constraints.js";
 import type { CapabilityHub } from "./hub.js";
 

@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { motion } from "motion/react";
-import { useThemeComponent } from "@astravia-org/theme-sdk";
-import { cn } from "@astravia-org/ui";
+import { useThemeComponent } from "@centfox-org/theme-sdk";
+import { cn } from "@centfox-org/ui";
 import type { NewSessionSkillBadgeRowProps } from "./NewSession";
 import { SkillCard } from "./SkillCard";
 import { useHorizontalDragScroll } from "./useHorizontalDragScroll";

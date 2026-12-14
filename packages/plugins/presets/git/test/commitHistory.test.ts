@@ -13,7 +13,7 @@ const git = (...args: string[]): Promise<string> => gitOk(args, { cwd: root });
 let initial: string;
 let latest: string;
 beforeEach(async () => {
-	root = mkdtempSync(join(tmpdir(), "astravia-git-history-"));
+	root = mkdtempSync(join(tmpdir(), "centfox-git-history-"));
 	await git("init", "-b", "main");
 	await git("config", "user.name", "Fixture");
 	await git("config", "user.email", "fixture@example.com");
@@ -39,7 +39,7 @@ beforeEach(async () => {
 });
 afterEach(async () => {
 	await awaitCommandsIdle();
-	if (root.startsWith(join(tmpdir(), "astravia-git-history-"))) rmSync(root, { recursive: true, force: true, maxRetries: 60, retryDelay: 100 });
+	if (root.startsWith(join(tmpdir(), "centfox-git-history-"))) rmSync(root, { recursive: true, force: true, maxRetries: 60, retryDelay: 100 });
 });
 
 describe("history commands in an isolated repository", () => {

@@ -1,6 +1,6 @@
-import { ModelPicker, useTranslation } from "@astravia-org/plugin-sdk";
-import { SegmentedControl, SettingRow, SettingSection } from "@astravia-org/theme-ui/plugin-ui";
-import { Button, Stepper, Switch, TEXTAREA_FILL_CLASS, cn } from "@astravia-org/ui";
+import { ModelPicker, useTranslation } from "@centfox-org/plugin-sdk";
+import { SegmentedControl, SettingRow, SettingSection } from "@centfox-org/theme-ui/plugin-ui";
+import { Button, Stepper, Switch, TEXTAREA_FILL_CLASS, cn } from "@centfox-org/ui";
 import { type JSX, useCallback, useEffect, useRef, useState } from "react";
 import { PresetList } from "./PresetList";
 import { setRuntimeSettings } from "./runtime";

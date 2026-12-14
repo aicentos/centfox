@@ -12,10 +12,10 @@ import { cloneProject, deriveRepoDirName, isCloneableRepoUrl } from "./project-c
 
 describe("isCloneableRepoUrl", () => {
 	it.each([
-		"https://github.com/open-astravia/open-astravia.git",
+		"https://github.com/open-centfox/open-centfox.git",
 		"http://example.com/a/b",
 		"ssh://git@example.com/a/b.git",
-		"git@github.com:open-astravia/open-astravia.git",
+		"git@github.com:open-centfox/open-centfox.git",
 		"file:///tmp/repo",
 		"/tmp/repo",
 	])("accepts %s", (url) => expect(isCloneableRepoUrl(url)).toBe(true));
@@ -28,9 +28,9 @@ describe("isCloneableRepoUrl", () => {
 
 describe("deriveRepoDirName", () => {
 	it.each([
-		["https://github.com/open-astravia/open-astravia.git", "open-astravia"],
-		["https://github.com/open-astravia/open-astravia/", "open-astravia"],
-		["git@github.com:open-astravia/open-astravia.git", "open-astravia"],
+		["https://github.com/open-centfox/open-centfox.git", "open-centfox"],
+		["https://github.com/open-centfox/open-centfox/", "open-centfox"],
+		["git@github.com:open-centfox/open-centfox.git", "open-centfox"],
 		["/tmp/some/repo.git", "repo"],
 	])("%s → %s", (url, expected) => expect(deriveRepoDirName(url)).toBe(expected));
 
@@ -46,7 +46,7 @@ describe("cloneProject", () => {
 	let parent: string;
 
 	beforeEach(() => {
-		root = mkdtempSync(join(tmpdir(), "astravia-clone-"));
+		root = mkdtempSync(join(tmpdir(), "centfox-clone-"));
 		source = join(root, "demo-repo");
 		parent = join(root, "workspace");
 		mkdirSync(source);

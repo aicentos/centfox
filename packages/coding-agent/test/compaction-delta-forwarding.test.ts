@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@astravia/agent-core";
-import type { Api, AssistantMessage, AssistantMessageEvent, Context, Model } from "@astravia/ai";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { Api, AssistantMessage, AssistantMessageEvent, Context, Model } from "@centfox/ai";
 import { describe, expect, it } from "vitest";
 import { deltaForwardingCompletion, generateSummary } from "../src/compaction/compaction.js";
 

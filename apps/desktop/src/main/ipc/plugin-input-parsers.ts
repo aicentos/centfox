@@ -2,7 +2,7 @@ import {
 	PLUGIN_CODING_AGENT_HOOK_EVENT_NAMES,
 	type PluginAppActionUsage,
 	type PluginCodingAgentHookEventName,
-} from "@astravia-org/plugin-sdk";
+} from "@centfox-org/plugin-sdk";
 import type {
 	PluginAppActionApproval,
 	PluginAppActionRegistration,

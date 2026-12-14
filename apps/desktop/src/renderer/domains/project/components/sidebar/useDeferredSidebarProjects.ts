@@ -1,4 +1,4 @@
-import { SIDEBAR_DOCK_ANIMATION_MS } from "@astravia-org/theme-ui/layout/SidebarDock";
+import { SIDEBAR_DOCK_ANIMATION_MS } from "@centfox-org/theme-ui/layout/SidebarDock";
 import { startTransition, useEffect, useState } from "react";
 
 /**

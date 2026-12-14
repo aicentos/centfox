@@ -22,7 +22,7 @@ import type {
 	PluginTurnCardContribution,
 	PluginWorkspaceViewContribution,
 	PluginWorkspaceViewHeader,
-} from "@astravia-org/plugin-sdk";
+} from "@centfox-org/plugin-sdk";
 import { atom, getDefaultStore } from "jotai";
 
 /** A loaded plugin's i18n catalogs + fallback locale, keyed by plugin id. */
@@ -301,7 +301,7 @@ export interface SessionInputActionState {
 	knowledgeRetrieval: boolean;
 }
 
-export const SESSION_INPUT_ACTIONS_STORAGE_KEY = "astravia-session-input-actions";
+export const SESSION_INPUT_ACTIONS_STORAGE_KEY = "centfox-session-input-actions";
 
 function normalizeSessionInputActionState(raw: unknown): SessionInputActionState | null {
 	if (raw == null || typeof raw !== "object") return null;
@@ -382,7 +382,7 @@ export function syncHardIsolationContributionModes(activeIds: ReadonlySet<string
 		byPlugin.set(action.pluginId, (byPlugin.get(action.pluginId) ?? false) || on);
 	}
 	for (const [pluginId, active] of byPlugin) {
-		void window.astravia.plugins.setContributionMode(pluginId, active);
+		void window.centfox.plugins.setContributionMode(pluginId, active);
 	}
 }
 

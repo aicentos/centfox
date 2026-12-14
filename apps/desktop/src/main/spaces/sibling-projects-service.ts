@@ -1,5 +1,5 @@
-import type { ConversationDocument, PromptRequest } from "@astravia/runtime-core";
-import type { SessionContextRecord } from "@astravia/runtime-core/kernel";
+import type { ConversationDocument, PromptRequest } from "@centfox/runtime-core";
+import type { SessionContextRecord } from "@centfox/runtime-core/kernel";
 import {
 	listSiblingProjects,
 	type ProjectRegistryEntry,

@@ -1,4 +1,4 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
+import { useTranslation } from "@centfox-org/plugin-sdk";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { diffStat } from "../git/run";
 import { onRefreshSignal } from "../git/runtime";

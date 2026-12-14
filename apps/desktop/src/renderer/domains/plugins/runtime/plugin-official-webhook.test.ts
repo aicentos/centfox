@@ -23,7 +23,7 @@ describe("createOfficialWebhookApi", () => {
 		};
 		Object.defineProperty(globalThis, "window", {
 			configurable: true,
-			value: { astravia: { plugins: { internalCapabilities: { webhook } } } },
+			value: { centfox: { plugins: { internalCapabilities: { webhook } } } },
 		});
 		const assertOfficial = vi.fn();
 		const api = createOfficialWebhookApi(assertOfficial, "capability-session");

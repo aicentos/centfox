@@ -1,4 +1,4 @@
-import type { RouteErrorPageViewProps } from "@astravia-org/theme-ui/overlays";
+import type { RouteErrorPageViewProps } from "@centfox-org/theme-ui/overlays";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,4 +1,4 @@
-import { NewSessionBackground } from "@astravia-org/theme-ui/chat/NewSessionBackground";
+import { NewSessionBackground } from "@centfox-org/theme-ui/chat/NewSessionBackground";
 import { AuroraTexture } from "@shared/components/aurora/AuroraTexture";
 import { ChatDoodleBackdrop, type ChatDoodleBackdropProps } from "@shared/components/chat-doodle/ChatDoodleBackdrop";
 import { RippleTexture } from "@shared/components/ripple/RippleTexture";
@@ -16,7 +16,7 @@ import { type ComponentType, createElement } from "react";
 
 export type ChatBackgroundId = "aurora" | "doodle" | "grid" | "none" | "ripple";
 
-export const CHAT_BACKGROUND_STORAGE_KEY = "astravia-chat-background";
+export const CHAT_BACKGROUND_STORAGE_KEY = "centfox-chat-background";
 
 export const DEFAULT_CHAT_BACKGROUND_ID: ChatBackgroundId = "none";
 

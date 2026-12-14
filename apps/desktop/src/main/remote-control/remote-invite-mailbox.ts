@@ -1,4 +1,4 @@
-import { INVITE_TOKEN_HEADERS, type RemoteInviteEnvelope } from "@astravia/remote-control";
+import { INVITE_TOKEN_HEADERS, type RemoteInviteEnvelope } from "@centfox/remote-control";
 
 /**
  * The relay's invite mailbox as the desktop uses it: put a sealed invite

@@ -2,20 +2,20 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { resolveUpdatePublishConfig } from "./resolve-update-publish-config.mjs";
 
-const DEFAULT_UPDATE_URL = "https://releases.astravia.dev/desktop/stable";
-
-test("defaults packaged builds to the official stable update feed", () => {
+test("defaults packaged builds to the Centfox GitHub release feed", () => {
 	assert.deepEqual(resolveUpdatePublishConfig({}), {
-		provider: "generic",
-		url: DEFAULT_UPDATE_URL,
-		useMultipleRangeRequest: true,
+		provider: "github",
+		owner: "aicentos",
+		repo: "centfox",
+		releaseType: "release",
 	});
 });
 
 test("allows an explicit update URL to override the stable default", () => {
 	assert.deepEqual(
 		resolveUpdatePublishConfig({
-			ASTRAVIA_UPDATE_URL: "https://releases.example.com/desktop/test/",
+			CENTFOX_UPDATE_PROVIDER: "generic",
+			CENTFOX_UPDATE_URL: "https://releases.example.com/desktop/test/",
 		}),
 		{
 			provider: "generic",
@@ -27,14 +27,14 @@ test("allows an explicit update URL to override the stable default", () => {
 
 test("rejects a package without an update provider", () => {
 	assert.throws(
-		() => resolveUpdatePublishConfig({ ASTRAVIA_UPDATE_PROVIDER: "none" }),
+		() => resolveUpdatePublishConfig({ CENTFOX_UPDATE_PROVIDER: "none" }),
 		/expected generic or github/,
 	);
 });
 
-test("still requires GitHub coordinates for the GitHub provider", () => {
+test("generic provider requires an explicit update URL", () => {
 	assert.throws(
-		() => resolveUpdatePublishConfig({ ASTRAVIA_UPDATE_PROVIDER: "github" }),
-		/ASTRAVIA_UPDATE_GITHUB_OWNER is required/,
+		() => resolveUpdatePublishConfig({ CENTFOX_UPDATE_PROVIDER: "generic" }),
+		/CENTFOX_UPDATE_URL is required/,
 	);
 });

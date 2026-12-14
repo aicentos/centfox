@@ -1,5 +1,5 @@
-import { DetailDrawer } from "@astravia-org/theme-ui/overlays";
-import { type FetchedModelRowView, ModelsFetchedModelsDrawerView } from "@astravia-org/theme-ui/settings";
+import { DetailDrawer } from "@centfox-org/theme-ui/overlays";
+import { type FetchedModelRowView, ModelsFetchedModelsDrawerView } from "@centfox-org/theme-ui/settings";
 import { useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { filterFetchedModels } from "./fetched-models";

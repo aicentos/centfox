@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, statSync } from "node:fs";
-import type { RuntimeToolDefinition, RuntimeToolResult } from "@astravia/runtime-core/kernel";
+import type { RuntimeToolDefinition, RuntimeToolResult } from "@centfox/runtime-core/kernel";
 import { type Static, Type } from "@sinclair/typebox";
 import {
 	formatNotFoundPath,

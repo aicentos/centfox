@@ -56,7 +56,7 @@ describe("useCommandPanelModel context compaction", () => {
 			id: "compact-1",
 			pendingCount: 1,
 		}));
-		Object.defineProperty(window, "astravia", {
+		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: { session: { queueContextCompaction } },
 		});
@@ -85,7 +85,7 @@ describe("useCommandPanelModel context compaction", () => {
 			id: "compact-1",
 			pendingCount: 1,
 		}));
-		Object.defineProperty(window, "astravia", {
+		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: { session: { queueContextCompaction } },
 		});
@@ -253,7 +253,7 @@ describe("useCommandPanelModel context compaction", () => {
 		const queueContextCompaction = vi.fn(async () => {
 			throw new Error("queue unavailable");
 		});
-		Object.defineProperty(window, "astravia", {
+		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: { session: { queueContextCompaction } },
 		});
@@ -333,8 +333,8 @@ describe("useCommandPanelModel skill insertion", () => {
 		vi.mocked(useAddPanelAbilityEntries).mockReturnValue([
 			{
 				category: "plugin",
-				id: "github:astravia-official:plugin:demo-plugin",
-				key: "plugin:github:astravia-official:plugin:demo-plugin",
+				id: "github:centfox-official:plugin:demo-plugin",
+				key: "plugin:github:centfox-official:plugin:demo-plugin",
 				label: "Demo Plugin",
 				groupId: "market",
 				searchable: true,
@@ -354,7 +354,7 @@ describe("useCommandPanelModel skill insertion", () => {
 			}),
 		);
 
-		act(() => result.current.viewProps.onActivateEntry("plugin:github:astravia-official:plugin:demo-plugin"));
+		act(() => result.current.viewProps.onActivateEntry("plugin:github:centfox-official:plugin:demo-plugin"));
 
 		expect(onSelect).not.toHaveBeenCalled();
 		// 插入的是插件本身（slug），不是包里某个技能。

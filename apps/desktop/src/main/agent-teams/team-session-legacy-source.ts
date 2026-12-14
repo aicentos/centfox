@@ -1,10 +1,10 @@
 import type { Dirent } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
-import { getAstraviaHomePath } from "@astravia/action-rpc";
-import { parseTeamSessionDocument, type TeamSessionDocument } from "@astravia/agent-team";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
+import { parseTeamSessionDocument, type TeamSessionDocument } from "@centfox/agent-team";
 
-export const LEGACY_TEAM_SESSION_ROOT = join(getAstraviaHomePath(), "desktop-app", "agent-teams", "sessions");
+export const LEGACY_TEAM_SESSION_ROOT = join(getCentfoxHomePath(), "desktop-app", "agent-teams", "sessions");
 
 export interface LegacyTeamSessionSource {
 	list?(): Promise<readonly TeamSessionDocument[]>;

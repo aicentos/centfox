@@ -1,4 +1,4 @@
-import type { PluginContext, PluginPermission } from "@astravia-org/plugin-sdk";
+import type { PluginContext, PluginPermission } from "@centfox-org/plugin-sdk";
 
 /** Probe outcome semantics for the security audit UI. */
 export type ProbeStatus =

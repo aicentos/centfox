@@ -190,7 +190,7 @@ export function useModelsSettingsModel(): ModelsSettingsModel {
 	const [diagnostics, setDiagnostics] = useState<ModelsDiagnosticsSnapshot | null>(null);
 
 	const refreshDiagnostics = useCallback(async () => {
-		const getDiagnostics = window.astravia?.models?.getDiagnostics;
+		const getDiagnostics = window.centfox?.models?.getDiagnostics;
 		if (!getDiagnostics) return;
 		try {
 			setDiagnostics(await getDiagnostics());
@@ -202,7 +202,7 @@ export function useModelsSettingsModel(): ModelsSettingsModel {
 	useEffect(() => {
 		void modelCatalog.revalidate({ sources: ["local"] });
 		void refreshDiagnostics();
-		const unsubscribe = window.astravia?.models?.onChanged?.(() => {
+		const unsubscribe = window.centfox?.models?.onChanged?.(() => {
 			void refreshDiagnostics();
 		});
 		return () => {
@@ -214,7 +214,7 @@ export function useModelsSettingsModel(): ModelsSettingsModel {
 		async (newConfig: ModelsConfigData) => {
 			setSaving(true);
 			try {
-				await window.astravia.models.set(newConfig);
+				await window.centfox.models.set(newConfig);
 				// 刚写过盘，必须绕开 TTL 重新读回主进程规范化后的结果。
 				await modelCatalog.revalidate({ force: true, sources: ["local"] });
 				await refreshDiagnostics();
@@ -340,7 +340,7 @@ export function useModelsSettingsModel(): ModelsSettingsModel {
 	const handleCopyProviderApiKey = useCallback(
 		async (name: string): Promise<void> => {
 			try {
-				const copied = await window.astravia.models.copyApiKey(name);
+				const copied = await window.centfox.models.copyApiKey(name);
 				showToast({
 					variant: copied ? "success" : "error",
 					message: t(copied ? "apiKeyCopied" : "apiKeyCopyFailed"),
@@ -462,7 +462,7 @@ export function useModelsSettingsModel(): ModelsSettingsModel {
 		const patch = (next: Partial<FetchedModelsState>): void =>
 			setFetchedModels((prev) => (prev?.provider === providerName ? { ...prev, ...next } : prev));
 		try {
-			const result = await window.astravia.models.fetchProviderModels(providerName);
+			const result = await window.centfox.models.fetchProviderModels(providerName);
 			patch({ status: result.error ? "error" : "ready", models: result.models, error: result.error });
 		} catch (err) {
 			patch({ status: "error", models: [], error: err instanceof Error ? err.message : String(err) });
@@ -504,7 +504,7 @@ export function useModelsSettingsModel(): ModelsSettingsModel {
 			patchTest({ status: "testing" });
 			try {
 				// 复用既有的「测试连通」语义：只判 baseUrl 可达，不发真实推理请求。
-				const result = await window.astravia.models.probe({ provider, model: modelId });
+				const result = await window.centfox.models.probe({ provider, model: modelId });
 				patchTest({ status: result.ok ? "ok" : "fail", message: result.ok ? result.message : result.error });
 			} catch (err) {
 				patchTest({ status: "fail", message: err instanceof Error ? err.message : String(err) });

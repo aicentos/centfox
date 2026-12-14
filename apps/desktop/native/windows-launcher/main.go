@@ -9,7 +9,7 @@ import (
 	"regexp"
 )
 
-const executableName = "Astravia.exe"
+const executableName = "Centfox.exe"
 
 // maxLaunchAttempts 是 pending 版本允许的启动次数。后台更新写下的 pending 只代表
 // 「刚切到新版本、还没报到健康」，不是「已经失败」；连续这么多次启动后仍没有应用
@@ -143,7 +143,7 @@ func main() {
 		return
 	}
 	installRoot := filepath.Dir(launcherPath)
-	localRoot := filepath.Join(localAppData, "Astravia")
+	localRoot := filepath.Join(localAppData, "Centfox")
 	target := resolveLaunchTarget(installRoot, localRoot)
 	if target == "" {
 		return

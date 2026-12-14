@@ -8,7 +8,7 @@ import {
 	inputValueAtom,
 } from "@shared/store/atoms";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
-import type { CodingAgentGoalState } from "@astravia/coding-agent/session-extensions";
+import type { CodingAgentGoalState } from "@centfox/coding-agent/session-extensions";
 import { getDefaultStore } from "jotai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useGoalModeModel } from "./useGoalModeModel";
@@ -29,7 +29,7 @@ describe("useGoalModeModel composer flow", () => {
 		store.set(activeInputDraftKeyAtom, "session.jsonl");
 		store.set(goalStateBySessionAtom, {});
 		store.set(inputValueAtom, "");
-		Object.defineProperty(window, "astravia", {
+		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: {
 				session: {
@@ -57,7 +57,7 @@ describe("useGoalModeModel composer flow", () => {
 			store.set(inputValueAtom, "Ship goal mode");
 			const reply = deferred<ReturnType<typeof goal>>();
 			startGoal.mockReturnValue(reply.promise);
-			vi.mocked(window.astravia.session.resumeGoal).mockReturnValue(reply.promise);
+			vi.mocked(window.centfox.session.resumeGoal).mockReturnValue(reply.promise);
 			const startNewSessionGoal = async () => ({ sessionId: runtimeId, state: await reply.promise });
 			const { result } = renderHook(() => ({
 				model: useGoalModeModel(startNewSessionGoal),
@@ -139,9 +139,9 @@ describe("useGoalModeModel composer flow", () => {
 
 	it("supports pausing, resuming, and clearing when no observation arrives before the command reply", async () => {
 		store.set(goalStateBySessionAtom, { "runtime-1": goal("active") });
-		vi.mocked(window.astravia.session.pauseGoal).mockResolvedValue(goal("paused"));
-		vi.mocked(window.astravia.session.resumeGoal).mockResolvedValue(goal("active"));
-		vi.mocked(window.astravia.session.clearGoal).mockResolvedValue(null);
+		vi.mocked(window.centfox.session.pauseGoal).mockResolvedValue(goal("paused"));
+		vi.mocked(window.centfox.session.resumeGoal).mockResolvedValue(goal("active"));
+		vi.mocked(window.centfox.session.clearGoal).mockResolvedValue(null);
 		const { result } = renderHook(() => useGoalModeModel());
 
 		await act(async () => expect(await result.current.pause()).toBe(true));

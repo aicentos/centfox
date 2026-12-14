@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { ComposerPluginButtonView } from "@astravia-org/theme-ui/chat/ComposerPluginButton";
+import { ComposerPluginButtonView } from "@centfox-org/theme-ui/chat/ComposerPluginButton";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

@@ -1,4 +1,4 @@
-import type { AgentBlueprint, AgentTeamDocument } from "@astravia/agent-team";
+import type { AgentBlueprint, AgentTeamDocument } from "@centfox/agent-team";
 import { i18n } from "@shared/i18n";
 import type { BlueprintDisplayPlugin } from "../lib/blueprint-display";
 import { type AgentCapabilityOption, buildAgentCapabilityOptions } from "../lib/capability-options";
@@ -13,12 +13,12 @@ export interface AgentTeamConfigurationResources {
 
 export async function loadAgentTeamConfigurationResources(): Promise<AgentTeamConfigurationResources> {
 	const [document, blueprints, skills, skillManifest, mcpConfig, plugins] = await Promise.all([
-		window.astravia.agentTeams.list(),
-		window.astravia.agentTeams.listBlueprints(),
-		window.astravia.skills.list(),
-		window.astravia.skills.getMarketManifest(),
-		window.astravia.mcp.get(),
-		window.astravia.plugins.listAll(),
+		window.centfox.agentTeams.list(),
+		window.centfox.agentTeams.listBlueprints(),
+		window.centfox.skills.list(),
+		window.centfox.skills.getMarketManifest(),
+		window.centfox.mcp.get(),
+		window.centfox.plugins.listAll(),
 	]);
 	return {
 		document,

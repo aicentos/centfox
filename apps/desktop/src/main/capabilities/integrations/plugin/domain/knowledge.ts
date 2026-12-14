@@ -4,7 +4,7 @@ import {
 	type KnowledgeFileStatuses,
 	type KnowledgeProcessingSettings,
 	type KnowledgeScanResult,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 import type { PluginCapabilitySessionAccess } from "../types.js";
 
 export const pluginKnowledgeMethods = {

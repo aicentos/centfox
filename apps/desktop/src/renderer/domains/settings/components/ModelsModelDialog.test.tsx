@@ -30,7 +30,7 @@ const CATALOG_META = {
 
 function mockModelsApi(overrides: { probe?: unknown } = {}): { set: ReturnType<typeof vi.fn> } {
 	const set = vi.fn(async () => undefined);
-	(window as unknown as { astravia: unknown }).astravia = {
+	(window as unknown as { centfox: unknown }).centfox = {
 		models: {
 			set,
 			lookupModelMetadata: vi.fn(async () => CATALOG_META),

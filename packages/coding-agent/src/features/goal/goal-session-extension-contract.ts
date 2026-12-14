@@ -1,8 +1,8 @@
-import type { SessionEvent } from "@astravia/runtime-core";
+import type { SessionEvent } from "@centfox/runtime-core";
 import {
 	defineSessionExtensionEndpoint,
 	defineSessionExtensionObservation,
-} from "@astravia/runtime-core/session-extensions";
+} from "@centfox/runtime-core/session-extensions";
 import { Type } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 import type { CodingAgentGoalSnapshot, CodingAgentGoalState, CodingAgentGoalStatus } from "./contracts.js";

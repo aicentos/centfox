@@ -1,4 +1,4 @@
-import type { AgentProfile, AgentTeamDocument, TeamDefinition } from "@astravia/agent-team";
+import type { AgentProfile, AgentTeamDocument, TeamDefinition } from "@centfox/agent-team";
 import { languageAtom, type PluginI18nEntry, pluginI18nByIdAtom } from "@shared/store/atoms";
 import { useAtomValue } from "jotai";
 import { useCallback, useMemo } from "react";

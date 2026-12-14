@@ -1,4 +1,4 @@
-import type { Disposable, PluginServiceApi } from "@astravia-org/plugin-sdk";
+import type { Disposable, PluginServiceApi } from "@centfox-org/plugin-sdk";
 import type { InstalledPlugin } from "@preload/api";
 
 export function createPluginServiceApi(
@@ -25,32 +25,32 @@ export function createPluginServiceApi(
 		return serviceId;
 	};
 	return {
-		getPlatform: () => invoke(() => window.astravia.plugins.getServicePlatform(capabilitySessionId)),
+		getPlatform: () => invoke(() => window.centfox.plugins.getServicePlatform(capabilitySessionId)),
 		getStatus: (serviceId) =>
-			invoke(() => window.astravia.plugins.getServiceStatus(capabilitySessionId, assertDeclared(serviceId))),
+			invoke(() => window.centfox.plugins.getServiceStatus(capabilitySessionId, assertDeclared(serviceId))),
 		install: (serviceId, artifacts) =>
 			invoke(() =>
-				window.astravia.plugins.installService(capabilitySessionId, assertDeclared(serviceId), artifacts),
+				window.centfox.plugins.installService(capabilitySessionId, assertDeclared(serviceId), artifacts),
 			),
 		start: (serviceId) =>
-			invoke(() => window.astravia.plugins.startService(capabilitySessionId, assertDeclared(serviceId))),
+			invoke(() => window.centfox.plugins.startService(capabilitySessionId, assertDeclared(serviceId))),
 		stop: (serviceId) =>
-			invoke(() => window.astravia.plugins.stopService(capabilitySessionId, assertDeclared(serviceId))),
+			invoke(() => window.centfox.plugins.stopService(capabilitySessionId, assertDeclared(serviceId))),
 		restart: (serviceId) =>
-			invoke(() => window.astravia.plugins.restartService(capabilitySessionId, assertDeclared(serviceId))),
+			invoke(() => window.centfox.plugins.restartService(capabilitySessionId, assertDeclared(serviceId))),
 		connection: (serviceId, credentialId) =>
 			invoke(() =>
-				window.astravia.plugins.getServiceConnection(capabilitySessionId, assertDeclared(serviceId), credentialId),
+				window.centfox.plugins.getServiceConnection(capabilitySessionId, assertDeclared(serviceId), credentialId),
 			),
 		request: (serviceId, request) =>
-			invoke(() => window.astravia.plugins.requestService(capabilitySessionId, assertDeclared(serviceId), request)),
+			invoke(() => window.centfox.plugins.requestService(capabilitySessionId, assertDeclared(serviceId), request)),
 		readDataFile: (serviceId, path, encoding) =>
 			invoke(() =>
-				window.astravia.plugins.readServiceDataFile(capabilitySessionId, assertDeclared(serviceId), path, encoding),
+				window.centfox.plugins.readServiceDataFile(capabilitySessionId, assertDeclared(serviceId), path, encoding),
 			),
 		writeDataFile: (serviceId, path, data, encoding) =>
 			invoke(() =>
-				window.astravia.plugins.writeServiceDataFile(
+				window.centfox.plugins.writeServiceDataFile(
 					capabilitySessionId,
 					assertDeclared(serviceId),
 					path,
@@ -60,11 +60,11 @@ export function createPluginServiceApi(
 			),
 		reportReady: (serviceId, ready) =>
 			invoke(() =>
-				window.astravia.plugins.reportServiceReady(capabilitySessionId, assertDeclared(serviceId), ready),
+				window.centfox.plugins.reportServiceReady(capabilitySessionId, assertDeclared(serviceId), ready),
 			),
 		onStatusChange: (listener): Disposable => {
 			assertActive();
-			const unsubscribe = window.astravia.plugins.onServiceStatusChanged((event) => {
+			const unsubscribe = window.centfox.plugins.onServiceStatusChanged((event) => {
 				if (event.pluginId === plugin.id) listener(event.status);
 			});
 			disposers.push(unsubscribe);

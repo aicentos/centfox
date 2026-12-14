@@ -5,7 +5,7 @@ import type {
 	BrowserSession,
 	BrowserSessionProfile,
 	BrowserSource,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 
 export interface BrowserAutomationLogger {
 	info(message: string, fields?: Record<string, unknown>): void;

@@ -313,7 +313,7 @@ export function useDefaultSessionListModel({
 				onRenameSession(sessionCwd(session), session.path, name);
 				return;
 			}
-			void window.astravia.agentTeams
+			void window.centfox.agentTeams
 				.renameSession({ id: session.teamSessionId, coordinationSessionPath: session.path }, name)
 				.then(() => {
 					notifyTeamSessionsChanged(session.teamId);

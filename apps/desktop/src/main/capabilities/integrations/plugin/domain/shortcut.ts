@@ -7,7 +7,7 @@ import {
 	type ShortcutBindingResetResult,
 	type ShortcutBindingsResult,
 	type ShortcutSettings,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 import type { PluginCapabilitySessionAccess } from "../types.js";
 
 export const pluginShortcutMethods = {

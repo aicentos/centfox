@@ -36,7 +36,7 @@ vi.mock("node:child_process", async () => {
 });
 
 vi.mock("./helper-resolver.js", () => ({
-	APPSHOT_HELPER_BUNDLE_ID: "com.astravia.appshot",
+	APPSHOT_HELPER_BUNDLE_ID: "com.centfox.appshot",
 	clearHelperQuarantine: () => {},
 	resolveAppshotHelperBinary: () => "/tmp/appshot-helper",
 }));
@@ -46,7 +46,7 @@ vi.mock("../logger.js", () => ({
 	getAppLogger: () => ({ info: () => {}, warn: () => {}, error: () => {}, debug: () => {} }),
 }));
 vi.mock("../window-manager.js", () => ({ getMainWindow: () => null, showMainWindow: () => {} }));
-vi.mock("@astravia/action-rpc", () => ({ getAstraviaHomePath: () => "/tmp/astravia" }));
+vi.mock("@centfox/action-rpc", () => ({ getCentfoxHomePath: () => "/tmp/centfox" }));
 
 const permissionsPayload = { accessibility: false, screenRecording: false };
 

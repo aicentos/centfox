@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 let animationEnd: ((open: boolean) => void) | undefined;
 let latestOverlayClassName: string | undefined;
 
-vi.mock("@astravia-org/ui", () => {
+vi.mock("@centfox-org/ui", () => {
 	type DrawerProps = {
 		children: ReactNode;
 		open: boolean;
@@ -33,7 +33,7 @@ vi.mock("@astravia-org/ui", () => {
 	};
 });
 
-const { DetailDrawer } = await import("@astravia-org/theme-ui/overlays");
+const { DetailDrawer } = await import("@centfox-org/theme-ui/overlays");
 
 /** 能力详情、专家档案与团队设置共用这枚抽屉壳，生命周期只在这里验证一次。 */
 describe("DetailDrawer", () => {

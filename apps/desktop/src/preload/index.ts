@@ -89,4 +89,4 @@ const api: DesktopApi = {
 	...hostGate.api,
 };
 
-contextBridge.exposeInMainWorld("astravia", api);
+contextBridge.exposeInMainWorld("centfox", api);

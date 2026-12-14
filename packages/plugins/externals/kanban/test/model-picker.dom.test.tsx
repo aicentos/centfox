@@ -14,7 +14,7 @@ const host = vi.hoisted(() => ({
 	emit: null as null | ((key: string | null) => void),
 }));
 
-vi.mock("@astravia-org/plugin-sdk", () => ({
+vi.mock("@centfox-org/plugin-sdk", () => ({
 	// 宿主渲染的组件在单测里换成一颗按钮：记录 props，点击时按宿主语义回传 key。
 	ModelPicker: (props: Record<string, unknown>) => {
 		host.props.push(props);

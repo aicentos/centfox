@@ -1,7 +1,7 @@
-import { Button } from "@astravia-org/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@astravia-org/ui/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@astravia-org/ui/select";
-import { Switch } from "@astravia-org/ui/switch";
+import { Button } from "@centfox-org/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@centfox-org/ui/popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@centfox-org/ui/select";
+import { Switch } from "@centfox-org/ui/switch";
 import { useId, type JSX } from "react";
 
 export interface FileExplorerSettingsViewProps {

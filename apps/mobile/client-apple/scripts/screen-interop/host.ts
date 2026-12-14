@@ -1,4 +1,4 @@
-import { decodeRemoteDesktopSignal, RemoteDesktopHost } from "@astravia/remote-desktop";
+import { decodeRemoteDesktopSignal, RemoteDesktopHost } from "@centfox/remote-desktop";
 
 const config: unknown = await (await fetch("/config")).json();
 if (!config || typeof config !== "object" || !("pairingId" in config) || typeof config.pairingId !== "string")
@@ -18,7 +18,7 @@ setInterval(() => {
 	context.fillRect(0, 0, 640, 360);
 	context.fillStyle = "#fff";
 	context.font = "40px sans-serif";
-	context.fillText(`ASTRAVIA VIDEO ${frame}`, 50, 80);
+	context.fillText(`CENTFOX VIDEO ${frame}`, 50, 80);
 	context.fillRect((frame * 9) % 550, 150, 90, 90);
 	frame++;
 }, 50);

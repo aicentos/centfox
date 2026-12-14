@@ -28,7 +28,7 @@ import {
 	syncWindowsShortcutIcons,
 } from "./windows-shortcuts.js";
 
-export const APP_ICON_CHANGED_CHANNEL = "astravia:app-icon:changed";
+export const APP_ICON_CHANGED_CHANNEL = "centfox:app-icon:changed";
 
 const buildDir = app.isPackaged ? join(process.resourcesPath, "build") : join(process.cwd(), "build");
 
@@ -184,10 +184,10 @@ async function syncWindowsShortcuts(id: AppIconId, forceRefreshCache: boolean): 
 	try {
 		/*
 		 * 只改「指向本安装包 exe」的快捷方式：开发态跑的是 electron.exe，而用户的任务栏固定
-		 * 项指向已安装的 Astravia.exe。若不区分，在 dev 里换个图标就会静默改掉正式版的固定项
+		 * 项指向已安装的 Centfox.exe。若不区分，在 dev 里换个图标就会静默改掉正式版的固定项
 		 * 与桌面快捷方式——那不是用户点的那个应用的设置。
 		 */
-		const executables = app.isPackaged ? ["Astravia.exe"] : [basename(process.execPath)];
+		const executables = app.isPackaged ? ["Centfox.exe"] : [basename(process.execPath)];
 		await syncWindowsShortcutIcons({
 			iconId: id,
 			iconSourcePath: join(buildDir, appIconIcoFile(id)),

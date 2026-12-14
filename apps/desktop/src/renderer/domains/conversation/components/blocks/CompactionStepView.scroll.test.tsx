@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { CompactionStepView } from "@astravia-org/theme-ui/chat/CompactionStepView";
+import { CompactionStepView } from "@centfox-org/theme-ui/chat/CompactionStepView";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 

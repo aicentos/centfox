@@ -1,5 +1,5 @@
-import type { StorageCleanListItemView } from "@astravia-org/theme-ui/action-approval";
-import { formatFileSize } from "@astravia-org/theme-ui/knowledge";
+import type { StorageCleanListItemView } from "@centfox-org/theme-ui/action-approval";
+import { formatFileSize } from "@centfox-org/theme-ui/knowledge";
 import type { StorageScan } from "@preload/api";
 import type { TFunction } from "i18next";
 import { useEffect, useState } from "react";
@@ -25,7 +25,7 @@ export function useStorageCleanApprovalModel(approval: ActiveActionApproval, t: 
 
 	useEffect(() => {
 		let cancelled = false;
-		void window.astravia.storage
+		void window.centfox.storage
 			.getLastScan()
 			.catch(() => null)
 			.then((value) => {

@@ -6,10 +6,10 @@ import {
 	createCodingAgentEditPathPolicy,
 	createCodingAgentSessionCommandEnvironment,
 	createCodingAgentWritePathPolicy,
-} from "@astravia/coding-agent/composition";
-import { CONFIG_DIR_NAME, getKnowledgeDir, getUserSkillsDir } from "@astravia/coding-agent/config";
-import { CODING_AGENT_READ_TOOL_OPTIONS } from "@astravia/coding-agent/host";
-import type { SettingsRuntime } from "@astravia/coding-agent/settings";
+} from "@centfox/coding-agent/composition";
+import { CONFIG_DIR_NAME, getKnowledgeDir, getUserSkillsDir } from "@centfox/coding-agent/config";
+import { CODING_AGENT_READ_TOOL_OPTIONS } from "@centfox/coding-agent/host";
+import type { SettingsRuntime } from "@centfox/coding-agent/settings";
 import {
 	createNodeFileToolRegistrations,
 	createNodeHostCodingToolEnvironment,
@@ -20,7 +20,7 @@ import {
 	createNodeShellEnvironment,
 	getNodeShellCommandPrefix,
 	resolveNodeShell,
-} from "@astravia/runtime-node/coding";
+} from "@centfox/runtime-node/coding";
 
 /**
  * `read` 直读 PDF：文本层优先，扫不动走 OCR。懒建，只影响真的读到 `.pdf` 的那一次调用。

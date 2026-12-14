@@ -12,7 +12,7 @@ import (
 
 	larkim "github.com/larksuite/oapi-sdk-go/v3/service/im/v1"
 
-	"astravia-im-gateway/internal/transport"
+	"centfox-im-gateway/internal/transport"
 )
 
 func TestNew_RequiresCredentials(t *testing.T) {

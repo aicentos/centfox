@@ -1,9 +1,9 @@
-import type { Api, Model } from "@astravia/ai";
-import type { RuntimeResources } from "@astravia/runtime-core";
-import { createRuntimeSessionExtensionHost } from "@astravia/runtime-core";
-import type { ConversationContinuationResult } from "@astravia/runtime-core/kernel";
-import type { SessionExtensionComposition } from "@astravia/runtime-core/session-extensions";
-import type { McpDeferredToolController } from "@astravia/runtime-mcp";
+import type { Api, Model } from "@centfox/ai";
+import type { RuntimeResources } from "@centfox/runtime-core";
+import { createRuntimeSessionExtensionHost } from "@centfox/runtime-core";
+import type { ConversationContinuationResult } from "@centfox/runtime-core/kernel";
+import type { SessionExtensionComposition } from "@centfox/runtime-core/session-extensions";
+import type { McpDeferredToolController } from "@centfox/runtime-mcp";
 import { CODING_AGENT_BACKGROUND_WORK_RUNTIME_OWNER } from "../../execution/background/background-work-session-extension.js";
 import { CodingAgentBackgroundWorkController } from "../../execution/background/work-controller.js";
 import type { CodingAgentSessionExecutionRuntime } from "../../execution/session/runtime.js";

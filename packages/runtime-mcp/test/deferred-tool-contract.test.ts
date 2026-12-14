@@ -101,7 +101,7 @@ describe("MCP deferred tool contract", () => {
 		const load = vi.fn(() => ({
 			activated: [],
 			alreadyActive: [],
-			hidden: ["astravia_install"],
+			hidden: ["centfox_install"],
 			unknown: ["no_such_tool"],
 			totalDeferred: 3,
 		}));
@@ -111,19 +111,19 @@ describe("MCP deferred tool contract", () => {
 			sessionId: "session",
 			turnId: "turn",
 			toolCallId: "call",
-			input: { select: ["astravia_install", "no_such_tool"] },
+			input: { select: ["centfox_install", "no_such_tool"] },
 			signal: new AbortController().signal,
 		});
 
-		expect(load).toHaveBeenCalledWith(["astravia_install", "no_such_tool"]);
+		expect(load).toHaveBeenCalledWith(["centfox_install", "no_such_tool"]);
 		expect(search).not.toHaveBeenCalled();
 		const text = result.content[0];
 		if (text?.type !== "text") throw new Error("expected text");
 		expect(text.text).toContain("not open yet");
-		expect(text.text).toContain("astravia_install");
+		expect(text.text).toContain("centfox_install");
 		// 真不存在的仍然单独报。
 		expect(text.text).toContain("Not found: no_such_tool");
-		expect(result.details).toMatchObject({ hidden: ["astravia_install"], unknown: ["no_such_tool"] });
+		expect(result.details).toMatchObject({ hidden: ["centfox_install"], unknown: ["no_such_tool"] });
 	});
 
 	it("keeps the tool_search schema, clamping and model-visible result", async () => {

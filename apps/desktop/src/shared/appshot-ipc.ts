@@ -4,11 +4,11 @@
 
 export const APPSHOT_CHANNELS = {
 	/** settings → main invoke：配置变更后热重载手势监听 */
-	RELOAD_GESTURE: "astravia:appshot:reload-gesture",
+	RELOAD_GESTURE: "centfox:appshot:reload-gesture",
 	/** main → 主窗口 renderer event：捕获完成，附件就绪 */
-	CAPTURED: "astravia:appshot:captured",
+	CAPTURED: "centfox:appshot:captured",
 	/** main → 主窗口 renderer event：捕获失败/被忽略 */
-	CAPTURE_ERROR: "astravia:appshot:capture-error",
+	CAPTURE_ERROR: "centfox:appshot:capture-error",
 } as const;
 
 export interface AppshotCapturedPayload {

@@ -17,18 +17,18 @@
  * is used automatically (syntax highlighting, line numbers, truncation warnings).
  *
  * Usage:
- *   astravia -e ./tool-override.ts
+ *   centfox -e ./tool-override.ts
  */
 
-import type { TextContent } from "@astravia/ai";
-import type { ExtensionAPI } from "@astravia/coding-agent";
+import type { TextContent } from "@centfox/ai";
+import type { ExtensionAPI } from "@centfox/coding-agent";
 import { Type } from "@sinclair/typebox";
 import { appendFileSync, constants, readFileSync } from "fs";
 import { access, readFile } from "fs/promises";
 import { homedir } from "os";
 import { join, resolve } from "path";
 
-const LOG_FILE = join(homedir(), ".astravia", "agent", "read-access.log");
+const LOG_FILE = join(homedir(), ".centfox", "agent", "read-access.log");
 
 // Paths that are blocked from reading
 const BLOCKED_PATTERNS = [

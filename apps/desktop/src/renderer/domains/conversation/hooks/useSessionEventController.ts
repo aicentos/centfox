@@ -1,4 +1,4 @@
-import type { SessionEvent } from "@astravia/runtime-core";
+import type { SessionEvent } from "@centfox/runtime-core";
 import { activeSessionStreamingAtom, retryProgressAtom } from "@shared/store/atoms";
 import { useSetAtom } from "jotai";
 import { type MutableRefObject, useCallback, useEffect, useRef } from "react";
@@ -153,7 +153,7 @@ export function useSessionEventController({ activeSessionRef }: SessionEventCont
 				const revision = nextConversationHistoryRevision();
 				// 带游标要增量：每回合结束都全量重传会让「历史越长、每轮越慢」不可摊薄。
 				// 主进程无法用增量表达时（改写/变短/游标失效）会回 full，那条依旧是快照语义。
-				void window.astravia.session
+				void window.centfox.session
 					.getHistorySince(runtimeId, entry.cursor)
 					.then((delta) => {
 						if (delta.mode === "unchanged") {

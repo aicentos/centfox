@@ -1,14 +1,14 @@
-@layer astravia-plugins, theme, base, components, utilities;
+@layer centfox-plugins, theme, base, components, utilities;
 
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@astravia-org/theme-ui/styles.css";
+@import "@centfox-org/theme-ui/styles.css";
 @plugin "@iconify/tailwind4";
 
 /* Scan official theme UI package so utilities / iconify classes in migrated
    components (e.g. window minimize/maximize icons) are generated. */
 @source "../../../../packages/theme-ui/src/**/*.{ts,tsx}";
-/* Host design-system primitives live in @astravia-org/ui; re-exports under
+/* Host design-system primitives live in @centfox-org/ui; re-exports under
    desktop-app no longer contain className literals for Tailwind to see. */
 @source "../../../../packages/ui/src/**/*.{ts,tsx}";
 
@@ -28,7 +28,7 @@
 @source inline("icon-[solar--widget-2-linear]");
 
 @custom-variant dark (&:is([data-mode="dark"] *));
-/* Radix sets data-state="open"|"closed"; @astravia-org/ui uses data-open:/data-closed: utilities. */
+/* Radix sets data-state="open"|"closed"; @centfox-org/ui uses data-open:/data-closed: utilities. */
 @custom-variant data-open (&:is([data-state="open"]));
 @custom-variant data-closed (&:is([data-state="closed"]));
 
@@ -709,7 +709,7 @@ textarea:disabled,
 	--sidebar-vibrancy-tint: 35%;
 }
 
-/* 有弹出层蒙层（.overlay-backdrop，见 @astravia-org/ui 的 OVERLAY_BACKDROP_CLASS）时把侧边栏换成实色。
+/* 有弹出层蒙层（.overlay-backdrop，见 @centfox-org/ui 的 OVERLAY_BACKDROP_CLASS）时把侧边栏换成实色。
    侧边栏半透明是为了透出原生毛玻璃，但 backdrop-filter 模糊出的结果同样半透明，
    盖不住底下仍然清晰的文字，会出现「主内容糊了、侧边栏字还是清楚的」。换成实色后蒙层
    才能把整块都模糊掉。进入时不过渡（蒙层自己在淡入）；退出时按上面的 240ms 淡回半透明。 */
@@ -1134,7 +1134,7 @@ a {
    radix 在 overlay/content 上写 data-state="open"|"closed"，关闭时 Presence
    会等动画结束再卸载，因此出场动画也能完整播放。content 的 to 态保持
    translate(-50%,-50%) 与 Tailwind 的居中类一致，动画结束后无跳动。 */
-@keyframes astravia-dialog-overlay-in {
+@keyframes centfox-dialog-overlay-in {
 	from {
 		opacity: 0;
 	}
@@ -1143,7 +1143,7 @@ a {
 	}
 }
 
-@keyframes astravia-dialog-overlay-out {
+@keyframes centfox-dialog-overlay-out {
 	from {
 		opacity: 1;
 	}
@@ -1152,7 +1152,7 @@ a {
 	}
 }
 
-@keyframes astravia-dialog-content-in {
+@keyframes centfox-dialog-content-in {
 	from {
 		opacity: 0;
 		transform: translate(-50%, -50%) scale(0.96);
@@ -1163,7 +1163,7 @@ a {
 	}
 }
 
-@keyframes astravia-dialog-content-out {
+@keyframes centfox-dialog-content-out {
 	from {
 		opacity: 1;
 		transform: translate(-50%, -50%) scale(1);
@@ -1175,15 +1175,15 @@ a {
 }
 
 [data-slot="dialog-overlay"][data-state="open"] {
-	animation: astravia-dialog-overlay-in 200ms ease-out;
+	animation: centfox-dialog-overlay-in 200ms ease-out;
 }
 
 [data-slot="dialog-overlay"][data-state="closed"] {
-	animation: astravia-dialog-overlay-out 150ms ease-in;
+	animation: centfox-dialog-overlay-out 150ms ease-in;
 }
 
 /*
-  Safety net for DialogContent width after primitives moved to @astravia-org/ui.
+  Safety net for DialogContent width after primitives moved to @centfox-org/ui.
   Utility max-w-* / sm:max-w-* (utilities layer) still override this when present.
   Without a cap, only w-full may apply and dialogs span nearly the full viewport.
 */
@@ -1195,11 +1195,11 @@ a {
 }
 
 [data-slot="dialog-content"][data-state="open"] {
-	animation: astravia-dialog-content-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+	animation: centfox-dialog-content-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-slot="dialog-content"][data-state="closed"] {
-	animation: astravia-dialog-content-out 150ms ease-in;
+	animation: centfox-dialog-content-out 150ms ease-in;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1295,7 +1295,7 @@ a {
    不偏色的后果是“森林”与“薄荷”的深色侧栏只差 RGB 距离 5.8，根本读成同一套主题；
    现在两两距离拉到了 14 以上（薄荷↔羊皮纸 37.7）。
 
-    open-astravia 的侧栏面板使用 bg-muted，这里按 data-theme 在侧栏子树内
+    open-centfox 的侧栏面板使用 bg-muted，这里按 data-theme 在侧栏子树内
    覆盖 --muted；data-mode 区分明暗。--border 取该主题 border 与侧栏底色的混色
    （深色现为 1.19–1.21，浅色 1.17–1.25）：侧栏里覆盖面板、分组标题密度远高于主画布，直接用主题
    原色会在整片面板上连成一圈亮线；需要更重的分隔时用 bg-* 叠色，不要回头加深
@@ -1703,7 +1703,7 @@ a {
    radix 在 overlay/content 上写 data-state="open"|"closed"，关闭时 Presence
    会等动画结束再卸载，因此出场动画也能完整播放。content 的 to 态保持
    translate(-50%,-50%) 与 Tailwind 的居中类一致，动画结束后无跳动。 */
-@keyframes astravia-dialog-overlay-in {
+@keyframes centfox-dialog-overlay-in {
 	from {
 		opacity: 0;
 	}
@@ -1712,7 +1712,7 @@ a {
 	}
 }
 
-@keyframes astravia-dialog-overlay-out {
+@keyframes centfox-dialog-overlay-out {
 	from {
 		opacity: 1;
 	}
@@ -1721,7 +1721,7 @@ a {
 	}
 }
 
-@keyframes astravia-dialog-content-in {
+@keyframes centfox-dialog-content-in {
 	from {
 		opacity: 0;
 		transform: translate(-50%, -50%) scale(0.96);
@@ -1732,7 +1732,7 @@ a {
 	}
 }
 
-@keyframes astravia-dialog-content-out {
+@keyframes centfox-dialog-content-out {
 	from {
 		opacity: 1;
 		transform: translate(-50%, -50%) scale(1);
@@ -1744,11 +1744,11 @@ a {
 }
 
 [data-slot="dialog-overlay"][data-state="open"] {
-	animation: astravia-dialog-overlay-in 200ms ease-out;
+	animation: centfox-dialog-overlay-in 200ms ease-out;
 }
 
 [data-slot="dialog-overlay"][data-state="closed"] {
-	animation: astravia-dialog-overlay-out 150ms ease-in;
+	animation: centfox-dialog-overlay-out 150ms ease-in;
 }
 
 /* ─── 首次启动引导：步骤/按钮入场 ───
@@ -1775,7 +1775,7 @@ a {
 }
 
 /*
-  Safety net for DialogContent width after primitives moved to @astravia-org/ui.
+  Safety net for DialogContent width after primitives moved to @centfox-org/ui.
   Utility max-w-* / sm:max-w-* (utilities layer) still override this when present.
   Without a cap, only w-full may apply and dialogs span nearly the full viewport.
 */
@@ -1787,16 +1787,16 @@ a {
 }
 
 [data-slot="dialog-content"][data-state="open"] {
-	animation: astravia-dialog-content-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+	animation: centfox-dialog-content-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-slot="dialog-content"][data-state="closed"] {
-	animation: astravia-dialog-content-out 150ms ease-in;
+	animation: centfox-dialog-content-out 150ms ease-in;
 }
 
 /* Full-screen dialog stages (e.g. the usage ticket maker): same timing as dialog-content, but the
    element fills the viewport, so it scales in place instead of from a translate(-50%, -50%) centre. */
-@keyframes astravia-dialog-stage-in {
+@keyframes centfox-dialog-stage-in {
 	from {
 		opacity: 0;
 		transform: scale(0.96);
@@ -1807,7 +1807,7 @@ a {
 	}
 }
 
-@keyframes astravia-dialog-stage-out {
+@keyframes centfox-dialog-stage-out {
 	from {
 		opacity: 1;
 		transform: scale(1);
@@ -1819,11 +1819,11 @@ a {
 }
 
 [data-slot="dialog-stage"][data-state="open"] {
-	animation: astravia-dialog-stage-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+	animation: centfox-dialog-stage-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-slot="dialog-stage"][data-state="closed"] {
-	animation: astravia-dialog-stage-out 150ms ease-in;
+	animation: centfox-dialog-stage-out 150ms ease-in;
 }
 
 @media (prefers-reduced-motion: reduce) {

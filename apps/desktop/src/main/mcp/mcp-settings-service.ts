@@ -1,9 +1,9 @@
 import { mkdir, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { getAstraviaHomePath } from "@astravia/action-rpc";
-import { CONFIG_DIR_NAME } from "@astravia/coding-agent/config";
-import { atomicWriteJSON } from "@astravia/toolkit/atomic-write";
-import type { McpServerDetail, McpServerSummary, McpServerUpsertData } from "@astravia-org/capability-sdk";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
+import { CONFIG_DIR_NAME } from "@centfox/coding-agent/config";
+import { atomicWriteJSON } from "@centfox/toolkit/atomic-write";
+import type { McpServerDetail, McpServerSummary, McpServerUpsertData } from "@centfox-org/capability-sdk";
 import type { AppMonitorEvent, AppMonitorResourceSource } from "../../preload/api-types/app-monitor.js";
 import type {
 	McpConfigData,
@@ -35,7 +35,7 @@ export interface McpSettingsServiceOptions {
 	readonly recordEvent?: (event: Extract<AppMonitorEvent, { type: "resource.lifecycle" }>) => void;
 }
 
-const MCP_CONFIG_PATH = join(getAstraviaHomePath(), "agent", "mcp.json");
+const MCP_CONFIG_PATH = join(getCentfoxHomePath(), "agent", "mcp.json");
 const DEFAULT_MCP_CONFIG: McpConfigData = { mcpServers: {} };
 
 export async function readMcpConfig(): Promise<McpConfigData> {

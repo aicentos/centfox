@@ -1,4 +1,4 @@
-import type { CommandMenuGroupView, CommandMenuViewLabels } from "@astravia-org/theme-ui/overlays";
+import type { CommandMenuGroupView, CommandMenuViewLabels } from "@centfox-org/theme-ui/overlays";
 import { rememberSpaceLocation, revealSpaceItem, spaceDisplayName } from "@domains/project/hooks/useSpaceNavigation";
 import type { InstalledPlugin, SkillInfo } from "@preload/api";
 import { PLUGIN_HOSTED_ROUTE_PATH } from "@shared/hosted-routes/hosted-route-descriptors";
@@ -73,7 +73,7 @@ function useCommandMenuShortcuts(enabled: boolean): { toggleKey: string; newSess
 			if (active) setBindings(next);
 		};
 		void loadShortcutBindings().then(apply);
-		const unsubscribe = window.astravia.config.onShortcutsChanged((event) => apply(event.bindings ?? {}));
+		const unsubscribe = window.centfox.config.onShortcutsChanged((event) => apply(event.bindings ?? {}));
 		return () => {
 			active = false;
 			unsubscribe();
@@ -131,7 +131,7 @@ function useInstalledAbilities(enabled: boolean): {
 		loadedRef.current = true;
 		let active = true;
 		setLoading(true);
-		void Promise.all([window.astravia.skills.list(), window.astravia.plugins.listAll()])
+		void Promise.all([window.centfox.skills.list(), window.centfox.plugins.listAll()])
 			.then(([skills, plugins]) => {
 				if (active) setData({ skills, plugins });
 			})
@@ -195,7 +195,7 @@ export function useCommandMenuModel({ onOpenSession }: UseCommandMenuModelArgs):
 		() =>
 			unreadPaths.length > 0
 				? () => {
-						void window.astravia.notification.markSessionsSeen(unreadPaths).catch(() => undefined);
+						void window.centfox.notification.markSessionsSeen(unreadPaths).catch(() => undefined);
 					}
 				: undefined,
 		[unreadPaths],
@@ -262,9 +262,9 @@ export function useCommandMenuModel({ onOpenSession }: UseCommandMenuModelArgs):
 
 	const abilities = useInstalledAbilities(open && hasQuery);
 	useEffect(() => {
-		if (!open || !hasQuery || !window.astravia.agentTeams) return;
+		if (!open || !hasQuery || !window.centfox.agentTeams) return;
 		let cancelled = false;
-		void window.astravia.agentTeams
+		void window.centfox.agentTeams
 			.listSidebarConversations()
 			.then((items) => {
 				if (!cancelled) setTeams(items);
@@ -497,7 +497,7 @@ export function useCommandMenuModel({ onOpenSession }: UseCommandMenuModelArgs):
 					// 用户选中项目是想继续干活，不是想看项目概览：落到最新一条会话上。
 					// listSessions 是本地调用，且只在真的选中某个项目时才发一次。
 					void (async () => {
-						const sessions = await window.astravia.session.listSessions(action.cwd).catch(() => []);
+						const sessions = await window.centfox.session.listSessions(action.cwd).catch(() => []);
 						const latest = pickLatestOpenableSession(sessions);
 						if (latest?.target === "interactive") {
 							await onOpenSession(action.cwd, latest.session.path);

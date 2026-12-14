@@ -13,12 +13,12 @@ import {
 const icon = { kind: "solar", value: "code" };
 const PRODUCT: SharedSpaceData = {
 	spaces: [{ id: "product", name: "Product", icon }],
-	projects: { "/work/openastravia": "product" },
+	projects: { "/work/opencentfox": "product" },
 	conversations: { "/c/s1.jsonl": "product" },
 };
 const CLIENT: SharedSpaceData = {
 	spaces: [{ id: "client", name: "Client", icon, siblingProjects: false }],
-	projects: { "/work/client": "client", "/work/openastravia": "client" },
+	projects: { "/work/client": "client", "/work/opencentfox": "client" },
 	conversations: {},
 };
 
@@ -96,7 +96,7 @@ describe("mergeSharedSpaceData", () => {
 	it("unions spaces by id and keeps the base assignment on conflicts", () => {
 		expect(mergeSharedSpaceData(PRODUCT, CLIENT)).toEqual({
 			spaces: [...PRODUCT.spaces, ...CLIENT.spaces],
-			projects: { "/work/client": "client", "/work/openastravia": "product" },
+			projects: { "/work/client": "client", "/work/opencentfox": "product" },
 			conversations: { "/c/s1.jsonl": "product" },
 		});
 	});
@@ -216,7 +216,7 @@ describe("SpaceStore.save", () => {
 		expect((await store.save(next)).revision).toBe(4);
 		expect(changes.map((change) => change.data)).toEqual([next]);
 
-		await store.save({ ...next, projects: { "/work/docs": "product", "/work/openastravia": "product" } });
+		await store.save({ ...next, projects: { "/work/docs": "product", "/work/opencentfox": "product" } });
 		expect(writes).toHaveLength(1);
 		expect(changes).toHaveLength(1);
 	});

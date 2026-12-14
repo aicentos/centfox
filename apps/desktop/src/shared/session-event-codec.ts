@@ -1,5 +1,5 @@
-import type { AssistantMessageEvent } from "@astravia/ai";
-import type { SessionEvent } from "@astravia/runtime-core";
+import type { AssistantMessageEvent } from "@centfox/ai";
+import type { SessionEvent } from "@centfox/runtime-core";
 
 type RuntimeSessionEventType = Exclude<SessionEvent, { readonly channel: "assistant" }>["type"];
 

@@ -1,4 +1,4 @@
-import { Button } from "@astravia-org/ui";
+import { Button } from "@centfox-org/ui";
 import type { JSX } from "react";
 
 interface ToolbarButtonProps {

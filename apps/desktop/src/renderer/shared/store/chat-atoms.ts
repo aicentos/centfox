@@ -1,4 +1,4 @@
-import type { ContextCompactionEligibility, ContextCompositionReport } from "@astravia/runtime-core";
+import type { ContextCompactionEligibility, ContextCompositionReport } from "@centfox/runtime-core";
 import type { DesktopMcpElicitationRequest } from "@preload/api";
 import type {
 	AppshotAttachment,
@@ -341,7 +341,7 @@ export const isConversationBusyAtom = atom<boolean>(
 function getStoredExecutionMode(): SessionExecutionMode {
 	// 纯 Node 环境（单元测试、无 DOM 渲染）没有 localStorage，按默认模式走。
 	try {
-		return localStorage.getItem("astravia-session-execution-mode") === "sandbox" ? "sandbox" : "full-access";
+		return localStorage.getItem("centfox-session-execution-mode") === "sandbox" ? "sandbox" : "full-access";
 	} catch {
 		return "full-access";
 	}
@@ -410,7 +410,7 @@ export const promptSuggestionDismissedAtom = atom<Record<string, readonly string
 
 /**
  * 输入预测「生成中」状态，按会话 runtimeId 索引。生成调用在飞时为 true，
- * 用于在该会话末条 assistant 消息的操作栏右侧显示「Astravia 正在预测…」闪光提示。
+ * 用于在该会话末条 assistant 消息的操作栏右侧显示「Centfox 正在预测…」闪光提示。
  */
 export const promptPredictingAtom = atom<Record<string, boolean>>({});
 
@@ -428,7 +428,7 @@ export const selectedModelAtom = atom<string | null>(readSelectedModel());
  * Per-model reasoning level memory: maps modelKey ("provider/modelId") → chosen level value.
  * Persisted to localStorage so each model remembers its last-chosen level across sessions/restart.
  */
-const REASONING_BY_MODEL_KEY = "astravia-reasoning-by-model";
+const REASONING_BY_MODEL_KEY = "centfox-reasoning-by-model";
 function loadReasoningByModel(): Record<string, string> {
 	try {
 		const raw = localStorage.getItem(REASONING_BY_MODEL_KEY);

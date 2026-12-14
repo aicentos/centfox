@@ -12,14 +12,14 @@
 			"@domains/*": ["../../../../apps/desktop/src/renderer/domains/*"],
 			"@preload/*": ["../../../../apps/desktop/src/preload/*"],
 			"@shared/*": ["../../../../apps/desktop/src/renderer/shared/*"],
-			"@astravia-org/theme-sdk": ["../../../theme-sdk/src/index.ts"],
-			"@astravia-org/theme-sdk/*": ["../../../theme-sdk/src/*"],
-			"@astravia-org/theme-ui": ["../../../theme-ui/src/index.ts"],
-			"@astravia-org/theme-ui/*": ["../../../theme-ui/src/*"],
-			"@astravia/desktop-theme-ui/app-shell": ["../../../../apps/desktop/src/renderer/shared/theme/sdk/app-shell.ts"],
-			"@astravia/desktop-theme-ui/sidebar": ["../../../../apps/desktop/src/renderer/shared/theme/sdk/sidebar-primitives.ts"],
-			"@astravia-org/ui": ["../../../ui/src/index.ts"],
-			"@astravia-org/ui/*": ["../../../ui/src/*"]
+			"@centfox-org/theme-sdk": ["../../../theme-sdk/src/index.ts"],
+			"@centfox-org/theme-sdk/*": ["../../../theme-sdk/src/*"],
+			"@centfox-org/theme-ui": ["../../../theme-ui/src/index.ts"],
+			"@centfox-org/theme-ui/*": ["../../../theme-ui/src/*"],
+			"@centfox/desktop-theme-ui/app-shell": ["../../../../apps/desktop/src/renderer/shared/theme/sdk/app-shell.ts"],
+			"@centfox/desktop-theme-ui/sidebar": ["../../../../apps/desktop/src/renderer/shared/theme/sdk/sidebar-primitives.ts"],
+			"@centfox-org/ui": ["../../../ui/src/index.ts"],
+			"@centfox-org/ui/*": ["../../../ui/src/*"]
 		}
 	},
 	"include": ["src/**/*.ts", "src/**/*.tsx", "vite.config.ts", "vitest.config.ts"],

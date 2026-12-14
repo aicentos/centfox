@@ -2,7 +2,7 @@
 import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PluginCommandApi, PluginConversationApi } from "@astravia-org/plugin-sdk";
+import type { PluginCommandApi, PluginConversationApi } from "@centfox-org/plugin-sdk";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitCommandsIdle, gitAsync, gitOk } from "./git-run";
@@ -21,8 +21,8 @@ import {
 
 let root = "";
 
-vi.mock("@astravia-org/plugin-sdk", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@astravia-org/plugin-sdk")>();
+vi.mock("@centfox-org/plugin-sdk", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@centfox-org/plugin-sdk")>();
 	return {
 		...actual,
 		useTranslation: () => ({
@@ -72,7 +72,7 @@ beforeEach(async () => {
 	}
 	setPanelResizer(() => {});
 
-	root = realpathSync(mkdtempSync(join(tmpdir(), "astravia-git-review-ui-")));
+	root = realpathSync(mkdtempSync(join(tmpdir(), "centfox-git-review-ui-")));
 	await git("init", "-b", "main");
 	await git("config", "user.name", "Fixture");
 	await git("config", "user.email", "fixture@example.com");

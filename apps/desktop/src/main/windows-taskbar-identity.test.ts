@@ -8,8 +8,8 @@ vi.mock("./logger.js", () => ({ getAppLogger: () => ({ info: vi.fn(), warn: vi.f
 import { planShortcutRepair, resolveWindowsLauncher, WINDOWS_APP_USER_MODEL_ID } from "./windows-taskbar-identity";
 
 const localAppData = "C:\\Users\\me\\AppData\\Local";
-const defaultLauncher = `${localAppData}\\Programs\\Astravia\\Astravia.exe`;
-const storeExecutable = `${localAppData}\\Astravia\\versions\\0.6.39\\Astravia.exe`;
+const defaultLauncher = `${localAppData}\\Programs\\Centfox\\Centfox.exe`;
+const storeExecutable = `${localAppData}\\Centfox\\versions\\0.6.39\\Centfox.exe`;
 const existing =
 	(...paths: string[]) =>
 	(path: string) =>
@@ -18,14 +18,14 @@ const existing =
 describe("resolveWindowsLauncher", () => {
 	it("首次安装后运行：用安装目录里的启动器", () => {
 		const launcher = resolveWindowsLauncher(
-			{ execPath: `${localAppData}\\Programs\\Astravia\\versions\\0.6.39\\Astravia.exe`, localAppData },
+			{ execPath: `${localAppData}\\Programs\\Centfox\\versions\\0.6.39\\Centfox.exe`, localAppData },
 			existing(defaultLauncher),
 		);
 		expect(launcher?.path).toBe(defaultLauncher);
 	});
 
 	it("后台更新后运行：从开始菜单找回用户自选的安装目录", () => {
-		const custom = "D:\\软件\\Astravia\\Astravia.exe";
+		const custom = "D:\\软件\\Centfox\\Centfox.exe";
 		const launcher = resolveWindowsLauncher(
 			{ execPath: storeExecutable, localAppData, startMenuTarget: custom },
 			existing(custom),
@@ -54,7 +54,7 @@ describe("planShortcutRepair", () => {
 
 	it("固定到旧版本目录的快捷方式改指启动器，修正后不再重复改写", () => {
 		const repaired = planShortcutRepair(
-			{ target: `${localAppData.toLowerCase()}\\astravia\\versions\\0.6.30\\astravia.exe` },
+			{ target: `${localAppData.toLowerCase()}\\centfox\\versions\\0.6.30\\centfox.exe` },
 			installed,
 		);
 		expect(repaired).toMatchObject({
@@ -72,18 +72,18 @@ describe("planShortcutRepair", () => {
 	});
 
 	it("不碰其它程序的快捷方式", () => {
-		expect(planShortcutRepair({ target: "C:\\Other\\versions\\1.0.0\\Astravia.exe" }, installed)).toBeUndefined();
+		expect(planShortcutRepair({ target: "C:\\Other\\versions\\1.0.0\\Centfox.exe" }, installed)).toBeUndefined();
 		expect(planShortcutRepair({ target: "C:\\Windows\\explorer.exe" }, installed)).toBeUndefined();
 		expect(planShortcutRepair({ target: "" }, installed)).toBeUndefined();
 	});
 
 	it("ZIP 解压运行的副本不接管安装版的快捷方式", () => {
 		const portable = resolveWindowsLauncher(
-			{ execPath: "E:\\Astravia\\versions\\0.6.39\\Astravia.exe", localAppData },
-			existing("E:\\Astravia\\Astravia.exe", defaultLauncher),
+			{ execPath: "E:\\Centfox\\versions\\0.6.39\\Centfox.exe", localAppData },
+			existing("E:\\Centfox\\Centfox.exe", defaultLauncher),
 		);
 		if (!portable) throw new Error("launcher expected");
-		expect(portable.path).toBe("E:\\Astravia\\Astravia.exe");
+		expect(portable.path).toBe("E:\\Centfox\\Centfox.exe");
 		expect(planShortcutRepair({ target: storeExecutable }, portable)).toBeUndefined();
 	});
 });

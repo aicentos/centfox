@@ -3,12 +3,12 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const conversation = { cwd: "/Users/me/project" as string | null };
-vi.mock("@astravia-org/plugin-sdk", () => ({
+vi.mock("@centfox-org/plugin-sdk", () => ({
 	useActiveConversation: () => conversation,
 	useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-import type { PluginExternalApplication, PluginHeaderActionState } from "@astravia-org/plugin-sdk";
+import type { PluginExternalApplication, PluginHeaderActionState } from "@centfox-org/plugin-sdk";
 import { releaseHostApis, setHostApis, useOpenInAppAction } from "../src/OpenInApp";
 
 const PROJECT = "/Users/me/project";

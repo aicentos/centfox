@@ -2,13 +2,13 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "@tanstack/react-router";
-import { Button } from "@astravia-org/ui";
-import { ButtonGroup, ButtonGroupItem } from "@astravia-org/ui/button-group";
-import { Popover, PopoverContent, PopoverTrigger } from "@astravia-org/ui/popover";
-import { cn } from "@astravia-org/ui/utils";
-import { chromeButtonGroupVariant, Kbd } from "@astravia-org/theme-ui/shared";
-import { RunningPulseDot } from "@astravia-org/theme-ui/sidebar/RunningPulseDot";
-import { WaitingPulseBadge } from "@astravia-org/theme-ui/sidebar/WaitingPulseBadge";
+import { Button } from "@centfox-org/ui";
+import { ButtonGroup, ButtonGroupItem } from "@centfox-org/ui/button-group";
+import { Popover, PopoverContent, PopoverTrigger } from "@centfox-org/ui/popover";
+import { cn } from "@centfox-org/ui/utils";
+import { chromeButtonGroupVariant, Kbd } from "@centfox-org/theme-ui/shared";
+import { RunningPulseDot } from "@centfox-org/theme-ui/sidebar/RunningPulseDot";
+import { WaitingPulseBadge } from "@centfox-org/theme-ui/sidebar/WaitingPulseBadge";
 import { useShortcutBindings } from "@shared/hooks/useShortcuts";
 import { getEffectiveShortcut } from "@shared/lib/shortcuts";
 import { MAIN_SPACE, MAIN_SPACE_ICON, reorderSpace, SPACE_ICONS, spaceEditorAtom, spacesAtom } from "@shared/store/spaces";
@@ -16,7 +16,7 @@ import type { SpaceIcon } from "@shared/store/spaces";
 import { spaceActivityAtom } from "@shared/workspace/space-activity-atom";
 import { useSpaceNavigation } from "../../hooks/useSpaceNavigation";
 
-const DRAG_TYPE = "application/x-astravia-space";
+const DRAG_TYPE = "application/x-centfox-space";
 
 /** 一个工作空间在切换列表里的展示数据。 */
 interface SpaceListItem {

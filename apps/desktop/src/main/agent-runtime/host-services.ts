@@ -2,21 +2,21 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { getAgentDir } from "@astravia/coding-agent/config";
+import { getAgentDir } from "@centfox/coding-agent/config";
 import {
 	AuthStorage,
 	type CodingAgentAuthRuntime,
 	type CodingAgentModelRuntime,
 	createCodingAgentModelRuntime,
 	SettingsRuntime,
-} from "@astravia/coding-agent/host-services";
-import { resolveProjectSettingsPath } from "@astravia/runtime-desktop";
+} from "@centfox/coding-agent/host-services";
+import { resolveProjectSettingsPath } from "@centfox/runtime-desktop";
 import {
 	NodeScopedTextStorage,
 	NodeTransactionalTextStorage,
 	nodeConfigurationValueResolver,
 	nodeSyncTextFileSource,
-} from "@astravia/runtime-node/host";
+} from "@centfox/runtime-node/host";
 import { DEFAULT_SERVER_URL } from "../constants.js";
 import { getAppLogger } from "../logger.js";
 import { getDesktopModelCredentialStore, type ModelCredentialStore } from "../models/model-credential-store.js";

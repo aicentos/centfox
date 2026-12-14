@@ -1,7 +1,7 @@
-import { ArchivedProjectsSettingsView as ThemeArchivedProjectsSettingsView } from "@astravia-org/theme-ui/settings";
-import { chromeButtonGroupVariant } from "@astravia-org/theme-ui/shared";
+import { ArchivedProjectsSettingsView as ThemeArchivedProjectsSettingsView } from "@centfox-org/theme-ui/settings";
+import { chromeButtonGroupVariant } from "@centfox-org/theme-ui/shared";
 import { settingsOverlayAtom } from "@shared/store/atoms";
-import { ButtonGroup, ButtonGroupItem } from "@astravia-org/ui/button-group";
+import { ButtonGroup, ButtonGroupItem } from "@centfox-org/ui/button-group";
 import { useSetAtom } from "jotai";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SETTINGS_SECTION } from "../registry";

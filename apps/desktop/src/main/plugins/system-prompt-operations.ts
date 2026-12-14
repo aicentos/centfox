@@ -1,7 +1,7 @@
 import type {
 	AgentPluginRuntimeEffect,
 	AgentPluginSystemPromptInvocation,
-} from "@astravia/coding-agent/plugin-runtime";
+} from "@centfox/coding-agent/plugin-runtime";
 import type {
 	InstalledPlugin,
 	PluginDynamicSystemPromptOperation,

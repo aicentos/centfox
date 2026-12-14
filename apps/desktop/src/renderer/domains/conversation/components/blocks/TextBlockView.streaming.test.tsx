@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, render } from "@testing-library/react";
-import { TextBlockView } from "@astravia-org/theme-ui/chat";
+import { TextBlockView } from "@centfox-org/theme-ui/chat";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const FULL_TEXT =

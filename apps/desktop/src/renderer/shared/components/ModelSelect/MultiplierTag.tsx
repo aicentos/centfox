@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { fmtMultiplier, MultiplierTag as ThemeMultiplierTag } from "@astravia-org/theme-ui/shared/MultiplierTag";
+import { fmtMultiplier, MultiplierTag as ThemeMultiplierTag } from "@centfox-org/theme-ui/shared/MultiplierTag";
 import type { ModelOption } from "./useModelOptions";
 
-export { fmtMultiplier } from "@astravia-org/theme-ui/shared/MultiplierTag";
+export { fmtMultiplier } from "@centfox-org/theme-ui/shared/MultiplierTag";
 
 /** Desktop adapter: i18n for free/multiplier labels. */
 export function MultiplierTag({

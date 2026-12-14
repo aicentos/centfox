@@ -1,4 +1,4 @@
-import { extractAstraviaUserMessageClipboardImages } from "@/shared/clipboard";
+import { extractCentfoxUserMessageClipboardImages } from "@/shared/clipboard";
 import type { Base64Image } from "../persistImages";
 
 interface ClipboardDataLike {
@@ -6,17 +6,17 @@ interface ClipboardDataLike {
 	getData(format: string): string;
 }
 
-export interface AstraviaMessageClipboardImages {
-	kind: "astravia-message";
+export interface CentfoxMessageClipboardImages {
+	kind: "centfox-message";
 	images: Base64Image[];
 	messageText: string;
 }
 
-export type ClipboardImages = AstraviaMessageClipboardImages | { kind: "files"; files: File[] };
+export type ClipboardImages = CentfoxMessageClipboardImages | { kind: "files"; files: File[] };
 
-export function readAstraviaMessageClipboardImages(html: string, text: string): AstraviaMessageClipboardImages | null {
-	const images = extractAstraviaUserMessageClipboardImages(html);
-	return images.length > 0 ? { kind: "astravia-message", images, messageText: text } : null;
+export function readCentfoxMessageClipboardImages(html: string, text: string): CentfoxMessageClipboardImages | null {
+	const images = extractCentfoxUserMessageClipboardImages(html);
+	return images.length > 0 ? { kind: "centfox-message", images, messageText: text } : null;
 }
 
 export function readClipboardImageFiles(clipboardData: Pick<ClipboardDataLike, "items">): File[] {
@@ -29,7 +29,7 @@ export function readClipboardImageFiles(clipboardData: Pick<ClipboardDataLike, "
 export function readClipboardImages(clipboardData: ClipboardDataLike): ClipboardImages {
 	// The native clipboard also exposes the first image as a file. Prefer the marked
 	// HTML entry so a multi-image message does not duplicate that first image.
-	const richMessage = readAstraviaMessageClipboardImages(
+	const richMessage = readCentfoxMessageClipboardImages(
 		clipboardData.getData("text/html"),
 		clipboardData.getData("text/plain"),
 	);

@@ -7,7 +7,7 @@ import { inputValueAtom } from "@shared/store/atoms";
 import { messageQueueBySessionAtom } from "@shared/store/message-queue-atoms";
 import { QueueCard } from "./QueueCard";
 
-vi.mock("@astravia-org/theme-ui/chat/QueueCardView", () => ({
+vi.mock("@centfox-org/theme-ui/chat/QueueCardView", () => ({
 	QueueCardView: (props: {
 		items: readonly { id: string; displayText: string }[];
 		onEdit: (id: string) => void;
@@ -28,7 +28,7 @@ const recallQueuedMessage = vi.fn();
 
 beforeEach(() => {
 	recallQueuedMessage.mockReset();
-	Object.defineProperty(window, "astravia", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: { session: { recallQueuedMessage } },
 	});

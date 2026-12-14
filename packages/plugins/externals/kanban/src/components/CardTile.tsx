@@ -1,5 +1,5 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
-import { cn } from "@astravia-org/ui";
+import { useTranslation } from "@centfox-org/plugin-sdk";
+import { cn } from "@centfox-org/ui";
 import type { DragEvent, JSX } from "react";
 import { formatRelativeTime } from "../board/relative-time";
 import type { KanbanCard, KanbanRunState } from "../board/types";

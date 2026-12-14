@@ -90,8 +90,8 @@ describe("ElectronUpdaterEngine", () => {
 		const order: string[] = [];
 		const updateInfo: UpdateInfo = {
 			version: "1.2.3",
-			files: [{ url: "Astravia-1.2.3-win-x64.exe", sha512: "hash", size: 42 }],
-			path: "Astravia-1.2.3-win-x64.exe",
+			files: [{ url: "Centfox-1.2.3-win-x64.exe", sha512: "hash", size: 42 }],
+			path: "Centfox-1.2.3-win-x64.exe",
 			sha512: "installer",
 			releaseDate: new Date().toISOString(),
 		};
@@ -103,7 +103,7 @@ describe("ElectronUpdaterEngine", () => {
 			downloadedUpdateHelper: null,
 		} as unknown as AppUpdater;
 		const innoUpdate = {
-			select: vi.fn().mockReturnValue({ assetFileName: "Astravia-1.2.3-win-x64.exe", totalBytes: 42 }),
+			select: vi.fn().mockReturnValue({ assetFileName: "Centfox-1.2.3-win-x64.exe", totalBytes: 42 }),
 			prepareDownloadedInstaller: vi.fn(),
 			activate: vi.fn(() => {
 				order.push("activate");
@@ -148,7 +148,7 @@ describe("ElectronUpdaterEngine", () => {
 		const updater = {
 			on: vi.fn(),
 			off: vi.fn(),
-			downloadUpdate: vi.fn().mockResolvedValue(["/tmp/Astravia.zip"]),
+			downloadUpdate: vi.fn().mockResolvedValue(["/tmp/Centfox.zip"]),
 		} as unknown as AppUpdater;
 		const engine = new ElectronUpdaterEngine(updater, undefined, nativeMacUpdateEvents);
 		const onStaging = vi.fn();
@@ -169,7 +169,7 @@ describe("ElectronUpdaterEngine", () => {
 		expect(completed).toBe(false);
 		updateDownloadedListener?.();
 
-		await expect(download.promise).resolves.toEqual(["/tmp/Astravia.zip"]);
+		await expect(download.promise).resolves.toEqual(["/tmp/Centfox.zip"]);
 		expect(completed).toBe(true);
 	});
 
@@ -187,7 +187,7 @@ describe("ElectronUpdaterEngine", () => {
 		const updater = {
 			on: vi.fn(),
 			off: vi.fn(),
-			downloadUpdate: vi.fn().mockResolvedValue(["/tmp/Astravia.zip"]),
+			downloadUpdate: vi.fn().mockResolvedValue(["/tmp/Centfox.zip"]),
 		} as unknown as AppUpdater;
 		const engine = new ElectronUpdaterEngine(updater, undefined, nativeMacUpdateEvents);
 		const download = engine.downloadUpdate(vi.fn());
@@ -198,11 +198,11 @@ describe("ElectronUpdaterEngine", () => {
 	});
 
 	it("falls back to the built-in installer when Squirrel.Mac refuses an unsigned bundle", async () => {
-		const root = await mkdtemp(join(tmpdir(), "astravia-unsigned-engine-"));
+		const root = await mkdtemp(join(tmpdir(), "centfox-unsigned-engine-"));
 		temporaryRoots.push(root);
 		const pendingDir = join(root, "pending");
 		await mkdir(pendingDir, { recursive: true });
-		const assetName = "Astravia-1.2.3-arm64-mac.zip";
+		const assetName = "Centfox-1.2.3-arm64-mac.zip";
 		await writeFile(join(pendingDir, assetName), "zip-bytes", "utf8");
 
 		const updateInfo: UpdateInfo = {
@@ -224,14 +224,14 @@ describe("ElectronUpdaterEngine", () => {
 			updateInfoAndProvider: { provider: { resolveFiles: vi.fn().mockReturnValue([]) } },
 			downloadedUpdateHelper: { cacheDir: root, cacheDirForPendingUpdate: pendingDir },
 		} as unknown as AppUpdater;
-		const launch = vi.fn().mockResolvedValue("/cache/install-Astravia-1.2.3-arm64-mac.sh");
+		const launch = vi.fn().mockResolvedValue("/cache/install-Centfox-1.2.3-arm64-mac.sh");
 		const engine = new ElectronUpdaterEngine(
 			updater,
 			undefined,
 			undefined,
 			{},
 			{
-				appPath: "/Applications/Astravia.app",
+				appPath: "/Applications/Centfox.app",
 				cacheRoot: join(root, "cache"),
 				preferBuiltIn: true,
 				launch,
@@ -246,10 +246,10 @@ describe("ElectronUpdaterEngine", () => {
 		await engine.quitAndInstall();
 
 		expect(launch).toHaveBeenCalledWith({
-			appPath: "/Applications/Astravia.app",
+			appPath: "/Applications/Centfox.app",
 			archivePath: join(pendingDir, assetName),
 			cacheRoot: join(root, "cache"),
-			scriptName: "Astravia-1.2.3-arm64-mac",
+			scriptName: "Centfox-1.2.3-arm64-mac",
 		});
 		// 绝不能再交给 Squirrel：那条路对未签名包必然失败。
 		expect(vi.mocked(updater.quitAndInstall)).not.toHaveBeenCalled();
@@ -260,11 +260,11 @@ describe("ElectronUpdaterEngine", () => {
 	macOnly("falls back to the built-in installer when the Squirrel handoff never starts", async () => {
 		// 实测失败形态：验签失败 → ShipIt 作业没提交 → handOff 返回 job-missing。
 		// 旧实现此时直接 app.exit(0)，用户看到的就是「应用退出、什么都没装、重开还是旧版」。
-		const root = await mkdtemp(join(tmpdir(), "astravia-unsigned-engine-"));
+		const root = await mkdtemp(join(tmpdir(), "centfox-unsigned-engine-"));
 		temporaryRoots.push(root);
 		const pendingDir = join(root, "pending");
 		await mkdir(pendingDir, { recursive: true });
-		const assetName = "Astravia-1.2.3-arm64-mac.zip";
+		const assetName = "Centfox-1.2.3-arm64-mac.zip";
 		await writeFile(join(pendingDir, assetName), "zip-bytes", "utf8");
 
 		const updateInfo: UpdateInfo = {
@@ -302,7 +302,7 @@ describe("ElectronUpdaterEngine", () => {
 				},
 			},
 			{
-				appPath: "/Applications/Astravia.app",
+				appPath: "/Applications/Centfox.app",
 				cacheRoot: join(root, "cache"),
 				// 探针漏判（实测发生过）：先走 Squirrel，交棒失败后才回退。
 				preferBuiltIn: false,
@@ -317,7 +317,7 @@ describe("ElectronUpdaterEngine", () => {
 		// 内置安装器必须真的被拉起来，而且进程最后才算退出。
 		expect(launch).toHaveBeenCalledWith(
 			expect.objectContaining({
-				appPath: "/Applications/Astravia.app",
+				appPath: "/Applications/Centfox.app",
 				archivePath: join(pendingDir, assetName),
 			}),
 		);
@@ -328,11 +328,11 @@ describe("ElectronUpdaterEngine", () => {
 		// 真实复现路径：electron-updater 把 ZIP 喂完 Squirrel 就 resolve，验签失败稍后才以
 		// error 事件到达（构造函数里只记日志）。只靠 catch 认领 ZIP 的话，这一步会漏，
 		// quitAndInstall() 退回 Squirrel——进度到 100%、退出、重开还是旧版本，全程无报错。
-		const root = await mkdtemp(join(tmpdir(), "astravia-unsigned-engine-"));
+		const root = await mkdtemp(join(tmpdir(), "centfox-unsigned-engine-"));
 		temporaryRoots.push(root);
 		const pendingDir = join(root, "pending");
 		await mkdir(pendingDir, { recursive: true });
-		const assetName = "Astravia-1.2.3-arm64-mac.zip";
+		const assetName = "Centfox-1.2.3-arm64-mac.zip";
 		await writeFile(join(pendingDir, assetName), "zip-bytes", "utf8");
 
 		const updateInfo: UpdateInfo = {
@@ -352,14 +352,14 @@ describe("ElectronUpdaterEngine", () => {
 			updateInfoAndProvider: { provider: { resolveFiles: vi.fn().mockReturnValue([]) } },
 			downloadedUpdateHelper: { cacheDir: root, cacheDirForPendingUpdate: pendingDir },
 		} as unknown as AppUpdater;
-		const launch = vi.fn().mockResolvedValue("/cache/install-Astravia-1.2.3-arm64-mac.sh");
+		const launch = vi.fn().mockResolvedValue("/cache/install-Centfox-1.2.3-arm64-mac.sh");
 		const engine = new ElectronUpdaterEngine(
 			updater,
 			undefined,
 			undefined,
 			{},
 			{
-				appPath: "/Applications/Astravia.app",
+				appPath: "/Applications/Centfox.app",
 				cacheRoot: join(root, "cache"),
 				preferBuiltIn: true,
 				launch,
@@ -372,17 +372,17 @@ describe("ElectronUpdaterEngine", () => {
 		await engine.quitAndInstall();
 
 		expect(launch).toHaveBeenCalledWith({
-			appPath: "/Applications/Astravia.app",
+			appPath: "/Applications/Centfox.app",
 			archivePath: join(pendingDir, assetName),
 			cacheRoot: join(root, "cache"),
-			scriptName: "Astravia-1.2.3-arm64-mac",
+			scriptName: "Centfox-1.2.3-arm64-mac",
 		});
 		expect(vi.mocked(updater.quitAndInstall)).not.toHaveBeenCalled();
 	});
 
 	it("refuses to install an unsigned macOS update with no staged archive", async () => {
 		// 认领失败时必须报错：退回 Squirrel 只会静默地什么都不装。
-		const root = await mkdtemp(join(tmpdir(), "astravia-unsigned-engine-"));
+		const root = await mkdtemp(join(tmpdir(), "centfox-unsigned-engine-"));
 		temporaryRoots.push(root);
 		const updater = {
 			on: vi.fn(),
@@ -399,7 +399,7 @@ describe("ElectronUpdaterEngine", () => {
 			undefined,
 			{ prepare: vi.fn(), handOff: vi.fn() },
 			{
-				appPath: "/Applications/Astravia.app",
+				appPath: "/Applications/Centfox.app",
 				cacheRoot: join(root, "cache"),
 				preferBuiltIn: true,
 				launch,
@@ -412,16 +412,16 @@ describe("ElectronUpdaterEngine", () => {
 	});
 
 	it("finds the pending ZIP when the manifest lists another architecture first", async () => {
-		const root = await mkdtemp(join(tmpdir(), "astravia-unsigned-engine-"));
+		const root = await mkdtemp(join(tmpdir(), "centfox-unsigned-engine-"));
 		temporaryRoots.push(root);
 		const pendingDir = join(root, "pending");
 		await mkdir(pendingDir, { recursive: true });
 		// 清单里的第一个文件是 x64，本机实际下载的是 arm64。
-		await writeFile(join(pendingDir, "Astravia-1.2.3-arm64-mac.zip"), "arm64", "utf8");
+		await writeFile(join(pendingDir, "Centfox-1.2.3-arm64-mac.zip"), "arm64", "utf8");
 		const updateInfo: UpdateInfo = {
 			version: "1.2.3",
-			files: [{ url: "Astravia-1.2.3-mac.zip", sha512: "hash", size: 42 }],
-			path: "Astravia-1.2.3-mac.zip",
+			files: [{ url: "Centfox-1.2.3-mac.zip", sha512: "hash", size: 42 }],
+			path: "Centfox-1.2.3-mac.zip",
 			sha512: "zip",
 			releaseDate: new Date().toISOString(),
 		};
@@ -441,7 +441,7 @@ describe("ElectronUpdaterEngine", () => {
 			undefined,
 			{},
 			{
-				appPath: "/Applications/Astravia.app",
+				appPath: "/Applications/Centfox.app",
 				cacheRoot: join(root, "cache"),
 				preferBuiltIn: true,
 				launch,
@@ -450,7 +450,7 @@ describe("ElectronUpdaterEngine", () => {
 
 		await engine.checkForUpdates();
 		await expect(engine.downloadUpdate(vi.fn()).promise).resolves.toEqual([
-			join(pendingDir, "Astravia-1.2.3-arm64-mac.zip"),
+			join(pendingDir, "Centfox-1.2.3-arm64-mac.zip"),
 		]);
 	});
 
@@ -461,7 +461,7 @@ describe("ElectronUpdaterEngine", () => {
 			path: "x",
 			sha512: "x",
 			releaseDate: new Date().toISOString(),
-			releaseNotes: "<h1>Astravia 1.2.3</h1><h2>新增</h2><ul><li>功能 A</li></ul>",
+			releaseNotes: "<h1>Centfox 1.2.3</h1><h2>新增</h2><ul><li>功能 A</li></ul>",
 		} as unknown as UpdateInfo;
 		const updater = {
 			on: vi.fn(),
@@ -475,7 +475,7 @@ describe("ElectronUpdaterEngine", () => {
 	it("跨多个版本更新时最新一版作正文，更早的各版单独列出", async () => {
 		const bilingual = (version: string, en: string, zh: string) =>
 			[
-				`<h1>Astravia ${version}</h1>`,
+				`<h1>Centfox ${version}</h1>`,
 				`<h2>English</h2><h3>New</h3><ul><li>${en}</li></ul>`,
 				`<h2>中文</h2><h3>新增</h3><ul><li>${zh}</li></ul>`,
 			].join("");
@@ -514,7 +514,7 @@ describe("ElectronUpdaterEngine", () => {
 			path: "x",
 			sha512: "x",
 			releaseDate: new Date().toISOString(),
-			releaseNotes: [{ version: "0.6.25", note: "<h1>Astravia 0.6.25</h1><h2>新增</h2><ul><li>功能 A</li></ul>" }],
+			releaseNotes: [{ version: "0.6.25", note: "<h1>Centfox 0.6.25</h1><h2>新增</h2><ul><li>功能 A</li></ul>" }],
 		} as unknown as UpdateInfo;
 		const updater = {
 			on: vi.fn(),
@@ -534,7 +534,7 @@ describe("ElectronUpdaterEngine", () => {
 			sha512: "x",
 			releaseDate: new Date().toISOString(),
 			releaseNotes: [
-				"<h1>Astravia 1.2.3</h1>",
+				"<h1>Centfox 1.2.3</h1>",
 				"<h2>English</h2><h3>New</h3><ul><li>A keycap component.</li></ul>",
 				"<h2>中文</h2><h3>新增</h3><ul><li>新的键帽组件。</li></ul>",
 			].join(""),
@@ -569,22 +569,22 @@ describe("ElectronUpdaterEngine", () => {
 	it("passes provider-resolved asset URLs to the Inno updater", async () => {
 		const updateInfo: UpdateInfo = {
 			version: "1.2.3",
-			files: [{ url: "Astravia-1.2.3-win-x64.exe", sha512: "hash", size: 42 }],
-			path: "Astravia-1.2.3-win-x64.exe",
+			files: [{ url: "Centfox-1.2.3-win-x64.exe", sha512: "hash", size: 42 }],
+			path: "Centfox-1.2.3-win-x64.exe",
 			sha512: "installer",
 			releaseDate: new Date().toISOString(),
 		};
 		const resolvedFiles: Array<ResolvedUpdateFileInfo> = [
 			{
-				url: new URL("https://releases.example.com/Astravia-1.2.3-win-x64.exe"),
+				url: new URL("https://releases.example.com/Centfox-1.2.3-win-x64.exe"),
 				info: updateInfo.files[0],
 			},
 		];
 		const select = vi.fn().mockReturnValue({
-			assetFileName: "Astravia-1.2.3-win-x64.exe",
+			assetFileName: "Centfox-1.2.3-win-x64.exe",
 			totalBytes: 42,
 		});
-		const prepareDownloadedInstaller = vi.fn().mockResolvedValue(["C:\\staged\\Astravia.exe"]);
+		const prepareDownloadedInstaller = vi.fn().mockResolvedValue(["C:\\staged\\Centfox.exe"]);
 		const activate = vi.fn();
 		const updater = {
 			on: vi.fn(),
@@ -593,7 +593,7 @@ describe("ElectronUpdaterEngine", () => {
 				isUpdateAvailable: true,
 				updateInfo,
 			}),
-			downloadUpdate: vi.fn().mockResolvedValue(["C:\\pending\\Astravia-1.2.3-win-x64.exe"]),
+			downloadUpdate: vi.fn().mockResolvedValue(["C:\\pending\\Centfox-1.2.3-win-x64.exe"]),
 			updateInfoAndProvider: {
 				provider: {
 					resolveFiles: vi.fn().mockReturnValue(resolvedFiles),
@@ -613,15 +613,15 @@ describe("ElectronUpdaterEngine", () => {
 			info: {
 				version: "1.2.3",
 				releaseNote: undefined,
-				assetFileName: "Astravia-1.2.3-win-x64.exe",
+				assetFileName: "Centfox-1.2.3-win-x64.exe",
 				totalBytes: 42,
 			},
 		});
 		expect(select).toHaveBeenCalledWith(updateInfo, resolvedFiles);
 
-		await expect(engine.downloadUpdate(vi.fn()).promise).resolves.toEqual(["C:\\staged\\Astravia.exe"]);
+		await expect(engine.downloadUpdate(vi.fn()).promise).resolves.toEqual(["C:\\staged\\Centfox.exe"]);
 		expect(prepareDownloadedInstaller).toHaveBeenCalledWith(
-			"C:\\pending\\Astravia-1.2.3-win-x64.exe",
+			"C:\\pending\\Centfox-1.2.3-win-x64.exe",
 			expect.any(Function),
 			expect.any(AbortSignal),
 		);
@@ -632,8 +632,8 @@ describe("ElectronUpdaterEngine", () => {
 	it("reports Inno preparation failures instead of launching the installer UI", async () => {
 		const updateInfo: UpdateInfo = {
 			version: "1.2.3",
-			files: [{ url: "Astravia-1.2.3-win-x64.exe", sha512: "hash", size: 42 }],
-			path: "Astravia-1.2.3-win-x64.exe",
+			files: [{ url: "Centfox-1.2.3-win-x64.exe", sha512: "hash", size: 42 }],
+			path: "Centfox-1.2.3-win-x64.exe",
 			sha512: "installer",
 			releaseDate: new Date().toISOString(),
 		};
@@ -646,12 +646,12 @@ describe("ElectronUpdaterEngine", () => {
 				isUpdateAvailable: true,
 				updateInfo,
 			}),
-			downloadUpdate: vi.fn().mockResolvedValue(["C:\\pending\\Astravia-1.2.3-win-x64.exe"]),
+			downloadUpdate: vi.fn().mockResolvedValue(["C:\\pending\\Centfox-1.2.3-win-x64.exe"]),
 			updateInfoAndProvider: {
 				provider: {
 					resolveFiles: vi.fn().mockReturnValue([
 						{
-							url: new URL("https://releases.example.com/Astravia-1.2.3-win-x64.exe"),
+							url: new URL("https://releases.example.com/Centfox-1.2.3-win-x64.exe"),
 							info: updateInfo.files[0],
 						},
 					]),
@@ -661,7 +661,7 @@ describe("ElectronUpdaterEngine", () => {
 		} as unknown as AppUpdater;
 		const innoUpdate = {
 			select: vi.fn().mockReturnValue({
-				assetFileName: "Astravia-1.2.3-win-x64.exe",
+				assetFileName: "Centfox-1.2.3-win-x64.exe",
 				totalBytes: 42,
 			}),
 			prepareDownloadedInstaller: vi.fn().mockRejectedValue(new Error("incomplete Inno version")),
@@ -675,17 +675,17 @@ describe("ElectronUpdaterEngine", () => {
 	});
 
 	it("promotes the differential cache baseline before running Inno Setup", async () => {
-		const root = await mkdtemp(join(tmpdir(), "astravia-updater-engine-"));
+		const root = await mkdtemp(join(tmpdir(), "centfox-updater-engine-"));
 		temporaryRoots.push(root);
 		const cacheDir = join(root, "cache");
-		const installerPath = join(cacheDir, "pending", "Astravia-1.2.3-win-x64.exe");
+		const installerPath = join(cacheDir, "pending", "Centfox-1.2.3-win-x64.exe");
 		await mkdir(join(cacheDir, "pending"), { recursive: true });
 		await writeFile(installerPath, "new installer");
 		await writeFile(join(cacheDir, CURRENT_APP_INSTALLER_FILE_NAME), "old installer");
 		const updateInfo: UpdateInfo = {
 			version: "1.2.3",
-			files: [{ url: "Astravia-1.2.3-win-x64.exe", sha512: "hash", size: 42 }],
-			path: "Astravia-1.2.3-win-x64.exe",
+			files: [{ url: "Centfox-1.2.3-win-x64.exe", sha512: "hash", size: 42 }],
+			path: "Centfox-1.2.3-win-x64.exe",
 			sha512: "installer",
 			releaseDate: new Date().toISOString(),
 		};
@@ -705,7 +705,7 @@ describe("ElectronUpdaterEngine", () => {
 				provider: {
 					resolveFiles: vi.fn().mockReturnValue([
 						{
-							url: new URL("https://releases.example.com/Astravia-1.2.3-win-x64.exe"),
+							url: new URL("https://releases.example.com/Centfox-1.2.3-win-x64.exe"),
 							info: updateInfo.files[0],
 						},
 					]),
@@ -715,7 +715,7 @@ describe("ElectronUpdaterEngine", () => {
 		} as unknown as AppUpdater;
 		const innoUpdate = {
 			select: vi.fn().mockReturnValue({
-				assetFileName: "Astravia-1.2.3-win-x64.exe",
+				assetFileName: "Centfox-1.2.3-win-x64.exe",
 				totalBytes: 42,
 			}),
 			prepareDownloadedInstaller,

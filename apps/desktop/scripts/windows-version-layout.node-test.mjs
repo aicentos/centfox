@@ -12,17 +12,17 @@ import {
 } from "./windows-version-layout.mjs";
 
 test("createWindowsVersionLayout keeps launcher, pointer, and NSIS compatibility directory at root", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "astravia-version-layout-"));
+	const directory = await mkdtemp(join(tmpdir(), "centfox-version-layout-"));
 	await mkdir(join(directory, "resources"), { recursive: true });
-	await writeFile(join(directory, "Astravia.exe"), "electron");
+	await writeFile(join(directory, "Centfox.exe"), "electron");
 	await writeFile(join(directory, "resources", "app.asar"), "asar");
-	const launcherPath = join(directory, "AstraviaLauncher.exe");
+	const launcherPath = join(directory, "CentfoxLauncher.exe");
 	await writeFile(launcherPath, "launcher");
 
 	await createWindowsVersionLayout(directory, "1.2.3", launcherPath);
 
-	assert.equal(await readFile(join(directory, "Astravia.exe"), "utf8"), "launcher");
-	assert.equal(await readFile(join(directory, "versions", "1.2.3", "Astravia.exe"), "utf8"), "electron");
+	assert.equal(await readFile(join(directory, "Centfox.exe"), "utf8"), "launcher");
+	assert.equal(await readFile(join(directory, "versions", "1.2.3", "Centfox.exe"), "utf8"), "electron");
 	assert.equal((await stat(join(directory, "resources"))).isDirectory(), true);
 	assert.deepEqual(JSON.parse(await readFile(join(directory, "current.json"), "utf8")), { version: "1.2.3" });
 });
@@ -32,11 +32,11 @@ test("createWindowsVersionLayout keeps launcher, pointer, and NSIS compatibility
 // Electron 自带图。这里用注入的 embed 观察调用目标，不去碰真实 PE 写入
 // （那一条由 embed-exe-icon 的用例覆盖）。
 test("the packaged Electron executable is branded, not only the launcher", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "astravia-version-layout-"));
+	const directory = await mkdtemp(join(tmpdir(), "centfox-version-layout-"));
 	await mkdir(join(directory, "resources"), { recursive: true });
-	await writeFile(join(directory, "Astravia.exe"), "electron");
+	await writeFile(join(directory, "Centfox.exe"), "electron");
 	await writeFile(join(directory, "resources", "app.asar"), "asar");
-	const launcherPath = join(directory, "AstraviaLauncher.exe");
+	const launcherPath = join(directory, "CentfoxLauncher.exe");
 	await writeFile(launcherPath, "launcher");
 
 	await createWindowsVersionLayout(directory, "1.2.3", launcherPath);
@@ -51,7 +51,7 @@ test("the packaged Electron executable is branded, not only the launcher", async
 		},
 	});
 
-	assert.deepEqual(branded.sort(), [join("Astravia.exe"), join("versions", "1.2.3", "Astravia.exe")].sort());
+	assert.deepEqual(branded.sort(), [join("Centfox.exe"), join("versions", "1.2.3", "Centfox.exe")].sort());
 });
 
 test("validateLayoutVersion rejects path traversal", () => {
@@ -62,11 +62,11 @@ test("validateLayoutVersion rejects path traversal", () => {
 // MSI 与 ZIP 没有「打包后写入」的环节，更新源只能在共用的版本目录布局里落盘；
 // 否则这两种包从装好那天起就没有更新地址，应用内更新一直 ENOENT。
 test("writes the update feed into the versioned resources every Windows target ships", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "astravia-version-layout-"));
+	const directory = await mkdtemp(join(tmpdir(), "centfox-version-layout-"));
 	await mkdir(join(directory, "resources"), { recursive: true });
-	await writeFile(join(directory, "Astravia.exe"), "electron");
+	await writeFile(join(directory, "Centfox.exe"), "electron");
 	await writeFile(join(directory, "resources", "app.asar"), "asar");
-	const launcherPath = join(directory, "AstraviaLauncher.exe");
+	const launcherPath = join(directory, "CentfoxLauncher.exe");
 	await writeFile(launcherPath, "launcher");
 
 	await createWindowsVersionLayout(directory, "1.2.3", launcherPath);
@@ -75,7 +75,7 @@ test("writes the update feed into the versioned resources every Windows target s
 		version: "1.2.3",
 		publishConfig: {
 			provider: "generic",
-			url: "https://releases.astravia.dev/desktop",
+			url: "https://releases.centfox.dev/desktop",
 			useMultipleRangeRequest: true,
 		},
 	});
@@ -83,6 +83,6 @@ test("writes the update feed into the versioned resources every Windows target s
 	assert.equal(configPath, windowsAppUpdateConfigPath(directory, "1.2.3"));
 	const config = await readFile(configPath, "utf8");
 	assert.match(config, /provider: generic/);
-	assert.match(config, /url: https:\/\/releases\.astravia\.dev\/desktop/);
-	assert.match(config, /updaterCacheDirName: astravia-updater/);
+	assert.match(config, /url: https:\/\/releases\.centfox\.dev\/desktop/);
+	assert.match(config, /updaterCacheDirName: centfox-updater/);
 });

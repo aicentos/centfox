@@ -37,7 +37,7 @@ import type { ChangeEntry } from "./types";
  */
 
 /** Name of the private index file inside the repository's git dir. */
-const SNAPSHOT_INDEX_NAME = "astravia-turn-snapshot.index";
+const SNAPSHOT_INDEX_NAME = "centfox-turn-snapshot.index";
 
 /** A first snapshot of a big repository hashes everything; give it room. */
 const SNAPSHOT_TIMEOUT_MS = 120_000;

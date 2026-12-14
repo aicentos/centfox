@@ -10,10 +10,10 @@ const execFileAsync = promisify(execFile);
 const packageDir = resolve(import.meta.dirname, "..");
 const defaultReleaseDir = join(packageDir, "release");
 const requiredPayloadPaths = [
-	"/opt/Astravia/Astravia",
-	"/opt/Astravia/resources/package-type",
-	"/usr/share/applications/astravia.desktop",
-	"/usr/share/mime/packages/Astravia.xml",
+	"/opt/Centfox/Centfox",
+	"/opt/Centfox/resources/package-type",
+	"/usr/share/applications/centfox.desktop",
+	"/usr/share/mime/packages/Centfox.xml",
 ];
 
 function requireValue(value, label) {
@@ -61,8 +61,8 @@ function verifyPayload(format, paths) {
 			throw new Error(`[verify-linux-packages] ${format} package is missing ${requiredPath}`);
 		}
 	}
-	if (!paths.some((filePath) => /^\/usr\/share\/icons\/hicolor\/[^/]+\/apps\/Astravia\.png$/.test(filePath))) {
-		throw new Error(`[verify-linux-packages] ${format} package has no Astravia hicolor icon`);
+	if (!paths.some((filePath) => /^\/usr\/share\/icons\/hicolor\/[^/]+\/apps\/Centfox\.png$/.test(filePath))) {
+		throw new Error(`[verify-linux-packages] ${format} package has no Centfox hicolor icon`);
 	}
 }
 
@@ -77,8 +77,8 @@ function verifyIdentity(format, actual, expected) {
 }
 
 export function verifyLinuxPackageInspection({ expectedVersion, deb, rpm }) {
-	verifyIdentity("Debian", deb, { name: "astravia", version: expectedVersion, arch: "amd64" });
-	verifyIdentity("RPM", rpm, { name: "astravia", version: expectedVersion, arch: "x86_64" });
+	verifyIdentity("Debian", deb, { name: "centfox", version: expectedVersion, arch: "amd64" });
+	verifyIdentity("RPM", rpm, { name: "centfox", version: expectedVersion, arch: "x86_64" });
 	verifyPayload("Debian", deb.paths);
 	verifyPayload("RPM", rpm.paths);
 }

@@ -19,7 +19,7 @@ describe("createOfficialUpdaterApi", () => {
 		};
 		Object.defineProperty(globalThis, "window", {
 			configurable: true,
-			value: { astravia: { plugins: { internalCapabilities: { updater } } } },
+			value: { centfox: { plugins: { internalCapabilities: { updater } } } },
 		});
 		const assertOfficial = vi.fn();
 		const api = createOfficialUpdaterApi(assertOfficial, "capability-session");

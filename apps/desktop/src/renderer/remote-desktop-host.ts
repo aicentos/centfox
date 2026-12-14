@@ -1,15 +1,15 @@
-import type { RemoteDesktopSignal } from "@astravia/remote-desktop";
+import type { RemoteDesktopSignal } from "@centfox/remote-desktop";
 import {
 	REMOTE_DESKTOP_ICE_SERVERS,
 	RemoteDesktopHost,
 	SCREEN_TARGET_FPS,
 	WebSocketRemoteDesktopSignaling,
 	watchScreenStream,
-} from "@astravia/remote-desktop";
+} from "@centfox/remote-desktop";
 
 declare global {
 	interface Window {
-		astraviaRemoteDesktop?: {
+		centfoxRemoteDesktop?: {
 			onInput(message: unknown): void;
 			onControlOpen(): void;
 			onControlMessage(message: string): void;
@@ -134,14 +134,14 @@ host = new RemoteDesktopHost(
 		},
 	},
 	sendSignal,
-	(message) => window.astraviaRemoteDesktop?.onInput(message),
+	(message) => window.centfoxRemoteDesktop?.onInput(message),
 	{
-		onOpen: () => window.astraviaRemoteDesktop?.onControlOpen(),
-		onMessage: (message) => window.astraviaRemoteDesktop?.onControlMessage(message),
-		onClose: (reason) => window.astraviaRemoteDesktop?.onControlClose(reason),
+		onOpen: () => window.centfoxRemoteDesktop?.onControlOpen(),
+		onMessage: (message) => window.centfoxRemoteDesktop?.onControlMessage(message),
+		onClose: (reason) => window.centfoxRemoteDesktop?.onControlClose(reason),
 	},
 );
-const removeControlListener = window.astraviaRemoteDesktop?.onControlSend((message) => {
+const removeControlListener = window.centfoxRemoteDesktop?.onControlSend((message) => {
 	try {
 		host?.sendControl(message);
 	} catch (error) {
@@ -183,7 +183,7 @@ const setScreen = async (active: boolean): Promise<boolean> => {
 	return true;
 };
 const removeScreenListener = onDemand
-	? window.astraviaRemoteDesktop?.onScreen(({ id, active }) => {
+	? window.centfoxRemoteDesktop?.onScreen(({ id, active }) => {
 			screenQueue = screenQueue.then(async () => {
 				let streaming = false;
 				try {
@@ -191,7 +191,7 @@ const removeScreenListener = onDemand
 				} catch (error) {
 					console.warn("remote desktop screen capture failed", error);
 				}
-				window.astraviaRemoteDesktop?.screenResult(id, streaming);
+				window.centfoxRemoteDesktop?.screenResult(id, streaming);
 			});
 		})
 	: undefined;
@@ -204,7 +204,7 @@ window.addEventListener(
 	},
 	{ once: true },
 );
-if (onDemand) window.astraviaRemoteDesktop?.screenReady();
+if (onDemand) window.centfoxRemoteDesktop?.screenReady();
 
 /** The main process only sees console text, so fields go in as JSON. */
 function line(message: string, fields?: unknown): string {

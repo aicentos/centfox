@@ -8,7 +8,7 @@
  */
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "vitest";
-import { MarkdownContent } from "@astravia-org/theme-ui/markdown";
+import { MarkdownContent } from "@centfox-org/theme-ui/markdown";
 
 const LABELS = {
 	copy: "复制",

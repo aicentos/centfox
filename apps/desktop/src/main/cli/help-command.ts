@@ -5,16 +5,16 @@ export interface HelpCliCommand {
 }
 
 const HELP_TEXT = `Usage:
-  Astravia.exe [options]
-  Astravia.exe action <subcommand> [options]
-  Astravia.exe pdf <subcommand> [options]
-  Astravia.exe ocr <subcommand> [options]
+  Centfox.exe [options]
+  Centfox.exe action <subcommand> [options]
+  Centfox.exe pdf <subcommand> [options]
+  Centfox.exe ocr <subcommand> [options]
 
 Options:
   -h, --help            Show this help text.
-  --html-to-pdf         Convert HTML to PDF. See: Astravia.exe pdf --help
-  --ocr-pdf             Run OCR on a PDF. See: Astravia.exe ocr --help
-  --ocr-img             Run OCR on an image. See: Astravia.exe ocr --help
+  --html-to-pdf         Convert HTML to PDF. See: Centfox.exe pdf --help
+  --ocr-pdf             Run OCR on a PDF. See: Centfox.exe ocr --help
+  --ocr-img             Run OCR on an image. See: Centfox.exe ocr --help
   --agent-rpc           Start agent RPC sidecar mode.
 
 Commands:

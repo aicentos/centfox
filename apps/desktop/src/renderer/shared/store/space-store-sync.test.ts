@@ -12,9 +12,9 @@ const LOCAL: SpaceState = {
 	...INITIAL_SPACES,
 	spaces: [{ id: "product", name: "Product", icon }],
 	selected: "product",
-	projects: { "/work/openastravia": "product" },
+	projects: { "/work/opencentfox": "product" },
 	conversations: {},
-	locations: { product: { kind: "project", cwd: "/work/openastravia" } },
+	locations: { product: { kind: "project", cwd: "/work/opencentfox" } },
 };
 
 const CLIENT: SharedSpaceData = {
@@ -22,7 +22,7 @@ const CLIENT: SharedSpaceData = {
 		{ id: "product", name: "Product", icon },
 		{ id: "client", name: "Client", icon, siblingProjects: false },
 	],
-	projects: { "/work/openastravia": "product", "/work/client": "client" },
+	projects: { "/work/opencentfox": "product", "/work/client": "client" },
 	conversations: {},
 };
 
@@ -132,13 +132,13 @@ describe("startup handshake (seamless upgrade)", () => {
 		await completeHandshake(ctx);
 		expect(ctx.store.get(spacesAtom)).toEqual(LOCAL);
 		expect(ctx.saveCalls).toEqual([]);
-		expect(ctx.storage.values.get("astravia.desktop-spaces.source-id")).toBe("source-1");
-		expect(ctx.storage.values.get("astravia.desktop-spaces.synced.v1")).toBeTruthy();
+		expect(ctx.storage.values.get("centfox.desktop-spaces.source-id")).toBe("source-1");
+		expect(ctx.storage.values.get("centfox.desktop-spaces.synced.v1")).toBeTruthy();
 		ctx.stop();
 	});
 
 	it("reuses the persisted source id", () => {
-		const ctx = setup({ storage: memoryStorage({ "astravia.desktop-spaces.source-id": "existing" }) });
+		const ctx = setup({ storage: memoryStorage({ "centfox.desktop-spaces.source-id": "existing" }) });
 		expect(ctx.syncCalls[0]?.request.sourceId).toBe("existing");
 		ctx.stop();
 	});
@@ -248,7 +248,7 @@ describe("startup handshake (seamless upgrade)", () => {
 	});
 
 	// preload 与主进程不随 HMR 更新：开发中升级到这一版时，渲染层可能先拿到没有这几个方法的
-	// `window.astravia.project`。它抛在 effect 里会把整棵根布局带下去，所以必须在边界内吸收。
+	// `window.centfox.project`。它抛在 effect 里会把整棵根布局带下去，所以必须在边界内吸收。
 	it("survives a port whose methods are missing (stale preload after an upgrade)", async () => {
 		const store = createStore();
 		store.set(spacesAtom, LOCAL);
@@ -257,10 +257,10 @@ describe("startup handshake (seamless upgrade)", () => {
 			store,
 			{
 				sync: (() => {
-					throw new TypeError("window.astravia.project.syncSpaces is not a function");
+					throw new TypeError("window.centfox.project.syncSpaces is not a function");
 				}) as unknown as SpaceStorePort["sync"],
 				save: (() => {
-					throw new TypeError("window.astravia.project.saveSpaces is not a function");
+					throw new TypeError("window.centfox.project.saveSpaces is not a function");
 				}) as unknown as SpaceStorePort["save"],
 				onChanged: () => () => {},
 			},
@@ -288,7 +288,7 @@ describe("startup handshake (seamless upgrade)", () => {
 				sync,
 				save: vi.fn(),
 				onChanged: () => {
-					throw new TypeError("window.astravia.project.onSpacesChanged is not a function");
+					throw new TypeError("window.centfox.project.onSpacesChanged is not a function");
 				},
 			},
 			{ createId: () => "id", onError },

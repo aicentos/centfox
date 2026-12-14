@@ -1,1 +1,1 @@
-export { Slider } from "@astravia-org/ui";
+export { Slider } from "@centfox-org/ui";

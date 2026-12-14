@@ -1,5 +1,5 @@
-import type { AgentMessage, ThinkingLevel } from "@astravia/agent-core";
-import type { Api, Model } from "@astravia/ai";
+import type { AgentMessage, ThinkingLevel } from "@centfox/agent-core";
+import type { Api, Model } from "@centfox/ai";
 import type {
 	PromptRequest,
 	RuntimeContextCompactionResult,
@@ -7,8 +7,8 @@ import type {
 	RuntimeSessionExecutionObservation,
 	RuntimeSessionInputQueueMode,
 	RuntimeSessionState,
-} from "@astravia/runtime-core";
-import type { BackgroundCommandSnapshot } from "@astravia/runtime-tools";
+} from "@centfox/runtime-core";
+import type { BackgroundCommandSnapshot } from "@centfox/runtime-tools";
 import type { TodoItem } from "../../features/todo/contracts.js";
 import type { AgentPluginRuntimeConfig } from "../../model-context/plugin-runtime.js";
 import type { CodingAgentRetryEvent } from "../../public-api/sdk/sdk-event-contract.js";

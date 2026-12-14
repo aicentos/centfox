@@ -1,6 +1,6 @@
-import type { RuntimeFailure, SessionEvent } from "@astravia/runtime-core";
-import { readRuntimeFailure } from "@astravia/runtime-core/failures";
-import { defineSessionExtensionObservation } from "@astravia/runtime-core/session-extensions";
+import type { RuntimeFailure, SessionEvent } from "@centfox/runtime-core";
+import { readRuntimeFailure } from "@centfox/runtime-core/failures";
+import { defineSessionExtensionObservation } from "@centfox/runtime-core/session-extensions";
 
 export const CODING_AGENT_MCP_EXTENSION_ID = "coding-agent.mcp";
 

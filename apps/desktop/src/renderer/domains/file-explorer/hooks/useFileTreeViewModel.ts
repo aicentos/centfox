@@ -3,7 +3,7 @@ import type {
 	FileExplorerDragEntry,
 	FileExplorerSelectOptions,
 	FileTreeViewProps,
-} from "@astravia-org/theme-ui/file-explorer";
+} from "@centfox-org/theme-ui/file-explorer";
 import {
 	conversationFeedAtom,
 	type FsEntry,

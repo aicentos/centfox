@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UpdateRestartDialog } from "../components/UpdateRestartDialog";
 import { updaterCurrentNotesDialogOpenAtom } from "../store/updater-atoms";
 import { useUpdateCheckerModel } from "./useUpdateCheckerModel";
-import { UpdateCheckerAction } from "@astravia-org/theme-ui/overlays";
+import { UpdateCheckerAction } from "@centfox-org/theme-ui/overlays";
 
 vi.mock("react-i18next", () => ({
 	useTranslation: () => ({ t: (key: string) => key, i18n: { exists: () => true } }),
@@ -48,7 +48,7 @@ function mount() {
 }
 
 beforeEach(() => {
-	(window as unknown as { astravia: unknown }).astravia = {
+	(window as unknown as { centfox: unknown }).centfox = {
 		updater: {
 			check: vi.fn(async () => undefined),
 			download: vi.fn(async () => undefined),

@@ -1,5 +1,5 @@
-import type { ToolPhase } from "@astravia/agent-core";
-import type { AssistantMessageEvent } from "@astravia/ai";
+import type { ToolPhase } from "@centfox/agent-core";
+import type { AssistantMessageEvent } from "@centfox/ai";
 import type { RuntimeToolResult } from "../kernel/contracts.js";
 import type { ConversationAgentAuthorReference } from "./message-contract.js";
 

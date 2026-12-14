@@ -1,4 +1,4 @@
-import type { UsageStatsRange, UsageStatsViewProps } from "@astravia-org/theme-ui/settings";
+import type { UsageStatsRange, UsageStatsViewProps } from "@centfox-org/theme-ui/settings";
 import { countUsageStreak, sumUsageTotals } from "@shared/lib/usage-stats";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

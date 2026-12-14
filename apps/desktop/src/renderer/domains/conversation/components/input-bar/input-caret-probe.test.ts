@@ -7,7 +7,7 @@ describe("input caret probe", () => {
 	it("默认关闭，只有显式写入开关才生效", () => {
 		window.localStorage.clear();
 		expect(isCaretProbeEnabled()).toBe(false);
-		window.localStorage.setItem("astravia-input-caret-probe", "1");
+		window.localStorage.setItem("centfox-input-caret-probe", "1");
 		expect(isCaretProbeEnabled()).toBe(true);
 		window.localStorage.clear();
 	});

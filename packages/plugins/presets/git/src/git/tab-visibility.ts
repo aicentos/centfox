@@ -1,4 +1,4 @@
-import type { PluginCommandApi, PluginFsApi } from "@astravia-org/plugin-sdk";
+import type { PluginCommandApi, PluginFsApi } from "@centfox-org/plugin-sdk";
 import { getFsApi, getGitCommand, peekGitTabProbe, probeKey, publishGitTabProbe } from "./runtime";
 
 /** 活动面板标签卡 id（与 registerActivityTab 的 contribution id 一致）。 */

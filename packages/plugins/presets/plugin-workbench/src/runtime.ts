@@ -1,4 +1,4 @@
-import type { PluginCommandApi, PluginFsApi, PluginOfficialApi } from "@astravia-org/plugin-sdk";
+import type { PluginCommandApi, PluginFsApi, PluginOfficialApi } from "@centfox-org/plugin-sdk";
 
 interface WorkbenchRuntime {
 	command: PluginCommandApi | null;
@@ -7,7 +7,7 @@ interface WorkbenchRuntime {
 	dialog: PluginOfficialApi["dialog"] | null;
 }
 
-const KEY = "__astraviaPluginWorkbenchRuntime__";
+const KEY = "__centfoxPluginWorkbenchRuntime__";
 
 function runtime(): WorkbenchRuntime {
 	const g = globalThis as Record<string, unknown>;

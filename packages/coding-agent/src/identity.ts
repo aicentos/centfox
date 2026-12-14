@@ -1,9 +1,9 @@
 /** Stable Coding Agent identity and configuration contract. */
-export const PACKAGE_NAME = "@astravia/coding-agent";
-export const APP_NAME = "astravia";
+export const PACKAGE_NAME = "@centfox/coding-agent";
+export const APP_NAME = "centfox";
 
-// Project-local resources always use the branded directory. ASTRAVIA_CONFIG_DIR only changes the home root.
-export const CONFIG_DIR_NAME = ".astravia";
+// Project-local resources always use the branded directory. CENTFOX_CONFIG_DIR only changes the home root.
+export const CONFIG_DIR_NAME = ".centfox";
 
 export const ENV_AGENT_DIR = `${APP_NAME.toUpperCase()}_CODING_AGENT_DIR`;
 export const ENV_PACKAGE_DIR = `${APP_NAME.toUpperCase()}_PACKAGE_DIR`;

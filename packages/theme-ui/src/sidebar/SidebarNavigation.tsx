@@ -1,8 +1,8 @@
 import { useMemo, type JSX, type RefCallback } from "react";
-import { useThemeComponent } from "@astravia-org/theme-sdk";
-import type { NavIndicatorBounds, SidebarNavItem } from "@astravia-org/theme-sdk/sidebar";
-import { cn } from "@astravia-org/ui/utils";
-import { Popover, PopoverContent, PopoverTrigger } from "@astravia-org/ui/popover";
+import { useThemeComponent } from "@centfox-org/theme-sdk";
+import type { NavIndicatorBounds, SidebarNavItem } from "@centfox-org/theme-sdk/sidebar";
+import { cn } from "@centfox-org/ui/utils";
+import { Popover, PopoverContent, PopoverTrigger } from "@centfox-org/ui/popover";
 import { ThemeSurface } from "../appearance/ThemeSurface";
 import { SidebarNavBadgeView } from "./SidebarNavBadgeView";
 import { SidebarNavIcon } from "./SidebarNavIcon";

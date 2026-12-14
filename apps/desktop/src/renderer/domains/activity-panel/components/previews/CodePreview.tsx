@@ -1,2 +1,2 @@
-export type { CodePreviewProps } from "@astravia-org/theme-ui/activity";
-export { CodePreview } from "@astravia-org/theme-ui/activity";
+export type { CodePreviewProps } from "@centfox-org/theme-ui/activity";
+export { CodePreview } from "@centfox-org/theme-ui/activity";

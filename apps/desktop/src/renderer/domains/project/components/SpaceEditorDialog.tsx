@@ -6,7 +6,7 @@ import {
 	spacesAtom,
 } from "@shared/store/spaces";
 import type { Space, SpaceIconValue } from "@shared/store/spaces";
-import { SpaceEditorDialogView } from "@astravia-org/theme-ui/settings";
+import { SpaceEditorDialogView } from "@centfox-org/theme-ui/settings";
 import { useLocation } from "@tanstack/react-router";
 import { useAtom, useStore } from "jotai";
 import { useState } from "react";

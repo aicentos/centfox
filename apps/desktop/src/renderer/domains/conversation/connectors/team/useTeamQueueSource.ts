@@ -51,7 +51,7 @@ export function useTeamQueueSource(runtimeId: string | null | undefined) {
 			setPaused({ runtimeId, paused: state.paused });
 		};
 		// 首次挂载时按快照对齐一次：订阅只推后续变化，排队中的条目否则要等下一次入队才出现。
-		void window.astravia.session
+		void window.centfox.session
 			.getQueueState(runtimeId)
 			.then((state) => {
 				if (!disposed && state) apply(state);
@@ -60,7 +60,7 @@ export function useTeamQueueSource(runtimeId: string | null | undefined) {
 				// 协调 Runtime 尚未建立（新会话还没发出第一条）时这里会失败，属正常状态。
 				console.debug("[agent-team] queue state unavailable", { runtimeId, cause });
 			});
-		void window.astravia.session
+		void window.centfox.session
 			.subscribe(runtimeId, (event) => {
 				if (disposed || event.type !== "queue.changed") return;
 				apply(event);

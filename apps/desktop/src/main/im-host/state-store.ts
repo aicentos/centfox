@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { getAstraviaHomePath } from "@astravia/action-rpc";
-import { atomicWriteJSON } from "@astravia/toolkit/atomic-write";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
+import { atomicWriteJSON } from "@centfox/toolkit/atomic-write";
 import { type ImTransportSelector, isImTransportSelector } from "./channels.js";
 import type { DeliveryChatEvent, SessionStateEntry } from "./host-protocol.js";
 
@@ -11,7 +11,7 @@ import type { DeliveryChatEvent, SessionStateEntry } from "./host-protocol.js";
  * apply them here and atomically rewrite the file. On sidecar (re)start we
  * read this file and replay the snapshot via the init frame.
  *
- * Path: ~/.astravia/desktop-app/im-state.json
+ * Path: ~/.centfox/desktop-app/im-state.json
  *
  * Schema v3: keyed by (userId, chatId). v3 supersedes v2 in everything but
  * version numbersplit im-gateway's cwd from the desktop "对话"
@@ -39,7 +39,7 @@ export interface AutomationDeliveryChat {
 }
 
 const STATE_VERSION = 3;
-const DEFAULT_PATH = join(getAstraviaHomePath(), "desktop-app", "im-state.json");
+const DEFAULT_PATH = join(getCentfoxHomePath(), "desktop-app", "im-state.json");
 
 export function defaultImStatePath(): string {
 	return DEFAULT_PATH;

@@ -1,4 +1,4 @@
-import { isSshProjectUri } from "@astravia/ssh-transport/project-uri";
+import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
 import type {
 	Disposable,
 	PluginAbilityDetailSlotContribution,
@@ -24,7 +24,7 @@ import type {
 	PluginTurnCardContribution,
 	PluginWorkspaceViewContribution,
 	PluginWorkspaceViewHeader,
-} from "@astravia-org/plugin-sdk";
+} from "@centfox-org/plugin-sdk";
 import type { InstalledPlugin } from "@preload/api";
 import { readSidebarState, setSidebarCollapsed, subscribeSidebarState } from "@shared/app-shell/sidebar-state";
 import { resolvePluginContributionIcon } from "@shared/lib/plugin-icon";
@@ -532,10 +532,10 @@ export function createPluginUiApi({
 		const namespacedId = `${plugin.id}:${contribution.id}`;
 		if (hardIsolation) {
 			// Register mode gate immediately so agent contributions stay stripped until toggle on.
-			void window.astravia.plugins.registerModeGate(plugin.id);
+			void window.centfox.plugins.registerModeGate(plugin.id);
 			// 会话恢复可能早于插件加载：若工作集已含本 action，立刻放行 contribution。
 			if (getDefaultStore().get(activeInputActionIdsAtom).has(namespacedId)) {
-				void window.astravia.plugins.setContributionMode(plugin.id, true);
+				void window.centfox.plugins.setContributionMode(plugin.id, true);
 			}
 		}
 		const normalized: PluginInputActionContribution = {
@@ -550,7 +550,7 @@ export function createPluginUiApi({
 				const veto = userOnToggle?.(active);
 				if (veto === false) return false;
 				if (hardIsolation) {
-					void window.astravia.plugins.setContributionMode(plugin.id, active);
+					void window.centfox.plugins.setContributionMode(plugin.id, active);
 				}
 			},
 			decoratePrompt: contribution.decoratePrompt,
@@ -562,7 +562,7 @@ export function createPluginUiApi({
 				const index = inputActions.findIndex((action) => action.id === normalized.id);
 				if (index >= 0) inputActions.splice(index, 1);
 				if (hardIsolation) {
-					void window.astravia.plugins.setContributionMode(plugin.id, false);
+					void window.centfox.plugins.setContributionMode(plugin.id, false);
 				}
 				onChanged();
 			},
@@ -1005,13 +1005,13 @@ export function createPluginUiApi({
 		if (defaultFileName.trim().length === 0) {
 			throw new Error("captureRegion() default file name is required");
 		}
-		return window.astravia.window.captureRegion(rect, defaultFileName);
+		return window.centfox.window.captureRegion(rect, defaultFileName);
 	};
 	const copyImage: PluginContext["ui"]["copyImage"] = (dataUrl) => {
 		if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) {
 			throw new Error("copyImage() requires a data:image/... URL");
 		}
-		return window.astravia.clipboard.writeImage(dataUrl);
+		return window.centfox.clipboard.writeImage(dataUrl);
 	};
 	const openExternal: PluginContext["ui"]["openExternal"] = async (url) => {
 		createPluginPermissionApi(plugin).require("shell.openExternal");
@@ -1026,7 +1026,7 @@ export function createPluginUiApi({
 		if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
 			throw new Error(`openExternal() only accepts http/https URLs, got: ${parsed.protocol}`);
 		}
-		await window.astravia.shell.openExternal(parsed.toString());
+		await window.centfox.shell.openExternal(parsed.toString());
 	};
 	const onSidebarStateChanged: PluginContext["ui"]["onSidebarStateChanged"] = (listener) => {
 		if (typeof listener !== "function") {

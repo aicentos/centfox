@@ -1,4 +1,4 @@
-import type { ProjectInfo } from "@astravia/runtime-core";
+import type { ProjectInfo } from "@centfox/runtime-core";
 import type { DesktopSessionHistoryInfo } from "../../shared/session-access.js";
 import { allowProjectRoot } from "../filesystem/filesystem-service.js";
 import { getSharedRuntime } from "../runtime.js";

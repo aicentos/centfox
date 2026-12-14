@@ -3,11 +3,11 @@ import type {
 	TeamSessionListItem,
 	TeamSessionReference,
 	TeamSessionWorkspaceSelection,
-} from "@astravia/agent-team";
-import type { SessionExecutionMode } from "@astravia/runtime-core";
+} from "@centfox/agent-team";
+import type { SessionExecutionMode } from "@centfox/runtime-core";
 import type { DesktopTeamSessionSnapshot } from "@preload/api-types/team-conversation-display";
 
-const SESSION_STORAGE_PREFIX = "astravia.agent-team.session.";
+const SESSION_STORAGE_PREFIX = "centfox.agent-team.session.";
 const pendingSessionCreations = new Map<string, Promise<LoadedTeamChatSession>>();
 
 export interface LoadedTeamChatSession {
@@ -31,8 +31,8 @@ export interface CreateReservedTeamChatSessionOptions {
 
 export async function loadTeamChatBootstrap(teamId: string): Promise<TeamChatBootstrap> {
 	const [document, sessions] = await Promise.all([
-		window.astravia.agentTeams.list(),
-		window.astravia.agentTeams.listSessions(teamId),
+		window.centfox.agentTeams.list(),
+		window.centfox.agentTeams.listSessions(teamId),
 	]);
 	if (!document.teams.some((team) => team.id === teamId)) {
 		throw new Error(`Agent team not found: ${teamId}`);
@@ -100,7 +100,7 @@ export async function createReservedTeamChatSession({
 	document,
 	workspace,
 }: CreateReservedTeamChatSessionOptions): Promise<LoadedTeamChatSession> {
-	const snapshot = await window.astravia.agentTeams.createSessionRecord(teamId, {
+	const snapshot = await window.centfox.agentTeams.createSessionRecord(teamId, {
 		sessionId,
 		executionMode,
 		...(workspace ? { workspace } : {}),
@@ -124,7 +124,7 @@ async function createTeamChatSessionInternal(
 		throw new Error(`Agent team not found: ${teamId}`);
 	}
 	const createSessionRecord =
-		window.astravia.agentTeams.createSessionRecord ?? window.astravia.agentTeams.createSession;
+		window.centfox.agentTeams.createSessionRecord ?? window.centfox.agentTeams.createSession;
 	const snapshot = await createSessionRecord(teamId);
 	const storageKey = `${SESSION_STORAGE_PREFIX}${teamId}`;
 	window.localStorage.setItem(storageKey, JSON.stringify(toReference(snapshot)));
@@ -147,7 +147,7 @@ async function openTeamChatSession(
 		typeof reference === "string"
 			? reference
 			: { id: reference.id, coordinationSessionPath: reference.coordinationSessionPath };
-	const snapshot = await window.astravia.agentTeams.getSession(ipcReference);
+	const snapshot = await window.centfox.agentTeams.getSession(ipcReference);
 	window.localStorage.setItem(storageKey, JSON.stringify(toReference(snapshot)));
 	return { document, snapshot, sessions: withTeamChatSnapshot(sessions, snapshot) };
 }

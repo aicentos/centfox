@@ -1,8 +1,8 @@
-import type { ConversationDocument } from "@astravia/runtime-core/conversation";
+import type { ConversationDocument } from "@centfox/runtime-core/conversation";
 import {
 	applyConversationDocumentCommand,
 	applyStoredEventToConversationDocument,
-} from "@astravia/runtime-core/conversation";
+} from "@centfox/runtime-core/conversation";
 import { describe, expect, it } from "vitest";
 import {
 	applyConversationRecords,

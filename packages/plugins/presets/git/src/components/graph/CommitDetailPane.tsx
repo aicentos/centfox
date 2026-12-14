@@ -1,5 +1,5 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
-import { Button } from "@astravia-org/ui";
+import { useTranslation } from "@centfox-org/plugin-sdk";
+import { Button } from "@centfox-org/ui";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { commitFileVersions } from "../../git/fileVersions";
 import { commitFileDiff, commitFiles } from "../../git/log";
@@ -14,7 +14,7 @@ import { StatusBadge } from "../StatusBadge";
 import { CommitMeta } from "./CommitMeta";
 
 type ViewMode = "tree" | "flat";
-const VIEW_MODE_KEY = "astravia-git-commit-view-mode";
+const VIEW_MODE_KEY = "centfox-git-commit-view-mode";
 
 
 /** Loads and renders the diff of one file at a commit (vs its first parent). */

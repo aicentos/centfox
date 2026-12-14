@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { chmod } from "node:fs/promises";
 import { delimiter, dirname, join } from "node:path";
 import { promisify } from "node:util";
-import { atomicWriteJSON } from "@astravia/toolkit/atomic-write";
+import { atomicWriteJSON } from "@centfox/toolkit/atomic-write";
 import { getAppLogger } from "../logger.js";
 import { downloadToFile } from "./download.js";
 import { GitToolManager } from "./git-tool.js";
@@ -173,7 +173,7 @@ export class RuntimeManager {
 		delete this.data.systemDetection[type];
 	}
 
-	/** 内置 vendor → ~/.astravia/runtimes 首启安装。返回是否完成 seed。 */
+	/** 内置 vendor → ~/.centfox/runtimes 首启安装。返回是否完成 seed。 */
 	private async seedFromVendor(type: RuntimeType): Promise<boolean> {
 		const entry = platformEntry(type);
 		if (!entry) return false;
@@ -398,8 +398,8 @@ export class RuntimeManager {
 				"import sys",
 				"import tempfile",
 				"",
-				"if os.name == 'nt' and os.environ.get('ASTRAVIA_WINDOWS_SANDBOX') == '1':",
-				"    def _astravia_mkdtemp(suffix=None, prefix=None, dir=None):",
+				"if os.name == 'nt' and os.environ.get('CENTFOX_WINDOWS_SANDBOX') == '1':",
+				"    def _centfox_mkdtemp(suffix=None, prefix=None, dir=None):",
 				"        prefix, suffix, dir, output_type = tempfile._sanitize_params(prefix, suffix, dir)",
 				"        names = tempfile._get_candidate_names()",
 				"        if output_type is bytes:",
@@ -419,7 +419,7 @@ export class RuntimeManager {
 				"            return os.path.abspath(file)",
 				"        raise FileExistsError(errno.EEXIST, 'No usable temporary directory name found')",
 				"",
-				"    tempfile.mkdtemp = _astravia_mkdtemp",
+				"    tempfile.mkdtemp = _centfox_mkdtemp",
 				"",
 			].join("\n"),
 		);
@@ -665,8 +665,8 @@ export class RuntimeManager {
 		if (process.platform === "win32" && this.isReady("python")) {
 			this.writePipConfig();
 			process.env.PIP_CONFIG_FILE = this.pipConfigPath();
-			process.env.ASTRAVIA_MANAGED_PYTHON_SITE_PACKAGES = this.pythonSitePackagesDir();
-			process.env.ASTRAVIA_MANAGED_PYTHON_SCRIPTS = this.pipScriptsDir();
+			process.env.CENTFOX_MANAGED_PYTHON_SITE_PACKAGES = this.pythonSitePackagesDir();
+			process.env.CENTFOX_MANAGED_PYTHON_SCRIPTS = this.pipScriptsDir();
 		}
 		process.env.PIP_INDEX_URL = RUNTIME_MANIFEST.mirrors.pipIndexUrl;
 		process.env.PIP_TRUSTED_HOST = RUNTIME_MANIFEST.mirrors.pipTrustedHost;

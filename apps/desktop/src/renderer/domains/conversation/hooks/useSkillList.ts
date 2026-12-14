@@ -3,7 +3,7 @@ import {
 	getSkillDisplayName,
 	isSkillVisibleOnSurface,
 	type SkillPresentationSurface,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 import type { AppMonitorPromptRefUsageMap, SkillInfo } from "@preload/api";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -53,8 +53,8 @@ async function load(cwd: string | undefined, language: string): Promise<SkillLis
 	const running = inflight.get(key);
 	if (running) return running;
 	const task = Promise.all([
-		window.astravia.skills.list(cwd),
-		window.astravia.appMonitor.getPromptRefUsage().catch(() => ({}) as AppMonitorPromptRefUsageMap),
+		window.centfox.skills.list(cwd),
+		window.centfox.appMonitor.getPromptRefUsage().catch(() => ({}) as AppMonitorPromptRefUsageMap),
 	])
 		.then(([skills, usage]) => {
 			const data: SkillListData = { skills, usage };

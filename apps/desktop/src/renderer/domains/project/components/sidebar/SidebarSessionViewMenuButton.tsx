@@ -2,8 +2,8 @@ import { useAtom } from "jotai";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { ContextMenuView, type ContextMenuNode } from "@astravia-org/theme-ui/shared";
-import { SidebarSectionActionButton } from "@astravia-org/theme-ui/sidebar/SidebarSectionActionButton";
+import { ContextMenuView, type ContextMenuNode } from "@centfox-org/theme-ui/shared";
+import { SidebarSectionActionButton } from "@centfox-org/theme-ui/sidebar/SidebarSectionActionButton";
 import {
 	DEFAULT_SIDEBAR_SESSION_GROUPING,
 	DEFAULT_SIDEBAR_SESSION_SORT,

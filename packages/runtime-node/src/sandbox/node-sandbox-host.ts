@@ -2,8 +2,8 @@ import type {
 	SandboxPermissionRequest,
 	SandboxSessionGrantEntry,
 	SandboxShellGrant,
-} from "@astravia/runtime-core/sandbox";
-import type { ForegroundCommandOperations } from "@astravia/runtime-tools";
+} from "@centfox/runtime-core/sandbox";
+import type { ForegroundCommandOperations } from "@centfox/runtime-tools";
 import type { NodeSandboxPlatform, NodeSandboxShell } from "./commands/contracts.js";
 import { createLinuxBubblewrapCommandOperations } from "./commands/linux-bubblewrap.js";
 import { createMacosSeatbeltCommandOperations } from "./commands/macos-seatbelt.js";

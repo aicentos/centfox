@@ -1,2 +1,2 @@
-export type { SidebarNavigationProps } from "@astravia-org/theme-ui/sidebar";
-export { SidebarNavigation } from "@astravia-org/theme-ui/sidebar";
+export type { SidebarNavigationProps } from "@centfox-org/theme-ui/sidebar";
+export { SidebarNavigation } from "@centfox-org/theme-ui/sidebar";

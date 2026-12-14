@@ -110,11 +110,11 @@ export function useAbilityActions({
 
 	const reloadPluginAndConfirm = useCallback(async (item: PluginAbility): Promise<void> => {
 		try {
-			await window.astravia.plugins.reload(item.slug);
+			await window.centfox.plugins.reload(item.slug);
 			return;
 		} catch (error: unknown) {
 			if (!isPluginLifecycleAbortError(error)) throw error;
-			const installed = await window.astravia.plugins.listAll?.();
+			const installed = await window.centfox.plugins.listAll?.();
 			const current = installed?.find((plugin) => plugin.id === item.slug);
 			const expectedVersion = item.pendingVersion ?? item.localVersion ?? item.version;
 			if (!current || (current.pendingVersion && current.pendingVersion !== expectedVersion)) throw error;
@@ -182,12 +182,12 @@ export function useAbilityActions({
 			if (item.type !== "skill") return "skipped";
 			if (item.origin?.kind === "github-marketplace") {
 				if (!item.installed) setOperation?.("checkingSource");
-				await window.astravia.abilities.installOpenAbility(item.type, item.slug, item.origin.sourceId);
+				await window.centfox.abilities.installOpenAbility(item.type, item.slug, item.origin.sourceId);
 				setOperation?.("installing");
 				return "installed";
 			}
 			const buffer = await downloadAbility(item.type, item.slug, token);
-			await window.astravia.skills.installFromMarket(item.slug, buffer, item.type, {
+			await window.centfox.skills.installFromMarket(item.slug, buffer, item.type, {
 				alias: item.title,
 				marketDescription: item.description,
 				version: item.version,
@@ -200,7 +200,7 @@ export function useAbilityActions({
 
 	const finishPluginInstall = useCallback(async (item: PluginAbility): Promise<void> => {
 		if (item.installed) {
-			const installedPlugin = (await window.astravia.plugins.listAll?.())?.find((plugin) => plugin.id === item.slug);
+			const installedPlugin = (await window.centfox.plugins.listAll?.())?.find((plugin) => plugin.id === item.slug);
 			if (installedPlugin) {
 				const permissionChanges = changeSet(item.permissions, installedPlugin.permissions);
 				const commandChanges = changeSet(item.commands, installedPlugin.declaredCommands);
@@ -234,7 +234,7 @@ export function useAbilityActions({
 			});
 			return;
 		}
-		const installedPlugin = (await window.astravia.plugins.listAll?.())?.find((plugin) => plugin.id === item.slug);
+		const installedPlugin = (await window.centfox.plugins.listAll?.())?.find((plugin) => plugin.id === item.slug);
 		if (installedPlugin) {
 			setPendingPluginSetup({
 				...item,
@@ -254,13 +254,13 @@ export function useAbilityActions({
 		async (item: PluginAbility, setOperation?: (next: AbilityOperation) => void): Promise<InstallOutcome> => {
 			if (item.origin?.kind === "github-marketplace") {
 				if (!item.installed) setOperation?.("checkingSource");
-				await window.astravia.abilities.installOpenAbility("plugin", item.slug, item.origin.sourceId);
+				await window.centfox.abilities.installOpenAbility("plugin", item.slug, item.origin.sourceId);
 				setOperation?.("installing");
 				await finishPluginInstall(item);
 				return "installed";
 			}
 			const buffer = await downloadAbility("plugin", item.slug, token);
-			await window.astravia.plugins.installFromArchive(buffer, {
+			await window.centfox.plugins.installFromArchive(buffer, {
 				source: "remote",
 				expectedSha256: item.sha256,
 			});
@@ -301,12 +301,12 @@ export function useAbilityActions({
 			let preparedServer: McpServerConfigData | undefined;
 			if (market && item.origin?.kind === "github-marketplace") {
 				const unsubscribe =
-					window.astravia.abilities.onMcpRuntimeProgress?.((progress: OpenMarketplaceMcpRuntimeProgress) => {
+					window.centfox.abilities.onMcpRuntimeProgress?.((progress: OpenMarketplaceMcpRuntimeProgress) => {
 						if (progress.sourceId !== item.origin?.sourceId || progress.slug !== item.slug) return;
 						setOperation?.("installing", progress);
 					}) ?? (() => undefined);
 				try {
-					preparedServer = await window.astravia.abilities.prepareOpenMcpAbility(item.slug, item.origin.sourceId);
+					preparedServer = await window.centfox.abilities.prepareOpenMcpAbility(item.slug, item.origin.sourceId);
 				} finally {
 					unsubscribe();
 				}
@@ -356,14 +356,14 @@ export function useAbilityActions({
 	const uninstallOne = useCallback(
 		async (item: AbilityItem): Promise<void> => {
 			if (item.type === "plugin") {
-				await window.astravia.plugins.uninstall(item.slug);
+				await window.centfox.plugins.uninstall(item.slug);
 			} else if (item.type === "mcp") {
 				await mcp.onDeleteServer(item.serverName);
 				if (item.origin?.kind === "github-marketplace") {
-					await window.astravia.abilities.removeOpenMcpRuntime(item.slug, item.origin.sourceId);
+					await window.centfox.abilities.removeOpenMcpRuntime(item.slug, item.origin.sourceId);
 				}
 			} else if (item.type === "skill") {
-				await window.astravia.skills.uninstall(item.slug, item.type);
+				await window.centfox.skills.uninstall(item.slug, item.type);
 			} else {
 				return;
 			}
@@ -426,7 +426,7 @@ export function useAbilityActions({
 	const toggleOne = useCallback(
 		async (item: AbilityItem): Promise<void> => {
 			if (item.type === "plugin") {
-				await window.astravia.plugins.setEnabled(item.slug, !item.enabled);
+				await window.centfox.plugins.setEnabled(item.slug, !item.enabled);
 				return;
 			}
 			if (item.type === "mcp") {
@@ -434,7 +434,7 @@ export function useAbilityActions({
 				return;
 			}
 			if (item.type === "skill") {
-				await window.astravia.skills.toggle(item.slug);
+				await window.centfox.skills.toggle(item.slug);
 			}
 		},
 		[mcp],
@@ -460,8 +460,8 @@ export function useAbilityActions({
 	const setPluginPermission = useCallback(
 		(item: PluginAbility, permission: PluginPermission, granted: boolean) => {
 			run(`${item.id}:permission:${permission}`, "saving", async () => {
-				if (granted) await window.astravia.plugins.grantPermissions(item.slug, [permission]);
-				else await window.astravia.plugins.revokePermissions(item.slug, [permission]);
+				if (granted) await window.centfox.plugins.grantPermissions(item.slug, [permission]);
+				else await window.centfox.plugins.revokePermissions(item.slug, [permission]);
 			});
 		},
 		[run],
@@ -474,7 +474,7 @@ export function useAbilityActions({
 		) => {
 			return run(`${item.id}:setup`, "applyingSetup", async (setOperation) => {
 				setOperation("activating");
-				await window.astravia.plugins.applySetup(item.slug, next);
+				await window.centfox.plugins.applySetup(item.slug, next);
 				if (item.setupMode === "update" && item.pendingVersion) {
 					await reloadPluginAndConfirm(item);
 				}
@@ -486,8 +486,8 @@ export function useAbilityActions({
 	const setPluginCommand = useCallback(
 		(item: PluginAbility, command: string, granted: boolean) => {
 			run(`${item.id}:command:${command}`, "saving", async () => {
-				if (granted) await window.astravia.plugins.grantCommands(item.slug, [command]);
-				else await window.astravia.plugins.revokeCommands(item.slug, [command]);
+				if (granted) await window.centfox.plugins.grantCommands(item.slug, [command]);
+				else await window.centfox.plugins.revokeCommands(item.slug, [command]);
 			});
 		},
 		[run],
@@ -515,7 +515,7 @@ export function useAbilityActions({
 			setError(null);
 			void file
 				.arrayBuffer()
-				.then((buffer) => window.astravia.skills.importCustom(buffer))
+				.then((buffer) => window.centfox.skills.importCustom(buffer))
 				.catch((err: unknown) => setError(errorMessage(err)))
 				.finally(() => {
 					setImporting(false);
@@ -531,7 +531,7 @@ export function useAbilityActions({
 			setError(null);
 			void file
 				.arrayBuffer()
-				.then((buffer) => window.astravia.plugins.installFromArchive(buffer, { source: "archive" }))
+				.then((buffer) => window.centfox.plugins.installFromArchive(buffer, { source: "archive" }))
 				.then((plugin) => {
 					setPermissionPromptSlug(plugin.id);
 				})

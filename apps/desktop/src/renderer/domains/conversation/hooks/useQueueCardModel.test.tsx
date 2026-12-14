@@ -79,7 +79,7 @@ describe("useQueueCardModel compaction barrier", () => {
 
 	it("撤回把消息移出队列并把完整内容写回输入草稿", async () => {
 		const recallQueuedMessage = vi.fn(async () => ({ id: "m1", text: "把这句话改一下" }));
-		vi.stubGlobal("astravia", { session: { recallQueuedMessage } });
+		vi.stubGlobal("centfox", { session: { recallQueuedMessage } });
 
 		const store = getDefaultStore();
 		store.set(
@@ -107,7 +107,7 @@ describe("useQueueCardModel compaction barrier", () => {
 		const recallQueuedMessage = vi.fn(async () => {
 			throw new Error("host gone");
 		});
-		vi.stubGlobal("astravia", { session: { recallQueuedMessage } });
+		vi.stubGlobal("centfox", { session: { recallQueuedMessage } });
 		vi.spyOn(console, "warn").mockImplementation(() => {});
 
 		const store = getDefaultStore();
@@ -136,7 +136,7 @@ describe("useQueueCardModel compaction barrier", () => {
 
 	it("草稿非空时先确认，确认后才把撤回内容写回输入框", async () => {
 		const recallQueuedMessage = vi.fn(async () => ({ id: "m1", text: "排队那句" }));
-		vi.stubGlobal("astravia", { session: { recallQueuedMessage } });
+		vi.stubGlobal("centfox", { session: { recallQueuedMessage } });
 
 		const store = getDefaultStore();
 		store.set(inputValueAtom, "我正在写");
@@ -167,7 +167,7 @@ describe("useQueueCardModel compaction barrier", () => {
 					resolveRecall = resolve;
 				}),
 		);
-		vi.stubGlobal("astravia", { session: { recallQueuedMessage } });
+		vi.stubGlobal("centfox", { session: { recallQueuedMessage } });
 
 		const store = getDefaultStore();
 		store.set(
@@ -201,7 +201,7 @@ describe("useQueueCardModel compaction barrier", () => {
 
 	it("引导直接交给内核通道，条目原样搬运、不在渲染端重发文本", async () => {
 		const guideQueuedMessage = vi.fn(async () => "promoted" as const);
-		vi.stubGlobal("astravia", { session: { guideQueuedMessage } });
+		vi.stubGlobal("centfox", { session: { guideQueuedMessage } });
 		try {
 			const store = getDefaultStore();
 			store.set(
@@ -239,7 +239,7 @@ describe("useQueueCardModel compaction barrier", () => {
 					resolveGuide = resolve;
 				}),
 		);
-		vi.stubGlobal("astravia", { session: { guideQueuedMessage } });
+		vi.stubGlobal("centfox", { session: { guideQueuedMessage } });
 		try {
 			const store = getDefaultStore();
 			const queued = [
@@ -274,7 +274,7 @@ describe("useQueueCardModel compaction barrier", () => {
 		const guideQueuedMessage = vi.fn(async () => {
 			throw new Error("host gone");
 		});
-		vi.stubGlobal("astravia", { session: { guideQueuedMessage } });
+		vi.stubGlobal("centfox", { session: { guideQueuedMessage } });
 		vi.spyOn(console, "warn").mockImplementation(() => {});
 		try {
 			const store = getDefaultStore();
@@ -305,7 +305,7 @@ describe("useQueueCardModel compaction barrier", () => {
 
 	it("条目已被当前回合消费时内核返回 missing，不做乐观移除", async () => {
 		const guideQueuedMessage = vi.fn(async () => "missing" as const);
-		vi.stubGlobal("astravia", { session: { guideQueuedMessage } });
+		vi.stubGlobal("centfox", { session: { guideQueuedMessage } });
 		try {
 			const store = getDefaultStore();
 			store.set(
@@ -332,7 +332,7 @@ describe("useQueueCardModel compaction barrier", () => {
 
 	it("压缩屏障没有可引导的文本，引导对它不做事", async () => {
 		const guideQueuedMessage = vi.fn(async () => "promoted" as const);
-		vi.stubGlobal("astravia", { session: { guideQueuedMessage } });
+		vi.stubGlobal("centfox", { session: { guideQueuedMessage } });
 		try {
 			const store = getDefaultStore();
 			store.set(

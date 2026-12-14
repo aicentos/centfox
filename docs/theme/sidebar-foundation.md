@@ -36,7 +36,7 @@ export const Sidebar = memo(function Sidebar(props: SidebarProps): JSX.Element {
 由此成立的四条约束：
 
 - `Sidebar` 是 desktop 内部的 connected 容器；主题不直接拿到它。
-- 主题公开的 `useSidebarModel` 入口来自 `@astravia-org/theme-sdk/sidebar`，实现在 desktop 内部，经宿主注入。
+- 主题公开的 `useSidebarModel` 入口来自 `@centfox-org/theme-sdk/sidebar`，实现在 desktop 内部，经宿主注入。
 - `DefaultSidebar` 是 props 驱动视图，只接收 model 与 actions。
 - 主题可以复用默认视图，也可以通过 `regions.sidebar` 整个替换。
 

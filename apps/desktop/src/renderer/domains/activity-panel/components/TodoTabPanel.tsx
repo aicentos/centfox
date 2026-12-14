@@ -1,4 +1,4 @@
-import { TodoTabPanelView } from "@astravia-org/theme-ui/activity/TodoTabPanelView";
+import { TodoTabPanelView } from "@centfox-org/theme-ui/activity/TodoTabPanelView";
 import { useTodoTabPanelModel } from "../hooks/useTodoTabPanelModel";
 
 export function TodoTabPanel(): JSX.Element {

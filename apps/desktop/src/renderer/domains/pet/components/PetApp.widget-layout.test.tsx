@@ -24,12 +24,12 @@ describe("PetApp widget layout", () => {
 	afterEach(() => {
 		vi.useRealTimers();
 		vi.unstubAllGlobals();
-		delete window.astraviaPet;
+		delete window.centfoxPet;
 	});
 
 	function installPetBridge(): { dispatch: (command: PetCommand) => void } {
 		let handler: ((command: PetCommand) => void) | undefined;
-		window.astraviaPet = {
+		window.centfoxPet = {
 			onCommand: (listener) => {
 				handler = listener;
 				return () => {

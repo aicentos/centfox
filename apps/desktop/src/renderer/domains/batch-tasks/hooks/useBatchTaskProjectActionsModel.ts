@@ -1,4 +1,4 @@
-import type { BatchTaskProjectActionsLabels } from "@astravia-org/theme-ui/batch-tasks";
+import type { BatchTaskProjectActionsLabels } from "@centfox-org/theme-ui/batch-tasks";
 import type { BatchProject } from "@shared/store/atoms";
 import { useBatchTaskListLabels } from "./useBatchTaskListLabels";
 

@@ -19,7 +19,7 @@ export function usePendingInteractionsSync(): void {
 		// 快照与增量可能交错：快照回来之前已经收到的变化不能被它覆盖掉。
 		let receivedEvent = false;
 
-		void window.astravia.session
+		void window.centfox.session
 			.listPendingQuestionPaths()
 			.then((paths) => {
 				if (cancelled || receivedEvent) return;
@@ -27,7 +27,7 @@ export function usePendingInteractionsSync(): void {
 			})
 			.catch((error: unknown) => console.warn("[pending-interactions] snapshot failed", error));
 
-		const unsubscribe = window.astravia.session.onPendingQuestionChanged(({ sessionPath, hasPendingQuestion }) => {
+		const unsubscribe = window.centfox.session.onPendingQuestionChanged(({ sessionPath, hasPendingQuestion }) => {
 			receivedEvent = true;
 			setPendingInteractions((previous) => {
 				const had = previous.has(sessionPath);

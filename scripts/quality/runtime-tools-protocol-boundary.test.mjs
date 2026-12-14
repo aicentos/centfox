@@ -17,7 +17,7 @@ describe("runtime-tools protocol boundary", () => {
 		expect(
 			findPackageBoundaryViolations(
 				"packages/runtime-tools/src/coding/default-tool.ts",
-				'import { createReadTool } from "@astravia/runtime-node/coding";',
+				'import { createReadTool } from "@centfox/runtime-node/coding";',
 			),
 		).toContainEqual(expect.stringContaining("runtime-tools protocol must not import platform implementation"));
 	});
@@ -26,7 +26,7 @@ describe("runtime-tools protocol boundary", () => {
 		expect(
 			findPackageBoundaryViolations(
 				"packages/runtime-tools/src/coding/tool-registration.ts",
-				'import type { RuntimeToolDefinition } from "@astravia/runtime-core/kernel";',
+				'import type { RuntimeToolDefinition } from "@centfox/runtime-core/kernel";',
 			),
 		).toEqual([]);
 	});

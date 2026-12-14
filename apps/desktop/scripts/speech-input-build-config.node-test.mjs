@@ -21,7 +21,7 @@ test("enables speech input by default for Windows x64 targets", () => {
 test("disables speech input explicitly without changing the target", () => {
 	assert.deepEqual(
 		resolveSpeechInputBuildConfig({
-			env: { ASTRAVIA_SPEECH_INPUT_ENABLED: "false" },
+			env: { CENTFOX_SPEECH_INPUT_ENABLED: "false" },
 			platformTags: ["win32-x64"],
 		}),
 		{
@@ -36,7 +36,7 @@ test("disables speech input explicitly without changing the target", () => {
 
 test("keeps speech input disabled for unsupported targets", () => {
 	const config = resolveSpeechInputBuildConfig({
-		env: { ASTRAVIA_SPEECH_INPUT_ENABLED: "true" },
+		env: { CENTFOX_SPEECH_INPUT_ENABLED: "true" },
 		platformTags: ["linux-x64"],
 	});
 	assert.equal(config.configuredEnabled, true);
@@ -62,10 +62,10 @@ test("rejects ambiguous feature flag values", () => {
 		assert.throws(
 			() =>
 				resolveSpeechInputBuildConfig({
-					env: { ASTRAVIA_SPEECH_INPUT_ENABLED: value },
+					env: { CENTFOX_SPEECH_INPUT_ENABLED: value },
 					platformTags: ["win32-x64"],
 				}),
-			/ASTRAVIA_SPEECH_INPUT_ENABLED must be "true" or "false"/,
+			/CENTFOX_SPEECH_INPUT_ENABLED must be "true" or "false"/,
 		);
 	}
 });
@@ -73,9 +73,9 @@ test("rejects ambiguous feature flag values", () => {
 test("uses the existing target environment precedence", () => {
 	assert.deepEqual(
 		resolveSpeechInputTargetTags({
-			ASTRAVIA_VENDOR_PLATFORM: "linux-x64",
-			ASTRAVIA_CLI_TARGET_PLATFORMS: "win32-x64,darwin-arm64",
-			ASTRAVIA_IM_GATEWAY_TARGET_PLATFORMS: "darwin-x64",
+			CENTFOX_VENDOR_PLATFORM: "linux-x64",
+			CENTFOX_CLI_TARGET_PLATFORMS: "win32-x64,darwin-arm64",
+			CENTFOX_IM_GATEWAY_TARGET_PLATFORMS: "darwin-x64",
 		}),
 		["darwin-x64"],
 	);

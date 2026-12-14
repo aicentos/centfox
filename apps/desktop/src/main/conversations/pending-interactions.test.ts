@@ -4,15 +4,15 @@ import { PendingInteractions } from "./pending-interactions";
 describe("PendingInteractions", () => {
 	it("同一会话的多个请求各自记账，逐个答复只清掉自己那一个", () => {
 		const pending = new PendingInteractions();
-		expect(pending.begin("/p/.astravia/sessions/a.jsonl", "question:1")).toBe(true);
-		expect(pending.begin("/p/.astravia/sessions/a.jsonl", "sandbox:2")).toBe(false);
-		expect(pending.countOf("/p/.astravia/sessions/a.jsonl")).toBe(2);
+		expect(pending.begin("/p/.centfox/sessions/a.jsonl", "question:1")).toBe(true);
+		expect(pending.begin("/p/.centfox/sessions/a.jsonl", "sandbox:2")).toBe(false);
+		expect(pending.countOf("/p/.centfox/sessions/a.jsonl")).toBe(2);
 
-		expect(pending.end("/p/.astravia/sessions/a.jsonl", "question:1")).toBe(false);
-		expect(pending.countOf("/p/.astravia/sessions/a.jsonl")).toBe(1);
-		expect(pending.list()).toEqual([{ sessionPath: "/p/.astravia/sessions/a.jsonl", count: 1 }]);
+		expect(pending.end("/p/.centfox/sessions/a.jsonl", "question:1")).toBe(false);
+		expect(pending.countOf("/p/.centfox/sessions/a.jsonl")).toBe(1);
+		expect(pending.list()).toEqual([{ sessionPath: "/p/.centfox/sessions/a.jsonl", count: 1 }]);
 
-		expect(pending.end("/p/.astravia/sessions/a.jsonl", "sandbox:2")).toBe(true);
+		expect(pending.end("/p/.centfox/sessions/a.jsonl", "sandbox:2")).toBe(true);
 		expect(pending.list()).toEqual([]);
 	});
 

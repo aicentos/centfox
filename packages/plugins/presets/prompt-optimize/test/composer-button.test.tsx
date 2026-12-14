@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { PluginComposerButtonContribution, PluginContext } from "@astravia-org/plugin-sdk";
+import type { PluginComposerButtonContribution, PluginContext } from "@centfox-org/plugin-sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cancelOptimize, getFlowBusy, startOptimize } from "../src/flow";
 import plugin from "../src/index";

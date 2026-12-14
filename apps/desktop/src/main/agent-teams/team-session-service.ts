@@ -26,10 +26,10 @@ import {
 	type TeamSharedHistoryPort,
 	type TeamTaskControlPort,
 	type UpdateTeamSessionModelSettingsInput,
-} from "@astravia/agent-team";
-import type { CodingAgentRuntimeToolRegistration } from "@astravia/coding-agent/runtime";
-import { CODING_AGENT_SESSION_TITLE_GENERATE } from "@astravia/coding-agent/session-extensions";
-import type { ConversationDocument, RuntimeHost, SessionExecutionMode } from "@astravia/runtime-core";
+} from "@centfox/agent-team";
+import type { CodingAgentRuntimeToolRegistration } from "@centfox/coding-agent/runtime";
+import { CODING_AGENT_SESSION_TITLE_GENERATE } from "@centfox/coding-agent/session-extensions";
+import type { ConversationDocument, RuntimeHost, SessionExecutionMode } from "@centfox/runtime-core";
 import type {
 	DesktopTeamConversationDisplay,
 	DesktopTeamSessionStreamEvent,

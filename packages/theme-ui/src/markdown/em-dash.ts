@@ -33,7 +33,7 @@ export function rehypeKeepPairedPunctuation() {
 				}
 				if (child.type === "element") {
 					const tag = child.tagName;
-					visit(child, literal || tag === "code" || tag === "pre" || tag === "table" || tag === "astravia-svg");
+					visit(child, literal || tag === "code" || tag === "pre" || tag === "table" || tag === "centfox-svg");
 				}
 			}
 		}

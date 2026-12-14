@@ -19,8 +19,8 @@ interface PermissionsSnapshot {
 }
 
 const CHANNELS = {
-	CHECK_ALL: "astravia:permissions:check-all",
-	OPEN_PANE: "astravia:permissions:open-pane",
+	CHECK_ALL: "centfox:permissions:check-all",
+	OPEN_PANE: "centfox:permissions:open-pane",
 } as const;
 
 // 受 TCC 保护的探测目标。优先选机器上一定存在的路径；
@@ -51,7 +51,7 @@ async function checkFullDiskAccess(): Promise<PermissionStatus> {
 	return sawDenied ? "denied" : "unknown";
 }
 
-// accessibility / screenRecording 现在查的是独立 TCC 主体「Astravia Computer Use」helper 的权限
+// accessibility / screenRecording 现在查的是独立 TCC 主体「Centfox Computer Use」helper 的权限
 // （非本 Electron 进程），单一来源为 appshot-service.ts 的 checkHelperPermissions。
 async function checkHelperTccPermissions(): Promise<Pick<PermissionsSnapshot, "accessibility" | "screenRecording">> {
 	const { accessibility, screenRecording } = await checkHelperPermissions();
@@ -94,7 +94,7 @@ export function registerPermissionsIpc(): () => void {
 			throw new Error(`Invalid permission kind: ${String(kind)}`);
 		}
 		const permissionKind = kind as PermissionKind;
-		// helper 从没请求过时，系统设置对应列表里不会有 Astravia Computer Use 这一条，
+		// helper 从没请求过时，系统设置对应列表里不会有 Centfox Computer Use 这一条，
 		// 用户就找不到可以勾选的地方。但每项服务只请求一次：重复请求只会再叠一个系统框，
 		// 而不会多出可勾选项 —— 真正生效的是面板里的勾选。
 		if (HELPER_REGISTERED_PANES.has(permissionKind)) {

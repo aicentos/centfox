@@ -25,7 +25,7 @@ interface MockPopoverProps {
 	modal?: boolean;
 }
 
-vi.mock("@astravia-org/plugin-sdk", () => ({
+vi.mock("@centfox-org/plugin-sdk", () => ({
 	useTranslation: () => ({
 		t: (key: string) =>
 			({
@@ -36,7 +36,7 @@ vi.mock("@astravia-org/plugin-sdk", () => ({
 	}),
 }));
 
-vi.mock("@astravia-org/ui", () => ({
+vi.mock("@centfox-org/ui", () => ({
 	Button: ({ children, size: _size, variant: _variant, ...props }: MockButtonProps) => (
 		<button {...props}>{children}</button>
 	),

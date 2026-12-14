@@ -1,4 +1,4 @@
-import type { Message, UserMessage } from "@astravia/ai";
+import type { Message, UserMessage } from "@centfox/ai";
 import type { ConversationDocument, ConversationDocumentEntry } from "./document.js";
 import type { ConversationMessageRecord } from "./message-contract.js";
 

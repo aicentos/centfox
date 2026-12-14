@@ -1,4 +1,4 @@
-import { AchievementNavigationButtonView } from "@astravia-org/theme-ui/settings";
+import { AchievementNavigationButtonView } from "@centfox-org/theme-ui/settings";
 import { ACHIEVEMENT_UI_ASSETS } from "../achievement-ui-assets";
 
 interface AchievementNavigationButtonProps {

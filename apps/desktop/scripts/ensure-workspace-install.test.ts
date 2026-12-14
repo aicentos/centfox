@@ -14,7 +14,7 @@ describe("Desktop dev workspace install check", () => {
 	let repoRoot: string;
 
 	beforeEach(() => {
-		repoRoot = mkdtempSync(join(tmpdir(), "astravia-install-"));
+		repoRoot = mkdtempSync(join(tmpdir(), "centfox-install-"));
 		writeFileSync(
 			join(repoRoot, "package.json"),
 			JSON.stringify({ workspaces: ["apps/desktop", "packages/presets/*"] }),

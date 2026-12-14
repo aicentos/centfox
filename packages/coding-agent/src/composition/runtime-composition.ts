@@ -1,12 +1,12 @@
-import type { StreamFn } from "@astravia/agent-core";
-import { streamSimple } from "@astravia/ai";
+import type { StreamFn } from "@centfox/agent-core";
+import { streamSimple } from "@centfox/ai";
 import {
 	RuntimeAgentSessionAssemblyBackend,
 	RuntimeOwnershipBinding,
 	type RuntimeSessionCreateRequest,
-} from "@astravia/runtime-core";
-import { selectConversationDocumentModelMessages } from "@astravia/runtime-core/conversation";
-import type { McpRuntimeToolView } from "@astravia/runtime-mcp";
+} from "@centfox/runtime-core";
+import { selectConversationDocumentModelMessages } from "@centfox/runtime-core/conversation";
+import type { McpRuntimeToolView } from "@centfox/runtime-mcp";
 import { CodingAgentRuntimeModelAdapter } from "../adapters/runtime-core/model-runtime-adapter.js";
 import { CodingAgentExtensionToolRuntime } from "../extensions/runtime/extension-tool-runtime.js";
 import { DEFAULT_SCENARIO } from "../profiles/index.js";

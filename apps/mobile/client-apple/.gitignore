@@ -1,8 +1,8 @@
 build/
-AstraviaKit/.build/
-AstraviaKit/.swiftpm/
-AstraviaRTC/.build/
-AstraviaRTC/.swiftpm/
+CentfoxKit/.build/
+CentfoxKit/.swiftpm/
+CentfoxRTC/.build/
+CentfoxRTC/.swiftpm/
 *.xcodeproj/xcuserdata/
 *.xcodeproj/project.xcworkspace/xcuserdata/
 DerivedData/

@@ -1,17 +1,17 @@
-import { detectShellCandidates, type ShellCandidate } from "@astravia/runtime-node/coding";
+import { detectShellCandidates, type ShellCandidate } from "@centfox/runtime-node/coding";
 import { ipcMain } from "electron";
 import { readAgentSettingsDocument, updateAgentSettingsDocument } from "../agent-settings/settings-document-store.js";
 import { getRuntimeManager } from "../runtimes/manager.js";
 import type { RuntimeType } from "../runtimes/types.js";
 
 export const RUNTIMES_CHANNELS = {
-	GET_STATUS: "astravia:runtimes:get-status",
-	REINSTALL: "astravia:runtimes:reinstall",
-	REDETECT: "astravia:runtimes:redetect",
-	INSTALL_GIT: "astravia:runtimes:install-git",
-	LIST_SHELL_CANDIDATES: "astravia:runtimes:list-shell-candidates",
-	GET_SHELL_PATH: "astravia:runtimes:get-shell-path",
-	SET_SHELL_PATH: "astravia:runtimes:set-shell-path",
+	GET_STATUS: "centfox:runtimes:get-status",
+	REINSTALL: "centfox:runtimes:reinstall",
+	REDETECT: "centfox:runtimes:redetect",
+	INSTALL_GIT: "centfox:runtimes:install-git",
+	LIST_SHELL_CANDIDATES: "centfox:runtimes:list-shell-candidates",
+	GET_SHELL_PATH: "centfox:runtimes:get-shell-path",
+	SET_SHELL_PATH: "centfox:runtimes:set-shell-path",
 } as const;
 
 /**

@@ -1,11 +1,11 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type Api, type AssistantMessage, type AssistantMessageEvent, EventStream, type Model } from "@astravia/ai";
-import type { CodingAgentRuntimeComposition } from "@astravia/coding-agent/composition";
-import type { CodingAgentRuntimeModelSource } from "@astravia/coding-agent/host-services";
-import { CODING_AGENT_TODO_CLEAR, CODING_AGENT_TODO_READ } from "@astravia/coding-agent/session-extensions";
-import type { RuntimeHostSession } from "@astravia/runtime-core";
+import { type Api, type AssistantMessage, type AssistantMessageEvent, EventStream, type Model } from "@centfox/ai";
+import type { CodingAgentRuntimeComposition } from "@centfox/coding-agent/composition";
+import type { CodingAgentRuntimeModelSource } from "@centfox/coding-agent/host-services";
+import { CODING_AGENT_TODO_CLEAR, CODING_AGENT_TODO_READ } from "@centfox/coding-agent/session-extensions";
+import type { RuntimeHostSession } from "@centfox/runtime-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { createCodingAgentRuntimeComposition } from "./fixtures/runtime-composition.js";
 

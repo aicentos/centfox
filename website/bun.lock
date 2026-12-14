@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "@astravia/website",
+      "name": "@centfox/website",
       "dependencies": {
         "lucide-react": "^1.87.0",
         "react": "^19.1.1",

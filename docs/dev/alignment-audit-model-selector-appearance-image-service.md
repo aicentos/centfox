@@ -190,7 +190,7 @@ it("面板是毛玻璃材质：半透明底色加背景模糊，不叠自绘描�
   （`思考 · low/medium/high`）。
 - 本仓：`PresetProviderModelsListView.tsx` 无 `onTest`、`row.modelRows` 无 `reasoningLevels` 与 `test`。
   **但**探测能力已经具备：`main/models/probe.ts` 的 `probeModelProvider` +
-  IPC `astravia:models:probe`（`ipc/fs.ts:164,545`），且「拉取模型」抽屉
+  IPC `centfox:models:probe`（`ipc/fs.ts:164,545`），且「拉取模型」抽屉
   （`ModelsFetchedModelsDrawer.tsx:90`）已在用 `onTestFetchedModel`。
 
 改法：把抽屉那套 `onTest` 接线搬到预设列表——新增纯逻辑

@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import { createAstraviaPluginPackage } from "../src/pack.js";
+import { createCentfoxPluginPackage } from "../src/pack.js";
 
 const temporaryDirectories: string[] = [];
 
@@ -41,13 +41,13 @@ async function createFederationFixture(options: FederationFixtureOptions): Promi
 	return rootDir;
 }
 
-describe("createAstraviaPluginPackage", () => {
+describe("createCentfoxPluginPackage", () => {
 	it("packages the federation manifest and remote entry", async () => {
 		const rootDir = await createFederationFixture({ id: "pack-test", version: "0.1.0" });
 		await mkdir(join(rootDir, "locales"), { recursive: true });
 		await writeFile(join(rootDir, "locales", "en.json"), JSON.stringify({ title: "Test" }));
 
-		const result = await createAstraviaPluginPackage({ rootDir });
+		const result = await createCentfoxPluginPackage({ rootDir });
 
 		expect(result.files.map((file) => file.archivePath)).toEqual([
 			"dist/mf-manifest.json",
@@ -55,7 +55,7 @@ describe("createAstraviaPluginPackage", () => {
 			"locales/en.json",
 			"plugin.json",
 		]);
-		expect(result.outputPath).toBe(join(rootDir, "release", "pack-test-0.1.0.astraviapkg"));
+		expect(result.outputPath).toBe(join(rootDir, "release", "pack-test-0.1.0.centfoxpkg"));
 	});
 
 	it("packages ability details and presentation files", async () => {
@@ -73,7 +73,7 @@ describe("createAstraviaPluginPackage", () => {
 			}),
 		);
 
-		const result = await createAstraviaPluginPackage({ rootDir });
+		const result = await createCentfoxPluginPackage({ rootDir });
 
 		expect(result.files.map((file) => file.archivePath)).toEqual([
 			"ability.json",
@@ -89,20 +89,20 @@ describe("createAstraviaPluginPackage", () => {
 		await writeFile(
 			join(rootDir, "package.json"),
 			JSON.stringify({
-				name: "@example/astravia-plugin-npm-pack-test",
+				name: "@example/centfox-plugin-npm-pack-test",
 				version: "0.2.0",
-				astravia: {
+				centfox: {
 					schemaVersion: 1,
 					type: "desktop-plugin",
 					pluginId: "npm-pack-test",
-					archive: "release/astravia-plugin.astraviapkg",
+					archive: "release/centfox-plugin.centfoxpkg",
 				},
 			}),
 		);
 
-		const result = await createAstraviaPluginPackage({ rootDir, npmArchive: true });
+		const result = await createCentfoxPluginPackage({ rootDir, npmArchive: true });
 
-		expect(result.npmOutputPath).toBe(join(rootDir, "release", "astravia-plugin.astraviapkg"));
+		expect(result.npmOutputPath).toBe(join(rootDir, "release", "centfox-plugin.centfoxpkg"));
 		expect(await readFile(result.npmOutputPath!)).toEqual(await readFile(result.outputPath));
 	});
 
@@ -113,16 +113,16 @@ describe("createAstraviaPluginPackage", () => {
 			JSON.stringify({
 				name: "@example/identity-test",
 				version: "1.0.1",
-				astravia: {
+				centfox: {
 					schemaVersion: 1,
 					type: "desktop-plugin",
 					pluginId: "identity-test",
-					archive: "release/astravia-plugin.astraviapkg",
+					archive: "release/centfox-plugin.centfoxpkg",
 				},
 			}),
 		);
 
-		await expect(createAstraviaPluginPackage({ rootDir, npmArchive: true })).rejects.toThrow(
+		await expect(createCentfoxPluginPackage({ rootDir, npmArchive: true })).rejects.toThrow(
 			"must match plugin version",
 		);
 	});
@@ -136,7 +136,7 @@ describe("createAstraviaPluginPackage", () => {
 				'export function activate(ctx) { ctx.agent.registerSystemPromptProvider({ handler: () => [{ type: "setToolEnabled", toolName: "write", enabled: false }] }); }\n',
 		});
 
-		await expect(createAstraviaPluginPackage({ rootDir })).rejects.toThrow('requires "agent.tools.control"');
-		await expect(readFile(join(rootDir, "release", "permission-test-1.0.0.astraviapkg"))).rejects.toThrow();
+		await expect(createCentfoxPluginPackage({ rootDir })).rejects.toThrow('requires "agent.tools.control"');
+		await expect(readFile(join(rootDir, "release", "permission-test-1.0.0.centfoxpkg"))).rejects.toThrow();
 	});
 });

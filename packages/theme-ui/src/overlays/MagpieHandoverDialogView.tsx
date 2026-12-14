@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import { type JSX, type ReactNode, useRef } from "react";
-import { cn, OVERLAY_BACKDROP_CLASS, PANEL_SHADOW_CLASS } from "@astravia-org/ui/utils";
+import { cn, OVERLAY_BACKDROP_CLASS, PANEL_SHADOW_CLASS } from "@centfox-org/ui/utils";
 
 export interface MagpieHandoverDialogViewLabels {
 	/** 标题上方的小字，点明这是一次接入方式的变化。 */
@@ -12,7 +12,7 @@ export interface MagpieHandoverDialogViewLabels {
 	readonly stepUse: string;
 	/** 要在 Magpie 插件页搜索的包名，做成可复制的小标签。 */
 	readonly pluginName: string;
-	/** 插件名旁的说明，让用户认准官方发布者（如「发布者 openastravia」）。 */
+	/** 插件名旁的说明，让用户认准官方发布者（如「发布者 opencentfox」）。 */
 	readonly pluginPublisher: string;
 	readonly copy: string;
 	readonly copied: string;
@@ -33,8 +33,8 @@ export interface MagpieHandoverDialogViewProps {
 	/** 删完后没有别的可用服务商：比默认模型被清掉更要紧，两条都成立时只显示这一条。 */
 	readonly noProvidersLeft: boolean;
 	readonly copied: boolean;
-	/** 顶部两枚图标：Astravia 的应用图标与 Magpie 的服务商图标，由宿主提供。 */
-	readonly astraviaIcon: ReactNode;
+	/** 顶部两枚图标：Centfox 的应用图标与 Magpie 的服务商图标，由宿主提供。 */
+	readonly centfoxIcon: ReactNode;
 	readonly magpieIcon: ReactNode;
 	readonly onCopyPluginName: () => void;
 	/** 打开插件仓库；不传则不渲染入口。 */
@@ -50,9 +50,9 @@ const iconTileClass =
 	"flex size-16 items-center justify-center overflow-hidden rounded-[18px] bg-white text-neutral-900 shadow-[0_10px_28px_rgba(15,23,42,0.18),0_2px_6px_rgba(15,23,42,0.12)] ring-1 ring-black/5";
 
 /**
- * 升级后告诉老用户：Magpie 改由 Magpie 在其 Agents 页接入 Astravia。
+ * 升级后告诉老用户：Magpie 改由 Magpie 在其 Agents 页接入 Centfox。
  * 与「版本介绍」同一套外观：大圆角面板、顶部横幅、通栏胶囊主按钮、右上角白色关闭钮。
- * 横幅是静态的两枚图标加一条连线，表示模型从 Magpie 流向 Astravia。
+ * 横幅是静态的两枚图标加一条连线，表示模型从 Magpie 流向 Centfox。
  */
 export function MagpieHandoverDialogView({
 	visible,
@@ -60,7 +60,7 @@ export function MagpieHandoverDialogView({
 	defaultModelCleared,
 	noProvidersLeft,
 	copied,
-	astraviaIcon,
+	centfoxIcon,
 	magpieIcon,
 	onCopyPluginName,
 	onOpenGuide,
@@ -113,7 +113,7 @@ export function MagpieHandoverDialogView({
 						</button>
 
 						<div className="no-scrollbar min-h-0 flex-1 overflow-y-auto [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
-							<HandoverBanner astraviaIcon={astraviaIcon} magpieIcon={magpieIcon} />
+							<HandoverBanner centfoxIcon={centfoxIcon} magpieIcon={magpieIcon} />
 
 							<div className="px-7 pt-5 pb-5">
 								<p className="text-[11px] font-semibold tracking-[0.08em] text-primary uppercase">{labels.eyebrow}</p>
@@ -197,11 +197,11 @@ export function MagpieHandoverDialogView({
 	);
 }
 
-/** 静态横幅：Magpie 在左、Astravia 在右，中间虚线与箭头表示模型由 Magpie 接入 Astravia。 */
-function HandoverBanner({ astraviaIcon, magpieIcon }: { readonly astraviaIcon: ReactNode; readonly magpieIcon: ReactNode }): JSX.Element {
+/** 静态横幅：Magpie 在左、Centfox 在右，中间虚线与箭头表示模型由 Magpie 接入 Centfox。 */
+function HandoverBanner({ centfoxIcon, magpieIcon }: { readonly centfoxIcon: ReactNode; readonly magpieIcon: ReactNode }): JSX.Element {
 	return (
 		<div className="relative flex h-[148px] items-center justify-center overflow-hidden bg-[radial-gradient(120%_90%_at_50%_0%,color-mix(in_oklab,var(--primary)_22%,transparent),transparent_70%),linear-gradient(180deg,color-mix(in_oklab,var(--primary)_10%,var(--popover)),var(--popover))]">
-			{/* 淡淡的网格底纹，呼应 Astravia 图标的蓝格背景。 */}
+			{/* 淡淡的网格底纹，呼应 Centfox 图标的蓝格背景。 */}
 			<div
 				aria-hidden
 				className="absolute inset-0 opacity-[0.35] [background-image:linear-gradient(to_right,color-mix(in_oklab,var(--primary)_18%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklab,var(--primary)_18%,transparent)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(70%_80%_at_50%_45%,black,transparent)]"
@@ -215,7 +215,7 @@ function HandoverBanner({ astraviaIcon, magpieIcon }: { readonly astraviaIcon: R
 					</span>
 					<span className="h-px w-6 border-t-2 border-dashed border-primary/45" />
 				</div>
-				<div className={iconTileClass}>{astraviaIcon}</div>
+				<div className={iconTileClass}>{centfoxIcon}</div>
 			</div>
 		</div>
 	);

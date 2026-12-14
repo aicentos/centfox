@@ -1,6 +1,6 @@
 import { writeSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { ActionRpcError, createDebugRpcClient, readActionRpcEndpoint } from "@astravia/action-rpc";
+import { ActionRpcError, createDebugRpcClient, readActionRpcEndpoint } from "@centfox/action-rpc";
 import { z } from "zod";
 
 const debugErrorCommandSchema = z.object({
@@ -28,18 +28,18 @@ const debugCommandSchema = z.discriminatedUnion("type", [
 type DebugCommand = z.infer<typeof debugCommandSchema>;
 type DebugErrorCommand = z.infer<typeof debugErrorCommandSchema>;
 
-const HELP_TEXT = `Astravia Debug command line interface
+const HELP_TEXT = `Centfox Debug command line interface
 
 Usage:
-  astravia debug search [query] [--category <category>]
-  astravia debug describe <debug-id>
-  astravia debug run <debug-id> [json-input]
-  astravia debug -h
-  astravia debug --help
+  centfox debug search [query] [--category <category>]
+  centfox debug describe <debug-id>
+  centfox debug run <debug-id> [json-input]
+  centfox debug -h
+  centfox debug --help
 
 Description:
-  Operate development-only Astravia Debug capabilities through the same local
-  RPC server used by Astravia actions. The development Desktop app must already
+  Operate development-only Centfox Debug capabilities through the same local
+  RPC server used by Centfox actions. The development Desktop app must already
   be running. Packaged builds do not register the Debug runtime.
 
 Progressive discovery:
@@ -49,9 +49,9 @@ Progressive discovery:
   4. run <debug-id> [json-input]  execute the capability
 
 Examples:
-  astravia debug search ""
-  astravia debug describe debug.info
-  astravia debug run debug.info '{}'
+  centfox debug search ""
+  centfox debug describe debug.info
+  centfox debug run debug.info '{}'
 
 Output:
   stdout contains one JSON object:

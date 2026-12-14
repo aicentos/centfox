@@ -2,8 +2,8 @@ import type {
 	ConversationDocument,
 	RuntimeCustomEntryInput,
 	RuntimeDocumentParticipantContext,
-} from "@astravia/runtime-core";
-import type { SubagentStatus } from "@astravia/runtime-subagents";
+} from "@centfox/runtime-core";
+import type { SubagentStatus } from "@centfox/runtime-subagents";
 import { describe, expect, it, vi } from "vitest";
 import {
 	CODING_AGENT_SUBAGENT_STATE_CUSTOM_TYPE,

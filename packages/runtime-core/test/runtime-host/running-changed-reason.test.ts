@@ -1,4 +1,4 @@
-import type { Message } from "@astravia/ai";
+import type { Message } from "@centfox/ai";
 import { describe, expect, it } from "vitest";
 import {
 	type ErrorEvent,

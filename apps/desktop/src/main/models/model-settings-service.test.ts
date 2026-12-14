@@ -1,4 +1,4 @@
-import { DOMAIN_MODEL_CAPABILITIES } from "@astravia-org/capability-sdk";
+import { DOMAIN_MODEL_CAPABILITIES } from "@centfox-org/capability-sdk";
 import { describe, expect, it, vi } from "vitest";
 import type { ModelCredentialStore } from "./model-credential-store.js";
 import { ModelSettingsService, type ModelsConfig } from "./model-settings-service.js";
@@ -433,7 +433,7 @@ describe("Magpie 写入的服务商", () => {
 	const magpie = {
 		source: "magpie" as const,
 		baseUrl: "http://127.0.0.1:3425/v1",
-		apiKey: "mk-astravia",
+		apiKey: "mk-centfox",
 		models: [{ id: "codex/gpt-6.1-sol" }],
 	};
 
@@ -442,21 +442,21 @@ describe("Magpie 写入的服务商", () => {
 			providers: { magpie: { ...magpie }, kimi: { apiKey: "sk-kimi" } },
 		});
 		await service.getConfig();
-		expect(current().providers.magpie).toMatchObject({ apiKey: "mk-astravia" });
+		expect(current().providers.magpie).toMatchObject({ apiKey: "mk-centfox" });
 		expect(current().providers.magpie?.credentialRef).toBeUndefined();
 		expect(current().providers.kimi?.apiKey).toBeUndefined();
 		expect([...credentials.values.values()]).toEqual(["sk-kimi"]);
 	});
 
-	it("Astravia 其它保存(如改默认模型、设置页整份写回)也保留 Magpie 的明文密钥", async () => {
+	it("Centfox 其它保存(如改默认模型、设置页整份写回)也保留 Magpie 的明文密钥", async () => {
 		const { service, current } = setup({ providers: { magpie: { ...magpie } } });
 		await service.setDefault("magpie/codex/gpt-6.1-sol");
-		expect(current().providers.magpie?.apiKey).toBe("mk-astravia");
+		expect(current().providers.magpie?.apiKey).toBe("mk-centfox");
 
 		const rendererView = await service.getRendererConfig();
 		expect(rendererView.providers.magpie?.apiKey).toBe("***");
 		await service.replaceConfig(rendererView);
-		expect(current().providers.magpie).toMatchObject({ apiKey: "mk-astravia", source: "magpie" });
+		expect(current().providers.magpie).toMatchObject({ apiKey: "mk-centfox", source: "magpie" });
 		expect(current().providers.magpie?.credentialRef).toBeUndefined();
 	});
 });

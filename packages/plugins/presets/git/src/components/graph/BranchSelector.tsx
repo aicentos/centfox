@@ -1,5 +1,5 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@astravia-org/ui";
+import { useTranslation } from "@centfox-org/plugin-sdk";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@centfox-org/ui";
 import type { BranchRef, GraphScope, GraphSelection } from "../../git/types";
 import { BranchIcon } from "../icons";
 

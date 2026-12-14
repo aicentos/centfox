@@ -1,5 +1,5 @@
-import type { PluginHeaderActionContext, PluginHeaderActionState } from "@astravia-org/plugin-sdk";
-import { useTranslation } from "@astravia-org/plugin-sdk";
+import type { PluginHeaderActionContext, PluginHeaderActionState } from "@centfox-org/plugin-sdk";
+import { useTranslation } from "@centfox-org/plugin-sdk";
 import {
 	Button,
 	ButtonGroup,
@@ -10,7 +10,7 @@ import {
 	DropdownMenuLabel,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@astravia-org/ui";
+} from "@centfox-org/ui";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { resolveDiffScope } from "../git/aiContext";
 import { generateCommitMessage } from "../git/aiMessage";

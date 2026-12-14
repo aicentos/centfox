@@ -16,16 +16,16 @@
 
 [Setup]
 AppId={{A2B92798-AB76-4F6B-A9B9-C252DBCB617C}
-AppName=Astravia
-AppVerName=Astravia {#AppVersion}
+AppName=Centfox
+AppVerName=Centfox {#AppVersion}
 AppVersion={#AppVersion}
-AppPublisher=Astravia
-DefaultDirName={localappdata}\Programs\Astravia
-DefaultGroupName=Astravia
+AppPublisher=Aicentos
+DefaultDirName={localappdata}\Programs\Centfox
+DefaultGroupName=Centfox
 OutputDir={#OutputDir}
-OutputBaseFilename=Astravia-{#AppVersion}-win-{#Arch}
+OutputBaseFilename=Centfox-{#AppVersion}-win-{#Arch}
 SetupIconFile={#SourceDir}\versions\{#AppVersion}\resources\build\icon.ico
-UninstallDisplayIcon={app}\Astravia.exe
+UninstallDisplayIcon={app}\Centfox.exe
 Compression=lzma2/max
 SolidCompression=no
 PrivilegesRequired=lowest
@@ -60,7 +60,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 Name: "{app}\versions"; Check: IsNotBackgroundUpdate
 
 [Files]
-Source: "{#SourceDir}\Astravia.exe"; DestDir: "{app}"; Flags: ignoreversion; Check: IsNotBackgroundUpdate
+Source: "{#SourceDir}\Centfox.exe"; DestDir: "{app}"; Flags: ignoreversion; Check: IsNotBackgroundUpdate
 Source: "{#SourceDir}\current.json"; DestDir: "{app}"; Flags: ignoreversion; Check: IsNotBackgroundUpdate
 ; app.asar is already an archive. Keeping it uncompressed lets the outer blockmap
 ; reuse unchanged chunks instead of invalidating one large LZMA2 stream.
@@ -72,23 +72,23 @@ Source: "{#SourceDir}\versions\{#AppVersion}\resources\app.asar"; DestDir: "{cod
 [Icons]
 ; AppUserModelID 必须与应用内 app.setAppUserModelId 一致：不写时固定到任务栏的快捷方式
 ; 与运行中的窗口分属两个应用，任务栏只能显示 Electron 的内建图标。
-Name: "{group}\Astravia"; Filename: "{app}\Astravia.exe"; AppUserModelID: "com.astravia.desktop"; Check: IsNotBackgroundUpdate
-Name: "{autodesktop}\Astravia"; Filename: "{app}\Astravia.exe"; AppUserModelID: "com.astravia.desktop"; Tasks: desktopicon; Check: IsNotBackgroundUpdate
+Name: "{group}\Centfox"; Filename: "{app}\Centfox.exe"; AppUserModelID: "com.aicentos.centfox"; Check: IsNotBackgroundUpdate
+Name: "{autodesktop}\Centfox"; Filename: "{app}\Centfox.exe"; AppUserModelID: "com.aicentos.centfox"; Tasks: desktopicon; Check: IsNotBackgroundUpdate
 
 [Registry]
-Root: HKCU; Subkey: "Software\Classes\astravia"; ValueType: string; ValueName: ""; ValueData: "URL:Astravia Protocol"; Flags: uninsdeletekey; Check: IsNotBackgroundUpdate
-Root: HKCU; Subkey: "Software\Classes\astravia"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""; Check: IsNotBackgroundUpdate
-Root: HKCU; Subkey: "Software\Classes\astravia\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\Astravia.exe,0"; Check: IsNotBackgroundUpdate
-Root: HKCU; Subkey: "Software\Classes\astravia\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Astravia.exe"" ""%1"""; Check: IsNotBackgroundUpdate
+Root: HKCU; Subkey: "Software\Classes\centfox"; ValueType: string; ValueName: ""; ValueData: "URL:Centfox Protocol"; Flags: uninsdeletekey; Check: IsNotBackgroundUpdate
+Root: HKCU; Subkey: "Software\Classes\centfox"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""; Check: IsNotBackgroundUpdate
+Root: HKCU; Subkey: "Software\Classes\centfox\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\Centfox.exe,0"; Check: IsNotBackgroundUpdate
+Root: HKCU; Subkey: "Software\Classes\centfox\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Centfox.exe"" ""%1"""; Check: IsNotBackgroundUpdate
 
 [Run]
-Filename: "{app}\Astravia.exe"; Description: "{cm:LaunchProgram,Astravia}"; Flags: nowait postinstall skipifsilent; Check: IsNotBackgroundUpdate
+Filename: "{app}\Centfox.exe"; Description: "{cm:LaunchProgram,Centfox}"; Flags: nowait postinstall skipifsilent; Check: IsNotBackgroundUpdate
 
 [UninstallDelete]
-Type: filesandordirs; Name: "{localappdata}\Astravia\versions"
-Type: filesandordirs; Name: "{localappdata}\Astravia\installer"
-Type: filesandordirs; Name: "{localappdata}\Astravia\staging"
-Type: files; Name: "{localappdata}\Astravia\current.json"
+Type: filesandordirs; Name: "{localappdata}\Centfox\versions"
+Type: filesandordirs; Name: "{localappdata}\Centfox\installer"
+Type: filesandordirs; Name: "{localappdata}\Centfox\staging"
+Type: files; Name: "{localappdata}\Centfox\current.json"
 
 [Code]
 function CreateHardLinkW(
@@ -100,7 +100,7 @@ function CreateHardLinkW(
 
 function IsBackgroundUpdate(): Boolean;
 begin
-  Result := CompareText(ExpandConstant('{param:ASTRAVIAUPDATE|false}'), 'true') = 0;
+  Result := CompareText(ExpandConstant('{param:CENTFOXUPDATE|false}'), 'true') = 0;
 end;
 
 function IsNotBackgroundUpdate(): Boolean;
@@ -110,15 +110,15 @@ end;
 
 function GetUpdateVersionDirectory(Value: String): String;
 begin
-  Result := AddBackslash(ExpandConstant('{param:ASTRAVIASTOREROOT}')) + 'versions\{#AppVersion}';
+  Result := AddBackslash(ExpandConstant('{param:CENTFOXSTOREROOT}')) + 'versions\{#AppVersion}';
 end;
 
 function InitializeSetup(): Boolean;
 begin
   Result := True;
-  if IsBackgroundUpdate() and (Trim(ExpandConstant('{param:ASTRAVIASTOREROOT}')) = '') then
+  if IsBackgroundUpdate() and (Trim(ExpandConstant('{param:CENTFOXSTOREROOT}')) = '') then
   begin
-    Log('ASTRAVIASTOREROOT is required for a background update.');
+    Log('CENTFOXSTOREROOT is required for a background update.');
     Result := False;
   end;
 end;
@@ -131,7 +131,7 @@ var
   SourceInstallerPath: String;
   TemporaryInstallerPath: String;
 begin
-  CacheDirectory := ExpandConstant('{localappdata}\astravia-updater');
+  CacheDirectory := ExpandConstant('{localappdata}\centfox-updater');
   CachedBlockmapPath := AddBackslash(CacheDirectory) + 'current.blockmap';
   CachedInstallerPath := AddBackslash(CacheDirectory) + 'installer.exe';
   SourceInstallerPath := ExpandConstant('{srcexe}');
@@ -184,7 +184,7 @@ begin
   if not IsBackgroundUpdate() then
     exit;
 
-  ProgressFilePath := ExpandConstant('{param:ASTRAVIAPROGRESS}');
+  ProgressFilePath := ExpandConstant('{param:CENTFOXPROGRESS}');
   if (ProgressFilePath = '') or (MaxProgress <= 0) then
     exit;
 
@@ -216,7 +216,7 @@ begin
     else
     begin
       SeedUpdaterDifferentialCache();
-      DeleteFile(ExpandConstant('{localappdata}\Astravia\current.json'));
+      DeleteFile(ExpandConstant('{localappdata}\Centfox\current.json'));
     end;
   end;
 end;

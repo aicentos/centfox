@@ -1,5 +1,5 @@
-import { isSshProjectUri } from "@astravia/ssh-transport/project-uri";
-import type { ProjectContextMenuViewProps } from "@astravia-org/theme-ui/project";
+import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
+import type { ProjectContextMenuViewProps } from "@centfox-org/theme-ui/project";
 import type { Project } from "@shared/store/atoms";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
@@ -68,7 +68,7 @@ export function useProjectContextMenuModel({
 	}, [onClose, onOpenClawSettings]);
 
 	const handleOpenInFolder = useCallback(() => {
-		void window.astravia.shell.showInFolder(cwd);
+		void window.centfox.shell.showInFolder(cwd);
 		onClose();
 	}, [cwd, onClose]);
 

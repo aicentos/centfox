@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { PluginPermission } from "@astravia-org/plugin-sdk";
+import type { PluginPermission } from "@centfox-org/plugin-sdk";
 import type { InstalledPlugin } from "@preload/api";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadPluginSnapshot } from "../components/plugin-snapshot";
@@ -17,7 +17,7 @@ function installedPlugin(grantedPermissions: PluginPermission[] = []): Installed
 		version: "1.0.3",
 		activeVersion: "1.0.3",
 		pluginApiVersion: "^2.0.0",
-		entryUrl: "astravia-plugin://cli-proxy-api/dist/mf-manifest.json",
+		entryUrl: "centfox-plugin://cli-proxy-api/dist/mf-manifest.json",
 		moduleFederation: { remoteName: "cli_proxy_api", expose: "./plugin" },
 		styleUrls: [],
 		permissions: ["ui.slot.ability-detail", "shell.openExternal", "models.manage", "network.fetch"],
@@ -67,7 +67,7 @@ async function activate(plugin: InstalledPlugin) {
 	});
 }
 
-beforeEach(() => vi.stubGlobal("astravia", { plugins: { internalCapabilities: {} } }));
+beforeEach(() => vi.stubGlobal("centfox", { plugins: { internalCapabilities: {} } }));
 afterEach(() => {
 	vi.restoreAllMocks();
 	vi.unstubAllGlobals();

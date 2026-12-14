@@ -13,7 +13,7 @@ export function UiZoomHud(): JSX.Element {
 
 	useEffect(() => {
 		let timer: ReturnType<typeof setTimeout> | undefined;
-		const off = window.astravia.uiZoom.onShortcutZoom((value) => {
+		const off = window.centfox.uiZoom.onShortcutZoom((value) => {
 			setFactor(value);
 			setVisible(true);
 			clearTimeout(timer);

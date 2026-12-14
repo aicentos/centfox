@@ -1,4 +1,4 @@
-import type { SkillPromptAreaViewProps } from "@astravia-org/theme-ui/chat";
+import type { SkillPromptAreaViewProps } from "@centfox-org/theme-ui/chat";
 import type { SkillInfo } from "@preload/api";
 import type { SelectedSkill } from "@shared/store/atoms";
 import {
@@ -74,7 +74,7 @@ export function useSkillPromptAreaModel({
 	}, [slashOpen]);
 
 	useEffect(() => {
-		void window.astravia.skills.list(cwd).then(setInstalledSkills);
+		void window.centfox.skills.list(cwd).then(setInstalledSkills);
 	}, [cwd]);
 
 	const canAddSkill = maxSkills === undefined || skills.length < maxSkills;

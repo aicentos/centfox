@@ -79,14 +79,14 @@
 ### 2.3 `egco` 插件可用按钮组 / 设置页下拉 / 设置项卡片 / 文档
 
 - **上游**：`a50993e86`
-- **本仓**：`@astravia-org/ui` 已导出 `ButtonGroup` / `ButtonGroupItem`（`packages/ui/src/index.ts:3-9`），
+- **本仓**：`@centfox-org/ui` 已导出 `ButtonGroup` / `ButtonGroupItem`（`packages/ui/src/index.ts:3-9`），
   `Button` 有 `variant: "field"`（`packages/ui/src/button.tsx:16`）；
   `theme-ui/plugin-ui` 已导出四个设置组件；插件文档已有速查表。
 - **缺口（很小）**：上游同时补了宿主 shim 可达性断言
   （`plugin-host-shim.test.ts` 里逐个 `expect(...).toBeDefined()`）。
   本仓 `plugin-shared-modules.test.ts` 覆盖了清单，但没有"插件实际能拿到这些名字"的断言。
 - **改法**：在 `apps/desktop/src/renderer/domains/plugins/runtime/plugin-host-shim.test.ts` 增一例，
-  断言 `__ASTRAVIA_PLUGIN_HOST__.astraviaUi.ButtonGroup` / `themeUiPlugin.SettingRow` 等可达。
+  断言 `__CENTFOX_PLUGIN_HOST__.centfoxUi.ButtonGroup` / `themeUiPlugin.SettingRow` 等可达。
 - **验证**：`bun run test:impact -- apps/desktop/src/renderer/domains/plugins/runtime/plugin-host-shim.test.ts`
 
 ### 2.4 `llr7` 桌面端与 Agent 能力接入 sse 传输、`9d56` 运行时支持旧式 HTTP+SSE
@@ -99,7 +99,7 @@
   - `apps/desktop/src/main/mcp-config-validation.ts:98` 有独立 `sse` 分支
   - 设置页 `McpServerForm.tsx:74` 有 SSE 传输选项；审批卡 `McpUpsertApproval.tsx:19,86`
   - `capability-sdk/src/domain/mcp.ts:14`、`plugin-sdk/src/official.ts:157,192`、
-    `presets/astravia-actions/src/domains/mcp.ts:63` 均接受 `sse`
+    `presets/centfox-actions/src/domains/mcp.ts:63` 均接受 `sse`
   - OAuth 按传输建会话：`runtime-node/src/mcp/auth/browser-oauth-sdk-session.ts`
 - **剩余测试缺口**：上游 `db2024a88` 新增了 `runtime-node/test/mcp/sse-mcp-client.test.ts`
   （用 SDK 的 `SSEServerTransport` 起真服务器验证连接、调用、鉴权）。本仓
@@ -280,7 +280,7 @@ onDiagnostic: writeDiagnostic,
   `scope=project` 必须带本机项目根绝对路径，远程项目直接拒。
 - 服务层：`McpSettingsService` 的 upsert/remove/setEnabled 接受 `{ scope, cwd }`；
   按名字定位时若全局与项目同名，**必须指明 scope**；`.mcp.json` 里的条目只读。
-- IPC / preload / capability-sdk / plugin-sdk / `astravia-actions` 全链路透传。
+- IPC / preload / capability-sdk / plugin-sdk / `centfox-actions` 全链路透传。
 - 审批弹窗：显示"配置位置"（全局 / 项目根），确认后原样带回 scope，
   避免用户以为装到项目、实际写进全局。
 
@@ -288,7 +288,7 @@ onDiagnostic: writeDiagnostic,
 
 - `apps/desktop/src/main/mcp/mcp-settings-service.ts` 只有 `readMcpConfig` / `writeMcpConfig`
   全局文件；`upsert(name, data, { abilityVersion })` 无 scope；`McpSettingsServiceOptions` 无 `cwd`。
-- `packages/plugins/presets/astravia-actions/src/domains/mcp.ts:35-98` 的 `manageSchema`
+- `packages/plugins/presets/centfox-actions/src/domains/mcp.ts:35-98` 的 `manageSchema`
   三个分支都 `additionalProperties: false`，`scope` / `cwd` 传进来会被 schema 直接拒。
 - 审批卡 `shared/action-approval/manage/mcp/McpUpsertApproval.tsx` 没有位置展示。
 
@@ -301,7 +301,7 @@ onDiagnostic: writeDiagnostic,
 2. **IPC + preload**：`ipc/plugin-capabilities.ts` 的 mcp 通道透传 scope/cwd，
    `preload/api-types/plugins.ts` 的类型同步。
 3. **合同层**：`capability-sdk/src/domain/mcp.ts`、`plugin-sdk/src/official.ts`、
-   `astravia-actions` 的 `manageSchema` 增可选字段，并在 `description` 里写清
+   `centfox-actions` 的 `manageSchema` 增可选字段，并在 `description` 里写清
    "项目层会进仓库、密钥只允许 `${VAR}` 引用"。
 4. **审批 UI**：`McpUpsertApproval` 显示目标层与绝对路径；`mcp-approval-target` 这类
    纯逻辑抽成可测函数（上游就在这个位置加了 `mcp-approval-target.ts` + 单测）。
@@ -330,7 +330,7 @@ onDiagnostic: writeDiagnostic,
 
 **改法**：
 
-- `6d2h`（可立即做）：补"禁止直接读 `~/.astravia/agent/mcp.json` 等配置文件"，
+- `6d2h`（可立即做）：补"禁止直接读 `~/.centfox/agent/mcp.json` 等配置文件"，
   验证步骤改成"`mcp.query get` 返回配置即算装好"，手跑命令降级为排错手段。
 - `4b7x`（**必须等 §3.5 的 scope 落地**，否则技能会教模型传一个不存在的字段）：
   增 §1.1 层级判定表 + 报告里写明落在哪一层 + 市场 skill 只能全局的说明；
@@ -376,7 +376,7 @@ onDiagnostic: writeDiagnostic,
 
 1. `menuClassName` 在本仓的落点是 `ModelSelectorView` 的 `classNames.content`
    （本仓用 `Popover` 而不是 `DropdownMenu`，ADR-0159），不是 `DropdownMenuContent` 的 className。
-2. 收藏在本仓是**视图内部**（`astravia-model-favorites` localStorage），不是 hook 提供；
+2. 收藏在本仓是**视图内部**（`centfox-model-favorites` localStorage），不是 hook 提供；
    `ModelPicker` 不要新增 `favorites` prop，否则出现两套收藏事实源。
 
 **改法**：按 `docs/dev/alignment-spec-b10-model-picker.md` 的 D1–D4 差异表逐项改写，
@@ -430,7 +430,7 @@ onDiagnostic: writeDiagnostic,
 **本仓现状**：
 
 - `packages/plugins/presets/content-creation/src/prompt-optimization/PromptOptimizationControl.tsx:41-72`：
-  `Popover` + `@astravia-org/ui` 的 `Select` 自己拼选项。
+  `Popover` + `@centfox-org/ui` 的 `Select` 自己拼选项。
 - `packages/plugins/externals/chinese-chess/src/components/ModelPicker.tsx`：原生 `<select>`，
   自己 `listModels()` 拉目录。
 - `packages/plugins/externals/kanban/src/components/ModelPicker.tsx`：直接用
@@ -595,7 +595,7 @@ kanban 额外一例：选"跟随默认"回吐空串。构建侧确认插件 bund
   把手上的编译错误清零再叠加改动（避免错误堆积）。
 - **快照风险**：工作区有 330 项未提交改动且审计期间仍在变（ADR-0157 被并行改写）。
   `file:line` 会漂移，实施前按符号名重新定位。
-- **P5 是唯一动公共合同的批次**：`mcp.manage` 的 schema 变更会让 `astravia-actions` 已发布的
+- **P5 是唯一动公共合同的批次**：`mcp.manage` 的 schema 变更会让 `centfox-actions` 已发布的
   插件行为变化（新增可选字段，向后兼容），但审批弹窗的展示变化属用户可感知，发布说明要写清。
 - **P6/P7 会动插件 SDK 版本**：`plugin-sdk` 从 `0.3.11` 升到含 `ModelPicker` 的版本后，
   `tenants.json` / `bun.lock` / 各外置插件声明的 `pluginApiVersion` 要一起核对，

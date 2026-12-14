@@ -9,7 +9,7 @@ import {
 	type GoogleContentSender,
 	type Message,
 	type Model,
-} from "@astravia/ai";
+} from "@centfox/ai";
 import { afterEach, describe, expect, it } from "vitest";
 import {
 	CODING_AGENT_GOAL_CREATE,

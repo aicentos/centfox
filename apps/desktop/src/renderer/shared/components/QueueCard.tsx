@@ -1,4 +1,4 @@
-import { QueueCardView } from "@astravia-org/theme-ui/chat/QueueCardView";
+import { QueueCardView } from "@centfox-org/theme-ui/chat/QueueCardView";
 import { type QueueRecallTarget, useQueueCardModel } from "@domains/conversation/hooks/useQueueCardModel";
 
 interface QueueCardProps {

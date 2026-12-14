@@ -1,13 +1,13 @@
-import type { ImageContent, UserMessage } from "@astravia/ai";
-import type { EcosystemHookContributionSource, EcosystemHookRuntime } from "@astravia/ecosystem-adapter/hooks";
-import type { PromptAttachmentRef, PromptRequest, PromptResourceRef } from "@astravia/runtime-core";
+import type { ImageContent, UserMessage } from "@centfox/ai";
+import type { EcosystemHookContributionSource, EcosystemHookRuntime } from "@centfox/ecosystem-adapter/hooks";
+import type { PromptAttachmentRef, PromptRequest, PromptResourceRef } from "@centfox/runtime-core";
 import type {
 	RuntimeInputRequestPreparationContext,
 	RuntimeInputRequestPreparationResult,
 	RuntimeSnapshotAcquireContext,
 	SessionContextRecord,
 	SessionInput,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import type { InputEventResult, InputSource } from "../extensions/index.js";
 import {
 	type AgentPluginPromptContext,

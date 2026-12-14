@@ -2,10 +2,10 @@ import type {
 	ConversationDocument,
 	RuntimeDocumentParticipant,
 	RuntimeDocumentParticipantContext,
-} from "@astravia/runtime-core";
-import { selectConversationDocumentEntries } from "@astravia/runtime-core";
-import type { RuntimeSnapshotAcquireContext, StoredSessionEvent } from "@astravia/runtime-core/kernel";
-import type { RuntimeObservationPublisher } from "@astravia/runtime-core/observation";
+} from "@centfox/runtime-core";
+import { selectConversationDocumentEntries } from "@centfox/runtime-core";
+import type { RuntimeSnapshotAcquireContext, StoredSessionEvent } from "@centfox/runtime-core/kernel";
+import type { RuntimeObservationPublisher } from "@centfox/runtime-core/observation";
 import { AGENT_CONFIGURATION_OBSERVATION } from "./configuration-observability.js";
 import { AgentConfigurationResolution } from "./configuration-resolution.js";
 import {

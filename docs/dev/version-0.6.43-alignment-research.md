@@ -1,7 +1,7 @@
 # 0.6.43 对齐缺口与 0.6.44 卡顿取证（研究结论）
 
 > 结论文件。全部结论标注证据来源；`Observed` 为实跑/实读所得，`Inferred` 为从证据推出，`Assumed` 为无证据假设。
-> 取证对象：本地 `D:\open-source-projects\open-astravia`（HEAD `138ba2e89`，版本 0.6.44）、上游 `D:\open-source-projects\open-vetta`（`v0.6.42` / `v0.6.43`）、
+> 取证对象：本地 `D:\open-source-projects\open-centfox`（HEAD `138ba2e89`，版本 0.6.44）、上游 `D:\open-source-projects\open-vetta`（`v0.6.42` / `v0.6.43`）、
 > 用户提供的诊断包 `C:\Users\诸葛跃\Desktop\0.6.44版本卡顿`（`ring-buffer.ndjson` 1000 条、`main loop profile` 34 条、`memory.json` 64 个采样、`startup.json`）。
 
 ---
@@ -103,12 +103,12 @@
 
 `memory.json`（64 个采样，间隔 30s）：总工作集 **4304–6021 MB，平均 5239 MB，峰值 7437 MB**；主进程 heap 262–508 MB。
 其中一个 **Tab 渲染进程长期占 2681 MB**（峰值 2700 MB），另有 Tab 峰值 1762 MB。
-对应「Windows 弹出『Astravia 无响应』、窗口变灰拖不动」：主进程在 5 GB 总占用下做同步 JSON/stat，事件循环被反复按死。
+对应「Windows 弹出『Centfox 无响应』、窗口变灰拖不动」：主进程在 5 GB 总占用下做同步 JSON/stat，事件循环被反复按死。
 
 ### 4.5 插件层放大项（实际日志）
 
-- **628 条** `CapabilityError: EISDIR`，全部来自 `astravia:plugins:capabilities:fs:read-file`，分布在整个 56 分钟（高频段 4 次/秒）。某个插件把目录当文件反复读，每次都要过一遍主进程能力注册表。（Observed）
-- **插件钩子超时 3s**：`mahua-writing-team` 的 `PreToolUse` / `PostToolUse`、`astravia-ui-design` 的 `UserPromptSubmit` 多次 `Plugin Hook timed out after 3000ms`，默认值见 `apps/desktop/src/main/plugins/coding-agent-hook-adapter.ts:20`（`DEFAULT_TIMEOUT_MS = 3_000`）。`UserPromptSubmit` 超时直接推迟「追问后开始出字」。（Observed）
+- **628 条** `CapabilityError: EISDIR`，全部来自 `centfox:plugins:capabilities:fs:read-file`，分布在整个 56 分钟（高频段 4 次/秒）。某个插件把目录当文件反复读，每次都要过一遍主进程能力注册表。（Observed）
+- **插件钩子超时 3s**：`mahua-writing-team` 的 `PreToolUse` / `PostToolUse`、`centfox-ui-design` 的 `UserPromptSubmit` 多次 `Plugin Hook timed out after 3000ms`，默认值见 `apps/desktop/src/main/plugins/coding-agent-hook-adapter.ts:20`（`DEFAULT_TIMEOUT_MS = 3_000`）。`UserPromptSubmit` 超时直接推迟「追问后开始出字」。（Observed）
 - `glab (ENOENT)` 命令启动失败 6 次——`runPluginCommand` 每次 `spawn` 都进采样热点。（Observed）
 
 ---

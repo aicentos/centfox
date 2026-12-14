@@ -71,7 +71,7 @@ func applyEnvOverrides(cfg *Config) {
 }
 
 // applyDefaults fills in any zero-valued fields with sensible defaults
-// derived from $HOME/.astravia. Idempotent: calling it twice yields the same
+// derived from $HOME/.centfox. Idempotent: calling it twice yields the same
 // Config.
 func applyDefaults(cfg *Config) error {
 	home, err := os.UserHomeDir()
@@ -97,8 +97,8 @@ func applyDefaults(cfg *Config) error {
 		cfg.Logging.Level = "info"
 	}
 
-	astraviaDir := filepath.Join(home, ".astravia")
-	gatewayDir := filepath.Join(astraviaDir, "im-gateway")
+	centfoxDir := filepath.Join(home, ".centfox")
+	gatewayDir := filepath.Join(centfoxDir, "im-gateway")
 	if cfg.Paths.ConversationCwd == "" {
 		cfg.Paths.ConversationCwd = filepath.Join(gatewayDir, "conversation")
 	}

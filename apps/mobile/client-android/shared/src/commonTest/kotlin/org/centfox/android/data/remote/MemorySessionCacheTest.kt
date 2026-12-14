@@ -1,0 +1,10 @@
+package org.centfox.android.data.remote
+
+import kotlin.test.Test
+
+class MemorySessionCacheTest {
+    @Test
+    fun keepsTheMostRecentAndDropsTranscripts() {
+        SessionCacheContract.exercise(MemorySessionCache())
+    }
+}

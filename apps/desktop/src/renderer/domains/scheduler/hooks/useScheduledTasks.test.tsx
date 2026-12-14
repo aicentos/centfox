@@ -32,7 +32,7 @@ describe("useScheduledTasks", () => {
 				return unsubscribe;
 			}),
 		};
-		Object.defineProperty(window, "astravia", {
+		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: { scheduler } as unknown as DesktopApi,
 		});

@@ -28,7 +28,7 @@ async function load(language: string): Promise<InstalledPlugin[]> {
 	const key = cacheKey(language);
 	const running = inflight.get(key);
 	if (running) return running;
-	const task = window.astravia.plugins
+	const task = window.centfox.plugins
 		.listAll()
 		.then((plugins) => {
 			cache.set(key, plugins);

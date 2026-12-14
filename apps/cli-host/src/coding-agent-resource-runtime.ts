@@ -2,15 +2,15 @@ import { join } from "node:path";
 import type {
 	CodingAgentPromptRuntimeSourceContext,
 	CodingAgentPromptRuntimeSources,
-} from "@astravia/coding-agent/composition";
-import { CONFIG_DIR_NAME, getAgentDir, getAstraviaHomePath, getUserSkillsDir } from "@astravia/coding-agent/config";
+} from "@centfox/coding-agent/composition";
+import { CONFIG_DIR_NAME, getAgentDir, getCentfoxHomePath, getUserSkillsDir } from "@centfox/coding-agent/config";
 import {
 	configureThemeRuntime,
 	detectColorMode,
 	detectTerminalBackground,
 	loadThemeFromContent,
-} from "@astravia/coding-agent/extensions";
-import { createCodingAgentNodeExtensionFactoryLoader } from "@astravia/coding-agent/host-services";
+} from "@centfox/coding-agent/extensions";
+import { createCodingAgentNodeExtensionFactoryLoader } from "@centfox/coding-agent/host-services";
 import {
 	createResourcePackageRuntime,
 	createSessionResourceRuntime,
@@ -18,14 +18,14 @@ import {
 	type ResourceSettingsPort,
 	type SessionResourceRuntime,
 	type SessionResourceRuntimeOptions,
-} from "@astravia/coding-agent/resources";
-import { createSettingsRuntimeFromStorage, type SettingsRuntime } from "@astravia/coding-agent/settings";
+} from "@centfox/coding-agent/resources";
+import { createSettingsRuntimeFromStorage, type SettingsRuntime } from "@centfox/coding-agent/settings";
 import {
 	createNodeCommandExecutor,
 	createNodeResourcePackageHost,
 	NodeScopedTextStorage,
 	nodeTextFileWatchPort,
-} from "@astravia/runtime-node/host";
+} from "@centfox/runtime-node/host";
 
 export interface CliResourceRuntimeScope {
 	readonly cwd: string;
@@ -97,7 +97,7 @@ export function createCliSessionResourceRuntime(
 		extensionCommandExecutor: createNodeCommandExecutor(),
 		skillLocations: {
 			managedSkillsDir: getUserSkillsDir(),
-			manifestPath: host.resourceAccess.paths.join(getAstraviaHomePath(), "skills-manifest.json"),
+			manifestPath: host.resourceAccess.paths.join(getCentfoxHomePath(), "skills-manifest.json"),
 		},
 	});
 }

@@ -1,7 +1,7 @@
 import type { ConversationUserMessageViewModel } from "@shared/conversation";
-import { MessageLayout } from "@astravia-org/theme-ui/chat/MessageLayoutView";
-import { UserMessage as UserMessagePrimitive } from "@astravia-org/theme-ui/chat/UserMessageView";
-import { UserMessageContextMenuView } from "@astravia-org/theme-ui/chat/UserMessageContextMenuView";
+import { MessageLayout } from "@centfox-org/theme-ui/chat/MessageLayoutView";
+import { UserMessage as UserMessagePrimitive } from "@centfox-org/theme-ui/chat/UserMessageView";
+import { UserMessageContextMenuView } from "@centfox-org/theme-ui/chat/UserMessageContextMenuView";
 import {
 	createContext,
 	type ReactNode,

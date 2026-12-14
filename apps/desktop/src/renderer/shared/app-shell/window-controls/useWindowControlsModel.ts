@@ -10,22 +10,22 @@ export function useWindowControlsModel(): WindowControlsModel {
 	useEffect(() => {
 		if (isMac) return;
 
-		void window.astravia.window.isMaximized().then(setIsMaximized);
-		return window.astravia.window.onMaximizedChanged(setIsMaximized);
+		void window.centfox.window.isMaximized().then(setIsMaximized);
+		return window.centfox.window.onMaximizedChanged(setIsMaximized);
 	}, []);
 
 	const minimize = useCallback(() => {
-		void window.astravia.window.minimize();
+		void window.centfox.window.minimize();
 	}, []);
 
 	const maximize = useCallback(async () => {
-		await window.astravia.window.maximize();
-		const maximized = await window.astravia.window.isMaximized();
+		await window.centfox.window.maximize();
+		const maximized = await window.centfox.window.isMaximized();
 		setIsMaximized(maximized);
 	}, []);
 
 	const close = useCallback(() => {
-		void window.astravia.window.close();
+		void window.centfox.window.close();
 	}, []);
 
 	const controls: WindowControlItem[] = [

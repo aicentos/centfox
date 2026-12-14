@@ -1,4 +1,4 @@
-import type { AgentProfile, TeamDefinition } from "@astravia/agent-team";
+import type { AgentProfile, TeamDefinition } from "@centfox/agent-team";
 import { describe, expect, it } from "vitest";
 import {
 	assemblyDraftFromTeam,

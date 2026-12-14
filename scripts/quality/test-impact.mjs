@@ -107,7 +107,7 @@ const EXPLICIT_SOURCE_TESTS = new Map([
 		"packages/theme-ui/src/settings/ModelsFetchedModelsDrawerView.tsx",
 		desktopTests("src/renderer/domains/settings/components/ModelsFetchedModelsDrawer.test.tsx"),
 	],
-	// 设置包 barrel 新增的导出由这个桌面测试从 `@astravia-org/theme-ui/settings` 消费。
+	// 设置包 barrel 新增的导出由这个桌面测试从 `@centfox-org/theme-ui/settings` 消费。
 	[
 		"packages/theme-ui/src/settings/index.ts",
 		desktopTests("src/renderer/domains/settings/components/ModelsFetchedModelsDrawer.test.tsx"),

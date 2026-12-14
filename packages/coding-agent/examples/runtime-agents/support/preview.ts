@@ -1,10 +1,10 @@
-import type { RuntimeAgentSession } from "@astravia/runtime-core";
+import type { RuntimeAgentSession } from "@centfox/runtime-core";
 import {
 	type ModelCallFrame,
 	type RuntimeSnapshotLease,
 	type RuntimeToolDefinition,
 	resolveModelCallFrame,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 
 export interface AcquiredPreview {
 	readonly frame: ModelCallFrame;

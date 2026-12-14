@@ -1,4 +1,4 @@
-import type { PluginContext } from "@astravia-org/plugin-sdk";
+import type { PluginContext } from "@centfox-org/plugin-sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 /**

@@ -1,4 +1,4 @@
-import { defineRuntimeObservation, type RuntimeObservationFailure } from "@astravia/runtime-core";
+import { defineRuntimeObservation, type RuntimeObservationFailure } from "@centfox/runtime-core";
 
 export type CodingToolCatalogOperation = "register" | "activate" | "deactivate" | "revoke" | "unregister";
 

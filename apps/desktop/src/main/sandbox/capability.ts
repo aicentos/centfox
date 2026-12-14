@@ -2,8 +2,8 @@ import { execFile, spawnSync } from "node:child_process";
 import { accessSync, constants, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { isAbsolute, join, resolve as resolvePath } from "node:path";
-import type { SessionExecutionMode } from "@astravia/runtime-core";
-import { findUnixExecutableOnPath, type LinuxSandboxBackend } from "@astravia/runtime-node/sandbox";
+import type { SessionExecutionMode } from "@centfox/runtime-core";
+import { findUnixExecutableOnPath, type LinuxSandboxBackend } from "@centfox/runtime-node/sandbox";
 import { resolveLinuxBubblewrapBinary } from "./binary-resolver.js";
 import { resolveWindowsSandboxHostBinary } from "./windows-binary-resolver.js";
 
@@ -39,7 +39,7 @@ export interface LinuxSandboxCapability extends SandboxCapability {
 }
 
 const STANDARD_READ_ONLY_ROOTS = ["/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc"] as const;
-const PROBE_HOME = "/tmp/astravia-probe-home";
+const PROBE_HOME = "/tmp/centfox-probe-home";
 const WINDOWS_PROBE_TIMEOUT_MS = 10000;
 
 interface WindowsHostCapabilitiesJson {
@@ -118,7 +118,7 @@ function classifyLinuxProbeFailure(stderr: string, errorCode?: string): { reason
 }
 
 function resolveMacosSandboxExecPath(): string | undefined {
-	const explicitPath = process.env.ASTRAVIA_MACOS_SANDBOX_EXEC_PATH?.trim();
+	const explicitPath = process.env.CENTFOX_MACOS_SANDBOX_EXEC_PATH?.trim();
 	if (explicitPath) {
 		if (isAbsolute(explicitPath)) {
 			if (!existsSync(explicitPath)) {
@@ -343,8 +343,8 @@ async function probeWindowsSandbox(): Promise<SandboxCapability> {
 		};
 	}
 
-	const probeRoot = mkdtempSync(join(tmpdir(), "astravia-windows-sandbox-probe-"));
-	const outsideRoot = mkdtempSync(join(homedir(), ".astravia-windows-sandbox-outside-"));
+	const probeRoot = mkdtempSync(join(tmpdir(), "centfox-windows-sandbox-probe-"));
+	const outsideRoot = mkdtempSync(join(homedir(), ".centfox-windows-sandbox-outside-"));
 	try {
 		const workspaceRoot = join(probeRoot, "workspace");
 		const tempRoot = join(probeRoot, "temp");

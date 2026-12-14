@@ -292,9 +292,9 @@ function installMode(options: PluginInstallOptions | undefined, fallback: "manua
 	return fallback;
 }
 
-function artifactKind(value: string): "astraviapkg" | "legacy-zip" | "remote-archive" {
+function artifactKind(value: string): "centfoxpkg" | "legacy-zip" | "remote-archive" {
 	const lower = value.toLowerCase();
-	if (lower.endsWith(".astraviapkg")) return "astraviapkg";
+	if (lower.endsWith(".centfoxpkg")) return "centfoxpkg";
 	if (lower.endsWith(".zip")) return "legacy-zip";
 	return "remote-archive";
 }

@@ -1,8 +1,8 @@
 import { useProjectActions } from "@domains/project/hooks/useProjects";
 import { AddProjectNameStep } from "@domains/project/components/sidebar/add-project/AddProjectNameStep";
 import { isDuplicateProjectName } from "@shared/lib/project-name";
-import { ProjectSelectorView } from "@astravia-org/theme-ui/chat/ProjectSelectorView";
-import { SplashPanel } from "@astravia-org/theme-ui/overlays/SplashPanel";
+import { ProjectSelectorView } from "@centfox-org/theme-ui/chat/ProjectSelectorView";
+import { SplashPanel } from "@centfox-org/theme-ui/overlays/SplashPanel";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

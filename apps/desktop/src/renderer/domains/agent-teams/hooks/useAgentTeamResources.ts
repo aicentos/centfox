@@ -1,4 +1,4 @@
-import type { AgentBlueprint, AgentTeamDocument } from "@astravia/agent-team";
+import type { AgentBlueprint, AgentTeamDocument } from "@centfox/agent-team";
 import { useLocalizedAgentTeamDocument } from "@shared/agent-teams/agent-team-localization";
 import { type Dispatch, type SetStateAction, useCallback, useEffect, useState } from "react";
 import type { BlueprintDisplayPlugin } from "../lib/blueprint-display";
@@ -53,7 +53,7 @@ export function useAgentTeamResources(): AgentTeamResources {
 
 	const reload = useCallback(async () => {
 		try {
-			setDocument(await window.astravia.agentTeams.list());
+			setDocument(await window.centfox.agentTeams.list());
 			setError(undefined);
 		} catch (cause) {
 			setError(agentTeamErrorMessage(cause));
@@ -68,7 +68,7 @@ export function useAgentTeamResources(): AgentTeamResources {
 	 * 头像同样随插件走。
 	 */
 	useEffect(() => {
-		return window.astravia.agentTeams.onChanged(() => {
+		return window.centfox.agentTeams.onChanged(() => {
 			void loadAgentTeamConfigurationResources()
 				.then((resources) => {
 					setDocument(resources.document);

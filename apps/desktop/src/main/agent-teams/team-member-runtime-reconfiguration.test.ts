@@ -1,5 +1,5 @@
-import type { TeamSessionDocument } from "@astravia/agent-team";
-import type { SessionConfig } from "@astravia/runtime-core";
+import type { TeamSessionDocument } from "@centfox/agent-team";
+import type { SessionConfig } from "@centfox/runtime-core";
 import { describe, expect, it, vi } from "vitest";
 import {
 	reconfigureTeamMemberRuntime,

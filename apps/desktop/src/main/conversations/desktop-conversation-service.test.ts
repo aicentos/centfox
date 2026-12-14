@@ -1,8 +1,8 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { AgentProfile, AgentTeamDocument } from "@astravia/agent-team";
-import { type RuntimeHost, runtimeError } from "@astravia/runtime-core";
+import type { AgentProfile, AgentTeamDocument } from "@centfox/agent-team";
+import { type RuntimeHost, runtimeError } from "@centfox/runtime-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { onConversationListChanged } from "./conversation-list-events.js";
 import type { ConversationOwnershipCatalogPort } from "./conversation-ownership-catalog.js";
@@ -24,12 +24,12 @@ vi.mock("../app-monitor/app-monitor-service.js", () => ({
 
 vi.mock("../ipc/fs.js", () => ({
 	allowProjectRoot: () => undefined,
-	DEFAULT_CONVERSATION_CWD: "C:/astravia/conversation",
-	DEFAULT_CONVERSATION_SESSION_DIR: "C:/astravia/conversation/.astravia/sessions",
-	DEFAULT_IM_CONVERSATION_CWD: "C:/astravia/im",
-	DEFAULT_IM_CONVERSATION_SESSION_DIR: "C:/astravia/im/.astravia/sessions",
-	KB_PROCESSING_CWD: "C:/astravia/knowledge",
-	KB_PROCESSING_SESSION_DIR: "C:/astravia/knowledge/.astravia/sessions",
+	DEFAULT_CONVERSATION_CWD: "C:/centfox/conversation",
+	DEFAULT_CONVERSATION_SESSION_DIR: "C:/centfox/conversation/.centfox/sessions",
+	DEFAULT_IM_CONVERSATION_CWD: "C:/centfox/im",
+	DEFAULT_IM_CONVERSATION_SESSION_DIR: "C:/centfox/im/.centfox/sessions",
+	KB_PROCESSING_CWD: "C:/centfox/knowledge",
+	KB_PROCESSING_SESSION_DIR: "C:/centfox/knowledge/.centfox/sessions",
 	readDesktopConfig: async () => ({
 		defaultAgentMode: "work",
 		defaultExecutionMode: "sandbox",
@@ -606,7 +606,7 @@ describe("DesktopConversationService remote projects", () => {
 });
 
 async function createTemporaryRoot(): Promise<string> {
-	const root = await mkdtemp(join(tmpdir(), "astravia-desktop-session-access-"));
+	const root = await mkdtemp(join(tmpdir(), "centfox-desktop-session-access-"));
 	temporaryRoots.push(root);
 	return root;
 }

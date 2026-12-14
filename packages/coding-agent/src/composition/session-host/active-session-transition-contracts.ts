@@ -2,7 +2,7 @@ import type {
 	RuntimeActiveSession,
 	RuntimeActiveSessionHostOptions,
 	RuntimeActiveSessionRuntimePort,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 import type { CodingAgentRuntimeSessionOptions } from "../contracts/index.js";
 
 export type {

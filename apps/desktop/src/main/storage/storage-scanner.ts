@@ -135,7 +135,7 @@ export function scanStorage(input: StorageScanInput): StorageScan {
 				continue;
 			}
 			// 版本库与会话数据只计体积，里面永远不产生候选。
-			if (entry.name === ".git" || entry.name === ".astravia") {
+			if (entry.name === ".git" || entry.name === ".centfox") {
 				const size = measure(child);
 				bytes += size;
 				if (size > 0) nodes.push({ name: entry.name, bytes: size, directory: true });
@@ -226,7 +226,7 @@ export function scanStorage(input: StorageScanInput): StorageScan {
 				if (stat) bytes += fileBytes(stat);
 				continue;
 			}
-			if (entry.name === ".astravia") {
+			if (entry.name === ".centfox") {
 				bytes += measure(path);
 				continue;
 			}

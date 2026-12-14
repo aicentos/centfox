@@ -1,4 +1,4 @@
-import type { McpBrowserOAuthSession } from "@astravia/runtime-mcp/auth";
+import type { McpBrowserOAuthSession } from "@centfox/runtime-mcp/auth";
 import type { OAuthClientProvider } from "@modelcontextprotocol/sdk/client/auth.js";
 import { UnauthorizedError } from "@modelcontextprotocol/sdk/client/auth.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";

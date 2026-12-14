@@ -1,4 +1,4 @@
-import { ProjectsPanelEmptyState as ThemeProjectsPanelEmptyState } from "@astravia-org/theme-ui/sidebar/ProjectsPanelEmptyState";
+import { ProjectsPanelEmptyState as ThemeProjectsPanelEmptyState } from "@centfox-org/theme-ui/sidebar/ProjectsPanelEmptyState";
 import { useTranslation } from "react-i18next";
 import { AddProjectMenu } from "../../add-project/AddProjectMenu";
 

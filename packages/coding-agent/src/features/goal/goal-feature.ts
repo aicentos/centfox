@@ -2,7 +2,7 @@ import type {
 	AgentFeatureDefinition,
 	ContextProvider,
 	ModelCallContributionProvider,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import type { CodingAgentRuntimeToolRegistration } from "../../runtime-contracts/index.js";
 import { GOAL_INSTRUCTION_ID, renderGoalInstructions } from "./goal-instructions.js";
 import type { CodingAgentGoalRuntime } from "./goal-runtime.js";

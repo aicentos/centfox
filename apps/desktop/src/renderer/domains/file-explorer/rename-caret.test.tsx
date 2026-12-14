@@ -8,8 +8,8 @@
  * fireEvent.change 直接改 value，永远测不到这个行为。
  */
 
-import type { FileExplorerEntry, FileTreeViewProps } from "@astravia-org/theme-ui/file-explorer";
-import { FileTreeView } from "@astravia-org/theme-ui/file-explorer";
+import type { FileExplorerEntry, FileTreeViewProps } from "@centfox-org/theme-ui/file-explorer";
+import { FileTreeView } from "@centfox-org/theme-ui/file-explorer";
 import { render, screen } from "@testing-library/react";
 import type { ReactNode, Ref } from "react";
 import userEvent from "@testing-library/user-event";

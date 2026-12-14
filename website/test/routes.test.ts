@@ -22,10 +22,10 @@ describe("路由表", () => {
 			}
 		}
 		// 首页标题带完整的品牌主张，其余页面用「栏目 · 品牌」的形状。
-		expect(ROUTE_META["/"].zh.title).toContain("Astravia");
-		expect(ROUTE_META["/"].en.title).toContain("Astravia");
-		expect(ROUTE_META["/features"].zh.title).toBe("功能 · 星轨 Astravia");
-		expect(ROUTE_META["/about"].zh.title).toBe("关于 · 星轨 Astravia");
+		expect(ROUTE_META["/"].zh.title).toContain("Centfox");
+		expect(ROUTE_META["/"].en.title).toContain("Centfox");
+		expect(ROUTE_META["/features"].zh.title).toBe("功能 · 星轨 Centfox");
+		expect(ROUTE_META["/about"].zh.title).toBe("关于 · 星轨 Centfox");
 	})
 
 	it("未知路径回落到首页，尾斜杠被规范化", () => {
@@ -43,7 +43,7 @@ describe("导航", () => {
 		for (const href of ['href="/"', 'href="/features"', 'href="/download"', 'href="/about"']) {
 			expect(markup).toContain(href);
 		}
-		expect(markup).toContain('href="https://docs.astravia.dev"');
+		expect(markup).toContain('href="https://docs.centfox.dev"');
 	});
 
 	it("站内链接不出现 .html 后缀", () => {

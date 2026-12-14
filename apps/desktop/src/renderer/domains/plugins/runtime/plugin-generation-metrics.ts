@@ -1,11 +1,11 @@
-import type { SessionEvent } from "@astravia/runtime-core";
+import type { SessionEvent } from "@centfox/runtime-core";
 import type {
 	GenerationCallMetrics,
 	GenerationMetricsSnapshot,
 	GenerationPhase,
 	GenerationTokenUsage,
 	GenerationTurnMetrics,
-} from "@astravia-org/plugin-sdk";
+} from "@centfox-org/plugin-sdk";
 
 /**
  * 插件可读的生成指标（Plugin API 2.12）：把一个会话的 SessionEvent 折算成首字延迟、tok/s 与用量。

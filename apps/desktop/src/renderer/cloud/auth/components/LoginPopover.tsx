@@ -1,6 +1,6 @@
 import { loginPopoverOpenAtom } from "@shared/store/atoms";
-import { useThemeComponent } from "@astravia-org/theme-sdk";
-import { Popover, PopoverAnchor, PopoverContent } from "@astravia-org/ui";
+import { useThemeComponent } from "@centfox-org/theme-sdk";
+import { Popover, PopoverAnchor, PopoverContent } from "@centfox-org/ui";
 import { useAtom } from "jotai";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef } from "react";

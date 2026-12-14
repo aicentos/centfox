@@ -6,7 +6,7 @@ import {
 	pluginComposerButtonsAtom,
 	pluginInputActionsAtom,
 } from "@shared/store/atoms";
-import { ComposerPluginButtonView } from "@astravia-org/theme-ui/chat/ComposerPluginButton";
+import { ComposerPluginButtonView } from "@centfox-org/theme-ui/chat/ComposerPluginButton";
 import { getDefaultStore, useAtomValue } from "jotai";
 import { useMemo } from "react";
 import { usePluginTextResolver } from "@domains/plugins/runtime/plugin-i18n";

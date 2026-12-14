@@ -1,6 +1,6 @@
-import type { AgentSession } from "@astravia/runtime-core/kernel";
-import { SessionExtensionComposition } from "@astravia/runtime-core/session-extensions";
-import type { BackgroundCommandService, BackgroundCommandSnapshot } from "@astravia/runtime-node/coding";
+import type { AgentSession } from "@centfox/runtime-core/kernel";
+import { SessionExtensionComposition } from "@centfox/runtime-core/session-extensions";
+import type { BackgroundCommandService, BackgroundCommandSnapshot } from "@centfox/runtime-node/coding";
 import { describe, expect, it, vi } from "vitest";
 import { CodingAgentBackgroundWorkController } from "../../src/execution/background/work-controller.js";
 import { CodingAgentSessionConfigurationState } from "../../src/host/session-configuration/configuration-state.js";

@@ -9,7 +9,7 @@ import { exportDiagnosticsWithSaveDialog } from "./diagnostics.js";
  * 打包与拷贝都通过依赖注入替换，测试不碰真实 zip。
  */
 async function tempBundle(content = "zip-bytes"): Promise<string> {
-	const dir = await mkdtemp(join(tmpdir(), "astravia-diag-"));
+	const dir = await mkdtemp(join(tmpdir(), "centfox-diag-"));
 	const path = join(dir, "bundle.zip");
 	await writeFile(path, content);
 	return path;
@@ -36,7 +36,7 @@ describe("导出诊断包", () => {
 
 	it("选好位置后把临时包拷过去，并清掉临时文件", async () => {
 		const temp = await tempBundle("zip-bytes");
-		const targetDir = await mkdtemp(join(tmpdir(), "astravia-out-"));
+		const targetDir = await mkdtemp(join(tmpdir(), "centfox-out-"));
 		const target = join(targetDir, "my-diagnostics.zip");
 
 		const result = await exportDiagnosticsWithSaveDialog({

@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-This repository is the Open Astravia client. Security fixes land on the `dev` branch and ship with the next desktop release. We do not maintain long-lived patched release lines.
+This repository is the Open Centfox client. Security fixes land on the `dev` branch and ship with the next desktop release. We do not maintain long-lived patched release lines.
 
 ## Reporting a vulnerability
 
@@ -31,7 +31,7 @@ In scope for this repository:
 
 Out of scope here (do not send to this advisory):
 
-- Astravia Serv (accounts, billing, hosted marketplace) — that is a separate private repository
+- Centfox Serv (accounts, billing, hosted marketplace) — that is a separate private repository
 - Vulnerabilities that exist only in a third-party model provider, MCP server, or user-installed plugin, unless this client fails to enforce a declared permission or ships the vulnerable code
 
-Product privacy and outbound network behavior are summarized in the [Data and build modes](README.md#data-and-build-modes) section of the English README and in [docs.astravia.dev](https://docs.astravia.dev/reference/security-and-data/).
+Product privacy and outbound network behavior are summarized in the [Data and build modes](README.md#data-and-build-modes) section of the English README and in [docs.centfox.dev](https://docs.centfox.dev/reference/security-and-data/).

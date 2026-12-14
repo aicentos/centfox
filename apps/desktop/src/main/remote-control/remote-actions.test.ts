@@ -1,4 +1,4 @@
-import { REMOTE_MAX_ACTION_RESULT_CHARS } from "@astravia/remote-control";
+import { REMOTE_MAX_ACTION_RESULT_CHARS } from "@centfox/remote-control";
 import { describe, expect, it, vi } from "vitest";
 import { type ActionDefinition, ActionError, type JsonValue } from "../app-actions/types.js";
 import { type RemoteActionHost, runRemoteAction } from "./remote-actions.js";

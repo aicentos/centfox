@@ -1,10 +1,10 @@
-import type { AgentMessage } from "@astravia/agent-core";
-import type { Api, AssistantMessage, Model } from "@astravia/ai";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { Api, AssistantMessage, Model } from "@centfox/ai";
 import type {
 	ContextCompactionRecord,
 	ConversationContinuationDirective,
 	TurnObserver,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import type { CompactionPreparation, CompactionSettings } from "../compaction/index.js";
 import type { CodingAgentRuntimeToolRegistration } from "../runtime-contracts/index.js";
 import type { MemoryScope } from "./memory-scope.js";

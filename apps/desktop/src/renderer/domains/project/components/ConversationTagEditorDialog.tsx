@@ -1,4 +1,4 @@
-import { ConversationTagEditorDialogView } from "@astravia-org/theme-ui/project/ConversationTagEditorDialogView";
+import { ConversationTagEditorDialogView } from "@centfox-org/theme-ui/project/ConversationTagEditorDialogView";
 import { useConversationTagEditorModel } from "../hooks/useConversationTagEditorModel";
 
 export function ConversationTagEditorDialog(): JSX.Element | null {

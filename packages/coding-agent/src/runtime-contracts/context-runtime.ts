@@ -1,11 +1,11 @@
-import type { AgentMessage } from "@astravia/agent-core";
-import type { Api, AssistantMessage, Message, Model } from "@astravia/ai";
-import type { EcosystemHookRuntime } from "@astravia/ecosystem-adapter/hooks";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { Api, AssistantMessage, Message, Model } from "@centfox/ai";
+import type { EcosystemHookRuntime } from "@centfox/ecosystem-adapter/hooks";
 import type {
 	ContextCompositionReport,
 	RuntimeDocumentParticipant,
 	RuntimeObservationPublisher,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 import type {
 	ContextCompositionPublisher,
 	ContextStrategy,
@@ -16,7 +16,7 @@ import type {
 	RuntimeSnapshotAcquireContext,
 	SessionContextRecord,
 	TurnObserver,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import type {
 	CompactionPreparation,
 	CompactionResult,

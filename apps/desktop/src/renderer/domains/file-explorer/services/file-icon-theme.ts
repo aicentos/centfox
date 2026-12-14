@@ -2,7 +2,7 @@ import type {
 	PluginFileExplorerEntry,
 	PluginFileIconAssociations,
 	PluginFileIconTheme,
-} from "@astravia-org/plugin-sdk";
+} from "@centfox-org/plugin-sdk";
 import type { ReactNode } from "react";
 
 export function resolveFileIconTheme(

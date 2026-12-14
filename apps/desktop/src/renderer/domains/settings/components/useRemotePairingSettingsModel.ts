@@ -164,7 +164,7 @@ export function useRemotePairingSettingsModel(): RemotePairingSettingsModel {
 	useEffect(() => {
 		let cancelled = false;
 		// The desktop pushes every change: a phone coming or going, an invite or approval appearing.
-		const unsubscribe = window.astravia.remotePairing.onStateChanged((next) => {
+		const unsubscribe = window.centfox.remotePairing.onStateChanged((next) => {
 			if (cancelled) return;
 			setState(next);
 			setFailure((current) => (current === "load" ? undefined : current));
@@ -172,11 +172,11 @@ export function useRemotePairingSettingsModel(): RemotePairingSettingsModel {
 
 		const initialize = async (): Promise<void> => {
 			try {
-				const current = await window.astravia.remotePairing.getState();
+				const current = await window.centfox.remotePairing.getState();
 				if (cancelled) return;
 				setState(current);
 				if (current.invite || !current.vaultAvailable) return;
-				const next = await window.astravia.remotePairing.createInvite();
+				const next = await window.centfox.remotePairing.createInvite();
 				if (!cancelled) apply(next);
 			} catch {
 				if (!cancelled) setFailure("create");
@@ -238,7 +238,7 @@ export function useRemotePairingSettingsModel(): RemotePairingSettingsModel {
 	// phone or was refreshed is replaced at once. A failure stops it until the person retries.
 	const needsInvite = !initializing && !busy && !failure && !state.invite && state.vaultAvailable;
 	useEffect(() => {
-		if (needsInvite) void run(() => window.astravia.remotePairing.createInvite(), "create");
+		if (needsInvite) void run(() => window.centfox.remotePairing.createInvite(), "create");
 	}, [needsInvite, run]);
 
 	const labels = useMemo<RemotePairingSettingsModel["labels"]>(
@@ -318,26 +318,26 @@ export function useRemotePairingSettingsModel(): RemotePairingSettingsModel {
 
 	const actions = useMemo<RemotePairingSettingsModel["actions"]>(
 		() => ({
-			approve: (id, allow) => void run(() => window.astravia.remotePairing.approve(id, allow)),
+			approve: (id, allow) => void run(() => window.centfox.remotePairing.approve(id, allow)),
 			cancelInvite: () => {
 				renewedFromRef.current = inviteIdRef.current ?? "";
 				setRenewing(true);
-				void run(() => window.astravia.remotePairing.cancelInvite());
+				void run(() => window.centfox.remotePairing.cancelInvite());
 			},
-			createInvite: () => void run(() => window.astravia.remotePairing.createInvite(), "create"),
-			revokeDevice: (id) => void run(() => window.astravia.remotePairing.revokeDevice(id)),
-			setCloudEnabled: (enabled) => void run(() => window.astravia.remotePairing.setCloudEnabled(enabled)),
+			createInvite: () => void run(() => window.centfox.remotePairing.createInvite(), "create"),
+			revokeDevice: (id) => void run(() => window.centfox.remotePairing.revokeDevice(id)),
+			setCloudEnabled: (enabled) => void run(() => window.centfox.remotePairing.setCloudEnabled(enabled)),
 			setDesktopControl: (id, enabled) =>
-				void run(() => window.astravia.remotePairing.setDesktopControl(id, enabled)),
+				void run(() => window.centfox.remotePairing.setDesktopControl(id, enabled)),
 			setRelay: async (url) => {
 				try {
-					apply(await window.astravia.remotePairing.setRelay(url));
+					apply(await window.centfox.remotePairing.setRelay(url));
 					return true;
 				} catch {
 					return false;
 				}
 			},
-			testRelay: (url) => window.astravia.remotePairing.testRelay(url).catch(() => "unreachable" as const),
+			testRelay: (url) => window.centfox.remotePairing.testRelay(url).catch(() => "unreachable" as const),
 		}),
 		[apply, run],
 	);

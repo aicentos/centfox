@@ -13,7 +13,7 @@ vi.mock("react-i18next", () => {
 vi.mock("./recordSettingsUsage", () => ({ recordSettingsUsage: vi.fn() }));
 vi.mock("@shared/store/atoms", () => ({ showToast: vi.fn() }));
 vi.mock("../registry", () => ({ SETTINGS_SECTION: { "models-transport": { id: "models-transport" } } }));
-vi.mock("@astravia-org/theme-ui/settings", () => ({
+vi.mock("@centfox-org/theme-ui/settings", () => ({
 	SettingSection: ({ children }: { children: React.ReactNode }) => <section>{children}</section>,
 	SettingRow: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 	MotionSelect: ({
@@ -59,7 +59,7 @@ describe("model transport settings", () => {
 
 	it("loads the persisted transport and saves a user selection", async () => {
 		const setModelTransport = vi.fn(async () => "websocket" as const);
-		(window as unknown as { astravia: unknown }).astravia = {
+		(window as unknown as { centfox: unknown }).centfox = {
 			settings: {
 				getModelTransport: vi.fn(async () => "auto" as const),
 				setModelTransport,

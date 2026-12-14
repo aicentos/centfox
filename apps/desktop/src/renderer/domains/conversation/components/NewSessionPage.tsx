@@ -2,7 +2,7 @@
 import { pageHeaderRightSlotAtom } from "@shared/store/atoms";
 import { decodeNewSessionCwd } from "@shared/app-shell/new-session-route";
 import { useSearch } from "@tanstack/react-router";
-import { useThemeSurface } from "@astravia-org/theme-sdk/appearance";
+import { useThemeSurface } from "@centfox-org/theme-sdk/appearance";
 import { useSetAtom } from "jotai";
 import { useEffect, useMemo } from "react";
 import { NewSessionHeaderActions } from "./new-session/NewSessionHeaderActions";

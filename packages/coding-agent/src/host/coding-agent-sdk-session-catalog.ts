@@ -1,5 +1,5 @@
-import type { SessionHistoryInfo } from "@astravia/runtime-core";
-import { FileConversationRuntimeSessionCatalog } from "@astravia/runtime-node/conversation";
+import type { SessionHistoryInfo } from "@centfox/runtime-core";
+import { FileConversationRuntimeSessionCatalog } from "@centfox/runtime-node/conversation";
 import type {
 	CodingAgentSessionCatalog,
 	CodingAgentSessionSummary,

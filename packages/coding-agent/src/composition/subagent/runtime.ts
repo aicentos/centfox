@@ -1,15 +1,15 @@
-import type { Message } from "@astravia/ai";
+import type { Message } from "@centfox/ai";
 import type {
 	ConversationDocument,
 	RuntimeDocumentParticipant,
 	RuntimeDocumentParticipantContext,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 import type {
 	AgentFeature,
 	AgentFeatureDefinition,
 	RuntimeToolDefinition,
 	StoredSessionEvent,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import {
 	isValidTaskName,
 	type SubagentChildHandle,
@@ -20,7 +20,7 @@ import {
 	type SubagentTypeDefinition,
 	type SubagentTypeRegistryLike,
 	taskPath,
-} from "@astravia/runtime-subagents";
+} from "@centfox/runtime-subagents";
 import type { CodingAgentSubagentWorkRuntime } from "../../execution/background/work-controller.js";
 import type {
 	CodingAgentSubagentSnapshot,

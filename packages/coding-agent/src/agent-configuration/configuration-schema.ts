@@ -1,4 +1,4 @@
-import type { RuntimeConfigurationDefinition } from "@astravia/runtime-core/configuration";
+import type { RuntimeConfigurationDefinition } from "@centfox/runtime-core/configuration";
 import { type Static, Type } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 

@@ -3,8 +3,8 @@
 import { ipcMain } from "electron";
 import { getAppIconId, setAppIconId } from "../app-icon/app-icon-service.js";
 
-export const APP_ICON_GET_CHANNEL = "astravia:app-icon:get";
-export const APP_ICON_SET_CHANNEL = "astravia:app-icon:set";
+export const APP_ICON_GET_CHANNEL = "centfox:app-icon:get";
+export const APP_ICON_SET_CHANNEL = "centfox:app-icon:set";
 
 export function registerAppIconIpc(): () => void {
 	ipcMain.handle(APP_ICON_GET_CHANNEL, () => getAppIconId());

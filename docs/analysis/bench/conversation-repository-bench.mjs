@@ -13,7 +13,7 @@ if (!source) {
 
 const encoded = basename(source, ".conversation.jsonl");
 const sessionId = Buffer.from(encoded, "base64url").toString("utf8");
-const rootDir = join("/tmp", "astravia-conv-repo-bench", encoded.slice(0, 12));
+const rootDir = join("/tmp", "centfox-conv-repo-bench", encoded.slice(0, 12));
 await rm(rootDir, { force: true, recursive: true });
 await mkdir(rootDir, { recursive: true });
 await copyFile(source, join(rootDir, basename(source)));

@@ -1,11 +1,11 @@
-import { Button } from "@astravia-org/ui";
+import { Button } from "@centfox-org/ui";
 import {
 	CheckboxField,
 	InputField,
 	MotionSelect,
 	SettingRow,
 	SettingSection,
-} from "@astravia-org/theme-ui/settings";
+} from "@centfox-org/theme-ui/settings";
 import { SETTINGS_SECTION } from "../registry";
 import type { ImageGenerationSettingsModel } from "./useImageGenerationSettingsModel";
 

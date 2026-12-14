@@ -7,7 +7,7 @@ export type {
 	ThemeSurfaceConfig,
 	ThemeSurfaceFrame,
 	ThemeSurfaceSlot,
-} from "@astravia-org/theme-sdk";
-export { ThemeSurface } from "@astravia-org/theme-ui/appearance";
+} from "@centfox-org/theme-sdk";
+export { ThemeSurface } from "@centfox-org/theme-ui/appearance";
 export * from "./app-shell";
 export * from "./sidebar";

@@ -3,7 +3,7 @@ package whatsapp
 import (
 	"testing"
 
-	"astravia-im-gateway/internal/transport"
+	"centfox-im-gateway/internal/transport"
 )
 
 func TestMarkdownToWhatsApp(t *testing.T) {

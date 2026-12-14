@@ -20,7 +20,7 @@ describe("deleteFilesystemPath", () => {
 	let projectRoot = "";
 
 	beforeEach(async () => {
-		projectRoot = await mkdtemp(join(tmpdir(), "astravia-delete-path-"));
+		projectRoot = await mkdtemp(join(tmpdir(), "centfox-delete-path-"));
 		allowProjectRoot(projectRoot);
 	});
 
@@ -43,7 +43,7 @@ describe("renameFilesystemPath", () => {
 	let projectRoot = "";
 
 	beforeEach(async () => {
-		projectRoot = await mkdtemp(join(tmpdir(), "astravia-rename-path-"));
+		projectRoot = await mkdtemp(join(tmpdir(), "centfox-rename-path-"));
 		allowProjectRoot(projectRoot);
 	});
 
@@ -101,7 +101,7 @@ describe("listFilesystemFilesRecursive", () => {
 	let projectRoot = "";
 
 	beforeEach(async () => {
-		projectRoot = await mkdtemp(join(tmpdir(), "astravia-list-recursive-"));
+		projectRoot = await mkdtemp(join(tmpdir(), "centfox-list-recursive-"));
 		allowProjectRoot(projectRoot);
 	});
 
@@ -163,7 +163,7 @@ describe("createFilesystemEntry", () => {
 	let projectRoot = "";
 
 	beforeEach(async () => {
-		projectRoot = await mkdtemp(join(tmpdir(), "astravia-create-entry-"));
+		projectRoot = await mkdtemp(join(tmpdir(), "centfox-create-entry-"));
 		allowProjectRoot(projectRoot);
 	});
 
@@ -206,7 +206,7 @@ describe("binary media files", () => {
 	let projectRoot = "";
 
 	beforeEach(async () => {
-		projectRoot = await mkdtemp(join(tmpdir(), "astravia-binary-media-"));
+		projectRoot = await mkdtemp(join(tmpdir(), "centfox-binary-media-"));
 		allowProjectRoot(projectRoot);
 	});
 
@@ -229,7 +229,7 @@ describe("editable text files", () => {
 	let projectRoot = "";
 
 	beforeEach(async () => {
-		projectRoot = await mkdtemp(join(tmpdir(), "astravia-editable-text-"));
+		projectRoot = await mkdtemp(join(tmpdir(), "centfox-editable-text-"));
 		allowProjectRoot(projectRoot);
 	});
 
@@ -300,7 +300,7 @@ describe("text preview fallback", () => {
 	let projectRoot = "";
 
 	beforeEach(async () => {
-		projectRoot = await mkdtemp(join(tmpdir(), "astravia-text-preview-"));
+		projectRoot = await mkdtemp(join(tmpdir(), "centfox-text-preview-"));
 		allowProjectRoot(projectRoot);
 	});
 

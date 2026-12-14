@@ -59,7 +59,7 @@ gh api -X DELETE repos/maomaochong-ai/open-astravia/branches/main/protection
 
 受信任的机器人（`dependabot[bot]`、`github-actions[bot]`、`renovate[bot]`）与人工提交分开判定，只保留 base 分支、体积与发布说明三项，不要求它们填写人工模板。
 
-结果通过同一个置顶评论（marker `<!-- astravia-pr-conventions -->`）反馈，内容不变时不会重复刷屏。CI 里的 `--check` 使用只读令牌，因此 fork PR 也能运行；写入标签与评论的 `--sync` 只出现在 `pr-automation.yml`。
+结果通过同一个置顶评论（marker `<!-- centfox-pr-conventions -->`）反馈，内容不变时不会重复刷屏。CI 里的 `--check` 使用只读令牌，因此 fork PR 也能运行；写入标签与评论的 `--sync` 只出现在 `pr-automation.yml`。
 
 ## 角色与标签
 
@@ -92,7 +92,7 @@ gh api -X DELETE repos/maomaochong-ai/open-astravia/branches/main/protection
 - 合并使用 `squash`，并锁定 `head.sha`，force-push 后不会把未验证的新提交合进去。
 - 合并后删除同仓库的 head 分支（跨仓库 fork 不删），然后主动触发一次 `promote-dev-to-main.yml`。
 
-评论策略（marker `<!-- astravia-pr-automation -->`）：合并成功、门禁明确阻断、以及 GitHub 拒绝合并（405/409/422，例如分支保护要求额外审批）三种情况都会更新置顶评论并说明原因；仅仅是「还在等检查」时不评论。
+评论策略（marker `<!-- centfox-pr-automation -->`）：合并成功、门禁明确阻断、以及 GitHub 拒绝合并（405/409/422，例如分支保护要求额外审批）三种情况都会更新置顶评论并说明原因；仅仅是「还在等检查」时不评论。
 
 ## `dev` → `main` 推进（`Promote dev to main`）
 
@@ -106,7 +106,7 @@ gh api -X DELETE repos/maomaochong-ai/open-astravia/branches/main/protection
 | `diverged` | 开（或复用）`dev` → `main` 的 PR，正文要求用 **Create a merge commit** |
 | `behind` / `identical` / 没有 `dev` | 什么都不做 |
 
-快进被拒绝（409/422）时同样回退为 PR。PR 标题固定为 `chore(branch): 将 dev 推进到 main（N 个提交）`，正文列出待推进提交（最多 20 条），并用 marker `<!-- astravia-dev-promotion -->` 保证只有一个置顶评论/PR，不会每次触发都新开一个。
+快进被拒绝（409/422）时同样回退为 PR。PR 标题固定为 `chore(branch): 将 dev 推进到 main（N 个提交）`，正文列出待推进提交（最多 20 条），并用 marker `<!-- centfox-dev-promotion -->` 保证只有一个置顶评论/PR，不会每次触发都新开一个。
 
 推进是**单向前进**：能用快进就用快进，需要合并的历史分歧交给人决定，脚本不会强推 `main`。
 
@@ -120,11 +120,11 @@ gh api -X DELETE repos/maomaochong-ai/open-astravia/branches/main/protection
 
 如果希望 `workflow_run` 链路完整可用（包括让 `main` 上的后续 workflow 按推送触发），在仓库里配置一个有 `repo` 与 `workflow` 权限的 PAT：
 
-- Secret `ASTRAVIA_AUTOMATION_TOKEN`：存在时优先于 `GITHUB_TOKEN` 使用（两个 workflow 的 `env` 都是 `secrets.ASTRAVIA_AUTOMATION_TOKEN || secrets.GITHUB_TOKEN`）。
+- Secret `CENTFOX_AUTOMATION_TOKEN`：存在时优先于 `GITHUB_TOKEN` 使用（两个 workflow 的 `env` 都是 `secrets.CENTFOX_AUTOMATION_TOKEN || secrets.GITHUB_TOKEN`）。
 
 可选的开关：
 
-- Repository variable `ASTRAVIA_AUTOMATION_ENABLED=true`（默认视为开启）：仅在字面值为 `false` 时停用 `pr-automation.yml` 与 `promote-dev-to-main.yml` 的全部 job。`pr-quality.yml` 是只读检查，不受该开关影响，避免有人借关开关绕过必需检查。
+- Repository variable `CENTFOX_AUTOMATION_ENABLED=true`（默认视为开启）：仅在字面值为 `false` 时停用 `pr-automation.yml` 与 `promote-dev-to-main.yml` 的全部 job。`pr-quality.yml` 是只读检查，不受该开关影响，避免有人借关开关绕过必需检查。
 
 ## 排障
 
@@ -132,7 +132,7 @@ gh api -X DELETE repos/maomaochong-ai/open-astravia/branches/main/protection
 - **PR 卡在 `Expected — Waiting for status to be reported`**：某个必需检查从未上报过。检查对应 workflow 是否被停用（例如 `pr-quality.yml` 被禁用），或分支保护里写了脚本不认识的检查名。
 - **fork PR 没拿到 `automerge`**：首次提交的外部贡献者（`FIRST_TIME_CONTRIBUTOR`）属于预期，需要维护者手动加标签；已经贡献过的作者（`CONTRIBUTOR`）会自动拿到。
 - **`dev` 推进 PR 长期存在**：说明 `main` 有 `dev` 之外的提交（热修）。按 PR 正文提示用 merge commit 合并，或把热修回合到 `dev`。
-- **本地试跑**：`node scripts/quality/pr-quality.mjs --check|--sync`、`node scripts/quality/pr-auto-merge.mjs --dry-run`、`node scripts/quality/promote-dev-to-main.mjs --dry-run`。脚本只依赖 Node 内置模块与 `GITHUB_TOKEN`/`ASTRAVIA_AUTOMATION_TOKEN`，不需要 Bun，也不需要 `gh` CLI。
+- **本地试跑**：`node scripts/quality/pr-quality.mjs --check|--sync`、`node scripts/quality/pr-auto-merge.mjs --dry-run`、`node scripts/quality/promote-dev-to-main.mjs --dry-run`。脚本只依赖 Node 内置模块与 `GITHUB_TOKEN`/`CENTFOX_AUTOMATION_TOKEN`，不需要 Bun，也不需要 `gh` CLI。
 
 ## 相关文件
 

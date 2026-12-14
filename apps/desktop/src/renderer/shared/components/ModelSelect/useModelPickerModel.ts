@@ -1,5 +1,5 @@
-import type { ModelSelectorLabels, ModelSelectorViewProps } from "@astravia-org/theme-ui/chat";
-import { fmtMultiplier } from "@astravia-org/theme-ui/shared/MultiplierTag";
+import type { ModelSelectorLabels, ModelSelectorViewProps } from "@centfox-org/theme-ui/chat";
+import { fmtMultiplier } from "@centfox-org/theme-ui/shared/MultiplierTag";
 import { modelCatalog } from "@shared/store/model-catalog";
 import { showToast } from "@shared/store/toast-atoms";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -76,7 +76,7 @@ export function isValidReasoningLevel(level: string, resolved: ResolvedReasoning
  * 数据口径与一副样子；各处只决定「选中的值写到哪」。
  *
  * 收藏不在这里：收藏状态与星标 UI 都在 ModelSelectorView 内部（localStorage 键
- * `astravia-model-favorites`），这里再提供一份会出现两套事实源。
+ * `centfox-model-favorites`），这里再提供一份会出现两套事实源。
  */
 export function useModelPickerModel({
 	value,
@@ -262,7 +262,7 @@ export function useModelPickerModel({
  * models.json，返回失败的服务商显示名。没有可刷新的服务商时什么都不做。
  */
 async function refreshPresetProviderModels(): Promise<{ failed: string[] }> {
-	const config = await window.astravia.models.get();
+	const config = await window.centfox.models.get();
 	const targets = Object.entries(config.providers).filter(
 		([, provider]) =>
 			provider.source === "template" && !provider.disabled && Boolean(provider.apiKey || provider.credentialRef),
@@ -271,14 +271,14 @@ async function refreshPresetProviderModels(): Promise<{ failed: string[] }> {
 	const results = await Promise.all(
 		targets.map(async ([id, provider]) => {
 			try {
-				return { id, ...(await window.astravia.models.refreshPresetModels(id, undefined, provider.baseUrl)) };
+				return { id, ...(await window.centfox.models.refreshPresetModels(id, undefined, provider.baseUrl)) };
 			} catch {
 				return { id, models: [], error: { code: "network" as const } };
 			}
 		}),
 	);
 	// 写回前重读，避免覆盖刷新期间用户在设置页做的改动。
-	const latest = await window.astravia.models.get();
+	const latest = await window.centfox.models.get();
 	const providers = { ...latest.providers };
 	const failed: string[] = [];
 	let changed = false;
@@ -290,7 +290,7 @@ async function refreshPresetProviderModels(): Promise<{ failed: string[] }> {
 		changed = true;
 	}
 	if (changed) {
-		await window.astravia.models.set({ ...latest, providers });
+		await window.centfox.models.set({ ...latest, providers });
 		await modelCatalog.revalidate({ force: true, sources: ["local"] });
 	}
 	return { failed };

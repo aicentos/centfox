@@ -27,11 +27,11 @@ const PLAN_TTL_MS = 2 * 60 * 1000;
 const MAX_TRANSFER_ITEMS = 5_000;
 
 const CHANNELS = {
-	PREPARE_DROP: "astravia:file-transfer:prepare-drop",
-	COMMIT_DROP: "astravia:file-transfer:commit-drop",
-	CANCEL_DROP: "astravia:file-transfer:cancel-drop",
-	START_DRAG: "astravia:file-transfer:start-drag",
-	CACHE_DRAG_ICON: "astravia:file-transfer:cache-drag-icon",
+	PREPARE_DROP: "centfox:file-transfer:prepare-drop",
+	COMMIT_DROP: "centfox:file-transfer:commit-drop",
+	CANCEL_DROP: "centfox:file-transfer:cancel-drop",
+	START_DRAG: "centfox:file-transfer:start-drag",
+	CACHE_DRAG_ICON: "centfox:file-transfer:cache-drag-icon",
 } as const;
 
 interface StoredTransferPlan {

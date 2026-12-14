@@ -63,7 +63,7 @@ export interface DesktopDialogApi {
 	 */
 	saveCopy(sourcePath: string, options?: DialogSaveCopyOptions): Promise<string | null>;
 	/**
-	 * 把附加图片落盘到 ~/.astravia/image-cache/<sessionId>/，返回路径与压缩文件元数据。
+	 * 把附加图片落盘到 ~/.centfox/image-cache/<sessionId>/，返回路径与压缩文件元数据。
 	 * 用于以 @路径 方式引用图片，避免把 base64 直接塞进上下文。
 	 */
 	persistImages(sessionId: string, images: PersistImageInput[]): Promise<PersistedImageResult[]>;
@@ -73,7 +73,7 @@ export interface DesktopDialogApi {
 	 */
 	persistImageFiles(sessionId: string, files: File[]): Promise<PersistedImageResult[]>;
 	/**
-	 * 把粘贴的超长文本存成 ~/.astravia/image-cache/<sessionId>/<id>.txt，与粘贴图片同一套过期清理。
+	 * 把粘贴的超长文本存成 ~/.centfox/image-cache/<sessionId>/<id>.txt，与粘贴图片同一套过期清理。
 	 * 输入框据此插入文件引用，避免把整段文本塞进编辑器与消息气泡。
 	 */
 	persistPastedText(sessionId: string, id: string, text: string): Promise<PersistedTextResult | null>;

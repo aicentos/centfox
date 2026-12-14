@@ -9,14 +9,14 @@ import (
 	"path/filepath"
 	"time"
 
-	"astravia-im-gateway/internal/command"
-	"astravia-im-gateway/internal/hostclient"
-	hclocal "astravia-im-gateway/internal/hostclient/local"
-	"astravia-im-gateway/internal/hostproto"
-	"astravia-im-gateway/internal/router"
-	"astravia-im-gateway/internal/state"
-	"astravia-im-gateway/internal/transport"
-	"astravia-im-gateway/internal/transport/wechat/ilink"
+	"centfox-im-gateway/internal/command"
+	"centfox-im-gateway/internal/hostclient"
+	hclocal "centfox-im-gateway/internal/hostclient/local"
+	"centfox-im-gateway/internal/hostproto"
+	"centfox-im-gateway/internal/router"
+	"centfox-im-gateway/internal/state"
+	"centfox-im-gateway/internal/transport"
+	"centfox-im-gateway/internal/transport/wechat/ilink"
 )
 
 // transportBuilder constructs a transport.Transport from the active
@@ -122,12 +122,12 @@ func runHostWithIO(opts hostOptions) int {
 	stateStore.Replace(stateFromFrames(initFrame.State))
 
 	// Mirror desktop-app's resolveSessionDirForCwd convention: the IM
-	// conversation cwd stores its sessions under <cwd>/.astravia/sessions/
-	// instead of the global ~/.astravia/agent/sessions/<encoded-cwd>/. desktop-
+	// conversation cwd stores its sessions under <cwd>/.centfox/sessions/
+	// instead of the global ~/.centfox/agent/sessions/<encoded-cwd>/. desktop-
 	// app's Claw tab reads from this same directory to render IM sessions
 	// read-only.
 	hclocalOpts := hclocal.Options{
-		SessionDir: filepath.Join(initFrame.ConversationCwd, ".astravia", "sessions"),
+		SessionDir: filepath.Join(initFrame.ConversationCwd, ".centfox", "sessions"),
 		// Always enable the host-bridge channel in embedded mode: it's how
 		// im-gateway-driven sessions deliver IM attachments via
 		// im_send_attachment / host_request. Other agents (desktop, TUI,
@@ -153,13 +153,13 @@ func runHostWithIO(opts hostOptions) int {
 			if hclocalOpts.ExtraEnv == nil {
 				hclocalOpts.ExtraEnv = map[string]string{}
 			}
-			hclocalOpts.ExtraEnv["ASTRAVIA_PACKAGE_DIR"] = initFrame.CodingAgent.PackageDir
+			hclocalOpts.ExtraEnv["CENTFOX_PACKAGE_DIR"] = initFrame.CodingAgent.PackageDir
 		}
 		if initFrame.CodingAgent.ServerURL != "" {
 			if hclocalOpts.ExtraEnv == nil {
 				hclocalOpts.ExtraEnv = map[string]string{}
 			}
-			hclocalOpts.ExtraEnv["ASTRAVIA_SERVER_URL"] = initFrame.CodingAgent.ServerURL
+			hclocalOpts.ExtraEnv["CENTFOX_SERVER_URL"] = initFrame.CodingAgent.ServerURL
 		}
 		emitLog("info", "coding-agent binary configured by parent",
 			map[string]any{

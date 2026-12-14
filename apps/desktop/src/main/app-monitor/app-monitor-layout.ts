@@ -1,10 +1,10 @@
 import { join } from "node:path";
-import { getAstraviaHomePath } from "@astravia/action-rpc";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
 
 const MONTH_KEY_PATTERN = /^\d{4}-\d{2}$/;
 
 export function appMonitorRootPath(): string {
-	return join(getAstraviaHomePath(), "app-monitor");
+	return join(getCentfoxHomePath(), "app-monitor");
 }
 
 export function appMonitorSummaryPath(): string {

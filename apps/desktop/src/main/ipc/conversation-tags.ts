@@ -11,12 +11,12 @@ import {
 } from "../conversations/conversation-tags-store.js";
 
 const CHANNELS = {
-	LIST: "astravia:conversation-tags:list",
-	CREATE: "astravia:conversation-tags:create",
-	UPDATE: "astravia:conversation-tags:update",
-	DELETE: "astravia:conversation-tags:delete",
-	ASSIGN: "astravia:conversation-tags:assign",
-	FORGET: "astravia:conversation-tags:forget",
+	LIST: "centfox:conversation-tags:list",
+	CREATE: "centfox:conversation-tags:create",
+	UPDATE: "centfox:conversation-tags:update",
+	DELETE: "centfox:conversation-tags:delete",
+	ASSIGN: "centfox:conversation-tags:assign",
+	FORGET: "centfox:conversation-tags:forget",
 } as const;
 
 function asString(value: unknown): string {

@@ -8,7 +8,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@astravia-org/theme-ui/chat/NewSessionBackground", () => ({
+vi.mock("@centfox-org/theme-ui/chat/NewSessionBackground", () => ({
 	NewSessionBackground: () => <div data-testid="grid" />,
 	// 涂鸦背景复用主题包里的遮罩常量，这里一并给出，否则 import 会直接报缺导出。
 	NEW_SESSION_TEXTURE_MASK: { maskImage: "none" },
@@ -26,7 +26,7 @@ vi.mock("@shared/components/ripple/RippleTexture", () => ({
 	RippleTexture: () => <div data-testid="ripple" />,
 }));
 
-const STORAGE_KEY = "astravia-new-session-texture";
+const STORAGE_KEY = "centfox-new-session-texture";
 
 /** atom 的初值在模块加载时就从 localStorage 读走了，所以每次都要先写值再重新 import。 */
 async function renderBackground(stored: string | null) {

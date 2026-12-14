@@ -1,12 +1,12 @@
 import { join } from "node:path";
-import type { AssistantMessage } from "@astravia/ai";
+import type { AssistantMessage } from "@centfox/ai";
 import type {
 	CodingAgentRuntimeComposition,
 	CodingAgentRuntimeToolRegistration,
-} from "@astravia/coding-agent/composition";
-import type { RpcSessionInitialization, RpcSessionState } from "@astravia/coding-agent/rpc";
-import type { RuntimeHostSession, SessionEvent } from "@astravia/runtime-core";
-import { resolveSessionIdFromPath } from "@astravia/runtime-node/conversation";
+} from "@centfox/coding-agent/composition";
+import type { RpcSessionInitialization, RpcSessionState } from "@centfox/coding-agent/rpc";
+import type { RuntimeHostSession, SessionEvent } from "@centfox/runtime-core";
+import { resolveSessionIdFromPath } from "@centfox/runtime-node/conversation";
 import { describe, expect, test, vi } from "vitest";
 import { type CreateImRpcSessionAdapterOptions, createImRpcSessionAdapter } from "../src/rpc/rpc-session-adapter.js";
 import { RpcSessionEventAdapter } from "../src/rpc/rpc-session-event-adapter.js";

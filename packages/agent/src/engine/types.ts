@@ -8,7 +8,7 @@ import type {
 	TextContent,
 	ToolCall,
 	ToolResultMessage,
-} from "@astravia/ai";
+} from "@centfox/ai";
 import type { Static, TSchema } from "@sinclair/typebox";
 
 export interface AgentRunLimits {

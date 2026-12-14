@@ -1,5 +1,5 @@
-import { formatFileSize as formatSize } from "@astravia-org/theme-ui/knowledge";
-import type { StorageSettingsViewProps, StorageTabView } from "@astravia-org/theme-ui/settings";
+import { formatFileSize as formatSize } from "@centfox-org/theme-ui/knowledge";
+import type { StorageSettingsViewProps, StorageTabView } from "@centfox-org/theme-ui/settings";
 import { useProjectActions } from "@domains/project/hooks/useProjects";
 import type { StorageCandidate, StorageScan } from "@preload/api";
 import { useModelOptions } from "@shared/components/ModelSelect";
@@ -44,7 +44,7 @@ function manualCandidates(scan: StorageScan | null, id: CleanActionId): StorageC
 	return scan?.candidates.filter((item) => item.tier === "manual" && kinds.includes(item.kind)) ?? [];
 }
 
-/** 图上只算用户能处理的部分：自己的内容和可清理的缓存，不含 Astravia 运行所需的文件。 */
+/** 图上只算用户能处理的部分：自己的内容和可清理的缓存，不含 Centfox 运行所需的文件。 */
 function contentBytes(scan: StorageScan): number {
 	const yours = scan.groups.filter((group) => (YOURS as readonly string[]).includes(group.id));
 	return sumBytes(yours) + sumBytes(CLEAN_ACTIONS.flatMap(({ id }) => manualCandidates(scan, id)));
@@ -87,7 +87,7 @@ export function useStorageSettingsModel(): StorageSettingsViewProps {
 	const rescan = useCallback(async () => {
 		setScanning(true);
 		try {
-			const next = await window.astravia.storage.scan();
+			const next = await window.centfox.storage.scan();
 			setScan(next);
 			setCapacityBytes((current) => Math.max(current, contentBytes(next)));
 		} catch {
@@ -100,14 +100,14 @@ export function useStorageSettingsModel(): StorageSettingsViewProps {
 	// 先显示上次结果再重新扫描，进页面不必对着空白等几秒。
 	// biome-ignore lint/correctness/useExhaustiveDependencies: 只在进入页面时扫描一次，切换语言不重扫
 	useEffect(() => {
-		void window.astravia.storage.getLastScan().then((last) => last && setScan((current) => current ?? last));
+		void window.centfox.storage.getLastScan().then((last) => last && setScan((current) => current ?? last));
 		void rescan();
 	}, []);
 
 	useEffect(() => {
 		if (!conversationCwd) return;
 		let cancelled = false;
-		void window.astravia.session
+		void window.centfox.session
 			.listSessions(conversationCwd)
 			.then((sessions) => {
 				if (!cancelled) setTitles(new Map(sessions.map((item) => [item.path, item.name || item.firstMessage])));
@@ -125,7 +125,7 @@ export function useStorageSettingsModel(): StorageSettingsViewProps {
 		setError(null);
 		setCleanResult(null);
 		try {
-			const result = await window.astravia.storage.clean(ids);
+			const result = await window.centfox.storage.clean(ids);
 			const done = result.items.filter((item) => item.ok);
 			const freed = formatSize(result.freedBytes);
 			const skipped = result.items.length - done.length;
@@ -166,7 +166,7 @@ export function useStorageSettingsModel(): StorageSettingsViewProps {
 	const trashOwner = async (name: string, path: string, absolutePath: string) => {
 		setError(null);
 		try {
-			const failure = await window.astravia.storage.trashOwner(path);
+			const failure = await window.centfox.storage.trashOwner(path);
 			if (failure) {
 				const busy = failure === "running-session" || failure === "in-use";
 				setError(t(busy ? "storage.trashBusy" : "storage.trashFailed", { name }));
@@ -198,7 +198,7 @@ export function useStorageSettingsModel(): StorageSettingsViewProps {
 			await deleteSession(cwd, sessionPath);
 			dropOwner((owner) => owner.sessionPath === sessionPath);
 			// 会话没了，标注和正在显示的会话都不能再指向它。
-			void window.astravia.conversationTags.forgetConversations([sessionPath]);
+			void window.centfox.conversationTags.forgetConversations([sessionPath]);
 			if (activeSession?.sessionPath === sessionPath) setActiveSession(null);
 		} catch {
 			setError(t("storage.deleteFailed"));
@@ -372,7 +372,7 @@ export function useStorageSettingsModel(): StorageSettingsViewProps {
 				onConfirm: () => void clean(ids),
 			});
 		},
-		onReveal: (path) => void window.astravia.shell.showItemInFolder(`${scan?.home}/${path}`),
+		onReveal: (path) => void window.centfox.shell.showItemInFolder(`${scan?.home}/${path}`),
 		onAssist: () => {
 			if (!hasModel) {
 				void navigate({ to: "/settings/$tab", params: { tab: "models" }, search: {} });

@@ -71,24 +71,24 @@ jobs:
           EVENT_NAME: workflow_dispatch
           INPUT_CHANNEL: ${{ inputs.channel }}
           INPUT_RELEASE_TARGET: r2
-          VAR_RELEASE_CHANNEL: ${{ vars.ASTRAVIA_RELEASE_CHANNEL }}
-          VAR_CLOUD_ENABLED: ${{ vars.ASTRAVIA_CLOUD_ENABLED }}
-          VAR_R2_BUCKET: ${{ vars.ASTRAVIA_R2_BUCKET }}
-          VAR_R2_PREFIX: ${{ vars.ASTRAVIA_R2_PREFIX }}
-          VAR_R2_PREFIX_STABLE: ${{ vars.ASTRAVIA_R2_PREFIX_STABLE }}
-          VAR_R2_PREFIX_TEST: ${{ vars.ASTRAVIA_R2_PREFIX_TEST }}
-          VAR_SERVER_URL: ${{ vars.ASTRAVIA_SERVER_URL }}
-          VAR_UPDATE_URL: ${{ vars.ASTRAVIA_UPDATE_URL }}
-          VAR_UPDATE_URL_STABLE: ${{ vars.ASTRAVIA_UPDATE_URL_STABLE }}
-          VAR_UPDATE_URL_TEST: ${{ vars.ASTRAVIA_UPDATE_URL_TEST }}
+          VAR_RELEASE_CHANNEL: ${{ vars.CENTFOX_RELEASE_CHANNEL }}
+          VAR_CLOUD_ENABLED: ${{ vars.CENTFOX_CLOUD_ENABLED }}
+          VAR_R2_BUCKET: ${{ vars.CENTFOX_R2_BUCKET }}
+          VAR_R2_PREFIX: ${{ vars.CENTFOX_R2_PREFIX }}
+          VAR_R2_PREFIX_STABLE: ${{ vars.CENTFOX_R2_PREFIX_STABLE }}
+          VAR_R2_PREFIX_TEST: ${{ vars.CENTFOX_R2_PREFIX_TEST }}
+          VAR_SERVER_URL: ${{ vars.CENTFOX_SERVER_URL }}
+          VAR_UPDATE_URL: ${{ vars.CENTFOX_UPDATE_URL }}
+          VAR_UPDATE_URL_STABLE: ${{ vars.CENTFOX_UPDATE_URL_STABLE }}
+          VAR_UPDATE_URL_TEST: ${{ vars.CENTFOX_UPDATE_URL_TEST }}
         run: node scripts/release/resolve-desktop-release-config.mjs --export-env >> "${GITHUB_ENV}"
 
       - name: Promote staged update metadata
         working-directory: apps/desktop
         env:
-          ASTRAVIA_R2_ACCOUNT_ID: ${{ secrets.ASTRAVIA_R2_ACCOUNT_ID }}
-          ASTRAVIA_R2_ACCESS_KEY_ID: ${{ secrets.ASTRAVIA_R2_ACCESS_KEY_ID }}
-          ASTRAVIA_R2_SECRET_ACCESS_KEY: ${{ secrets.ASTRAVIA_R2_SECRET_ACCESS_KEY }}
+          CENTFOX_R2_ACCOUNT_ID: ${{ secrets.CENTFOX_R2_ACCOUNT_ID }}
+          CENTFOX_R2_ACCESS_KEY_ID: ${{ secrets.CENTFOX_R2_ACCESS_KEY_ID }}
+          CENTFOX_R2_SECRET_ACCESS_KEY: ${{ secrets.CENTFOX_R2_SECRET_ACCESS_KEY }}
           PROMOTE_VERSION: ${{ inputs.version }}
           PROMOTE_PLATFORMS: ${{ inputs.platforms }}
           PROMOTE_DRY_RUN: ${{ inputs.dry_run }}

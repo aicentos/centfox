@@ -1,6 +1,6 @@
 import type { Project } from "@shared/store/atoms";
-import type { ContextMenuNode } from "@astravia-org/theme-ui/shared";
-import { ProjectContextMenuView } from "@astravia-org/theme-ui/project/ProjectContextMenuView";
+import type { ContextMenuNode } from "@centfox-org/theme-ui/shared";
+import { ProjectContextMenuView } from "@centfox-org/theme-ui/project/ProjectContextMenuView";
 import { createPortal } from "react-dom";
 import { useMoveSpaceMenu } from "../hooks/useMoveSpaceMenu";
 import { useProjectContextMenuModel } from "../hooks/useProjectContextMenuModel";

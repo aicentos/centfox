@@ -1,4 +1,4 @@
-import type { ImageContent } from "@astravia/ai";
+import type { ImageContent } from "@centfox/ai";
 import type {
 	RuntimeActiveSession,
 	RuntimeFailure,
@@ -7,7 +7,7 @@ import type {
 	RuntimeTurnRetryController,
 	RuntimeTurnRetryEvent,
 	RuntimeTurnRetrySettings,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 
 export type CodingAgentTurnRetrySettings = RuntimeTurnRetrySettings;
 

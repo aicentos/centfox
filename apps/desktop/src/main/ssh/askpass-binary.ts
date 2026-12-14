@@ -12,10 +12,10 @@ export function resolveAskpassWindowsBinary(
 	environment: { readonly resourcesPath?: string; readonly cwd: string; readonly override?: string } = {
 		resourcesPath: (process as NodeJS.Process & { resourcesPath?: string }).resourcesPath,
 		cwd: process.cwd(),
-		override: process.env.ASTRAVIA_SSH_ASKPASS_DIR,
+		override: process.env.CENTFOX_SSH_ASKPASS_DIR,
 	},
 ): string | undefined {
-	const relative = join("windows-amd64", "astravia-ssh-askpass.exe");
+	const relative = join("windows-amd64", "centfox-ssh-askpass.exe");
 	const candidates = [
 		environment.override ? join(environment.override, relative) : undefined,
 		environment.resourcesPath ? join(environment.resourcesPath, "askpass", relative) : undefined,

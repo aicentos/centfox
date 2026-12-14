@@ -27,7 +27,7 @@ import { createClientFromEnv, resolveRepository, upsertPullRequestComment } from
 import { isDirectRun } from "./lib.mjs";
 import { ALLOWED_BASE_BRANCHES, INTEGRATION_BRANCH } from "./pr-quality.mjs";
 
-export const AUTOMATION_COMMENT_MARKER = "<!-- astravia-pr-automation -->";
+export const AUTOMATION_COMMENT_MARKER = "<!-- centfox-pr-automation -->";
 export const PROMOTION_WORKFLOW_FILE = "promote-dev-to-main.yml";
 export const MERGE_METHOD = "squash";
 /**

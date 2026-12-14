@@ -2,13 +2,13 @@ import { ipcMain } from "electron";
 import { getDesktopProjectService } from "../projects/project-service-instance.js";
 
 const CHANNELS = {
-	LIST: "astravia:projects:list",
-	CREATE: "astravia:projects:create",
-	OPEN: "astravia:projects:open",
-	RENAME: "astravia:projects:rename",
-	ARCHIVE: "astravia:projects:archive",
-	UNARCHIVE: "astravia:projects:unarchive",
-	REMOVE: "astravia:projects:remove",
+	LIST: "centfox:projects:list",
+	CREATE: "centfox:projects:create",
+	OPEN: "centfox:projects:open",
+	RENAME: "centfox:projects:rename",
+	ARCHIVE: "centfox:projects:archive",
+	UNARCHIVE: "centfox:projects:unarchive",
+	REMOVE: "centfox:projects:remove",
 } as const;
 
 function asString(value: unknown): string {

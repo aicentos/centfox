@@ -4,10 +4,10 @@
  * Demonstrates the `model_select` hook which fires when the model changes
  * via /model command, Ctrl+P cycling, or session restore.
  *
- * Usage: astravia -e ./model-status.ts
+ * Usage: centfox -e ./model-status.ts
  */
 
-import type { ExtensionAPI } from "@astravia/coding-agent";
+import type { ExtensionAPI } from "@centfox/coding-agent";
 
 export default function (api: ExtensionAPI) {
 	api.on("model_select", async (event, ctx) => {

@@ -7,7 +7,7 @@
 ## 背景
 
 `ro8e` 的代码已经落地：项目层读取会把仓库根目录的 `.mcp.json` 并进
-`.astravia/mcp.json`，同名整体替换、`.mcp.json` 永不被改写（`FileMcpConfigSource`）。
+`.centfox/mcp.json`，同名整体替换、`.mcp.json` 永不被改写（`FileMcpConfigSource`）。
 但这条能力对上层是**不可见**的：
 
 - 能力合同里没有「这一条装在哪一层」的概念。`mcp.manage` 只有一个扁平的名字空间，
@@ -64,14 +64,14 @@
 ### 5. 文档站补齐 `.mcp.json` 的可见说明
 
 `apps/docs-site/content/docs/product/mcp.mdx` 补一节：项目层会并入根目录 `.mcp.json`、
-同名以 `.astravia/mcp.json` 为准、`.mcp.json` 不被改写、`${VAR:-默认值}` 可用、
+同名以 `.centfox/mcp.json` 为准、`.mcp.json` 不被改写、`${VAR:-默认值}` 可用、
 **只在信任的仓库使用**——打开含 `.mcp.json` 的仓库等于按别人的配置启动本机命令。
 
 ## 备选方案
 
 - **用单独的能力方法表达层级**（`mcp.manage-project`）：两套方法各自演进，调用方仍要
   记住「项目层的那个叫什么」，比一个 `scope` 字段更容易漏。
-- **把 `.mcp.json` 的条目复制进 `.astravia/mcp.json` 再统一管理**：等于改写用户的文件，
+- **把 `.mcp.json` 的条目复制进 `.centfox/mcp.json` 再统一管理**：等于改写用户的文件，
   也让「上游仓库更新 `.mcp.json`」失效。
 - **只在 UI 里显示层级、能力合同不变**：模型侧仍然只能装全局，「帮我装到项目里」这个
   最常见的诉求做不到。
@@ -92,7 +92,7 @@
 
 - `mcp-settings-service` 的层级读写：同名冲突、`scope: "project"` 缺 `cwd` 被拒、
   远程项目被拒、`.mcp.json` 条目写操作被拒（`readOnly`）。
-- `FileMcpConfigSource` 的来源标记：合并后 `.mcp.json` 与 `.astravia/mcp.json` 条目
+- `FileMcpConfigSource` 的来源标记：合并后 `.mcp.json` 与 `.centfox/mcp.json` 条目
   各自的 `scope` / `readOnly` 正确，同名时以 native 为准。
 - 审批链路：弹窗显示落点，批准后主进程收到的 `scope` 与弹窗一致。
 - 能力目录重生成后快照测试通过；`docs-site` 中英两篇链接与命令核对。

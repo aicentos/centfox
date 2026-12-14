@@ -2,8 +2,8 @@
 
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { HeaderActionBarItem, HeaderActionBarLabels } from "@astravia-org/theme-ui/chat";
-import { HeaderActionBarView } from "@astravia-org/theme-ui/chat";
+import type { HeaderActionBarItem, HeaderActionBarLabels } from "@centfox-org/theme-ui/chat";
+import { HeaderActionBarView } from "@centfox-org/theme-ui/chat";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 // Radix 的菜单在 jsdom 里会调用这几项 Pointer Events API，jsdom 没有实现。

@@ -1,5 +1,5 @@
-import type { HeaderActionBarItem } from "@astravia-org/theme-ui/chat";
-import { ChatHeaderActions } from "@astravia-org/theme-ui/chat/ChatHeaderActionsView";
+import type { HeaderActionBarItem } from "@centfox-org/theme-ui/chat";
+import { ChatHeaderActions } from "@centfox-org/theme-ui/chat/ChatHeaderActionsView";
 import { ConversationHeaderActions } from "@domains/header-actions/ConversationHeaderActions";
 import { useNotificationHeaderAction } from "@domains/message/hooks/useNotificationHeaderAction";
 

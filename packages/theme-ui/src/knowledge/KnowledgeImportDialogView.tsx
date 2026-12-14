@@ -8,7 +8,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 	cn,
-} from "@astravia-org/ui";
+} from "@centfox-org/ui";
 
 const NEW_BASE = "__new__";
 

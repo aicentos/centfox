@@ -1,4 +1,4 @@
-import { Button } from "@astravia-org/ui";
+import { Button } from "@centfox-org/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";

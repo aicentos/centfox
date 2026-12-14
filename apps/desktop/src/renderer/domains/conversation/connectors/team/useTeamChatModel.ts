@@ -1,6 +1,6 @@
-import type { AgentTeamDocument, TeamSessionListItem } from "@astravia/agent-team";
-import type { PromptAttachmentRef, SessionExecutionMode } from "@astravia/runtime-core";
-import type { ConversationScenario } from "@astravia-org/plugin-sdk";
+import type { AgentTeamDocument, TeamSessionListItem } from "@centfox/agent-team";
+import type { PromptAttachmentRef, SessionExecutionMode } from "@centfox/runtime-core";
+import type { ConversationScenario } from "@centfox-org/plugin-sdk";
 import type {
 	DesktopTeamSessionSnapshot,
 	DesktopTeamSessionStreamEvent,
@@ -259,7 +259,7 @@ export function useTeamChatModel(
 	const reloadSnapshot = useCallback(async () => {
 		const current = sessionRef.current;
 		if (!current) return;
-		const next = await window.astravia.agentTeams.getSession(current.id);
+		const next = await window.centfox.agentTeams.getSession(current.id);
 		snapshotRef.current = next;
 		setSnapshot(next);
 		setSessions((sessions) => withTeamChatSnapshot(sessions, next));
@@ -294,7 +294,7 @@ export function useTeamChatModel(
 			if (!current || !runtimeSessionId) return;
 			try {
 				if (pendingRef.current || inFlightRequestIds.current.size > 0) await abortRef.current();
-				await window.astravia.session.deleteMessage(runtimeSessionId, entryId);
+				await window.centfox.session.deleteMessage(runtimeSessionId, entryId);
 				if (teamPendingEditRef.current?.entryId === entryId) applyPendingEdit(null);
 				await reloadSnapshot();
 			} catch (cause) {
@@ -308,7 +308,7 @@ export function useTeamChatModel(
 		const runtimeSessionId = current?.coordinationRuntime?.sessionId;
 		if (!current || !runtimeSessionId) return;
 		try {
-			const { path } = await window.astravia.session.forkSession(runtimeSessionId, entryId);
+			const { path } = await window.centfox.session.forkSession(runtimeSessionId, entryId);
 			await openSessionFnRef.current?.(current.cwd, path);
 		} catch (cause) {
 			setError({ message: errorMessage(cause) });
@@ -487,7 +487,7 @@ export function useTeamChatModel(
 			if (!session) return;
 			setError(undefined);
 			try {
-				const next = await window.astravia.agentTeams.updateModelSettings(session.id, {
+				const next = await window.centfox.agentTeams.updateModelSettings(session.id, {
 					modelKey,
 					...(reasoning ? { reasoning } : {}),
 				});
@@ -540,7 +540,7 @@ export function useTeamChatModel(
 			if (wait <= 0) flushStreams();
 			else streamsFlushTimer = window.setTimeout(flushStreams, wait);
 		};
-		const subscription = window.astravia.agentTeams.subscribe(session.id, (event) => {
+		const subscription = window.centfox.agentTeams.subscribe(session.id, (event) => {
 			const eventSessionId =
 				event.type === "session-snapshot" || event.type === "session-updated"
 					? event.teamSessionId
@@ -654,7 +654,7 @@ export function useTeamChatModel(
 		async (mode: SessionExecutionMode) => {
 			if (!session) return;
 			try {
-				const next = await window.astravia.agentTeams.setExecutionMode(session.id, mode);
+				const next = await window.centfox.agentTeams.setExecutionMode(session.id, mode);
 				setSnapshot(next);
 			} catch (cause) {
 				setError({ message: errorMessage(cause) });
@@ -796,12 +796,12 @@ export function useTeamChatModel(
 	);
 	const selectFiles = useCallback(async () => {
 		if (!session && !createNewSession && !preferredSessionId) return;
-		const paths = await window.astravia.dialog.selectFiles(session?.cwd || undefined);
+		const paths = await window.centfox.dialog.selectFiles(session?.cwd || undefined);
 		addAttachments(paths.map(toFileAttachment));
 	}, [addAttachments, createNewSession, preferredSessionId, session]);
 	const selectImages = useCallback(async () => {
 		if (!session && !createNewSession && !preferredSessionId) return;
-		const selected = await window.astravia.dialog.selectImages();
+		const selected = await window.centfox.dialog.selectImages();
 		const paths = await persistBase64Images(selected, session?.id ?? null, "image-dialog");
 		addAttachments(paths.map(toImageAttachment));
 	}, [addAttachments, createNewSession, preferredSessionId, session]);
@@ -976,7 +976,7 @@ export function useTeamChatModel(
 				// 落进会话：否则“未配置会话取全局默认”的兜底会写入可能已失效的全局模型，而
 				// 委派任务不带 modelKey、只认 session.modelSettings。
 				if (activeHandoff?.modelKey && loaded && !loaded.snapshot.session.modelSettings) {
-					const snapshot = await window.astravia.agentTeams.updateModelSettings(loaded.snapshot.session.id, {
+					const snapshot = await window.centfox.agentTeams.updateModelSettings(loaded.snapshot.session.id, {
 						modelKey: activeHandoff.modelKey,
 						...(activeHandoff.reasoning ? { reasoning: activeHandoff.reasoning } : {}),
 					});
@@ -1012,7 +1012,7 @@ export function useTeamChatModel(
 				const coordinationRuntimeId = readySession.coordinationRuntime?.sessionId;
 				if (edit && edit.sessionId === readySession.id && coordinationRuntimeId) {
 					try {
-						await rewindForMessageEdit(window.astravia.session, coordinationRuntimeId, edit);
+						await rewindForMessageEdit(window.centfox.session, coordinationRuntimeId, edit);
 						applyPendingEdit(null);
 						await reloadSnapshot();
 					} catch (cause) {
@@ -1025,7 +1025,7 @@ export function useTeamChatModel(
 					requestId,
 					fromNewSessionElapsedMs: activeHandoff ? Date.now() - activeHandoff.timestamp : undefined,
 				});
-				const next = await window.astravia.agentTeams.sendMessage(readySession.id, {
+				const next = await window.centfox.agentTeams.sendMessage(readySession.id, {
 					requestId,
 					text,
 					memberMentions: sentMemberMentions,
@@ -1189,7 +1189,7 @@ export function useTeamChatModel(
 		setStatus("ready");
 		if (!target) return;
 		try {
-			await window.astravia.agentTeams.abort(target.id);
+			await window.centfox.agentTeams.abort(target.id);
 		} catch (cause) {
 			if (request) cancelledRequests.current.delete(request.requestId);
 			setError({ message: errorMessage(cause) });

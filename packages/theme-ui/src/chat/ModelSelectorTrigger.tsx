@@ -1,5 +1,5 @@
-import { SELECT_TRIGGER_CLASS } from "@astravia-org/ui";
-import { cn } from "@astravia-org/ui/utils";
+import { SELECT_TRIGGER_CLASS } from "@centfox-org/ui";
+import { cn } from "@centfox-org/ui/utils";
 import type { ComponentPropsWithoutRef } from "react";
 import { forwardRef } from "react";
 import { ProviderIcon } from "../shared/provider-icon";

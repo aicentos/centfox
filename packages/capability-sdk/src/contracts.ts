@@ -15,12 +15,12 @@ export const CAPABILITY_PREFIXES = {
 	ROOT: "cap.",
 	FOUNDATION: "cap.foundation.",
 	DOMAIN: "cap.domain.",
-	ASTRAVIA_FOUNDATION: "cap.foundation.astravia.",
-	ASTRAVIA_DOMAIN: "cap.domain.astravia.",
+	CENTFOX_FOUNDATION: "cap.foundation.centfox.",
+	CENTFOX_DOMAIN: "cap.domain.centfox.",
 } as const;
 
 export const CAPABILITY_PUBLISHERS = {
-	ASTRAVIA: "astravia",
+	CENTFOX: "centfox",
 } as const;
 
 export const CAPABILITY_ERROR_CODES = {

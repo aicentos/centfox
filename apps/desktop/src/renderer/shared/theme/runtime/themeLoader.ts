@@ -1,4 +1,4 @@
-import type { ThemeModule } from "@astravia-org/theme-sdk";
+import type { ThemeModule } from "@centfox-org/theme-sdk";
 import { createInstance, type ModuleFederation } from "@module-federation/enhanced/runtime";
 import type { DesktopThemePackage } from "@preload/api";
 import { createThemeRuntimeShared } from "./themeSharedModules";
@@ -27,7 +27,7 @@ function cacheKey(theme: DesktopThemePackage): string {
 
 function getHost(): ModuleFederation {
 	host ??= createInstance({
-		name: "astravia_theme_host",
+		name: "centfox_theme_host",
 		remotes: [],
 		shared: createThemeRuntimeShared(),
 		shareStrategy: "loaded-first",

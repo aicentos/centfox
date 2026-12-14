@@ -1,4 +1,4 @@
-import { CAPABILITY_ERROR_CODES } from "@astravia-org/capability-sdk";
+import { CAPABILITY_ERROR_CODES } from "@centfox-org/capability-sdk";
 import { RendererCapabilityHost } from "@shared/capabilities/renderer-capability-host";
 import { registerHostedRouteCapabilityProvider } from "@shared/hosted-routes/hosted-route-capability-provider";
 import { HostedRouteService } from "@shared/hosted-routes/hosted-route-service";

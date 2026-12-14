@@ -1,10 +1,10 @@
-import type { RuntimeToolDefinition } from "@astravia/runtime-core/kernel";
+import type { RuntimeToolDefinition } from "@centfox/runtime-core/kernel";
 import type {
 	SubagentCoordinatorPort,
 	SubagentSnapshot,
 	SubagentSpawnRequest,
 	SubagentWaitResult,
-} from "@astravia/runtime-subagents";
+} from "@centfox/runtime-subagents";
 import { describe, expect, it, vi } from "vitest";
 import {
 	createDispatchWorkflowsToolRegistration,

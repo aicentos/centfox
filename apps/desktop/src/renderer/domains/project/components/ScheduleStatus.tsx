@@ -1,4 +1,4 @@
-import { ScheduleStatusView } from "@astravia-org/theme-ui/project";
+import { ScheduleStatusView } from "@centfox-org/theme-ui/project";
 import { useScheduleStatusModel } from "../hooks/useScheduleStatusModel";
 
 export function ScheduleStatus({ cwd }: { cwd: string }): JSX.Element | null {

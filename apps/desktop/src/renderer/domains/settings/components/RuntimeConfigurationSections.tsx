@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { MotionSelect, SettingRow, SettingSection } from "@astravia-org/theme-ui/settings";
-import { INPUT_FILL_CLASS, Input, Switch } from "@astravia-org/ui";
+import { MotionSelect, SettingRow, SettingSection } from "@centfox-org/theme-ui/settings";
+import { INPUT_FILL_CLASS, Input, Switch } from "@centfox-org/ui";
 import { cn } from "@shared/lib/utils";
 import { IMAGE_CUSTOM_PRESET, type ImageNumericPreset, imageNumericPresets } from "./image-numeric-presets";
 import type { RuntimeConfigurationFieldModel, RuntimeConfigurationModel } from "./useRuntimeConfigurationModel";

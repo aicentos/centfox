@@ -81,11 +81,11 @@ export function useSessionViewerPageModel(): SessionViewerPageModel {
 
 		(async () => {
 			try {
-				const initial = await window.astravia.session.openViewer(path);
+				const initial = await window.centfox.session.openViewer(path);
 				if (cancelled) return;
 				setMessages(fullHistoryToChat(initial.history));
 
-				unsubscribe = await window.astravia.session.subscribeViewer(path, (delta) => {
+				unsubscribe = await window.centfox.session.subscribeViewer(path, (delta) => {
 					setMessages((prev) => applyViewerHistoryDelta(prev, delta));
 				});
 				if (cancelled) unsubscribe?.();

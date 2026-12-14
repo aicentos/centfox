@@ -1,4 +1,4 @@
-import { isSshProjectUri } from "@astravia/ssh-transport/project-uri";
+import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { createLocalFileUrl } from "@/shared/file-protocol";
@@ -104,9 +104,9 @@ export function pathNormalize(path: string): string {
 }
 
 /**
- * Map a local absolute path to the privileged astravia-file:// scheme.
+ * Map a local absolute path to the privileged centfox-file:// scheme.
  * Do not use file:// — Electron renderer blocks it ("Not allowed to load local resource").
  */
-export function toAstraviaFileUrl(path: string): string {
+export function toCentfoxFileUrl(path: string): string {
 	return createLocalFileUrl(pathNormalize(path));
 }

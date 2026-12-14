@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import type { AsyncExecutionGate, CommandProcessPort, DesktopCommandPort } from "../shared/desktop-command.js";
 import { parseOcrDesktopResponse, parseOcrJsonDocument } from "../shared/ocr-document.js";
 import { formatOcrDocumentForAgent } from "../tools/extract-text-from-pdf/extract-text-from-pdf-tool.js";
-import { createNodeAstraviaDesktopCommandPort } from "./astravia-desktop-command-port.js";
+import { createNodeCentfoxDesktopCommandPort } from "./centfox-desktop-command-port.js";
 import { createNodeCommandProcessHost } from "./command-process.js";
 
 /**
@@ -31,7 +31,7 @@ export function createNodePdfTextReader(
 	options: PdfTextReaderOptions = {},
 ): (absolutePath: string) => Promise<string | null> {
 	const commandProcess = options.commandProcess ?? createNodeCommandProcessHost();
-	const desktop = options.desktop ?? createNodeAstraviaDesktopCommandPort({ commandProcess });
+	const desktop = options.desktop ?? createNodeCentfoxDesktopCommandPort({ commandProcess });
 	const maxChars = options.maxChars ?? DEFAULT_MAX_CHARS;
 	const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 

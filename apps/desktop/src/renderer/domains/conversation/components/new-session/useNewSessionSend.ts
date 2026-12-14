@@ -94,7 +94,7 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 					...(agentProfileId ? { agentProfileId } : {}),
 					navigateBeforeCreate: true,
 					onPromptReady: (sessionId) => {
-						startPromise = window.astravia.session
+						startPromise = window.centfox.session
 							.startGoal(sessionId, objective)
 							.then((state) => ({ sessionId, state }));
 						return startPromise;

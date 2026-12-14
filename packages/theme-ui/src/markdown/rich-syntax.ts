@@ -81,7 +81,7 @@ export function remarkRichMarkup(options: { inlineHtml?: boolean } = {}) {
 					if ((children[index + count - 1].position?.end.offset ?? 0) <= end) {
 						children.splice(index, count, {
 							type: "richSvg",
-							data: { hName: "astravia-svg", hProperties: { source: markdown.slice(start, end) } },
+							data: { hName: "centfox-svg", hProperties: { source: markdown.slice(start, end) } },
 							children: [],
 						});
 					}

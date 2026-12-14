@@ -6,11 +6,11 @@
  */
 export const SSH_PROMPT_CHANNELS = {
 	/** main → renderer：需要用户回答一次提示。 */
-	REQUEST: "astravia:ssh:prompt-request",
+	REQUEST: "centfox:ssh:prompt-request",
 	/** renderer → main：用户的回答。 */
-	RESPOND: "astravia:ssh:prompt-respond",
+	RESPOND: "centfox:ssh:prompt-respond",
 	/** main → renderer：该提示已失效（连接被取消或超时），关掉界面。 */
-	CANCEL: "astravia:ssh:prompt-cancel",
+	CANCEL: "centfox:ssh:prompt-cancel",
 } as const;
 
 export type SshPromptKindWire = "confirm" | "passphrase" | "password" | "verification-code";

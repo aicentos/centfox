@@ -1,7 +1,7 @@
 import { forwardRef, type ComponentPropsWithoutRef, type JSX } from "react";
 import { motion } from "motion/react";
-import { useThemeSurface } from "@astravia-org/theme-sdk/appearance";
-import { cn } from "@astravia-org/ui";
+import { useThemeSurface } from "@centfox-org/theme-sdk/appearance";
+import { cn } from "@centfox-org/ui";
 import { ThemeSurface } from "../appearance/ThemeSurface";
 import type { NewSessionSkillItem } from "./NewSession";
 

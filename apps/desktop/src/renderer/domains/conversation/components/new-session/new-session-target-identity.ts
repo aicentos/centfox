@@ -1,5 +1,5 @@
-import type { AgentProfile, AgentTeamDocument } from "@astravia/agent-team";
-import type { NewSessionHeroAvatar, NewSessionHeroIdentity } from "@astravia-org/theme-ui";
+import type { AgentProfile, AgentTeamDocument } from "@centfox/agent-team";
+import type { NewSessionHeroAvatar, NewSessionHeroIdentity } from "@centfox-org/theme-ui";
 import { agentAvatarUrl } from "@shared/agent-teams/agent-avatar";
 import { parseAgentTargetKey, parseTeamTargetKey } from "./target";
 

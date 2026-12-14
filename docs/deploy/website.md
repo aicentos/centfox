@@ -5,7 +5,7 @@
 
 | 目标 | 状态 | 作用 |
 | --- | --- | --- |
-| Cloudflare Pages `astravia-website` | 始终执行 | 当前对外域名 `www.astravia.dev` / `astravia.dev` |
+| Cloudflare Pages `centfox-website` | 始终执行 | 当前对外域名 `www.centfox.dev` / `centfox.dev` |
 | Cloudflare R2 桶 | 桶名可解析时执行 | 可挂自定义域名的静态镜像，与 Pages 同一份产物 |
 
 两者的关系是「同一份内容投递两次」，不是主备切换：Pages 负责 SPA 回落，R2 只存文件。
@@ -13,20 +13,20 @@
 
 ## R2 镜像
 
-镜像默认跟着下载桶走。桶名按 `r2_bucket` 输入 → 仓库变量 `ASTRAVIA_WEBSITE_R2_BUCKET` → secret
-`ASTRAVIA_R2_BUCKET` 依次取值，三者都空时整体跳过（只会在没配任何 R2 的 fork 里发生）。
+镜像默认跟着下载桶走。桶名按 `r2_bucket` 输入 → 仓库变量 `CENTFOX_WEBSITE_R2_BUCKET` → secret
+`CENTFOX_R2_BUCKET` 依次取值，三者都空时整体跳过（只会在没配任何 R2 的 fork 里发生）。
 
-凭据优先用官网镜像专用的 `ASTRAVIA_WEBSITE_R2_ACCESS_KEY_ID` / `ASTRAVIA_WEBSITE_R2_SECRET_ACCESS_KEY`，
-没配就回落到下载桶那套 `ASTRAVIA_R2_*`（账号 ID 两种情形都复用 `ASTRAVIA_R2_ACCOUNT_ID`）。
+凭据优先用官网镜像专用的 `CENTFOX_WEBSITE_R2_ACCESS_KEY_ID` / `CENTFOX_WEBSITE_R2_SECRET_ACCESS_KEY`，
+没配就回落到下载桶那套 `CENTFOX_R2_*`（账号 ID 两种情形都复用 `CENTFOX_R2_ACCOUNT_ID`）。
 
 这套下载桶令牌是**单桶授权**的：`rclone lsd r2:` 列桶直接返回 403 `AccessDenied`，它能写的只有
 签名时选定的那一个桶。所以「回落到下载桶令牌」等价于「镜像写到下载桶」；想把镜像放到独立的桶，
 必须三步都做：
 
 1. 在 Cloudflare 控制台建桶。
-2. 给这个桶发一套 **Object Read & Write** 令牌，填进 `ASTRAVIA_WEBSITE_R2_ACCESS_KEY_ID` 与
-   `ASTRAVIA_WEBSITE_R2_SECRET_ACCESS_KEY`。
-3. 在仓库 **Variables** 里加 `ASTRAVIA_WEBSITE_R2_BUCKET`，值填第 1 步的桶名。
+2. 给这个桶发一套 **Object Read & Write** 令牌，填进 `CENTFOX_WEBSITE_R2_ACCESS_KEY_ID` 与
+   `CENTFOX_WEBSITE_R2_SECRET_ACCESS_KEY`。
+3. 在仓库 **Variables** 里加 `CENTFOX_WEBSITE_R2_BUCKET`，值填第 1 步的桶名。
 
 每次部署后运行摘要的 `### Website → R2` 会写出桶名、站点对象数与桶内总对象数。临时换桶可以手动
 触发工作流并填 `r2_bucket` 输入，它的优先级高于仓库变量。
@@ -80,7 +80,7 @@
 
 R2 桶绑定自定义域名后可以直接访问静态文件，但纯 R2 域名不做两件事：
 
-- **不解析目录索引**。`https://dl.astravia.dev/` 请求的是键为空的对象，实测回 404；`index.html`
+- **不解析目录索引**。`https://dl.centfox.dev/` 请求的是键为空的对象，实测回 404；`index.html`
   只能写全访问。
 - **不做 SPA 回落**。`/features`、`/download`、`/about` 这些路径在 R2 上并不存在对应对象，
   请求同样 404。

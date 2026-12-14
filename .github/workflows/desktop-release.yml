@@ -12,11 +12,11 @@ on:
         options: [default, "true", "false"]
         default: default
       server_url:
-        description: "ASTRAVIA_SERVER_URL override. Required for a commercial build."
+        description: "CENTFOX_SERVER_URL override. Required for a commercial build."
         type: string
         required: false
       site_url:
-        description: "ASTRAVIA_SITE_URL override. Empty keeps Environment / repo value."
+        description: "CENTFOX_SITE_URL override. Empty keeps Environment / repo value."
         type: string
         required: false
       marketplace_repository:
@@ -28,16 +28,16 @@ on:
         type: string
         required: false
       tenant:
-        description: "ASTRAVIA_TENANT override (packages/plugins/tenants.json)."
+        description: "CENTFOX_TENANT override (packages/plugins/tenants.json)."
         type: string
         required: false
       speech_input:
-        description: "ASTRAVIA_SPEECH_INPUT_ENABLED. default = Environment / repo variable."
+        description: "CENTFOX_SPEECH_INPUT_ENABLED. default = Environment / repo variable."
         type: choice
         options: [default, "true", "false"]
         default: default
       channel:
-        description: "Rewrite update URL / R2 prefix to stable or test when those path segments exist. Dedicated ASTRAVIA_*_TEST / _STABLE vars win."
+        description: "Rewrite update URL / R2 prefix to stable or test when those path segments exist. Dedicated CENTFOX_*_TEST / _STABLE vars win."
         type: choice
         options: [default, stable, test]
         default: default
@@ -46,15 +46,15 @@ on:
         type: string
         required: false
       update_url:
-        description: "ASTRAVIA_UPDATE_URL override."
+        description: "CENTFOX_UPDATE_URL override."
         type: string
         required: false
       r2_prefix:
-        description: "ASTRAVIA_R2_PREFIX override (publish job only)."
+        description: "CENTFOX_R2_PREFIX override (publish job only)."
         type: string
         required: false
       release_target:
-        description: "Where a matching tag or stable/test dispatch publishes. default = ASTRAVIA_RELEASE_TARGET or github."
+        description: "Where a matching tag or stable/test dispatch publishes. default = CENTFOX_RELEASE_TARGET or github."
         type: choice
         options: [default, r2, github]
         default: default
@@ -138,23 +138,23 @@ jobs:
           INPUT_SPEECH_INPUT: ${{ github.event.inputs.speech_input }}
           INPUT_TENANT: ${{ github.event.inputs.tenant }}
           INPUT_UPDATE_URL: ${{ github.event.inputs.update_url }}
-          VAR_CLOUD_ENABLED: ${{ vars.ASTRAVIA_CLOUD_ENABLED }}
-          VAR_MARKETPLACE_REPOSITORY: ${{ vars.ASTRAVIA_OPEN_MARKETPLACE_REPOSITORY }}
-          VAR_MARKETPLACE_REF: ${{ vars.ASTRAVIA_OPEN_MARKETPLACE_REF }}
-          VAR_R2_BUCKET: ${{ vars.ASTRAVIA_R2_BUCKET }}
-          VAR_R2_PREFIX: ${{ vars.ASTRAVIA_R2_PREFIX }}
-          VAR_R2_PREFIX_STABLE: ${{ vars.ASTRAVIA_R2_PREFIX_STABLE }}
-          VAR_R2_PREFIX_TEST: ${{ vars.ASTRAVIA_R2_PREFIX_TEST }}
-          VAR_RELEASE_CHANNEL: ${{ vars.ASTRAVIA_RELEASE_CHANNEL }}
-          VAR_TEST_BUILD_VERSION: ${{ vars.ASTRAVIA_TEST_BUILD_VERSION }}
-          VAR_RELEASE_TARGET: ${{ vars.ASTRAVIA_RELEASE_TARGET }}
-          VAR_SERVER_URL: ${{ vars.ASTRAVIA_SERVER_URL }}
-          VAR_SITE_URL: ${{ vars.ASTRAVIA_SITE_URL }}
-          VAR_SPEECH_INPUT: ${{ vars.ASTRAVIA_SPEECH_INPUT_ENABLED }}
-          VAR_TENANT: ${{ vars.ASTRAVIA_TENANT }}
-          VAR_UPDATE_URL: ${{ vars.ASTRAVIA_UPDATE_URL }}
-          VAR_UPDATE_URL_STABLE: ${{ vars.ASTRAVIA_UPDATE_URL_STABLE }}
-          VAR_UPDATE_URL_TEST: ${{ vars.ASTRAVIA_UPDATE_URL_TEST }}
+          VAR_CLOUD_ENABLED: ${{ vars.CENTFOX_CLOUD_ENABLED }}
+          VAR_MARKETPLACE_REPOSITORY: ${{ vars.CENTFOX_OPEN_MARKETPLACE_REPOSITORY }}
+          VAR_MARKETPLACE_REF: ${{ vars.CENTFOX_OPEN_MARKETPLACE_REF }}
+          VAR_R2_BUCKET: ${{ vars.CENTFOX_R2_BUCKET }}
+          VAR_R2_PREFIX: ${{ vars.CENTFOX_R2_PREFIX }}
+          VAR_R2_PREFIX_STABLE: ${{ vars.CENTFOX_R2_PREFIX_STABLE }}
+          VAR_R2_PREFIX_TEST: ${{ vars.CENTFOX_R2_PREFIX_TEST }}
+          VAR_RELEASE_CHANNEL: ${{ vars.CENTFOX_RELEASE_CHANNEL }}
+          VAR_TEST_BUILD_VERSION: ${{ vars.CENTFOX_TEST_BUILD_VERSION }}
+          VAR_RELEASE_TARGET: ${{ vars.CENTFOX_RELEASE_TARGET }}
+          VAR_SERVER_URL: ${{ vars.CENTFOX_SERVER_URL }}
+          VAR_SITE_URL: ${{ vars.CENTFOX_SITE_URL }}
+          VAR_SPEECH_INPUT: ${{ vars.CENTFOX_SPEECH_INPUT_ENABLED }}
+          VAR_TENANT: ${{ vars.CENTFOX_TENANT }}
+          VAR_UPDATE_URL: ${{ vars.CENTFOX_UPDATE_URL }}
+          VAR_UPDATE_URL_STABLE: ${{ vars.CENTFOX_UPDATE_URL_STABLE }}
+          VAR_UPDATE_URL_TEST: ${{ vars.CENTFOX_UPDATE_URL_TEST }}
         run: node scripts/release/resolve-desktop-release-config.mjs --github-output >> "${GITHUB_OUTPUT}"
 
       - name: Resolve release version
@@ -259,7 +259,7 @@ jobs:
             command: dist:win
             macArch: ""
           # arm64 与 x64 必须分两次构建：内置的 node/python 运行时按
-          # ASTRAVIA_VENDOR_PLATFORM 单架构落盘，一次构建出不了两套。两次都会写同名的
+          # CENTFOX_VENDOR_PLATFORM 单架构落盘，一次构建出不了两套。两次都会写同名的
           # latest-mac.yml，因此各自重命名后上传，由发布任务合并回单一元数据。
           # 两个架构各自使用匹配的 GitHub-hosted runner：签名与公证凭据来自 CI Secret，
           # notarytool 只需要网络，不依赖任何一台固定的签名机。
@@ -299,23 +299,23 @@ jobs:
 
       # Windows 签名：配置了凭据就签（智能应用控制 / SmartScreen 对未签名包会拦），
       # 没配置就产出免签名包——免签名是本项目的支持路径，不做强制。
-      # 需要强制时在仓库变量里设 ASTRAVIA_REQUIRE_WINDOWS_SIGNATURE=1。
+      # 需要强制时在仓库变量里设 CENTFOX_REQUIRE_WINDOWS_SIGNATURE=1。
       - name: Configure Windows signing
         if: runner.os == 'Windows'
         shell: bash
         env:
           SECRET_WINDOWS_CERTIFICATE_PFX_BASE64: ${{ secrets.WINDOWS_CERTIFICATE_PFX_BASE64 }}
           SECRET_WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
-          REQUIRE_WINDOWS_SIGNATURE: ${{ vars.ASTRAVIA_REQUIRE_WINDOWS_SIGNATURE }}
+          REQUIRE_WINDOWS_SIGNATURE: ${{ vars.CENTFOX_REQUIRE_WINDOWS_SIGNATURE }}
         run: |
           set -u
           if [ -n "${SECRET_WINDOWS_CERTIFICATE_PFX_BASE64:-}" ] && [ -n "${SECRET_WINDOWS_CERTIFICATE_PASSWORD:-}" ]; then
             echo "WIN_CSC_LINK=${SECRET_WINDOWS_CERTIFICATE_PFX_BASE64}" >> "${GITHUB_ENV}"
             echo "WIN_CSC_KEY_PASSWORD=${SECRET_WINDOWS_CERTIFICATE_PASSWORD}" >> "${GITHUB_ENV}"
-            echo "ASTRAVIA_REQUIRE_WINDOWS_SIGNATURE=1" >> "${GITHUB_ENV}"
+            echo "CENTFOX_REQUIRE_WINDOWS_SIGNATURE=1" >> "${GITHUB_ENV}"
             echo "Using Windows signing certificate from repository secrets."
           elif [ "${REQUIRE_WINDOWS_SIGNATURE:-}" = "1" ]; then
-            echo "::error::ASTRAVIA_REQUIRE_WINDOWS_SIGNATURE=1 但缺少签名凭据（WINDOWS_CERTIFICATE_PFX_BASE64 / WINDOWS_CERTIFICATE_PASSWORD）。见 docs/deploy/windows-code-signing.md" >&2
+            echo "::error::CENTFOX_REQUIRE_WINDOWS_SIGNATURE=1 但缺少签名凭据（WINDOWS_CERTIFICATE_PFX_BASE64 / WINDOWS_CERTIFICATE_PASSWORD）。见 docs/deploy/windows-code-signing.md" >&2
             exit 1
           else
             echo "::warning::未配置 Windows 签名凭据，产出免签名安装包；首次运行仍可能被 SmartScreen 提示「仍要运行」。"
@@ -352,7 +352,7 @@ jobs:
               echo "Runner-provided macOS signing configuration is missing notarization credentials." >&2
               exit 1
             fi
-            echo "ASTRAVIA_REQUIRE_MAC_SIGNATURE=1" >> "${GITHUB_ENV}"
+            echo "CENTFOX_REQUIRE_MAC_SIGNATURE=1" >> "${GITHUB_ENV}"
             echo "Using macOS signing credentials provided by the runner environment."
             exit 0
           fi
@@ -383,7 +383,7 @@ jobs:
             exit 1
           fi
 
-          CERTIFICATE_PATH="${RUNNER_TEMP}/astravia-developer-id.p12"
+          CERTIFICATE_PATH="${RUNNER_TEMP}/centfox-developer-id.p12"
           API_KEY_PATH="${RUNNER_TEMP}/AuthKey_${SECRET_APPLE_API_KEY_ID}.p8"
           PAYLOAD="${SECRET_MACOS_CERTIFICATE_P12_BASE64}" OUTPUT_PATH="${CERTIFICATE_PATH}" \
             node -e 'require("node:fs").writeFileSync(process.env.OUTPUT_PATH, Buffer.from(process.env.PAYLOAD, "base64"))'
@@ -397,7 +397,7 @@ jobs:
             echo "APPLE_API_KEY_ID=${SECRET_APPLE_API_KEY_ID}"
             echo "APPLE_API_ISSUER=${SECRET_APPLE_API_ISSUER}"
             echo "APPLE_TEAM_ID=${SECRET_APPLE_TEAM_ID}"
-            echo "ASTRAVIA_REQUIRE_MAC_SIGNATURE=1"
+            echo "CENTFOX_REQUIRE_MAC_SIGNATURE=1"
           } >> "${GITHUB_ENV}"
 
       # release/ 不在版本控制里，actions/checkout 清不掉。复用工作目录的 runner 上
@@ -485,9 +485,9 @@ jobs:
         if: needs.prepare.outputs.should-publish == 'true' && needs.prepare.outputs.release_target == 'r2'
         working-directory: apps/desktop
         env:
-          ASTRAVIA_R2_ACCOUNT_ID: ${{ secrets.ASTRAVIA_R2_ACCOUNT_ID }}
-          ASTRAVIA_R2_ACCESS_KEY_ID: ${{ secrets.ASTRAVIA_R2_ACCESS_KEY_ID }}
-          ASTRAVIA_R2_SECRET_ACCESS_KEY: ${{ secrets.ASTRAVIA_R2_SECRET_ACCESS_KEY }}
+          CENTFOX_R2_ACCOUNT_ID: ${{ secrets.CENTFOX_R2_ACCOUNT_ID }}
+          CENTFOX_R2_ACCESS_KEY_ID: ${{ secrets.CENTFOX_R2_ACCESS_KEY_ID }}
+          CENTFOX_R2_SECRET_ACCESS_KEY: ${{ secrets.CENTFOX_R2_SECRET_ACCESS_KEY }}
         run: node scripts/publish-update-artifacts-r2.mjs --stage-metadata
 
       # R2 是更新源，GitHub Release 是对外的下载入口和版本说明归档，两者同时发布；
@@ -531,11 +531,11 @@ jobs:
       # 同一个 tag 的 Release 上还挂着手机端 IPA / APK（由 client-mobile-release 上传）。这里限定
       # 桌面格式，否则它们会被一并拷到 app/v<version>/，跟桌面下载目录搅在一起。
       # *.yml 是更新清单：它引用的安装包和 blockmap 都在同一个目录，一起放才自洽，
-      # 也让 dl.astravia.dev 能独立当一份完整的更新源。
+      # 也让 dl.centfox.dev 能独立当一份完整的更新源。
       patterns: "*.AppImage,*.blockmap,*.deb,*.dmg,*.exe,*.msi,*.rpm,*.yml,*.zip"
     secrets: inherit
 
-  # 开源版的更新清单从 R2 读取：客户端把 `https://dl.astravia.dev/app` 当 generic 源，
+  # 开源版的更新清单从 R2 读取：客户端把 `https://dl.centfox.dev/app` 当 generic 源，
   # 只请求 `app/latest*.yml`，所以清单里的产物引用要改成相对当前版本的 `v<版本>/<文件>`，
   # 而安装包本身已经是 `app/v<版本>/` 下的对象，不需要再拷一份。
   # Release 上的清单是各平台合并后的定稿字节，直接取来改写，避免重新合并 macOS 两个架构。
@@ -548,12 +548,12 @@ jobs:
     permissions:
       contents: read
     env:
-      ASTRAVIA_R2_ACCOUNT_ID: ${{ secrets.ASTRAVIA_R2_ACCOUNT_ID }}
-      ASTRAVIA_R2_ACCESS_KEY_ID: ${{ secrets.ASTRAVIA_R2_ACCESS_KEY_ID }}
-      ASTRAVIA_R2_SECRET_ACCESS_KEY: ${{ secrets.ASTRAVIA_R2_SECRET_ACCESS_KEY }}
-      ASTRAVIA_R2_BUCKET: ${{ secrets.ASTRAVIA_R2_BUCKET }}
-      ASTRAVIA_UPDATE_PROVIDER: generic
-      ASTRAVIA_UPDATE_URL: ${{ needs.prepare.outputs.update_url }}
+      CENTFOX_R2_ACCOUNT_ID: ${{ secrets.CENTFOX_R2_ACCOUNT_ID }}
+      CENTFOX_R2_ACCESS_KEY_ID: ${{ secrets.CENTFOX_R2_ACCESS_KEY_ID }}
+      CENTFOX_R2_SECRET_ACCESS_KEY: ${{ secrets.CENTFOX_R2_SECRET_ACCESS_KEY }}
+      CENTFOX_R2_BUCKET: ${{ secrets.CENTFOX_R2_BUCKET }}
+      CENTFOX_UPDATE_PROVIDER: generic
+      CENTFOX_UPDATE_URL: ${{ needs.prepare.outputs.update_url }}
       RELEASE_VERSION: ${{ needs.prepare.outputs.release-version }}
       GH_TOKEN: ${{ github.token }}
 
@@ -645,7 +645,7 @@ jobs:
             cat > /tmp/website-pr.md <<EOF
           ## Why
 
-          官网下载按钮指向 \`https://dl.astravia.dev/app/v${VERSION}/\`，产物已随本次发布上传到 R2。
+          官网下载按钮指向 \`https://dl.centfox.dev/app/v${VERSION}/\`，产物已随本次发布上传到 R2。
           这个 PR 只把官网 5 个文件的版本号从上一版对齐到 ${VERSION}，由 `desktop-release` 自动生成。
           （线上部署取自 main，与本分支无关，所以 dev 落后也不会再把官网发成旧版。）
 

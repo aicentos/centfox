@@ -310,9 +310,9 @@ export function FeaturesPage() {
 
 					{mode === "work" ? (
 						<div className="mode-panel is-active">
-							<h1 className="display page-hero__title reveal">{t("让 Astravia 协助你的日常工作")}</h1>
+							<h1 className="display page-hero__title reveal">{t("让 Centfox 协助你的日常工作")}</h1>
 							<p className="page-hero__sub reveal">
-								{t("邮件处理、文档撰写、表格整理、日程与待办——Astravia Work 围绕你每天的真实事务构建，把重复工作交给可掌控的智能体，并在关键分叉主动向你确认，而不是替你瞎猜。")}
+								{t("邮件处理、文档撰写、表格整理、日程与待办——Centfox Work 围绕你每天的真实事务构建，把重复工作交给可掌控的智能体，并在关键分叉主动向你确认，而不是替你瞎猜。")}
 							</p>
 
 							<div className="work">
@@ -345,7 +345,7 @@ export function FeaturesPage() {
 						</div>
 					) : (
 						<div className="mode-panel is-active">
-							<h1 className="display page-hero__title reveal">{t("Astravia 擅长编程")}</h1>
+							<h1 className="display page-hero__title reveal">{t("Centfox 擅长编程")}</h1>
 							<p className="page-hero__sub reveal">
 								{t("编码能力围绕真实开发流程构建：内置 Git 审阅、并行工作流、可溯源的代码库引用，以及在关键分叉主动向你确认——而不是替你瞎猜。")}
 							</p>
@@ -361,7 +361,7 @@ export function FeaturesPage() {
 							<div className="duo__media reveal">
 								<div className="chat chat--inline">
 									<div className="chat__bar">
-										<span className="chat__title">Astravia</span>
+										<span className="chat__title">Centfox</span>
 										<em className="chat__sub">{t("刚刚 · 12.4s")}</em>
 										<span className="chat__state">{t("显示 2 个步骤")}</span>
 									</div>
@@ -370,7 +370,7 @@ export function FeaturesPage() {
 										<div className="chat__answer">
 											<div className="chat__who">
 												<img src="/banner-rounded.png" width="20" height="20" alt="" />
-												<span>ASTRAVIA</span>
+												<span>CENTFOX</span>
 											</div>
 											<p className="chat__step">
 												{t("已完成渠道分析")}
@@ -450,9 +450,9 @@ export function FeaturesPage() {
 						<div className="wrap bulk">
 							<div className="bulk__copy reveal">
 								<p className="eyebrow">{t("批量任务")}</p>
-								<h2 className="display display--sm">{t("上百个任务一次交给 Astravia，你只需等待")}</h2>
+								<h2 className="display display--sm">{t("上百个任务一次交给 Centfox，你只需等待")}</h2>
 								<p className="lede">
-									{t("配置一次，让 AI 自动处理成百上千个文件夹与任务。Astravia 并行跑完整个队列、实时展示每个任务的运行与完成状态，把重复劳动从你手里拿走——剩下的只是等它跑完。")}
+									{t("配置一次，让 AI 自动处理成百上千个文件夹与任务。Centfox 并行跑完整个队列、实时展示每个任务的运行与完成状态，把重复劳动从你手里拿走——剩下的只是等它跑完。")}
 								</p>
 								<div className="bulk__grid">
 									{BULK_POINTS.map(([name, desc]) => (
@@ -507,7 +507,7 @@ export function FeaturesPage() {
 									</div>
 									<div className="window__body">
 										<div className="mkt-hero">
-											<span className="mkt-hero__title">{t("扩展 Astravia 的专业能力")}</span>
+											<span className="mkt-hero__title">{t("扩展 Centfox 的专业能力")}</span>
 											<span className="mkt-hero__desc">{t("按你想完成的事挑选，一键启用")}</span>
 										</div>
 										<div className="mkt-tools">
@@ -540,7 +540,7 @@ export function FeaturesPage() {
 										["一个入口，按需启用", "按你想完成的事挑选能力，不必关心背后用的是什么技术"],
 										["Skill 与 MCP 都能装", "官方能力、第三方 MCP 服务、自定义能力，统一在同一个列表里管理"],
 										["兼容本机通用 Skill", "自动识别你电脑中已有的通用 Agent Skill，无需改写即可直接使用"],
-										["零成本迁移", "沿用你已经习惯的工作方式，把工作偏好平滑迁到 Astravia"],
+										["零成本迁移", "沿用你已经习惯的工作方式，把工作偏好平滑迁到 Centfox"],
 									].map(([title, desc]) => (
 										<li key={title}>
 											<Glyph icon={Check} size={12} className="bullet-list__ico" />
@@ -654,7 +654,7 @@ export function FeaturesPage() {
 									</div>
 									<ol className="code-lines">
 										{[
-											["import", ' { definePlugin } ', "from", ' "@astravia-org/plugin-sdk";'],
+											["import", ' { definePlugin } ', "from", ' "@centfox-org/plugin-sdk";'],
 										].map((row, index) => (
 											<li key={index}>
 												<span>
@@ -817,7 +817,7 @@ export function FeaturesPage() {
 							</li>
 						))}
 						<li className="tool-card reveal">
-							<ExternalLink href="https://docs.astravia.dev" className="tool-card__link">
+							<ExternalLink href="https://docs.centfox.dev" className="tool-card__link">
 								<span className="tool-card__ico" aria-hidden="true">
 									<Glyph icon={TOOL_CARD_ICONS["插件与 SDK"]} size={14} />
 								</span>

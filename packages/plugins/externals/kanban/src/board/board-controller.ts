@@ -1,4 +1,4 @@
-import { readJsonFile, writeJsonFile, type PluginContext } from "@astravia-org/plugin-sdk";
+import { readJsonFile, writeJsonFile, type PluginContext } from "@centfox-org/plugin-sdk";
 import {
 	addCard,
 	applyRunningSessions,

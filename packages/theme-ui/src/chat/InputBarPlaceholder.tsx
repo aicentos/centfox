@@ -1,4 +1,4 @@
-import { cn } from "@astravia-org/ui/utils";
+import { cn } from "@centfox-org/ui/utils";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useState, type JSX } from "react";
 

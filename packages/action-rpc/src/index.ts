@@ -1,12 +1,12 @@
 export { createActionRpcClient, createDebugRpcClient } from "./client.js";
 export {
 	ACTION_RPC_ENDPOINT_FILE_ENV,
-	ASTRAVIA_CONFIG_DIR_ENV,
-	ASTRAVIA_HOME_ENV,
+	CENTFOX_CONFIG_DIR_ENV,
+	CENTFOX_HOME_ENV,
 	DEFAULT_CONFIG_DIR_NAME,
 	getActionRpcEndpointFilePath,
-	getAstraviaConfigDirName,
-	getAstraviaHomePath,
+	getCentfoxConfigDirName,
+	getCentfoxHomePath,
 	readActionRpcEndpoint,
 } from "./endpoint-file.js";
 export { ActionRpcError } from "./errors.js";

@@ -68,6 +68,6 @@ export interface NewSessionHeroProps extends Omit<ComponentPropsWithoutRef<"div"
 	readonly identity?: NewSessionHeroIdentity | null;
 	readonly mounted: boolean;
 	readonly subtitle: string;
-	/** 接在问候语副标题末尾的内联内容（如「给 Astravia 点 Star」）；选中身份时不显示。 */
+	/** 接在问候语副标题末尾的内联内容（如「给 Centfox 点 Star」）；选中身份时不显示。 */
 	readonly subtitleTrailing?: ReactNode;
 }

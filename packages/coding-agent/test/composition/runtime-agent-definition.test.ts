@@ -1,9 +1,9 @@
-import { RuntimeAgentRuntime, type RuntimeAgentSessionDefinition } from "@astravia/runtime-core";
+import { RuntimeAgentRuntime, type RuntimeAgentSessionDefinition } from "@centfox/runtime-core";
 import {
 	type AgentFeatureDefinition,
 	PassthroughContextStrategy,
 	type RuntimeCapabilityDefinition,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import { describe, expect, it } from "vitest";
 import {
 	createCodingAgentRuntimeDefinition,

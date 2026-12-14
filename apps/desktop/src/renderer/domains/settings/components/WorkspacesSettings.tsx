@@ -1,7 +1,7 @@
 import { useAtom, useSetAtom } from "jotai";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, cn } from "@astravia-org/ui";
+import { Button, cn } from "@centfox-org/ui";
 import {
 	MAIN_SPACE,
 	MAIN_SPACE_ICON,
@@ -13,7 +13,7 @@ import {
 	type SpaceIcon,
 } from "@shared/store/spaces";
 import { confirmDialogAtom } from "@shared/store/ui-atoms";
-import { SettingSection } from "@astravia-org/theme-ui/settings";
+import { SettingSection } from "@centfox-org/theme-ui/settings";
 
 /**
  * 设置 → 工作空间。
@@ -98,11 +98,11 @@ export function WorkspacesSettings(): JSX.Element {
 						key={space.id}
 						className="flex items-center gap-2 border-b border-border px-5 py-3 last:border-b-0"
 						draggable
-						onDragStart={(event) => event.dataTransfer.setData("application/x-astravia-space", space.id)}
+						onDragStart={(event) => event.dataTransfer.setData("application/x-centfox-space", space.id)}
 						onDragOver={(event) => event.preventDefault()}
 						onDrop={(event) => {
 							event.preventDefault();
-							const source = event.dataTransfer.getData("application/x-astravia-space");
+							const source = event.dataTransfer.getData("application/x-centfox-space");
 							if (!source) return;
 							setSpaces((current) => reorderSpace(current, source, space.id));
 						}}

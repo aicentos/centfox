@@ -3,21 +3,21 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { app } from "electron";
 
-const APP_BUNDLE_NAME = "Astravia Computer Use.app";
-const EXECUTABLE_NAME = "Astravia Computer Use";
+const APP_BUNDLE_NAME = "Centfox Computer Use.app";
+const EXECUTABLE_NAME = "Centfox Computer Use";
 
 /** helper 的 CFBundleIdentifier，必须与 scripts/build-appshot-helper.js 的 BUNDLE_ID 一致。 */
-export const APPSHOT_HELPER_BUNDLE_ID = "com.astravia.desktop.computer-use";
+export const APPSHOT_HELPER_BUNDLE_ID = "com.aicentos.centfox.computer-use";
 
 /**
- * Resolve the absolute path to the `Astravia Computer Use.app` bundle (macOS only).
+ * Resolve the absolute path to the `Centfox Computer Use.app` bundle (macOS only).
  *
  * In packaged builds the bundle lives under
- *   <Resources>/appshot/Astravia Computer Use.app
+ *   <Resources>/appshot/Centfox Computer Use.app
  * (staged by scripts/prepare-pack.js via extraResources).
  *
  * In dev mode (`!app.isPackaged`) we fall back to
- *   <apps/desktop>/resources/appshot/bin/Astravia Computer Use.app
+ *   <apps/desktop>/resources/appshot/bin/Centfox Computer Use.app
  * which scripts/build-appshot-helper.js compiles as part of `bun run dev`.
  * We resolve relative to `process.cwd()`, which is `apps/desktop`
  * when running via `bun run dev` (same trick as im-host/binary-resolver.ts;
@@ -31,7 +31,7 @@ export function resolveHelperAppBundlePath(): string {
 
 /**
  * Resolve the absolute path to the helper's Mach-O executable inside
- * `Astravia Computer Use.app`.
+ * `Centfox Computer Use.app`.
  *
  * Throws if the resolved path does not exist on disk so the caller can
  * surface a precise error instead of failing later in spawn.
@@ -42,7 +42,7 @@ export function resolveAppshotHelperBinary(): string {
 	if (!existsSync(fullPath)) {
 		throw new Error(
 			`appshot helper binary not found at ${fullPath}. ` +
-				`Run 'node scripts/build-appshot-helper.js' in apps/desktop, or rebuild Astravia.app.`,
+				`Run 'node scripts/build-appshot-helper.js' in apps/desktop, or rebuild Centfox.app.`,
 		);
 	}
 

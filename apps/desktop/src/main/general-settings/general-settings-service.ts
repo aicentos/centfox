@@ -5,7 +5,7 @@ import type {
 	NotificationsSettingInput,
 	SandboxCapabilitySnapshot,
 	WorkspaceSettingInput,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 import {
 	type DesktopConfig,
 	type DesktopConfigUpdater,

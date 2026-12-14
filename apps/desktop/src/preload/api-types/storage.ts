@@ -3,7 +3,7 @@ import type { StorageCleanFailure, StorageCleanResult, StorageScan } from "../..
 export type { StorageCandidate, StorageCleanResult, StorageNode, StorageScan } from "../../shared/storage.js";
 
 export interface DesktopStorageApi {
-	/** 完整扫描 Astravia 数据目录，通常需要数秒到十几秒。 */
+	/** 完整扫描 Centfox 数据目录，通常需要数秒到十几秒。 */
 	scan(): Promise<StorageScan>;
 	/** 最近一次仍然有效的扫描；没有时为 null。 */
 	getLastScan(): Promise<StorageScan | null>;

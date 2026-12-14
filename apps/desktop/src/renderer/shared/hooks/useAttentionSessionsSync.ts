@@ -12,11 +12,11 @@ export function useAttentionSessionsSync(): void {
 	useEffect(() => {
 		let cancelled = false;
 		let receivedEvent = false;
-		const unsubscribe = window.astravia.notification.onAttentionSessionsChanged((paths) => {
+		const unsubscribe = window.centfox.notification.onAttentionSessionsChanged((paths) => {
 			receivedEvent = true;
 			setAttentionPaths(new Set(paths));
 		});
-		void window.astravia.notification
+		void window.centfox.notification
 			.listAttentionSessions()
 			.then((paths) => {
 				if (!cancelled && !receivedEvent) setAttentionPaths(new Set(paths));

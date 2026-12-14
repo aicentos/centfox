@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PluginFileExplorerEntry } from "@astravia-org/plugin-sdk";
+import type { PluginFileExplorerEntry } from "@centfox-org/plugin-sdk";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { awaitCommandsIdle, gitAsync, gitOk, runAsync } from "./git-run";
 import { parseStatus } from "../src/git/parseStatus";
@@ -18,7 +18,7 @@ function entry(path: string, isDirectory = false): PluginFileExplorerEntry {
 }
 
 beforeEach(async () => {
-	root = mkdtempSync(join(tmpdir(), "astravia-status-badges-"));
+	root = mkdtempSync(join(tmpdir(), "centfox-status-badges-"));
 	await git("init", "-b", "main");
 	await git("config", "user.name", "Fixture");
 	await git("config", "user.email", "fixture@example.com");

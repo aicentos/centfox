@@ -1,4 +1,4 @@
-import { SplashPanel, SplashStep } from "@astravia-org/theme-ui/overlays";
+import { SplashPanel, SplashStep } from "@centfox-org/theme-ui/overlays";
 import { useTranslation } from "react-i18next";
 import { AddProjectGitStep } from "./AddProjectGitStep";
 import { AddProjectNameStep } from "./AddProjectNameStep";

@@ -1,4 +1,4 @@
-import type { Api, Model, OpenAICompletionsCompat, OpenAIResponsesCompat } from "@astravia/ai";
+import type { Api, Model, OpenAICompletionsCompat, OpenAIResponsesCompat } from "@centfox/ai";
 import {
 	type CodingAgentConfigurationValueResolver,
 	literalCodingAgentConfigurationValueResolver,

@@ -71,7 +71,7 @@ it("subscribes through the renderer bridge, samples the real host, then stops ca
 		location: {
 			search: "?target=ws%3A%2F%2Ftest.invalid&sessionId=pairing_0123456789abcdefghijklmnop&screen=demand",
 		},
-		astraviaRemoteDesktop: {
+		centfoxRemoteDesktop: {
 			onControlSend: () => () => undefined,
 			onScreen: (callback: typeof screen) => {
 				screen = callback;

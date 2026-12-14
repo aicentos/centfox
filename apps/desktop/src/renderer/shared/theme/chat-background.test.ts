@@ -28,7 +28,7 @@ describe("聊天背景", () => {
 	});
 
 	it("存了别处写进来的脏值时回落到默认的「涂鸦」，而不是画不出东西", () => {
-		window.localStorage.setItem("astravia-chat-background", "not-a-background");
+		window.localStorage.setItem("centfox-chat-background", "not-a-background");
 
 		expect(isChatBackgroundId("not-a-background")).toBe(false);
 		expect(getStoredChatBackgroundId()).toBe("doodle");

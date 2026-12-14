@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"astravia-im-gateway/internal/command"
-	"astravia-im-gateway/internal/router"
-	"astravia-im-gateway/internal/state"
-	"astravia-im-gateway/internal/transport/mock"
+	"centfox-im-gateway/internal/command"
+	"centfox-im-gateway/internal/router"
+	"centfox-im-gateway/internal/state"
+	"centfox-im-gateway/internal/transport/mock"
 )
 
 // TestEndToEnd_MockTransport_HelpCommand wires a mock transport ↔ router ↔
@@ -27,7 +27,7 @@ func TestEndToEnd_MockTransport_HelpCommand(t *testing.T) {
 
 	tr := mock.New(mock.Options{In: in, Out: out})
 
-	r := router.New(tr, command.NewRouter(), &noopStore{}, nil, "/home/u/.astravia/conversation")
+	r := router.New(tr, command.NewRouter(), &noopStore{}, nil, "/home/u/.centfox/conversation")
 	defer r.Shutdown()
 
 	ctx, cancel := context.WithCancel(context.Background())

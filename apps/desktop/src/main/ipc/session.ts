@@ -7,15 +7,15 @@ import type {
 	CodingAgentQuestionResult,
 	CodingAgentSandboxAuthorizationDecision,
 	CodingAgentSandboxAuthorizationFunctionRequest,
-} from "@astravia/coding-agent/function-extensions";
+} from "@centfox/coding-agent/function-extensions";
 import type {
 	AgentPluginContinuationInvocation,
 	AgentPluginContinuationResult,
 	AgentPluginHandlerResult,
 	AgentPluginSystemPromptInvocation,
 	AgentPluginToolInvocation,
-} from "@astravia/coding-agent/plugin-runtime";
-import { DEFAULT_PERSONA_ID, PERSONAS } from "@astravia/coding-agent/profile";
+} from "@centfox/coding-agent/plugin-runtime";
+import { DEFAULT_PERSONA_ID, PERSONAS } from "@centfox/coding-agent/profile";
 import {
 	CODING_AGENT_BACKGROUND_TASK_KILL,
 	CODING_AGENT_BACKGROUND_TASKS_OBSERVATION,
@@ -32,12 +32,12 @@ import {
 	CODING_AGENT_TODO_OBSERVATION,
 	CODING_AGENT_TODO_READ,
 	isCodingAgentPermissionMode,
-} from "@astravia/coding-agent/session-extensions";
-import type { SessionEvent, SessionExecutionMode, SettingsPatch } from "@astravia/runtime-core";
-import { sessionExtensionObservation } from "@astravia/runtime-core/session-extensions";
-import { assertProjectSupportsExecutionMode, isUnavailableModel } from "@astravia/runtime-desktop";
-import { isMcpJsonValue, type McpJsonObject } from "@astravia/runtime-mcp";
-import { readSessionHistoryTail, SESSION_PREVIEW_TAIL_BYTES } from "@astravia/runtime-node/conversation";
+} from "@centfox/coding-agent/session-extensions";
+import type { SessionEvent, SessionExecutionMode, SettingsPatch } from "@centfox/runtime-core";
+import { sessionExtensionObservation } from "@centfox/runtime-core/session-extensions";
+import { assertProjectSupportsExecutionMode, isUnavailableModel } from "@centfox/runtime-desktop";
+import { isMcpJsonValue, type McpJsonObject } from "@centfox/runtime-mcp";
+import { readSessionHistoryTail, SESSION_PREVIEW_TAIL_BYTES } from "@centfox/runtime-node/conversation";
 import { BrowserWindow, ipcMain, type WebContents } from "electron";
 import { type HistoryCursor, historyDelta } from "../../shared/history-delta.js";
 import type { DesktopMcpAppResourceRead, DesktopMcpAppToolCall } from "../../shared/mcp-app.js";
@@ -169,110 +169,110 @@ const pluginLog = getAppLogger("plugin");
 const ABORT_REPLY_DEADLINE_MS = 6_000;
 
 const CHANNELS = {
-	CREATE: "astravia:session:create",
-	LIST_PROJECTS: "astravia:session:list-projects",
-	LIST_SESSIONS: "astravia:session:list-sessions",
-	SESSIONS_CHANGED: "astravia:session:sessions-changed",
-	PROMPT: "astravia:session:prompt",
-	CONTINUE: "astravia:session:continue",
-	ABORT: "astravia:session:abort",
-	QUEUE_STATE: "astravia:session:queue-state",
-	QUEUE_CONTEXT_COMPACTION: "astravia:session:queue-context-compaction",
-	QUEUE_REMOVE: "astravia:session:queue-remove",
-	QUEUE_RECALL: "astravia:session:queue-recall",
-	QUEUE_REORDER: "astravia:session:queue-reorder",
-	QUEUE_SEND_NOW: "astravia:session:queue-send-now",
-	QUEUE_GUIDE: "astravia:session:queue-guide",
-	QUEUE_RESUME: "astravia:session:queue-resume",
-	QUEUE_CLEAR: "astravia:session:queue-clear",
-	CLEAR_TODOS: "astravia:session:clear-todos",
-	SUBSCRIBE: "astravia:session:subscribe",
-	ATTACH: "astravia:session:attach",
-	UNSUBSCRIBE: "astravia:session:unsubscribe",
-	UPDATE_SETTINGS: "astravia:session:update-settings",
-	SET_EXECUTION_MODE: "astravia:session:set-execution-mode",
-	SET_GLOBAL_EXECUTION_MODE: "astravia:session:set-global-execution-mode",
+	CREATE: "centfox:session:create",
+	LIST_PROJECTS: "centfox:session:list-projects",
+	LIST_SESSIONS: "centfox:session:list-sessions",
+	SESSIONS_CHANGED: "centfox:session:sessions-changed",
+	PROMPT: "centfox:session:prompt",
+	CONTINUE: "centfox:session:continue",
+	ABORT: "centfox:session:abort",
+	QUEUE_STATE: "centfox:session:queue-state",
+	QUEUE_CONTEXT_COMPACTION: "centfox:session:queue-context-compaction",
+	QUEUE_REMOVE: "centfox:session:queue-remove",
+	QUEUE_RECALL: "centfox:session:queue-recall",
+	QUEUE_REORDER: "centfox:session:queue-reorder",
+	QUEUE_SEND_NOW: "centfox:session:queue-send-now",
+	QUEUE_GUIDE: "centfox:session:queue-guide",
+	QUEUE_RESUME: "centfox:session:queue-resume",
+	QUEUE_CLEAR: "centfox:session:queue-clear",
+	CLEAR_TODOS: "centfox:session:clear-todos",
+	SUBSCRIBE: "centfox:session:subscribe",
+	ATTACH: "centfox:session:attach",
+	UNSUBSCRIBE: "centfox:session:unsubscribe",
+	UPDATE_SETTINGS: "centfox:session:update-settings",
+	SET_EXECUTION_MODE: "centfox:session:set-execution-mode",
+	SET_GLOBAL_EXECUTION_MODE: "centfox:session:set-global-execution-mode",
 	/** 设置「新会话默认工作模式」。不影响任何已存在会话：mode 在会话创建时固化。 */
-	SET_GLOBAL_AGENT_MODE: "astravia:session:set-global-agent-mode",
+	SET_GLOBAL_AGENT_MODE: "centfox:session:set-global-agent-mode",
 	/** 默认工作模式已变更；仅用于各窗口新会话页 toggle 的显示同步，不改变任何活跃会话的行为。 */
-	AGENT_MODE_CHANGED: "astravia:session:agent-mode-changed",
-	GET_STATE: "astravia:session:get-state",
-	GET_MESSAGES: "astravia:session:get-messages",
-	DELETE: "astravia:session:delete",
-	RENAME: "astravia:session:rename",
-	AUTO_TITLE: "astravia:session:auto-title",
-	NEXT_PROMPT_SUGGESTIONS: "astravia:session:next-prompt-suggestions",
-	DISPOSE: "astravia:session:dispose",
-	GET_FULL_HISTORY: "astravia:session:get-full-history",
+	AGENT_MODE_CHANGED: "centfox:session:agent-mode-changed",
+	GET_STATE: "centfox:session:get-state",
+	GET_MESSAGES: "centfox:session:get-messages",
+	DELETE: "centfox:session:delete",
+	RENAME: "centfox:session:rename",
+	AUTO_TITLE: "centfox:session:auto-title",
+	NEXT_PROMPT_SUGGESTIONS: "centfox:session:next-prompt-suggestions",
+	DISPOSE: "centfox:session:dispose",
+	GET_FULL_HISTORY: "centfox:session:get-full-history",
 	// 增量历史：带上客户端已看到的游标，只回新增的尾部。与 GET_FULL_HISTORY 并存，
 	// 旧调用方（插件、老渲染层）继续走全量。
-	GET_HISTORY_SINCE: "astravia:session:get-history-since",
-	NAVIGATE_FOR_EDIT: "astravia:session:navigate-for-edit",
-	SWITCH_BRANCH: "astravia:session:switch-branch",
-	DELETE_MESSAGE: "astravia:session:delete-message",
-	REPLACE_LAST_USER_MESSAGE: "astravia:session:replace-last-user-message",
-	FORK_SESSION: "astravia:session:fork-session",
-	GET_SESSION_PATH: "astravia:session:get-session-path",
-	SET_GLOBAL_THINKING: "astravia:session:set-global-thinking-level",
-	GET_GLOBAL_THINKING: "astravia:session:get-global-thinking-level",
-	GET_PERSONAS: "astravia:session:get-personas",
-	GET_AGENT_MODES: "astravia:session:get-agent-modes",
-	GET_PERSONALIZATION: "astravia:session:get-personalization",
-	SET_PERSONALIZATION: "astravia:session:set-personalization",
-	EVENT: "astravia:session:event",
-	QUESTION_REQUEST: "astravia:session:question-request",
-	QUESTION_LIST_PENDING: "astravia:session:question-list-pending",
-	QUESTION_LIST_PENDING_PATHS: "astravia:session:question-list-pending-paths",
-	QUESTION_RESOLVED: "astravia:session:question-resolved",
-	QUESTION_RESPONSE: "astravia:session:question-response",
-	PLAN_MODE_GET_STATE: "astravia:session:plan-mode-get-state",
-	PLAN_MODE_SET_PERMISSION_MODE: "astravia:session:plan-mode-set-permission-mode",
-	GOAL_GET_STATE: "astravia:session:goal-get-state",
-	GOAL_START: "astravia:session:goal-start",
-	GOAL_PAUSE: "astravia:session:goal-pause",
-	GOAL_RESUME: "astravia:session:goal-resume",
-	GOAL_CLEAR: "astravia:session:goal-clear",
-	PLAN_REVIEW_REQUEST: "astravia:session:plan-review-request",
-	PLAN_REVIEW_LIST_PENDING: "astravia:session:plan-review-list-pending",
-	PLAN_REVIEW_RESOLVED: "astravia:session:plan-review-resolved",
-	PLAN_REVIEW_RESPONSE: "astravia:session:plan-review-response",
-	MCP_ELICITATION_REQUEST: "astravia:session:mcp-elicitation-request",
-	MCP_ELICITATION_LIST_PENDING: "astravia:session:mcp-elicitation-list-pending",
-	MCP_ELICITATION_RESOLVED: "astravia:session:mcp-elicitation-resolved",
-	MCP_ELICITATION_RESPONSE: "astravia:session:mcp-elicitation-response",
-	MCP_TASKS_CHANGED: "astravia:session:mcp-tasks-changed",
-	MCP_TASKS_LIST: "astravia:session:mcp-tasks-list",
-	MCP_TASKS_CANCEL: "astravia:session:mcp-tasks-cancel",
-	MCP_TASKS_CLEAR_FINISHED: "astravia:session:mcp-tasks-clear-finished",
-	MCP_APP_SURFACE_GET: "astravia:session:mcp-app-surface-get",
-	MCP_APP_CALL_TOOL: "astravia:session:mcp-app-call-tool",
-	MCP_APP_READ_RESOURCE: "astravia:session:mcp-app-read-resource",
-	MCP_APP_RELEASE: "astravia:session:mcp-app-release",
-	SANDBOX_GRANT_REQUEST: "astravia:session:sandbox-grant-request",
-	SANDBOX_GRANT_RESPONSE: "astravia:session:sandbox-grant-response",
-	SANDBOX_GRANTS_LIST: "astravia:session:sandbox-grants-list",
-	SANDBOX_GRANTS_REVOKE: "astravia:session:sandbox-grants-revoke",
-	SANDBOX_GRANTS_REVOKE_ALL: "astravia:session:sandbox-grants-revoke-all",
-	BACKGROUND_TASKS_CLEAR_FINISHED: "astravia:session:background-tasks-clear-finished",
-	BACKGROUND_TASKS_KILL: "astravia:session:background-tasks-kill",
-	SUBAGENT_INTERRUPT: "astravia:session:subagent-interrupt",
-	LIST_RUNNING: "astravia:session:list-running",
+	GET_HISTORY_SINCE: "centfox:session:get-history-since",
+	NAVIGATE_FOR_EDIT: "centfox:session:navigate-for-edit",
+	SWITCH_BRANCH: "centfox:session:switch-branch",
+	DELETE_MESSAGE: "centfox:session:delete-message",
+	REPLACE_LAST_USER_MESSAGE: "centfox:session:replace-last-user-message",
+	FORK_SESSION: "centfox:session:fork-session",
+	GET_SESSION_PATH: "centfox:session:get-session-path",
+	SET_GLOBAL_THINKING: "centfox:session:set-global-thinking-level",
+	GET_GLOBAL_THINKING: "centfox:session:get-global-thinking-level",
+	GET_PERSONAS: "centfox:session:get-personas",
+	GET_AGENT_MODES: "centfox:session:get-agent-modes",
+	GET_PERSONALIZATION: "centfox:session:get-personalization",
+	SET_PERSONALIZATION: "centfox:session:set-personalization",
+	EVENT: "centfox:session:event",
+	QUESTION_REQUEST: "centfox:session:question-request",
+	QUESTION_LIST_PENDING: "centfox:session:question-list-pending",
+	QUESTION_LIST_PENDING_PATHS: "centfox:session:question-list-pending-paths",
+	QUESTION_RESOLVED: "centfox:session:question-resolved",
+	QUESTION_RESPONSE: "centfox:session:question-response",
+	PLAN_MODE_GET_STATE: "centfox:session:plan-mode-get-state",
+	PLAN_MODE_SET_PERMISSION_MODE: "centfox:session:plan-mode-set-permission-mode",
+	GOAL_GET_STATE: "centfox:session:goal-get-state",
+	GOAL_START: "centfox:session:goal-start",
+	GOAL_PAUSE: "centfox:session:goal-pause",
+	GOAL_RESUME: "centfox:session:goal-resume",
+	GOAL_CLEAR: "centfox:session:goal-clear",
+	PLAN_REVIEW_REQUEST: "centfox:session:plan-review-request",
+	PLAN_REVIEW_LIST_PENDING: "centfox:session:plan-review-list-pending",
+	PLAN_REVIEW_RESOLVED: "centfox:session:plan-review-resolved",
+	PLAN_REVIEW_RESPONSE: "centfox:session:plan-review-response",
+	MCP_ELICITATION_REQUEST: "centfox:session:mcp-elicitation-request",
+	MCP_ELICITATION_LIST_PENDING: "centfox:session:mcp-elicitation-list-pending",
+	MCP_ELICITATION_RESOLVED: "centfox:session:mcp-elicitation-resolved",
+	MCP_ELICITATION_RESPONSE: "centfox:session:mcp-elicitation-response",
+	MCP_TASKS_CHANGED: "centfox:session:mcp-tasks-changed",
+	MCP_TASKS_LIST: "centfox:session:mcp-tasks-list",
+	MCP_TASKS_CANCEL: "centfox:session:mcp-tasks-cancel",
+	MCP_TASKS_CLEAR_FINISHED: "centfox:session:mcp-tasks-clear-finished",
+	MCP_APP_SURFACE_GET: "centfox:session:mcp-app-surface-get",
+	MCP_APP_CALL_TOOL: "centfox:session:mcp-app-call-tool",
+	MCP_APP_READ_RESOURCE: "centfox:session:mcp-app-read-resource",
+	MCP_APP_RELEASE: "centfox:session:mcp-app-release",
+	SANDBOX_GRANT_REQUEST: "centfox:session:sandbox-grant-request",
+	SANDBOX_GRANT_RESPONSE: "centfox:session:sandbox-grant-response",
+	SANDBOX_GRANTS_LIST: "centfox:session:sandbox-grants-list",
+	SANDBOX_GRANTS_REVOKE: "centfox:session:sandbox-grants-revoke",
+	SANDBOX_GRANTS_REVOKE_ALL: "centfox:session:sandbox-grants-revoke-all",
+	BACKGROUND_TASKS_CLEAR_FINISHED: "centfox:session:background-tasks-clear-finished",
+	BACKGROUND_TASKS_KILL: "centfox:session:background-tasks-kill",
+	SUBAGENT_INTERRUPT: "centfox:session:subagent-interrupt",
+	LIST_RUNNING: "centfox:session:list-running",
 	/** 有会话在跑的项目 cwd 列表；会话路径无法反推项目，见处理器上的说明。 */
-	LIST_RUNNING_CWDS: "astravia:session:list-running-cwds",
-	RUNNING_CHANGED: "astravia:session:running-changed",
+	LIST_RUNNING_CWDS: "centfox:session:list-running-cwds",
+	RUNNING_CHANGED: "centfox:session:running-changed",
 	// 某 session 是否有待回答的 ask_user_question；广播给所有窗口（侧栏 + 快捷面板）。
-	PENDING_QUESTION_CHANGED: "astravia:session:pending-question-changed",
-	CLEAR_DEFAULT_CONVERSATION: "astravia:session:clear-default-conversation",
-	CLEAR_DEFAULT_ARTIFACTS: "astravia:session:clear-default-artifacts",
+	PENDING_QUESTION_CHANGED: "centfox:session:pending-question-changed",
+	CLEAR_DEFAULT_CONVERSATION: "centfox:session:clear-default-conversation",
+	CLEAR_DEFAULT_ARTIFACTS: "centfox:session:clear-default-artifacts",
 	// Read-only viewer for sessions we don't want to (or can't) take the
 	// write lock on — currently IM sessions,. The viewer
 	// reads the .jsonl directly and tails fs.watch for new entries.
-	VIEWER_OPEN: "astravia:session:viewer-open",
+	VIEWER_OPEN: "centfox:session:viewer-open",
 	/** 只读文件尾部做首屏预览；完整历史随后仍走 VIEWER_OPEN。 */
-	VIEWER_OPEN_TAIL: "astravia:session:viewer-open-tail",
-	VIEWER_SUBSCRIBE: "astravia:session:viewer-subscribe",
-	VIEWER_UNSUBSCRIBE: "astravia:session:viewer-unsubscribe",
-	VIEWER_EVENT: "astravia:session:viewer-event",
+	VIEWER_OPEN_TAIL: "centfox:session:viewer-open-tail",
+	VIEWER_SUBSCRIBE: "centfox:session:viewer-subscribe",
+	VIEWER_UNSUBSCRIBE: "centfox:session:viewer-unsubscribe",
+	VIEWER_EVENT: "centfox:session:viewer-event",
 	PLUGIN_TOOL_REQUEST: PLUGIN_CONTRIBUTION_CHANNELS.TOOL_REQUEST,
 	PLUGIN_TOOL_RESPONSE: PLUGIN_CONTRIBUTION_CHANNELS.TOOL_RESPONSE,
 	PLUGIN_HOST_READY: PLUGIN_CONTRIBUTION_CHANNELS.HOST_READY,
@@ -1396,7 +1396,7 @@ export function registerSessionIpc(webContents: WebContents): () => void {
 	 *
 	 * 为什么不让调用方拿 LIST_RUNNING 的路径自己反推：会话文件默认落在
 	 * `<agentDir>/sessions/--编码后的 cwd--/` 下，而那个编码把 `/`、`\`、`:` 全压成 `-`
-	 * 且不可逆，`my-project` 与 `my/project` 会撞进同一个分片；`<cwd>/.astravia/sessions`
+	 * 且不可逆，`my-project` 与 `my/project` 会撞进同一个分片；`<cwd>/.centfox/sessions`
 	 * 等别的布局也同时存在。唯一可靠的来源是会话头里的 cwd。
 	 * 运行中的会话通常只有个位数，逐个读头的代价可以忽略。
 	 */
@@ -1409,8 +1409,8 @@ export function registerSessionIpc(webContents: WebContents): () => void {
 
 	ipcMain.handle(CHANNELS.CLEAR_DEFAULT_CONVERSATION, async (_event, scope: unknown) => {
 		// 物理分家后每个 scope 对应一个独立 cwd，互不干扰：
-		// - "conversation"：清桌面「对话」cwd 下 .astravia/sessions 内的全部会话（保留产物）
-		// - "claw"：清 IM cwd 下 .astravia/sessions 内的全部会话（保留产物）
+		// - "conversation"：清桌面「对话」cwd 下 .centfox/sessions 内的全部会话（保留产物）
+		// - "claw"：清 IM cwd 下 .centfox/sessions 内的全部会话（保留产物）
 		if (scope !== "conversation" && scope !== "claw") {
 			throw new Error("Invalid scope for clearDefaultConversation");
 		}
@@ -1460,7 +1460,7 @@ export function registerSessionIpc(webContents: WebContents): () => void {
 	});
 
 	ipcMain.handle(CHANNELS.CLEAR_DEFAULT_ARTIFACTS, async (_event, scope: unknown) => {
-		// 清空「对话」或 Claw cwd 下的产物文件（保留 .astravia 目录，会话不受影响）。
+		// 清空「对话」或 Claw cwd 下的产物文件（保留 .centfox 目录，会话不受影响）。
 		// UUID 子目录 *就是* session 的运行 cwd，不能整目录删除——否则 header
 		// 仍指向该路径，重开/编辑后 bash、文件树全部 ENOENT。只清空目录内容并保留壳。
 		if (scope !== "conversation" && scope !== "claw") {
@@ -1476,7 +1476,7 @@ export function registerSessionIpc(webContents: WebContents): () => void {
 		}
 		await Promise.all(
 			entries
-				.filter((entry) => entry.name !== ".astravia")
+				.filter((entry) => entry.name !== ".centfox")
 				.map(async (entry) => {
 					const full = join(targetCwd, entry.name);
 					if (entry.isDirectory() && isSessionArtifactDirName(entry.name)) {

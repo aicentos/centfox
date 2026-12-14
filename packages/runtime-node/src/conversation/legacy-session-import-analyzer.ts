@@ -8,4 +8,4 @@ export {
 	type LegacySessionImportIssueCode,
 	type RepresentableLegacySessionImportAnalysis,
 	type UnrepresentableLegacySessionImportAnalysis,
-} from "@astravia/runtime-storage/conversation";
+} from "@centfox/runtime-storage/conversation";

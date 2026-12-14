@@ -28,17 +28,17 @@ function isUserMessageClipboardWriteRequest(value: unknown): value is UserMessag
  * native clipboard because `ClipboardItem` support varies by platform.
  */
 export function registerClipboardIpc(): () => void {
-	ipcMain.handle("astravia:clipboard:write-image", async (_event, dataUrl: unknown): Promise<void> => {
+	ipcMain.handle("centfox:clipboard:write-image", async (_event, dataUrl: unknown): Promise<void> => {
 		if (typeof dataUrl !== "string") throw new Error("Invalid image data URL");
 		writeClipboardImage(dataUrl);
 	});
-	ipcMain.handle("astravia:clipboard:write-user-message", async (_event, request: unknown): Promise<void> => {
+	ipcMain.handle("centfox:clipboard:write-user-message", async (_event, request: unknown): Promise<void> => {
 		if (!isUserMessageClipboardWriteRequest(request)) {
 			throw new Error("Invalid user message clipboard request");
 		}
 		await writeUserMessageClipboard(request);
 	});
-	ipcMain.handle("astravia:clipboard:paste-user-message", async (_event, sessionId: unknown) => {
+	ipcMain.handle("centfox:clipboard:paste-user-message", async (_event, sessionId: unknown) => {
 		if (typeof sessionId !== "string" || sessionId.trim().length === 0) {
 			throw new Error("Invalid clipboard image cache session");
 		}
@@ -46,8 +46,8 @@ export function registerClipboardIpc(): () => void {
 	});
 
 	return () => {
-		ipcMain.removeHandler("astravia:clipboard:write-image");
-		ipcMain.removeHandler("astravia:clipboard:write-user-message");
-		ipcMain.removeHandler("astravia:clipboard:paste-user-message");
+		ipcMain.removeHandler("centfox:clipboard:write-image");
+		ipcMain.removeHandler("centfox:clipboard:write-user-message");
+		ipcMain.removeHandler("centfox:clipboard:paste-user-message");
 	};
 }

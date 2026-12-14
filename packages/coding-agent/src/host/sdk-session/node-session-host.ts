@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { dirname, join } from "node:path";
-import { buildDefaultHookConfigLayers } from "@astravia/ecosystem-adapter";
+import { buildDefaultHookConfigLayers } from "@centfox/ecosystem-adapter";
 import {
 	SessionExtensionFunctionRegistry,
 	type SessionExtensionFunctionSource,
-} from "@astravia/runtime-core/session-extensions";
-import { createMcpToolResultPolicy, EMPTY_MCP_CONFIG_SOURCE, type McpServerSupervisor } from "@astravia/runtime-mcp";
-import { nodeModelInputImageProcessor, nodeWorkspaceFactsFileSource } from "@astravia/runtime-node/coding";
+} from "@centfox/runtime-core/session-extensions";
+import { createMcpToolResultPolicy, EMPTY_MCP_CONFIG_SOURCE, type McpServerSupervisor } from "@centfox/runtime-mcp";
+import { nodeModelInputImageProcessor, nodeWorkspaceFactsFileSource } from "@centfox/runtime-node/coding";
 import {
 	createLoopbackSessionAffinityStream,
 	createNodeHtmlExportFileAdapters,
@@ -16,9 +16,9 @@ import {
 	NodeTransactionalTextStorage,
 	nodeConfigurationValueResolver,
 	nodeSyncTextFileSource,
-} from "@astravia/runtime-node/host";
-import { createNodeMcpSupervisor } from "@astravia/runtime-node/mcp";
-import { createLangfuseRuntimeTracerFromEnv } from "@astravia/runtime-telemetry/langfuse";
+} from "@centfox/runtime-node/host";
+import { createNodeMcpSupervisor } from "@centfox/runtime-node/mcp";
+import { createLangfuseRuntimeTracerFromEnv } from "@centfox/runtime-telemetry/langfuse";
 import { createCodingAgentCompactionExtensionRuntime } from "../../adapters/extensions/compaction-extension-adapter.js";
 import { createCodingAgentAuthRuntime } from "../../auth/index.js";
 import { createCodingAgentMemoryRolloverRuntime } from "../../composition/memory-runtime.js";
@@ -38,7 +38,7 @@ import { resolveCodingAgentSessionDir } from "../coding-agent-session-storage.js
 import { createCodingAgentExtensionEventHost } from "../extensions/event-host.js";
 import {
 	getAgentDir,
-	getAstraviaHomePath,
+	getCentfoxHomePath,
 	getExportTemplateDir,
 	getKnowledgeDir,
 	getProjectMemoryPath,
@@ -182,7 +182,7 @@ async function createCodingAgentSdkSessionComposition(
 							description: template.description,
 							content: template.content,
 							source: "sdk",
-							filePath: template.filePath ?? join(cwd, ".astravia", "sdk-prompts", `${template.name}.md`),
+							filePath: template.filePath ?? join(cwd, ".centfox", "sdk-prompts", `${template.name}.md`),
 						})),
 					],
 				})
@@ -254,9 +254,9 @@ async function createCodingAgentSdkSessionComposition(
 			createToolEnvironment: createCodingAgentNodeToolEnvironment,
 			createSessionExecutionEnvironment: createCodingAgentNodeSessionExecutionEnvironment,
 			codingToolResultPolicy: createCodingAgentCodingToolResultPolicy({ artifactStore: resultArtifacts.coding }),
-			ocrMaxConcurrent: resolvePositiveInteger(process.env.ASTRAVIA_KB_OCR_CONCURRENCY),
+			ocrMaxConcurrent: resolvePositiveInteger(process.env.CENTFOX_KB_OCR_CONCURRENCY),
 			knowledgeRuntime:
-				process.env.ASTRAVIA_KNOWLEDGE_DISABLED === "1" ? undefined : createNodeKnowledgeRuntime(getKnowledgeDir()),
+				process.env.CENTFOX_KNOWLEDGE_DISABLED === "1" ? undefined : createNodeKnowledgeRuntime(getKnowledgeDir()),
 			createMemoryRolloverRuntime: (memoryOptions) => {
 				const memoryFile = memoryOptions.memoryFile ?? getProjectMemoryPath(memoryOptions.cwd);
 				const userMemoryFile = getUserMemoryPath();
@@ -280,7 +280,7 @@ async function createCodingAgentSdkSessionComposition(
 			agentDir,
 			scenario: options.scenario,
 			activation,
-			hookConfigLayers: buildDefaultHookConfigLayers({ cwd, astraviaHome: getAstraviaHomePath() }),
+			hookConfigLayers: buildDefaultHookConfigLayers({ cwd, centfoxHome: getCentfoxHomePath() }),
 			additionalHookAdapterFactories: options.additionalHookAdapterFactories,
 			enableSubagents: options.enableSubagents,
 			createSubagentId: randomUUID,
@@ -292,7 +292,7 @@ async function createCodingAgentSdkSessionComposition(
 			tracing: {
 				captureContent: true,
 				detail: "standard",
-				traceName: options.tracingTraceName ?? process.env.ASTRAVIA_TRACING_TRACE_NAME ?? "coding-agent run",
+				traceName: options.tracingTraceName ?? process.env.CENTFOX_TRACING_TRACE_NAME ?? "coding-agent run",
 				metadata: {
 					...options.tracingMetadata,
 					app: "coding-agent",

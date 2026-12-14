@@ -1,6 +1,6 @@
 import { useState, type JSX, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { cn, Popover, PopoverContent, PopoverTrigger, SELECT_PANEL_CLASS, SELECT_TRIGGER_CLASS } from "@astravia-org/ui";
+import { cn, Popover, PopoverContent, PopoverTrigger, SELECT_PANEL_CLASS, SELECT_TRIGGER_CLASS } from "@centfox-org/ui";
 
 /**
  * 设置页 motion 下拉（对齐原 Agent 人设）。
@@ -8,7 +8,7 @@ import { cn, Popover, PopoverContent, PopoverTrigger, SELECT_PANEL_CLASS, SELECT
  * 不用 Radix Select 的条件 Content：SelectValue 依赖已挂载 Item 把文案 portal
  * 到触发器，Content 关闭卸载后触发器会空白。本组件用 Popover + 显式 label。
  *
- * 视觉与 `@astravia-org/ui` Select 默认皮一致。
+ * 视觉与 `@centfox-org/ui` Select 默认皮一致。
  * 仅保留面板极轻淡入（无缩放/位移），选项列表不再逐项 stagger。
  */
 
@@ -52,7 +52,7 @@ export function MotionSelect({
 					aria-label={ariaLabel}
 					disabled={disabled}
 					className={cn(
-						// 与 @astravia-org/ui SelectTrigger 同皮（皮肤常量见 packages/ui/src/select.tsx）
+						// 与 @centfox-org/ui SelectTrigger 同皮（皮肤常量见 packages/ui/src/select.tsx）
 						"flex h-8 w-fit items-center justify-between gap-1.5 rounded-lg px-2.5 text-[12px] font-medium whitespace-nowrap transition-colors outline-none",
 						SELECT_TRIGGER_CLASS,
 						"disabled:cursor-not-allowed disabled:opacity-50",
@@ -103,7 +103,7 @@ export function MotionSelect({
 											onValueChange(option.value);
 										}}
 										className={cn(
-											// 与 @astravia-org/ui SelectItem / 原 Agent 菜单项同皮
+											// 与 @centfox-org/ui SelectItem / 原 Agent 菜单项同皮
 											"flex w-full items-center gap-2 rounded-md px-2 py-[5px] text-[12px] font-medium transition-colors outline-none",
 											"disabled:pointer-events-none disabled:opacity-50",
 											isSelected

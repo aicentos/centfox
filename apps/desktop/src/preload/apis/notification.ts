@@ -4,12 +4,12 @@ import type { DesktopApi } from "../api.js";
 import { onIpcEvent } from "./helper.js";
 
 const NOTIFICATION_CHANNELS = {
-	SET_FOREGROUND: "astravia:notification:set-foreground-session",
-	NAVIGATE: "astravia:notification:navigate",
-	SOUND: "astravia:notification:sound",
-	LIST_ATTENTION: "astravia:notification:list-attention-sessions",
-	MARK_SESSIONS_SEEN: "astravia:notification:mark-sessions-seen",
-	ATTENTION_CHANGED: "astravia:notification:attention-sessions-changed",
+	SET_FOREGROUND: "centfox:notification:set-foreground-session",
+	NAVIGATE: "centfox:notification:navigate",
+	SOUND: "centfox:notification:sound",
+	LIST_ATTENTION: "centfox:notification:list-attention-sessions",
+	MARK_SESSIONS_SEEN: "centfox:notification:mark-sessions-seen",
+	ATTENTION_CHANGED: "centfox:notification:attention-sessions-changed",
 } as const;
 
 export function createNotificationApi(ipc: IpcRenderer): Pick<DesktopApi, "notification"> {

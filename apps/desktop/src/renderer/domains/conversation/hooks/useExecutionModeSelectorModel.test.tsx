@@ -15,7 +15,7 @@ describe("执行模式选择器", () => {
 		// 可用性状态在模块级（设置页与选择器共用一份），用例间必须重置：
 		// 否则上一条的结论会被下一条继承。
 		resetSandboxAvailabilityForTest();
-		(window as unknown as { astravia: unknown }).astravia = {
+		(window as unknown as { centfox: unknown }).centfox = {
 			config: { get: vi.fn(async () => ({ sandbox: { status: "available" } })) },
 		};
 	});
@@ -47,7 +47,7 @@ describe("执行模式选择器", () => {
 	it("沙箱能力还在探测（unknown）时不提供可点的沙箱选项", async () => {
 		// Windows 的宿主探测最长 10 秒，开机第一次打开面板读到的就是 unknown。
 		// 若把它当成可用，用户点了会被主进程拒绝并回滚——表现为「切了没反应」。
-		(window as unknown as { astravia: unknown }).astravia = {
+		(window as unknown as { centfox: unknown }).centfox = {
 			config: { get: vi.fn(async () => ({ sandbox: { status: "unknown", platform: "win32" } })) },
 		};
 		const { result } = renderHook(() =>
@@ -63,7 +63,7 @@ describe("执行模式选择器", () => {
 		// 用可变状态而不是「第几次调用」：effect 在某些渲染模式下会被多调一次，
 		// 靠调用顺序写断言会天生不稳。
 		let status: "unknown" | "available" = "unknown";
-		(window as unknown as { astravia: unknown }).astravia = {
+		(window as unknown as { centfox: unknown }).centfox = {
 			config: { get: vi.fn(async () => ({ sandbox: { status, platform: "win32" } })) },
 		};
 

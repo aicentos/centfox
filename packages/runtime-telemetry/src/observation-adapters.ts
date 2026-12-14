@@ -1,12 +1,12 @@
 import type {
 	AgentObservationLevel as RuntimeObservationLevel,
 	AgentTracer as RuntimeTracer,
-} from "@astravia/agent-core";
+} from "@centfox/agent-core";
 import type {
 	RuntimeObservationLevel as HubObservationLevel,
 	RuntimeObservationPort,
 	RuntimeObservationRecord,
-} from "@astravia/runtime-core/observation";
+} from "@centfox/runtime-core/observation";
 import type { RuntimeLogger } from "./logger.js";
 
 export interface RuntimeObservationLoggerPortOptions {

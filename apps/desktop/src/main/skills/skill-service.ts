@@ -1,8 +1,8 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, sep } from "node:path";
-import { getAstraviaHomePath } from "@astravia/action-rpc";
-import { resolvePluginText } from "@astravia-org/plugin-sdk";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
+import { resolvePluginText } from "@centfox-org/plugin-sdk";
 import type { AppMonitorResourceOperation } from "../../preload/api-types/app-monitor.js";
 import type { SkillPresentation, SkillProvenance } from "../../preload/api-types/skills.js";
 import { resolveProvidedSkillPresentationIcon } from "../../shared/ability-presentation.js";
@@ -29,8 +29,8 @@ import { classifyListedSkill } from "./skill-list-policy.js";
 import { buildPluginSkillSources, findPluginSkillSource, resolvePluginSkillPresentation } from "./skill-provenance.js";
 
 const skillsLog = getAppLogger("skills");
-const skillsBaseDir = join(getAstraviaHomePath(), "skills");
-const manifestPath = join(getAstraviaHomePath(), "skills-manifest.json");
+const skillsBaseDir = join(getCentfoxHomePath(), "skills");
+const manifestPath = join(getCentfoxHomePath(), "skills-manifest.json");
 
 function isManagedSkillFile(filePath: string): boolean {
 	const path = relative(skillsBaseDir, filePath);

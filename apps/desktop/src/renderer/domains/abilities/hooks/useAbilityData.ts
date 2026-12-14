@@ -74,13 +74,13 @@ export function useAbilityData(): AbilityData {
 
 	const loadLocalState = useCallback(async () => {
 		return Promise.all([
-			window.astravia.abilities.getLedger(),
-			window.astravia.abilities.listLocalPresentations(),
-			window.astravia.skills.getMarketManifest(),
-			window.astravia.skills.list(),
+			window.centfox.abilities.getLedger(),
+			window.centfox.abilities.listLocalPresentations(),
+			window.centfox.skills.getMarketManifest(),
+			window.centfox.skills.list(),
 			// 能力市场不按工作模式过滤：另一模式下已装的插件仍要出现在「我的」。
-			window.astravia.plugins.listAll(),
-			window.astravia.abilities.getOpenMcpSetupStatus(),
+			window.centfox.plugins.listAll(),
+			window.centfox.abilities.getOpenMcpSetupStatus(),
 		]);
 	}, []);
 
@@ -102,7 +102,7 @@ export function useAbilityData(): AbilityData {
 
 			const local = loadLocalState();
 
-			// 市场浏览无需登录；有 token 时仍带上。lite 构建无 astravia 官方市场，
+			// 市场浏览无需登录；有 token 时仍带上。lite 构建无 centfox 官方市场，
 			// 只保留 github 开放市场（openMarketplaces）与本地来源。
 			const remote = cloudEnabled ? fetchMarketAbilities(token) : Promise.resolve([]);
 			const openResultPromise = loadOpen(forceOpenMarketplaceRefresh);

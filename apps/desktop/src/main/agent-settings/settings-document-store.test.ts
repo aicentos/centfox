@@ -13,14 +13,14 @@ describe("settings-document-store", () => {
 	let previousAgentDirectory: string | undefined;
 
 	beforeEach(() => {
-		previousAgentDirectory = process.env.ASTRAVIA_CODING_AGENT_DIR;
-		agentDirectory = mkdtempSync(join(tmpdir(), "astravia-settings-"));
-		process.env.ASTRAVIA_CODING_AGENT_DIR = agentDirectory;
+		previousAgentDirectory = process.env.CENTFOX_CODING_AGENT_DIR;
+		agentDirectory = mkdtempSync(join(tmpdir(), "centfox-settings-"));
+		process.env.CENTFOX_CODING_AGENT_DIR = agentDirectory;
 	});
 
 	afterEach(() => {
-		if (previousAgentDirectory === undefined) delete process.env.ASTRAVIA_CODING_AGENT_DIR;
-		else process.env.ASTRAVIA_CODING_AGENT_DIR = previousAgentDirectory;
+		if (previousAgentDirectory === undefined) delete process.env.CENTFOX_CODING_AGENT_DIR;
+		else process.env.CENTFOX_CODING_AGENT_DIR = previousAgentDirectory;
 		rmSync(agentDirectory, { recursive: true, force: true });
 	});
 

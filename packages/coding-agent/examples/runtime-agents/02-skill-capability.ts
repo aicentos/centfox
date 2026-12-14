@@ -5,21 +5,21 @@ import {
 	loadSkillsFromDir,
 	type ResourceDiagnostic,
 	type Skill,
-} from "@astravia/coding-agent/resources";
+} from "@centfox/coding-agent/resources";
 import {
 	defineRuntimeAgent,
 	type RuntimeAgentDefinition,
 	type RuntimeAgentSessionPlan,
 	RuntimeHost,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 import {
 	type AgentFeatureDefinition,
 	createDefaultRuntimeCapabilityDefinition,
 	type ModelCallContribution,
 	type ModelCallContributionProvider,
 	type RuntimeToolDefinition,
-} from "@astravia/runtime-core/kernel";
-import { createNodeResourceAccess } from "@astravia/runtime-node/host";
+} from "@centfox/runtime-core/kernel";
+import { createNodeResourceAccess } from "@centfox/runtime-node/host";
 import { acquirePreview, executeTextTool } from "./support/preview.js";
 
 const resourceAccess = createNodeResourceAccess();

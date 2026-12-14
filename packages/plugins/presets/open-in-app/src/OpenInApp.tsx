@@ -5,7 +5,7 @@ import {
 	type PluginHeaderActionState,
 	useActiveConversation,
 	useTranslation,
-} from "@astravia-org/plugin-sdk";
+} from "@centfox-org/plugin-sdk";
 import { type ReactElement, useEffect, useMemo, useState } from "react";
 import { KIND_ICON, MAX_MENU_ITEMS, isOpenableCwd, labelKeyFor, sortForMenu } from "./apps";
 

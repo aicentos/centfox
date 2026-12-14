@@ -6,8 +6,8 @@ import type {
 	KnowledgeProcessingSessionFactory,
 	KnowledgeProcessingSessionRequest,
 	KnowledgeProcessingUsage,
-} from "@astravia/coding-agent/composition";
-import * as knowledge from "@astravia/runtime-knowledge";
+} from "@centfox/coding-agent/composition";
+import * as knowledge from "@centfox/runtime-knowledge";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	KnowledgeRoundController,

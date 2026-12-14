@@ -15,13 +15,13 @@ export function useRunningSessionsSync(): void {
 	useEffect(() => {
 		let cancelled = false;
 		const sync = (): void => {
-			void window.astravia.session.listRunning().then((paths) => {
+			void window.centfox.session.listRunning().then((paths) => {
 				if (cancelled) return;
 				setRunningSessionPaths(new Set(paths));
 			});
 		};
 		sync();
-		const unsubscribe = window.astravia.session.onRunningChanged(({ sessionPath, running }) => {
+		const unsubscribe = window.centfox.session.onRunningChanged(({ sessionPath, running }) => {
 			setRunningSessionPaths((prev: Set<string>) => {
 				const had = prev.has(sessionPath);
 				if (running && had) return prev;

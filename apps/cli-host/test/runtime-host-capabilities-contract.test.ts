@@ -1,23 +1,23 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type Api, type AssistantMessage, type AssistantMessageEvent, EventStream, type Model } from "@astravia/ai";
+import { type Api, type AssistantMessage, type AssistantMessageEvent, EventStream, type Model } from "@centfox/ai";
 import {
 	type CodingAgentRuntimeComposition,
 	createCodingAgentRuntimeHostSessionConfig,
-} from "@astravia/coding-agent/composition";
-import { CODING_AGENT_ASK_USER_QUESTION_FUNCTION } from "@astravia/coding-agent/function-extensions";
+} from "@centfox/coding-agent/composition";
+import { CODING_AGENT_ASK_USER_QUESTION_FUNCTION } from "@centfox/coding-agent/function-extensions";
 import type {
 	CodingAgentPluginRuntimeSource,
 	CodingAgentRuntimeModelSource,
-} from "@astravia/coding-agent/host-services";
+} from "@centfox/coding-agent/host-services";
 import type {
 	AgentPluginContinuationInvocation,
 	AgentPluginSystemPromptInvocation,
 	AgentPluginToolInvocation,
-} from "@astravia/coding-agent/plugin-runtime";
-import { RuntimeHost } from "@astravia/runtime-core";
-import { SessionExtensionFunctionRegistry } from "@astravia/runtime-core/session-extensions";
+} from "@centfox/coding-agent/plugin-runtime";
+import { RuntimeHost } from "@centfox/runtime-core";
+import { SessionExtensionFunctionRegistry } from "@centfox/runtime-core/session-extensions";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	createCodingAgentRuntimeComposition,

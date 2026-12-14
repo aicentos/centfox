@@ -50,7 +50,7 @@ function createService(registry?: DetachedProcessRegistry): BackgroundCommandSer
 }
 
 function createRegistry(sessionId = "session-a") {
-	const directory = mkdtempSync(join(tmpdir(), "astravia-detached-"));
+	const directory = mkdtempSync(join(tmpdir(), "centfox-detached-"));
 	directories.push(directory);
 	const filePath = join(directory, "detached-processes.v1.json");
 	return { filePath, registry: createNodeDetachedProcessRegistry({ filePath, sessionId }) };

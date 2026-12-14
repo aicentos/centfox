@@ -3,9 +3,9 @@ import type { DesktopApi } from "../api.js";
 import { onIpcEvent } from "./helper.js";
 
 const CHANNELS = {
-	REQUEST: "astravia:action-approval:request",
-	RESPONSE: "astravia:action-approval:response",
-	TIMEOUT: "astravia:action-approval:timeout",
+	REQUEST: "centfox:action-approval:request",
+	RESPONSE: "centfox:action-approval:response",
+	TIMEOUT: "centfox:action-approval:timeout",
 } as const;
 
 export function createActionApprovalApi(ipc: IpcRenderer): Pick<DesktopApi, "actionApproval"> {

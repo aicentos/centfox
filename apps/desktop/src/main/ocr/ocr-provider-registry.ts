@@ -1,4 +1,4 @@
-import type { OcrProviderDescriptor, OcrProviderInput, OcrRequest, OcrResult } from "@astravia-org/capability-sdk";
+import type { OcrProviderDescriptor, OcrProviderInput, OcrRequest, OcrResult } from "@centfox-org/capability-sdk";
 
 export interface OcrProviderContext {
 	readonly signal: AbortSignal;

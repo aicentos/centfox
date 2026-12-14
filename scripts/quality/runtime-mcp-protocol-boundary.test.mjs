@@ -17,7 +17,7 @@ describe("runtime-mcp protocol boundary", () => {
 		expect(
 			findPackageBoundaryViolations(
 				"packages/runtime-mcp/src/client/default-client.ts",
-				'import { createMcpClient } from "@astravia/runtime-node/mcp";',
+				'import { createMcpClient } from "@centfox/runtime-node/mcp";',
 			),
 		).toContainEqual(expect.stringContaining("runtime-mcp protocol must not import platform implementation"));
 	});
@@ -26,7 +26,7 @@ describe("runtime-mcp protocol boundary", () => {
 		expect(
 			findPackageBoundaryViolations(
 				"packages/runtime-mcp/src/client/client-factory.ts",
-				'import type { OAuthClientProvider } from "@modelcontextprotocol/sdk/client/auth.js";\nimport type { RuntimeToolDefinition } from "@astravia/runtime-core/kernel";',
+				'import type { OAuthClientProvider } from "@modelcontextprotocol/sdk/client/auth.js";\nimport type { RuntimeToolDefinition } from "@centfox/runtime-core/kernel";',
 			),
 		).toEqual([]);
 	});
@@ -35,13 +35,13 @@ describe("runtime-mcp protocol boundary", () => {
 		expect(
 			findPackageBoundaryViolations(
 				"apps/desktop/src/renderer/chat.ts",
-				'import { selectMcpMediaCandidates } from "@astravia/runtime-mcp";',
+				'import { selectMcpMediaCandidates } from "@centfox/runtime-mcp";',
 			),
-		).toContainEqual(expect.stringContaining("must import MCP runtime values from @astravia/runtime-mcp/browser"));
+		).toContainEqual(expect.stringContaining("must import MCP runtime values from @centfox/runtime-mcp/browser"));
 		expect(
 			findPackageBoundaryViolations(
 				"apps/desktop/src/renderer/chat.ts",
-				'import { selectMcpMediaCandidates } from "@astravia/runtime-mcp/browser";',
+				'import { selectMcpMediaCandidates } from "@centfox/runtime-mcp/browser";',
 			),
 		).toEqual([]);
 	});
@@ -50,13 +50,13 @@ describe("runtime-mcp protocol boundary", () => {
 		expect(
 			findPackageBoundaryViolations(
 				"apps/desktop/src/renderer/chat.ts",
-				'import type { McpToolCallResult } from "@astravia/runtime-mcp";',
+				'import type { McpToolCallResult } from "@centfox/runtime-mcp";',
 			),
 		).toEqual([]);
 		expect(
 			findPackageBoundaryViolations(
 				"apps/desktop/src/renderer/chat.ts",
-				'import { type McpToolCallResult } from "@astravia/runtime-mcp/protocol";',
+				'import { type McpToolCallResult } from "@centfox/runtime-mcp/protocol";',
 			),
 		).toEqual([]);
 	});

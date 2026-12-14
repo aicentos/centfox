@@ -9,4 +9,4 @@ export {
 	DrawerFooter,
 	DrawerTitle,
 	DrawerDescription,
-} from "@astravia-org/ui";
+} from "@centfox-org/ui";

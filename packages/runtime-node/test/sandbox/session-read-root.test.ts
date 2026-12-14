@@ -9,7 +9,7 @@ afterEach(() => {
 });
 
 async function makeRoots() {
-	const root = await mkdtemp(join(tmpdir(), "astravia-read-root-"));
+	const root = await mkdtemp(join(tmpdir(), "centfox-read-root-"));
 	const sibling = join(root, "sibling");
 	await mkdir(join(sibling, "nested"), { recursive: true });
 	await writeFile(join(sibling, "nested", "file.md"), "x", "utf8");

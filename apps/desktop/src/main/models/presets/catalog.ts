@@ -5,14 +5,14 @@ export interface PresetProviderDef {
 	/** 预设标识,同时用作 models.json 里的 provider key 与 templateId。 */
 	readonly id: string;
 	readonly displayName: string;
-	/** 图标 symbol,见 @astravia-org/theme-ui 的 provider-icon 注册表。 */
+	/** 图标 symbol,见 @centfox-org/theme-ui 的 provider-icon 注册表。 */
 	readonly icon: string;
 	readonly api: string;
 	readonly baseUrl: string;
 	readonly fetcher: PresetFetcher;
 	/**
-	 * 由外部程序接入并管理:Astravia 不能启用、改 key 或删除,只展示它写进 models.json 的那一条。
-	 * Magpie 由其 Astravia 插件在 Agents 页写入 `providers.magpie`(source: "magpie"),关掉即还原。
+	 * 由外部程序接入并管理:Centfox 不能启用、改 key 或删除,只展示它写进 models.json 的那一条。
+	 * Magpie 由其 Centfox 插件在 Agents 页写入 `providers.magpie`(source: "magpie"),关掉即还原。
 	 */
 	readonly managedBy?: "magpie";
 	/** 与另一个预设共用 models.dev 目录时填它的 id(同一家的不同区域站点,模型阵容一致)。 */
@@ -28,6 +28,27 @@ const NON_CHAT =
 	/embedding|embed|whisper|tts|audio|realtime|-live-|moderation|dall-e|image|transcribe|rerank|vision-ocr|veo-|lyria|imagen|deep-research|computer-use|-character|livetranslate/i;
 
 export const PRESET_PROVIDERS: readonly PresetProviderDef[] = [
+	{
+		// Centfox 默认服务商（Claude 格式）：baseUrl 不带 /v1，anthropic fetcher
+		// 与 anthropic-messages 适配器内部自行拼 /v1/messages、/v1/models。
+		id: "aicentos-claude",
+		displayName: "Aicentos Claude",
+		icon: "aicentos",
+		api: "anthropic-messages",
+		baseUrl: "https://aicentos.com",
+		fetcher: "anthropic",
+		isChatModel: (id) => id.startsWith("claude-"),
+	},
+	{
+		// Centfox 默认服务商（OpenAI 格式）：与 aicentos-claude 共用同一个 key。
+		id: "aicentos",
+		displayName: "Aicentos",
+		icon: "aicentos",
+		api: "openai-completions",
+		baseUrl: "https://aicentos.com/v1",
+		fetcher: "openai-compatible",
+		isChatModel: (id) => !NON_CHAT.test(id),
+	},
 	{
 		id: "claude",
 		displayName: "Claude",
@@ -117,7 +138,7 @@ export const PRESET_PROVIDERS: readonly PresetProviderDef[] = [
 		isChatModel: (id) => !NON_CHAT.test(id),
 	},
 	{
-		// Magpie 是用户本机的代理,由 Magpie 在其 Agents 页接入 Astravia 并写入模型清单,是唯一事实源。
+		// Magpie 是用户本机的代理,由 Magpie 在其 Agents 页接入 Centfox 并写入模型清单,是唯一事实源。
 		id: "magpie",
 		displayName: "Magpie",
 		icon: "magpie",

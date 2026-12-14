@@ -30,7 +30,7 @@
 | # | 主题 | 上游 v0.5.81 | 本仓现在 | 影响 |
 | --- | --- | --- | --- | --- |
 | D1 | 选择面板容器 | `DropdownMenu`（`ModelSelectorView.tsx:447`，`role="menu"`） | `Popover`（`ModelSelectorView.tsx:263`，理由见该处注释：三栏面板不是 `menuitem` 序列，ADR-0159 决策） | 上游的测试断言 `screen.getByRole("menu")` **不能照抄**；`menuClassName` 落在 `classNames.content`（Popover 内容）而非 DropdownMenu 内容 |
-| D2 | 收藏归属 | 收藏在 **hook** 里（`useModelPickerModel` 读 `favoriteModelsAtom`，以 `favorites={keys,onToggle,labels}` 传给视图） | 收藏在 **视图内部**（`ModelSelectorView.tsx:162-240`，`localStorage` 键 `astravia-model-favorites`） | 本仓的 `useModelPickerModel` **不要**提供 `favorites`；否则会出现两套收藏事实源 |
+| D2 | 收藏归属 | 收藏在 **hook** 里（`useModelPickerModel` 读 `favoriteModelsAtom`，以 `favorites={keys,onToggle,labels}` 传给视图） | 收藏在 **视图内部**（`ModelSelectorView.tsx:162-240`，`localStorage` 键 `centfox-model-favorites`） | 本仓的 `useModelPickerModel` **不要**提供 `favorites`；否则会出现两套收藏事实源 |
 | D3 | `labels` 形状 | 嵌套：`labels.info = { button, source, id, contextWindow, maxOutput, inputModes, reasoning, reasoningSupported, multiplier, modality }` | 扁平：`labels.infoButton / infoProvider / infoId / infoVision / infoMultiplier / infoDefault / infoYes / infoNo`（`ModelSelectorView.tsx:47-86`） | `labels` 映射要按本仓字段逐项写，不能整段照搬 |
 | D4 | 团队/插件的「同源」路径 | 只有一条：`ModelSelect`（→ `useModelPickerModel` → `ModelSelectorView`） | 三条并存：① `ModelSelect`（自绘 `DropdownMenu`，385 行）② `InlineModelPicker` + `ModelConfigurationPopover`（团队会话输入栏、`connectors/team/TeamModelSelector.tsx`）③ 直接 `ModelSelectorView`（`agent-teams/components/TeamMemberModelSelector.tsx`、kanban 插件） | 129g 只收敛 ① 与 ③；② 是团队会话输入栏的独立形态，**不在本批次范围** |
 
@@ -59,8 +59,8 @@
 // 上游 useModelPickerModel.ts:1-47（导入改成本仓包名即可）
 import { favoriteModelsAtom } from "@shared/store/atoms";
 import { modelCatalog } from "@shared/store/model-catalog";
-import type { ModelSelectorViewProps } from "@astravia-org/theme-ui/chat";
-import { fmtMultiplier } from "@astravia-org/theme-ui/shared/MultiplierTag";
+import type { ModelSelectorViewProps } from "@centfox-org/theme-ui/chat";
+import { fmtMultiplier } from "@centfox-org/theme-ui/shared/MultiplierTag";
 import { useAtom } from "jotai";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -134,8 +134,8 @@ export function isValidReasoningLevel(level: string, resolved: ResolvedReasoning
 
 ```ts
 import { modelCatalog } from "@shared/store/model-catalog";
-import type { ModelSelectorLabels, ModelSelectorViewProps } from "@astravia-org/theme-ui/chat";
-import { fmtMultiplier } from "@astravia-org/theme-ui/shared/MultiplierTag";
+import type { ModelSelectorLabels, ModelSelectorViewProps } from "@centfox-org/theme-ui/chat";
+import { fmtMultiplier } from "@centfox-org/theme-ui/shared/MultiplierTag";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { type ResolvedReasoning, resolveReasoning } from "./resolveReasoning";
@@ -187,7 +187,7 @@ export interface ModelPickerModel {
  * 选择器因此只有一个数据口径与一副样子；各处只决定「选中的值写到哪」。
  *
  * 收藏不在这里：本仓的收藏状态与星标 UI 都在 ModelSelectorView 内部（localStorage 键
- * `astravia-model-favorites`），这里再提供一份会出现两套事实源。
+ * `centfox-model-favorites`），这里再提供一份会出现两套事实源。
  */
 export function useModelPickerModel({
 	value,
@@ -423,7 +423,7 @@ export function ModelSelect({ /* …全部 props… */ }: ModelSelectProps): JSX
 
 #### 本仓版本（可落地）
 
-只需两处调整：包名 `@‹上游组织›` → `@astravia-org`；`t("modelSelect.unset")` 本仓已有该键
+只需两处调整：包名 `@‹上游组织›` → `@centfox-org`；`t("modelSelect.unset")` 本仓已有该键
 （`locales/zh/common.json:979`、`en` 同名）。其余逐字相同，因此可直接按上面写。
 
 **必须删掉的东西**（重写后不再需要，逐项核对，避免留死代码）：
@@ -539,7 +539,7 @@ export const ModelSelectorTrigger = forwardRef<HTMLButtonElement, ModelSelectorT
 ```
 
 **可直接照搬**：整份文件。前提已满足 —— 本仓 `packages/ui/src/select.tsx:11` 的
-`SELECT_TRIGGER_CLASS` 与上游**逐字一致**，且已从 `@astravia-org/ui` 导出（`index.ts:64`）。
+`SELECT_TRIGGER_CLASS` 与上游**逐字一致**，且已从 `@centfox-org/ui` 导出（`index.ts:64`）。
 
 **唯一需要注意**：本仓当前触发器的基类串里混了 `max-w-[5.5rem] … @[22rem]:max-w-[9rem]` 这些
 inline 专属值。照搬上游后这些值只存在于 `VARIANT_CLASS.inline`，基类只剩
@@ -640,8 +640,8 @@ export function useModelSelectorModel({ updateActiveSession = true, scope }: {..
 
 **本仓改写点**（逐条）：
 
-1. `window.‹上游宿主›.session.updateSettings` → `window.astravia.session.updateSettings`（本仓现文
-   `:148` 已经是 `astravia`，保持）。
+1. `window.‹上游宿主›.session.updateSettings` → `window.centfox.session.updateSettings`（本仓现文
+   `:148` 已经是 `centfox`，保持）。
 2. `isValidLevel` 局部函数删除，改用 `isValidReasoningLevel`（从 `useModelPickerModel` 导入）。
 3. `t` / `fmtMultiplier` / `levelLabel` / `multiplierLabelFor` / `labels` / `groups` /
    `menuLevels` / `currentLevel` / `fallbackOptionFromKey` / `handleOpenChange`
@@ -807,7 +807,7 @@ export function ModelPicker(props: PluginModelPickerProps): ReactElement {
 
 **可直接照搬**：整份。文件里没有品牌名，无需替换。唯一外部依赖是 `./host-bridge.js`
 的 `requireBridge()` —— 本仓已有（`packages/plugins/plugin-sdk/src/host-bridge.ts:29-35`，
-报错文案 `"Astravia plugin host bridge is not installed"` 与上游同构）。
+报错文案 `"Centfox plugin host bridge is not installed"` 与上游同构）。
 
 ### 3.2 `host-bridge.ts` 新增字段
 
@@ -898,7 +898,7 @@ export function PluginModelPicker({
 }
 ```
 
-**本仓改写点**：`@‹上游组织›/plugin-sdk` → `@astravia-org/plugin-sdk`。其余逐字。
+**本仓改写点**：`@‹上游组织›/plugin-sdk` → `@centfox-org/plugin-sdk`。其余逐字。
 注释里的「同一份收藏」在本仓成立（收藏在视图内部，`ModelSelect` 也走同一个视图），无需改。
 
 ### 3.5 宿主 bridge 装配
@@ -940,7 +940,7 @@ export const ModelPicker = sdk.ModelPicker;
 之后加同一条。位置在给插件注入的 sdk 导出清单里（该块以 `\`);` 结束，见 `:132`）。
 
 **为什么必须有**：插件 bundle 通过宿主注入的 sdk 门面拿 `ModelPicker`；缺这一行，
-插件侧 `import { ModelPicker } from "@astravia-org/plugin-sdk"` 在运行时是 `undefined`，
+插件侧 `import { ModelPicker } from "@centfox-org/plugin-sdk"` 在运行时是 `undefined`，
 表现为「插件加载后选择器区域空白」，且构建与类型检查都不会报错。
 
 ### 3.7 r81i：`menuClassName` 落点（逐字确认）
@@ -1029,7 +1029,7 @@ export const ModelPicker = sdk.ModelPicker;
      mock `@shared/store/model-catalog` 与 `@shared/components/ModelSelect/useModelOptions`。
 3. SDK 单测：新增 `packages/plugins/plugin-sdk/test/model-picker.test.ts`（上游有 36 行）：
    `__setPluginHostBridge` 注入桩 → `ModelPicker` 渲染出桩组件并透传 props；
-   未注入 bridge 时抛 `Astravia plugin host bridge is not installed`。
+   未注入 bridge 时抛 `Centfox plugin host bridge is not installed`。
 4. 契约层：`packages/plugins/plugin-sdk` 若有 manifest/permissions 合同测试，确认新导出不影响
    清单校验（`ModelPicker` 不需要权限，`pluginApiVersion` 不变）。
 
@@ -1087,7 +1087,7 @@ export function usePromptOptimization(preferredModelKey?: string): PromptOptimiz
 **`PromptOptimizationControl` 的核心替换（上游原文）**：
 
 ```tsx
-import { ModelPicker, useTranslation } from "@astravia-org/plugin-sdk";
+import { ModelPicker, useTranslation } from "@centfox-org/plugin-sdk";
 // …
 				{/* 宿主的模型选择器，与会话输入栏同一份清单；未选时自动带上用户的默认模型。 */}
 				<ModelPicker
@@ -1177,7 +1177,7 @@ import { ModelPicker, useTranslation } from "@astravia-org/plugin-sdk";
 | 删除 | `src/components/ModelPicker.tsx`（118 行，自拼 `ModelSelectorView`） | 同路径 | 直接删（含 `INHERIT_KEY` 哨兵） |
 | 改写 | `src/components/CardEditorDialog.tsx` | 本仓 `:211-224` | 照搬 |
 | 改写 | `src/components/Composer.tsx` | 本仓 `:161-175` | 照搬 |
-| 依赖 | `package.json` 删 `@‹上游组织›/theme-ui` | 本仓 `package.json` devDependencies 的 `@astravia-org/theme-ui` | 照搬 |
+| 依赖 | `package.json` 删 `@‹上游组织›/theme-ui` | 本仓 `package.json` devDependencies 的 `@centfox-org/theme-ui` | 照搬 |
 | 构建 | `vite.config.ts` 删 `hostThemeUi: true` | 本仓 `vite.config.ts`（需核对是否已开） | 照搬 |
 | i18n | 删 `model.*` 九条（中英） | 本仓 `locales/{zh,en}.json` | 照搬 |
 | lock | `bun.lock` 删 kanban 的 theme-ui 与 `@iconify-json/solar` 传递条目 | 本仓 `bun.lock` | `bun install` 后核对 |
@@ -1264,7 +1264,7 @@ content-creation 与 kanban 迁移后**不再需要 `hostThemeUi`**（kanban）�
    而没有宿主 `ModelSelect` 的 `menuClassName` 落点，会得到一个「能传但不生效」的 prop。
    上游顺序是先 `738949766`（ModelPicker）→ `5a0fce85a`（menuClassName）→ `e4042b282`（定版），
    本次合并成一批是对齐后的结果，**定版文本要按含 `menuClassName` 的版本写**。
-3. **三个插件必须在 pan7 之后**：它们要 `import { ModelPicker } from "@astravia-org/plugin-sdk"`。
+3. **三个插件必须在 pan7 之后**：它们要 `import { ModelPicker } from "@centfox-org/plugin-sdk"`。
 4. **版本推进与文档（§3.8、§3.9）不能滞后于插件迁移**：插件 `plugin.json` 的
    `pluginApiVersion` 与 SDK 版本不一致时，宿主会给出「版本不足」的加载错误。
 

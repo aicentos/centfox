@@ -1,5 +1,5 @@
 import type { JSX, ReactNode } from "react";
-import { cn } from "@astravia-org/ui/utils";
+import { cn } from "@centfox-org/ui/utils";
 import { isMac } from "../utils/platform";
 
 export interface SidebarTopBarClassNames {
@@ -16,7 +16,7 @@ export interface SidebarTopBarLabels {
 
 export interface SidebarTopBarProps {
 	actions?: ReactNode;
-	/** 宿主提供的品牌图标（Windows / Linux 上显示）；给了就只显示图标，不给则显示「Astravia」文字。 */
+	/** 宿主提供的品牌图标（Windows / Linux 上显示）；给了就只显示图标，不给则显示「Centfox」文字。 */
 	brandIcon?: ReactNode;
 	/** Host-provided brand trailing content (e.g. connected SidebarUpdateButton). */
 	brandTrailing?: ReactNode;
@@ -59,7 +59,7 @@ export function SidebarTopBar({
 				</div>
 			) : (
 				<div className={cn("flex min-w-0 shrink items-center gap-2 overflow-hidden", classNames?.brand)}>
-					{brandIcon ?? <span className="truncate text-[13px] font-semibold text-foreground">Astravia</span>}
+					{brandIcon ?? <span className="truncate text-[13px] font-semibold text-foreground">Centfox</span>}
 					{brandTrailing}
 				</div>
 			)}

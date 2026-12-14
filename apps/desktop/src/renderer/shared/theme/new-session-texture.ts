@@ -1,4 +1,4 @@
-import { NewSessionBackground } from "@astravia-org/theme-ui/chat/NewSessionBackground";
+import { NewSessionBackground } from "@centfox-org/theme-ui/chat/NewSessionBackground";
 import { AuroraTexture } from "@shared/components/aurora/AuroraTexture";
 import { DoodleTexture } from "@shared/components/chat-doodle/DoodleTexture";
 import { RippleTexture } from "@shared/components/ripple/RippleTexture";
@@ -15,7 +15,7 @@ import type { ComponentType } from "react";
 
 export type NewSessionTextureId = "aurora" | "doodle" | "grid" | "none" | "ripple";
 
-export const NEW_SESSION_TEXTURE_STORAGE_KEY = "astravia-new-session-texture";
+export const NEW_SESSION_TEXTURE_STORAGE_KEY = "centfox-new-session-texture";
 
 /** 默认铺「涂鸦」，与对话页默认的聊天背景同一层纹路，两页观感连贯。 */
 export const DEFAULT_NEW_SESSION_TEXTURE_ID: NewSessionTextureId = "doodle";

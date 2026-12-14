@@ -1,13 +1,13 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
-import type { Api, Message, Model } from "@astravia/ai";
-import { createCodingAgentRuntimeSessionSelection } from "@astravia/coding-agent/composition";
-import type { CodingAgentRuntimeModelSource } from "@astravia/coding-agent/host-services";
-import type { ConversationScenario } from "@astravia/coding-agent/profile";
-import { CODING_AGENT_SESSION_PROFILE_STATE_READ } from "@astravia/coding-agent/session-extensions";
-import type { HistoryEntry, RuntimeHost, SessionEvent } from "@astravia/runtime-core";
-import { DesktopRuntimeBackendPool } from "@astravia/runtime-desktop";
+import type { Api, Message, Model } from "@centfox/ai";
+import { createCodingAgentRuntimeSessionSelection } from "@centfox/coding-agent/composition";
+import type { CodingAgentRuntimeModelSource } from "@centfox/coding-agent/host-services";
+import type { ConversationScenario } from "@centfox/coding-agent/profile";
+import { CODING_AGENT_SESSION_PROFILE_STATE_READ } from "@centfox/coding-agent/session-extensions";
+import type { HistoryEntry, RuntimeHost, SessionEvent } from "@centfox/runtime-core";
+import { DesktopRuntimeBackendPool } from "@centfox/runtime-desktop";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	startOpenAiResponsesTestServer,
@@ -43,8 +43,8 @@ describe("Desktop RuntimeHost production contract", () => {
 	const fixtures: RuntimeFixture[] = [];
 	beforeEach(async () => {
 		const directory = await temporaryDirectory("desktop-runtime-home-");
-		vi.stubEnv("ASTRAVIA_HOME", directory);
-		vi.stubEnv("ASTRAVIA_CODING_AGENT_DIR", join(directory, "agent"));
+		vi.stubEnv("CENTFOX_HOME", directory);
+		vi.stubEnv("CENTFOX_CODING_AGENT_DIR", join(directory, "agent"));
 		vi.stubEnv("USERPROFILE", directory);
 	});
 
@@ -68,9 +68,9 @@ describe("Desktop RuntimeHost production contract", () => {
 			await writeFile(binary, "#!/bin/sh\necho packaged-bubblewrap\n", { mode: 0o755 });
 			await mkdir(agentDir);
 			await writeFile(join(agentDir, "settings.json"), JSON.stringify({ shellPath: "/bin/sh" }));
-			vi.stubEnv("ASTRAVIA_CODING_AGENT_DIR", agentDir);
+			vi.stubEnv("CENTFOX_CODING_AGENT_DIR", agentDir);
 			vi.stubEnv("PATH", "");
-			vi.stubEnv("ASTRAVIA_LINUX_BWRAP_PATH", "");
+			vi.stubEnv("CENTFOX_LINUX_BWRAP_PATH", "");
 			const fixture = createRuntimeFixture("runtime", agentDir);
 			fixtures.push(fixture);
 			const { sessionId } = await fixture.runtime.createSession({
@@ -97,7 +97,7 @@ describe("Desktop RuntimeHost production contract", () => {
 		async () => {
 			const cwd = await temporaryDirectory("desktop-runtime-missing-bwrap-");
 			const missing = join(cwd, "missing");
-			vi.stubEnv("ASTRAVIA_LINUX_BWRAP_PATH", relative(process.cwd(), missing));
+			vi.stubEnv("CENTFOX_LINUX_BWRAP_PATH", relative(process.cwd(), missing));
 			const fixture = createRuntimeFixture("runtime", join(cwd, "agent"));
 			fixtures.push(fixture);
 			const { sessionId } = await fixture.runtime.createSession({

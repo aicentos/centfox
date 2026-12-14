@@ -1,4 +1,4 @@
-import { type AssistantMessage, AssistantMessageEventStream, type Model, type UserMessage } from "@astravia/ai";
+import { type AssistantMessage, AssistantMessageEventStream, type Model, type UserMessage } from "@centfox/ai";
 import { describe, expect, it } from "vitest";
 import {
 	AgentCoreTurnEngine,

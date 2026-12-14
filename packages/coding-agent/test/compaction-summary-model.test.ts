@@ -1,4 +1,4 @@
-import type { Api, Model } from "@astravia/ai";
+import type { Api, Model } from "@centfox/ai";
 import { describe, expect, it } from "vitest";
 import { resolveCompactionSummaryModel } from "../src/compaction/summary-model.js";
 

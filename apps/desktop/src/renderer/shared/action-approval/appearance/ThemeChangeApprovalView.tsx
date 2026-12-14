@@ -1,5 +1,5 @@
-import { useThemeComponent } from "@astravia-org/theme-sdk";
-import { ThemeChangeApprovalView as ThemeThemeChangeApprovalView } from "@astravia-org/theme-ui/action-approval/ThemeChangeApprovalView";
+import { useThemeComponent } from "@centfox-org/theme-sdk";
+import { ThemeChangeApprovalView as ThemeThemeChangeApprovalView } from "@centfox-org/theme-ui/action-approval/ThemeChangeApprovalView";
 import { AppearanceActionPicker } from "./AppearanceActionPicker";
 import { AppearanceApprovalDrawerView } from "./AppearanceApprovalDrawerView";
 import type { ThemeChangeApprovalModel } from "./useThemeChangeApprovalModel";

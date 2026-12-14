@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { FileTreeCreateRow, FileTreeNodeView } from "@astravia-org/theme-ui/file-explorer";
+import { FileTreeCreateRow, FileTreeNodeView } from "@centfox-org/theme-ui/file-explorer";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 

@@ -1,8 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import type { McpToolResultArtifactStore, McpToolResultArtifactWriteRequest } from "@astravia/runtime-mcp";
-import type { RuntimeToolResultArtifactStore, RuntimeToolResultArtifactWriteRequest } from "@astravia/runtime-tools";
+import type { McpToolResultArtifactStore, McpToolResultArtifactWriteRequest } from "@centfox/runtime-mcp";
+import type { RuntimeToolResultArtifactStore, RuntimeToolResultArtifactWriteRequest } from "@centfox/runtime-tools";
 
 interface ResultArtifactWriteRequest {
 	readonly sessionId: string;

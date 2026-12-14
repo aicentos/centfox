@@ -9,7 +9,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 	Switch,
-} from "@astravia-org/ui";
+} from "@centfox-org/ui";
 import spaceEditorIllustrationUrl from "./assets/space-editor-illustration.webp";
 import { InputField } from "./SettingsFormFields";
 

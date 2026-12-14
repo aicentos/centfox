@@ -3,8 +3,8 @@ import type {
 	ModelCallFrameCompositionContext,
 	RuntimeSnapshotAcquireContext,
 	RuntimeToolDefinition,
-} from "@astravia/runtime-core/kernel";
-import type { McpRuntimeToolSnapshot, McpRuntimeToolView } from "@astravia/runtime-mcp";
+} from "@centfox/runtime-core/kernel";
+import type { McpRuntimeToolSnapshot, McpRuntimeToolView } from "@centfox/runtime-mcp";
 import type {
 	AgentPluginContinuationInvoker,
 	AgentPluginRuntimeConfig,

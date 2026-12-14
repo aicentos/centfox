@@ -7,7 +7,7 @@ import {
 	promptSuggestionsAtom,
 } from "@shared/store/atoms";
 import type { ChatConversationItem } from "@shared/store/atoms";
-import type { SessionEvent } from "@astravia/runtime-core";
+import type { SessionEvent } from "@centfox/runtime-core";
 import { getDefaultStore } from "jotai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useInlinePromptSuggestion } from "../components/input-bar/useInlinePromptSuggestion";
@@ -53,7 +53,7 @@ function installBridge(options: { prediction: boolean; suggestions?: () => Promi
 	const nextPromptSuggestions = vi.fn<(runtimeId: string, conversation: string) => Promise<string[]>>(
 		async () => (options.suggestions ?? (async () => ["继续补一条测试"]))(),
 	);
-	vi.stubGlobal("astravia", {
+	vi.stubGlobal("centfox", {
 		session: {
 			nextPromptSuggestions,
 			getHistorySince: () => new Promise(() => undefined),

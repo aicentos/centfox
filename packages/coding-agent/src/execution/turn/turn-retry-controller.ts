@@ -1,4 +1,4 @@
-import { ConfigurableRuntimeTurnRetryPolicy, RuntimeTurnRetryCoordinator } from "@astravia/runtime-core";
+import { ConfigurableRuntimeTurnRetryPolicy, RuntimeTurnRetryCoordinator } from "@centfox/runtime-core";
 import type { CodingAgentTurnRetryController, CodingAgentTurnRetryControllerOptions } from "./contracts.js";
 
 /** @deprecated Use RuntimeTurnRetryCoordinator for new integrations. */

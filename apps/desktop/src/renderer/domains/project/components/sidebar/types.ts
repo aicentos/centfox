@@ -10,4 +10,4 @@ export type {
 	SidebarNavItem,
 	SidebarProps,
 	SidebarRegionProps,
-} from "@astravia-org/theme-sdk/sidebar";
+} from "@centfox-org/theme-sdk/sidebar";

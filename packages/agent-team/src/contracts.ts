@@ -1,9 +1,9 @@
-import type { PromptAttachmentRef, SessionExecutionMode } from "@astravia/runtime-core";
+import type { PromptAttachmentRef, SessionExecutionMode } from "@centfox/runtime-core";
 import type {
 	ConversationAuthorReference,
 	ConversationMessageRecord,
 	ConversationMessageStreamEvent,
-} from "@astravia/runtime-core/conversation";
+} from "@centfox/runtime-core/conversation";
 
 export const AGENT_TEAM_SCHEMA_VERSION = 1 as const;
 

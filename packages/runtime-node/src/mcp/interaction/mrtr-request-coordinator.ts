@@ -1,12 +1,12 @@
-import { McpInputRequiredError } from "@astravia/runtime-mcp/client";
+import { McpInputRequiredError } from "@centfox/runtime-mcp/client";
 import type {
 	McpInputRequiredResult,
 	McpInteractionContext,
 	McpJsonObject,
 	McpRequestOptions,
 	McpServerInteractionHandlers,
-} from "@astravia/runtime-mcp/protocol";
-import { isMcpInputRequiredResult, resolveMcpInputRequests } from "@astravia/runtime-mcp/protocol";
+} from "@centfox/runtime-mcp/protocol";
+import { isMcpInputRequiredResult, resolveMcpInputRequests } from "@centfox/runtime-mcp/protocol";
 
 export interface McpMrtrRequestOptions<T> {
 	readonly serverName: string;

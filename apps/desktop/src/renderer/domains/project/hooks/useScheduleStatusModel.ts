@@ -1,4 +1,4 @@
-import type { ScheduleStatusViewProps, ScheduleTaskItemView } from "@astravia-org/theme-ui/project";
+import type { ScheduleStatusViewProps, ScheduleTaskItemView } from "@centfox-org/theme-ui/project";
 import { describeSchedule } from "@domains/scheduler/components/schedule-picker/describe-schedule";
 import { useScheduledTasks } from "@domains/scheduler/hooks/useScheduledTasks";
 import type { TFunction } from "i18next";
@@ -23,7 +23,7 @@ export function useScheduleStatusModel(cwd: string): ScheduleStatusViewProps | n
 	}, [refreshTasks]);
 
 	useEffect(() => {
-		const unsubscribe = window.astravia.scheduler.onTaskEvent(() => {
+		const unsubscribe = window.centfox.scheduler.onTaskEvent(() => {
 			void refreshTasks();
 		});
 		return unsubscribe;

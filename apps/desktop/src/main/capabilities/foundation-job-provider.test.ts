@@ -1,5 +1,5 @@
-import { CapabilityHub } from "@astravia/capability-runtime";
-import { FOUNDATION_JOB_CAPABILITIES, JOB_ERROR_CODES } from "@astravia-org/capability-sdk";
+import { CapabilityHub } from "@centfox/capability-runtime";
+import { FOUNDATION_JOB_CAPABILITIES, JOB_ERROR_CODES } from "@centfox-org/capability-sdk";
 import { describe, expect, it } from "vitest";
 import { JobManager } from "../jobs/job-manager.js";
 import { registerDesktopJobProvider } from "./job-provider.js";

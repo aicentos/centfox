@@ -1,4 +1,4 @@
-import { AI_ERROR_CODES, type Api, isAIError, type Model } from "@astravia/ai";
+import { AI_ERROR_CODES, type Api, isAIError, type Model } from "@centfox/ai";
 import { describe, expect, it, vi } from "vitest";
 import {
 	RuntimeModel,

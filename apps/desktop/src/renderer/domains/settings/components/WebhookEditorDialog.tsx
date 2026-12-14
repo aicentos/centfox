@@ -1,4 +1,4 @@
-import { WebhookEndpointListView } from "@astravia-org/theme-ui/settings";
+import { WebhookEndpointListView } from "@centfox-org/theme-ui/settings";
 import {
 	Dialog,
 	DialogContent,
@@ -6,8 +6,8 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@astravia-org/ui";
-import { Switch } from "@astravia-org/ui";
+} from "@centfox-org/ui";
+import { Switch } from "@centfox-org/ui";
 import { cn } from "@shared/lib/utils";
 import { useState } from "react";
 import type { WebhookFormState, WebhookSettingsModel } from "./useWebhookSettingsModel";

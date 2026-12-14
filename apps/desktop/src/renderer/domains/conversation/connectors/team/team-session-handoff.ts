@@ -1,5 +1,5 @@
-import type { AgentTeamDocument, TeamSessionWorkspaceSelection, TeamUserMessageMention } from "@astravia/agent-team";
-import type { PromptAttachmentRef, SessionExecutionMode } from "@astravia/runtime-core";
+import type { AgentTeamDocument, TeamSessionWorkspaceSelection, TeamUserMessageMention } from "@centfox/agent-team";
+import type { PromptAttachmentRef, SessionExecutionMode } from "@centfox/runtime-core";
 
 export interface TeamSessionSendHandoff {
 	readonly sessionId: string;

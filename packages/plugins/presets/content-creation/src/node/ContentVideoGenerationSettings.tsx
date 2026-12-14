@@ -1,5 +1,5 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
-import { Popover, PopoverContent, PopoverTrigger } from "@astravia-org/ui";
+import { useTranslation } from "@centfox-org/plugin-sdk";
+import { Popover, PopoverContent, PopoverTrigger } from "@centfox-org/ui";
 import type { ReactNode } from "react";
 import { useCallback, useRef, useState } from "react";
 import { resolveSupportedModelOption } from "../generation/model-options";
@@ -76,7 +76,7 @@ export function ContentVideoGenerationSettings({
 			{open ? (
 				<PopoverContent
 					ref={contentRef}
-					data-astravia-plugin-root="content-creation"
+					data-centfox-plugin-root="content-creation"
 					align="start"
 					side="top"
 					sideOffset={10}

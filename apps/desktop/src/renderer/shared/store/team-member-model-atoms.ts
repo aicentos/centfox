@@ -49,8 +49,8 @@ async function updateTeamMemberModels(get: Getter, set: Setter, action: ModelAct
 	try {
 		const models =
 			action.kind === "load"
-				? await window.astravia.agentTeams.listMemberModels(teamId)
-				: await window.astravia.agentTeams.setMemberModel(teamId, action.memberId, action.selection);
+				? await window.centfox.agentTeams.listMemberModels(teamId)
+				: await window.centfox.agentTeams.setMemberModel(teamId, action.memberId, action.selection);
 		refreshRequested = get(teamMemberModelsAtom)[teamId]?.refreshRequested === true;
 		set(teamMemberModelsAtom, (states) =>
 			states[teamId]?.generation !== generation

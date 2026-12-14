@@ -2,7 +2,7 @@ import type {
 	RuntimeToolDefinition,
 	RuntimeToolExecutionRequest,
 	RuntimeToolResult,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import { type Static, Type } from "@sinclair/typebox";
 
 export const CommandToolInputSchema = Type.Object({

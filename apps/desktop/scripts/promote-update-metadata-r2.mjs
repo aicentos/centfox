@@ -144,20 +144,20 @@ export async function main(argv = process.argv.slice(2)) {
 		throw new Error("[promote-updates] --version must be a semantic version such as 0.5.60");
 	}
 	const platforms = parsePlatforms(values.platforms);
-	const bucket = requireEnv("ASTRAVIA_R2_BUCKET");
-	const prefix = normalizePrefix(process.env.ASTRAVIA_R2_PREFIX ?? "desktop/stable");
-	const updateUrl = requireEnv("ASTRAVIA_UPDATE_URL");
+	const bucket = requireEnv("CENTFOX_R2_BUCKET");
+	const prefix = normalizePrefix(process.env.CENTFOX_R2_PREFIX ?? "desktop/stable");
+	const updateUrl = requireEnv("CENTFOX_UPDATE_URL");
 	validatePublishTarget({ prefix, updateUrl, releaseVersion: version, packageVersion: version });
 	const client = new S3Client({
 		region: "auto",
-		endpoint: `https://${requireEnv("ASTRAVIA_R2_ACCOUNT_ID")}.r2.cloudflarestorage.com`,
+		endpoint: `https://${requireEnv("CENTFOX_R2_ACCOUNT_ID")}.r2.cloudflarestorage.com`,
 		credentials: {
-			accessKeyId: requireEnv("ASTRAVIA_R2_ACCESS_KEY_ID"),
-			secretAccessKey: requireEnv("ASTRAVIA_R2_SECRET_ACCESS_KEY"),
+			accessKeyId: requireEnv("CENTFOX_R2_ACCESS_KEY_ID"),
+			secretAccessKey: requireEnv("CENTFOX_R2_SECRET_ACCESS_KEY"),
 		},
 	});
 
-	const directory = values["output-dir"] ?? (await mkdtemp(join(tmpdir(), "astravia-promote-")));
+	const directory = values["output-dir"] ?? (await mkdtemp(join(tmpdir(), "centfox-promote-")));
 	await mkdir(directory, { recursive: true });
 	const stagedPrefix = stagedMetadataPrefix(prefix, version);
 	await downloadStagedMetadata({ client, bucket, stagedPrefix, directory, platforms });

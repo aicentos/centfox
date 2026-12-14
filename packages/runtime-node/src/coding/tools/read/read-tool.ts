@@ -5,7 +5,7 @@ import {
 	type RuntimeToolDefinition,
 	RuntimeToolExecutionError,
 	type RuntimeToolResult,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import { type Static, Type } from "@sinclair/typebox";
 import { renderNumberedLines } from "../../shared/numbered-lines.js";
 import { localToolPathHost, resolveReadPath, type ToolPathHost } from "../../shared/path-resolution.js";

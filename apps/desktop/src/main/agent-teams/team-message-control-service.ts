@@ -7,9 +7,9 @@ import {
 	type TeamSendMessageResult,
 	type TeamSessionDocument,
 	type TeamWorkItem,
-} from "@astravia/agent-team";
-import { createAssistantMessage } from "@astravia/ai";
-import type { ConversationMessageRecord } from "@astravia/runtime-core/conversation";
+} from "@centfox/agent-team";
+import { createAssistantMessage } from "@centfox/ai";
+import type { ConversationMessageRecord } from "@centfox/runtime-core/conversation";
 import type { TeamCollaborationStore } from "./team-collaboration-store.js";
 import { TeamNotificationJournal } from "./team-notification-journal.js";
 

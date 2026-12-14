@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import type { ConversationDocument } from "@astravia/runtime-core/conversation";
+import type { ConversationDocument } from "@centfox/runtime-core/conversation";
 import {
 	CONVERSATION_SCHEMA_VERSION,
 	CONVERSATION_STORAGE_ERROR_CODES,
@@ -9,7 +9,7 @@ import {
 	type ConversationImportSeedRecord,
 	ConversationStorageError,
 	isConversationImportSeedRecord,
-} from "@astravia/runtime-storage/conversation";
+} from "@centfox/runtime-storage/conversation";
 import {
 	documentFromFile,
 	encodeConversationSessionId,

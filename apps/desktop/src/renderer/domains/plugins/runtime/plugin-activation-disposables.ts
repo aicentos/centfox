@@ -1,4 +1,4 @@
-import type { Disposable } from "@astravia-org/plugin-sdk";
+import type { Disposable } from "@centfox-org/plugin-sdk";
 
 export function trackActivationDisposable(disposable: Disposable, disposers: Array<() => void>): Disposable {
 	let disposed = false;

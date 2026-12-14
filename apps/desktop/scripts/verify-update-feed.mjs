@@ -13,7 +13,7 @@ export const DESKTOP_UPDATE_METADATA_FILES = Object.freeze([
 function requireReleaseVersion(version) {
 	const value = version?.trim().replace(/^v/, "");
 	if (!value || !/^\d+\.\d+\.\d+$/.test(value)) {
-		throw new Error("[verify-update-feed] ASTRAVIA_DESKTOP_RELEASE_VERSION must be a semantic version");
+		throw new Error("[verify-update-feed] CENTFOX_DESKTOP_RELEASE_VERSION must be a semantic version");
 	}
 	return value;
 }
@@ -135,7 +135,7 @@ export async function verifyLiveFeed({
 	for (let attempt = 1; ; attempt += 1) {
 		try {
 			return await verify({
-				env: { ...process.env, ASTRAVIA_UPDATE_PROVIDER: "generic", ASTRAVIA_UPDATE_URL: updateUrl },
+				env: { ...process.env, CENTFOX_UPDATE_PROVIDER: "generic", CENTFOX_UPDATE_URL: updateUrl },
 				version,
 				metadataFiles,
 			});
@@ -154,14 +154,14 @@ function isExecutedDirectly() {
 if (isExecutedDirectly()) {
 	const localMetadataPath = join(import.meta.dirname, "../release/latest.yml");
 	const resolveDirectVersion = async () => {
-		const configured = process.env.ASTRAVIA_DESKTOP_RELEASE_VERSION?.trim();
+		const configured = process.env.CENTFOX_DESKTOP_RELEASE_VERSION?.trim();
 		if (configured) return configured;
 		try {
 			const document = parse(await readFile(localMetadataPath, "utf8"));
 			return document?.version;
 		} catch (error) {
 			throw new Error(
-				"[verify-update-feed] set ASTRAVIA_DESKTOP_RELEASE_VERSION or provide release/latest.yml",
+				"[verify-update-feed] set CENTFOX_DESKTOP_RELEASE_VERSION or provide release/latest.yml",
 				{ cause: error },
 			);
 		}

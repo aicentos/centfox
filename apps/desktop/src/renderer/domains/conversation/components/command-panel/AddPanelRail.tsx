@@ -1,4 +1,4 @@
-import { cn } from "@astravia-org/ui/utils";
+import { cn } from "@centfox-org/ui/utils";
 import { useEffect, useRef, useState } from "react";
 import {
 	ADD_PANEL_ALL_ICON,

@@ -2,12 +2,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { getAstraviaHomePath } from "@astravia/action-rpc";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
 import { APP_NAME, ENV_AGENT_DIR, ENV_PACKAGE_DIR, ENV_SHARE_VIEWER_URL, PACKAGE_NAME } from "../identity.js";
 
-export { getAstraviaHomePath } from "@astravia/action-rpc";
+export { getCentfoxHomePath } from "@centfox/action-rpc";
 
-declare const ASTRAVIA_COMPILED_PACKAGE_METADATA: unknown;
+declare const CENTFOX_COMPILED_PACKAGE_METADATA: unknown;
 
 const moduleFilename = fileURLToPath(import.meta.url);
 const moduleDirectory = dirname(moduleFilename);
@@ -136,8 +136,8 @@ function loadPackageManifest(): unknown {
 			return undefined;
 		}
 	}
-	if (isBunBinary && typeof ASTRAVIA_COMPILED_PACKAGE_METADATA !== "undefined")
-		return ASTRAVIA_COMPILED_PACKAGE_METADATA;
+	if (isBunBinary && typeof CENTFOX_COMPILED_PACKAGE_METADATA !== "undefined")
+		return CENTFOX_COMPILED_PACKAGE_METADATA;
 	return undefined;
 }
 
@@ -152,11 +152,11 @@ export function getShareViewerUrl(gistId: string): string {
 
 export function getAgentDir(): string {
 	const configuredDirectory = process.env[ENV_AGENT_DIR];
-	return configuredDirectory ? expandHomeDirectory(configuredDirectory) : join(getAstraviaHomePath(), "agent");
+	return configuredDirectory ? expandHomeDirectory(configuredDirectory) : join(getCentfoxHomePath(), "agent");
 }
 
 /**
- * 用户级 MEMORY.md：与其它 agent 级状态同目录，因此 `ASTRAVIA_AGENT_DIR` 覆盖对
+ * 用户级 MEMORY.md：与其它 agent 级状态同目录，因此 `CENTFOX_AGENT_DIR` 覆盖对
  * 所有宿主一致生效（issue #8）。
  */
 export function getUserMemoryPath(): string {
@@ -208,11 +208,11 @@ export function getDebugLogPath(): string {
 }
 
 export function getUserSkillsDir(): string {
-	return join(getAstraviaHomePath(), "skills");
+	return join(getCentfoxHomePath(), "skills");
 }
 
 export function getKnowledgeDir(): string {
-	return join(getAstraviaHomePath(), "knowledges");
+	return join(getCentfoxHomePath(), "knowledges");
 }
 
 function expandHomeDirectory(path: string): string {

@@ -1,4 +1,4 @@
-import type { HeaderActionBarItem } from "@astravia-org/theme-ui/chat";
+import type { HeaderActionBarItem } from "@centfox-org/theme-ui/chat";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNotificationCenter } from "./useNotificationCenter";

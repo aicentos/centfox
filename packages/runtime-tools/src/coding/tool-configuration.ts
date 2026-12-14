@@ -2,13 +2,13 @@ import type {
 	RuntimeConfigurationSnapshot,
 	RuntimeConfigurationSnapshotLease,
 	RuntimeConfigurationSnapshotSource,
-} from "@astravia/runtime-core/configuration";
+} from "@centfox/runtime-core/configuration";
 import type {
 	RuntimeSnapshotAcquireContext,
 	RuntimeToolDefinition,
 	RuntimeToolTurnBinding,
-} from "@astravia/runtime-core/kernel";
-import { type RuntimeObservationPublisher, runtimeObservationFailure } from "@astravia/runtime-core/observation";
+} from "@centfox/runtime-core/kernel";
+import { type RuntimeObservationPublisher, runtimeObservationFailure } from "@centfox/runtime-core/observation";
 import { CODING_TOOL_CONFIGURATION_ISSUE_OBSERVATION, CODING_TOOL_CONFIGURATION_OBSERVATION } from "./observations.js";
 import type { CodingToolConfigurationAssociation, CodingToolRegistration } from "./tool-registration.js";
 

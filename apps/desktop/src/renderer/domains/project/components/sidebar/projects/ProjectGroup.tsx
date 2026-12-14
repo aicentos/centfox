@@ -1,6 +1,6 @@
 import type { Project } from "@shared/store/atoms";
-import { ProjectGroupView } from "@astravia-org/theme-ui/project/ProjectGroupView";
-import { SessionRowView } from "@astravia-org/theme-ui/project/SessionRowView";
+import { ProjectGroupView } from "@centfox-org/theme-ui/project/ProjectGroupView";
+import { SessionRowView } from "@centfox-org/theme-ui/project/SessionRowView";
 import { memo, useCallback } from "react";
 import {
 	type ProjectGroupSessionView,

@@ -3,7 +3,7 @@
  *
  * 任务栏固定项显示的图标来自**快捷方式目标 exe 的内嵌图标**，不是
  * `BrowserWindow.setIcon()`（后者只影响窗口本身与未固定的按钮）。因此 dev 下的
- * electron.exe、打包后 `versions/<版本>/Astravia.exe` 与 Go 启动器都必须带同一套图标，
+ * electron.exe、打包后 `versions/<版本>/Centfox.exe` 与 Go 启动器都必须带同一套图标，
  * 否则固定到任务栏后会退到 Electron 自带图标。
  *
  * 只改写图标的资源段（RT_GROUP_ICON / RT_ICON），其余资源与代码原样保留。
@@ -52,7 +52,7 @@ export function needsIconPatch(recorded, current) {
 }
 
 function devIconStatePath(projectRoot) {
-	return join(projectRoot, "node_modules", ".cache", "astravia-dev-electron-icon.json");
+	return join(projectRoot, "node_modules", ".cache", "centfox-dev-electron-icon.json");
 }
 
 /**

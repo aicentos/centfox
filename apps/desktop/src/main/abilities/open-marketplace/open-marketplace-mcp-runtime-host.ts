@@ -1,10 +1,10 @@
 import { join } from "node:path";
-import { getAstraviaHomePath } from "@astravia/action-rpc";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
 import { getAppLogger } from "../../logger.js";
 import { ManagedHttpRuntimeService, type ManagedHttpRuntimeSpec } from "./open-marketplace-managed-http-runtime.js";
 import { OpenMarketplaceMcpRuntimeInstaller } from "./open-marketplace-mcp-runtime.js";
 
-const mcpRuntimeRoot = join(getAstraviaHomePath(), "abilities", "mcp");
+const mcpRuntimeRoot = join(getCentfoxHomePath(), "abilities", "mcp");
 export const openMarketplaceMcpRuntimeInstaller = new OpenMarketplaceMcpRuntimeInstaller({ rootDir: mcpRuntimeRoot });
 const runtimeService = new ManagedHttpRuntimeService({
 	rootDir: mcpRuntimeRoot,

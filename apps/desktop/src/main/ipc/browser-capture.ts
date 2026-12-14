@@ -7,13 +7,13 @@ const CHANNELS = ["inspect", "capture", "scroll"] as const;
 export function registerBrowserCaptureIpc(owner: WebContents): () => void {
 	const service = new BrowserCaptureService(owner);
 	for (const action of CHANNELS) {
-		ipcMain.handle(`astravia:browser-capture:${action}`, (event, id: unknown, input: unknown) => {
+		ipcMain.handle(`centfox:browser-capture:${action}`, (event, id: unknown, input: unknown) => {
 			if (event.sender !== owner || event.senderFrame !== owner.mainFrame)
 				throw new Error("Untrusted browser capture caller");
 			return service[action](id, input);
 		});
 	}
 	return () => {
-		for (const action of CHANNELS) ipcMain.removeHandler(`astravia:browser-capture:${action}`);
+		for (const action of CHANNELS) ipcMain.removeHandler(`centfox:browser-capture:${action}`);
 	};
 }

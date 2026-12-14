@@ -1,5 +1,5 @@
-import type { CodingAgentPlanReviewRequest } from "@astravia/coding-agent/function-extensions";
-import type { CodingAgentPlanModeState } from "@astravia/coding-agent/session-extensions";
+import type { CodingAgentPlanReviewRequest } from "@centfox/coding-agent/function-extensions";
+import type { CodingAgentPlanModeState } from "@centfox/coding-agent/session-extensions";
 import { atom } from "jotai";
 
 /**

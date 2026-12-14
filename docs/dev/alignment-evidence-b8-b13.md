@@ -1,7 +1,7 @@
 ﻿# B8–B13 上游对齐证据报告
 
 > 目标：把 ADR-0157 登记表中 B8–B13 的每一条，映射到上游 `上游参照仓库` 仓库 `v0.5.73..v0.5.81`
-> 的具体提交，并核实本仓 `open-astravia` 的真实落地状态。
+> 的具体提交，并核实本仓 `open-centfox` 的真实落地状态。
 >
 > 本报告只读代码，不修改任何源码。
 
@@ -374,7 +374,7 @@ ADR-0165 的「保留 / 放弃」段落也把它当作未实施方案在论证�
 
 | 上游改动 | 本仓 | 证据 |
 | --- | --- | --- |
-| `@astravia-org/ui` 的 `ButtonGroup`/`ButtonGroupItem` 对插件可用 | 已做 | `packages/ui/src/index.ts:2-10`；`packages/plugins/plugin-vite/src/index.ts:78, 119, 135`（`@astravia-org/ui` 作为 MF 共享域） |
+| `@centfox-org/ui` 的 `ButtonGroup`/`ButtonGroupItem` 对插件可用 | 已做 | `packages/ui/src/index.ts:2-10`；`packages/plugins/plugin-vite/src/index.ts:78, 119, 135`（`@centfox-org/ui` 作为 MF 共享域） |
 | `Button` 的 `field` 变体 | 已做 | `packages/ui/src/button.tsx:16` |
 | `plugin-ui` 开放 `MotionSelect` | **未做** | `packages/theme-ui/src/plugin-ui/index.ts`（26 行）只有 `ModelSelectorView`、`MultiplierTag`、`provider-icon`；`MotionSelect` 仅存在于 `packages/theme-ui/src/settings/MotionSelect.tsx:34` |
 | `plugin-ui` 开放 `SettingSection`/`SettingRow`/`SettingHeading` | **未做** | 同上；实现只在 `packages/theme-ui/src/settings/SettingChrome.tsx:11, 39` |
@@ -407,7 +407,7 @@ ADR-0165 的「保留 / 放弃」段落也把它当作未实施方案在论证�
 **本仓现状：已实现**
 
 - `apps/desktop/src/main/plugins/app-icon.ts:12-35`（`NAME_PATTERN`、`appDirectories`、`resolveAppBundlePath`）
-- `apps/desktop/src/shared/plugin-ipc.ts:23`（`APP_ICON: "astravia:plugins:app-icon"`）
+- `apps/desktop/src/shared/plugin-ipc.ts:23`（`APP_ICON: "centfox:plugins:app-icon"`）
 - `apps/desktop/src/main/ipc/plugin-execution.ts:75-79`（`capabilityAdapter.pluginIdForSession(..., { permission: "agent.command.run" })`）
 - `apps/desktop/src/preload/apis/plugins.ts:408`、`apps/desktop/src/preload/api-types/plugins.ts`
 - `apps/desktop/src/renderer/domains/plugins/runtime/plugin-host-apis.ts:638`
@@ -545,7 +545,7 @@ ADR-0165 的「保留 / 放弃」段落也把它当作未实施方案在论证�
 
 - `packages/plugins/presets/content-creation/src/prompt-optimization/usePromptOptimizationModels.ts:17-45`
   仍自己 `runtime.promptOptimization.listModels()` 过滤 `input.includes("text")`、自己维护 `selectedModelKey`。
-- `PromptOptimizationControl.tsx:1-16` 用 `@astravia-org/ui` 的 `Select` + `Popover` 自绘。
+- `PromptOptimizationControl.tsx:1-16` 用 `@centfox-org/ui` 的 `Select` + `Popover` 自绘。
 - `plugin.json:7` 仍是 `pluginApiVersion: "^2.0.0"`。
 
 **落地难点**：中。依赖 pan7；本仓还多一层 `ContentPromptOptimizationService`
@@ -572,7 +572,7 @@ ADR-0165 的「保留 / 放弃」段落也把它当作未实施方案在论证�
 **本仓现状：等价实现（路径不同），未走 SDK 合同**
 
 - `packages/plugins/externals/kanban/src/components/ModelPicker.tsx:1-15`：直接
-  `import { ModelSelectorView } from "@astravia-org/theme-ui/plugin-ui"`，注释明确说
+  `import { ModelSelectorView } from "@centfox-org/theme-ui/plugin-ui"`，注释明确说
   「用宿主输入栏的那一个」，并自行适配「跟随默认」哨兵 `INHERIT_KEY` 与推理档位恒空。
 - 行为上达到了「与输入栏同源」（同一视图、同一目录）；差异在于：
   - 走的是 `theme-ui/plugin-ui` 合同，不是 `plugin-sdk` 的 `ModelPicker`；
@@ -732,7 +732,7 @@ kanban 是**最小改动对象**（换 import + 传受控 props），但要保�
 - SDK：`packages/plugins/plugin-sdk/src/official.ts:558-565` 仍是
   `upsert(name, data)` / `setEnabled(name, enabled)` / `remove(name)`，无 target 参数；
   `PluginOfficialMcpUpsertData`（`:178-199`）无 `scope`。
-- 动作层：`packages/plugins/presets/astravia-actions/src/domains/mcp.ts:14-17`
+- 动作层：`packages/plugins/presets/centfox-actions/src/domains/mcp.ts:14-17`
   `McpManageInput` 只有 `operation/name/data/enabled`；`querySchema`（`:19-27`）的 `list`
   分支 `additionalProperties: false` 且不含 `cwd`；`list` 直接
   `ctx.official.mcp.list()`（`:139`）拿不到层级信息。
@@ -740,7 +740,7 @@ kanban 是**最小改动对象**（换 import + 传受控 props），但要保�
   `McpUpsertApproval.tsx` / `McpRemoveApproval.tsx` / `McpSetEnabledApproval.tsx`，
   **无 `mcp-approval-target.ts`**，弹窗不显示配置落点、也不回传 `scope`。
 
-**结构差异**：本仓的项目层配置文件是 `.astravia/mcp.json`（`docs-site` 文档 :8-10 与
+**结构差异**：本仓的项目层配置文件是 `.centfox/mcp.json`（`docs-site` 文档 :8-10 与
 `FileMcpConfigSourceOptions.projectConfigPath` 都按这个），上游是 `‹上游配置目录›/mcp.json`；
 层级语义可以直接照搬，路径常量不要照抄。
 
@@ -754,7 +754,7 @@ kanban 是**最小改动对象**（换 import + 传受控 props），但要保�
    需要打通——**合并后在内存里丢失了「这条来自 .mcp.json」的身份**，要补 origin 标记。
 3. **IPC + 审批**：`preload/api-types/plugins.ts`、三个审批组件、i18n（中英）都要加，
    否则用户看不到装到哪一层（上游专门为此加了 `mcp-approval-target.ts`）。
-4. **动作层文案**：`astravia-actions` 的 `mcp.manage` description / help guidance 要同步，
+4. **动作层文案**：`centfox-actions` 的 `mcp.manage` description / help guidance 要同步，
    否则模型不知道 `scope` 存在（B13 的 skill 依赖这句话）。
 5. **测试**：上游在 `mcp-settings-service.test.ts` 加了 158 行、新增 `mcp-project-config.test.ts` 79 行；
    本仓需要等价的层级读写与同名冲突用例。
@@ -779,9 +779,9 @@ kanban 是**最小改动对象**（换 import + 传受控 props），但要保�
 | 同名整体替换 | `:41-47`（`{ ...compat.mcpServers, ...(native?.mcpServers ?? {}) }`，注释说明不做字段合并） |
 | `${VAR:-default}` | `:176-184`（`replaceVariables`，含 `PROJECT_ROOT` 与 `:-` 默认值） |
 | 宿主传入 `.mcp.json` 路径 | `packages/runtime-node/src/mcp/supervisor.ts:51`（`compatProjectConfigPath: join(options.projectRoot, ".mcp.json")`） |
-| 文档站说明 | **缺**：`apps/docs-site/content/docs/product/mcp.mdx:8-10` 只提 `.astravia/mcp.json`，无 `.mcp.json` 合并与信任警告 |
+| 文档站说明 | **缺**：`apps/docs-site/content/docs/product/mcp.mdx:8-10` 只提 `.centfox/mcp.json`，无 `.mcp.json` 合并与信任警告 |
 
-**落地难点**：代码无；文档需补一节（中英），并说明「同名以 `.astravia/mcp.json` 为准、
+**落地难点**：代码无；文档需补一节（中英），并说明「同名以 `.centfox/mcp.json` 为准、
 `.mcp.json` 不被改写、`${VAR:-默认值}` 可用、只在信任的仓库使用」。
 
 ---
@@ -805,7 +805,7 @@ kanban 是**最小改动对象**（换 import + 传受控 props），但要保�
 - `packages/skill-presets/install-ability/SKILL.md:26-29`（「通用前置」四条：只在明确要求时安装 / 写操作走审批 / 禁止改注册表 / 第三方来源确认）无「只用查询动作」这条。
 - `:142` 仍是「起不来时，先把 `command args` 在终端手跑一次看报错」，
   缺少「不要主动探测」的前置约束。
-- 本仓对应路径是 `~/.astravia/agent/mcp.json`（`:28` 已写对），说明这条没有被套用。
+- 本仓对应路径是 `~/.centfox/agent/mcp.json`（`:28` 已写对），说明这条没有被套用。
 
 **落地难点**：低（纯文档/skill 内容，无代码）。但这是**安全相关**的约束
 （明文密钥进上下文），建议单独一次提交并同步 `ability.json` 的 skill 版本。

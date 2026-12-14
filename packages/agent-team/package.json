@@ -1,5 +1,5 @@
 {
-	"name": "@astravia/agent-team",
+	"name": "@centfox/agent-team",
 	"version": "0.0.1",
 	"type": "module",
 	"main": "./dist/index.js",
@@ -18,7 +18,7 @@
 	},
 	"dependencies": {
 		"@sinclair/typebox": "^0.34.41",
-		"@astravia/runtime-core": "workspace:*"
+		"@centfox/runtime-core": "workspace:*"
 	},
 	"devDependencies": {
 		"@types/node": "^22.10.5",

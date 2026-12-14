@@ -20,7 +20,7 @@
 1. **拆成两个独立维度**，而不是给几个固定组合起名字：`grouping: "project" | "flat"`、
    `sort: "updated" | "created"`。两个维度都会继续演化（例如以后加「按工作空间分组」），
    固定组合名会立刻不够用。
-2. **单一持久化位置**：`astravia-sidebar-session-view` 一个键存 `{ grouping, sort }`，
+2. **单一持久化位置**：`centfox-sidebar-session-view` 一个键存 `{ grouping, sort }`，
    读坏时回落到默认（project + updated），不阻断侧栏渲染。
 3. **排序依赖显式的 `createdAt`**：会话摘要原本只有 `modifiedAt`。为了让「按创建时间」真是
    创建时间，在 `SessionHistoryInfo` 上增加可选 `createdAt`，由文件系统 `birthtime` 填充；

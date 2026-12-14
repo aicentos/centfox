@@ -4,14 +4,14 @@ import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { ActionRpcRuntime } from "@astravia/action-rpc";
-import { ACTION_RPC_ENDPOINT_FILE_ENV } from "@astravia/action-rpc";
-import type { Api, Model } from "@astravia/ai";
-import { codingAgentSessionShardPath } from "@astravia/coding-agent/bootstrap";
-import { ENV_AGENT_DIR } from "@astravia/coding-agent/config";
-import type { CodingAgentRuntimeModelSource } from "@astravia/coding-agent/host-services";
-import { CatalogRoutedRuntimeSessionAccessResolver, RuntimeHost, type SessionEvent } from "@astravia/runtime-core";
-import { DesktopRuntimeBackendPool, DesktopRuntimeSessionCatalog } from "@astravia/runtime-desktop";
+import type { ActionRpcRuntime } from "@centfox/action-rpc";
+import { ACTION_RPC_ENDPOINT_FILE_ENV } from "@centfox/action-rpc";
+import type { Api, Model } from "@centfox/ai";
+import { codingAgentSessionShardPath } from "@centfox/coding-agent/bootstrap";
+import { ENV_AGENT_DIR } from "@centfox/coding-agent/config";
+import type { CodingAgentRuntimeModelSource } from "@centfox/coding-agent/host-services";
+import { CatalogRoutedRuntimeSessionAccessResolver, RuntimeHost, type SessionEvent } from "@centfox/runtime-core";
+import { DesktopRuntimeBackendPool, DesktopRuntimeSessionCatalog } from "@centfox/runtime-desktop";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import {
@@ -42,12 +42,12 @@ vi.mock("../../app-monitor/app-monitor-service.js", () => ({
 
 vi.mock("../../ipc/fs.js", () => ({
 	allowProjectRoot: () => undefined,
-	DEFAULT_CONVERSATION_CWD: "C:/astravia/conversation",
-	DEFAULT_CONVERSATION_SESSION_DIR: "C:/astravia/conversation/.astravia/sessions",
-	DEFAULT_IM_CONVERSATION_CWD: "C:/astravia/im",
-	DEFAULT_IM_CONVERSATION_SESSION_DIR: "C:/astravia/im/.astravia/sessions",
-	KB_PROCESSING_CWD: "C:/astravia/knowledge",
-	KB_PROCESSING_SESSION_DIR: "C:/astravia/knowledge/.astravia/sessions",
+	DEFAULT_CONVERSATION_CWD: "C:/centfox/conversation",
+	DEFAULT_CONVERSATION_SESSION_DIR: "C:/centfox/conversation/.centfox/sessions",
+	DEFAULT_IM_CONVERSATION_CWD: "C:/centfox/im",
+	DEFAULT_IM_CONVERSATION_SESSION_DIR: "C:/centfox/im/.centfox/sessions",
+	KB_PROCESSING_CWD: "C:/centfox/knowledge",
+	KB_PROCESSING_SESSION_DIR: "C:/centfox/knowledge/.centfox/sessions",
 	readDesktopConfig: async () => ({
 		defaultAgentMode: "work",
 		defaultExecutionMode: "full-access",
@@ -142,7 +142,7 @@ interface CliResult {
 	readonly stderr: string;
 }
 
-describe("Astravia CLI Desktop Runtime canary", { timeout: INTEGRATION_TEST_TIMEOUT_MS }, () => {
+describe("Centfox CLI Desktop Runtime canary", { timeout: INTEGRATION_TEST_TIMEOUT_MS }, () => {
 	const directories: string[] = [];
 	const originalAgentDir = process.env[ENV_AGENT_DIR];
 	let provider: OpenAiResponsesTestServer | undefined;
@@ -167,7 +167,7 @@ describe("Astravia CLI Desktop Runtime canary", { timeout: INTEGRATION_TEST_TIME
 	}, INTEGRATION_TEST_TIMEOUT_MS);
 
 	it("creates, continues, manually and automatically compacts, and lists persistent conversations", async () => {
-		const root = await temporaryDirectory("astravia-desktop-cli-canary-");
+		const root = await temporaryDirectory("centfox-desktop-cli-canary-");
 		const workspace = join(root, "workspace");
 		const agentDir = join(root, "agent");
 		const endpointFilePath = join(root, "action-server.json");
@@ -221,7 +221,7 @@ describe("Astravia CLI Desktop Runtime canary", { timeout: INTEGRATION_TEST_TIME
 		const sessionCatalog = new DesktopRuntimeSessionCatalog({
 			resolveRoots: () => [
 				{ cwd: workspace, sessionDir: codingAgentSessionShardPath(workspace) },
-				{ cwd: workspace, sessionDir: join(workspace, ".astravia", "sessions") },
+				{ cwd: workspace, sessionDir: join(workspace, ".centfox", "sessions") },
 			],
 		});
 		const observedCompactions: Array<
@@ -258,7 +258,7 @@ describe("Astravia CLI Desktop Runtime canary", { timeout: INTEGRATION_TEST_TIME
 		expect(existsSync(endpointFilePath)).toBe(true);
 
 		const createResponse = completedCliResponseSchema.parse(
-			await runAstraviaDebug(endpointFilePath, "conversation.create", {
+			await runCentfoxDebug(endpointFilePath, "conversation.create", {
 				cwd: workspace,
 				prompt: firstPrompt,
 				executionMode: "full-access",
@@ -274,7 +274,7 @@ describe("Astravia CLI Desktop Runtime canary", { timeout: INTEGRATION_TEST_TIME
 		expect(existsSync(createResponse.result.sessionPath)).toBe(true);
 
 		const continueResponse = completedCliResponseSchema.parse(
-			await runAstraviaDebug(endpointFilePath, "conversation.continue", {
+			await runCentfoxDebug(endpointFilePath, "conversation.continue", {
 				sessionPath: createResponse.result.sessionPath,
 				prompt: secondPrompt,
 				executionMode: "full-access",
@@ -290,7 +290,7 @@ describe("Astravia CLI Desktop Runtime canary", { timeout: INTEGRATION_TEST_TIME
 		});
 
 		const compactResponse = compactCliResponseSchema.parse(
-			await runAstraviaDebug(endpointFilePath, "conversation.compact", {
+			await runCentfoxDebug(endpointFilePath, "conversation.compact", {
 				sessionPath: createResponse.result.sessionPath,
 				executionMode: "full-access",
 				customInstructions: "Preserve canary decisions",
@@ -313,7 +313,7 @@ describe("Astravia CLI Desktop Runtime canary", { timeout: INTEGRATION_TEST_TIME
 		expect(compactResponse.result.summaryChars).toBe(persistedCompaction.summary.length);
 
 		const automaticResponse = completedCliResponseSchema.parse(
-			await runAstraviaDebug(endpointFilePath, "conversation.create", {
+			await runCentfoxDebug(endpointFilePath, "conversation.create", {
 				cwd: workspace,
 				prompt: automaticCompactionPrompt,
 				executionMode: "full-access",
@@ -337,7 +337,7 @@ describe("Astravia CLI Desktop Runtime canary", { timeout: INTEGRATION_TEST_TIME
 		});
 
 		const automaticContinuationResponse = completedCliResponseSchema.parse(
-			await runAstraviaDebug(endpointFilePath, "conversation.continue", {
+			await runCentfoxDebug(endpointFilePath, "conversation.continue", {
 				sessionPath: automaticResponse.result.sessionPath,
 				prompt: automaticCompactionContinuation,
 				executionMode: "full-access",
@@ -378,7 +378,7 @@ describe("Astravia CLI Desktop Runtime canary", { timeout: INTEGRATION_TEST_TIME
 		expect(persistedAutomaticCompaction.summary).toContain(compactionSummary);
 
 		const listResponse = listCliResponseSchema.parse(
-			await runAstraviaDebug(endpointFilePath, "conversation.list", { cwd: workspace, limit: 20 }),
+			await runCentfoxDebug(endpointFilePath, "conversation.list", { cwd: workspace, limit: 20 }),
 		);
 		expect(listResponse.result).toContainEqual(
 			expect.objectContaining({
@@ -456,14 +456,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-async function runAstraviaDebug(endpointFilePath: string, debugId: string, input: unknown): Promise<unknown> {
+async function runCentfoxDebug(endpointFilePath: string, debugId: string, input: unknown): Promise<unknown> {
 	const result = await runCli(["debug", "run", debugId, JSON.stringify(input)], {
 		...process.env,
 		[ACTION_RPC_ENDPOINT_FILE_ENV]: endpointFilePath,
 	});
 	if (result.code !== 0) {
 		throw new Error(
-			`Astravia CLI failed with code ${result.code}\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`,
+			`Centfox CLI failed with code ${result.code}\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`,
 		);
 	}
 	return JSON.parse(result.stdout) as unknown;
@@ -490,7 +490,7 @@ async function runCli(args: readonly string[], env: NodeJS.ProcessEnv): Promise<
 		child.once("error", reject);
 		child.once("exit", (code, signal) => {
 			if (signal) {
-				reject(new Error(`Astravia CLI exited with signal ${signal}\nstderr:\n${stderr}`));
+				reject(new Error(`Centfox CLI exited with signal ${signal}\nstderr:\n${stderr}`));
 				return;
 			}
 			resolve({ code: code ?? 1, stdout: stdout.trim(), stderr: stderr.trim() });

@@ -24,7 +24,7 @@
 		"fs.read"
 	],
 	"description": "%plugin.description%",
-	"author": "Astravia",
+	"author": "Centfox",
 	"defaultLocale": "zh",
 	"guidingWords": []
 }

@@ -1,7 +1,7 @@
 import {
 	ConsecutiveFailureCircuitBreaker,
 	type ConsecutiveFailureCircuitBreakerOptions,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 
 /** @deprecated Use Runtime Core's general consecutive-failure circuit breaker. */
 export type CircuitBreakerOptions = Required<

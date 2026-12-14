@@ -1,4 +1,4 @@
-import { AppBootLoadingView } from "@astravia-org/theme-ui/app-boot";
+import { AppBootLoadingView } from "@centfox-org/theme-ui/app-boot";
 import { createRoot } from "react-dom/client";
 import { preloadStartupPage } from "./root-layout/preload-startup-page";
 import { installInactiveWindowAnimationPause } from "./shared/lib/inactive-window-animations";
@@ -22,7 +22,7 @@ initializeRendererErrorMonitoring("main");
 // 渲染层 long task 探针：开发构建默认开启，生产构建需在 localStorage 里显式打开开关；
 // 观察超过阈值的 long task 并交主进程写诊断日志。
 initializeLongTaskProbe((record) => {
-	void window.astravia.diagnostics.logRendererEvent("long-task", record);
+	void window.centfox.diagnostics.logRendererEvent("long-task", record);
 });
 
 // 在首个 React 节点挂载前同步恢复持久化主题、光标与字体，保证窗口首次可见时已使用实际设计令牌。
@@ -56,7 +56,7 @@ const root = createRoot(rootElement, {
 	// 没有任何错误边界接住的异常会走这里；不挂它，整棵子树崩掉时拿不到组件栈。
 	onUncaughtError: captureReactError,
 });
-const appReadyPromise = window.astravia.appLifecycle.whenReady();
+const appReadyPromise = window.centfox.appLifecycle.whenReady();
 
 root.render(<AppBootLoadingView />);
 
@@ -64,7 +64,7 @@ root.render(<AppBootLoadingView />);
 const bootPaintedPromise = new Promise<void>((resolve) => {
 	requestAnimationFrame(() => {
 		requestAnimationFrame(() => {
-			window.astravia.appLifecycle.reportRendererBootPainted();
+			window.centfox.appLifecycle.reportRendererBootPainted();
 			resolve();
 		});
 	});

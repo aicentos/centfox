@@ -25,11 +25,11 @@ from pathlib import Path
 
 APPLE_ROOT = Path(__file__).resolve().parent.parent            # apps/mobile/client-apple
 REPO_ROOT = APPLE_ROOT.parents[2]                               # 仓库根
-DEFAULT_SOURCE = APPLE_ROOT / "Astravia/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
+DEFAULT_SOURCE = APPLE_ROOT / "Centfox/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
 WORK = APPLE_ROOT / "build/icon-work"
 
 # iOS：一张 1024 的满幅方图，系统负责圆角与投影
-IOS_ICON = APPLE_ROOT / "Astravia/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
+IOS_ICON = APPLE_ROOT / "Centfox/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
 
 # Android：传统位图 + 自适应图标的两层
 ANDROID_RES = REPO_ROOT / "apps/mobile/client-android/androidApp/src/main/res"

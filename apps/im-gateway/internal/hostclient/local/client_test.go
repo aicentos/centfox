@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"astravia-im-gateway/internal/hostclient"
+	"centfox-im-gateway/internal/hostclient"
 )
 
 // fakeAgent writes a small Go program that mimics the parts of the

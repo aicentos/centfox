@@ -2,14 +2,14 @@ name: Deploy Website
 
 description: |
   构建官网（Vite + TypeScript 静态站），同时投递到两个目标：
-  1. Cloudflare Pages 的 `astravia-website` 项目，绑定 www.astravia.dev / astravia.dev，
+  1. Cloudflare Pages 的 `centfox-website` 项目，绑定 www.centfox.dev / centfox.dev，
      当前对外域名由它提供；
   2. R2 桶的站点根目录，作为可挂自定义域名的静态镜像。桶名按 `r2_bucket` 输入 →
-     仓库变量 ASTRAVIA_WEBSITE_R2_BUCKET → secret ASTRAVIA_R2_BUCKET 依次取值，都没有就
+     仓库变量 CENTFOX_WEBSITE_R2_BUCKET → secret CENTFOX_R2_BUCKET 依次取值，都没有就
      跳过这一步。R2 对象按类型分组缓存：`assets/**` 一年不可变，`*.html` 不缓存，其余一小时。
 
-  R2 凭据优先用官网镜像专用的 ASTRAVIA_WEBSITE_R2_*，没配就回落到下载桶那套
-  ASTRAVIA_R2_*（账号 ID 两种情形都复用 ASTRAVIA_R2_ACCOUNT_ID）。这套回落在本仓库
+  R2 凭据优先用官网镜像专用的 CENTFOX_WEBSITE_R2_*，没配就回落到下载桶那套
+  CENTFOX_R2_*（账号 ID 两种情形都复用 CENTFOX_R2_ACCOUNT_ID）。这套回落在本仓库
   只能写下载桶自己：那套令牌是单桶授权的，`rclone lsd r2:` 列桶会直接 403。
 
   下载桶根目录同时挂着 `app/`、`client-mobile/`、`plugins/`，所以上传与陈旧对象清理
@@ -41,7 +41,7 @@ on:
   workflow_dispatch:
     inputs:
       r2_bucket:
-        description: "R2 bucket for the site mirror (default: vars.ASTRAVIA_WEBSITE_R2_BUCKET)"
+        description: "R2 bucket for the site mirror (default: vars.CENTFOX_WEBSITE_R2_BUCKET)"
         type: string
         required: false
         default: ""
@@ -62,7 +62,7 @@ jobs:
     timeout-minutes: 15
     env:
       # 在 if: 里读不到 secrets，所以只能在作业层把桶名导成环境变量。
-      R2_SHARED_BUCKET: ${{ secrets.ASTRAVIA_R2_BUCKET }}
+      R2_SHARED_BUCKET: ${{ secrets.CENTFOX_R2_BUCKET }}
 
     steps:
       - uses: actions/checkout@v4
@@ -87,7 +87,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          npx wrangler pages project create astravia-website \
+          npx wrangler pages project create centfox-website \
             --production-branch main \
             || echo "Project may already exist, continuing..."
 
@@ -101,7 +101,7 @@ jobs:
           # 预览部署，生产域名和 pages.dev 继续挂着上一版。站点内容与分支无关，统一钉到
           # 生产分支上，否则发版成功但用户下到的还是旧包。
           npx wrangler pages deploy website/dist \
-            --project-name=astravia-website \
+            --project-name=centfox-website \
             --branch main
 
       - name: Bind custom domains via Cloudflare API
@@ -110,10 +110,10 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          PROJECT="astravia-website"
+          PROJECT="centfox-website"
           API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT/domains"
 
-          for domain in "www.astravia.dev" "astravia.dev"; do
+          for domain in "www.centfox.dev" "centfox.dev"; do
             echo ">>> Binding $domain ..."
             RESP=$(curl -sS -X POST "$API" \
               -H "Content-Type: application/json" \
@@ -125,13 +125,13 @@ jobs:
           done
 
       - name: Skip R2 mirror (not configured)
-        if: ${{ vars.ASTRAVIA_WEBSITE_R2_BUCKET == '' && inputs.r2_bucket == '' && env.R2_SHARED_BUCKET == '' }}
+        if: ${{ vars.CENTFOX_WEBSITE_R2_BUCKET == '' && inputs.r2_bucket == '' && env.R2_SHARED_BUCKET == '' }}
         shell: bash
         run: |
-          echo "::notice::没有可用的 R2 桶：给仓库变量 ASTRAVIA_WEBSITE_R2_BUCKET 赋值，或配好 ASTRAVIA_R2_BUCKET，官网才会同步一份到 R2。"
+          echo "::notice::没有可用的 R2 桶：给仓库变量 CENTFOX_WEBSITE_R2_BUCKET 赋值，或配好 CENTFOX_R2_BUCKET，官网才会同步一份到 R2。"
 
       - name: Install rclone
-        if: ${{ vars.ASTRAVIA_WEBSITE_R2_BUCKET != '' || inputs.r2_bucket != '' || env.R2_SHARED_BUCKET != '' }}
+        if: ${{ vars.CENTFOX_WEBSITE_R2_BUCKET != '' || inputs.r2_bucket != '' || env.R2_SHARED_BUCKET != '' }}
         shell: bash
         run: |
           sudo apt-get update -qq
@@ -139,14 +139,14 @@ jobs:
           rclone version
 
       - name: Configure R2 remote
-        if: ${{ vars.ASTRAVIA_WEBSITE_R2_BUCKET != '' || inputs.r2_bucket != '' || env.R2_SHARED_BUCKET != '' }}
+        if: ${{ vars.CENTFOX_WEBSITE_R2_BUCKET != '' || inputs.r2_bucket != '' || env.R2_SHARED_BUCKET != '' }}
         shell: bash
         env:
-          ACCOUNT_ID: ${{ secrets.ASTRAVIA_R2_ACCOUNT_ID }}
-          SITE_ACCESS_KEY_ID: ${{ secrets.ASTRAVIA_WEBSITE_R2_ACCESS_KEY_ID }}
-          SITE_SECRET_ACCESS_KEY: ${{ secrets.ASTRAVIA_WEBSITE_R2_SECRET_ACCESS_KEY }}
-          DOWNLOAD_ACCESS_KEY_ID: ${{ secrets.ASTRAVIA_R2_ACCESS_KEY_ID }}
-          DOWNLOAD_SECRET_ACCESS_KEY: ${{ secrets.ASTRAVIA_R2_SECRET_ACCESS_KEY }}
+          ACCOUNT_ID: ${{ secrets.CENTFOX_R2_ACCOUNT_ID }}
+          SITE_ACCESS_KEY_ID: ${{ secrets.CENTFOX_WEBSITE_R2_ACCESS_KEY_ID }}
+          SITE_SECRET_ACCESS_KEY: ${{ secrets.CENTFOX_WEBSITE_R2_SECRET_ACCESS_KEY }}
+          DOWNLOAD_ACCESS_KEY_ID: ${{ secrets.CENTFOX_R2_ACCESS_KEY_ID }}
+          DOWNLOAD_SECRET_ACCESS_KEY: ${{ secrets.CENTFOX_R2_SECRET_ACCESS_KEY }}
         run: |
           # 官网镜像优先用自己的令牌；没配就回落到下载桶那套，省掉一次另发令牌的操作。
           # 回落是否成立取决于那套令牌能不能写目标桶（账号级可以，单桶级不行），
@@ -154,12 +154,12 @@ jobs:
           ACCESS_KEY_ID="${SITE_ACCESS_KEY_ID:-${DOWNLOAD_ACCESS_KEY_ID}}"
           SECRET_ACCESS_KEY="${SITE_SECRET_ACCESS_KEY:-${DOWNLOAD_SECRET_ACCESS_KEY}}"
           if [[ -n "${SITE_ACCESS_KEY_ID}" ]]; then
-            echo "R2 凭据：ASTRAVIA_WEBSITE_R2_*（官网镜像专用）。"
+            echo "R2 凭据：CENTFOX_WEBSITE_R2_*（官网镜像专用）。"
           elif [[ -n "${DOWNLOAD_ACCESS_KEY_ID}" ]]; then
-            echo "::notice::ASTRAVIA_WEBSITE_R2_* 未配置，R2 凭据回落到下载桶令牌 ASTRAVIA_R2_*。"
+            echo "::notice::CENTFOX_WEBSITE_R2_* 未配置，R2 凭据回落到下载桶令牌 CENTFOX_R2_*。"
           fi
           if [[ -z "${ACCOUNT_ID}" || -z "${ACCESS_KEY_ID}" || -z "${SECRET_ACCESS_KEY}" ]]; then
-            echo "::error::缺少 R2 凭据：需要 ASTRAVIA_R2_ACCOUNT_ID，以及 ASTRAVIA_WEBSITE_R2_ACCESS_KEY_ID/ASTRAVIA_WEBSITE_R2_SECRET_ACCESS_KEY 或 ASTRAVIA_R2_ACCESS_KEY_ID/ASTRAVIA_R2_SECRET_ACCESS_KEY 任意一组。" >&2
+            echo "::error::缺少 R2 凭据：需要 CENTFOX_R2_ACCOUNT_ID，以及 CENTFOX_WEBSITE_R2_ACCESS_KEY_ID/CENTFOX_WEBSITE_R2_SECRET_ACCESS_KEY 或 CENTFOX_R2_ACCESS_KEY_ID/CENTFOX_R2_SECRET_ACCESS_KEY 任意一组。" >&2
             exit 1
           fi
           mkdir -p "${HOME}/.config/rclone"
@@ -176,16 +176,16 @@ jobs:
           EOF
 
       - name: Upload website to R2
-        if: ${{ vars.ASTRAVIA_WEBSITE_R2_BUCKET != '' || inputs.r2_bucket != '' || env.R2_SHARED_BUCKET != '' }}
+        if: ${{ vars.CENTFOX_WEBSITE_R2_BUCKET != '' || inputs.r2_bucket != '' || env.R2_SHARED_BUCKET != '' }}
         shell: bash
         env:
           INPUT_BUCKET: ${{ inputs.r2_bucket }}
-          VAR_BUCKET: ${{ vars.ASTRAVIA_WEBSITE_R2_BUCKET }}
+          VAR_BUCKET: ${{ vars.CENTFOX_WEBSITE_R2_BUCKET }}
         run: |
           BUCKET="${INPUT_BUCKET:-${VAR_BUCKET:-${R2_SHARED_BUCKET}}}"
           DIST=website/dist
           if [[ -z "${BUCKET}" ]]; then
-            echo "::error::没有指定 R2 桶：给仓库变量 ASTRAVIA_WEBSITE_R2_BUCKET 赋值，或用 workflow_dispatch 的 r2_bucket 输入。" >&2
+            echo "::error::没有指定 R2 桶：给仓库变量 CENTFOX_WEBSITE_R2_BUCKET 赋值，或用 workflow_dispatch 的 r2_bucket 输入。" >&2
             exit 1
           fi
           # 站点的静态资源分布是公开的，用目录白名单而不是黑名单：安装包与插件挂在
@@ -268,7 +268,7 @@ jobs:
         shell: bash
         run: |
           sleep 20
-          for url in "https://astravia-website.pages.dev" "https://www.astravia.dev" "https://astravia.dev"; do
+          for url in "https://centfox-website.pages.dev" "https://www.centfox.dev" "https://centfox.dev"; do
             status=$(curl -sI "$url" | head -1 || echo "FETCH_FAILED")
             echo "$url → $status"
           done

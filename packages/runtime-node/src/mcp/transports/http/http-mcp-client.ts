@@ -1,4 +1,4 @@
-import type { McpHttpAuthProviderFactory } from "@astravia/runtime-mcp/client";
+import type { McpHttpAuthProviderFactory } from "@centfox/runtime-mcp/client";
 import type { OAuthClientProvider } from "@modelcontextprotocol/sdk/client/auth.js";
 import { isMcpAuthRequiredError, McpAuthRequiredError } from "../../client/client-errors.js";
 import type { McpClientHandle } from "../../client/client-handle.js";

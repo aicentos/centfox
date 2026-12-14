@@ -1,5 +1,5 @@
-import type { ThemePageDefinition } from "@astravia-org/theme-sdk";
-import type { ThemePagesModel } from "@astravia-org/theme-sdk/pages";
+import type { ThemePageDefinition } from "@centfox-org/theme-sdk";
+import type { ThemePagesModel } from "@centfox-org/theme-sdk/pages";
 import { themeHostedRoutePath } from "@shared/hosted-routes/hosted-route-descriptors";
 import { themePageRoute } from "./theme-hosted-route-capability.js";
 import { isValidThemePageId, resolveThemePageTitle } from "./themePageRegistry.js";

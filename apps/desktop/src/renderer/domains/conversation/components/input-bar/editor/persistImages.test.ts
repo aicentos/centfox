@@ -17,7 +17,7 @@ describe("persistImageFiles", () => {
 	beforeEach(() => {
 		mocks.persistImageFiles.mockReset();
 		mocks.recordInputImagesAdded.mockClear();
-		Object.defineProperty(window, "astravia", {
+		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: { dialog: { persistImageFiles: mocks.persistImageFiles } },
 		});

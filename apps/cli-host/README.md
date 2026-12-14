@@ -1,11 +1,11 @@
-# @astravia/cli-host
+# @centfox/cli-host
 
-CLI and process composition roots around `@astravia/coding-agent`.
+CLI and process composition roots around `@centfox/coding-agent`.
 
 ## What It Owns
 
 - process entrypoint for the CLI app
-- the `astravia`, `astravia-agent`, and `astravia-agent-rpc` executable entrypoints
+- the `centfox`, `centfox-agent`, and `centfox-agent-rpc` executable entrypoints
 - host-profile selection for Print, RPC, and IM RPC execution
 - dedicated JSONL RPC sidecar entrypoint
 - Node RPC Client and child-process lifecycle
@@ -16,7 +16,7 @@ CLI and process composition roots around `@astravia/coding-agent`.
 All Agent commands use the single production runtime. IM capabilities are enabled by the host profile rather than a runtime selector:
 
 ```text
-astravia-agent-rpc --mode rpc \
+centfox-agent-rpc --mode rpc \
   --enable-host-bridge \
   --scenario im-claw \
   --session-dir <conversation-directory>

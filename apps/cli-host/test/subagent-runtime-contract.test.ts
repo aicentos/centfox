@@ -8,11 +8,11 @@ import {
 	EventStream,
 	type Message,
 	type Model,
-} from "@astravia/ai";
-import type { CodingAgentRuntimeComposition } from "@astravia/coding-agent/composition";
-import type { CodingAgentRuntimeModelSource } from "@astravia/coding-agent/host-services";
-import { CODING_AGENT_SUBAGENTS_READ } from "@astravia/coding-agent/session-extensions";
-import type { RuntimeActiveSession } from "@astravia/runtime-core";
+} from "@centfox/ai";
+import type { CodingAgentRuntimeComposition } from "@centfox/coding-agent/composition";
+import type { CodingAgentRuntimeModelSource } from "@centfox/coding-agent/host-services";
+import { CODING_AGENT_SUBAGENTS_READ } from "@centfox/coding-agent/session-extensions";
+import type { RuntimeActiveSession } from "@centfox/runtime-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { createCodingAgentRuntimeComposition } from "./fixtures/runtime-composition.js";
 

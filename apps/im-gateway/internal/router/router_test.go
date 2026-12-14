@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"astravia-im-gateway/internal/command"
-	"astravia-im-gateway/internal/hostclient"
-	"astravia-im-gateway/internal/state"
-	"astravia-im-gateway/internal/transport"
+	"centfox-im-gateway/internal/command"
+	"centfox-im-gateway/internal/hostclient"
+	"centfox-im-gateway/internal/state"
+	"centfox-im-gateway/internal/transport"
 )
 
 // =============================================================================
@@ -113,7 +113,7 @@ func itoa(n int) string {
 	return s
 }
 
-const testCwd = "/home/u/.astravia/conversation"
+const testCwd = "/home/u/.centfox/conversation"
 
 func TestRouter_FirstMessageStartsSession_PersistsResolvedPath(t *testing.T) {
 	// First message in a fresh chat: state has no entry yet. Router should

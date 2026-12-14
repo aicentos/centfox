@@ -1,5 +1,5 @@
-import { validateToolArguments } from "@astravia/ai";
-import { convertMcpJsonSchemaToTypeBox } from "@astravia/runtime-mcp";
+import { validateToolArguments } from "@centfox/ai";
+import { convertMcpJsonSchemaToTypeBox } from "@centfox/runtime-mcp";
 import { describe, expect, it } from "vitest";
 
 /**

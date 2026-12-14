@@ -5,8 +5,8 @@ import type { FileVersionSource, FileVersions } from "../src/git/fileVersions";
 import { BinaryFilePreview } from "../src/components/BinaryFilePreview";
 import { readFileVersion } from "../src/git/fileVersions";
 
-vi.mock("@astravia-org/plugin-sdk", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@astravia-org/plugin-sdk")>();
+vi.mock("@centfox-org/plugin-sdk", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@centfox-org/plugin-sdk")>();
 	return {
 		...actual,
 		// 文案键原样返回，断言才不依赖某种语言的译文。

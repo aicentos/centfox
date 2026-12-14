@@ -16,8 +16,8 @@ const productionSources = {
 describe("Desktop Runtime composition boundary", () => {
 	it("keeps deprecated coding-agent subpaths out of the production composition", () => {
 		for (const [name, source] of Object.entries(productionSources)) {
-			expect(source, name).not.toContain("@astravia/coding-agent/legacy/");
-			expect(source, name).not.toContain("@astravia/coding-agent/runtime-host");
+			expect(source, name).not.toContain("@centfox/coding-agent/legacy/");
+			expect(source, name).not.toContain("@centfox/coding-agent/runtime-host");
 		}
 	});
 
@@ -58,7 +58,7 @@ describe("Desktop Runtime composition boundary", () => {
 		expect(productionSources.composition).toContain(
 			"conversationOwnershipManager: new FileConversationOwnershipManager()",
 		);
-		expect(productionSources.composition).toContain('} from "@astravia/runtime-node/conversation";');
+		expect(productionSources.composition).toContain('} from "@centfox/runtime-node/conversation";');
 		expect(productionSources.composition).toContain("FileConversationOwnershipManager,");
 	});
 

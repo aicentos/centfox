@@ -1,6 +1,6 @@
-import { type ImageContent, modelsAreEqual, Type } from "@astravia/ai";
-import type { RuntimeHostSession } from "@astravia/runtime-core";
-import type { RuntimeToolDefinition, SessionContextRecord } from "@astravia/runtime-core/kernel";
+import { type ImageContent, modelsAreEqual, Type } from "@centfox/ai";
+import type { RuntimeHostSession } from "@centfox/runtime-core";
+import type { RuntimeToolDefinition, SessionContextRecord } from "@centfox/runtime-core/kernel";
 import type {
 	ExtensionActions,
 	ExtensionError,

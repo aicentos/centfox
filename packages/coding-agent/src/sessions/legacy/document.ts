@@ -1,6 +1,6 @@
-import type { AgentMessage } from "@astravia/agent-core";
-import type { ConversationDocumentEntry } from "@astravia/runtime-core/conversation";
-import { parseLegacySessionDocumentSource } from "@astravia/runtime-storage/conversation";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { ConversationDocumentEntry } from "@centfox/runtime-core/conversation";
+import { parseLegacySessionDocumentSource } from "@centfox/runtime-storage/conversation";
 import type {
 	CodingAgentCustomMessageEntry,
 	CodingAgentSessionEntry,

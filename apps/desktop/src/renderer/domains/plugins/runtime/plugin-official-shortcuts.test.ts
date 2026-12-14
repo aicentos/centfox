@@ -28,7 +28,7 @@ describe("createOfficialShortcutsApi", () => {
 		};
 		Object.defineProperty(globalThis, "window", {
 			configurable: true,
-			value: { astravia: { plugins: { internalCapabilities: { shortcuts } } } },
+			value: { centfox: { plugins: { internalCapabilities: { shortcuts } } } },
 		});
 		const assertOfficial = vi.fn();
 		const api = createOfficialShortcutsApi(assertOfficial, "capability-session");

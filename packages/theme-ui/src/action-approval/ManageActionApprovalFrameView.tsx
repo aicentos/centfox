@@ -1,8 +1,8 @@
 import type { JSX, ReactNode } from "react";
-import { Button } from "@astravia-org/ui/button";
-import { Dialog, DialogContent } from "@astravia-org/ui/dialog";
-import { Drawer, DrawerContent } from "@astravia-org/ui/drawer";
-import { cn } from "@astravia-org/ui/utils";
+import { Button } from "@centfox-org/ui/button";
+import { Dialog, DialogContent } from "@centfox-org/ui/dialog";
+import { Drawer, DrawerContent } from "@centfox-org/ui/drawer";
+import { cn } from "@centfox-org/ui/utils";
 import { ThemeSurface } from "../appearance/ThemeSurface";
 
 /**

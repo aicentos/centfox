@@ -1,4 +1,4 @@
-/** ~/.astravia 存储概览与清理的跨进程合同。 */
+/** ~/.centfox 存储概览与清理的跨进程合同。 */
 
 /** 体积归属；`candidates` 里可手动清理的部分已从所属分组扣除，所有数字相加等于总量。 */
 export const STORAGE_GROUP_IDS = [

@@ -1,5 +1,5 @@
 import type { CompactionBlock } from "@shared/store/atoms";
-import { CompactionStepView } from "@astravia-org/theme-ui/chat/CompactionStepView";
+import { CompactionStepView } from "@centfox-org/theme-ui/chat/CompactionStepView";
 import { memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useExpansion } from "../message-list/expansionStore";

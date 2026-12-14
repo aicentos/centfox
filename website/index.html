@@ -3,10 +3,10 @@
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>星轨 Astravia：开源 AI Agent，写代码、做设计、处理文档</title>
+		<title>星轨 Centfox：开源 AI Agent，写代码、做设计、处理文档</title>
 		<meta
 			name="description"
-			content="星轨 Astravia 是开源的桌面 AI Agent，支持 macOS、Windows 和 Linux。它能读代码、跑命令、审阅改动、用 Git 提交，还能设计真实的 React 页面，并处理文档、表格与演示文稿。装在你自己的电脑上，用你自己的模型。"
+			content="星轨 Centfox 是开源的桌面 AI Agent，支持 macOS、Windows 和 Linux。它能读代码、跑命令、审阅改动、用 Git 提交，还能设计真实的 React 页面，并处理文档、表格与演示文稿。装在你自己的电脑上，用你自己的模型。"
 		/>
 		<meta name="theme-color" content="#000000" />
 		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
@@ -15,15 +15,15 @@
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<link rel="preload" href="/fonts/hanken-grotesk-latin-var.woff2" as="font" type="font/woff2" crossorigin />
 		<link rel="preload" href="/fonts/ibm-plex-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin />
-		<meta property="og:title" content="星轨 Astravia：开源 AI Agent，写代码、做设计、处理文档" />
-		<meta property="og:description" content="星轨 Astravia 是开源的桌面 AI Agent，支持 macOS、Windows 和 Linux。它能读代码、跑命令、审阅改动、用 Git 提交，还能设计真实的 React 页面。装在你自己的电脑上，用你自己的模型。" />
+		<meta property="og:title" content="星轨 Centfox：开源 AI Agent，写代码、做设计、处理文档" />
+		<meta property="og:description" content="星轨 Centfox 是开源的桌面 AI Agent，支持 macOS、Windows 和 Linux。它能读代码、跑命令、审阅改动、用 Git 提交，还能设计真实的 React 页面。装在你自己的电脑上，用你自己的模型。" />
 		<meta property="og:image" content="/apple-touch-icon.png" />
 		<meta property="og:image:type" content="image/png" />
 		<meta property="og:image:width" content="180" />
 		<meta property="og:image:height" content="180" />
 		<meta name="twitter:card" content="summary" />
-		<meta name="twitter:title" content="星轨 Astravia：开源 AI Agent，写代码、做设计、处理文档" />
-		<meta name="twitter:description" content="星轨 Astravia 是开源的桌面 AI Agent，支持 macOS、Windows 和 Linux。它能读代码、跑命令、审阅改动、用 Git 提交，还能设计真实的 React 页面。装在你自己的电脑上，用你自己的模型。" />
+		<meta name="twitter:title" content="星轨 Centfox：开源 AI Agent，写代码、做设计、处理文档" />
+		<meta name="twitter:description" content="星轨 Centfox 是开源的桌面 AI Agent，支持 macOS、Windows 和 Linux。它能读代码、跑命令、审阅改动、用 Git 提交，还能设计真实的 React 页面。装在你自己的电脑上，用你自己的模型。" />
 		<meta name="twitter:image" content="/apple-touch-icon.png" />
 		<style>
 			/*
@@ -40,9 +40,9 @@
 		<script>
 			// 在样式与脚本生效前定住主题与语言，避免先按默认值画一帧再跳回去。
 			try {
-				const theme = localStorage.getItem("astravia-theme");
+				const theme = localStorage.getItem("centfox-theme");
 				if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
-				const storedLang = localStorage.getItem("astravia-lang");
+				const storedLang = localStorage.getItem("centfox-lang");
 				const lang = storedLang === "zh" || storedLang === "en" ? storedLang : /^zh\b/i.test(navigator.language) ? "zh" : "en";
 				document.documentElement.dataset.lang = lang;
 				document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";

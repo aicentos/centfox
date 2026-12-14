@@ -1,4 +1,4 @@
-import { getSkillDisplayDescription, getSkillDisplayName, isSkillVisibleOnSurface } from "@astravia-org/capability-sdk";
+import { getSkillDisplayDescription, getSkillDisplayName, isSkillVisibleOnSurface } from "@centfox-org/capability-sdk";
 import type { InstalledPlugin, SkillInfo } from "@preload/api";
 import { pathBasename } from "@shared/lib/utils";
 import type { Project, RegisteredWorkspaceView } from "@shared/store/atoms";

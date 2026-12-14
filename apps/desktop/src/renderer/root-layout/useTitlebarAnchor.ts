@@ -27,7 +27,7 @@ export function useTitlebarAnchor(layoutKey: string, fallbackCenter?: number): v
 			const center = measureTitlebarCenter(document) ?? fallbackCenter;
 			if (center === undefined || center === last) return;
 			last = center;
-			window.astravia.uiZoom.reportTitlebarCenter(center);
+			window.centfox.uiZoom.reportTitlebarCenter(center);
 		};
 		const schedule = (): void => {
 			if (frame === null) frame = requestAnimationFrame(report);

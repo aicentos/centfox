@@ -42,14 +42,14 @@ import {
 } from "../pet/pet-service.js";
 
 const CHANNELS = {
-	GET_CONFIG: "astravia:pet:get-config",
-	SET_CONFIG: "astravia:pet:set-config",
-	SHOW: "astravia:pet:show",
-	HIDE: "astravia:pet:hide",
-	SET_ACTION: "astravia:pet:set-action",
-	GET_DECORATIONS: "astravia:pet:get-decorations",
-	GET_BUBBLE_STYLE_ASSETS: "astravia:pet:get-bubble-style-assets",
-	GET_ACTION_VIDEOS: "astravia:pet:get-action-videos",
+	GET_CONFIG: "centfox:pet:get-config",
+	SET_CONFIG: "centfox:pet:set-config",
+	SHOW: "centfox:pet:show",
+	HIDE: "centfox:pet:hide",
+	SET_ACTION: "centfox:pet:set-action",
+	GET_DECORATIONS: "centfox:pet:get-decorations",
+	GET_BUBBLE_STYLE_ASSETS: "centfox:pet:get-bubble-style-assets",
+	GET_ACTION_VIDEOS: "centfox:pet:get-action-videos",
 } as const;
 
 const PET_RESIZE_CORNERS = new Set<PetResizeCorner>(["top-left", "top-right", "bottom-left", "bottom-right"]);

@@ -1,5 +1,5 @@
-import type { AgentProfile } from "@astravia/agent-team";
-import { Button } from "@astravia-org/ui";
+import type { AgentProfile } from "@centfox/agent-team";
+import { Button } from "@centfox-org/ui";
 import { motion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { AgentConstellation } from "./AgentConstellation";

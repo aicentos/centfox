@@ -5,25 +5,25 @@ import { LATEST_CODEX_HOOK_PROFILE_ID } from "./codex/hooks/latest/profile.js";
 import type { HookConfigLayer, HookConfigSource } from "./hooks/types.js";
 
 /** Project / user config directory basename (brand default). */
-export const ASTRAVIA_HOOK_CONFIG_DIR_NAME = ".astravia";
+export const CENTFOX_HOOK_CONFIG_DIR_NAME = ".centfox";
 
 export interface BuildDefaultHookConfigLayersOptions {
 	/** Session project working directory. */
 	cwd: string;
 	/**
-	 * Astravia user data root.
-	 * Default: `~/.astravia` (HOME / USERPROFILE / os.homedir()).
-	 * Coding Agent should pass `getAstraviaHomePath()` so `ASTRAVIA_HOME` applies.
+	 * Centfox user data root.
+	 * Default: `~/.centfox` (HOME / USERPROFILE / os.homedir()).
+	 * Coding Agent should pass `getCentfoxHomePath()` so `CENTFOX_HOME` applies.
 	 */
-	astraviaHome?: string;
+	centfoxHome?: string;
 	/**
-	 * Project config directory name under cwd. Default: `.astravia`.
+	 * Project config directory name under cwd. Default: `.centfox`.
 	 * Override only for tests or non-standard layouts.
 	 */
 	configDirName?: string;
 	/**
 	 * Override home directory (tests). Default: HOME / USERPROFILE / os.homedir().
-	 * Used only when `astraviaHome` is omitted.
+	 * Used only when `centfoxHome` is omitted.
 	 */
 	homeDir?: string;
 	/** Environment for HOME resolution. Default process.env. */
@@ -31,17 +31,17 @@ export interface BuildDefaultHookConfigLayersOptions {
 }
 
 /**
- * Build host config layers for ecosystem hook discovery under Astravia paths only.
+ * Build host config layers for ecosystem hook discovery under Centfox paths only.
  *
- * Mirrors official Codex/Claude directory layout **inside** Astravia roots:
+ * Mirrors official Codex/Claude directory layout **inside** Centfox roots:
  *
  * 1. User:
- *    - `<astraviaHome>/.codex/hooks.json`
- *    - `<astraviaHome>/.claude/settings.json`
+ *    - `<centfoxHome>/.codex/hooks.json`
+ *    - `<centfoxHome>/.claude/settings.json`
  * 2. Project:
- *    - `<cwd>/.astravia/.codex/hooks.json`
- *    - `<cwd>/.astravia/.claude/settings.json`
- *    - `<cwd>/.astravia/.claude/settings.local.json`
+ *    - `<cwd>/.centfox/.codex/hooks.json`
+ *    - `<cwd>/.centfox/.claude/settings.json`
+ *    - `<cwd>/.centfox/.claude/settings.local.json`
  *
  * Does **not** read top-level official homes (`~/.codex`, `~/.claude`, project
  * `.codex` / `.claude` at cwd root). Hosts that need those must pass explicit layers.
@@ -54,38 +54,38 @@ export interface BuildDefaultHookConfigLayersOptions {
 export function buildDefaultHookConfigLayers(options: BuildDefaultHookConfigLayersOptions): HookConfigLayer[] {
 	const env = options.env ?? process.env;
 	const homeDir = options.homeDir ?? resolveHomeDir(env);
-	const astraviaHome = options.astraviaHome ?? join(homeDir, ASTRAVIA_HOOK_CONFIG_DIR_NAME);
-	const configDirName = options.configDirName ?? ASTRAVIA_HOOK_CONFIG_DIR_NAME;
-	const projectAstraviaDir = join(options.cwd, configDirName);
+	const centfoxHome = options.centfoxHome ?? join(homeDir, CENTFOX_HOOK_CONFIG_DIR_NAME);
+	const configDirName = options.configDirName ?? CENTFOX_HOOK_CONFIG_DIR_NAME;
+	const projectCentfoxDir = join(options.cwd, configDirName);
 
-	const userCodexDir = join(astraviaHome, ".codex");
-	const userClaudeDir = join(astraviaHome, ".claude");
-	const projectCodexDir = join(projectAstraviaDir, ".codex");
-	const projectClaudeDir = join(projectAstraviaDir, ".claude");
+	const userCodexDir = join(centfoxHome, ".codex");
+	const userClaudeDir = join(centfoxHome, ".claude");
+	const projectCodexDir = join(projectCentfoxDir, ".codex");
+	const projectClaudeDir = join(projectCentfoxDir, ".claude");
 
 	return [
 		{
 			directory: userCodexDir,
 			enabled: true,
-			label: "astravia-user-codex",
+			label: "centfox-user-codex",
 			sources: [codexSource(join(userCodexDir, "hooks.json"))],
 		},
 		{
 			directory: userClaudeDir,
 			enabled: true,
-			label: "astravia-user-claude",
+			label: "centfox-user-claude",
 			sources: [claudeSource(join(userClaudeDir, "settings.json"))],
 		},
 		{
 			directory: projectCodexDir,
 			enabled: true,
-			label: "astravia-project-codex",
+			label: "centfox-project-codex",
 			sources: [codexSource(join(projectCodexDir, "hooks.json"))],
 		},
 		{
 			directory: projectClaudeDir,
 			enabled: true,
-			label: "astravia-project-claude",
+			label: "centfox-project-claude",
 			sources: [
 				claudeSource(join(projectClaudeDir, "settings.json")),
 				claudeSource(join(projectClaudeDir, "settings.local.json")),

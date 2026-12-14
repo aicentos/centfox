@@ -1,4 +1,4 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
+import { useTranslation } from "@centfox-org/plugin-sdk";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -6,7 +6,7 @@ import {
 	DropdownMenuLabel,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@astravia-org/ui";
+} from "@centfox-org/ui";
 import { type ComponentProps, type ReactNode, useMemo } from "react";
 import type { ContentModelDescriptor } from "../generation/types";
 import type { ContentProjectDocument } from "../project/types";

@@ -63,7 +63,7 @@ Git 插件现在只服务「本身就是 git 仓库」的项目：非仓库目�
   旧存档没有 `source` 字段，读回时按 `git` 处理。
   验证：`test/turnReviewSnapshot.test.ts`（4 项：新增/修改/删除、node_modules 被排除、
   撤回返回 unsupported 且文件未动、无改动不留卡片）。
-- 顺带修掉一个**既存**问题：`@astravia-org/theme-ui` 以源码形式引入本插件，它那侧把
+- 顺带修掉一个**既存**问题：`@centfox-org/theme-ui` 以源码形式引入本插件，它那侧把
   `react` peer 解析到仓库里另一份（19.3.x），与本插件装的 19.1.1 是两个实例，渲染宿主
   组件即 `Invalid hook call`（`changesPanel` / `commitActions` / `turnReviewUi` 等 8 个
   测试文件受影响）。在 `vitest.config.ts` 里把 react / react-dom（含子路径）别名到插件

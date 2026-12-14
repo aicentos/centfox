@@ -1,4 +1,4 @@
-import { BackgroundTasksBadgeView } from "@astravia-org/theme-ui/chat";
+import { BackgroundTasksBadgeView } from "@centfox-org/theme-ui/chat";
 import { useBackgroundTasksBadgeModel } from "../hooks/useBackgroundTasksBadgeModel";
 
 /**

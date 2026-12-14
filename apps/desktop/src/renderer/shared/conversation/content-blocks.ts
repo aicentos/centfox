@@ -1,4 +1,4 @@
-import type { CardDescriptor } from "@astravia-org/plugin-sdk";
+import type { CardDescriptor } from "@centfox-org/plugin-sdk";
 import type { DesktopMcpAppAttachment } from "@preload/api";
 
 export type ChatErrorKind =

@@ -23,8 +23,8 @@ import {
 	teamTaskRecovery,
 	transitionTeamMessageDelivery,
 	transitionTeamWorkItem,
-} from "@astravia/agent-team";
-import type { ConversationDocument, PromptAttachmentRef } from "@astravia/runtime-core";
+} from "@centfox/agent-team";
+import type { ConversationDocument, PromptAttachmentRef } from "@centfox/runtime-core";
 import { TeamOperationQueue } from "./team-operation-queue.js";
 
 export interface TeamCollaborationConversationPort {

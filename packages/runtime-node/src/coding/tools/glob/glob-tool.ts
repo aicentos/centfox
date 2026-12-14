@@ -1,5 +1,5 @@
 import { statSync } from "node:fs";
-import type { RuntimeToolDefinition, RuntimeToolResult } from "@astravia/runtime-core/kernel";
+import type { RuntimeToolDefinition, RuntimeToolResult } from "@centfox/runtime-core/kernel";
 import { type Static, Type } from "@sinclair/typebox";
 import { Minimatch } from "minimatch";
 import type { CodingToolExecutableResolver } from "../../host/executable-resolver.js";

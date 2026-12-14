@@ -58,22 +58,22 @@
 新增 `windows-signing-config.mjs` + `windows-sign.mjs`：
 
 - 凭据来自 `WIN_CSC_LINK` + `WIN_CSC_KEY_PASSWORD`（路径或 base64 PFX），或证书存储指纹
-  `ASTRAVIA_WINDOWS_SIGN_SHA1`；`CSC_LINK` / `CSC_KEY_PASSWORD` 兼容 macOS 的写法；
+  `CENTFOX_WINDOWS_SIGN_SHA1`；`CSC_LINK` / `CSC_KEY_PASSWORD` 兼容 macOS 的写法；
 - **半配置直接报错**，不把「只配了密码」当成未签名放过去；
 - 默认**免签名可用**：没配凭据就产出未签名包，CI 只给一条 warning；
-  只有显式设 `ASTRAVIA_REQUIRE_WINDOWS_SIGNATURE=1` 时才把缺凭据当失败（对外正式渠道）；
+  只有显式设 `CENTFOX_REQUIRE_WINDOWS_SIGNATURE=1` 时才把缺凭据当失败（对外正式渠道）；
 - 默认带 RFC 3161 时间戳（`http://timestamp.digicert.com`），否则证书过期后签名一起失效。
 
 签名位置固定为「所有 PE 写入之后」：`afterPack` 里先构启动器、搬版本目录、写图标，最后签
-两个 `Astravia.exe`；Inno 出来后签安装包，再生成 blockmap 与 `latest.yml`（否则自动更新校验失败）。
+两个 `Centfox.exe`；Inno 出来后签安装包，再生成 blockmap 与 `latest.yml`（否则自动更新校验失败）。
 
 ### 3. 任务栏图标：构建期产出 per-id `.ico`，运行期改写快捷方式
 
 - 构建期：`build-app-icon-icos.mjs` 把 `build/app-icons/<id>-win.png` 转成
   `build/app-icon-icos/<id>.ico`（与 `build/icon.ico` 同构），并纳入打包资源过滤；
 - 运行期：换图标时把选中 ico 复制到稳定的 `<userData>/app-icon.ico`，改写指向
-  `Astravia.exe` 的固定项 / 桌面快捷方式的 `IconLocation`，再通知资源管理器刷新图标缓存；
-- 只改目标 exe 名为 `Astravia.exe` 的快捷方式，不碰同目录其它应用。
+  `Centfox.exe` 的固定项 / 桌面快捷方式的 `IconLocation`，再通知资源管理器刷新图标缓存；
+- 只改目标 exe 名为 `Centfox.exe` 的快捷方式，不碰同目录其它应用。
 
 同时把三套取景按平台拆开（`-win` 贴满画布、`-mac` 留 8.6% 边距、无后缀 Linux），
 修复「图标比邻居小一圈」。

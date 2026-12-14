@@ -101,8 +101,8 @@ describe("publish.mjs", () => {
 	}
 
 	const authEnv = (extra = {}) => ({
-		ASTRAVIA_API_TOKEN: "test-token",
-		ASTRAVIA_API_BASE_URL: baseUrl,
+		CENTFOX_API_TOKEN: "test-token",
+		CENTFOX_API_BASE_URL: baseUrl,
 		...extra,
 	});
 
@@ -125,8 +125,8 @@ describe("publish.mjs", () => {
 	});
 
 	it("baseUrl 自带 API 前缀时不重复拼接", async () => {
-		// 桌面端注入的 ASTRAVIA_SERVER_URL 本身就带 /api/v1
-		await runScript(["--input", writePayload(validPayload())], authEnv({ ASTRAVIA_API_BASE_URL: `${baseUrl}/api/v1` }));
+		// 桌面端注入的 CENTFOX_SERVER_URL 本身就带 /api/v1
+		await runScript(["--input", writePayload(validPayload())], authEnv({ CENTFOX_API_BASE_URL: `${baseUrl}/api/v1` }));
 
 		expect(received[0].url).toBe("/api/v1/abilities/submit");
 	});
@@ -178,9 +178,9 @@ describe("publish.mjs", () => {
 
 	it("未登录时给出可操作的提示，且不发请求", async () => {
 		const result = await runScript(["--input", writePayload(validPayload())], {
-			ASTRAVIA_API_TOKEN: "",
-			ASTRAVIA_API_BASE_URL: "",
-			ASTRAVIA_HOME: workdir, // 该目录下没有 auth.json
+			CENTFOX_API_TOKEN: "",
+			CENTFOX_API_BASE_URL: "",
+			CENTFOX_HOME: workdir, // 该目录下没有 auth.json
 		});
 
 		expect(result.code).toBe(1);
@@ -188,14 +188,14 @@ describe("publish.mjs", () => {
 		expect(received).toHaveLength(0);
 	});
 
-	it("从 ~/.astravia/auth.json 读登录态", async () => {
+	it("从 ~/.centfox/auth.json 读登录态", async () => {
 		// 环境变量是联调口子，正常路径是客户端下沉的凭据文件
 		writeFileSync(join(workdir, "auth.json"), JSON.stringify({ baseUrl, token: "file-token" }));
 
 		const result = await runScript(["--input", writePayload(validPayload())], {
-			ASTRAVIA_API_TOKEN: "",
-			ASTRAVIA_API_BASE_URL: "",
-			ASTRAVIA_HOME: workdir,
+			CENTFOX_API_TOKEN: "",
+			CENTFOX_API_BASE_URL: "",
+			CENTFOX_HOME: workdir,
 		});
 
 		expect(result.code).toBe(0);
@@ -226,7 +226,7 @@ describe("publish.mjs", () => {
 
 		const result = await runScript(
 			["--input", writePayload(validPayload())],
-			{ ASTRAVIA_API_TOKEN: "t", ASTRAVIA_API_BASE_URL: url },
+			{ CENTFOX_API_TOKEN: "t", CENTFOX_API_BASE_URL: url },
 		);
 
 		expect(result.code).toBe(1);
@@ -247,7 +247,7 @@ describe("publish.mjs", () => {
 
 		const result = await runScript(
 			["--input", writePayload(validPayload())],
-			{ ASTRAVIA_API_TOKEN: "t", ASTRAVIA_API_BASE_URL: url },
+			{ CENTFOX_API_TOKEN: "t", CENTFOX_API_BASE_URL: url },
 		);
 
 		expect(result.code).toBe(1);
@@ -256,9 +256,9 @@ describe("publish.mjs", () => {
 
 	it("连不上服务时报出 baseUrl 便于定位", async () => {
 		const result = await runScript(["--input", writePayload(validPayload())], {
-			ASTRAVIA_API_TOKEN: "t",
+			CENTFOX_API_TOKEN: "t",
 			// 未监听的端口
-			ASTRAVIA_API_BASE_URL: "http://127.0.0.1:1",
+			CENTFOX_API_BASE_URL: "http://127.0.0.1:1",
 		});
 
 		expect(result.code).toBe(1);
@@ -284,7 +284,7 @@ describe("publish.mjs", () => {
 
 		const result = await runScript(
 			["--input", writePayload(validPayload())],
-			{ ASTRAVIA_API_TOKEN: "t", ASTRAVIA_API_BASE_URL: url },
+			{ CENTFOX_API_TOKEN: "t", CENTFOX_API_BASE_URL: url },
 		);
 
 		expect(result.payload.has_pending).toBe(true);

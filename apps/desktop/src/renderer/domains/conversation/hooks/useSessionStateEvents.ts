@@ -6,8 +6,8 @@ import {
 	readCodingAgentPlanModeObservation,
 	readCodingAgentSubagentsObservation,
 	readCodingAgentTodoObservation,
-} from "@astravia/coding-agent/session-extensions";
-import type { SessionEvent } from "@astravia/runtime-core";
+} from "@centfox/coding-agent/session-extensions";
+import type { SessionEvent } from "@centfox/runtime-core";
 import { i18n } from "@shared/i18n";
 import {
 	activeToolNamesAtom,

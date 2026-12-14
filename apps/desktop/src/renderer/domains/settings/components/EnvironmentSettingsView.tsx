@@ -1,4 +1,4 @@
-import { EnvironmentSettingsView as ThemeEnvironmentSettingsView } from "@astravia-org/theme-ui/settings";
+import { EnvironmentSettingsView as ThemeEnvironmentSettingsView } from "@centfox-org/theme-ui/settings";
 import { SettingsAiAssist } from "../ai-assist";
 import { SETTINGS_SECTION } from "../registry";
 import { EnvironmentShellDialog } from "./EnvironmentShellDialog";

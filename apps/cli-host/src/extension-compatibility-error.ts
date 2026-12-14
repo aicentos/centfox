@@ -1,5 +1,5 @@
-import type { CodingAgentExtensionCompatibilityAssessment } from "@astravia/coding-agent/bootstrap";
-import type { RpcExtensionIncompatibilityFailure } from "@astravia/coding-agent/rpc";
+import type { CodingAgentExtensionCompatibilityAssessment } from "@centfox/coding-agent/bootstrap";
+import type { RpcExtensionIncompatibilityFailure } from "@centfox/coding-agent/rpc";
 
 export class ExtensionCompatibilityError extends Error {
 	readonly errorCode = "extension_incompatible";

@@ -55,7 +55,7 @@ export function useAchievementSettingsModel(): AchievementSettingsModel {
 	const achievements = selectedSet.achievements;
 
 	useEffect(() => {
-		void window.astravia.appMonitor
+		void window.centfox.appMonitor
 			.getAchievementUsage()
 			.then((stats) => {
 				setUsageStats(stats);

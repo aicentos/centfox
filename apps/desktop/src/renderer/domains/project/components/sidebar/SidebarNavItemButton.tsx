@@ -1,2 +1,2 @@
-export type { SidebarNavItemButtonProps } from "@astravia-org/theme-ui/sidebar";
-export { SidebarNavItemButton } from "@astravia-org/theme-ui/sidebar";
+export type { SidebarNavItemButtonProps } from "@centfox-org/theme-ui/sidebar";
+export { SidebarNavItemButton } from "@centfox-org/theme-ui/sidebar";

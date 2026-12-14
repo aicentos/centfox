@@ -17,33 +17,33 @@ describe("ensureMacosAdHocSignature", () => {
 	it("leaves a binary alone when its signature is already valid", async () => {
 		const { calls, exec } = recordingExec();
 
-		await expect(ensureMacosAdHocSignature("/dev/astravia-cli-app", { platform: "darwin", exec })).resolves.toBe(
+		await expect(ensureMacosAdHocSignature("/dev/centfox-cli-app", { platform: "darwin", exec })).resolves.toBe(
 			false,
 		);
 
-		expect(calls).toEqual([["codesign", "--verify", "/dev/astravia-cli-app"]]);
+		expect(calls).toEqual([["codesign", "--verify", "/dev/centfox-cli-app"]]);
 	});
 
 	it("re-signs ad hoc when the signature does not match the binary, so macOS stops killing it", async () => {
 		const { calls, exec } = recordingExec(new Set(["--verify"]));
 
-		await expect(ensureMacosAdHocSignature("/dev/astravia-cli-app", { platform: "darwin", exec })).resolves.toBe(
+		await expect(ensureMacosAdHocSignature("/dev/centfox-cli-app", { platform: "darwin", exec })).resolves.toBe(
 			true,
 		);
 
 		expect(calls).toEqual([
-			["codesign", "--verify", "/dev/astravia-cli-app"],
-			["codesign", "--force", "--sign", "-", "/dev/astravia-cli-app"],
+			["codesign", "--verify", "/dev/centfox-cli-app"],
+			["codesign", "--force", "--sign", "-", "/dev/centfox-cli-app"],
 		]);
 	});
 
 	it("does nothing on platforms without macOS code signing", async () => {
 		const { calls, exec } = recordingExec();
 
-		await expect(ensureMacosAdHocSignature("C:/dev/astravia-cli-app.exe", { platform: "win32", exec })).resolves.toBe(
+		await expect(ensureMacosAdHocSignature("C:/dev/centfox-cli-app.exe", { platform: "win32", exec })).resolves.toBe(
 			false,
 		);
-		await expect(ensureMacosAdHocSignature("/dev/astravia-cli-app", { platform: "linux", exec })).resolves.toBe(
+		await expect(ensureMacosAdHocSignature("/dev/centfox-cli-app", { platform: "linux", exec })).resolves.toBe(
 			false,
 		);
 
@@ -53,8 +53,8 @@ describe("ensureMacosAdHocSignature", () => {
 	it("reports which binary could not be re-signed instead of leaving a silently broken CLI", async () => {
 		const { exec } = recordingExec(new Set(["--verify", "--force"]));
 
-		await expect(ensureMacosAdHocSignature("/dev/astravia-cli-app", { platform: "darwin", exec })).rejects.toThrow(
-			"/dev/astravia-cli-app",
+		await expect(ensureMacosAdHocSignature("/dev/centfox-cli-app", { platform: "darwin", exec })).rejects.toThrow(
+			"/dev/centfox-cli-app",
 		);
 	});
 });

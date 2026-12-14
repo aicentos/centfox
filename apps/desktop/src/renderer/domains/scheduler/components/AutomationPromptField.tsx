@@ -1,7 +1,7 @@
 import { SkillPromptArea } from "@domains/conversation/components/SkillPromptArea";
 import { RendererMarkdownContent } from "@shared/components/RendererMarkdownContent";
 import type { SelectedSkill } from "@shared/store/atoms";
-import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from "@astravia-org/ui";
+import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from "@centfox-org/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 

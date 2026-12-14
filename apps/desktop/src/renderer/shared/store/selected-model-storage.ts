@@ -7,7 +7,7 @@
  * 让一个只读常量的 import 变成加载失败。
  */
 
-export const SELECTED_MODEL_STORAGE_KEY = "astravia-selected-model";
+export const SELECTED_MODEL_STORAGE_KEY = "centfox-selected-model";
 
 /** localStorage 只在 renderer 存在；拿不到就当作「没有偏好」。 */
 function storage(): Storage | null {

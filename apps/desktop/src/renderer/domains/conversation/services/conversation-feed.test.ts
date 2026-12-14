@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-import type { AssistantMessage, AssistantMessageEvent } from "@astravia/ai";
-import type { HistoryEntry, SessionEvent } from "@astravia/runtime-core";
+import type { AssistantMessage, AssistantMessageEvent } from "@centfox/ai";
+import type { HistoryEntry, SessionEvent } from "@centfox/runtime-core";
 import { conversationItemRenderKey, createConversationUserMessage } from "@shared/conversation";
 import {
 	type ChatConversationItem,

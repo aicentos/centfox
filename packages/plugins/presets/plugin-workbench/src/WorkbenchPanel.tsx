@@ -1,15 +1,15 @@
-import { useActiveConversation, useActivityTab, useTranslation } from "@astravia-org/plugin-sdk";
-import { Button, Switch } from "@astravia-org/ui";
+import { useActiveConversation, useActivityTab, useTranslation } from "@centfox-org/plugin-sdk";
+import { Button, Switch } from "@centfox-org/ui";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { discoverProjects, joinPath, readJson, type ProjectInfo } from "./project";
-import { applyPluginToAstravia, reinstallPluginToAstravia } from "./reinstall";
+import { applyPluginToCentfox, reinstallPluginToCentfox } from "./reinstall";
 import { getWorkbenchCommand, getWorkbenchDialog, getWorkbenchFs, getWorkbenchPlugins } from "./runtime";
 
 interface InstalledInfo {
 	id: string;
 	version: string;
 	enabled: boolean;
-	devWatch: AstraviaPluginDevWatchState | null;
+	devWatch: CentfoxPluginDevWatchState | null;
 }
 
 // ─── Icons (created at render — never at module top level in an MF remote) ───
@@ -213,7 +213,7 @@ export function WorkbenchPanel() {
 		try {
 			if (!workbenchRoot) throw new Error("plugin-workbench rootPath missing");
 			if (!project.packagePath) setBusy(`build:${project.id}`);
-			await applyPluginToAstravia({
+			await applyPluginToCentfox({
 				project,
 				workbenchRoot,
 				forceBuild: !project.packagePath,
@@ -238,7 +238,7 @@ export function WorkbenchPanel() {
 			if (!workbenchRoot) throw new Error("plugin-workbench rootPath missing");
 			hotReloadUserOffRef.current.delete(project.id);
 			hotReloadAutoAttemptedRef.current.add(project.id);
-			await reinstallPluginToAstravia(project, workbenchRoot);
+			await reinstallPluginToCentfox(project, workbenchRoot);
 			// location.reload() scheduled inside reinstall — no refresh()
 		} catch (err) {
 			setError(err instanceof Error ? err.message : String(err));
@@ -253,7 +253,7 @@ export function WorkbenchPanel() {
 			await getWorkbenchPlugins().uninstall(id);
 			hotReloadUserOffRef.current.delete(id);
 			hotReloadAutoAttemptedRef.current.delete(id);
-			window.dispatchEvent(new Event("astravia:plugins-changed"));
+			window.dispatchEvent(new Event("centfox:plugins-changed"));
 			await refresh();
 		} catch (err) {
 			setError(err instanceof Error ? err.message : String(err));
@@ -267,7 +267,7 @@ export function WorkbenchPanel() {
 		setError(null);
 		try {
 			await getWorkbenchPlugins().reload(id);
-			window.dispatchEvent(new Event("astravia:plugins-changed"));
+			window.dispatchEvent(new Event("centfox:plugins-changed"));
 			await refresh();
 		} catch (err) {
 			setError(err instanceof Error ? err.message : String(err));
@@ -288,7 +288,7 @@ export function WorkbenchPanel() {
 				hotReloadAutoAttemptedRef.current.add(project.id);
 				await getWorkbenchPlugins().startDevWatch(project.id, project.dir);
 			}
-			window.dispatchEvent(new Event("astravia:plugins-changed"));
+			window.dispatchEvent(new Event("centfox:plugins-changed"));
 			await refresh();
 		} catch (err) {
 			setError(err instanceof Error ? err.message : String(err));
@@ -327,11 +327,11 @@ export function WorkbenchPanel() {
 		setBusy(`export:${project.id}`);
 		setError(null);
 		try {
-			const defaultFileName = `${project.id}-${project.version}.astraviapkg`;
+			const defaultFileName = `${project.id}-${project.version}.centfoxpkg`;
 			const saved = await getWorkbenchDialog().saveCopy(project.packagePath, {
 				defaultFileName,
 				title: t("panel.exportTitle"),
-				filters: [{ name: "Astravia Plugin Package", extensions: ["astraviapkg"] }],
+				filters: [{ name: "Centfox Plugin Package", extensions: ["centfoxpkg"] }],
 			});
 			// null = user cancelled the save dialog; no error.
 			if (saved == null) return;

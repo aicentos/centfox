@@ -1,11 +1,11 @@
 import { teamMemberAvatarUrls, useAgentAvatarResolver } from "@shared/agent-teams/agent-avatar";
 import { useLocalizedAgentTeamDocument } from "@shared/agent-teams/agent-team-localization";
 import { BotAvatar } from "@shared/components/BotAvatar";
-import { type AgentTeamDocument, listLibraryAgentProfiles } from "@astravia/agent-team";
+import { type AgentTeamDocument, listLibraryAgentProfiles } from "@centfox/agent-team";
 import { cn } from "@shared/lib/utils";
-import { StagePickerListView, type StagePickerOptionView } from "@astravia-org/theme-ui/chat/StagePickerListView";
-import { StageDialogContent } from "@astravia-org/theme-ui/shared";
-import { AvatarStackView } from "@astravia-org/theme-ui/shared/AvatarStackView";
+import { StagePickerListView, type StagePickerOptionView } from "@centfox-org/theme-ui/chat/StagePickerListView";
+import { StageDialogContent } from "@centfox-org/theme-ui/shared";
+import { AvatarStackView } from "@centfox-org/theme-ui/shared/AvatarStackView";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

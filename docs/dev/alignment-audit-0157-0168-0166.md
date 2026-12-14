@@ -116,12 +116,12 @@ ADR-0168（宿主模型选择器）、ADR-0166（常驻侧栏与活动面板宽�
 
 ### D6【P1】「清空默认模型」没有清掉新会话读取的那份记忆（ADR-0170 §6 未实施）
 
-- 声明：ADR-0170 §6「清空默认模型时一并删除 `astravia-selected-model`」。
+- 声明：ADR-0170 §6「清空默认模型时一并删除 `centfox-selected-model`」。
 - 实际：[useModelsSettingsModel.ts 第 403–419 行]（上游参照仓库同文件）
   只在 `next` 为真时 `localStorage.setItem(...)`，`next === undefined` 时直接跳过，
   旧键原样保留。
 - 影响：设置页显示「未设置」，新会话仍按记忆的模型发消息——正是 ADR-0170 描述的缺陷。
-- 修法：`else` 分支 `localStorage.removeItem("astravia-selected-model")`。
+- 修法：`else` 分支 `localStorage.removeItem("centfox-selected-model")`。
 
 ### D7【P1】从外部应用打开：登记表写「未安装置灰、已对齐」，与 ADR-0171 及实现相反
 

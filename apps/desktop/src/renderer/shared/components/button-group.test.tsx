@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ButtonGroup, ButtonGroupItem } from "@astravia-org/ui/button-group";
-import { SessionTopItem } from "@astravia-org/ui/session-top-item";
+import { ButtonGroup, ButtonGroupItem } from "@centfox-org/ui/button-group";
+import { SessionTopItem } from "@centfox-org/ui/session-top-item";
 
 afterEach(cleanup);
 

@@ -1,4 +1,4 @@
-import { type SimpleStreamFunction, type SimpleStreamOptions, streamSimple } from "@astravia/ai";
+import { type SimpleStreamFunction, type SimpleStreamOptions, streamSimple } from "@centfox/ai";
 
 const SESSION_AFFINITY_HEADER = "X-Session-ID";
 

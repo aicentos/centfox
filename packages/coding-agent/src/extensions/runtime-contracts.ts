@@ -1,5 +1,5 @@
-import type { ThinkingLevel } from "@astravia/agent-core";
-import type { Api, ImageContent, Model, TextContent } from "@astravia/ai";
+import type { ThinkingLevel } from "@centfox/agent-core";
+import type { Api, ImageContent, Model, TextContent } from "@centfox/ai";
 import type { CustomMessage } from "../model-context/index.js";
 import type { MessageRenderer, RegisteredCommand } from "./api-contracts.js";
 import type { CompactOptions, ContextUsage, ExtensionContext } from "./context-contracts.js";

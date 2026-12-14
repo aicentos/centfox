@@ -1,4 +1,4 @@
-import type { SessionExecutionMode } from "@astravia/runtime-core";
+import type { SessionExecutionMode } from "@centfox/runtime-core";
 
 export type ExecutionModeOverride = "inherit" | SessionExecutionMode;
 

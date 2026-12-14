@@ -1,7 +1,7 @@
-import type { ActionRpcErrorBody, JsonValue } from "@astravia/action-rpc";
-import type { PluginAppActionUsage } from "@astravia-org/plugin-sdk";
+import type { ActionRpcErrorBody, JsonValue } from "@centfox/action-rpc";
+import type { PluginAppActionUsage } from "@centfox-org/plugin-sdk";
 
-export type { JsonValue } from "@astravia/action-rpc";
+export type { JsonValue } from "@centfox/action-rpc";
 
 export type ActionAvailability = "headless" | "gui-main" | "gui-renderer";
 

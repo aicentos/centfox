@@ -1,5 +1,5 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
-import { Slider } from "@astravia-org/ui";
+import { useTranslation } from "@centfox-org/plugin-sdk";
+import { Slider } from "@centfox-org/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 interface ContentVideoPreviewProps {

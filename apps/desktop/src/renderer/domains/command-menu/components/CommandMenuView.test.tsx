@@ -5,8 +5,8 @@ import type {
 	CommandMenuGroupView,
 	CommandMenuItemView,
 	CommandMenuViewProps,
-} from "@astravia-org/theme-ui/overlays";
-import { CommandMenuView } from "@astravia-org/theme-ui/overlays";
+} from "@centfox-org/theme-ui/overlays";
+import { CommandMenuView } from "@centfox-org/theme-ui/overlays";
 import { describe, expect, it, vi } from "vitest";
 
 const labels = {
@@ -137,16 +137,16 @@ describe("CommandMenuView", () => {
 		const groups = [
 			group({
 				items: [
-					item({ id: "p1", title: "openastravia", titleHighlights: [{ start: 4, end: 12 }] }),
+					item({ id: "p1", title: "opencentfox", titleHighlights: [{ start: 4, end: 12 }] }),
 				],
 			}),
 		];
 		const { baseElement: container } = render(<CommandMenuView {...props({ groups })} />);
 
 		const hits = Array.from(container.querySelectorAll(".text-primary")).map((node) => node.textContent);
-		expect(hits).toContain("astravia");
+		expect(hits).toContain("centfox");
 		// 拆成多个 span 后可访问名会被插入空格，故按原始文本断言拼接无损。
-		expect(screen.getByRole("option").textContent).toBe("openastravia");
+		expect(screen.getByRole("option").textContent).toBe("opencentfox");
 	});
 
 	it("lets a long subtitle give way instead of squeezing the title", () => {
@@ -155,8 +155,8 @@ describe("CommandMenuView", () => {
 				items: [
 					item({
 						id: "a1",
-						title: "astravia-testing",
-						subtitle: "为 OpenAstravia 的功能变更、Bug 修复、重构、公共合同和 UI 交互设计、编写或审查测试",
+						title: "centfox-testing",
+						subtitle: "为 OpenCentfox 的功能变更、Bug 修复、重构、公共合同和 UI 交互设计、编写或审查测试",
 					}),
 				],
 			}),
@@ -209,7 +209,7 @@ describe("CommandMenuView", () => {
 			group({
 				key: "activeSessions",
 				label: "In progress",
-				items: [item({ id: "s1", title: "deploy", status: "waiting", statusLabel: "Waiting", badge: "astravia" })],
+				items: [item({ id: "s1", title: "deploy", status: "waiting", statusLabel: "Waiting", badge: "centfox" })],
 			}),
 			group({ key: "abilities", label: "Abilities", items: [item({ id: "a1", title: "PDF", badge: "Skill", badgeTone: "accent" })] }),
 		];
@@ -222,7 +222,7 @@ describe("CommandMenuView", () => {
 		expect(within(actions).getByRole("button", { name: /Close/ })).toBeTruthy();
 		const session = screen.getByRole("option", { name: /deploy/ });
 		expect(within(session).getByText("Waiting")).toBeTruthy();
-		expect(within(session).getByText("astravia")).toBeTruthy();
+		expect(within(session).getByText("centfox")).toBeTruthy();
 		expect(session.querySelector("[data-session-waiting='true']")).not.toBeNull();
 		expect(within(screen.getByRole("option", { name: /PDF/ })).getByText("Skill").className).toContain("text-primary");
 	});

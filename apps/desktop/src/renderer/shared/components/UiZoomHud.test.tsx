@@ -9,7 +9,7 @@ const off = vi.fn();
 beforeEach(() => {
 	vi.useFakeTimers();
 	off.mockClear();
-	Object.defineProperty(window, "astravia", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: {
 			uiZoom: {

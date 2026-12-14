@@ -15,7 +15,7 @@ import {
 	type RemoteIdentityKeyPair,
 	sha256Hex,
 	WebSocketRemoteTransport,
-} from "@astravia/remote-control";
+} from "@centfox/remote-control";
 import { type WebSocket as NodeWebSocket, WebSocketServer } from "ws";
 import { getAppLogger } from "../logger.js";
 import { DESKTOP_REMOTE_CAPABILITIES } from "./desktop-capabilities.js";

@@ -1,5 +1,5 @@
-import type { EcosystemHookRuntime } from "@astravia/ecosystem-adapter";
-import type { RuntimeModel } from "@astravia/runtime-core";
+import type { EcosystemHookRuntime } from "@centfox/ecosystem-adapter";
+import type { RuntimeModel } from "@centfox/runtime-core";
 import type {
 	AgentFeatureDefinition,
 	ContinuationPolicyContext,
@@ -7,10 +7,10 @@ import type {
 	RuntimeCapabilityDefinition,
 	RuntimeSnapshotProvider,
 	RuntimeToolDefinition,
-} from "@astravia/runtime-core/kernel";
-import type { SessionExtensionContinuationSource } from "@astravia/runtime-core/session-extensions";
-import type { McpDeferredToolController } from "@astravia/runtime-mcp";
-import { guardCodingToolRegistration } from "@astravia/runtime-tools";
+} from "@centfox/runtime-core/kernel";
+import type { SessionExtensionContinuationSource } from "@centfox/runtime-core/session-extensions";
+import type { McpDeferredToolController } from "@centfox/runtime-mcp";
+import { guardCodingToolRegistration } from "@centfox/runtime-tools";
 import { createEcosystemToolInterceptor } from "../../adapters/ecosystem/tool-interceptor-adapter.js";
 import { CodingAgentPromptRequestAdapter } from "../../adapters/runtime-core/prompt-request-adapter.js";
 import { CodingAgentLegacyImageSettingsRuntime } from "../../adapters/settings/legacy-image-settings-adapter.js";

@@ -14,8 +14,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("node:fs/promises", () => ({ readFile: mocks.readFile }));
-vi.mock("@astravia/action-rpc", () => ({ getAstraviaHomePath: () => "C:/test-astravia" }));
-vi.mock("@astravia/toolkit/atomic-write", () => ({ atomicWriteJSON: mocks.atomicWriteJSON }));
+vi.mock("@centfox/action-rpc", () => ({ getCentfoxHomePath: () => "C:/test-centfox" }));
+vi.mock("@centfox/toolkit/atomic-write", () => ({ atomicWriteJSON: mocks.atomicWriteJSON }));
 vi.mock("electron", () => ({
 	BrowserWindow: {
 		getAllWindows: () => [{ isDestroyed: () => false, webContents: { send: mocks.send } }],
@@ -83,7 +83,7 @@ describe("preset catalog background refresh", () => {
 		expect(refreshed.catalogSource).toBe("live");
 		expect(mocks.fetch).toHaveBeenCalledTimes(1);
 		expect(mocks.send).toHaveBeenCalledOnce();
-		expect(mocks.send).toHaveBeenCalledWith("astravia:models:presets-updated");
+		expect(mocks.send).toHaveBeenCalledWith("centfox:models:presets-updated");
 	});
 });
 

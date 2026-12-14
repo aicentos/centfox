@@ -1,4 +1,4 @@
-import { type AssistantMessage, type AssistantMessageEvent, EventStream, type Model } from "@astravia/ai";
+import { type AssistantMessage, type AssistantMessageEvent, EventStream, type Model } from "@centfox/ai";
 import { Type } from "@sinclair/typebox";
 import { describe, expect, it } from "vitest";
 import { Agent } from "../src/index.js";

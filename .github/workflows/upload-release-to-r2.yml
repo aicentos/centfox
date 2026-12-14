@@ -2,7 +2,7 @@ name: Upload Desktop Release to R2
 
 description: |
   Downloads the assets of a published GitHub release and uploads them to the
-  Cloudflare R2 bucket `astravia-downloads`.  The website download page links
+  Cloudflare R2 bucket `centfox-downloads`.  The website download page links
   to these R2 objects.
 
   `desktop-release` 在四个平台构建完成、GitHub Release 落地后以 workflow_call 调用它，
@@ -37,10 +37,10 @@ on:
         type: string
         required: false
       bucket:
-        description: "R2 bucket name (default: Secrets.ASTRAVIA_R2_BUCKET)"
+        description: "R2 bucket name (default: Secrets.CENTFOX_R2_BUCKET)"
         type: string
         required: false
-        default: astravia-downloads
+        default: centfox-downloads
       prefix:
         description: "R2 object prefix (default: app/v{version}/)"
         type: string
@@ -112,9 +112,9 @@ jobs:
       - name: Configure R2 remote
         shell: bash
         env:
-          ACCOUNT_ID: ${{ secrets.ASTRAVIA_R2_ACCOUNT_ID }}
-          ACCESS_KEY_ID: ${{ secrets.ASTRAVIA_R2_ACCESS_KEY_ID }}
-          SECRET_ACCESS_KEY: ${{ secrets.ASTRAVIA_R2_SECRET_ACCESS_KEY }}
+          ACCOUNT_ID: ${{ secrets.CENTFOX_R2_ACCOUNT_ID }}
+          ACCESS_KEY_ID: ${{ secrets.CENTFOX_R2_ACCESS_KEY_ID }}
+          SECRET_ACCESS_KEY: ${{ secrets.CENTFOX_R2_SECRET_ACCESS_KEY }}
         run: |
           cat > "${HOME}/.config/rclone/rclone.conf" <<EOF
           [r2]
@@ -133,7 +133,7 @@ jobs:
       - name: Verify R2 bucket is reachable
         shell: bash
         env:
-          BUCKET: ${{ secrets.ASTRAVIA_R2_BUCKET }}
+          BUCKET: ${{ secrets.CENTFOX_R2_BUCKET }}
         run: |
           rclone lsd "r2:${BUCKET}" --max-depth 0
           echo "Bucket ${BUCKET} reachable."
@@ -145,8 +145,8 @@ jobs:
           TAG: ${{ steps.resolve.outputs.tag }}
           PATTERNS: ${{ steps.resolve.outputs.patterns }}
         run: |
-          rm -rf /tmp/astravia-release && mkdir -p /tmp/astravia-release
-          cd /tmp/astravia-release
+          rm -rf /tmp/centfox-release && mkdir -p /tmp/centfox-release
+          cd /tmp/centfox-release
           IFS=',' read -ra GLOBS <<< "${PATTERNS}"
           # 资产是在各平台构建末尾分批上传的，最后一个包落库前这里可能什么都拿不到。
           # 重试几次再判失败：真正的配置错误依然会报错，只是不会被上传延迟误伤。
@@ -177,12 +177,12 @@ jobs:
       - name: Upload assets to R2
         shell: bash
         env:
-          BUCKET: ${{ secrets.ASTRAVIA_R2_BUCKET }}
+          BUCKET: ${{ secrets.CENTFOX_R2_BUCKET }}
           PREFIX: ${{ steps.resolve.outputs.prefix }}
         run: |
           echo "Uploading to r2:${BUCKET}/${PREFIX}/"
           rclone copyto \
-            /tmp/astravia-release \
+            /tmp/centfox-release \
             "r2:${BUCKET}/${PREFIX}" \
             --verbose \
             --transfers 4 \
@@ -197,7 +197,7 @@ jobs:
           TAG: ${{ steps.resolve.outputs.tag }}
           VERSION: ${{ steps.resolve.outputs.version }}
           PREFIX: ${{ steps.resolve.outputs.prefix }}
-          BUCKET: ${{ secrets.ASTRAVIA_R2_BUCKET }}
+          BUCKET: ${{ secrets.CENTFOX_R2_BUCKET }}
         run: |
           # Cloudflare R2 public URL (if bucket has public access enabled)
           echo "## Release → R2 Upload Summary" >> "${GITHUB_STEP_SUMMARY}"

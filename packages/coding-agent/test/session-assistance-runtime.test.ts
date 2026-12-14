@@ -1,12 +1,12 @@
-import type { StreamFn } from "@astravia/agent-core";
+import type { StreamFn } from "@centfox/agent-core";
 import {
 	type Api,
 	type AssistantMessage,
 	createAssistantMessage,
 	createAssistantMessageEventStream,
 	type Model,
-} from "@astravia/ai";
-import type { RuntimeSessionModelView } from "@astravia/runtime-core";
+} from "@centfox/ai";
+import type { RuntimeSessionModelView } from "@centfox/runtime-core";
 import { describe, expect, it, vi } from "vitest";
 import {
 	CodingAgentSessionAssistanceRuntime,

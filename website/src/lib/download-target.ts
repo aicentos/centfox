@@ -60,7 +60,7 @@ export function resolveMacArchitecture(signals: DownloadSignals): DownloadArchit
 
 export function resolveDownloadTarget(
 	signals: DownloadSignals,
-	{ version, base = `https://dl.astravia.dev/app/v${version}`, intelHint = true }: DownloadTargetOptions,
+	{ version, base = `https://dl.centfox.dev/app/v${version}`, intelHint = true }: DownloadTargetOptions,
 ): DownloadTarget {
 	const os = resolveDownloadOs(signals.userAgent);
 
@@ -79,7 +79,7 @@ export function resolveDownloadTarget(
 		return {
 			os,
 			architecture: "x64",
-			href: `${base}/Astravia-${version}-win-x64.exe`,
+			href: `${base}/Centfox-${version}-win-x64.exe`,
 			label: "WINDOWS X64",
 			versionLabel: `v${version} · EXE`,
 		};
@@ -89,7 +89,7 @@ export function resolveDownloadTarget(
 		return {
 			os,
 			architecture: "x64",
-			href: `${base}/Astravia-${version}.AppImage`,
+			href: `${base}/Centfox-${version}.AppImage`,
 			label: "LINUX X64",
 			versionLabel: `v${version} · AppImage`,
 		};
@@ -100,7 +100,7 @@ export function resolveDownloadTarget(
 		return {
 			os,
 			architecture,
-			href: `${base}/Astravia-${version}.dmg`,
+			href: `${base}/Centfox-${version}.dmg`,
 			label: "MAC X64 (INTEL)",
 			versionLabel: `v${version} · DMG`,
 		};
@@ -109,7 +109,7 @@ export function resolveDownloadTarget(
 	return {
 		os,
 		architecture,
-		href: `${base}/Astravia-${version}-arm64.dmg`,
+		href: `${base}/Centfox-${version}-arm64.dmg`,
 		label: "MAC ARM64 (APPLE SILICON)",
 		versionLabel:
 			architecture === "unknown" && intelHint ? `v${version} · DMG · Intel 芯片请选「其他版本」` : `v${version} · DMG`,

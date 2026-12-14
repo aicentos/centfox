@@ -1,4 +1,4 @@
-import { ActionButtonBarView } from "@astravia-org/theme-ui/chat/ActionButtonBarView";
+import { ActionButtonBarView } from "@centfox-org/theme-ui/chat/ActionButtonBarView";
 import { memo } from "react";
 import { useActionButtonBarModel } from "../hooks/useActionButtonBarModel";
 

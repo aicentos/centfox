@@ -41,7 +41,7 @@ export function findGitBash(options: BashLocatorOptions = {}): string | undefine
 	const fileExists = options.fileExists ?? defaultFileExists;
 	const findExecutables = options.findExecutables ?? ((command) => defaultFindExecutables(command));
 
-	const explicit = [env.ASTRAVIA_BASH, env.GIT_BASH].filter(
+	const explicit = [env.CENTFOX_BASH, env.GIT_BASH].filter(
 		(value): value is string => typeof value === "string" && value.trim().length > 0,
 	);
 	for (const candidate of explicit) {

@@ -3,7 +3,7 @@ import type {
 	ToolCallFilterValue,
 	ToolCallsSubTabViewLabels,
 	ToolCallViewItem,
-} from "@astravia-org/theme-ui/activity";
+} from "@centfox-org/theme-ui/activity";
 import { activeSessionAtom, debugToolFilterAtom, debugToolSearchAtom } from "@shared/store/atoms";
 import { useAtom, useAtomValue } from "jotai";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -57,7 +57,7 @@ export function useToolCallsSubTabModel(): ToolCallsSubTabModel {
 		}
 		setLoading(true);
 		try {
-			const data = await window.astravia.debug.parseToolCalls(sessionPath);
+			const data = await window.centfox.debug.parseToolCalls(sessionPath);
 			setRecords(data);
 		} catch {
 			setRecords([]);

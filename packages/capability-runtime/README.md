@@ -1,4 +1,4 @@
-# @astravia/capability-runtime
+# @centfox/capability-runtime
 
 Host-side capability registries, provider routing, exact Capability ID grants, access sessions, constraints, and audit hooks.
 

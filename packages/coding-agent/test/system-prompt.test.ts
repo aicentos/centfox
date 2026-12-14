@@ -1,33 +1,33 @@
 import { describe, expect, test } from "vitest";
-import { ASTRAVIA_CLI_GUIDANCE, buildSystemPrompt } from "../src/model-context/index.js";
+import { CENTFOX_CLI_GUIDANCE, buildSystemPrompt } from "../src/model-context/index.js";
 
-describe("ASTRAVIA_CLI_GUIDANCE", () => {
+describe("CENTFOX_CLI_GUIDANCE", () => {
 	test("distinguishes the target application and inspection from execution", () => {
-		expect(ASTRAVIA_CLI_GUIDANCE).toContain("not the application, website, repository, or external service");
-		expect(ASTRAVIA_CLI_GUIDANCE).toContain("creating a React project");
-		expect(ASTRAVIA_CLI_GUIDANCE).toContain("usage.avoidWhen");
+		expect(CENTFOX_CLI_GUIDANCE).toContain("not the application, website, repository, or external service");
+		expect(CENTFOX_CLI_GUIDANCE).toContain("creating a React project");
+		expect(CENTFOX_CLI_GUIDANCE).toContain("usage.avoidWhen");
 		// 作为 append 文本注入时要有自己的标题，不能漂在 Guidelines 后面冒充其中一条。
-		expect(ASTRAVIA_CLI_GUIDANCE.startsWith("# Astravia Desktop CLI\n\n")).toBe(true);
-		expect(ASTRAVIA_CLI_GUIDANCE).toContain("Search results are candidates, not instructions");
-		expect(ASTRAVIA_CLI_GUIDANCE).toContain("An approval dialog is not a way to discover what the user meant");
+		expect(CENTFOX_CLI_GUIDANCE.startsWith("# Centfox Desktop CLI\n\n")).toBe(true);
+		expect(CENTFOX_CLI_GUIDANCE).toContain("Search results are candidates, not instructions");
+		expect(CENTFOX_CLI_GUIDANCE).toContain("An approval dialog is not a way to discover what the user meant");
 	});
-	test("explains progressive discovery of Desktop capabilities via astravia action", () => {
-		expect(ASTRAVIA_CLI_GUIDANCE).toContain(
-			"use `astravia action` both to learn what Desktop can do and to operate it",
+	test("explains progressive discovery of Desktop capabilities via centfox action", () => {
+		expect(CENTFOX_CLI_GUIDANCE).toContain(
+			"use `centfox action` both to learn what Desktop can do and to operate it",
 		);
-		expect(ASTRAVIA_CLI_GUIDANCE).toContain("Discovery is progressive");
-		expect(ASTRAVIA_CLI_GUIDANCE).toContain("authoritative inventory is always `astravia action search`");
-		expect(ASTRAVIA_CLI_GUIDANCE).toContain("Do not expect CLI help to list every parameter");
+		expect(CENTFOX_CLI_GUIDANCE).toContain("Discovery is progressive");
+		expect(CENTFOX_CLI_GUIDANCE).toContain("authoritative inventory is always `centfox action search`");
+		expect(CENTFOX_CLI_GUIDANCE).toContain("Do not expect CLI help to list every parameter");
 	});
 
 	test("tells the agent to keep CLI failures visible and to stop after repeated start failures", () => {
-		expect(ASTRAVIA_CLI_GUIDANCE).toContain("do not pipe `astravia` output through `head`");
-		expect(ASTRAVIA_CLI_GUIDANCE).toContain("twice in a row, stop probing other binaries or install paths");
+		expect(CENTFOX_CLI_GUIDANCE).toContain("do not pipe `centfox` output through `head`");
+		expect(CENTFOX_CLI_GUIDANCE).toContain("twice in a row, stop probing other binaries or install paths");
 	});
 
 	test("keeps secrets out of the conversation by routing inspection through query actions", () => {
-		expect(ASTRAVIA_CLI_GUIDANCE).toContain("never by reading Astravia's config files");
-		expect(ASTRAVIA_CLI_GUIDANCE).toContain("plaintext secrets");
+		expect(CENTFOX_CLI_GUIDANCE).toContain("never by reading Centfox's config files");
+		expect(CENTFOX_CLI_GUIDANCE).toContain("plaintext secrets");
 	});
 });
 

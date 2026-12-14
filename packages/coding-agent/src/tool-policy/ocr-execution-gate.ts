@@ -1,4 +1,4 @@
-import { type AsyncExecutionGate, createAsyncExecutionGate } from "@astravia/runtime-tools";
+import { type AsyncExecutionGate, createAsyncExecutionGate } from "@centfox/runtime-tools";
 
 let sharedOcrExecutionGate: AsyncExecutionGate | undefined;
 

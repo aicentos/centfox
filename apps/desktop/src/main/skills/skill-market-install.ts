@@ -1,12 +1,12 @@
 /**
- * 从 Astravia 能力市场按 slug 下载并安装技能。
+ * 从 Centfox 能力市场按 slug 下载并安装技能。
  * 市场下载可匿名；有登录 token 时附带 Authorization。
  */
 import { execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { getAstraviaHomePath } from "@astravia/action-rpc";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
 import { recordAbilityInstall } from "../abilities/ability-ledger.js";
 import { getCloudBridge } from "../cloud-bridge.js";
 import { DEFAULT_SERVER_URL } from "../constants.js";
@@ -24,7 +24,7 @@ import {
 } from "./skill-service.js";
 
 const log = getAppLogger("skill-market-install");
-const tmpBaseDir = join(getAstraviaHomePath(), "tmp");
+const tmpBaseDir = join(getCentfoxHomePath(), "tmp");
 
 export interface MarketAbilityInfo {
 	slug: string;
@@ -58,10 +58,10 @@ function currentToken(): string | undefined {
 }
 
 async function fetchWithOptionalAuth(path: string, accept: string): Promise<Response> {
-	// astravia 官方市场是云服务渠道：lite 构建不可用（github 来源不走这里）。
+	// centfox 官方市场是云服务渠道：lite 构建不可用（github 来源不走这里）。
 	const cloud = getCloudBridge();
 	if (!cloud) {
-		throw new Error("Astravia market is not available in this build");
+		throw new Error("Centfox market is not available in this build");
 	}
 	const url = `${baseUrl()}${path.startsWith("/") ? path : `/${path}`}`;
 	const doFetch = async (token?: string): Promise<Response> => {

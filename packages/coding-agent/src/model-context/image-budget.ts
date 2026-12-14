@@ -1,6 +1,6 @@
-import type { AgentMessage } from "@astravia/agent-core";
-import type { ImageContent, TextContent, ToolResultMessage, UserMessage } from "@astravia/ai";
-import { CODING_IMAGE_CONFIGURATION } from "@astravia/runtime-tools";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { ImageContent, TextContent, ToolResultMessage, UserMessage } from "@centfox/ai";
+import { CODING_IMAGE_CONFIGURATION } from "@centfox/runtime-tools";
 
 const IMAGE_OMITTED_PLACEHOLDER = "[earlier image omitted to conserve memory]";
 /** 省略后替换进去的那一项；序列化一次复用，避免每张图重新算一遍占位体积。 */

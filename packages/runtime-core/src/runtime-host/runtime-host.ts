@@ -1,5 +1,5 @@
-import type { ThinkingLevel } from "@astravia/agent-core";
-import type { Api, Message, Model } from "@astravia/ai";
+import type { ThinkingLevel } from "@centfox/agent-core";
+import type { Api, Message, Model } from "@centfox/ai";
 import { RuntimeAgentRuntime } from "../agents/index.js";
 import type {
 	HistoryEntry,

@@ -1,2 +1,2 @@
-export type { PageHeaderWindowActionsProps } from "@astravia-org/theme-ui/app-shell";
-export { PageHeaderWindowActions } from "@astravia-org/theme-ui/app-shell/PageHeaderWindowActions";
+export type { PageHeaderWindowActionsProps } from "@centfox-org/theme-ui/app-shell";
+export { PageHeaderWindowActions } from "@centfox-org/theme-ui/app-shell/PageHeaderWindowActions";

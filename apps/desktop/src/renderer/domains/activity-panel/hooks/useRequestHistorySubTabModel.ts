@@ -1,4 +1,4 @@
-import type { RequestHistoryItem, RequestHistorySubTabViewLabels } from "@astravia-org/theme-ui/activity";
+import type { RequestHistoryItem, RequestHistorySubTabViewLabels } from "@centfox-org/theme-ui/activity";
 import { pathBasename } from "@shared/lib/utils";
 import { activeSessionAtom, filePreviewAtom } from "@shared/store/atoms";
 import { useAtomValue, useSetAtom } from "jotai";
@@ -47,7 +47,7 @@ export function useRequestHistorySubTabModel(cwd: string): RequestHistorySubTabM
 		}
 		setLoading(true);
 		try {
-			const data = await window.astravia.debug.listRequestFiles(projectName, sessionId);
+			const data = await window.centfox.debug.listRequestFiles(projectName, sessionId);
 			setRawFiles(data);
 		} catch {
 			setRawFiles([]);
@@ -80,7 +80,7 @@ export function useRequestHistorySubTabModel(cwd: string): RequestHistorySubTabM
 	);
 
 	const onShowInFolder = useCallback((filePath: string) => {
-		void window.astravia.shell.showItemInFolder(filePath);
+		void window.centfox.shell.showItemInFolder(filePath);
 	}, []);
 
 	const labels = useMemo<RequestHistorySubTabViewLabels>(

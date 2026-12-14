@@ -16,13 +16,13 @@ import {
 	Popover,
 	PopoverContent,
 	PopoverTrigger,
-} from "@astravia-org/ui";
-import { ButtonGroup, ButtonGroupItem } from "@astravia-org/ui/button-group";
+} from "@centfox-org/ui";
+import { ButtonGroup, ButtonGroupItem } from "@centfox-org/ui/button-group";
 import { chromeButtonGroupVariant } from "../shared/platform";
 import { useClaimPageHeaderTrailing } from "../app-shell/page-header-trailing";
 import { useWindowActive } from "../shared/useWindowActive";
-import { SessionTopItem, SessionTopMenuItems, type SessionTopMenuItem } from "@astravia-org/ui/session-top-item";
-import { cn } from "@astravia-org/ui/utils";
+import { SessionTopItem, SessionTopMenuItems, type SessionTopMenuItem } from "@centfox-org/ui/session-top-item";
+import { cn } from "@centfox-org/ui/utils";
 import { useHeaderCrowded } from "../app-shell/header-crowding";
 import { partitionHeaderActionsForNarrow } from "./header-action-narrow";
 import { HeaderActionOverflowMenu } from "./HeaderActionOverflowMenu";

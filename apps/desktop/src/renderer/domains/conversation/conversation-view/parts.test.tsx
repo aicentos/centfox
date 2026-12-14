@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { cleanup, render, screen } from "@testing-library/react";
-import type { Usage } from "@astravia/ai";
+import type { Usage } from "@centfox/ai";
 import { createConversationAgentMessage, createConversationUserMessage } from "@shared/conversation";
 import type { ChatConversationItem } from "@shared/store/chat-atoms";
 import userEvent from "@testing-library/user-event";
@@ -86,7 +86,7 @@ vi.mock("react-virtuoso", () => ({
 	},
 }));
 
-vi.mock("@astravia-org/theme-ui/chat/MessageFeedView", () => ({
+vi.mock("@centfox-org/theme-ui/chat/MessageFeedView", () => ({
 	MessageFeed: {
 		Root: ({ children }: { children: ReactNode }) => <>{children}</>,
 		VirtualList: (props: Record<string, unknown>) => {
@@ -545,4 +545,4 @@ function usage(overrides: Pick<Usage, "input" | "output">): Usage {
 	};
 }
 
-vi.mock("@astravia-org/theme-ui/chat/MessageFeedLayoutView", () => import("@astravia-org/theme-ui/chat/MessageFeedView"));
+vi.mock("@centfox-org/theme-ui/chat/MessageFeedLayoutView", () => import("@centfox-org/theme-ui/chat/MessageFeedView"));

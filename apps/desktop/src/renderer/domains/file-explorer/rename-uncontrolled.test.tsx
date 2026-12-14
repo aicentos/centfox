@@ -12,8 +12,8 @@
  * 非受控实现不会碰 DOM。
  */
 
-import type { FileExplorerEntry } from "@astravia-org/theme-ui/file-explorer";
-import { FileTreeNodeView } from "@astravia-org/theme-ui/file-explorer";
+import type { FileExplorerEntry } from "@centfox-org/theme-ui/file-explorer";
+import { FileTreeNodeView } from "@centfox-org/theme-ui/file-explorer";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";

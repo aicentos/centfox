@@ -1,4 +1,4 @@
-import type { RuntimeTraceRecord } from "@astravia/runtime-telemetry";
+import type { RuntimeTraceRecord } from "@centfox/runtime-telemetry";
 
 export interface AgentObservationQuery {
 	readonly sessionId: string;

@@ -86,7 +86,7 @@ function createAvailableEngine(): FakeUpdateEngine {
 		info: {
 			version: "0.6.0",
 			releaseNote: "Release notes",
-			assetFileName: "Astravia-0.6.0.exe",
+			assetFileName: "Centfox-0.6.0.exe",
 			totalBytes: 1_000,
 		},
 	};
@@ -114,7 +114,7 @@ describe("UpdaterService", () => {
 			currentVersion: "0.5.21",
 			latestVersion: "0.6.0",
 			releaseNote: "Release notes",
-			assetFileName: "Astravia-0.6.0.exe",
+			assetFileName: "Centfox-0.6.0.exe",
 			totalBytes: 1_000,
 		});
 	});
@@ -138,7 +138,7 @@ describe("UpdaterService", () => {
 			downloadedBytes: 500,
 		});
 
-		engine.completeDownload(["C:\\updates\\Astravia-0.6.0.exe"]);
+		engine.completeDownload(["C:\\updates\\Centfox-0.6.0.exe"]);
 		await downloadPromise;
 
 		expect(service.getState()).toMatchObject({
@@ -221,7 +221,7 @@ describe("UpdaterService", () => {
 		expect(engine.cancelCalls).toBe(0);
 		expect(service.getState().phase).toBe("downloading");
 
-		engine.completeDownload(["/Applications/Astravia.app"]);
+		engine.completeDownload(["/Applications/Centfox.app"]);
 		await downloadPromise;
 		expect(service.getState().phase).toBe("ready");
 	});
@@ -250,7 +250,7 @@ describe("UpdaterService", () => {
 		const service = new UpdaterService(engine, "0.5.21", true, translate);
 		await service.check();
 		const downloadPromise = service.startDownload();
-		engine.completeDownload(["C:\\updates\\Astravia-0.6.0.exe"]);
+		engine.completeDownload(["C:\\updates\\Centfox-0.6.0.exe"]);
 		await downloadPromise;
 
 		service.cancel();

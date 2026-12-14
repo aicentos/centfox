@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { McpCacheableResult, McpJsonObject } from "@astravia/runtime-mcp/protocol";
-import { isMcpCacheableResult } from "@astravia/runtime-mcp/protocol";
+import type { McpCacheableResult, McpJsonObject } from "@centfox/runtime-mcp/protocol";
+import { isMcpCacheableResult } from "@centfox/runtime-mcp/protocol";
 
 interface CacheEntry {
 	readonly expiresAt: number;

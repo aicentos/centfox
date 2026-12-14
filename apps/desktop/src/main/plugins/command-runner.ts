@@ -1,5 +1,5 @@
 import type { ChildProcess } from "node:child_process";
-import { isSshProjectUri } from "@astravia/ssh-transport";
+import { isSshProjectUri } from "@centfox/ssh-transport";
 import type {
 	InstalledPlugin,
 	PluginCommandRunOptions,

@@ -1,6 +1,6 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
-import { SettingSection } from "@astravia-org/theme-ui/plugin-ui";
-import { Button, cn } from "@astravia-org/ui";
+import { useTranslation } from "@centfox-org/plugin-sdk";
+import { SettingSection } from "@centfox-org/theme-ui/plugin-ui";
+import { Button, cn } from "@centfox-org/ui";
 import type { JSX } from "react";
 import { MINIMUM_AGENT_BROWSER_VERSION, type RuntimeStatus } from "../runtime/runtime-controller";
 

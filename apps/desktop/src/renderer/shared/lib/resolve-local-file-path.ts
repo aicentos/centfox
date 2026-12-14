@@ -1,4 +1,4 @@
-import { formatSshProjectUri, isSshProjectUri, parseProjectLocation } from "@astravia/ssh-transport/project-uri";
+import { formatSshProjectUri, isSshProjectUri, parseProjectLocation } from "@centfox/ssh-transport/project-uri";
 import { isSubPath, pathJoin, pathNormalize } from "@shared/lib/utils";
 
 function isAbsoluteLocalPath(path: string): boolean {

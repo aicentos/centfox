@@ -18,10 +18,10 @@ describe("canonical executable ownership", () => {
 		const codingAgent = readPackageManifest("../../../packages/coding-agent/package.json");
 
 		expect(cliApp.bin).toEqual({
-			astravia: "dist/cli.js",
-			"astravia-agent": "dist/agent-cli.js",
-			"astravia-cli-app": "dist/cli.js",
-			"astravia-agent-rpc": "dist/agent-rpc-cli.js",
+			centfox: "dist/cli.js",
+			"centfox-agent": "dist/agent-cli.js",
+			"centfox-cli-app": "dist/cli.js",
+			"centfox-agent-rpc": "dist/agent-rpc-cli.js",
 		});
 		expect(codingAgent.bin).toBeUndefined();
 	});

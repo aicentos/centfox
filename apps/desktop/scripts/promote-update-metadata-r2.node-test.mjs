@@ -21,7 +21,7 @@ function metadata(version, files) {
 }
 
 async function withStagedMetadata(files, run) {
-	const directory = await mkdtemp(join(tmpdir(), "astravia-promote-test-"));
+	const directory = await mkdtemp(join(tmpdir(), "centfox-promote-test-"));
 	try {
 		await Promise.all(Object.entries(files).map(([name, text]) => writeFile(join(directory, name), text)));
 		await run(directory);
@@ -31,10 +31,10 @@ async function withStagedMetadata(files, run) {
 }
 
 const allPlatforms = {
-	"latest.yml": metadata("1.2.3", [{ url: "Astravia-1.2.3-win-x64.exe", sha512: sha("win"), size: 3 }]),
-	"latest-linux.yml": metadata("1.2.3", [{ url: "Astravia-1.2.3.AppImage", sha512: sha("linux"), size: 5 }]),
-	"latest-mac-arm64.yml": metadata("1.2.3", [{ url: "Astravia-1.2.3-arm64-mac.zip", sha512: sha("arm"), size: 3 }]),
-	"latest-mac-x64.yml": metadata("1.2.3", [{ url: "Astravia-1.2.3-mac.zip", sha512: sha("x64"), size: 3 }]),
+	"latest.yml": metadata("1.2.3", [{ url: "Centfox-1.2.3-win-x64.exe", sha512: sha("win"), size: 3 }]),
+	"latest-linux.yml": metadata("1.2.3", [{ url: "Centfox-1.2.3.AppImage", sha512: sha("linux"), size: 5 }]),
+	"latest-mac-arm64.yml": metadata("1.2.3", [{ url: "Centfox-1.2.3-arm64-mac.zip", sha512: sha("arm"), size: 3 }]),
+	"latest-mac-x64.yml": metadata("1.2.3", [{ url: "Centfox-1.2.3-mac.zip", sha512: sha("x64"), size: 3 }]),
 };
 
 test("parsePlatforms deduplicates and rejects unknown platforms", () => {
@@ -49,9 +49,9 @@ test("preparePromotion merges both macOS architectures and lists referenced inst
 		assert.deepEqual(
 			plan.map(({ fileName, artifacts }) => [fileName, artifacts.map(({ name }) => name)]),
 			[
-				["latest.yml", ["Astravia-1.2.3-win-x64.exe"]],
-				["latest-mac.yml", ["Astravia-1.2.3-mac.zip", "Astravia-1.2.3-arm64-mac.zip"]],
-				["latest-linux.yml", ["Astravia-1.2.3.AppImage"]],
+				["latest.yml", ["Centfox-1.2.3-win-x64.exe"]],
+				["latest-mac.yml", ["Centfox-1.2.3-mac.zip", "Centfox-1.2.3-arm64-mac.zip"]],
+				["latest-linux.yml", ["Centfox-1.2.3.AppImage"]],
 			],
 		);
 		assert.equal(plan[0].artifacts[0].sha512, hex("win"));
@@ -108,7 +108,7 @@ test("verifyLiveFeed retries while the CDN still serves the previous metadata", 
 		metadataFiles: ["latest.yml"],
 		verify: async ({ env, metadataFiles }) => {
 			calls += 1;
-			assert.equal(env.ASTRAVIA_UPDATE_PROVIDER, "generic");
+			assert.equal(env.CENTFOX_UPDATE_PROVIDER, "generic");
 			assert.deepEqual(metadataFiles, ["latest.yml"]);
 			if (calls < 3) throw new Error("latest.yml has version 1.2.2");
 			return "ok";

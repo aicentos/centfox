@@ -1,4 +1,4 @@
-import type { AssistantMessage, ToolResultMessage } from "@astravia/ai";
+import type { AssistantMessage, ToolResultMessage } from "@centfox/ai";
 import { describe, expect, it } from "vitest";
 import { microcompact } from "../src/compaction/microcompact.js";
 

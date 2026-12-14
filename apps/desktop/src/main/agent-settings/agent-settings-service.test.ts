@@ -12,7 +12,7 @@ function createConfig(): DesktopConfig {
 		defaultExecutionMode: "full-access",
 		notificationsEnabled: true,
 		notificationPreferences: DEFAULT_NOTIFICATION_PREFERENCES,
-		experimental: { astraviaCli: false, promptPrediction: false, agentSkills: true },
+		experimental: { centfoxCli: false, promptPrediction: false, agentSkills: true },
 		imageGeneration: {},
 	};
 }
@@ -25,7 +25,7 @@ describe("AgentSettingsService", () => {
 		});
 
 		await expect(service.getExperimental()).resolves.toEqual({
-			astraviaCli: true,
+			centfoxCli: true,
 			promptPrediction: false,
 			agentSkills: true,
 		});
@@ -41,13 +41,13 @@ describe("AgentSettingsService", () => {
 		});
 
 		await expect(service.setExperimental({ promptPrediction: true })).resolves.toEqual({
-			astraviaCli: false,
+			centfoxCli: false,
 			promptPrediction: true,
 			agentSkills: true,
 		});
 		expect(await updateConfig.mock.results[0]?.value).toEqual({
 			...createConfig(),
-			experimental: { astraviaCli: false, promptPrediction: true, agentSkills: true },
+			experimental: { centfoxCli: false, promptPrediction: true, agentSkills: true },
 		});
 	});
 

@@ -3,7 +3,7 @@ import type {
 	PluginMediaApi,
 	PluginMediaJob,
 	PluginMediaProviderDescriptor,
-} from "@astravia-org/plugin-sdk";
+} from "@centfox-org/plugin-sdk";
 import { describe, expect, it, vi } from "vitest";
 import { HostMediaProvider } from "../src/generation/host-media-provider";
 

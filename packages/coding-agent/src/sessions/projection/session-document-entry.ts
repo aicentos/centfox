@@ -1,8 +1,8 @@
-import type { AgentMessage } from "@astravia/agent-core";
+import type { AgentMessage } from "@centfox/agent-core";
 import type {
 	ConversationDocumentCustomMessageEntry,
 	ConversationDocumentEntry,
-} from "@astravia/runtime-core/conversation";
+} from "@centfox/runtime-core/conversation";
 import { Type } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 import {
@@ -15,7 +15,7 @@ import {
 import type { CodingAgentSessionEntry, CodingAgentSessionMessageEntry } from "../contracts/session-entry.js";
 import { areStructuredValuesEqual } from "./structural-equality.js";
 
-export const CODING_AGENT_EXTENDED_MESSAGE_CONTEXT_TYPE = "astravia.legacy_agent_message";
+export const CODING_AGENT_EXTENDED_MESSAGE_CONTEXT_TYPE = "centfox.legacy_agent_message";
 
 const TextContentSchema = Type.Object(
 	{ type: Type.Literal("text"), text: Type.String(), textSignature: Type.Optional(Type.String()) },

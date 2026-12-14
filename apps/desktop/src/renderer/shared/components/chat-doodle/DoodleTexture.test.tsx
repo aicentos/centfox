@@ -3,7 +3,7 @@
  * 涂鸦当纹理用时的构图：与网格、涟漪一样向外淡出（而不是对话页那个上下渐隐），
  * 但不带环境光晕——两件事都容易被改回去，改回去就会在页面上看到明显差别。
  */
-import { NEW_SESSION_TEXTURE_MASK } from "@astravia-org/theme-ui/chat/NewSessionBackground";
+import { NEW_SESSION_TEXTURE_MASK } from "@centfox-org/theme-ui/chat/NewSessionBackground";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { DoodleTexture } from "./DoodleTexture";

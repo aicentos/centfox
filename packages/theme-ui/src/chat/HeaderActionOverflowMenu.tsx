@@ -7,10 +7,10 @@ import {
 	DropdownMenuSubContent,
 	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
-} from "@astravia-org/ui";
-import { ButtonGroup, ButtonGroupItem } from "@astravia-org/ui/button-group";
+} from "@centfox-org/ui";
+import { ButtonGroup, ButtonGroupItem } from "@centfox-org/ui/button-group";
 import { chromeButtonGroupVariant } from "../shared/platform";
-import { SessionTopMenuItems } from "@astravia-org/ui/session-top-item";
+import { SessionTopMenuItems } from "@centfox-org/ui/session-top-item";
 import type { HeaderActionBarItem } from "./HeaderActionBarView";
 import { headerActionToneBadgeClass } from "./HeaderActionBarView";
 import { narrowOverflowBadge } from "./header-action-narrow";

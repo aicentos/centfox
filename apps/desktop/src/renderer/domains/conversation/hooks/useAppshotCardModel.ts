@@ -1,4 +1,4 @@
-import type { AppshotCardViewLabels } from "@astravia-org/theme-ui/chat";
+import type { AppshotCardViewLabels } from "@centfox-org/theme-ui/chat";
 import { pathBasename } from "@shared/lib/utils";
 import { filePreviewAtom } from "@shared/store/atoms";
 import { useSetAtom } from "jotai";
@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import type { AppshotCardData } from "../components/AppshotCard";
 
 function mediaUrl(path: string): string {
-	return `astravia-media://local/stream?${new URLSearchParams({ path }).toString()}`;
+	return `centfox-media://local/stream?${new URLSearchParams({ path }).toString()}`;
 }
 
 export interface AppshotCardModel {

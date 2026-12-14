@@ -1,6 +1,6 @@
-import type { RuntimeToolDefinition } from "@astravia/runtime-core/kernel";
-import type { SubagentCoordinatorPort } from "@astravia/runtime-subagents";
-import { ToolCallDescriptionSchema } from "@astravia/runtime-tools/coding";
+import type { RuntimeToolDefinition } from "@centfox/runtime-core/kernel";
+import type { SubagentCoordinatorPort } from "@centfox/runtime-subagents";
+import { ToolCallDescriptionSchema } from "@centfox/runtime-tools/coding";
 import { type Static, Type } from "@sinclair/typebox";
 import { SEND_MESSAGE_TOOL_DESCRIPTION } from "./description.js";
 

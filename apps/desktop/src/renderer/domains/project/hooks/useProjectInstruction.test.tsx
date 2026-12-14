@@ -6,7 +6,7 @@ import { useProjectInstruction } from "./useProjectDetailPageModel";
 const readFile = vi.fn();
 const writeFile = vi.fn();
 
-Object.defineProperty(window, "astravia", {
+Object.defineProperty(window, "centfox", {
 	configurable: true,
 	value: { fs: { readFile, writeFile } },
 });

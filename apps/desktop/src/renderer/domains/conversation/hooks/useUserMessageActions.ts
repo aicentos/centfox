@@ -90,7 +90,7 @@ async function abortAndWait(runtimeId: string): Promise<void> {
 			if (abortSettled && (runningStopped || targetHasStopped())) finish();
 		};
 		const timer = setTimeout(finish, 8000);
-		unsubscribe = window.astravia.session.onRunningChanged((payload) => {
+		unsubscribe = window.centfox.session.onRunningChanged((payload) => {
 			if (payload.sessionId === runtimeId && payload.running === false) {
 				runningStopped = true;
 				maybeFinish();
@@ -100,7 +100,7 @@ async function abortAndWait(runtimeId: string): Promise<void> {
 			finish();
 			return;
 		}
-		void window.astravia.session
+		void window.centfox.session
 			.abort(runtimeId)
 			.catch((error) => {
 				console.error("[UserMessage] abort failed:", error);
@@ -113,7 +113,7 @@ async function abortAndWait(runtimeId: string): Promise<void> {
 }
 
 async function reloadChatHistory(runtimeId: string): Promise<void> {
-	const history = await window.astravia.session.getFullHistory(runtimeId);
+	const history = await window.centfox.session.getFullHistory(runtimeId);
 	const store = getDefaultStore();
 	if (store.get(activeSessionAtom)?.runtimeId === runtimeId) {
 		dispatchConversationFeed({ type: "feed.replaced", items: fullHistoryToChat(history) }, store);
@@ -198,7 +198,7 @@ export function useUserMessageEditAction({
 				}
 				const session = await target;
 				if (!session) return;
-				const history = await window.astravia.session.getFullHistory(session.runtimeId);
+				const history = await window.centfox.session.getFullHistory(session.runtimeId);
 				if (getDefaultStore().get(activeSessionAtom)?.runtimeId !== session.runtimeId) return;
 				for (let index = history.length - 1; index >= 0; index--) {
 					const entry = history[index];
@@ -262,7 +262,7 @@ export function useUserMessageHistoryActions({
 			if (!targetId || targetId === message.entryId) return;
 			getDefaultStore().set(pendingMessageEditAtom, null);
 			runInterruptible("switch", async (session) => {
-				await window.astravia.session.switchBranch(session.runtimeId, targetId);
+				await window.centfox.session.switchBranch(session.runtimeId, targetId);
 				await reloadChatHistory(session.runtimeId);
 			});
 		},
@@ -276,7 +276,7 @@ export function useUserMessageHistoryActions({
 			if (store.get(activeSessionAtom)?.runtimeId === session.runtimeId) {
 				store.set(pendingMessageEditAtom, null);
 			}
-			const { path } = await window.astravia.session.forkSession(session.runtimeId, entryId);
+			const { path } = await window.centfox.session.forkSession(session.runtimeId, entryId);
 			const sourceSpaceId = spaceOf(store.get(spacesAtom), { kind: "conversation", key: session.sessionPath });
 			if (sourceSpaceId !== MAIN_SPACE) {
 				store.set(spacesAtom, (state) => assignSpace(state, { kind: "conversation", key: path }, sourceSpaceId));
@@ -327,7 +327,7 @@ export function useUserMessageDeleteAction({
 				if (getDefaultStore().get(activeSessionAtom)?.runtimeId === session.runtimeId) onAbortEdit?.();
 				await abortAndWait(session.runtimeId);
 			}
-			await window.astravia.session.deleteMessage(session.runtimeId, entryId);
+			await window.centfox.session.deleteMessage(session.runtimeId, entryId);
 			if (suppressForOneMinute) {
 				deleteConfirmationSuppressedUntil = Date.now() + DELETE_CONFIRMATION_SUPPRESSION_MS;
 			}

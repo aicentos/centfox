@@ -7,8 +7,8 @@ import type {
 	RuntimeSessionCatalog,
 	RuntimeSessionExecutionObservation,
 	SessionEvent,
-} from "@astravia/runtime-core";
-import { createConversationSeedDraft } from "@astravia/runtime-node/conversation";
+} from "@centfox/runtime-core";
+import { createConversationSeedDraft } from "@centfox/runtime-node/conversation";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	CodingAgentActiveSessionHost,

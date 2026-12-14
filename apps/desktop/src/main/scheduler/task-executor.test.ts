@@ -1,8 +1,8 @@
-import type { RuntimeHost, RuntimeTurnPromptOutcome } from "@astravia/runtime-core";
+import type { RuntimeHost, RuntimeTurnPromptOutcome } from "@centfox/runtime-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ScheduledTask, TaskExecutionRecord } from "../../shared/automation.js";
 
-const CONVERSATION_CWD = "C:/home/.astravia/conversation";
+const CONVERSATION_CWD = "C:/home/.centfox/conversation";
 const PROJECT_CWD = "C:/workspace/project";
 
 const mocks = vi.hoisted(() => ({

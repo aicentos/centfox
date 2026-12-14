@@ -1,4 +1,4 @@
-import type { CodingAgentBootstrap } from "@astravia/coding-agent/bootstrap";
+import type { CodingAgentBootstrap } from "@centfox/coding-agent/bootstrap";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runAgentRuntimeCli } from "../src/agent-runtime-selection.js";
 
@@ -10,7 +10,7 @@ const runtimeMocks = vi.hoisted(() => ({
 	runRpc: vi.fn<() => Promise<void>>(),
 }));
 
-vi.mock("@astravia/coding-agent/bootstrap", () => ({
+vi.mock("@centfox/coding-agent/bootstrap", () => ({
 	resolveCodingAgentSessionDir: () => "C:/test/conversations",
 }));
 

@@ -2,7 +2,7 @@ import type {
 	BackgroundCommandService,
 	BackgroundCommandSnapshot,
 	BackgroundCommandStopReason,
-} from "@astravia/runtime-tools";
+} from "@centfox/runtime-tools";
 import { describe, expect, it } from "vitest";
 import {
 	createTaskOutputToolRegistration,

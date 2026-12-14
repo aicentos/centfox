@@ -2,8 +2,8 @@ import type { FSWatcher } from "node:fs";
 import { watch } from "node:fs";
 import { readdir, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { resolveNodeConfigurationValue } from "@astravia/runtime-node/host";
-import { isSshProjectUri } from "@astravia/ssh-transport";
+import { resolveNodeConfigurationValue } from "@centfox/runtime-node/host";
+import { isSshProjectUri } from "@centfox/ssh-transport";
 import { BrowserWindow, clipboard, ipcMain } from "electron";
 import type {
 	McpConfigData,
@@ -48,7 +48,7 @@ import {
 	normalizeQuickPanel,
 	normalizeShortcuts,
 	type ProjectEntry,
-	persistAstraviaCliPaths,
+	persistCentfoxCliPaths,
 	type QuickPanelConfig,
 	type QuickPanelTrigger,
 	readConfigSync,
@@ -107,11 +107,11 @@ export interface DesktopConfigSnapshot extends Omit<DesktopConfig, "proxy"> {
 	proxy: DesktopProxyConfigSnapshot;
 	sandbox: SandboxCapability;
 	linuxSandbox: LinuxSandboxConfigState;
-	/** 默认「对话」项目的绝对路径（~/.astravia/conversation），主进程已确保目录存在。 */
+	/** 默认「对话」项目的绝对路径（~/.centfox/conversation），主进程已确保目录存在。 */
 	defaultConversationCwd: string;
-	/** im-gateway 自己的 cwd（~/.astravia/im-gateway/conversation）。Claw tab 据此判定一条 session 是否来自 IM。 */
+	/** im-gateway 自己的 cwd（~/.centfox/im-gateway/conversation）。Claw tab 据此判定一条 session 是否来自 IM。 */
 	defaultImConversationCwd: string;
-	/** 知识库加工特殊项目的绝对路径（~/.astravia/knowledges/processing_records）。 */
+	/** 知识库加工特殊项目的绝对路径（~/.centfox/knowledges/processing_records）。 */
 	knowledgeProcessingCwd: string;
 }
 
@@ -129,7 +129,7 @@ export {
 	KB_PROCESSING_CWD,
 	KB_PROCESSING_SESSION_DIR,
 	type KnowledgeBaseConfig,
-	persistAstraviaCliPaths,
+	persistCentfoxCliPaths,
 	type ProjectEntry,
 	type QuickPanelConfig,
 	type QuickPanelTrigger,
@@ -148,44 +148,44 @@ export type McpServerConfig = McpServerConfigData;
 export type McpConfig = McpConfigData;
 
 const CHANNELS = {
-	READ_DIR: "astravia:fs:read-dir",
-	READ_FILE: "astravia:fs:read-file",
-	READ_EDITABLE_TEXT: "astravia:fs:read-editable-text",
-	SAVE_EDITABLE_TEXT: "astravia:fs:save-editable-text",
-	WRITE_FILE: "astravia:fs:write-file",
-	STAT: "astravia:fs:stat",
-	RENAME: "astravia:fs:rename",
-	DELETE: "astravia:fs:delete",
-	MOVE: "astravia:fs:move",
-	CREATE_ENTRY: "astravia:fs:create-entry",
-	CREATE_DIRECTORY: "astravia:fs:create-directory",
-	LIST_SUB_DIRS: "astravia:fs:list-sub-dirs",
-	LIST_FILES_RECURSIVE: "astravia:fs:list-files-recursive",
-	WATCH_DIR: "astravia:fs:watch-dir",
-	UNWATCH_DIR: "astravia:fs:unwatch-dir",
-	DIR_CHANGED: "astravia:fs:dir-changed",
-	CONFIG_GET: "astravia:config:get",
-	CONFIG_SET: "astravia:config:set",
-	MODELS_GET: "astravia:models:get",
-	MODELS_SET: "astravia:models:set",
-	MODELS_GET_DIAGNOSTICS: "astravia:models:get-diagnostics",
-	MODELS_COPY_API_KEY: "astravia:models:copy-api-key",
-	MODELS_PROBE: "astravia:models:probe",
-	MODELS_FETCH_PROVIDER_MODELS: "astravia:models:fetch-provider-models",
-	MODELS_LOOKUP_MODEL_METADATA: "astravia:models:lookup-model-metadata",
-	MCP_LIST_TOOLS: "astravia:mcp:list-tools",
-	MCP_LIST_REFERENCEABLE: "astravia:mcp:list-referenceable",
-	MCP_GET: "astravia:mcp:get",
-	MCP_SET: "astravia:mcp:set",
-	MCP_LOGIN: "astravia:mcp:login",
-	MCP_LOGOUT: "astravia:mcp:logout",
-	GIT_STATUS: "astravia:fs:git-status",
-	MCP_HAS_AUTH: "astravia:mcp:has-auth",
-	MCP_AUTH_STATUS: "astravia:mcp:auth-status",
-	MCP_GET_SETUP_LOGIN_STATUS: "astravia:mcp:get-setup-login-status",
-	MCP_START_SETUP_LOGIN: "astravia:mcp:start-setup-login",
-	MCP_CANCEL_SETUP_LOGIN: "astravia:mcp:cancel-setup-login",
-	MCP_CLEAR_SETUP_LOGIN: "astravia:mcp:clear-setup-login",
+	READ_DIR: "centfox:fs:read-dir",
+	READ_FILE: "centfox:fs:read-file",
+	READ_EDITABLE_TEXT: "centfox:fs:read-editable-text",
+	SAVE_EDITABLE_TEXT: "centfox:fs:save-editable-text",
+	WRITE_FILE: "centfox:fs:write-file",
+	STAT: "centfox:fs:stat",
+	RENAME: "centfox:fs:rename",
+	DELETE: "centfox:fs:delete",
+	MOVE: "centfox:fs:move",
+	CREATE_ENTRY: "centfox:fs:create-entry",
+	CREATE_DIRECTORY: "centfox:fs:create-directory",
+	LIST_SUB_DIRS: "centfox:fs:list-sub-dirs",
+	LIST_FILES_RECURSIVE: "centfox:fs:list-files-recursive",
+	WATCH_DIR: "centfox:fs:watch-dir",
+	UNWATCH_DIR: "centfox:fs:unwatch-dir",
+	DIR_CHANGED: "centfox:fs:dir-changed",
+	CONFIG_GET: "centfox:config:get",
+	CONFIG_SET: "centfox:config:set",
+	MODELS_GET: "centfox:models:get",
+	MODELS_SET: "centfox:models:set",
+	MODELS_GET_DIAGNOSTICS: "centfox:models:get-diagnostics",
+	MODELS_COPY_API_KEY: "centfox:models:copy-api-key",
+	MODELS_PROBE: "centfox:models:probe",
+	MODELS_FETCH_PROVIDER_MODELS: "centfox:models:fetch-provider-models",
+	MODELS_LOOKUP_MODEL_METADATA: "centfox:models:lookup-model-metadata",
+	MCP_LIST_TOOLS: "centfox:mcp:list-tools",
+	MCP_LIST_REFERENCEABLE: "centfox:mcp:list-referenceable",
+	MCP_GET: "centfox:mcp:get",
+	MCP_SET: "centfox:mcp:set",
+	MCP_LOGIN: "centfox:mcp:login",
+	MCP_LOGOUT: "centfox:mcp:logout",
+	GIT_STATUS: "centfox:fs:git-status",
+	MCP_HAS_AUTH: "centfox:mcp:has-auth",
+	MCP_AUTH_STATUS: "centfox:mcp:auth-status",
+	MCP_GET_SETUP_LOGIN_STATUS: "centfox:mcp:get-setup-login-status",
+	MCP_START_SETUP_LOGIN: "centfox:mcp:start-setup-login",
+	MCP_CANCEL_SETUP_LOGIN: "centfox:mcp:cancel-setup-login",
+	MCP_CLEAR_SETUP_LOGIN: "centfox:mcp:clear-setup-login",
 } as const;
 
 function assertNonEmptyString(value: unknown, fieldName: string): asserts value is string {
@@ -202,7 +202,7 @@ export function registerFsIpc(): () => void {
 	const models = getDesktopModelSettingsService();
 	const disposeModelChanged = onDesktopModelSettingsChanged((providerIds) => {
 		for (const win of BrowserWindow.getAllWindows()) {
-			if (!win.isDestroyed()) win.webContents.send("astravia:models:changed", { providerIds: [...providerIds] });
+			if (!win.isDestroyed()) win.webContents.send("centfox:models:changed", { providerIds: [...providerIds] });
 		}
 	});
 	const shortcuts = getDesktopShortcutService();
@@ -490,8 +490,8 @@ export function registerFsIpc(): () => void {
 						? normalizeAgentMode(patch.defaultAgentMode)
 						: current.defaultAgentMode,
 				debugMode: patch.debugMode ?? current.debugMode,
-				astraviaAppPath: patch.astraviaAppPath ?? current.astraviaAppPath,
-				astraviaCliAppPath: patch.astraviaCliAppPath ?? current.astraviaCliAppPath,
+				centfoxAppPath: patch.centfoxAppPath ?? current.centfoxAppPath,
+				centfoxCliAppPath: patch.centfoxCliAppPath ?? current.centfoxCliAppPath,
 				notificationsEnabled: patch.notificationsEnabled ?? current.notificationsEnabled,
 				notificationPreferences:
 					patch.notificationPreferences !== undefined

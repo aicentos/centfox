@@ -4,7 +4,7 @@ import {
 	type McpOAuthStateStore,
 	type McpOAuthStoredState,
 	parseMcpOAuthStoredState,
-} from "@astravia/runtime-mcp/auth";
+} from "@centfox/runtime-mcp/auth";
 
 export interface FileMcpOAuthStateStoreOptions {
 	/** Explicit credential directory; product-specific directory resolution stays in the caller. */

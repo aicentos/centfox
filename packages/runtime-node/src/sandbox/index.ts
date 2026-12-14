@@ -4,7 +4,7 @@ export type {
 	SandboxPermissionRequest,
 	SandboxSessionGrantEntry,
 	SandboxShellGrant,
-} from "@astravia/runtime-core/sandbox";
+} from "@centfox/runtime-core/sandbox";
 export type {
 	NodeSandboxEnvironment,
 	NodeSandboxPlatform,

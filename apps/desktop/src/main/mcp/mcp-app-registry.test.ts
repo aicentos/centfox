@@ -7,8 +7,8 @@ import type {
 	McpResourcesListResult,
 	McpToolCallResult,
 	McpToolsListResult,
-} from "@astravia/runtime-mcp";
-import { McpTaskCreatedError, McpTaskExecutionCoordinator } from "@astravia/runtime-mcp";
+} from "@centfox/runtime-mcp";
+import { McpTaskCreatedError, McpTaskExecutionCoordinator } from "@centfox/runtime-mcp";
 import { describe, expect, it } from "vitest";
 import { DesktopMcpAppRegistry } from "./mcp-app-registry.js";
 

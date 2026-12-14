@@ -1,5 +1,5 @@
 /**
- * Structural guard: every `@astravia-org/theme-ui/<sub>` import used in this repo must be
+ * Structural guard: every `@centfox-org/theme-ui/<sub>` import used in this repo must be
  * declared in `packages/theme-ui/package.json#exports`, and every declared target must exist.
  *
  * Deep subpath imports bypass the barrel, so a component that only exists on disk resolves
@@ -24,7 +24,7 @@ const CONSUMER_ROOTS = [
 
 const SKIP_DIRS = new Set(["node_modules", "dist", "release", "build", "coverage", ".turbo"]);
 const SOURCE_FILE = /\.(?:ts|tsx|js|jsx|mjs)$/;
-const IMPORT_SPECIFIER = /@astravia-org\/theme-ui\/([^"'`\s)]+)/g;
+const IMPORT_SPECIFIER = /@centfox-org\/theme-ui\/([^"'`\s)]+)/g;
 
 const manifest = JSON.parse(await readFile(path.join(packageRoot, "package.json"), "utf8"));
 const exportKeys = Object.keys(manifest.exports ?? {});

@@ -1,5 +1,5 @@
 import type { DesktopActionApprovalRequest } from "@preload/api.js";
-import { useThemeComponent } from "@astravia-org/theme-sdk";
+import { useThemeComponent } from "@centfox-org/theme-sdk";
 import { useTranslation } from "react-i18next";
 import {
 	SETTINGS_SECTIONS,

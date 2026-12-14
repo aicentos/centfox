@@ -1,4 +1,4 @@
-import type { MediaProviderDescriptor } from "@astravia-org/capability-sdk";
+import type { MediaProviderDescriptor } from "@centfox-org/capability-sdk";
 import { ipcMain } from "electron";
 import { parseFile } from "music-metadata";
 import type {
@@ -10,11 +10,11 @@ import { getDesktopMediaRuntime } from "../capabilities/media-providers.js";
 import { assertPathReadableForPreview } from "./fs.js";
 
 const CHANNELS = {
-	LIST_PROVIDERS: "astravia:media:list-providers",
-	AUDIO_METADATA: "astravia:media:audio-metadata",
-	CUSTOM_PROVIDERS_LIST: "astravia:media:custom-image-providers:list",
-	CUSTOM_PROVIDERS_SAVE: "astravia:media:custom-image-providers:save",
-	CUSTOM_PROVIDERS_REMOVE: "astravia:media:custom-image-providers:remove",
+	LIST_PROVIDERS: "centfox:media:list-providers",
+	AUDIO_METADATA: "centfox:media:audio-metadata",
+	CUSTOM_PROVIDERS_LIST: "centfox:media:custom-image-providers:list",
+	CUSTOM_PROVIDERS_SAVE: "centfox:media:custom-image-providers:save",
+	CUSTOM_PROVIDERS_REMOVE: "centfox:media:custom-image-providers:remove",
 } as const;
 
 /** 跨进程入参校验：渲染层传来的只是 unknown，字段不全就不进领域层。 */

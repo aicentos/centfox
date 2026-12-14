@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@astravia/agent-core";
-import type { Api, Model } from "@astravia/ai";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { Api, Model } from "@centfox/ai";
 import { describe, expect, it, vi } from "vitest";
 import {
 	MemoryDocumentStore,

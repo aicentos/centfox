@@ -1,1 +1,1 @@
-export { Input } from "@astravia-org/ui/input";
+export { Input } from "@centfox-org/ui/input";

@@ -32,7 +32,7 @@ function setup(preference: LinkOpenTarget, cwd: string | null = "/repo") {
 describe("useRendererMarkdownModel link routing", () => {
 	beforeEach(() => {
 		openedExternally.length = 0;
-		Object.defineProperty(window, "astravia", {
+		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: { shell: { openExternal } },
 		});

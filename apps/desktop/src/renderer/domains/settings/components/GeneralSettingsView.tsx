@@ -1,6 +1,6 @@
 import { NOTIFICATION_SOUND_WAVEFORMS } from "@shared/audio/notification-sound-waveforms";
 import { BUILTIN_NOTIFICATION_SOUND_IDS, isBuiltinNotificationSoundId } from "@/shared/notification-preferences";
-import { GeneralSettingsView as ThemeGeneralSettingsView } from "@astravia-org/theme-ui/settings";
+import { GeneralSettingsView as ThemeGeneralSettingsView } from "@centfox-org/theme-ui/settings";
 import { SETTINGS_SECTION } from "../registry";
 import { ProxySettingsSection } from "./ProxySettingsSection";
 import type { GeneralSettingsModel } from "./useGeneralSettingsModel";

@@ -1,5 +1,5 @@
 {
-	"name": "@astravia-org/plugin-sdk",
+	"name": "@centfox-org/plugin-sdk",
 	"version": "0.3.18",
 	"type": "module",
 	"main": "./dist/index.js",
@@ -35,7 +35,7 @@
 		"prepack": "node scripts/bundle-docs.mjs"
 	},
 	"dependencies": {
-		"@astravia-org/capability-sdk": "^0.1.0",
+		"@centfox-org/capability-sdk": "^0.1.0",
 		"@sinclair/typebox": "^0.34.41"
 	},
 	"peerDependencies": {

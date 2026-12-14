@@ -1,5 +1,5 @@
-import { AskUserQuestionView as ThemeAskUserQuestionView } from "@astravia-org/theme-ui/chat/AskUserQuestionView";
-import type { AskUserQuestionItem } from "@astravia-org/theme-ui/chat";
+import { AskUserQuestionView as ThemeAskUserQuestionView } from "@centfox-org/theme-ui/chat/AskUserQuestionView";
+import type { AskUserQuestionItem } from "@centfox-org/theme-ui/chat";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 

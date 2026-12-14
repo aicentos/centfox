@@ -4,7 +4,7 @@ import { ContextMenuView } from "../shared/ContextMenuView";
 import type { ContextMenuNode } from "../shared/ContextMenuView";
 
 export interface UrlLinkMenuLabels {
-	/** 按用户设置的默认方式打开，如「在 Astravia 中打开」。 */
+	/** 按用户设置的默认方式打开，如「在 Centfox 中打开」。 */
 	open: string;
 	/** 另一种方式，如「在系统浏览器中打开」。 */
 	openAlternate: string;

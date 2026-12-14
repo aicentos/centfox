@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-import type { AssistantMessage, Usage } from "@astravia/ai";
-import type { HistoryEntry, SessionEvent } from "@astravia/runtime-core";
+import type { AssistantMessage, Usage } from "@centfox/ai";
+import type { HistoryEntry, SessionEvent } from "@centfox/runtime-core";
 import { createConversationFeedState } from "@shared/store/chat-atoms";
 import { describe, expect, it } from "vitest";
 import { fullHistoryToChat, historyToChat } from "./chat-service";

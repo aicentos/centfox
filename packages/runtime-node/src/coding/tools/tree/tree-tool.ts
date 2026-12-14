@@ -1,5 +1,5 @@
 import { existsSync, statSync } from "node:fs";
-import type { RuntimeToolDefinition } from "@astravia/runtime-core/kernel";
+import type { RuntimeToolDefinition } from "@centfox/runtime-core/kernel";
 import { type Static, Type } from "@sinclair/typebox";
 import type { CodingToolExecutableResolver } from "../../host/executable-resolver.js";
 import { formatMissingCodingToolError } from "../../shared/missing-executable.js";

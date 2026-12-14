@@ -7,7 +7,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 	cn,
-} from "@astravia-org/ui";
+} from "@centfox-org/ui";
 
 export interface KnowledgeRenameDialogViewLabels {
 	readonly cancel: string;

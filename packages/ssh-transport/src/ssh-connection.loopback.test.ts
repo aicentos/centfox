@@ -8,7 +8,7 @@ import type { SshConnection } from "./ssh-connection.js";
 import { buildSshHelperForTests, createLoopbackSshConnection } from "./testing.js";
 
 function createRemoteDirectory(): string {
-	return realpathSync(mkdtempSync(join(tmpdir(), "astravia-remote-")));
+	return realpathSync(mkdtempSync(join(tmpdir(), "centfox-remote-")));
 }
 
 const helperBinary = buildSshHelperForTests();

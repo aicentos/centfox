@@ -1,4 +1,4 @@
-import type { Usage } from "@astravia/ai/protocol";
+import type { Usage } from "@centfox/ai/protocol";
 import { createContext } from "react";
 
 const NO_USAGES: readonly Usage[] = [];

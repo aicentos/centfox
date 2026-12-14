@@ -1,2 +1,2 @@
-export type { ActivityPanelFrameProps } from "@astravia-org/theme-ui/activity";
-export { ActivityPanelFrame } from "@astravia-org/theme-ui/activity/ActivityPanelFrame";
+export type { ActivityPanelFrameProps } from "@centfox-org/theme-ui/activity";
+export { ActivityPanelFrame } from "@centfox-org/theme-ui/activity/ActivityPanelFrame";

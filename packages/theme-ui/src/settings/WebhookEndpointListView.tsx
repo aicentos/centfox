@@ -1,6 +1,6 @@
 import type { JSX } from "react";
-import { Switch } from "@astravia-org/ui";
-import { cn } from "@astravia-org/ui";
+import { Switch } from "@centfox-org/ui";
+import { cn } from "@centfox-org/ui";
 
 export interface WebhookEndpointRowView {
 	readonly id: string;

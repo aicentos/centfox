@@ -1,4 +1,4 @@
-import type { BatchProjectRuntimeFieldsLabels } from "@astravia-org/theme-ui/batch-tasks";
+import type { BatchProjectRuntimeFieldsLabels } from "@centfox-org/theme-ui/batch-tasks";
 import type { SessionExecutionMode } from "@shared/store/atoms";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";

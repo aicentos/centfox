@@ -14,7 +14,7 @@ function renderDialog(releaseNote: string): string {
 			onClose={() => {}}
 			overlayRef={createRef<HTMLDivElement>()}
 			releaseNote={releaseNote}
-			title="Astravia 0.5.94 版本介绍"
+			title="Centfox 0.5.94 版本介绍"
 			visible
 		/>,
 	);
@@ -82,7 +82,7 @@ describe("UpdateRestartDialogView", () => {
 				bannerSrc={undefined}
 				closeLabel="关闭"
 				earlierReleaseNotes={[
-					{ id: "0.6.23", note: "### 新增\n\n- 功能 B", title: "Astravia 0.6.23" },
+					{ id: "0.6.23", note: "### 新增\n\n- 功能 B", title: "Centfox 0.6.23" },
 				]}
 				earlierTitle="更早的版本"
 				onClose={() => {}}
@@ -95,7 +95,7 @@ describe("UpdateRestartDialogView", () => {
 		);
 
 		expect(html).toContain("更早的版本");
-		expect(html).toContain("Astravia 0.6.23");
+		expect(html).toContain("Centfox 0.6.23");
 		expect(html).toContain("查看全部更新记录");
 		// 折叠项的正文要展开后才渲染，静态首帧里不出现。
 		expect(html).not.toContain("功能 B");
@@ -115,7 +115,7 @@ describe("UpdateRestartDialogView", () => {
 				emptyText="暂无这个版本的介绍。"
 				onClose={() => {}}
 				overlayRef={createRef<HTMLDivElement>()}
-				title="Astravia 0.5.94 版本介绍"
+				title="Centfox 0.5.94 版本介绍"
 				visible
 			/>,
 		);

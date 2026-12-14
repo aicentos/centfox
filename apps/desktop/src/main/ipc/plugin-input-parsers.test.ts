@@ -27,8 +27,8 @@ describe("plugin agent tool configuration parser", () => {
 
 describe("plugin App Action usage parser", () => {
 	const usage = {
-		target: "Astravia Desktop settings",
-		useWhen: "The user wants to change Astravia settings.",
+		target: "Centfox Desktop settings",
+		useWhen: "The user wants to change Centfox settings.",
 		avoidWhen: "Editing project configuration files.",
 		alternatives: "Edit the project's files instead.",
 	};

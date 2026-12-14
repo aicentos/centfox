@@ -11,7 +11,7 @@ afterEach(async () => {
 
 describe("readFilesystemDirectory", () => {
 	it("returns every entry with its metadata, directories first, then by name", async () => {
-		directory = await mkdtemp(join(tmpdir(), "astravia-read-dir-"));
+		directory = await mkdtemp(join(tmpdir(), "centfox-read-dir-"));
 		allowProjectRoot(directory);
 		await mkdir(join(directory, "zeta"));
 		await mkdir(join(directory, "Alpha"));
@@ -31,7 +31,7 @@ describe("readFilesystemDirectory", () => {
 	});
 
 	it("skips entries whose stat fails instead of failing the whole listing", async () => {
-		directory = await mkdtemp(join(tmpdir(), "astravia-read-dir-"));
+		directory = await mkdtemp(join(tmpdir(), "centfox-read-dir-"));
 		allowProjectRoot(directory);
 		await writeFile(join(directory, "kept.txt"), "kept");
 		await symlink(join(directory, "missing-target"), join(directory, "dangling"));
@@ -42,7 +42,7 @@ describe("readFilesystemDirectory", () => {
 	});
 
 	it("keeps metadata correct across many entries", async () => {
-		directory = await mkdtemp(join(tmpdir(), "astravia-read-dir-"));
+		directory = await mkdtemp(join(tmpdir(), "centfox-read-dir-"));
 		allowProjectRoot(directory);
 		const names = Array.from({ length: 120 }, (_, index) => `file-${String(index).padStart(3, "0")}.txt`);
 		await Promise.all(names.map((name) => writeFile(join(directory, name), name)));

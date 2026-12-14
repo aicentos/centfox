@@ -1,4 +1,4 @@
-import type { AssistantSessionEvent, SessionEvent } from "@astravia/runtime-core";
+import type { AssistantSessionEvent, SessionEvent } from "@centfox/runtime-core";
 
 type ToolCallDeltaEvent = Extract<AssistantSessionEvent, { type: "toolcall_delta" }>;
 

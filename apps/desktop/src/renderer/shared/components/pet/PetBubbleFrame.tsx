@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { CornerImageFrame } from "@astravia-org/theme-ui/appearance";
+import { CornerImageFrame } from "@centfox-org/theme-ui/appearance";
 import { getPetBubbleStyle, type PetBubbleStyleId } from "../../../../shared/pet-bubbles";
 
 export function PetBubbleFrame({

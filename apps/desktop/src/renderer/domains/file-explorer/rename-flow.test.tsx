@@ -85,7 +85,7 @@ function seed() {
 }
 
 function installFsStub(): void {
-	(window as unknown as { astravia: unknown }).astravia = {
+	(window as unknown as { centfox: unknown }).centfox = {
 		fs: {
 			readDir: async (dir: string) => fs.dirs.get(dir) ?? [],
 			rename: fs.rename,

@@ -1,5 +1,5 @@
-import type { AgentTeamDocument, SendTeamMessageInput, TeamDefinition } from "@astravia/agent-team";
-import type { PromptAttachmentRef, SessionExecutionMode } from "@astravia/runtime-core";
+import type { AgentTeamDocument, SendTeamMessageInput, TeamDefinition } from "@centfox/agent-team";
+import type { PromptAttachmentRef, SessionExecutionMode } from "@centfox/runtime-core";
 import { useAgentAvatarResolver } from "@shared/agent-teams/agent-avatar";
 import { useLocalizedAgentTeamDocument } from "@shared/agent-teams/agent-team-localization";
 import { agentDisplayName } from "@shared/agent-teams/agent-team-presentation";
@@ -148,7 +148,7 @@ export function useNewSessionTeamDraft({
 		if (loadRef.current) return loadRef.current;
 		setLoading(true);
 		setError(null);
-		const request = window.astravia.agentTeams
+		const request = window.centfox.agentTeams
 			.list()
 			.then((next) => {
 				setDocument(next);
@@ -320,10 +320,10 @@ export function useNewSessionTeamDraft({
 		return {
 			setDraft: setDraftAndAttachments,
 			selectFiles: async () =>
-				addAttachments((await window.astravia.dialog.selectFiles()).map((path) => toAttachment(path, "file"))),
+				addAttachments((await window.centfox.dialog.selectFiles()).map((path) => toAttachment(path, "file"))),
 			selectImages: async () =>
 				addAttachments(
-					(await persistBase64Images(await window.astravia.dialog.selectImages(), null, "image-dialog")).map(
+					(await persistBase64Images(await window.centfox.dialog.selectImages(), null, "image-dialog")).map(
 						(path) => toAttachment(path, "image"),
 					),
 				),

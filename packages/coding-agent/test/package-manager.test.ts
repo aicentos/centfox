@@ -7,7 +7,7 @@ import {
 	NodeResourcePackageFiles,
 	NpmResourcePackageRegistry,
 	nodeResourcePackageDigest,
-} from "@astravia/runtime-node/host";
+} from "@centfox/runtime-node/host";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CONFIG_DIR_NAME } from "../src/config.js";
 import type {

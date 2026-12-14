@@ -34,7 +34,7 @@ function timestamp(date: Date): string {
 /** 落盘失败返回 null，调用方退回按原文插入。 */
 export async function persistPastedText(text: string, sessionId: string | null): Promise<string | null> {
 	try {
-		const persisted = await window.astravia.dialog.persistPastedText(
+		const persisted = await window.centfox.dialog.persistPastedText(
 			sessionId || DRAFT_BUCKET,
 			`pasted-${timestamp(new Date())}-${++counter}`,
 			text,

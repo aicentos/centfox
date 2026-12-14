@@ -1,4 +1,4 @@
-import { Type } from "@astravia/ai";
+import { Type } from "@centfox/ai";
 import { describe, expect, it, vi } from "vitest";
 import { toolsAdvertisedToModel } from "../src/engine/model-tool-surface.js";
 import { executeRuntimeToolCalls } from "../src/engine/tool-executor.js";

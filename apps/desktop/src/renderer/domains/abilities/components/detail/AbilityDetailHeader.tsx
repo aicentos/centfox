@@ -1,4 +1,4 @@
-import { Button, cn } from "@astravia-org/ui";
+import { Button, cn } from "@centfox-org/ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {

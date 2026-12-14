@@ -7,8 +7,8 @@ export interface PluginInstallIdentity {
 	detail?: string;
 }
 
-/** 两种打包后缀都认：仓库里新建的是 `.astraviapkg`，早期包是 `.vettapkg`。 */
-const PACKAGE_SUFFIX = /\.(astraviapkg|vettapkg|zip|tgz|tar\.gz)$/i;
+/** 两种打包后缀都认：仓库里新建的是 `.centfoxpkg`，早期包是 `.vettapkg`。 */
+const PACKAGE_SUFFIX = /\.(centfoxpkg|vettapkg|zip|tgz|tar\.gz)$/i;
 const TRAILING_VERSION = /^(.+?)[-_@]v?(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)$/;
 
 function decodeSegment(segment: string): string {

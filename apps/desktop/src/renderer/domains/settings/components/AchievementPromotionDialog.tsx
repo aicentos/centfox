@@ -3,7 +3,7 @@ import {
 	AchievementPromotionBadge3D,
 	AchievementPromotionConfetti,
 	AchievementPromotionDialogView,
-} from "@astravia-org/theme-ui/settings";
+} from "@centfox-org/theme-ui/settings";
 import type { Achievement } from "../achievements";
 
 interface AchievementPromotionDialogProps {

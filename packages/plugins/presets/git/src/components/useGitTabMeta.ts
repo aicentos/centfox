@@ -1,4 +1,4 @@
-import type { PluginActivityTabMetaResult, PluginActivityTabScope } from "@astravia-org/plugin-sdk";
+import type { PluginActivityTabMetaResult, PluginActivityTabScope } from "@centfox-org/plugin-sdk";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { onGitTabProbeChange, peekGitTabProbe } from "../git/runtime";
 import { ensureGitTabProbe } from "../git/tab-visibility";

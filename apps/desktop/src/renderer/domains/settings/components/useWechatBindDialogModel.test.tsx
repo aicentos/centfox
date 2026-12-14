@@ -27,7 +27,7 @@ beforeEach(() => {
 	vi.useFakeTimers();
 	mocks.subscribeBind.mockResolvedValue(() => {});
 	mocks.startBind.mockResolvedValue({ ok: true });
-	Object.defineProperty(window, "astravia", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: { im: { wechat: { subscribeBind: mocks.subscribeBind, startBind: mocks.startBind } } },
 	});

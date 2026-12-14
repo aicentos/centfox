@@ -1,4 +1,4 @@
-import type { PluginOfficialApi, PluginOfficialPluginSummary } from "@astravia-org/plugin-sdk";
+import type { PluginOfficialApi, PluginOfficialPluginSummary } from "@centfox-org/plugin-sdk";
 import type { InstalledPlugin } from "@preload/api";
 
 function summarizePlugin(plugin: InstalledPlugin): PluginOfficialPluginSummary {
@@ -22,7 +22,7 @@ export function createOfficialPluginsApi(
 	assertOfficial: () => void,
 	capabilitySessionId: string,
 ): PluginOfficialApi["plugins"] {
-	const pluginSystem = window.astravia.plugins.internalCapabilities.pluginSystem;
+	const pluginSystem = window.centfox.plugins.internalCapabilities.pluginSystem;
 	return {
 		list: async () => {
 			assertOfficial();
@@ -56,19 +56,19 @@ export function createOfficialPluginsApi(
 		},
 		grantPermissions: async (id, permissions) => {
 			assertOfficial();
-			return summarizePlugin(await window.astravia.plugins.grantPermissions(id, permissions));
+			return summarizePlugin(await window.centfox.plugins.grantPermissions(id, permissions));
 		},
 		startDevWatch: async (id, projectDir) => {
 			assertOfficial();
-			return summarizePlugin(await window.astravia.plugins.startDevWatch(capabilitySessionId, id, projectDir));
+			return summarizePlugin(await window.centfox.plugins.startDevWatch(capabilitySessionId, id, projectDir));
 		},
 		stopDevWatch: async (id) => {
 			assertOfficial();
-			await window.astravia.plugins.stopDevWatch(capabilitySessionId, id);
+			await window.centfox.plugins.stopDevWatch(capabilitySessionId, id);
 		},
 		onChanged: (handler) => {
 			assertOfficial();
-			return window.astravia.plugins.onPluginsChanged(handler);
+			return window.centfox.plugins.onPluginsChanged(handler);
 		},
 	};
 }

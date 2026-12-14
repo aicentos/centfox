@@ -115,13 +115,13 @@ jobs:
       - name: Build unpacked Desktop package
         working-directory: apps/desktop
         env:
-          ASTRAVIA_BUILD_ENV: test
-          ASTRAVIA_CLOUD_ENABLED: "false"
-          ASTRAVIA_OPEN_MARKETPLACE_REPOSITORY: maomaochong-ai/astravia-official-marketplace
-          ASTRAVIA_SPEECH_INPUT_ENABLED: "false"
-          ASTRAVIA_UPDATE_GITHUB_OWNER: maomaochong-ai
-          ASTRAVIA_UPDATE_GITHUB_REPO: open-astravia
-          ASTRAVIA_UPDATE_PROVIDER: github
+          CENTFOX_BUILD_ENV: test
+          CENTFOX_CLOUD_ENABLED: "false"
+          CENTFOX_OPEN_MARKETPLACE_REPOSITORY: maomaochong-ai/centfox-official-marketplace
+          CENTFOX_SPEECH_INPUT_ENABLED: "false"
+          CENTFOX_UPDATE_GITHUB_OWNER: maomaochong-ai
+          CENTFOX_UPDATE_GITHUB_REPO: open-centfox
+          CENTFOX_UPDATE_PROVIDER: github
           # 与 desktop-release 保持一致：Linux runner 的 chrome-sandbox 不是 root:4755，
           # 构建期起 Electron 缩应用图标会 FATAL；图标靠 nativeImage.resize 生成，
           # runner 又没有显示服务器，所以禁用沙箱再过一层 xvfb。
@@ -137,9 +137,9 @@ jobs:
       - name: Run packaged Electron smoke and updater E2E
         working-directory: apps/desktop
         env:
-          ASTRAVIA_E2E_PACKAGED: "1"
-          ASTRAVIA_BUILD_ENV: test
-          ASTRAVIA_SPEECH_INPUT_ENABLED: "false"
+          CENTFOX_E2E_PACKAGED: "1"
+          CENTFOX_BUILD_ENV: test
+          CENTFOX_SPEECH_INPUT_ENABLED: "false"
         shell: bash
         run: |
           if [[ "${{ matrix.platform }}" == "Linux" ]]; then

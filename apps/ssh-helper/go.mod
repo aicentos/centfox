@@ -1,4 +1,4 @@
-module astravia-ssh-helper
+module centfox-ssh-helper
 
 go 1.25.3
 

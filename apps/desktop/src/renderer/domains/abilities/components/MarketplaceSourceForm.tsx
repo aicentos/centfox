@@ -1,4 +1,4 @@
-import { Button } from "@astravia-org/ui";
+import { Button } from "@centfox-org/ui";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 

@@ -1,4 +1,4 @@
-import type { AgentMessage } from "@astravia/agent-core";
+import type { AgentMessage } from "@centfox/agent-core";
 import { Value } from "@sinclair/typebox/value";
 import {
 	CODING_AGENT_EXTENDED_MESSAGE_CONTEXT_TYPE,

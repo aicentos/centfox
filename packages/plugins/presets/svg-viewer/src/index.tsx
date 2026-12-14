@@ -1,5 +1,5 @@
-import { definePlugin, type PluginFilePreviewProps, useTranslation } from "@astravia-org/plugin-sdk";
-import { Button } from "@astravia-org/ui";
+import { definePlugin, type PluginFilePreviewProps, useTranslation } from "@centfox-org/plugin-sdk";
+import { Button } from "@centfox-org/ui";
 import { useEffect, useMemo, useState } from "react";
 import "./style.css";
 

@@ -1,6 +1,6 @@
 import { readdir } from "node:fs/promises";
-import { atomicWriteJSONAsync } from "@astravia/toolkit/atomic-write";
-import { createVersionedJsonConfigStore, type VersionedJsonConfigStore } from "@astravia/toolkit/config-store";
+import { atomicWriteJSONAsync } from "@centfox/toolkit/atomic-write";
+import { createVersionedJsonConfigStore, type VersionedJsonConfigStore } from "@centfox/toolkit/config-store";
 import { migrateAppMonitorData } from "../config/app-monitor/migrate-config.js";
 import { migrateAppMonitorMonthData } from "../config/app-monitor/migrate-month-data.js";
 import { getAppLogger } from "../logger.js";

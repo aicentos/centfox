@@ -43,7 +43,7 @@ export function useSpeechInput(enabled: boolean): SpeechInputModel {
 	useEffect(() => {
 		if (!buildEnabled || !isSpeechInputPlatform) return;
 		let active = true;
-		const unsubscribe = window.astravia.speechInput.onEvent((event) => {
+		const unsubscribe = window.centfox.speechInput.onEvent((event) => {
 			if (!active) return;
 			if (event.type === "status") setStatus(event.status);
 			if (event.type === "partial") replaceSpeechText(event.text);
@@ -56,14 +56,14 @@ export function useSpeechInput(enabled: boolean): SpeechInputModel {
 				setStatus((current) => ({ ...current, phase: "error", errorCode: event.code }));
 			}
 		});
-		void window.astravia.speechInput.getStatus().then((next) => {
+		void window.centfox.speechInput.getStatus().then((next) => {
 			if (active) setStatus(next);
 		});
 		return () => {
 			active = false;
 			unsubscribe();
 			void captureRef.current?.stop();
-			if (sessionIdRef.current) void window.astravia.speechInput.cancel(sessionIdRef.current);
+			if (sessionIdRef.current) void window.centfox.speechInput.cancel(sessionIdRef.current);
 			clearSpeechText();
 		};
 	}, [buildEnabled]);
@@ -94,7 +94,7 @@ export function useSpeechInput(enabled: boolean): SpeechInputModel {
 		const capture = captureRef.current;
 		captureRef.current = null;
 		await capture?.stop();
-		if (sessionId) await window.astravia.speechInput.stop(sessionId);
+		if (sessionId) await window.centfox.speechInput.stop(sessionId);
 		clearSpeechText();
 	}, []);
 
@@ -109,7 +109,7 @@ export function useSpeechInput(enabled: boolean): SpeechInputModel {
 			}
 			let readyStatus = status;
 			if (status.phase === "error") {
-				readyStatus = await window.astravia.speechInput.getStatus();
+				readyStatus = await window.centfox.speechInput.getStatus();
 				setStatus(readyStatus);
 			}
 			if (readyStatus.phase !== "ready") {
@@ -125,7 +125,7 @@ export function useSpeechInput(enabled: boolean): SpeechInputModel {
 				return;
 			}
 
-			const { sessionId } = await window.astravia.speechInput.start();
+			const { sessionId } = await window.centfox.speechInput.start();
 			sessionIdRef.current = sessionId;
 			const capture = new MicrophonePcmCapture();
 			captureRef.current = capture;
@@ -159,13 +159,13 @@ export function useSpeechInput(enabled: boolean): SpeechInputModel {
 								return;
 							}
 						}
-						window.astravia.speechInput.pushAudio(sessionId, samples);
+						window.centfox.speechInput.pushAudio(sessionId, samples);
 					}
 				});
 			} catch {
 				captureRef.current = null;
 				sessionIdRef.current = null;
-				await window.astravia.speechInput.cancel(sessionId);
+				await window.centfox.speechInput.cancel(sessionId);
 				setStatus((current) => ({
 					...current,
 					phase: "error",

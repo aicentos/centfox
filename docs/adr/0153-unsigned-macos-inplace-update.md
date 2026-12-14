@@ -11,10 +11,10 @@
 这条要求对本地构建的包不成立。仓库没有 Apple 开发者证书（`gh secret list` 里没有任何 macOS 签名 Secret），`desktop-release.yml` 里那几步签名与公证被跳过，产物落成 adhoc 包：
 
 ```
-$ codesign -dv --verbose=2 /Applications/Astravia.app
+$ codesign -dv --verbose=2 /Applications/Centfox.app
 Identifier=Electron
 flags=0x20002(adhoc,linker-signed)
-$ codesign -v --verbose=2 /Applications/Astravia.app
+$ codesign -v --verbose=2 /Applications/Centfox.app
 code has no resources but signature indicates they must be present
 ```
 
@@ -65,7 +65,7 @@ pending 目录里先按清单资产名找；清单同时列出 x64 与 arm64 两
 4. 旧包改名 `.old` → `ditto` 新包进原位 → 失败则还原。替换失败绝不留半个包。
 5. 重启。
 
-路径一律过 `shellQuote`（单引号转义），`/Applications` 下的包名可能带空格。脚本与日志落在 `~/Library/Caches/astravia-updater/install-<资产名>.{sh,log}`，脚本执行完由 `trap` 清暂存目录。
+路径一律过 `shellQuote`（单引号转义），`/Applications` 下的包名可能带空格。脚本与日志落在 `~/Library/Caches/centfox-updater/install-<资产名>.{sh,log}`，脚本执行完由 `trap` 清暂存目录。
 
 ## 后果
 
@@ -93,7 +93,7 @@ pending 目录里先按清单资产名找；清单同时列出 x64 与 arm64 两
 
 **二、找不到 ZIP 曾经会静默退出。** 原「未签名通道找不到 ZIP 直接抛错」只覆盖了探针判对的情况；探针判错时走的是 Squirrel 分支的 `job-missing → exit(0)`，没有任何错误上报。现在 `unavailable` 之后必须二选一：装上，或者抛 `macOS installer did not take over and no staged archive is available` / `... and no built-in installer is available`，由 `UpdaterService.install()` 落成可见错误。
 
-**三、待装归档的搜索范围要覆盖缓存根。** 差分下载会在 `~/Library/Caches/astravia-updater/` 根目录留一份 `update.zip`（实测 270MB），只有 `pending/` 子目录里才是清单资产名的精确命中。搜索顺序：`pending/<资产名>` → `pending` 里最新 `.zip` → 缓存根最新 `.zip`。
+**三、待装归档的搜索范围要覆盖缓存根。** 差分下载会在 `~/Library/Caches/centfox-updater/` 根目录留一份 `update.zip`（实测 270MB），只有 `pending/` 子目录里才是清单资产名的精确命中。搜索顺序：`pending/<资产名>` → `pending` 里最新 `.zip` → 缓存根最新 `.zip`。
 
 ## 备选方案
 
@@ -109,7 +109,7 @@ pending 目录里先按清单资产名找；清单同时列出 x64 与 arm64 两
 
 - 脚本五步存在且顺序正确（等退出 → 解包 → 换包 → 去 quarantine → 重启）；
 - 带空格与单引号的路径被正确转义；
-- **端到端**：临时目录造 `Astravia.app`（0.5.80）+ 用 `ditto` 打真 ZIP（0.5.81，归档根为 `Astravia.app/`），跑脚本后版本文件变成 0.5.81、`.old` 备份已清理；
+- **端到端**：临时目录造 `Centfox.app`（0.5.80）+ 用 `ditto` 打真 ZIP（0.5.81，归档根为 `Centfox.app/`），跑脚本后版本文件变成 0.5.81、`.old` 备份已清理；
 - 旧进程不退出时以 1 退出且 bundle 未动；
 - 归档损坏时以 1 退出且 bundle 仍是 0.5.80；
 - `isUnsignedMacBundle` 对不存在的路径按平台判定；
@@ -117,6 +117,6 @@ pending 目录里先按清单资产名找；清单同时列出 x64 与 arm64 两
 
 `updater-engine.test.ts` 补四例：Squirrel 拒绝未签名包时下载 promise 以 pending ZIP 结算、`quitAndInstall` 交给内置脚本而不是 `updater.quitAndInstall`；清单先列另一种架构时仍能定位到本机下载的 ZIP；**Squirrel 只发 `error` 事件、promise 照常 resolve 时依然交给内置脚本**；**无待安装 ZIP 时 `quitAndInstall` 拒绝而不是退回 Squirrel**。红绿确认：把 reject 分支改回直接抛出，前一例必红（实测 `1 failed | 9 passed`）；去掉认领前的 `??=` 与判空抛错，新增的第二例必红（实测 `promise resolved "undefined" instead of rejecting`）。
 
-自动化只能覆盖到「脚本在临时目录里正确换包」。真实替换 `/Applications/Astravia.app` 属破坏性操作且会动到正在运行的应用，本轮**未**在本机执行；实机升级效果待下一次发版由用户确认。若失败，唯一证据是 `~/Library/Caches/astravia-updater/install-*.log`。
+自动化只能覆盖到「脚本在临时目录里正确换包」。真实替换 `/Applications/Centfox.app` 属破坏性操作且会动到正在运行的应用，本轮**未**在本机执行；实机升级效果待下一次发版由用户确认。若失败，唯一证据是 `~/Library/Caches/centfox-updater/install-*.log`。
 
 参考：[ADR-0124](0124-ssh-remote-projects-and-execution-boundary.md)（另一条跨进程交棒链路）、`apps/desktop/src/main/mac-installer-handoff.ts`（Squirrel 通道的 launchd 交棒细节）。

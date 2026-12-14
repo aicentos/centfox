@@ -48,7 +48,7 @@ describe("secondary UI after paint", () => {
 			onTimeout: () => disposeTimeout,
 			respond,
 		};
-		vi.stubGlobal("astravia", { actionApproval });
+		vi.stubGlobal("centfox", { actionApproval });
 		const view = render(
 			<Provider store={createStore()}>
 				<ActionApprovalCenter />

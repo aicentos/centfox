@@ -3,7 +3,7 @@ import {
 	type ImLogEntry,
 	type ImRuntimeStatus,
 	type ImStatusSnapshot,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 import { parseImAgentModelKey } from "../helpers.js";
 import type { PluginCapabilitySessionAccess } from "../types.js";
 

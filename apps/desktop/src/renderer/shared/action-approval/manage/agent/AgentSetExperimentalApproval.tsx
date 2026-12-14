@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { ApprovalImpactCard, ApprovalSettingGroup, ApprovalSettingRow } from "@astravia-org/theme-ui/action-approval/ApprovalParts";
-import { Switch } from "@astravia-org/ui/switch";
+import { ApprovalImpactCard, ApprovalSettingGroup, ApprovalSettingRow } from "@centfox-org/theme-ui/action-approval/ApprovalParts";
+import { Switch } from "@centfox-org/ui/switch";
 import { type ActiveActionApproval, useActionApproval } from "../../useActionApproval";
 import {
 	experimentalFieldLabel,

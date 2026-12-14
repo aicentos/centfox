@@ -1,8 +1,8 @@
-export type { CodingToolExecutable, CodingToolExecutableResolver } from "@astravia/runtime-tools/coding";
+export type { CodingToolExecutable, CodingToolExecutableResolver } from "@centfox/runtime-tools/coding";
 export {
-	createNodeAstraviaDesktopCommandPort,
-	type NodeAstraviaDesktopCommandPortOptions,
-} from "./astravia-desktop-command-port.js";
+	createNodeCentfoxDesktopCommandPort,
+	type NodeCentfoxDesktopCommandPortOptions,
+} from "./centfox-desktop-command-port.js";
 export {
 	createNodeHostBashExecutor,
 	type NodeHostBashExecutionOptions,

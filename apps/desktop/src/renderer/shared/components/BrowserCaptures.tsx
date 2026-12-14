@@ -1,4 +1,4 @@
-import { toAstraviaFileUrl } from "@shared/lib/utils";
+import { toCentfoxFileUrl } from "@shared/lib/utils";
 import { browserCapturesAtom } from "@shared/store/atoms";
 import { useAtom } from "jotai";
 import { useRef, useState } from "react";
@@ -44,7 +44,7 @@ function DraftThumbnail({
 		<>
 			<AttachmentThumbnail
 				name={capture.title || capture.url}
-				src={toAstraviaFileUrl(capture.imagePath)}
+				src={toCentfoxFileUrl(capture.imagePath)}
 				badge={<span className="icon-[mdi--web] size-3" />}
 				removeLabel={removeLabel}
 				openRef={thumbnailRef}

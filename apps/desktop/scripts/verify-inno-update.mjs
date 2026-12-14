@@ -36,9 +36,9 @@ async function runInstaller(installerPath, storeRoot, version) {
 		"/NOCLOSEAPPLICATIONS",
 		"/NORESTARTAPPLICATIONS",
 		"/SP-",
-		"/ASTRAVIAUPDATE=true",
-		`/ASTRAVIASTOREROOT=${storeRoot}`,
-		`/ASTRAVIAPROGRESS=${progressPath}`,
+		"/CENTFOXUPDATE=true",
+		`/CENTFOXSTOREROOT=${storeRoot}`,
+		`/CENTFOXPROGRESS=${progressPath}`,
 		`/LOG=${logPath}`,
 	];
 	await new Promise((resolve, reject) => {
@@ -68,7 +68,7 @@ export async function verifyInnoUpdate({ installerPath, verificationManifestPath
 	try {
 		await runInstaller(installerPath, storeRoot, version);
 		await Promise.all([
-			assertFile(join(installedVersionDir, "Astravia.exe")),
+			assertFile(join(installedVersionDir, "Centfox.exe")),
 			assertFile(join(installedVersionDir, "resources", "app.asar")),
 			assertFile(join(installedVersionDir, ".install-complete")),
 		]);

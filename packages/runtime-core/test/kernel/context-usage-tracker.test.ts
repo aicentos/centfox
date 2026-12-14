@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "@astravia/ai";
+import type { AssistantMessage } from "@centfox/ai";
 import { describe, expect, it } from "vitest";
 import { createEmptyConversationDocument } from "../../src/conversation/index.js";
 import { RuntimeContextUsageTracker } from "../../src/kernel/index.js";

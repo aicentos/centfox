@@ -1,5 +1,5 @@
-import type { AgentProfile, TeamDefinition } from "@astravia/agent-team";
-import { parsePluginBlueprintId } from "@astravia/agent-team";
+import type { AgentProfile, TeamDefinition } from "@centfox/agent-team";
+import { parsePluginBlueprintId } from "@centfox/agent-team";
 import type { RegisteredNewSessionContext } from "@shared/store/plugin-atoms";
 
 /**

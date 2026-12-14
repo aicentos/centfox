@@ -1,17 +1,17 @@
-import type { PrintExtensionError, PrintSessionCapabilities } from "@astravia/coding-agent/bootstrap";
+import type { PrintExtensionError, PrintSessionCapabilities } from "@centfox/coding-agent/bootstrap";
 import {
 	type CodingAgentTurnExecutor,
 	createCodingAgentRuntimeExtensionObservationAdapter,
 	projectCodingAgentRuntimeMessages,
-} from "@astravia/coding-agent/runtime";
+} from "@centfox/coding-agent/runtime";
 import {
 	isCodingAgentMcpReloadStarted,
 	readCodingAgentBackgroundTasksObservation,
 	readCodingAgentMcpReloadFinished,
 	readCodingAgentSubagentsObservation,
 	readCodingAgentTodoObservation,
-} from "@astravia/coding-agent/session-extensions";
-import type { RuntimeHostSession, RuntimeSessionExecutionObservation, SessionEvent } from "@astravia/runtime-core";
+} from "@centfox/coding-agent/session-extensions";
+import type { RuntimeHostSession, RuntimeSessionExecutionObservation, SessionEvent } from "@centfox/runtime-core";
 
 interface PrintSessionHost {
 	readonly turnExecutor: Pick<CodingAgentTurnExecutor, "prompt">;

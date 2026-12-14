@@ -2,8 +2,8 @@ import type {
 	RuntimeSnapshot,
 	RuntimeSnapshotAcquireContext,
 	RuntimeSnapshotLease,
-} from "@astravia/runtime-core/kernel";
-import { SessionExtensionComposition } from "@astravia/runtime-core/session-extensions";
+} from "@centfox/runtime-core/kernel";
+import { SessionExtensionComposition } from "@centfox/runtime-core/session-extensions";
 import { describe, expect, it, vi } from "vitest";
 import {
 	type CodingAgentSessionRuntimeResourcesOptions,

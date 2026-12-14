@@ -1,4 +1,4 @@
-import type { ConversationDocument } from "@astravia/runtime-core";
+import type { ConversationDocument } from "@centfox/runtime-core";
 import { APP_NAME } from "../identity.js";
 import type {
 	CodingAgentHtmlExportRuntime,

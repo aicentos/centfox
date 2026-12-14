@@ -1,7 +1,7 @@
-import type { AgentMessage } from "@astravia/agent-core";
-import type { Message } from "@astravia/ai";
-import type { RuntimeMessageEnvelope } from "@astravia/runtime-core";
-import type { ConversationDocument, ConversationDocumentEntry } from "@astravia/runtime-core/conversation";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { Message } from "@centfox/ai";
+import type { RuntimeMessageEnvelope } from "@centfox/runtime-core";
+import type { ConversationDocument, ConversationDocumentEntry } from "@centfox/runtime-core/conversation";
 import { describe, expect, it } from "vitest";
 import {
 	COMPACTION_SUMMARY_PREFIX,

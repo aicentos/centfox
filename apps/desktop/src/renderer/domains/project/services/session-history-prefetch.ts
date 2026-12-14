@@ -22,7 +22,7 @@ export interface SessionHistoryPrefetchOptions {
 }
 
 function defaultRead(sessionPath: string): Promise<unknown> {
-	return window.astravia.session.openViewer(sessionPath);
+	return window.centfox.session.openViewer(sessionPath);
 }
 
 /** 悬停开始：排队一次预取。 */

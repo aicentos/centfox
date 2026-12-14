@@ -1,6 +1,6 @@
-import type { ConversationDocument, RuntimeDocumentParticipantContext } from "@astravia/runtime-core";
-import { selectConversationDocumentEntries } from "@astravia/runtime-core";
-import type { StoredSessionEvent } from "@astravia/runtime-core/kernel";
+import type { ConversationDocument, RuntimeDocumentParticipantContext } from "@centfox/runtime-core";
+import { selectConversationDocumentEntries } from "@centfox/runtime-core";
+import type { StoredSessionEvent } from "@centfox/runtime-core/kernel";
 import type {
 	CodingAgentTodoRuntime as CodingAgentTodoRuntimePort,
 	TodoItem,

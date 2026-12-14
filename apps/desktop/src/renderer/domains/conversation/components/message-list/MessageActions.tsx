@@ -1,4 +1,4 @@
-import { CopyButton as ThemeCopyButton, formatDuration, formatTime, RelativeTimeLabel } from "@astravia-org/theme-ui/chat/MessageActions";
+import { CopyButton as ThemeCopyButton, formatDuration, formatTime, RelativeTimeLabel } from "@centfox-org/theme-ui/chat/MessageActions";
 import { useTranslation } from "react-i18next";
 
 export { formatDuration, formatTime, RelativeTimeLabel };

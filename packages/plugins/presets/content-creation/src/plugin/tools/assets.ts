@@ -1,4 +1,4 @@
-﻿import type { PluginContext } from "@astravia-org/plugin-sdk";
+﻿import type { PluginContext } from "@centfox-org/plugin-sdk";
 import type { ContentLocalAssetService } from "../../generation/local-asset-service";
 import {
 	CONTENT_PROJECT_DIR_PROPERTY,

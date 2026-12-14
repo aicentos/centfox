@@ -1,2 +1,2 @@
-export { getFileIcon } from "@astravia-org/theme-ui/file-explorer";
-export { getColoredFileIcon } from "@astravia-org/theme-ui/knowledge";
+export { getFileIcon } from "@centfox-org/theme-ui/file-explorer";
+export { getColoredFileIcon } from "@centfox-org/theme-ui/knowledge";

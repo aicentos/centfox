@@ -1,5 +1,5 @@
 {
-	"appName": "Astravia",
+	"appName": "Centfox",
 	"actions": {
 		"cancel": "取消",
 		"confirm": "确认",
@@ -34,15 +34,15 @@
 		"downloadingTitle": "正在下载 {{version}}",
 		"downloading": "已下载 {{progress}}%，可关闭窗口，下载会在后台继续",
 		"readyTitle": "{{version}} 已准备好",
-		"readyMessage": "新版本 {{latestVersion}} 已下载完成（当前 {{currentVersion}}）。重启 Astravia 以应用更新。",
+		"readyMessage": "新版本 {{latestVersion}} 已下载完成（当前 {{currentVersion}}）。重启 Centfox 以应用更新。",
 		"installingTitle": "正在安装更新",
 		"errorTitle": "检查更新失败",
 		"errorFallback": "暂时无法连接更新服务器，请稍后再试。",
-		"currentTitle": "Astravia {{version}} 版本介绍",
+		"currentTitle": "Centfox {{version}} 版本介绍",
 		"currentSubtitle": "这一版带来了什么",
 		"currentEmpty": "暂无这个版本的介绍。",
 		"earlierTitle": "更早的版本",
-		"versionHeading": "Astravia {{version}}",
+		"versionHeading": "Centfox {{version}}",
 		"viewAll": "查看全部更新记录",
 		"updateNow": "立即更新",
 		"viewMore": "查看更多"
@@ -466,8 +466,8 @@
 			"experimentalSectionTitle": "实验功能",
 			"experimentalSectionDescription": "以下开关与设置 → Agent 配置中的实验项一致，可在确认前调整。",
 			"experimentalFields": {
-				"astraviaCli": "命令行工具 Astravia CLI",
-				"astraviaCliDesc": "允许在终端通过 Astravia CLI 调用本机能力",
+				"centfoxCli": "命令行工具 Centfox CLI",
+				"centfoxCliDesc": "允许在终端通过 Centfox CLI 调用本机能力",
 				"promptPrediction": "输入预测",
 				"promptPredictionDesc": "输入时预估可能的后续内容，可能消耗少量额度",
 				"agentSkills": "Agent 技能扩展",
@@ -768,12 +768,12 @@
 		"storage": {
 			"ops": {
 				"clean": {
-					"title": "清理 Astravia 存储",
-					"summary": "只清理你勾选的内容。大小、路径和恢复方式由 Astravia 应用核对。",
+					"title": "清理 Centfox 存储",
+					"summary": "只清理你勾选的内容。大小、路径和恢复方式由 Centfox 应用核对。",
 					"confirm": "清理所选",
 					"badge": "存储",
 					"selected": "已选 {{count}} 项：直接删除 {{deleted}}，移到废纸篓 {{trashed}}。",
-					"outdated": "扫描结果已过期，无法核对这些内容。请拒绝，并让 Astravia 重新扫描。"
+					"outdated": "扫描结果已过期，无法核对这些内容。请拒绝，并让 Centfox 重新扫描。"
 				}
 			},
 			"kinds": {
@@ -1120,7 +1120,7 @@
 			"title": "授予权限",
 			"subtitle": "授权后可使用截图、自动化与系统通知等能力；均可稍后在设置中完成",
 			"systemSection": "系统权限",
-			"computerUseTitle": "Astravia Computer Use",
+			"computerUseTitle": "Centfox Computer Use",
 			"computerUseDesc": "独立辅助程序负责前台窗口捕获，需单独完成辅助功能与屏幕录制授权",
 			"optionalHint": "权限均为可选，可随时在「设置 › 权限」中调整",
 			"macOnlyHint": "系统权限与应用快照仅支持 macOS，当前平台可跳过此步骤"
@@ -1141,7 +1141,7 @@
 			"signedInFallback": "用户"
 		},
 		"welcome": {
-			"title": "欢迎使用 Astravia",
+			"title": "欢迎使用 Centfox",
 			"subtitle": "你的桌面 AI 编程助手已就绪，从一次对话开始吧",
 			"highlights": {
 				"chat": {
@@ -1154,7 +1154,7 @@
 				},
 				"automation": {
 					"title": "自动化",
-					"desc": "定时任务与批量作业，把重复工作交给 Astravia"
+					"desc": "定时任务与批量作业，把重复工作交给 Centfox"
 				}
 			}
 		}
@@ -1162,10 +1162,10 @@
 	"magpieHandover": {
 		"eyebrow": "接入方式已更新",
 		"title": "Magpie 的模型改在 Magpie 里接入",
-		"description": "之前在 Astravia 设置里启用的 Magpie 已移除。今后由 Magpie 统一管理：在 Magpie 里打开 Astravia，模型自动出现在这里；关掉即移除。",
-		"stepInstall": "在 Magpie 的插件页搜索并安装 Astravia 官方插件",
-		"stepConnect": "到 Magpie 的 Agents 页打开 Astravia",
-		"stepUse": "回到 Astravia，在模型选择器里选择 Magpie 的模型，无需重启",
+		"description": "之前在 Centfox 设置里启用的 Magpie 已移除。今后由 Magpie 统一管理：在 Magpie 里打开 Centfox，模型自动出现在这里；关掉即移除。",
+		"stepInstall": "在 Magpie 的插件页搜索并安装 Centfox 官方插件",
+		"stepConnect": "到 Magpie 的 Agents 页打开 Centfox",
+		"stepUse": "回到 Centfox，在模型选择器里选择 Magpie 的模型，无需重启",
 		"pluginPublisher": "发布者 maomaochong-ai",
 		"copy": "复制插件名",
 		"copied": "已复制",
@@ -1175,8 +1175,8 @@
 		"close": "关闭",
 		"guide": "查看插件说明",
 		"guideEyebrow": "Magpie 接入指南",
-		"guideTitle": "在 Magpie 里接入 Astravia",
-		"guideDescription": "Magpie 的模型由 Magpie 统一管理：在 Magpie 里打开 Astravia，模型自动出现在这里；关掉即移除。Astravia 这里只展示接入状态。"
+		"guideTitle": "在 Magpie 里接入 Centfox",
+		"guideDescription": "Magpie 的模型由 Magpie 统一管理：在 Magpie 里打开 Centfox，模型自动出现在这里；关掉即移除。Centfox 这里只展示接入状态。"
 	},
 	"routeError": {
 		"bannerTitle": "当前页面遇到问题",
@@ -1245,11 +1245,11 @@
 		"eyebrow": "反馈问题",
 		"title": "导出诊断包",
 		"description": "遇到问题时，把诊断包发给开发者，能更快找到原因。",
-		"noCollection": "Astravia 不会收集你的任何数据，也不会自动上传诊断包。只有你自己把它发出去，别人才看得到。",
+		"noCollection": "Centfox 不会收集你的任何数据，也不会自动上传诊断包。只有你自己把它发出去，别人才看得到。",
 		"contentsTitle": "诊断包里有什么",
 		"contentsLogs": "最近的应用日志文件",
 		"contentsRecentLogs": "本次运行期间内存里的最近日志",
-		"contentsSystem": "系统信息：Astravia 版本、操作系统、处理器架构和界面语言",
+		"contentsSystem": "系统信息：Centfox 版本、操作系统、处理器架构和界面语言",
 		"privacyNote": "注意：诊断包里可能有项目路径、文件名和报错内容，请酌情发送。",
 		"stepsTitle": "怎么反馈",
 		"stepExport": "点下面的按钮，选好位置保存诊断包",
@@ -1267,7 +1267,7 @@
 		"saveDialogTitle": "保存诊断包"
 	},
 	"githubStar": {
-		"label": "给 Astravia 点 Star",
-		"title": "去 GitHub 给 Astravia 点个 Star"
+		"label": "给 Centfox 点 Star",
+		"title": "去 GitHub 给 Centfox 点个 Star"
 	}
 }

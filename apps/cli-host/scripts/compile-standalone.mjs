@@ -33,7 +33,7 @@ try {
 		entryPath,
 		"--compile",
 		"--define",
-		`ASTRAVIA_COMPILED_PACKAGE_METADATA=${JSON.stringify(compiledPackageMetadata)}`,
+		`CENTFOX_COMPILED_PACKAGE_METADATA=${JSON.stringify(compiledPackageMetadata)}`,
 		"--outfile",
 		options.outfile,
 	];

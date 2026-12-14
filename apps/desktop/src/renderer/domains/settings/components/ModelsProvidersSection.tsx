@@ -1,4 +1,4 @@
-import { ModelsProvidersSectionView } from "@astravia-org/theme-ui/settings";
+import { ModelsProvidersSectionView } from "@centfox-org/theme-ui/settings";
 import { useTranslation } from "react-i18next";
 import { SETTINGS_SECTION } from "../registry";
 import { ModelsFetchedModelsDrawer } from "./ModelsFetchedModelsDrawer";

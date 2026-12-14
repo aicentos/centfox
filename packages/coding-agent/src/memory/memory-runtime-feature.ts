@@ -1,4 +1,4 @@
-import type { AgentFeatureDefinition } from "@astravia/runtime-core/kernel";
+import type { AgentFeatureDefinition } from "@centfox/runtime-core/kernel";
 import type { CodingAgentRuntimeToolRegistration } from "../runtime-contracts/index.js";
 
 export function createCodingAgentMemoryRuntimeFeature(

@@ -18,7 +18,7 @@ const cancelClone = vi.fn(async () => undefined);
 beforeEach(() => {
 	clone.mockReset();
 	cancelClone.mockClear();
-	(window as unknown as { astravia: unknown }).astravia = {
+	(window as unknown as { centfox: unknown }).centfox = {
 		project: {
 			list: vi.fn(async () => ({ workspacePath: "/work", projects: [], archivedProjects: [] })),
 			clone,

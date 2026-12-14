@@ -1,5 +1,5 @@
-import type { SshHost } from "@astravia/ssh-transport";
-import { parseProjectLocation } from "@astravia/ssh-transport/project-uri";
+import type { SshHost } from "@centfox/ssh-transport";
+import { parseProjectLocation } from "@centfox/ssh-transport/project-uri";
 import { useSshHosts } from "@shared/hooks/useSshHost";
 import { useCallback, useMemo, useState } from "react";
 
@@ -55,7 +55,7 @@ export function useOrphanRemoteProject(cwd: string | null | undefined): OrphanRe
 		setRebinding(true);
 		setError(null);
 		try {
-			const result = await window.astravia.ssh.rebindHost({ hostId: effectiveSelection, orphanId: remote.hostId });
+			const result = await window.centfox.ssh.rebindHost({ hostId: effectiveSelection, orphanId: remote.hostId });
 			if (!result.ok) {
 				setError(
 					result.reason === "host-in-use"

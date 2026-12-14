@@ -1,6 +1,6 @@
 import type { JSX, ReactNode } from "react";
 import { useState } from "react";
-import { Slider, Switch } from "@astravia-org/ui";
+import { Slider, Switch } from "@centfox-org/ui";
 import { SettingRow, SettingSection, type SettingSectionMeta } from "./SettingChrome";
 
 export interface PetDecorationView {

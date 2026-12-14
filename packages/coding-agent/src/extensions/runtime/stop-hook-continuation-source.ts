@@ -1,6 +1,6 @@
-import type { UserMessage } from "@astravia/ai";
-import type { EcosystemHookRuntime } from "@astravia/ecosystem-adapter/hooks";
-import type { ContinuationPolicyContext } from "@astravia/runtime-core/kernel";
+import type { UserMessage } from "@centfox/ai";
+import type { EcosystemHookRuntime } from "@centfox/ecosystem-adapter/hooks";
+import type { ContinuationPolicyContext } from "@centfox/runtime-core/kernel";
 import type { CodingAgentContinuationSource } from "../../runtime-contracts/index.js";
 import { getLastAssistantText } from "../../sessions/index.js";
 

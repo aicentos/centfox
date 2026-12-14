@@ -9,9 +9,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"astravia-im-gateway/internal/command"
-	"astravia-im-gateway/internal/hostclient"
-	"astravia-im-gateway/internal/transport"
+	"centfox-im-gateway/internal/command"
+	"centfox-im-gateway/internal/hostclient"
+	"centfox-im-gateway/internal/transport"
 )
 
 func newDeliveryTestRouter(t *testing.T) (*Router, *fakeTransport) {

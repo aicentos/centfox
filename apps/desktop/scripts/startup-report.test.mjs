@@ -130,7 +130,7 @@ describe("startup-report 读盘", () => {
 	});
 
 	it("取最新日志文件并按时间顺序返回，忽略非 .log", async () => {
-		const dir = await mkdtemp(join(tmpdir(), "astravia-startup-report-"));
+		const dir = await mkdtemp(join(tmpdir(), "centfox-startup-report-"));
 		created.push(dir);
 		await writeFile(join(dir, "2026-11-09.log"), "[old]\n");
 		await writeFile(join(dir, "2026-11-10.log"), "[new]\n");
@@ -148,6 +148,6 @@ describe("startup-report 读盘", () => {
 	});
 
 	it("日志目录不存在时返回空列表", () => {
-		assert.deepEqual(listLogFiles(join(tmpdir(), "astravia-no-such-log-dir"), 3), []);
+		assert.deepEqual(listLogFiles(join(tmpdir(), "centfox-no-such-log-dir"), 3), []);
 	});
 });

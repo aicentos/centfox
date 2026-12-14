@@ -35,7 +35,7 @@ export function AgentModeIconToggle({ className }: { className?: string }): JSX.
 
 	useEffect(() => {
 		let disposed = false;
-		void window.astravia.session
+		void window.centfox.session
 			.getAgentModes()
 			.then((fetched) => {
 				if (!disposed && fetched.length > 0) setModes(fetched);

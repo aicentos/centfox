@@ -1,4 +1,4 @@
-import type { ExtensionAPI, ExtensionContext } from "@astravia/coding-agent";
+import type { ExtensionAPI, ExtensionContext } from "@centfox/coding-agent";
 
 const COMPACT_THRESHOLD_TOKENS = 100_000;
 

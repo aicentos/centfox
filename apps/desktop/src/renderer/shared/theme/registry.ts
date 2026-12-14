@@ -1,6 +1,6 @@
-import type { NewSessionHeroProps } from "@astravia-org/theme-ui";
-import type { ModelSelectorView } from "@astravia-org/theme-ui/chat";
-import type { DiagnosticsExportDialogView } from "@astravia-org/theme-ui/overlays";
+import type { NewSessionHeroProps } from "@centfox-org/theme-ui";
+import type { ModelSelectorView } from "@centfox-org/theme-ui/chat";
+import type { DiagnosticsExportDialogView } from "@centfox-org/theme-ui/overlays";
 import type { LoginPopoverView } from "@cloud/auth/components/LoginPopoverView";
 import type { ActivityPanelFrame } from "@domains/activity-panel/components/activity-panel/ActivityPanelFrame";
 import type { AtPanelView } from "@domains/conversation/components/at-panel/AtPanelView";
@@ -36,7 +36,7 @@ import type { UpdateRestartDialogView } from "@shared/components/UpdateRestartDi
 import type { ConfirmDialogView } from "@shared/components/ui/ConfirmDialogView";
 import type { ComponentType } from "react";
 
-declare module "@astravia-org/theme-sdk" {
+declare module "@centfox-org/theme-sdk" {
 	interface ThemeRegionRegistry {
 		readonly "app.pageHeader"?: ComponentType<PageHeaderRegionProps>;
 		readonly sidebar?: ComponentType<SidebarRegionProps>;

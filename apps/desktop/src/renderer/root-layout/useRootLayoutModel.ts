@@ -1,4 +1,4 @@
-import type { CodingAgentPlanReviewRequest } from "@astravia/coding-agent/function-extensions";
+import type { CodingAgentPlanReviewRequest } from "@centfox/coding-agent/function-extensions";
 import type {
 	DesktopMcpElicitationRequest,
 	DesktopMcpTask,
@@ -98,15 +98,15 @@ export function useRootLayoutModel(): RootLayoutModel {
 		}
 	}, [currentPath, defaultConversationCwd, activeSessionForLocation]);
 
-	// 工作空间的事实源在主进程的 ~/.astravia；本地 localStorage 只作首帧缓存与降级兼容。
+	// 工作空间的事实源在主进程的 ~/.centfox；本地 localStorage 只作首帧缓存与降级兼容。
 	useEffect(
 		() =>
 			startSpaceStoreSync(
 				getDefaultStore(),
 				{
-					sync: (request) => window.astravia.project.syncSpaces(request),
-					save: (data) => window.astravia.project.saveSpaces(data),
-					onChanged: (handler) => window.astravia.project.onSpacesChanged(handler),
+					sync: (request) => window.centfox.project.syncSpaces(request),
+					save: (data) => window.centfox.project.saveSpaces(data),
+					onChanged: (handler) => window.centfox.project.onSpacesChanged(handler),
 				},
 				{ onError: (error) => console.warn("[RootLayout] sync workspace store failed", error) },
 			),
@@ -252,13 +252,13 @@ export function useRootLayoutModel(): RootLayoutModel {
 	// 同一时机记一次「最近打开」：命令面板据此把打开过的会话排在前面。
 	useEffect(() => {
 		const sessionPath = currentPath === "/" ? activeSession?.sessionPath || null : null;
-		void window.astravia.notification.setForegroundSession(sessionPath);
+		void window.centfox.notification.setForegroundSession(sessionPath);
 		if (sessionPath) recordRecentSessionVisit(sessionPath);
 	}, [currentPath, activeSession, recordRecentSessionVisit]);
 
 	// 点击系统通知 → 主进程已前台化窗口，这里把对应 session 打开并路由到聊天页。
 	useEffect(() => {
-		return window.astravia.notification.onNavigate((payload) => {
+		return window.centfox.notification.onNavigate((payload) => {
 			if (payload.type === "agent-turn-complete" || payload.type === "agent-question-pending") {
 				void openSession(payload.cwd, payload.sessionPath);
 				return;
@@ -271,7 +271,7 @@ export function useRootLayoutModel(): RootLayoutModel {
 
 	useEffect(
 		() =>
-			window.astravia.notification.onSound(({ soundId, volume }) => {
+			window.centfox.notification.onSound(({ soundId, volume }) => {
 				void playNotificationSound(soundId, volume);
 			}),
 		[],
@@ -280,7 +280,7 @@ export function useRootLayoutModel(): RootLayoutModel {
 	// 快捷面板回车 → 主进程已据 postSendBehavior 处理窗口聚焦，这里在默认「对话」目录下
 	// 新建会话并直接发送 prompt（复用通知路由同款 openSession + sendMessage）。
 	useEffect(() => {
-		return window.astravia.quickPanel.onRunPrompt(({ text }) => {
+		return window.centfox.quickPanel.onRunPrompt(({ text }) => {
 			const cwd = defaultConversationCwd;
 			if (!cwd || !text.trim()) return;
 			void (async () => {
@@ -296,7 +296,7 @@ export function useRootLayoutModel(): RootLayoutModel {
 
 	useEffect(() => {
 		const store = getDefaultStore();
-		const unsubCaptured = window.astravia.appshot.onCaptured((payload) => {
+		const unsubCaptured = window.centfox.appshot.onCaptured((payload) => {
 			store.set(appshotAttachmentAtom, {
 				id: payload.id,
 				appName: payload.appName,
@@ -312,7 +312,7 @@ export function useRootLayoutModel(): RootLayoutModel {
 			}
 			store.set(focusInputRequestAtom, (previous) => previous + 1);
 		});
-		const unsubCaptureError = window.astravia.appshot.onCaptureError((payload) => {
+		const unsubCaptureError = window.centfox.appshot.onCaptureError((payload) => {
 			const message =
 				payload.reason === "self-capture"
 					? i18n.t("chat:appshot.errorSelfCapture")
@@ -333,9 +333,9 @@ export function useRootLayoutModel(): RootLayoutModel {
 		() =>
 			syncPendingInteractions<DesktopUserQuestionRequest>(
 				{
-					onRequest: (handler) => window.astravia.session.onQuestionRequest(handler),
-					onResolved: (handler) => window.astravia.session.onQuestionResolved(handler),
-					listPending: () => window.astravia.session.listPendingQuestions(),
+					onRequest: (handler) => window.centfox.session.onQuestionRequest(handler),
+					onResolved: (handler) => window.centfox.session.onQuestionResolved(handler),
+					listPending: () => window.centfox.session.listPendingQuestions(),
 				},
 				setPendingQuestions,
 				(error) => console.warn("[RootLayout] sync pending questions failed", error),
@@ -348,9 +348,9 @@ export function useRootLayoutModel(): RootLayoutModel {
 		() =>
 			syncPendingInteractions<DesktopMcpElicitationRequest>(
 				{
-					onRequest: (handler) => window.astravia.session.onMcpElicitationRequest(handler),
-					onResolved: (handler) => window.astravia.session.onMcpElicitationResolved(handler),
-					listPending: () => window.astravia.session.listPendingMcpElicitations(),
+					onRequest: (handler) => window.centfox.session.onMcpElicitationRequest(handler),
+					onResolved: (handler) => window.centfox.session.onMcpElicitationResolved(handler),
+					listPending: () => window.centfox.session.listPendingMcpElicitations(),
 				},
 				setPendingMcpElicitations,
 				(error) => console.warn("[RootLayout] sync pending MCP elicitations failed", error),
@@ -363,9 +363,9 @@ export function useRootLayoutModel(): RootLayoutModel {
 		() =>
 			syncPendingInteractions<CodingAgentPlanReviewRequest>(
 				{
-					onRequest: (handler) => window.astravia.session.onPlanReviewRequest(handler),
-					onResolved: (handler) => window.astravia.session.onPlanReviewResolved(handler),
-					listPending: () => window.astravia.session.listPendingPlanReviews(),
+					onRequest: (handler) => window.centfox.session.onPlanReviewRequest(handler),
+					onResolved: (handler) => window.centfox.session.onPlanReviewResolved(handler),
+					listPending: () => window.centfox.session.listPendingPlanReviews(),
 				},
 				setPendingPlanReviews,
 				(error) => console.warn("[RootLayout] sync pending plan reviews failed", error),
@@ -381,10 +381,10 @@ export function useRootLayoutModel(): RootLayoutModel {
 			latest = tasks;
 			setMcpTasks(groupMcpTasksBySession(tasks));
 		};
-		const unsubscribe = window.astravia.session.onMcpTasksChanged((event: DesktopMcpTasksChangedEvent) => {
+		const unsubscribe = window.centfox.session.onMcpTasksChanged((event: DesktopMcpTasksChangedEvent) => {
 			if (active) apply(event.tasks);
 		});
-		void window.astravia.session
+		void window.centfox.session
 			.listMcpTasks()
 			.then((snapshot) => {
 				if (active && latest === undefined) apply(snapshot);
@@ -396,14 +396,14 @@ export function useRootLayoutModel(): RootLayoutModel {
 		};
 	}, [setMcpTasks]);
 
-	const grantQueueRef = useRef<Parameters<Parameters<typeof window.astravia.session.onSandboxGrantRequest>[0]>[0][]>(
+	const grantQueueRef = useRef<Parameters<Parameters<typeof window.centfox.session.onSandboxGrantRequest>[0]>[0][]>(
 		[],
 	);
 	const grantActiveRef = useRef(false);
 
 	useEffect(() => {
 		const showGrant = (
-			request: Parameters<Parameters<typeof window.astravia.session.onSandboxGrantRequest>[0]>[0],
+			request: Parameters<Parameters<typeof window.centfox.session.onSandboxGrantRequest>[0]>[0],
 		) => {
 			grantActiveRef.current = true;
 			const showNext = () => {
@@ -421,25 +421,25 @@ export function useRootLayoutModel(): RootLayoutModel {
 				message: request.message,
 				sensitive: request.sensitive,
 				onConfirm: () => {
-					void window.astravia.session.respondToSandboxGrant(request.requestId, "allow_once");
+					void window.centfox.session.respondToSandboxGrant(request.requestId, "allow_once");
 					setSandboxPermissionDrawer(null);
 					showNext();
 				},
 				onCancel: () => {
-					void window.astravia.session.respondToSandboxGrant(request.requestId, "deny");
+					void window.centfox.session.respondToSandboxGrant(request.requestId, "deny");
 					setSandboxPermissionDrawer(null);
 					showNext();
 				},
 				onAllowSession: request.sensitive
 					? undefined
 					: () => {
-							void window.astravia.session.respondToSandboxGrant(request.requestId, "allow_session");
+							void window.centfox.session.respondToSandboxGrant(request.requestId, "allow_session");
 							setSandboxPermissionDrawer(null);
 							showNext();
 						},
 			});
 		};
-		return window.astravia.session.onSandboxGrantRequest((request) => {
+		return window.centfox.session.onSandboxGrantRequest((request) => {
 			if (grantActiveRef.current) {
 				grantQueueRef.current.push(request);
 				return;
@@ -456,12 +456,12 @@ export function useRootLayoutModel(): RootLayoutModel {
 		// 会话与自动化的归属由主进程按执行记录与任务配置算出；任务或记录变化后整体重拉，
 		// 保证会话组、换绑后的旧会话、被删除的会话都与主进程一致。
 		const refreshLinks = (): void => {
-			void window.astravia.scheduler.getSessionLinks().then((links) => {
+			void window.centfox.scheduler.getSessionLinks().then((links) => {
 				setAutomationSessionLinks(new Map(links.map((link) => [link.sessionPath, link])));
 			});
 		};
 		refreshLinks();
-		return window.astravia.scheduler.onTaskEvent((event) => {
+		return window.centfox.scheduler.onTaskEvent((event) => {
 			if (event.type !== "task.started") {
 				refreshLinks();
 				return;
@@ -551,7 +551,7 @@ export function useRootLayoutModel(): RootLayoutModel {
 					case "zoom-reset": {
 						// 非 mac 平台没有菜单栏，缩放只能由快捷键发起；级别由主进程算并写回 webContents。
 						const direction = actionId === "zoom-in" ? "in" : actionId === "zoom-out" ? "out" : "reset";
-						void window.astravia.window.zoom(direction);
+						void window.centfox.window.zoom(direction);
 						break;
 					}
 				}

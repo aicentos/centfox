@@ -78,7 +78,7 @@ export function useSessionAssistanceSettingsModel(): SessionAssistanceSettingsMo
 	useEffect(() => {
 		let cancelled = false;
 		const revisionAtLoad = { ...saveRevision.current };
-		void window.astravia.config
+		void window.centfox.config
 			.get()
 			.then((config) => {
 				if (cancelled) return;
@@ -110,7 +110,7 @@ export function useSessionAssistanceSettingsModel(): SessionAssistanceSettingsMo
 			if (samePreference(next, displayedRef.current[task])) return;
 			const revision = ++saveRevision.current[task];
 			display(task, next);
-			void window.astravia.config
+			void window.centfox.config
 				.set({ sessionAssistance: patchFor(task, next) })
 				.then(() => {
 					persistedRef.current = { ...persistedRef.current, [task]: next };

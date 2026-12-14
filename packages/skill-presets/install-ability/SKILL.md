@@ -1,32 +1,32 @@
 ---
 name: install-ability
-description: 在本机 Astravia 中安装能力——插件（plugin）、Skill 与 MCP 服务器。用户说「装一个插件 / install plugin / 从能力市场安装 / 加一个 MCP server / 配置 MCP / 装个 skill」，或插件装完没生效、需要 reload、pending 版本没应用时使用。不用于安装 npm 依赖、IDE 插件、浏览器扩展，也不用于开发插件（那是 plugin-workbench）或创作 Skill（那是 create-skill）。
+description: 在本机 Centfox 中安装能力——插件（plugin）、Skill 与 MCP 服务器。用户说「装一个插件 / install plugin / 从能力市场安装 / 加一个 MCP server / 配置 MCP / 装个 skill」，或插件装完没生效、需要 reload、pending 版本没应用时使用。不用于安装 npm 依赖、IDE 插件、浏览器扩展，也不用于开发插件（那是 plugin-workbench）或创作 Skill（那是 create-skill）。
 metadata:
   version: 1.0.0
-  author: Astravia
+  author: Centfox
   category: 开发
 ---
 
-# 在 Astravia 中安装能力
+# 在 Centfox 中安装能力
 
-Astravia 的能力分三种，安装路径互不相同。**先分类，再动手**。
+Centfox 的能力分三种，安装路径互不相同。**先分类，再动手**。
 
 | 用户给的东西 | 类型 | 安装路径 |
 | --- | --- | --- |
-| npm 包名、`.zip`、http(s) zip 链接、本地插件工程目录 | 插件 | `astravia-plugin-cli add` → 按需 `reload`（§2） |
+| npm 包名、`.zip`、http(s) zip 链接、本地插件工程目录 | 插件 | `centfox-plugin-cli add` → 按需 `reload`（§2） |
 | 能力市场里的插件条目 | 插件 | 引导用户在能力市场页安装（§2.6） |
 | 能力市场里的 skill（有 slug） | Skill | `skills.manage install-from-market`（§3） |
 | 用户自己写的 / 仓库里的 SKILL.md | Skill | 交给 `create-skill` skill（§3.2） |
 | `command` + `args`，或一个 MCP 的 http url | MCP | `mcp.manage upsert`（§4） |
 
-分不清时**先问用户**，不要凭包名猜类型：npm 上的 `@modelcontextprotocol/server-*` 是 MCP，不是 Astravia 插件。
+分不清时**先问用户**，不要凭包名猜类型：npm 上的 `@modelcontextprotocol/server-*` 是 MCP，不是 Centfox 插件。
 
 ## 1. 通用前置
 
 - **只在用户明确要求安装时执行**。当前任务缺某个工具，不构成自行安装能力的理由。
 - 所有写操作都会弹宿主审批。用户拒绝就**停下并如实报告**，不要改走别的路子达成同一效果。
-- **禁止直接改注册表**：`~/.astravia/plugins/`、`~/.astravia/plugins-manifest.json`、`~/.astravia/skills-manifest.json`（市场安装的部分）、`~/.astravia/agent/mcp.json` 都由宿主维护，手写会与宿主状态错位。
-- **也禁止直接读这些配置文件**（包括 `~/.astravia/agent/mcp.json` 与项目里的 `mcp.json` / `.mcp.json`）：
+- **禁止直接改注册表**：`~/.centfox/plugins/`、`~/.centfox/plugins-manifest.json`、`~/.centfox/skills-manifest.json`（市场安装的部分）、`~/.centfox/agent/mcp.json` 都由宿主维护，手写会与宿主状态错位。
+- **也禁止直接读这些配置文件**（包括 `~/.centfox/agent/mcp.json` 与项目里的 `mcp.json` / `.mcp.json`）：
   看已装了什么、配置长什么样，一律用对应的查询动作（`mcp.query`），它们的返回值已经脱敏；
   自己去读原始文件会看到明文密钥，等于把不该进上下文的东西拉进来。
 - **不要自己去执行或探测用户机器上的可执行文件**（`command run`、手跑 `npx` / `uvx` / 二进制）来
@@ -38,8 +38,8 @@ Astravia 的能力分三种，安装路径互不相同。**先分类，再动手
 ### 2.1 命令入口
 
 ```bash
-npx @astravia-org/plugin-cli add <npm-package|./local.zip|https://…/x.zip|.>
-npx @astravia-org/plugin-cli reload <plugin-id>
+npx @centfox-org/plugin-cli add <npm-package|./local.zip|https://…/x.zip|.>
+npx @centfox-org/plugin-cli reload <plugin-id>
 ```
 
 `.` 表示「当前插件工程」（会先 pack）。加 `--json` 便于解析结果。
@@ -47,10 +47,10 @@ npx @astravia-org/plugin-cli reload <plugin-id>
 npx 不可用或离线时，用系统插件「制作插件」内置的同一份 CLI：先 `plugins.query` → `{"operation":"get","id":"plugin-workbench"}` 取 `rootPath`，再
 
 ```bash
-node "{workbenchRoot}/agent/cli/astravia-plugin-cli.js" add <source> --json
+node "{workbenchRoot}/agent/cli/centfox-plugin-cli.js" add <source> --json
 ```
 
-CLI 不直接写插件目录，它把请求交给正在运行的宿主校验、审批、安装。npm 包会以关闭生命周期脚本的方式下载，只解出 `package.json#astravia.archive` 声明的那个归档。
+CLI 不直接写插件目录，它把请求交给正在运行的宿主校验、审批、安装。npm 包会以关闭生命周期脚本的方式下载，只解出 `package.json#centfox.archive` 声明的那个归档。
 
 ### 2.2 安装后必须重载（本 skill 的核心）
 
@@ -58,13 +58,13 @@ CLI 不直接写插件目录，它把请求交给正在运行的宿主校验、�
 - **覆盖升级已装插件**：宿主把新版本挂成 **pending**，输出
 
   ```
-  Installed <id>@<old>. Update <new> is pending reload. Run `astravia-plugin-cli reload <id>` to apply it.
+  Installed <id>@<old>. Update <new> is pending reload. Run `centfox-plugin-cli reload <id>` to apply it.
   ```
 
   此刻插件**仍在跑旧代码**。安装动作没有完成，必须立刻重载：
 
   ```bash
-  npx @astravia-org/plugin-cli reload <plugin-id>
+  npx @centfox-org/plugin-cli reload <plugin-id>
   ```
 
 `--json` 下的判据（不要靠读人类文案）：
@@ -83,7 +83,7 @@ reload 走与 UI 相同的宿主审批流，用户确认后新版本才生效。
 - 返回项含 `devWatch` → 热更新已开启，源码构建成功后自动重载。**不要** reload、不要重装。
 - 无 `devWatch` → 走 §2.1 / §2.2 常规流程。
 
-开发迭代（不是安装）可以直接开热更新：在插件工程目录 `npx @astravia-org/plugin-cli watch`，`--stop` 关闭。
+开发迭代（不是安装）可以直接开热更新：在插件工程目录 `npx @centfox-org/plugin-cli watch`，`--stop` 关闭。
 
 ### 2.4 没有 CLI 时的等价调用
 
@@ -92,11 +92,11 @@ plugins.manage {"operation":"install-from-url","url":"https://…/x.zip"}
 plugins.manage {"operation":"reload","id":"<plugin-id>"}
 ```
 
-本地路径安装用 `install-from-path`（zip 绝对路径 + `"enable": true`）。若目标是「制作插件」工作台里的工程，改为引导用户点面板的「应用到 Astravia」，那条路径不弹确认。
+本地路径安装用 `install-from-path`（zip 绝对路径 + `"enable": true`）。若目标是「制作插件」工作台里的工程，改为引导用户点面板的「应用到 Centfox」，那条路径不弹确认。
 
 ### 2.5 退出码
 
-`0` 成功 · `2` 参数错 · `3` 连不上宿主（Astravia 没运行，或 `ASTRAVIA_CONFIG_DIR`/`ASTRAVIA_HOME` 指到了别的环境）· `4` 宿主拒绝（权限、id 冲突、系统插件不可覆盖）· `5` 其它失败。遇到 `3` 先让用户确认 Astravia 桌面端在前台运行，不要反复重试。
+`0` 成功 · `2` 参数错 · `3` 连不上宿主（Centfox 没运行，或 `CENTFOX_CONFIG_DIR`/`CENTFOX_HOME` 指到了别的环境）· `4` 宿主拒绝（权限、id 冲突、系统插件不可覆盖）· `5` 其它失败。遇到 `3` 先让用户确认 Centfox 桌面端在前台运行，不要反复重试。
 
 ### 2.6 能力市场里的插件
 
@@ -120,7 +120,7 @@ Skill 不需要 reload，装完即进入能力页。校验：`skills.query {"ope
 
 ### 3.2 本地 / 自己写的 Skill
 
-不要在这里手搓目录和清单——按 `create-skill` skill 的流程做（全局 `~/.astravia/skills/<name>/`、项目 `<root>/.astravia/skills/<name>/`、插件 `agent/skills/<name>/` 各有各的注册方式）。
+不要在这里手搓目录和清单——按 `create-skill` skill 的流程做（全局 `~/.centfox/skills/<name>/`、项目 `<root>/.centfox/skills/<name>/`、插件 `agent/skills/<name>/` 各有各的注册方式）。
 
 ### 3.3 启停与卸载
 
@@ -136,7 +136,7 @@ skills.manage {"operation":"uninstall","name":"<name>"}
 ### 4.1 先问清装到哪一层
 
 `mcp.manage` 的 `scope` 缺省是 `global`（写进用户家目录的那份），`project` 写进项目自己的
-配置文件 `<项目根>/.astravia/mcp.json`，会进版本库。
+配置文件 `<项目根>/.centfox/mcp.json`，会进版本库。
 
 - 用户没说、且当前有项目目录时**先问**：只在本机用还是这个仓库里的人也要用。
 - 选项目层必须同时给本机项目根的绝对路径 `cwd`；远程项目（`ssh://`）不能装项目层，直接说明原因。

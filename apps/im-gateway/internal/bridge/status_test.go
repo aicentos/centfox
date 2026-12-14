@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"astravia-im-gateway/internal/hostclient"
-	"astravia-im-gateway/internal/transport"
+	"centfox-im-gateway/internal/hostclient"
+	"centfox-im-gateway/internal/transport"
 )
 
 // reactingTransport extends fakeTransport with the optional Reactor

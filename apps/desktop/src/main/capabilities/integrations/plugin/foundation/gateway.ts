@@ -2,7 +2,7 @@ import {
 	type CapabilityJsonValue,
 	FOUNDATION_GATEWAY_CAPABILITIES,
 	parseCapabilityJsonValue,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 import type { PluginCapabilitySessionAccess } from "../types.js";
 
 /**

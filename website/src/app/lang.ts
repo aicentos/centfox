@@ -9,7 +9,7 @@ import { useSyncExternalStore } from "react";
  */
 export type Lang = "zh" | "en";
 
-const LANG_KEY = "astravia-lang";
+const LANG_KEY = "centfox-lang";
 
 function readLang(): Lang {
 	const stored = document.documentElement.dataset.lang;

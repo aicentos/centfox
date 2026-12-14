@@ -33,7 +33,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"astravia-im-gateway/internal/transport"
+	"centfox-im-gateway/internal/transport"
 )
 
 // Transport is the mock implementation. Construct via New; the zero value

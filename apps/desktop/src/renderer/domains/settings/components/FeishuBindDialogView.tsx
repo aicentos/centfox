@@ -1,5 +1,5 @@
-import { QrBindDialogView } from "@astravia-org/theme-ui/settings";
-import { Button } from "@astravia-org/ui";
+import { QrBindDialogView } from "@centfox-org/theme-ui/settings";
+import { Button } from "@centfox-org/ui";
 import { ImChannelGuideButton } from "./ImChannelGuideButton";
 import type { FeishuBindDialogModel } from "./useFeishuBindDialogModel";
 

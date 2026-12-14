@@ -1,9 +1,9 @@
 import type { ThinkingBlock, ToolCallBlock } from "@shared/store/atoms";
 import type { ChatToolCallPresentationViewModel } from "@shared/store/atoms";
 import { languageAtom, pluginAgentToolLabelsAtom, pluginI18nByIdAtom } from "@shared/store/atoms";
-import { LiveThinkingView } from "@astravia-org/theme-ui/chat/LiveThinkingView";
-import { ProgressGroup } from "@astravia-org/theme-ui/chat/ProgressGroupView";
-import { SegmentShell } from "@astravia-org/theme-ui/chat/MessageBlockSegmentsView";
+import { LiveThinkingView } from "@centfox-org/theme-ui/chat/LiveThinkingView";
+import { ProgressGroup } from "@centfox-org/theme-ui/chat/ProgressGroupView";
+import { SegmentShell } from "@centfox-org/theme-ui/chat/MessageBlockSegmentsView";
 import { useAtomValue } from "jotai";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";

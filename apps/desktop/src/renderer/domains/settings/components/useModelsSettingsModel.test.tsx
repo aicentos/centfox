@@ -27,7 +27,7 @@ const FETCHED = [
 
 function mockModelsApi(overrides: { fetchProviderModels?: unknown; probe?: unknown } = {}): { set: ReturnType<typeof vi.fn> } {
 	const set = vi.fn(async () => undefined);
-	(window as unknown as { astravia: unknown }).astravia = {
+	(window as unknown as { centfox: unknown }).centfox = {
 		models: {
 			set,
 			fetchProviderModels: overrides.fetchProviderModels ?? vi.fn(async () => ({ models: FETCHED })),
@@ -167,7 +167,7 @@ describe("useModelsSettingsModel clear provider models", () => {
 		act(() => result.current.onClearProviderModels("empty"));
 
 		// 没有模型可清时不应发起保存。
-		expect(window.astravia.models.set).not.toHaveBeenCalled();
+		expect(window.centfox.models.set).not.toHaveBeenCalled();
 	});
 });
 
@@ -199,7 +199,7 @@ describe("useModelsSettingsModel 清空默认模型", () => {
 describe("useModelsSettingsModel form sanitization and diagnostics", () => {
 	it("strips empty reasoning levels and drops stale defaultReasoningLevel when saving a model", async () => {
 		let persisted: unknown;
-		(window as unknown as { astravia: unknown }).astravia = {
+		(window as unknown as { centfox: unknown }).centfox = {
 			models: {
 				set: async (next: unknown) => {
 					persisted = next;
@@ -247,7 +247,7 @@ describe("useModelsSettingsModel form sanitization and diagnostics", () => {
 
 	it("omits reasoningLevels when all entries are blank", async () => {
 		let persisted: unknown;
-		(window as unknown as { astravia: unknown }).astravia = {
+		(window as unknown as { centfox: unknown }).centfox = {
 			models: {
 				set: async (next: unknown) => {
 					persisted = next;
@@ -291,7 +291,7 @@ describe("useModelsSettingsModel form sanitization and diagnostics", () => {
 			enabledProviderCount: 1,
 			issues: [{ scope: "provider" as const, provider: "local", message: "models/0/contextWindow: Expected number" }],
 		};
-		(window as unknown as { astravia: unknown }).astravia = {
+		(window as unknown as { centfox: unknown }).centfox = {
 			models: {
 				set: async () => {
 					snapshot = {

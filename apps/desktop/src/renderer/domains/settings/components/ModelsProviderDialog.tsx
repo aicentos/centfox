@@ -4,7 +4,7 @@ import {
 	DialogDescription,
 	DialogHeader,
 	DialogTitle,
-} from "@astravia-org/ui";
+} from "@centfox-org/ui";
 import { useTranslation } from "react-i18next";
 import { ModelsProviderForm } from "./ModelsProviderForm";
 import type { ModelsSettingsModel } from "./useModelsSettingsModel";

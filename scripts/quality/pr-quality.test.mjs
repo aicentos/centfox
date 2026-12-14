@@ -264,7 +264,7 @@ describe("pr-quality workflow", () => {
 		expect(source).toContain("pull_request_target:");
 		expect(source).toContain("ref: ${{ github.event.pull_request.base.sha }}");
 		expect(source).toContain("node scripts/quality/pr-quality.mjs --check");
-		expect(source).toContain("${{ secrets.ASTRAVIA_AUTOMATION_TOKEN || secrets.GITHUB_TOKEN }}");
+		expect(source).toContain("${{ secrets.CENTFOX_AUTOMATION_TOKEN || secrets.GITHUB_TOKEN }}");
 		expect(source).not.toContain("head.sha");
 		expect(source).not.toContain("contents: write");
 	});

@@ -48,4 +48,4 @@ export {
 	computeManageSessionsRange,
 	MANAGE_SESSIONS_VIRTUAL_THRESHOLD,
 	type ManageSessionsVirtualRange,
-} from "@astravia-org/theme-ui/project/manage-sessions-range";
+} from "@centfox-org/theme-ui/project/manage-sessions-range";

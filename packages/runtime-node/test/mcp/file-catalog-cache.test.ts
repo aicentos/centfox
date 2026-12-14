@@ -10,7 +10,7 @@ import { createFileMcpCatalogCache, defaultMcpCatalogCachePath } from "../../src
  */
 describe("file MCP catalog cache", () => {
 	it("reads back a written catalog from a new instance", async () => {
-		const directory = await mkdtemp(join(tmpdir(), "astravia-mcp-catalog-"));
+		const directory = await mkdtemp(join(tmpdir(), "centfox-mcp-catalog-"));
 		const filePath = defaultMcpCatalogCachePath(directory);
 		try {
 			createFileMcpCatalogCache({ filePath }).write("docs", "fp-1", {
@@ -33,7 +33,7 @@ describe("file MCP catalog cache", () => {
 	});
 
 	it("treats a corrupt file as no cache", async () => {
-		const directory = await mkdtemp(join(tmpdir(), "astravia-mcp-catalog-bad-"));
+		const directory = await mkdtemp(join(tmpdir(), "centfox-mcp-catalog-bad-"));
 		try {
 			const filePath = join(directory, "broken.json");
 			const { writeFile } = await import("node:fs/promises");

@@ -6,7 +6,7 @@ import type {
 	PluginFileExplorerChange,
 	PluginFileExplorerDecorationProvider,
 	PluginFileExplorerEntry,
-} from "@astravia-org/plugin-sdk";
+} from "@centfox-org/plugin-sdk";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitCommandsIdle, gitAsync, gitOk, runAsync } from "./git-run";
 import plugin from "../src/index";
@@ -72,7 +72,7 @@ function createHostContext(workspaceRoot: string): {
 }
 
 beforeEach(async () => {
-	root = mkdtempSync(join(tmpdir(), "astravia-badge-activate-"));
+	root = mkdtempSync(join(tmpdir(), "centfox-badge-activate-"));
 	await git("init", "-b", "main");
 	await git("config", "user.name", "Fixture");
 	await git("config", "user.email", "fixture@example.com");

@@ -1,4 +1,4 @@
-import type { RuntimeSessionExecutionObservation } from "@astravia/runtime-core";
+import type { RuntimeSessionExecutionObservation } from "@centfox/runtime-core";
 import {
 	CodingAgentExtensionObservationAdapter,
 	type CodingAgentObservedExtensionEvent,

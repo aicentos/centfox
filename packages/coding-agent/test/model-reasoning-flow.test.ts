@@ -1,5 +1,5 @@
-import { getModelReasoningPreset, streamSimpleOpenAIResponses } from "@astravia/ai";
-import { RuntimeModel } from "@astravia/runtime-core";
+import { getModelReasoningPreset, streamSimpleOpenAIResponses } from "@centfox/ai";
+import { RuntimeModel } from "@centfox/runtime-core";
 import { describe, expect, it, vi } from "vitest";
 import { loadLocalModelConfig } from "../src/models/configuration/local-model-config.js";
 import { applyProviderAndModelOverrides } from "../src/models/configuration/model-merge.js";

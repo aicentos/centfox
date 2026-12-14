@@ -1,7 +1,7 @@
-import { KnowledgeBreadcrumbView } from "@astravia-org/theme-ui/knowledge";
+import { KnowledgeBreadcrumbView } from "@centfox-org/theme-ui/knowledge";
 import { useTranslation } from "react-i18next";
 import { AnimatePresence, motion } from "motion/react";
-import { Button } from "@astravia-org/ui";
+import { Button } from "@centfox-org/ui";
 
 import { cn } from "@shared/lib/utils";
 import { SettingsAiAssist } from "../../settings/ai-assist";

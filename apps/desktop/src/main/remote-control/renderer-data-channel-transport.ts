@@ -5,7 +5,7 @@ import {
 	type RemoteFrame,
 	type RemoteTransport,
 	type RemoteTransportHandlers,
-} from "@astravia/remote-control";
+} from "@centfox/remote-control";
 
 export interface RendererDataChannelPort {
 	send(message: string): void;

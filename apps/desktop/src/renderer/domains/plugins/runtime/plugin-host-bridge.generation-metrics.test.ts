@@ -1,9 +1,9 @@
-import type { SessionEvent } from "@astravia/runtime-core";
-import type { GenerationMetricsSnapshot } from "@astravia-org/plugin-sdk";
+import type { SessionEvent } from "@centfox/runtime-core";
+import type { GenerationMetricsSnapshot } from "@centfox-org/plugin-sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const RUNTIME_STATE_KEY = "__astraviaPluginHostBridgeRuntimeState_v2";
-const METRICS_KEY = "__astraviaPluginGenerationMetricsHub_v1";
+const RUNTIME_STATE_KEY = "__centfoxPluginHostBridgeRuntimeState_v2";
+const METRICS_KEY = "__centfoxPluginGenerationMetricsHub_v1";
 
 // 事件桥读的是 jotai 默认 store，测试要用同一批 atom 实例才写得进去。
 const atoms = await vi.hoisted(async () => {
@@ -36,7 +36,7 @@ beforeEach(() => {
 	delete holder[RUNTIME_STATE_KEY];
 	delete holder[METRICS_KEY];
 	vi.stubGlobal("window", {
-		astravia: {
+		centfox: {
 			plugins: {
 				onAgentToolRequest: () => () => undefined,
 				onAgentHookRequest: () => () => undefined,

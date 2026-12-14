@@ -1,7 +1,7 @@
 /** Local, ephemeral v2 control/signaling fixture for the iPhone video test. */
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { RemoteTransport, RemoteTransportHandlers } from "@astravia/remote-control";
+import type { RemoteTransport, RemoteTransportHandlers } from "@centfox/remote-control";
 import {
 	buildPairingUri,
 	encodeRemoteFrame,
@@ -13,8 +13,8 @@ import {
 	RemoteEventJournal,
 	randomToken,
 	toBase64Url,
-} from "@astravia/remote-control";
-import { decodeRemoteDesktopSignal } from "@astravia/remote-desktop";
+} from "@centfox/remote-control";
+import { decodeRemoteDesktopSignal } from "@centfox/remote-desktop";
 import type { ServerWebSocket } from "bun";
 
 type SocketData = { role: "lan" | "host" | "viewer"; handlers?: RemoteTransportHandlers };
@@ -95,7 +95,7 @@ const server = Bun.serve<SocketData>({
 				.get("sec-websocket-protocol")
 				?.split(",")
 				.map((value) => value.trim()) ?? [];
-		if (role !== "host" && !protocols.includes(`astravia.pairing.${secret}`)) return new Response(null, { status: 401 });
+		if (role !== "host" && !protocols.includes(`centfox.pairing.${secret}`)) return new Response(null, { status: 401 });
 		return server.upgrade(request, {
 			data: { role },
 			headers: protocols.length ? { "sec-websocket-protocol": protocols[0] } : undefined,

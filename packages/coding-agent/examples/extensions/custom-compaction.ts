@@ -10,12 +10,12 @@
  * which can be cheaper/faster than the main conversation model.
  *
  * Usage:
- *   astravia --extension examples/extensions/custom-compaction.ts
+ *   centfox --extension examples/extensions/custom-compaction.ts
  */
 
-import { complete } from "@astravia/ai";
-import type { ExtensionAPI } from "@astravia/coding-agent";
-import { convertToLlm, serializeConversation } from "@astravia/coding-agent";
+import { complete } from "@centfox/ai";
+import type { ExtensionAPI } from "@centfox/coding-agent";
+import { convertToLlm, serializeConversation } from "@centfox/coding-agent";
 
 export default function (api: ExtensionAPI) {
 	api.on("session_before_compact", async (event, ctx) => {

@@ -5,7 +5,7 @@ import { GitChanges } from "../src/components/GitChanges";
 import { clearPanelShowAll, peekPanelFocus, peekPanelShowAll, requestPanelFocus, requestPanelShowAll, setGitCommand } from "../src/git/runtime";
 import type { ChangeEntry, StatusGroups } from "../src/git/types";
 
-vi.mock("@astravia-org/plugin-sdk", () => ({
+vi.mock("@centfox-org/plugin-sdk", () => ({
 	useTranslation: () => ({ t: (key: string) => key, locale: "en" }),
 }));
 // The pane and the commit box are separate surfaces with their own tests; here we

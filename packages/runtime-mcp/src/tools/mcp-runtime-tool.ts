@@ -1,4 +1,4 @@
-import type { RuntimeToolDefinition, RuntimeToolResult } from "@astravia/runtime-core/kernel";
+import type { RuntimeToolDefinition, RuntimeToolResult } from "@centfox/runtime-core/kernel";
 import { type TLiteralValue, type TSchema, Type } from "@sinclair/typebox";
 import { attachMcpAppDescriptor, type McpAppClientLease, type McpAppExecutionHost } from "../apps/index.js";
 import { isMcpTaskCreatedError } from "../client/index.js";

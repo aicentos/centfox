@@ -35,21 +35,21 @@ function invoke<T>(channel: string, params: unknown): T {
 
 beforeEach(() => {
 	bridge.handlers.clear();
-	const root = mkdtempSync(join(tmpdir(), "astravia-memory-ipc-"));
+	const root = mkdtempSync(join(tmpdir(), "centfox-memory-ipc-"));
 	roots.push(root);
 	agentDir = join(root, "agent");
 	projectDir = join(root, "project");
 	mkdirSync(agentDir, { recursive: true });
 	mkdirSync(projectDir, { recursive: true });
-	previousAgentDir = process.env.ASTRAVIA_CODING_AGENT_DIR;
-	process.env.ASTRAVIA_CODING_AGENT_DIR = agentDir;
+	previousAgentDir = process.env.CENTFOX_CODING_AGENT_DIR;
+	process.env.CENTFOX_CODING_AGENT_DIR = agentDir;
 	teardown = registerMemoryIpc();
 });
 
 afterEach(() => {
 	teardown?.();
-	if (previousAgentDir === undefined) delete process.env.ASTRAVIA_CODING_AGENT_DIR;
-	else process.env.ASTRAVIA_CODING_AGENT_DIR = previousAgentDir;
+	if (previousAgentDir === undefined) delete process.env.CENTFOX_CODING_AGENT_DIR;
+	else process.env.CENTFOX_CODING_AGENT_DIR = previousAgentDir;
 	for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 

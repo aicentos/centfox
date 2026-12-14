@@ -34,7 +34,7 @@ export function McpElicitationPanel({ request }: { request: DesktopMcpElicitatio
 	const respond = (action: "accept" | "decline" | "cancel", content?: Record<string, DesktopMcpElicitationValue>): void => {
 		if (submitting) return;
 		setSubmitting(true);
-		void window.astravia.session
+		void window.centfox.session
 			.respondToMcpElicitation(request.requestId, { action, ...(content ? { content } : {}) })
 			.then(remove)
 			.catch(() => setSubmitting(false));
@@ -45,12 +45,12 @@ export function McpElicitationPanel({ request }: { request: DesktopMcpElicitatio
 			setSubmitting(true);
 			void (async () => {
 				try {
-					await window.astravia.shell.openExternal(request.url);
-					await window.astravia.session.respondToMcpElicitation(request.requestId, { action: "accept" });
+					await window.centfox.shell.openExternal(request.url);
+					await window.centfox.session.respondToMcpElicitation(request.requestId, { action: "accept" });
 					remove();
 				} catch {
 					try {
-						await window.astravia.session.respondToMcpElicitation(request.requestId, { action: "cancel" });
+						await window.centfox.session.respondToMcpElicitation(request.requestId, { action: "cancel" });
 						remove();
 					} catch {
 						setSubmitting(false);

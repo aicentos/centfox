@@ -1,1 +1,1 @@
-export { Calendar, CalendarDayButton } from "@astravia-org/ui";
+export { Calendar, CalendarDayButton } from "@centfox-org/ui";

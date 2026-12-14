@@ -1,4 +1,4 @@
-import type { SessionHistoryInfo } from "@astravia/runtime-core";
+import type { SessionHistoryInfo } from "@centfox/runtime-core";
 import { ipcMain } from "electron";
 import {
 	QUICK_PANEL_CHANNELS,

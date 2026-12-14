@@ -1,6 +1,6 @@
 # 从外部应用打开（open-in-app）
 
-随 Astravia Desktop 发布的系统插件，也是声明式 `registerHeaderAction`（`useAction` hook）的官方示例。
+随 Centfox Desktop 发布的系统插件，也是声明式 `registerHeaderAction`（`useAction` hook）的官方示例。
 
 会话页顶栏的统一按钮组里多一格（用户可以把它收纳或拖到别的位置），点开是下拉菜单，把当前项目目录交给本机探测到的：
 
@@ -15,7 +15,7 @@
 权限：`ui.slot.header-action`、`shell.open-external-app`，要求 Plugin API `^2.10.0`。
 
 ```bash
-bun run build   # 生成 dist/ 与 release/open-in-app-<version>.astraviapkg
+bun run build   # 生成 dist/ 与 release/open-in-app-<version>.centfoxpkg
 bun run test
 bun run check
 ```

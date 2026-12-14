@@ -1,4 +1,4 @@
-import type { ThinkingLevel } from "@astravia/agent-core";
+import type { ThinkingLevel } from "@centfox/agent-core";
 import {
 	type Api,
 	type Model,
@@ -6,7 +6,7 @@ import {
 	providerAuthenticationError,
 	providerModelNotFoundError,
 	resolveModelThinkingLevel,
-} from "@astravia/ai";
+} from "@centfox/ai";
 import type {
 	RuntimeSnapshotAcquireContext,
 	RuntimeTurnCredentialBinding,

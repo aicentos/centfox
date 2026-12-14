@@ -5,4 +5,4 @@ export type {
 	WindowControlsComponentProps,
 	WindowControlsModel,
 	WindowControlsProps,
-} from "@astravia-org/theme-sdk/app-shell";
+} from "@centfox-org/theme-sdk/app-shell";

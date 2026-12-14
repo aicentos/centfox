@@ -38,7 +38,7 @@ export function MarkdownView({ content, className, transformImageSrc }: Markdown
 	};
 
 	return (
-		<div className={className ? `astravia-markdown ${className}` : "astravia-markdown"}>
+		<div className={className ? `centfox-markdown ${className}` : "centfox-markdown"}>
 			<Markdown
 				remarkPlugins={REMARK_PLUGINS}
 				rehypePlugins={REHYPE_PLUGINS}

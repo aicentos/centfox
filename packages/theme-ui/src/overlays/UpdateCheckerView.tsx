@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type JSX } from "react";
-import { Button } from "@astravia-org/ui";
+import { Button } from "@centfox-org/ui";
 
 import { outlineReleaseNote } from "./release-note";
 

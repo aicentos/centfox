@@ -30,7 +30,7 @@ vi.mock("../appshot/appshot-service.js", () => ({
 async function openPane(kind: string): Promise<void> {
 	const { registerPermissionsIpc } = await import("./permissions.js");
 	registerPermissionsIpc();
-	const handler = handlers.get("astravia:permissions:open-pane");
+	const handler = handlers.get("centfox:permissions:open-pane");
 	expect(handler).toBeDefined();
 	await handler!({}, kind);
 }

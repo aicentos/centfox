@@ -21,7 +21,7 @@ import { UpdateRestartDialog } from "../shared/components/UpdateRestartDialog";
 import { Toaster } from "../shared/components/ui/Toaster";
 import { DiagnosticsExportDialog } from "../shared/components/DiagnosticsExportDialog";
 import { ConfirmDialog } from "../shared/components/ui/confirm-dialog";
-import { useThemeComponent } from "@astravia-org/theme-sdk";
+import { useThemeComponent } from "@centfox-org/theme-sdk";
 
 export function RootOverlayViews(): JSX.Element {
 	const ThemedConfirmDialog = useThemeComponent("root.confirmDialog", ConfirmDialog);

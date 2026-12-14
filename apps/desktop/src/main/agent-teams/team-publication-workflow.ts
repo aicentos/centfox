@@ -6,9 +6,9 @@ import {
 	type TeamSessionDocument,
 	type TeamWorkItem,
 	teamMemberResultMessageId,
-} from "@astravia/agent-team";
-import type { AssistantMessage } from "@astravia/ai";
-import type { RuntimeHost } from "@astravia/runtime-core";
+} from "@centfox/agent-team";
+import type { AssistantMessage } from "@centfox/ai";
+import type { RuntimeHost } from "@centfox/runtime-core";
 import type { TeamCollaborationStore } from "./team-collaboration-store.js";
 import { isTeamAttemptFinalResult } from "./team-member-result.js";
 import { publicAssistantMessage } from "./team-public-message.js";

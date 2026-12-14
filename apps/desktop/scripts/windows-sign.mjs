@@ -79,7 +79,7 @@ export async function signWindowsFiles(
 		);
 	}
 
-	const workDir = await mkdtemp(join(tmpdir(), "astravia-sign-"));
+	const workDir = await mkdtemp(join(tmpdir(), "centfox-sign-"));
 	let certificatePath;
 	try {
 		if (config.certificateFile) {

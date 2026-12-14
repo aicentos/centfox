@@ -1,8 +1,8 @@
-import type { UserMessage } from "@astravia/ai";
+import type { UserMessage } from "@centfox/ai";
 import {
 	applyStoredEventToConversationDocument,
 	createEmptyConversationDocument,
-} from "@astravia/runtime-core/conversation";
+} from "@centfox/runtime-core/conversation";
 import { describe, expect, it } from "vitest";
 import { CodingAgentConversationContextProjector } from "../../src/sessions/projection/conversation-context-projector.js";
 

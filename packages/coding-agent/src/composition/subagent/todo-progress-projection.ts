@@ -1,4 +1,4 @@
-import type { SubagentSnapshot } from "@astravia/runtime-subagents";
+import type { SubagentSnapshot } from "@centfox/runtime-subagents";
 import type {
 	CodingAgentSubagentSnapshot,
 	CodingAgentSubagentTodoProgress,

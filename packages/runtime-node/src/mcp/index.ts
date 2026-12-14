@@ -1,4 +1,4 @@
-export * from "@astravia/runtime-mcp";
+export * from "@centfox/runtime-mcp";
 export { NodeMcpToolResultArtifactStore } from "../host/result-artifact-storage.js";
 export * from "./auth/index.js";
 export * from "./catalog/index.js";

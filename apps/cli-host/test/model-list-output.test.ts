@@ -1,5 +1,5 @@
-import type { Api, Model } from "@astravia/ai";
-import type { CodingAgentBootstrap } from "@astravia/coding-agent/bootstrap";
+import type { Api, Model } from "@centfox/ai";
+import type { CodingAgentBootstrap } from "@centfox/coding-agent/bootstrap";
 import { describe, expect, it, vi } from "vitest";
 import { listModels } from "../src/model-list-output.js";
 

@@ -6,15 +6,15 @@ import { delimiter, isAbsolute, join } from "node:path";
 import {
 	ACTION_RPC_ENDPOINT_FILE_ENV,
 	getActionRpcEndpointFilePath,
-	getAstraviaConfigDirName,
-} from "@astravia/action-rpc";
-import type { SandboxShellGrant } from "@astravia/runtime-core/sandbox";
-import type { ForegroundCommandOperations } from "@astravia/runtime-tools";
+	getCentfoxConfigDirName,
+} from "@centfox/action-rpc";
+import type { SandboxShellGrant } from "@centfox/runtime-core/sandbox";
+import type { ForegroundCommandOperations } from "@centfox/runtime-tools";
 import { getSandboxShellGrant } from "../sandbox-permissions.js";
 import type { NodeSandboxEnvironment, NodeSandboxShell } from "./contracts.js";
 import { resolveGitGlobalConfig } from "./git-config.js";
 
-const MACOS_ENV_WHITELIST = ["PATH", "LANG", "LC_ALL", "TERM", "ASTRAVIA_CLI_APP_PATH"] as const;
+const MACOS_ENV_WHITELIST = ["PATH", "LANG", "LC_ALL", "TERM", "CENTFOX_CLI_APP_PATH"] as const;
 
 export interface MacosSeatbeltCommandOptions {
 	readonly sandboxExecPath?: string;
@@ -45,7 +45,7 @@ function findOnPathUnix(binary: string): string | undefined {
 }
 
 export function resolveMacosSandboxExecPath(explicitPath?: string): string {
-	const candidate = explicitPath?.trim() || process.env.ASTRAVIA_MACOS_SANDBOX_EXEC_PATH?.trim();
+	const candidate = explicitPath?.trim() || process.env.CENTFOX_MACOS_SANDBOX_EXEC_PATH?.trim();
 	if (candidate) {
 		if (isAbsolute(candidate) && existsSync(candidate)) return candidate;
 		const resolved = findOnPathUnix(candidate);
@@ -75,7 +75,7 @@ function buildPathFilters(kind: "subpath" | "literal", paths: readonly string[])
 	return paths.map((path) => `(${kind} ${JSON.stringify(path)})`).join(" ");
 }
 
-/** 沙箱里的 `astravia action` 要连的本机动作服务：只放行它的 endpoint 文件与那一个端口。 */
+/** 沙箱里的 `centfox action` 要连的本机动作服务：只放行它的 endpoint 文件与那一个端口。 */
 export interface MacosSandboxActionServer {
 	readonly endpointFile: string;
 	readonly port: number;
@@ -84,7 +84,7 @@ export interface MacosSandboxActionServer {
 /**
  * 解析本机动作服务的 endpoint。
  *
- * macOS 沙箱默认拒绝全部网络与整个配置目录，`astravia` 垫片因此既读不到 endpoint 文件、
+ * macOS 沙箱默认拒绝全部网络与整个配置目录，`centfox` 垫片因此既读不到 endpoint 文件、
  * 也连不上服务；只放行这一条通道，其余回环端口、Unix socket 与外网仍然拒绝，避免经本机
  * 代理或 docker.sock 绕出沙箱。
  */
@@ -124,7 +124,7 @@ export function buildMacosSandboxProfile(
 		join(homeDir, ".docker"),
 		join(homeDir, ".config", "gcloud"),
 		join(homeDir, "Library", "Keychains"),
-		join(homeDir, getAstraviaConfigDirName()),
+		join(homeDir, getCentfoxConfigDirName()),
 		join(homeDir, ".pi"),
 	].filter((path) => path !== realCwd && !realCwd.startsWith(`${path}/`));
 	const grantWriteRoots = (grant?.allowWriteRoots ?? []).filter((path) => existsSync(path)).map(normalizeExistingPath);
@@ -150,22 +150,22 @@ export function buildMacosSandboxProfile(
 	].join("\n");
 }
 
-function resolveAstraviaCliAppPath(env: NodeSandboxEnvironment | undefined): string | undefined {
-	const value = env?.ASTRAVIA_CLI_APP_PATH ?? process.env.ASTRAVIA_CLI_APP_PATH;
+function resolveCentfoxCliAppPath(env: NodeSandboxEnvironment | undefined): string | undefined {
+	const value = env?.CENTFOX_CLI_APP_PATH ?? process.env.CENTFOX_CLI_APP_PATH;
 	return typeof value === "string" && value.length > 0 && existsSync(value) ? value : undefined;
 }
 
-async function createAstraviaCliShim(
+async function createCentfoxCliShim(
 	tempRoot: string,
 	env: NodeSandboxEnvironment | undefined,
 ): Promise<string | undefined> {
-	const astraviaCliAppPath = resolveAstraviaCliAppPath(env);
-	if (!astraviaCliAppPath) return undefined;
+	const centfoxCliAppPath = resolveCentfoxCliAppPath(env);
+	if (!centfoxCliAppPath) return undefined;
 	const shimDir = join(tempRoot, "bin");
 	await mkdir(shimDir, { recursive: true });
 	await writeFile(
-		join(shimDir, "astravia"),
-		["#!/usr/bin/env sh", `exec "${astraviaCliAppPath}" "$@"`, ""].join("\n"),
+		join(shimDir, "centfox"),
+		["#!/usr/bin/env sh", `exec "${centfoxCliAppPath}" "$@"`, ""].join("\n"),
 		{
 			encoding: "utf8",
 			mode: 0o755,
@@ -178,17 +178,17 @@ function buildSandboxEnv(
 	cwd: string,
 	tempRoot: string,
 	env: NodeSandboxEnvironment | undefined,
-	astraviaShimDir: string | undefined,
+	centfoxShimDir: string | undefined,
 	actionServer: MacosSandboxActionServer | undefined,
 ): NodeJS.ProcessEnv {
 	const baseEnv = env ?? process.env;
 	const nextEnv: NodeJS.ProcessEnv = {};
 	for (const key of MACOS_ENV_WHITELIST) {
 		const value =
-			key === "PATH" && astraviaShimDir
-				? [astraviaShimDir, baseEnv.PATH].filter((item): item is string => Boolean(item)).join(delimiter)
-				: key === "ASTRAVIA_CLI_APP_PATH"
-					? resolveAstraviaCliAppPath(env)
+			key === "PATH" && centfoxShimDir
+				? [centfoxShimDir, baseEnv.PATH].filter((item): item is string => Boolean(item)).join(delimiter)
+				: key === "CENTFOX_CLI_APP_PATH"
+					? resolveCentfoxCliAppPath(env)
 					: baseEnv[key];
 		if (typeof value === "string" && value.length > 0) nextEnv[key] = value;
 	}
@@ -213,13 +213,13 @@ export function createMacosSeatbeltCommandOperations(
 			new Promise<{ exitCode: number | null }>((resolve, reject) => {
 				void (async () => {
 					if (!existsSync(cwd)) return reject(new Error(`Working directory does not exist: ${cwd}`));
-					const tempRoot = await mkdtemp(join(tmpdir(), "astravia-macos-sandbox-"));
+					const tempRoot = await mkdtemp(join(tmpdir(), "centfox-macos-sandbox-"));
 					await mkdir(join(tempRoot, "home"), { recursive: true });
 					await mkdir(join(tempRoot, "tmp"), { recursive: true });
-					const astraviaShimDir = await createAstraviaCliShim(tempRoot, env);
+					const centfoxShimDir = await createCentfoxCliShim(tempRoot, env);
 					const profilePath = join(tempRoot, "profile.sb");
 					// 只有真的装了 CLI 垫片才需要放行动作服务：没有垫片就没有调用方。
-					const actionServer = astraviaShimDir ? resolveMacosSandboxActionServer(env) : undefined;
+					const actionServer = centfoxShimDir ? resolveMacosSandboxActionServer(env) : undefined;
 					await writeFile(
 						profilePath,
 						buildMacosSandboxProfile(cwd, tempRoot, getSandboxShellGrant(cwd), actionServer),
@@ -228,7 +228,7 @@ export function createMacosSeatbeltCommandOperations(
 					const child = spawn(sandboxExecPath, ["-f", profilePath, shell.executable, ...shell.args, command], {
 						cwd,
 						detached: true,
-						env: buildSandboxEnv(cwd, tempRoot, env, astraviaShimDir, actionServer),
+						env: buildSandboxEnv(cwd, tempRoot, env, centfoxShimDir, actionServer),
 						stdio: ["ignore", "pipe", "pipe"],
 					});
 					let timedOut = false;

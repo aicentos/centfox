@@ -1,4 +1,4 @@
-import { ShortcutRecorderView } from "@astravia-org/theme-ui/settings/ShortcutRecorderView";
+import { ShortcutRecorderView } from "@centfox-org/theme-ui/settings/ShortcutRecorderView";
 import { eventToShortcut, formatShortcut } from "@shared/lib/platform";
 
 export function ShortcutRecorder({

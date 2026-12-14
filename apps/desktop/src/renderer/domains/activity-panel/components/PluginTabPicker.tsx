@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { DEFAULT_PLUGIN_TAB_ICON, PluginTabPickerView } from "@astravia-org/theme-ui/activity/PluginTabPickerView";
-import type { TabPickerEntryView } from "@astravia-org/theme-ui/activity";
+import { DEFAULT_PLUGIN_TAB_ICON, PluginTabPickerView } from "@centfox-org/theme-ui/activity/PluginTabPickerView";
+import type { TabPickerEntryView } from "@centfox-org/theme-ui/activity";
 
 export { DEFAULT_PLUGIN_TAB_ICON };
 

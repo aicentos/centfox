@@ -158,7 +158,7 @@ describe("Desktop release workflow contracts", () => {
 		// 写进 Release 不等于用户拿得到：公网复核必须排在最后。
 		expect(attach).toBeLessThan(verify);
 		expect(steps[verify].run).toBe("node scripts/verify-update-feed.mjs");
-		expect(steps[verify].env.ASTRAVIA_UPDATE_PROVIDER).toBe("github");
+		expect(steps[verify].env.CENTFOX_UPDATE_PROVIDER).toBe("github");
 	});
 
 	// 上线清单会让用户开始收到新版本：全部平台成功后自动调用，也保留手动入口，
@@ -176,7 +176,7 @@ describe("Desktop release workflow contracts", () => {
 		const steps = promote.jobs.promote.steps;
 		const resolve = steps.find((step) => step.name === "Resolve R2 update target");
 		expect(resolve.env.INPUT_RELEASE_TARGET).toBe("r2");
-		expect(resolve.env.VAR_RELEASE_CHANNEL).toBe("$" + "{{ vars.ASTRAVIA_RELEASE_CHANNEL }}");
+		expect(resolve.env.VAR_RELEASE_CHANNEL).toBe("$" + "{{ vars.CENTFOX_RELEASE_CHANNEL }}");
 		expect(resolve.run).toContain("resolve-desktop-release-config.mjs --export-env");
 		const run = steps.find((step) => step.name === "Promote staged update metadata");
 		expect(run.run).toContain("node scripts/promote-update-metadata-r2.mjs");
@@ -311,19 +311,19 @@ describe("Desktop release workflow contracts", () => {
 		expect(resolve).toContain("R2_SHARED_BUCKET");
 		expect(resolve.indexOf("INPUT_BUCKET")).toBeLessThan(resolve.indexOf("VAR_BUCKET"));
 		expect(resolve.indexOf("VAR_BUCKET")).toBeLessThan(resolve.indexOf("R2_SHARED_BUCKET"));
-		expect(resolve).not.toContain("astravia-website");
-		expect(upload.env.VAR_BUCKET).toBe("$" + "{{ vars.ASTRAVIA_WEBSITE_R2_BUCKET }}");
+		expect(resolve).not.toContain("centfox-website");
+		expect(upload.env.VAR_BUCKET).toBe("$" + "{{ vars.CENTFOX_WEBSITE_R2_BUCKET }}");
 		expect(site.on.workflow_dispatch.inputs.r2_bucket.default).toBe("");
 		// if: 拿不到 secrets 上下文，所以要先把桶名导到作业级 env，才能用同一个条件门住。
-		expect(site.jobs.deploy.env.R2_SHARED_BUCKET).toBe("$" + "{{ secrets.ASTRAVIA_R2_BUCKET }}");
+		expect(site.jobs.deploy.env.R2_SHARED_BUCKET).toBe("$" + "{{ secrets.CENTFOX_R2_BUCKET }}");
 
 		// 没有可用桶时三个 R2 步骤全跳过，并留一条提示；有桶时任何失败都必须响。
 		for (const name of ["Install rclone", "Configure R2 remote", "Upload website to R2"]) {
-			expect(steps[index(name)].if).toContain("vars.ASTRAVIA_WEBSITE_R2_BUCKET");
+			expect(steps[index(name)].if).toContain("vars.CENTFOX_WEBSITE_R2_BUCKET");
 			expect(steps[index(name)].if).toContain("env.R2_SHARED_BUCKET");
 		}
 		const skip = steps[index("Skip R2 mirror (not configured)")];
-		expect(skip.if).toContain("vars.ASTRAVIA_WEBSITE_R2_BUCKET");
+		expect(skip.if).toContain("vars.CENTFOX_WEBSITE_R2_BUCKET");
 		expect(skip.if).toContain("env.R2_SHARED_BUCKET");
 		expect(upload.run).toContain("R2 桶");
 
@@ -338,9 +338,9 @@ describe("Desktop release workflow contracts", () => {
 			"DOWNLOAD_ACCESS_KEY_ID",
 			"DOWNLOAD_SECRET_ACCESS_KEY",
 		]);
-		expect(configure.env.SITE_ACCESS_KEY_ID).toContain("secrets.ASTRAVIA_WEBSITE_R2_ACCESS_KEY_ID");
-		expect(configure.env.SITE_SECRET_ACCESS_KEY).toContain("secrets.ASTRAVIA_WEBSITE_R2_SECRET_ACCESS_KEY");
-		expect(configure.env.DOWNLOAD_ACCESS_KEY_ID).toContain("secrets.ASTRAVIA_R2_ACCESS_KEY_ID");
+		expect(configure.env.SITE_ACCESS_KEY_ID).toContain("secrets.CENTFOX_WEBSITE_R2_ACCESS_KEY_ID");
+		expect(configure.env.SITE_SECRET_ACCESS_KEY).toContain("secrets.CENTFOX_WEBSITE_R2_SECRET_ACCESS_KEY");
+		expect(configure.env.DOWNLOAD_ACCESS_KEY_ID).toContain("secrets.CENTFOX_R2_ACCESS_KEY_ID");
 		expect(configure.run).toMatch(/SITE_ACCESS_KEY_ID:-\$\{DOWNLOAD_ACCESS_KEY_ID\}/);
 		expect(configure.run).toMatch(/SITE_SECRET_ACCESS_KEY:-\$\{DOWNLOAD_SECRET_ACCESS_KEY\}/);
 		expect(configure.run).toContain("exit 1");
@@ -386,7 +386,7 @@ describe("Desktop release workflow contracts", () => {
 		expect(sandboxSteps).toHaveLength(1);
 		const [download] = sandboxSteps;
 		expect(download.env.SANDBOX_REPOSITORY).toBe("maomaochong-ai/codex");
-		expect(download.env.SANDBOX_TAG).toMatch(/^astravia-sandbox-v\d+\.\d+\.\d+$/);
+		expect(download.env.SANDBOX_TAG).toMatch(/^centfox-sandbox-v\d+\.\d+\.\d+$/);
 		expect(download.env.SANDBOX_COMMIT).toMatch(/^[0-9a-f]{40}$/);
 		expect(download.env.SANDBOX_ARCHIVE_SHA256).toMatch(/^[0-9a-f]{64}$/);
 		expect(download.run).toContain("SHA-256 mismatch");
@@ -511,7 +511,7 @@ describe("Desktop release workflow contracts", () => {
 		expect(workflow).toContain("runs-on: $" + "{{ matrix.runner }}");
 		expect(workflow).toContain("runner: macos-26\n");
 		expect(workflow).toContain("runner: macos-26-intel\n");
-		expect(workflow).not.toContain("astravia-mac");
+		expect(workflow).not.toContain("centfox-mac");
 	});
 
 	it("allows enough wall clock for signing and notarizing both macOS architectures", () => {

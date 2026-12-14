@@ -13,8 +13,8 @@ import {
 	AnnotationHistoryView,
 	AnnotationQuoteView,
 	AnnotationTurnView,
-} from "@astravia-org/theme-ui/chat";
-import { ScrollFade, StageDialogContent } from "@astravia-org/theme-ui/shared";
+} from "@centfox-org/theme-ui/chat";
+import { ScrollFade, StageDialogContent } from "@centfox-org/theme-ui/shared";
 import { useAnnotationModel, type AnnotationSessionRef } from "./useAnnotationModel";
 import type { MessageAnnotation } from "../../../../../shared/message-annotations";
 

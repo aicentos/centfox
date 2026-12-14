@@ -225,12 +225,12 @@ export function useMcpSettingsModel(options?: McpSettingsModelOptions): McpSetti
 			setOauthAuthByName({});
 			return;
 		}
-		const status = await window.astravia.mcp.authStatus(oauthNames);
+		const status = await window.centfox.mcp.authStatus(oauthNames);
 		setOauthAuthByName(status);
 	}, []);
 
 	useEffect(() => {
-		void window.astravia.mcp.get().then((loadedConfig) => {
+		void window.centfox.mcp.get().then((loadedConfig) => {
 			configRef.current = loadedConfig;
 			setConfig(loadedConfig);
 			setJsonText(JSON.stringify(loadedConfig, null, 2));
@@ -242,7 +242,7 @@ export function useMcpSettingsModel(options?: McpSettingsModelOptions): McpSetti
 		async (newConfig: McpConfigData) => {
 			setSaving(true);
 			try {
-				await window.astravia.mcp.set(newConfig);
+				await window.centfox.mcp.set(newConfig);
 				configRef.current = newConfig;
 				setConfig(newConfig);
 				setJsonText(JSON.stringify(newConfig, null, 2));
@@ -311,7 +311,7 @@ export function useMcpSettingsModel(options?: McpSettingsModelOptions): McpSetti
 				setSecretsDialogAuthorizing(true);
 				setOauthBusyName(targetName);
 				try {
-					await window.astravia.mcp.login(targetName, {
+					await window.centfox.mcp.login(targetName, {
 						url: next.url,
 						oauthClientId: next.oauthClientId,
 						oauthDeviceFlow: next.oauthDeviceFlow,
@@ -372,7 +372,7 @@ export function useMcpSettingsModel(options?: McpSettingsModelOptions): McpSetti
 		async (name: string) => {
 			setOauthBusyName(name);
 			try {
-				await window.astravia.mcp.login(name);
+				await window.centfox.mcp.login(name);
 				if (config) await refreshOAuthStatus(config);
 				recordSettingsUsage({ tab: "mcp", action: "updated", target: "oauth-login", value: name });
 			} finally {
@@ -386,7 +386,7 @@ export function useMcpSettingsModel(options?: McpSettingsModelOptions): McpSetti
 		async (name: string) => {
 			setOauthBusyName(name);
 			try {
-				await window.astravia.mcp.logout(name);
+				await window.centfox.mcp.logout(name);
 				if (config) await refreshOAuthStatus(config);
 				recordSettingsUsage({ tab: "mcp", action: "updated", target: "oauth-logout", value: name });
 			} finally {
@@ -536,7 +536,7 @@ export function useMcpSettingsModel(options?: McpSettingsModelOptions): McpSetti
 			// 删除配置时一并清掉 OAuth 凭证，避免残留 token
 			if (existing && serverUsesOAuth(name, existing)) {
 				try {
-					await window.astravia.mcp.logout(name);
+					await window.centfox.mcp.logout(name);
 				} catch {
 					// best-effort
 				}
@@ -819,7 +819,7 @@ function formToServer(form: McpServerFormState): McpServerConfigData {
  */
 async function recordMcpAbilityInstall(name: string, options: McpAbilityInstallOptions | undefined): Promise<void> {
 	if (!options?.abilityVersion?.trim()) return;
-	await window.astravia.abilities.recordMcpInstall(name, options.abilityVersion, {
+	await window.centfox.abilities.recordMcpInstall(name, options.abilityVersion, {
 		...(options.origin ? { origin: options.origin } : {}),
 		...(options.configVersion ? { configVersion: options.configVersion } : {}),
 		...(options.catalogId ? { catalogId: options.catalogId } : {}),

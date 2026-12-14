@@ -1,5 +1,5 @@
-import type { TeamSessionDocument, TeamSessionStateRecord } from "@astravia/agent-team";
-import type { RuntimeHost } from "@astravia/runtime-core";
+import type { TeamSessionDocument, TeamSessionStateRecord } from "@centfox/agent-team";
+import type { RuntimeHost } from "@centfox/runtime-core";
 import type { ConversationOwnershipCatalogPort } from "../conversations/conversation-ownership-catalog.js";
 import { TeamOperationQueue } from "./team-operation-queue.js";
 import { registerAgentTeamSessionOwnership } from "./team-ownership-backfill.js";

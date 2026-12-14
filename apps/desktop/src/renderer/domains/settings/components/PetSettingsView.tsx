@@ -1,7 +1,7 @@
 import {
 	PetActionGalleryView,
 	PetSettingsView as ThemePetSettingsView,
-} from "@astravia-org/theme-ui/settings";
+} from "@centfox-org/theme-ui/settings";
 import { SettingsAiAssist } from "../ai-assist";
 import { SETTINGS_SECTION } from "../registry";
 import type { PetSettingsModel } from "./usePetSettingsModel";

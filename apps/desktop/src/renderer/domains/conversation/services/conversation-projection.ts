@@ -1,6 +1,6 @@
-import type { AssistantMessage } from "@astravia/ai";
-import type { ConversationToolExecutionEvent } from "@astravia/runtime-core/conversation";
-import type { RuntimeToolResult } from "@astravia/runtime-core/kernel";
+import type { AssistantMessage } from "@centfox/ai";
+import type { ConversationToolExecutionEvent } from "@centfox/runtime-core/conversation";
+import type { RuntimeToolResult } from "@centfox/runtime-core/kernel";
 import type { DesktopTeamToolExecutionEvent } from "@preload/api-types/team-conversation-display";
 import {
 	type ConversationMessageEventState,

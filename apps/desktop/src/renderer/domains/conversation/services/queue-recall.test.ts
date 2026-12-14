@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { RuntimeRecalledQueuedMessage } from "@astravia/runtime-core";
+import type { RuntimeRecalledQueuedMessage } from "@centfox/runtime-core";
 import { conversationFeedAtom } from "@shared/store/atoms";
 import { createConversationFeedState } from "@shared/store/chat-atoms";
 import { createStore } from "jotai";

@@ -1,5 +1,5 @@
-import { providerAuthenticationError } from "@astravia/ai";
-import type { RuntimeHostSession } from "@astravia/runtime-core";
+import { providerAuthenticationError } from "@centfox/ai";
+import type { RuntimeHostSession } from "@centfox/runtime-core";
 import { createCodingAgentExtensionSessionViewFromSource } from "../../adapters/extensions/runtime-session-view-adapter.js";
 import { collectEntriesForBranchSummary, generateBranchSummary } from "../../compaction/index.js";
 import type { SessionBeforeTreeResult, TreePreparation } from "../../extensions/index.js";

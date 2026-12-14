@@ -1,5 +1,5 @@
 {
-	"name": "@astravia/runtime-core",
+	"name": "@centfox/runtime-core",
 	"version": "0.0.1",
 	"type": "module",
 	"main": "./dist/index.js",
@@ -49,8 +49,8 @@
 		"test": "bun ../../scripts/quality/run-vitest.mjs --run --config vitest.config.ts"
 	},
 	"dependencies": {
-		"@astravia/agent-core": "workspace:*",
-		"@astravia/ai": "workspace:*"
+		"@centfox/agent-core": "workspace:*",
+		"@centfox/ai": "workspace:*"
 	},
 	"devDependencies": {
 		"typescript": "^5.9.2",

@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { ButtonGroup, ButtonGroupItem, cn } from "@astravia-org/ui";
+import { ButtonGroup, ButtonGroupItem, cn } from "@centfox-org/ui";
 import { SettingSection, type SettingSectionMeta, settingRowDividerClass } from "./SettingChrome";
 
 export interface ArchivedProjectRowView {

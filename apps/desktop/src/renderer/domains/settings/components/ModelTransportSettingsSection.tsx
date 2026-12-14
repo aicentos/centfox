@@ -1,4 +1,4 @@
-import { MotionSelect, SettingRow, SettingSection } from "@astravia-org/theme-ui/settings";
+import { MotionSelect, SettingRow, SettingSection } from "@centfox-org/theme-ui/settings";
 import { SETTINGS_SECTION } from "../registry";
 import type { ModelTransportSettingsModel } from "./useModelTransportSettingsModel";
 

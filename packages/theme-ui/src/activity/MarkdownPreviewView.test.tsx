@@ -68,9 +68,9 @@ describe("MarkdownPreviewView", () => {
 	it("renders a centered banner written as inline HTML", async () => {
 		const content = [
 			'<p align="center">',
-			'  <img src="docs/assets/banner-zh.webp" alt="Astravia 星轨">',
+			'  <img src="docs/assets/banner-zh.webp" alt="Centfox 星轨">',
 			"</p>",
-			'<h1 align="center">Astravia · 星轨</h1>',
+			'<h1 align="center">Centfox · 星轨</h1>',
 		].join("\n");
 		const { container } = render(
 			<MarkdownPreviewView content={content} theme="light" onOpenExternal={() => {}} allowInlineHtml />,
@@ -80,9 +80,9 @@ describe("MarkdownPreviewView", () => {
 		const image = container.querySelector("img");
 		expect(image).not.toBeNull();
 		expect(image?.getAttribute("src")).toBe("docs/assets/banner-zh.webp");
-		expect(image?.getAttribute("alt")).toBe("Astravia 星轨");
+		expect(image?.getAttribute("alt")).toBe("Centfox 星轨");
 		expect(container.querySelector("p")?.className).toContain("text-center");
-		expect(container.querySelector("h1")?.textContent).toBe("Astravia · 星轨");
+		expect(container.querySelector("h1")?.textContent).toBe("Centfox · 星轨");
 		expect(container.querySelector("h1")?.className).toContain("text-center");
 	});
 
@@ -130,17 +130,17 @@ describe("MarkdownPreviewView", () => {
 			'  <img src="docs/assets/banner-zh.webp" alt="banner">',
 			'</p>',
 			"",
-			'<h1 align="center">Astravia · title</h1>',
+			'<h1 align="center">Centfox · title</h1>',
 			"",
 			'<p align="center">',
-			'  <a href="https://www.astravia.dev"><img src="https://img.shields.io/badge/site-0b7285" alt="site"></a>',
+			'  <a href="https://www.centfox.dev"><img src="https://img.shields.io/badge/site-0b7285" alt="site"></a>',
 			'  <a href="LICENSE"><img src="https://img.shields.io/badge/license-blue" alt="license"></a>',
 			'</p>',
 			"",
 			'<p align="center">',
 			"  <b>Chinese</b> ·",
 			'  <a href="README.md">English</a> ·',
-			'  <a href="https://docs.astravia.dev">Docs</a>',
+			'  <a href="https://docs.centfox.dev">Docs</a>',
 			'</p>',
 		].join("\n");
 		const { container } = render(
@@ -215,8 +215,8 @@ describe("MarkdownPreviewView", () => {
 	it("keeps a badge row on one line without per-image action buttons", async () => {
 		const content = [
 			'<p align="center">',
-			'  <a href="https://www.astravia.dev"><img src="https://img.shields.io/badge/site-0b7285" alt="site"></a>',
-			'  <a href="https://docs.astravia.dev"><img src="https://img.shields.io/badge/docs-f06449" alt="docs"></a>',
+			'  <a href="https://www.centfox.dev"><img src="https://img.shields.io/badge/site-0b7285" alt="site"></a>',
+			'  <a href="https://docs.centfox.dev"><img src="https://img.shields.io/badge/docs-f06449" alt="docs"></a>',
 			"</p>",
 		].join("\n");
 		const { container } = render(
@@ -277,7 +277,7 @@ describe("MarkdownPreviewView", () => {
 	it("keeps an unlinked badge in line with linked badges", async () => {
 		const content = [
 			'<p align="center">',
-			'  <a href="https://www.astravia.dev"><img src="https://img.shields.io/badge/site-0b7285" alt="site"></a>',
+			'  <a href="https://www.centfox.dev"><img src="https://img.shields.io/badge/site-0b7285" alt="site"></a>',
 			'  <img src="https://img.shields.io/badge/platform-lightgrey" alt="platform">',
 			"</p>",
 		].join("\n");

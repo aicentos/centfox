@@ -1,7 +1,7 @@
 /** Deterministic projection from Coding Agent messages to provider-facing LLM messages. */
 
-import type { AgentMessage } from "@astravia/agent-core";
-import type { Message } from "@astravia/ai";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { Message } from "@centfox/ai";
 import {
 	type BashExecutionMessage,
 	BRANCH_SUMMARY_PREFIX,

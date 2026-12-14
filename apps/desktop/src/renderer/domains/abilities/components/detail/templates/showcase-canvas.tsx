@@ -1,4 +1,4 @@
-import { cn } from "@astravia-org/ui";
+import { cn } from "@centfox-org/ui";
 import { useId, type JSX, type ReactNode } from "react";
 import type { AbilityShowcaseCanvas } from "@shared/lib/api";
 

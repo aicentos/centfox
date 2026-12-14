@@ -2,7 +2,7 @@ import {
 	type CapabilityJsonValue,
 	FOUNDATION_NETWORK_CAPABILITIES,
 	parseCapabilityJsonValue,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 import { PLUGIN_CAPABILITY_PERMISSIONS, type PluginCapabilitySessionAccess } from "../types.js";
 
 export const pluginNetworkMethods = {

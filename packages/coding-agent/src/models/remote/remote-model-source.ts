@@ -1,4 +1,4 @@
-import type { Api, Model } from "@astravia/ai";
+import type { Api, Model } from "@centfox/ai";
 import { Value } from "@sinclair/typebox/value";
 import { type RemoteModelsResponse, RemoteModelsResponseSchema } from "../configuration/model-config-schema.js";
 

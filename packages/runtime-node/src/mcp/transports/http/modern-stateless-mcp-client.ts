@@ -1,5 +1,5 @@
-import type { McpClientHandle } from "@astravia/runtime-mcp/client";
-import { McpAuthRequiredError, McpInputRequiredError, McpTaskCreatedError } from "@astravia/runtime-mcp/client";
+import type { McpClientHandle } from "@centfox/runtime-mcp/client";
+import { McpAuthRequiredError, McpInputRequiredError, McpTaskCreatedError } from "@centfox/runtime-mcp/client";
 import type {
 	JsonRpcRequest,
 	JsonRpcResponse,
@@ -29,7 +29,7 @@ import type {
 	McpToolsListResult,
 	McpUpdateTaskParams,
 	McpUpdateTaskResult,
-} from "@astravia/runtime-mcp/protocol";
+} from "@centfox/runtime-mcp/protocol";
 import {
 	isMcpDiscoverResult,
 	isMcpPromptGetResult,
@@ -43,7 +43,7 @@ import {
 	isMcpToolsListResult,
 	MCP_SUBSCRIPTION_ID_META_KEY,
 	resolveMcpInputRequests,
-} from "@astravia/runtime-mcp/protocol";
+} from "@centfox/runtime-mcp/protocol";
 import type { OAuthClientProvider } from "@modelcontextprotocol/sdk/client/auth.js";
 import { runMcpMrtrRequest } from "../../interaction/mrtr-request-coordinator.js";
 import { CacheableMcpResultStore } from "./cacheable-result-store.js";

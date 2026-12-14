@@ -1,5 +1,5 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
-import { SettingRow, SettingSection } from "@astravia-org/theme-ui/plugin-ui";
+import { useTranslation } from "@centfox-org/plugin-sdk";
+import { SettingRow, SettingSection } from "@centfox-org/theme-ui/plugin-ui";
 import {
   Button,
   Select,
@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
   Switch,
-} from "@astravia-org/ui";
+} from "@centfox-org/ui";
 import { useCallback, useEffect, useState } from "react";
 import { getAiApi, getGitCommand } from "../git/runtime";
 import {
@@ -189,7 +189,7 @@ export function GitSettingsView(): JSX.Element {
             <SelectTrigger className="w-56">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent data-astravia-plugin-root="git">
+            <SelectContent data-centfox-plugin-root="git">
               <SelectItem value={FOLLOW_DEFAULT}>
                 {t("settings.modelDefault")}
               </SelectItem>
@@ -254,7 +254,7 @@ export function GitSettingsView(): JSX.Element {
             <SelectTrigger className="w-56">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent data-astravia-plugin-root="git">
+            <SelectContent data-centfox-plugin-root="git">
               <SelectItem value="all">{t("settings.turnReviewAll")}</SelectItem>
               <SelectItem value="git">
                 {t("settings.turnReviewGitOnly")}

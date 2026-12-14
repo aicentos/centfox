@@ -1,4 +1,4 @@
-import type { ThemeStorageValue } from "@astravia-org/theme-sdk";
+import type { ThemeStorageValue } from "@centfox-org/theme-sdk";
 import { z } from "zod";
 import type { CultivationHistory, CultivationSnapshot } from "../types";
 

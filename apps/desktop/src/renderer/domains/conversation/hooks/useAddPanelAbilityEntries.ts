@@ -1,4 +1,4 @@
-import { isSkillVisibleOnSurface } from "@astravia-org/capability-sdk";
+import { isSkillVisibleOnSurface } from "@centfox-org/capability-sdk";
 import { isAbilityListedInDiscover, isAbilityListedInPersonal } from "@domains/abilities/lib/ability-catalog-query";
 import { localizeMarketAbility } from "@domains/abilities/lib/ability-presentation";
 import {
@@ -46,14 +46,14 @@ async function loadLocalAbilityState(): Promise<{
 	marketplace: OpenMarketplaceCatalog | null;
 }> {
 	const [ledger, skillManifest, skills, plugins, mcp, marketplace] = await Promise.all([
-		window.astravia.abilities.getLedger(),
-		window.astravia.skills.getMarketManifest(),
-		window.astravia.skills.list(),
-		window.astravia.plugins?.listAll?.() ?? Promise.resolve([]),
+		window.centfox.abilities.getLedger(),
+		window.centfox.skills.getMarketManifest(),
+		window.centfox.skills.list(),
+		window.centfox.plugins?.listAll?.() ?? Promise.resolve([]),
 		// 宿主缺 mcp 命名空间时按空配置处理：面板是「顺手插东西」的地方，不该因此崩掉。
-		window.astravia.mcp?.get?.() ?? Promise.resolve({ mcpServers: {} }),
+		window.centfox.mcp?.get?.() ?? Promise.resolve({ mcpServers: {} }),
 		// 市场快照读不到（首次启动、源未同步）时按空目录处理：面板仍能用本地安装态。
-		window.astravia.abilities
+		window.centfox.abilities
 			.listOpenMarketplaces()
 			.catch(() => null),
 	]);
@@ -133,7 +133,7 @@ function isFromMarket(item: AbilityItem): boolean {
  * - `connected` / `installed` / `mine`：本地 MCP server、本地插件、用户自己的技能。
  */
 function groupOf(item: AbilityItem): string {
-	// 「内置」优先：能力页把 skill-presets、**系统插件**、内置 MCP 预设都算 Astravia 内置，
+	// 「内置」优先：能力页把 skill-presets、**系统插件**、内置 MCP 预设都算 Centfox 内置，
 	// 面板必须同口径——否则随 App 分发的十几个系统插件会被当成第三方扩展。
 	// 随 App 分发的技能只有 `skillSource === "builtin"` / provenance `builtin` 这一种标记，
 	// 不认它就会全部落进「我的」，和用户自己装的技能混成一堆。

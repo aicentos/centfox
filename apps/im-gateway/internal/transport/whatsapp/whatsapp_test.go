@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"astravia-im-gateway/internal/transport"
+	"centfox-im-gateway/internal/transport"
 )
 
 func TestNewRequiresStatePath(t *testing.T) {

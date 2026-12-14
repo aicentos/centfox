@@ -1,5 +1,5 @@
-import { createRuntimeObservationPublisher, type RuntimeObservationRecord } from "@astravia/runtime-core";
-import type { RuntimeSnapshotAcquireContext, RuntimeToolDefinition } from "@astravia/runtime-core/kernel";
+import { createRuntimeObservationPublisher, type RuntimeObservationRecord } from "@centfox/runtime-core";
+import type { RuntimeSnapshotAcquireContext, RuntimeToolDefinition } from "@centfox/runtime-core/kernel";
 import { describe, expect, it } from "vitest";
 import {
 	CODING_TOOL_AVAILABILITY_ERROR_CODES,

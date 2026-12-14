@@ -1,6 +1,6 @@
-import { parseProjectLocation } from "@astravia/ssh-transport/project-uri";
-import { useThemeSurface } from "@astravia-org/theme-sdk/appearance";
-import { RemoteSessionBadgeView } from "@astravia-org/theme-ui/chat";
+import { parseProjectLocation } from "@centfox/ssh-transport/project-uri";
+import { useThemeSurface } from "@centfox-org/theme-sdk/appearance";
+import { RemoteSessionBadgeView } from "@centfox-org/theme-ui/chat";
 import { useSshHost } from "@shared/hooks/useSshHost";
 import {
 	activeSessionAtom,

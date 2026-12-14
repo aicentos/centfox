@@ -5,7 +5,7 @@
  * Requires: npm install in this directory
  */
 
-import type { ExtensionAPI } from "@astravia/coding-agent";
+import type { ExtensionAPI } from "@centfox/coding-agent";
 import { Type } from "@sinclair/typebox";
 import ms from "ms";
 

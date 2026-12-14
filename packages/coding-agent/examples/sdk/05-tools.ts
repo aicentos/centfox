@@ -7,7 +7,7 @@
  * the Session cwd inside the product composition.
  */
 
-import { createCodingAgentSession } from "@astravia/coding-agent/sdk";
+import { createCodingAgentSession } from "@centfox/coding-agent/sdk";
 
 // Read-only mode (no edit/write)
 await createCodingAgentSession({

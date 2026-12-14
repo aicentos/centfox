@@ -1,11 +1,11 @@
-import type { AgentMessage, ThinkingLevel } from "@astravia/agent-core";
-import type { Api, Model } from "@astravia/ai";
+import type { AgentMessage, ThinkingLevel } from "@centfox/agent-core";
+import type { Api, Model } from "@centfox/ai";
 import type {
 	PromptRequest,
 	RuntimeExecutionObservationEvent,
 	RuntimeSessionExecutionObservation,
 	RuntimeSessionState,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 import { describe, expect, it, vi } from "vitest";
 import type {
 	CodingAgentSdkSessionCapabilityPort,

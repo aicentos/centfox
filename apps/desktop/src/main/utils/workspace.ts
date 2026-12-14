@@ -1,10 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { getAstraviaHomePath } from "@astravia/action-rpc";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
 
-const CONFIG_PATH = join(getAstraviaHomePath(), "desktop-config.json");
-const DEFAULT_WORKSPACE_PATH = join(getAstraviaHomePath(), "workspace");
+const CONFIG_PATH = join(getCentfoxHomePath(), "desktop-config.json");
+const DEFAULT_WORKSPACE_PATH = join(getCentfoxHomePath(), "workspace");
 
 function expandTilde(p: string): string {
 	if (p.startsWith("~/") || p === "~") {

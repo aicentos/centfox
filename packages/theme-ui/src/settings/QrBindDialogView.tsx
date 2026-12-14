@@ -7,7 +7,7 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@astravia-org/ui";
+} from "@centfox-org/ui";
 
 /**
  * Shared QR device-binding dialog.

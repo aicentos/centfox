@@ -5,7 +5,7 @@ import {
 	DefaultSessionRowView,
 	type DefaultSessionRowViewProps,
 	SessionRowView,
-} from "@astravia-org/theme-ui/project";
+} from "@centfox-org/theme-ui/project";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 afterEach(cleanup);

@@ -1,8 +1,8 @@
 import { type JSX, type ReactNode, createElement, memo, useCallback, useLayoutEffect, useMemo, useRef } from "react";
 import { type PrimitiveAtom, atom, useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useTranslation } from "react-i18next";
-import { type HeaderActionBarItem, HeaderActionBarView, type HeaderActionZone } from "@astravia-org/theme-ui/chat";
-import type { PluginHeaderActionContext, PluginHeaderActionSurface } from "@astravia-org/plugin-sdk";
+import { type HeaderActionBarItem, HeaderActionBarView, type HeaderActionZone } from "@centfox-org/theme-ui/chat";
+import type { PluginHeaderActionContext, PluginHeaderActionSurface } from "@centfox-org/plugin-sdk";
 import { HeaderSlot } from "@domains/plugins/components/WorkspaceViewHeaderSlot";
 import { type RegisteredHeaderAction, pluginHeaderActionsAtom } from "@shared/store/plugin-atoms";
 import { DEFAULT_TOP_ACTIONS_BY_SURFACE, MAX_TOP_ACTIONS, moveHeaderAction, resolveHeaderLayout } from "./layout";

@@ -1,5 +1,5 @@
-import type { ToolPhase } from "@astravia/agent-core";
-import type { AssistantMessageEvent, CacheUsageReporting } from "@astravia/ai";
+import type { ToolPhase } from "@centfox/agent-core";
+import type { AssistantMessageEvent, CacheUsageReporting } from "@centfox/ai";
 import type { RuntimeEventSource, SessionError } from "./contracts.js";
 import type { RuntimeFailure } from "./failure-contract.js";
 import type { SessionExtensionObservation } from "./session-extensions/contracts.js";

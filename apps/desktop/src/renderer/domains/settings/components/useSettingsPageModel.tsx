@@ -9,8 +9,8 @@ import {
 	pageHeaderTitleHiddenAtom,
 	type SettingsTab,
 } from "@shared/store/atoms";
-import { ButtonGroup, ButtonGroupItem } from "@astravia-org/ui/button-group";
-import { chromeButtonGroupVariant } from "@astravia-org/theme-ui/shared";
+import { ButtonGroup, ButtonGroupItem } from "@centfox-org/ui/button-group";
+import { chromeButtonGroupVariant } from "@centfox-org/theme-ui/shared";
 import { authUserAtom } from "@shared/store/auth-atoms";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useEffect, useMemo, useRef } from "react";

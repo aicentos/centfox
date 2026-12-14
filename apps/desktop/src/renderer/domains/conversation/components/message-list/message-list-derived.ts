@@ -1,4 +1,4 @@
-import type { Usage } from "@astravia/ai/protocol";
+import type { Usage } from "@centfox/ai/protocol";
 import type { ChatConversationItem } from "@shared/store/atoms";
 
 /** User-message identity that drives model-switch banners; ignores streaming assistant ticks. */

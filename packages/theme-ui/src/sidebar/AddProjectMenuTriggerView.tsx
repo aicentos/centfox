@@ -1,4 +1,4 @@
-import { Button } from "@astravia-org/ui/button";
+import { Button } from "@centfox-org/ui/button";
 import { forwardRef, type ComponentPropsWithoutRef, type JSX } from "react";
 import { SidebarSectionActionButton } from "./SidebarSectionActionButton";
 

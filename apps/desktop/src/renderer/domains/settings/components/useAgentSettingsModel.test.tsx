@@ -13,7 +13,7 @@ function installVetta(config: Record<string, unknown>) {
 	const set = async (patch: Record<string, unknown>) => {
 		Object.assign(saved, patch);
 	};
-	Object.defineProperty(window, "astravia", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: {
 			session: {

@@ -1,5 +1,5 @@
-import { useThemeModule } from "@astravia-org/theme-sdk";
-import type { ThemeStorage } from "@astravia-org/theme-sdk/storage";
+import { useThemeModule } from "@centfox-org/theme-sdk";
+import type { ThemeStorage } from "@centfox-org/theme-sdk/storage";
 import { useMemo, useSyncExternalStore } from "react";
 import { createThemeStorage, getThemeStorageRevision } from "./themeStorageClient";
 

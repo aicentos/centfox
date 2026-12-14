@@ -1,5 +1,5 @@
-import type { AssistantMessage } from "@astravia/ai";
-import type { HistoryEntry } from "@astravia/runtime-core";
+import type { AssistantMessage } from "@centfox/ai";
+import type { HistoryEntry } from "@centfox/runtime-core";
 import { describe, expect, it } from "vitest";
 import { fullHistoryToChat } from "./chat-service";
 

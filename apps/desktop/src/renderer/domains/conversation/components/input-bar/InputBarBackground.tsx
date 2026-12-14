@@ -1,2 +1,2 @@
-export type { InputBarBackgroundProps } from "@astravia-org/theme-ui/chat";
-export { InputBarBackground } from "@astravia-org/theme-ui/chat/InputBarBackground";
+export type { InputBarBackgroundProps } from "@centfox-org/theme-ui/chat";
+export { InputBarBackground } from "@centfox-org/theme-ui/chat/InputBarBackground";

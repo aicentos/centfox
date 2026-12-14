@@ -1,5 +1,5 @@
 import { useState, type JSX } from "react";
-import { Button } from "@astravia-org/ui";
+import { Button } from "@centfox-org/ui";
 import { McpDefaultIcon } from "./McpDefaultIcon";
 import type { SettingSectionMeta } from "./SettingChrome";
 

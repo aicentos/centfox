@@ -1,8 +1,8 @@
 import type {
 	CodingAgentHistoricalSessionIncompatibilityCode,
 	CodingAgentHistoricalSessionMigrationIncompatible,
-} from "@astravia/coding-agent/historical-sessions";
-import type { RpcSessionIncompatibilityFailure } from "@astravia/coding-agent/rpc";
+} from "@centfox/coding-agent/historical-sessions";
+import type { RpcSessionIncompatibilityFailure } from "@centfox/coding-agent/rpc";
 
 export class SessionCompatibilityError extends Error {
 	readonly errorCode: CodingAgentHistoricalSessionIncompatibilityCode;

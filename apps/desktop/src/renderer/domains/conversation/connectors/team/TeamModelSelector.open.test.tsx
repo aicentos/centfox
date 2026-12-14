@@ -114,7 +114,7 @@ function model(overrides: Record<string, unknown> = {}) {
 		modelKey: "openai/gpt-5",
 		reasoning: undefined,
 		members: [
-			{ id: "leader", name: "Astravia", handle: "astravia" },
+			{ id: "leader", name: "Centfox", handle: "centfox" },
 			{ id: "member", name: "Researcher", handle: "researcher" },
 		],
 		...overrides,

@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { getAstraviaHomePath } from "@astravia/action-rpc";
-import { atomicWriteJSON } from "@astravia/toolkit/atomic-write";
-import type { Disposable } from "@astravia-org/capability-sdk";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
+import { atomicWriteJSON } from "@centfox/toolkit/atomic-write";
+import type { Disposable } from "@centfox-org/capability-sdk";
 import type { CredentialVault } from "../credentials/credential-vault.js";
 import { getDesktopCredentialVault } from "../credentials/desktop-credential-vault.js";
 import { getAppLogger } from "../logger.js";
@@ -19,7 +19,7 @@ import {
  * 自定义「OpenAI 兼容」图片服务的持久化与注册。
  *
  * - 非机密字段（名称、Base URL、模型名、能力开关）存
- *   `~/.astravia/desktop-app/custom-image-providers.json`。
+ *   `~/.centfox/desktop-app/custom-image-providers.json`。
  * - API Key 只进 CredentialVault（Electron safeStorage 加密），命名空间 `image-providers`；
  *   永远不写进上面的 JSON、不经 `desktop-config.json`、不回传给渲染进程（列表只给 `hasApiKey`）。
  */
@@ -134,7 +134,7 @@ export class CustomImageProviderManager {
 		private readonly artifacts: MediaArtifactStore,
 		private readonly options: CustomImageProviderManagerOptions,
 	) {
-		this.storePath = options.storePath ?? join(getAstraviaHomePath(), "desktop-app", STORE_FILE_NAME);
+		this.storePath = options.storePath ?? join(getCentfoxHomePath(), "desktop-app", STORE_FILE_NAME);
 		this.vault = options.vault ?? getDesktopCredentialVault();
 		this.entries = this.readStore();
 		for (const entry of this.entries) this.register(entry);

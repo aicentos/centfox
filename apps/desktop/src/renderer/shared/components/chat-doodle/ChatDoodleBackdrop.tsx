@@ -1,4 +1,4 @@
-import { NEW_SESSION_TEXTURE_MASK } from "@astravia-org/theme-ui/chat/NewSessionBackground";
+import { NEW_SESSION_TEXTURE_MASK } from "@centfox-org/theme-ui/chat/NewSessionBackground";
 import { type JSX, type RefObject, useId, useLayoutEffect, useRef, useState } from "react";
 
 /**

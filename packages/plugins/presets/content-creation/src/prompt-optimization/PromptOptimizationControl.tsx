@@ -1,5 +1,5 @@
-import { ModelPicker, useTranslation } from "@astravia-org/plugin-sdk";
-import { Button, Popover, PopoverContent, PopoverTrigger } from "@astravia-org/ui";
+import { ModelPicker, useTranslation } from "@centfox-org/plugin-sdk";
+import { Button, Popover, PopoverContent, PopoverTrigger } from "@centfox-org/ui";
 import { useState } from "react";
 
 export interface PromptOptimizationControlProps {
@@ -42,7 +42,7 @@ export function PromptOptimizationControl({
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent
-				data-astravia-plugin-root="content-creation"
+				data-centfox-plugin-root="content-creation"
 				align="end"
 				side="bottom"
 				className="w-72"

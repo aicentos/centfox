@@ -27,7 +27,7 @@ function isVisit(value: unknown): value is RecentSessionVisit {
 }
 
 export const recentSessionVisitsAtom = atomWithStorage<readonly RecentSessionVisit[]>(
-	"astravia-recent-session-visits",
+	"centfox-recent-session-visits",
 	[],
 	{
 		...storage,

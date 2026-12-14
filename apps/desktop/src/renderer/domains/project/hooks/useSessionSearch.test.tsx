@@ -35,7 +35,7 @@ describe("useSessionSearch", () => {
 			emit: (event: DesktopSessionSearchEvent) => void;
 			cancel: ReturnType<typeof vi.fn>;
 		}[] = [];
-		vi.stubGlobal("astravia", {
+		vi.stubGlobal("centfox", {
 			session: {
 				searchSessions: (request: DesktopSessionSearchRequest, emit: (event: DesktopSessionSearchEvent) => void) => {
 					const cancel = vi.fn();

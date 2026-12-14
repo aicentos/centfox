@@ -1,7 +1,7 @@
 import type { PermissionKind, PermissionStatus, PermissionsSnapshot } from "@preload/api";
 import { isMac } from "@shared/lib/platform";
 import { cn } from "@shared/lib/utils";
-import { Button } from "@astravia-org/ui/button";
+import { Button } from "@centfox-org/ui/button";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -50,7 +50,7 @@ export function PermissionsStep(): JSX.Element {
 
 	const refresh = useCallback(async () => {
 		try {
-			setSnapshot(await window.astravia.permissions.checkAll());
+			setSnapshot(await window.centfox.permissions.checkAll());
 			setError(null);
 		} catch (err) {
 			setError(err instanceof Error ? err.message : String(err));
@@ -68,7 +68,7 @@ export function PermissionsStep(): JSX.Element {
 
 	const openPane = useCallback(async (kind: PermissionKind) => {
 		try {
-			await window.astravia.permissions.openPane(kind);
+			await window.centfox.permissions.openPane(kind);
 		} catch (err) {
 			setError(err instanceof Error ? err.message : String(err));
 		}
@@ -76,7 +76,7 @@ export function PermissionsStep(): JSX.Element {
 
 	const openComputerUse = useCallback(async () => {
 		try {
-			await window.astravia.appshot.openOnboarding();
+			await window.centfox.appshot.openOnboarding();
 		} catch (err) {
 			setError(err instanceof Error ? err.message : String(err));
 		}

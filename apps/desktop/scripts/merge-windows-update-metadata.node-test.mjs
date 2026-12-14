@@ -23,10 +23,10 @@ function metadata(version, fileName) {
 }
 
 async function createReleaseDir({ arm64Version = "1.2.3" } = {}) {
-	const releaseDir = await mkdtemp(join(tmpdir(), "astravia-win-merge-test-"));
+	const releaseDir = await mkdtemp(join(tmpdir(), "centfox-win-merge-test-"));
 	temporaryRoots.push(releaseDir);
-	await writeFile(join(releaseDir, "latest-win-arm64.yml"), metadata(arm64Version, "Astravia-1.2.3-win-arm64.exe"));
-	await writeFile(join(releaseDir, "latest-win-x64.yml"), metadata("1.2.3", "Astravia-1.2.3-win-x64.exe"));
+	await writeFile(join(releaseDir, "latest-win-arm64.yml"), metadata(arm64Version, "Centfox-1.2.3-win-arm64.exe"));
+	await writeFile(join(releaseDir, "latest-win-x64.yml"), metadata("1.2.3", "Centfox-1.2.3-win-x64.exe"));
 	return releaseDir;
 }
 
@@ -39,10 +39,10 @@ test("merges per-architecture Windows metadata into latest.yml with x64 as the p
 	assert.equal(written.version, "1.2.3");
 	assert.deepEqual(
 		written.files.map((file) => file.url),
-		["Astravia-1.2.3-win-x64.exe", "Astravia-1.2.3-win-arm64.exe"],
+		["Centfox-1.2.3-win-x64.exe", "Centfox-1.2.3-win-arm64.exe"],
 	);
-	assert.equal(written.path, "Astravia-1.2.3-win-x64.exe");
-	assert.equal(written.sha512, "Astravia-1.2.3-win-x64.exe-hash");
+	assert.equal(written.path, "Centfox-1.2.3-win-x64.exe");
+	assert.equal(written.sha512, "Centfox-1.2.3-win-x64.exe-hash");
 	assert.deepEqual(await readdir(releaseDir), ["latest.yml"]);
 });
 
@@ -52,9 +52,9 @@ test("rejects Windows metadata built from different versions", async () => {
 });
 
 test("leaves an already merged latest.yml alone", async () => {
-	const releaseDir = await mkdtemp(join(tmpdir(), "astravia-win-merge-test-"));
+	const releaseDir = await mkdtemp(join(tmpdir(), "centfox-win-merge-test-"));
 	temporaryRoots.push(releaseDir);
-	await writeFile(join(releaseDir, "latest.yml"), metadata("1.2.3", "Astravia-1.2.3-win-x64.exe"));
+	await writeFile(join(releaseDir, "latest.yml"), metadata("1.2.3", "Centfox-1.2.3-win-x64.exe"));
 	assert.equal(await mergeWindowsUpdateMetadata({ releaseDir }), null);
 	assert.deepEqual(await readdir(releaseDir), ["latest.yml"]);
 });

@@ -1,10 +1,10 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { getAstraviaHomePath } from "@astravia/action-rpc";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
 import type { RequestFileInfo } from "../preload/api.js";
 
-const DEBUG_BASE = join(getAstraviaHomePath(), "debug");
+const DEBUG_BASE = join(getCentfoxHomePath(), "debug");
 
 export function getDebugBasePath(): string {
 	return DEBUG_BASE;

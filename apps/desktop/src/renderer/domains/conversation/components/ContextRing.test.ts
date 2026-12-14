@@ -35,7 +35,7 @@ vi.mock("react-i18next", () => ({
 	useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }),
 }));
 
-vi.mock("@astravia-org/theme-ui/chat/ContextRingView", () => ({
+vi.mock("@centfox-org/theme-ui/chat/ContextRingView", () => ({
 	ContextRingView: () => createElement("span", { "data-testid": "context-ring-view" }),
 }));
 

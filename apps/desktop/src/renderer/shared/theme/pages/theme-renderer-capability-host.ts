@@ -1,4 +1,4 @@
-import type { CapabilityAccessSessionFactory } from "@astravia-org/capability-sdk";
+import type { CapabilityAccessSessionFactory } from "@centfox-org/capability-sdk";
 import { rendererCapabilityHost } from "@shared/capabilities/renderer-capability-host";
 import {
 	createThemeRendererHostedRouteSession,

@@ -1,4 +1,4 @@
-import type { CodingAgentGoalState } from "@astravia/coding-agent/session-extensions";
+import type { CodingAgentGoalState } from "@centfox/coding-agent/session-extensions";
 
 export interface StartedSessionGoal {
 	readonly sessionId: string;

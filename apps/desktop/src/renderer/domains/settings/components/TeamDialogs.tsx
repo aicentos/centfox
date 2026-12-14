@@ -1,7 +1,7 @@
 import {
 	CreateTeamDialogView,
 	JoinTeamDialogView,
-} from "@astravia-org/theme-ui/settings";
+} from "@centfox-org/theme-ui/settings";
 import type { TeamSettingsLabels } from "./useTeamSettingsModel";
 
 export function CreateTeamDialog({

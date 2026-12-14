@@ -2,9 +2,9 @@ import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { getAstraviaHomePath } from "@astravia/action-rpc";
-import type { SshHost } from "@astravia/ssh-transport";
-import { atomicWriteJSON, atomicWriteJSONAsync } from "@astravia/toolkit/atomic-write";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
+import type { SshHost } from "@centfox/ssh-transport";
+import { atomicWriteJSON, atomicWriteJSONAsync } from "@centfox/toolkit/atomic-write";
 import { normalizeAppIconId } from "../../shared/app-icon.js";
 import { isLanguagePreference, type LanguagePreference } from "../../shared/i18n/config.js";
 import {
@@ -26,8 +26,8 @@ export interface ProjectEntry {
 
 /** 实验性功能开关分组（设置页「Agent配置 → 扩展功能」）。新增实验项只加一个键。 */
 export interface ExperimentalConfig {
-	/** Astravia CLI 提示词：开启后仅注入桌面端对话会话。缺省开。 */
-	astraviaCli?: boolean;
+	/** Centfox CLI 提示词：开启后仅注入桌面端对话会话。缺省开。 */
+	centfoxCli?: boolean;
 	/** 输入预测：每轮正常回答后预测用户下一个可能输入的 prompt。缺省关。 */
 	promptPrediction?: boolean;
 	/** 适配通用 Agent Skill。缺省开。 */
@@ -51,8 +51,8 @@ export interface DesktopConfig {
 	workspacePath: string;
 	defaultExecutionMode: "sandbox" | "full-access";
 	debugMode?: boolean;
-	astraviaAppPath?: string;
-	astraviaCliAppPath?: string;
+	centfoxAppPath?: string;
+	centfoxCliAppPath?: string;
 	notificationsEnabled?: boolean;
 	notificationPreferences: DesktopNotificationPreferences;
 	/** 对话里的网址链接默认在哪打开（设置 → 通用）。缺省 builtin，即右侧活动面板的内置浏览器。 */
@@ -158,34 +158,34 @@ export interface KnowledgeBaseConfig {
 	ocrConcurrency?: number;
 }
 
-export const DEFAULT_CONVERSATION_CWD = join(getAstraviaHomePath(), "conversation");
-export const DEFAULT_CONVERSATION_SESSION_DIR = join(DEFAULT_CONVERSATION_CWD, ".astravia", "sessions");
-export const DEFAULT_IM_CONVERSATION_CWD = join(getAstraviaHomePath(), "im-gateway", "conversation");
-export const DEFAULT_IM_CONVERSATION_SESSION_DIR = join(DEFAULT_IM_CONVERSATION_CWD, ".astravia", "sessions");
-export const KB_PROCESSING_CWD = join(getAstraviaHomePath(), "knowledges", "processing_records");
-export const KB_PROCESSING_SESSION_DIR = join(KB_PROCESSING_CWD, ".astravia", "sessions");
+export const DEFAULT_CONVERSATION_CWD = join(getCentfoxHomePath(), "conversation");
+export const DEFAULT_CONVERSATION_SESSION_DIR = join(DEFAULT_CONVERSATION_CWD, ".centfox", "sessions");
+export const DEFAULT_IM_CONVERSATION_CWD = join(getCentfoxHomePath(), "im-gateway", "conversation");
+export const DEFAULT_IM_CONVERSATION_SESSION_DIR = join(DEFAULT_IM_CONVERSATION_CWD, ".centfox", "sessions");
+export const KB_PROCESSING_CWD = join(getCentfoxHomePath(), "knowledges", "processing_records");
+export const KB_PROCESSING_SESSION_DIR = join(KB_PROCESSING_CWD, ".centfox", "sessions");
 
-const CONFIG_PATH = join(getAstraviaHomePath(), "desktop-config.json");
+const CONFIG_PATH = join(getCentfoxHomePath(), "desktop-config.json");
 /**
  * SSH 主机单独成文件，而不是 desktop-config.json 的一个字段。
  *
- * 开发版与已安装的正式版共用 `~/.astravia`。0.5.58 及更早版本按自己的字段白名单整份重写
- * desktop-config.json，不认识的 sshHosts 随之消失——它们被 astravia:// 链接、通知之类
+ * 开发版与已安装的正式版共用 `~/.centfox`。0.5.58 及更早版本按自己的字段白名单整份重写
+ * desktop-config.json，不认识的 sshHosts 随之消失——它们被 centfox:// 链接、通知之类
  * 顺手拉起一次就够了，写回代码里再怎么保留未知字段也管不到已经发出去的旧版本。
  * 旧版本不知道这个文件，也就碰不到它。
  */
-const SSH_HOSTS_PATH = join(getAstraviaHomePath(), "ssh-hosts.json");
+const SSH_HOSTS_PATH = join(getCentfoxHomePath(), "ssh-hosts.json");
 const DEFAULT_CONFIG: DesktopConfig = {
 	schemaVersion: DESKTOP_CONFIG_SCHEMA_VERSION,
 	projects: [],
 	archivedProjects: [],
-	workspacePath: join(getAstraviaHomePath(), "workspace"),
+	workspacePath: join(getCentfoxHomePath(), "workspace"),
 	defaultExecutionMode: "full-access",
 	defaultAgentMode: "work",
 	debugMode: false,
 	notificationsEnabled: true,
 	notificationPreferences: DEFAULT_NOTIFICATION_PREFERENCES,
-	experimental: { astraviaCli: true, agentSkills: true },
+	experimental: { centfoxCli: true, agentSkills: true },
 	proxy: { ...DEFAULT_PROXY_CONFIG },
 	imageGeneration: {},
 	shortcuts: { bindings: {} },
@@ -266,14 +266,14 @@ export function normalizeAppshot(value: unknown): AppshotConfig {
 export function normalizeExperimental(value: unknown): ExperimentalConfig {
 	if (typeof value !== "object" || value === null) {
 		return {
-			astraviaCli: true,
+			centfoxCli: true,
 			promptPrediction: false,
 			agentSkills: true,
 		};
 	}
 	const input = value as Record<string, unknown>;
 	return {
-		astraviaCli: typeof input.astraviaCli === "boolean" ? input.astraviaCli : true,
+		centfoxCli: typeof input.centfoxCli === "boolean" ? input.centfoxCli : true,
 		promptPrediction: typeof input.promptPrediction === "boolean" ? input.promptPrediction : false,
 		agentSkills: typeof input.agentSkills === "boolean" ? input.agentSkills : true,
 	};
@@ -396,8 +396,8 @@ function parseDesktopConfig(parsed: Record<string, unknown>): DesktopConfig {
 		// 兼容 0.x 的旧字段名 agentMode（当时语义是全局工作模式），老用户配置不丢。
 		defaultAgentMode: normalizeAgentMode(parsed.defaultAgentMode ?? parsed.agentMode),
 		debugMode: typeof parsed.debugMode === "boolean" ? parsed.debugMode : false,
-		astraviaAppPath: typeof parsed.astraviaAppPath === "string" ? parsed.astraviaAppPath : undefined,
-		astraviaCliAppPath: typeof parsed.astraviaCliAppPath === "string" ? parsed.astraviaCliAppPath : undefined,
+		centfoxAppPath: typeof parsed.centfoxAppPath === "string" ? parsed.centfoxAppPath : undefined,
+		centfoxCliAppPath: typeof parsed.centfoxCliAppPath === "string" ? parsed.centfoxCliAppPath : undefined,
 		notificationsEnabled: typeof parsed.notificationsEnabled === "boolean" ? parsed.notificationsEnabled : true,
 		notificationPreferences: normalizeNotificationPreferences(parsed.notificationPreferences),
 		linkOpenTarget: normalizeLinkOpenTarget(parsed.linkOpenTarget),
@@ -644,12 +644,12 @@ function readRawConfigSync(): Record<string, unknown> {
 	}
 }
 
-export async function persistAstraviaCliPaths(paths: {
-	astraviaAppPath: string;
-	astraviaCliAppPath: string;
+export async function persistCentfoxCliPaths(paths: {
+	centfoxAppPath: string;
+	centfoxCliAppPath: string;
 }): Promise<void> {
 	await updateDesktopConfig((config) =>
-		config.astraviaAppPath === paths.astraviaAppPath && config.astraviaCliAppPath === paths.astraviaCliAppPath
+		config.centfoxAppPath === paths.centfoxAppPath && config.centfoxCliAppPath === paths.centfoxCliAppPath
 			? config
 			: { ...config, ...paths },
 	);

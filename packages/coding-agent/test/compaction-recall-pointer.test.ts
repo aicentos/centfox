@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@astravia/agent-core";
-import type { Api, AssistantMessage, Model } from "@astravia/ai";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { Api, AssistantMessage, Model } from "@centfox/ai";
 import { describe, expect, it } from "vitest";
 import { type CompactionPreparation, compact } from "../src/compaction/compaction.js";
 import { DEFAULT_COMPACTION_SETTINGS } from "../src/compaction/contracts.js";
@@ -23,7 +23,7 @@ function userMessage(text: string): AgentMessage {
 	} as AgentMessage;
 }
 
-function mockCompletion(): typeof import("@astravia/ai").completeSimple {
+function mockCompletion(): typeof import("@centfox/ai").completeSimple {
 	return async () => {
 		const response = {
 			role: "assistant",

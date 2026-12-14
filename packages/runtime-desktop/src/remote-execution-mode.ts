@@ -1,5 +1,5 @@
-import type { SessionExecutionMode } from "@astravia/runtime-core";
-import { isSshProjectUri } from "@astravia/ssh-transport";
+import type { SessionExecutionMode } from "@centfox/runtime-core";
+import { isSshProjectUri } from "@centfox/ssh-transport";
 
 /**
  * 远程项目的执行模式。

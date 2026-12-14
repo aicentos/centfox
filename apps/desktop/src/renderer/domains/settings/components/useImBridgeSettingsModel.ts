@@ -151,13 +151,13 @@ export function useImBridgeSettingsModel(): ImBridgeSettingsModel {
 	useEffect(() => {
 		let cancelled = false;
 		(async () => {
-			const loadedConfig = await window.astravia.im.getConfig();
+			const loadedConfig = await window.centfox.im.getConfig();
 			if (cancelled) return;
 			setConfig(loadedConfig);
 			setFeishuForm(feishuFormFromConfig(loadedConfig));
 			setChannelForm(channelFormFromConfig(loadedConfig, loadedConfig.transport));
 
-			const unsub = await window.astravia.im.subscribeStatus(
+			const unsub = await window.centfox.im.subscribeStatus(
 				(snap) => setStatus(snap),
 				(log) => setLogs((prev) => [log, ...prev].slice(0, 500)),
 			);
@@ -168,7 +168,7 @@ export function useImBridgeSettingsModel(): ImBridgeSettingsModel {
 			unsubRef.current = unsub;
 
 			try {
-				const detected = await window.astravia.im.detectLegacy();
+				const detected = await window.centfox.im.detectLegacy();
 				if (!cancelled && detected.hasLegacyData) {
 					setLegacy(detected);
 				}
@@ -198,7 +198,7 @@ export function useImBridgeSettingsModel(): ImBridgeSettingsModel {
 	}, []);
 
 	const refreshConfig = useCallback(async () => {
-		const refreshed = await window.astravia.im.getConfig();
+		const refreshed = await window.centfox.im.getConfig();
 		setConfig(refreshed);
 		setFeishuForm(feishuFormFromConfig(refreshed));
 		setChannelForm(channelFormFromConfig(refreshed, refreshed.transport));
@@ -209,7 +209,7 @@ export function useImBridgeSettingsModel(): ImBridgeSettingsModel {
 		if (!legacy || importing) return;
 		setImporting(true);
 		try {
-			const result = await window.astravia.im.importLegacy(legacy);
+			const result = await window.centfox.im.importLegacy(legacy);
 			if (result.ok) {
 				await refreshConfig();
 				setLegacy(null);
@@ -231,7 +231,7 @@ export function useImBridgeSettingsModel(): ImBridgeSettingsModel {
 			setSaveOk(null);
 			setProbeResult(null);
 			try {
-				const result = await window.astravia.im.setConfig({
+				const result = await window.centfox.im.setConfig({
 					enabled: config.enabled,
 					transport: config.transport,
 					agentModel: next,
@@ -258,7 +258,7 @@ export function useImBridgeSettingsModel(): ImBridgeSettingsModel {
 		setProbing(true);
 		setProbeResult(null);
 		try {
-			const result = await window.astravia.im.probeAgentModel(config.agentModel);
+			const result = await window.centfox.im.probeAgentModel(config.agentModel);
 			setProbeResult({
 				ok: result.ok,
 				msg: result.ok ? (result.message ?? t("testOk")) : (result.error ?? t("testUnknown")),
@@ -298,7 +298,7 @@ export function useImBridgeSettingsModel(): ImBridgeSettingsModel {
 					feishu:
 						config.transport === "feishu" ? feishuFormToPayload(config, feishuForm, enabled).feishu : undefined,
 				};
-				const result = await window.astravia.im.setConfig(payload);
+				const result = await window.centfox.im.setConfig(payload);
 				if (!result.ok) {
 					setSaveError(result.error ?? t("saveFailed"));
 				} else {
@@ -320,7 +320,7 @@ export function useImBridgeSettingsModel(): ImBridgeSettingsModel {
 			setSaveError(null);
 			setSaveOk(null);
 			try {
-				const result = await window.astravia.im.setConfig({
+				const result = await window.centfox.im.setConfig({
 					enabled: config.enabled,
 					transport: next,
 				});
@@ -344,7 +344,7 @@ export function useImBridgeSettingsModel(): ImBridgeSettingsModel {
 		if (!ok) return;
 		setSaving(true);
 		try {
-			const result = await window.astravia.im.wechat.logout();
+			const result = await window.centfox.im.wechat.logout();
 			if (!result.ok) {
 				setSaveError(result.error ?? t("unbindError"));
 				return;
@@ -363,7 +363,7 @@ export function useImBridgeSettingsModel(): ImBridgeSettingsModel {
 		setSaveError(null);
 		setSaveOk(null);
 		try {
-			const result = await window.astravia.im.setConfig(feishuFormToPayload(config, feishuForm, config.enabled));
+			const result = await window.centfox.im.setConfig(feishuFormToPayload(config, feishuForm, config.enabled));
 			if (!result.ok) {
 				setSaveError(result.error ?? t("saveFailed"));
 				return;
@@ -383,7 +383,7 @@ export function useImBridgeSettingsModel(): ImBridgeSettingsModel {
 		setTesting(true);
 		setTestResult(null);
 		try {
-			const result = await window.astravia.im.testConnection({
+			const result = await window.centfox.im.testConnection({
 				appId: feishuForm.appId.trim(),
 				appSecret: feishuForm.appSecret,
 				verificationToken: config.feishu.verificationToken || undefined,
@@ -398,7 +398,7 @@ export function useImBridgeSettingsModel(): ImBridgeSettingsModel {
 	}, [config, feishuForm, testing, t]);
 
 	const handleOpenLogs = useCallback(async () => {
-		const initial = await window.astravia.im.getRecentLogs();
+		const initial = await window.centfox.im.getRecentLogs();
 		setLogs(initial);
 		setLogsOpen(true);
 	}, []);
@@ -418,7 +418,7 @@ export function useImBridgeSettingsModel(): ImBridgeSettingsModel {
 		setSaveError(null);
 		setSaveOk(null);
 		if (!config.feishu.appId && (config.transport !== "feishu" || !config.enabled)) {
-			void window.astravia.im.setConfig({ enabled: true, transport: "feishu" });
+			void window.centfox.im.setConfig({ enabled: true, transport: "feishu" });
 		}
 		setFeishuBindDialogOpen(true);
 	}, [config]);
@@ -452,7 +452,7 @@ export function useImBridgeSettingsModel(): ImBridgeSettingsModel {
 		setChannelError(null);
 		setChannelMessage(null);
 		try {
-			const result = await window.astravia.im.setConfig(
+			const result = await window.centfox.im.setConfig(
 				channelFormToPayload(config, channelDialogTransport, channelForm),
 			);
 			if (!result.ok) {
@@ -472,7 +472,7 @@ export function useImBridgeSettingsModel(): ImBridgeSettingsModel {
 		setChannelError(null);
 		setChannelMessage(null);
 		try {
-			const result = await window.astravia.im.testConnection(
+			const result = await window.centfox.im.testConnection(
 				channelTestPayload(channelDialogTransport, channelForm),
 			);
 			if (result.ok) setChannelMessage(result.message ?? t("testPass"));
@@ -487,7 +487,7 @@ export function useImBridgeSettingsModel(): ImBridgeSettingsModel {
 		setChannelBusy(true);
 		setChannelError(null);
 		try {
-			const result = await window.astravia.im.whatsapp.startBind();
+			const result = await window.centfox.im.whatsapp.startBind();
 			if (!result.ok) setChannelError(result.error ?? t("bindFailed"));
 			else setChannelMessage(t("bindStarted"));
 		} finally {
@@ -499,7 +499,7 @@ export function useImBridgeSettingsModel(): ImBridgeSettingsModel {
 		if (channelDialogTransport !== "whatsapp" || channelBusy) return;
 		setChannelBusy(true);
 		try {
-			const result = await window.astravia.im.whatsapp.logout();
+			const result = await window.centfox.im.whatsapp.logout();
 			if (!result.ok) setChannelError(result.error ?? t("unbindError"));
 			else await refreshConfig();
 		} finally {
@@ -519,7 +519,7 @@ export function useImBridgeSettingsModel(): ImBridgeSettingsModel {
 			setSaveError(null);
 			setSaveOk(null);
 			try {
-				const result = await window.astravia.im.clearChannel(transport);
+				const result = await window.centfox.im.clearChannel(transport);
 				if (!result.ok) {
 					setSaveError(result.error ?? t("clearChannelFailed"));
 					return;
@@ -539,7 +539,7 @@ export function useImBridgeSettingsModel(): ImBridgeSettingsModel {
 		if (!window.confirm(t("unbindConfirm"))) return;
 		setSaving(true);
 		try {
-			const result = await window.astravia.im.signal.logout();
+			const result = await window.centfox.im.signal.logout();
 			if (!result.ok) {
 				setSaveError(result.error ?? t("unbindError"));
 				return;
@@ -560,7 +560,7 @@ export function useImBridgeSettingsModel(): ImBridgeSettingsModel {
 		setSaveError(null);
 		setSaveOk(null);
 		if (!config.signal.bound && (config.transport !== "signal" || !config.enabled)) {
-			void window.astravia.im.setConfig({ enabled: true, transport: "signal" });
+			void window.centfox.im.setConfig({ enabled: true, transport: "signal" });
 		}
 		setSignalDialogOpen(true);
 	}, [config]);
@@ -570,7 +570,7 @@ export function useImBridgeSettingsModel(): ImBridgeSettingsModel {
 		setSaveError(null);
 		setSaveOk(null);
 		if (!config.wechat.bound && (config.transport !== "wechat" || !config.enabled)) {
-			void window.astravia.im.setConfig({ enabled: true, transport: "wechat" });
+			void window.centfox.im.setConfig({ enabled: true, transport: "wechat" });
 		}
 		setWechatDialogOpen(true);
 	}, [config]);
@@ -644,10 +644,10 @@ export function useImBridgeSettingsModel(): ImBridgeSettingsModel {
 		onSaveFeishu: handleSaveFeishu,
 		onTestFeishu: handleTestFeishu,
 		onRestart: async () => {
-			await window.astravia.im.restart();
+			await window.centfox.im.restart();
 		},
 		onClearAutomationDeliveryChat: async () => {
-			await window.astravia.im.clearAutomationDeliveryChat();
+			await window.centfox.im.clearAutomationDeliveryChat();
 		},
 		onOpenLogs: handleOpenLogs,
 		onWechatConfirmedRefresh: () => {

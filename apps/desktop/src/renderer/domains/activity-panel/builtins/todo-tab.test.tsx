@@ -31,7 +31,7 @@ function todoMap(entries: Record<string, TodoItem[]>): Map<string, TodoItem[]> {
 describe("activity panel todo tab", () => {
 	beforeEach(() => {
 		CLEAR_TODOS.mockClear();
-		window.astravia = { session: { clearTodos: CLEAR_TODOS } } as unknown as typeof window.astravia;
+		window.centfox = { session: { clearTodos: CLEAR_TODOS } } as unknown as typeof window.centfox;
 	});
 	afterEach(() => {
 		cleanup();

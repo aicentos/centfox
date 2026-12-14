@@ -1,5 +1,5 @@
-import type { EcosystemHookContributionSource } from "@astravia/ecosystem-adapter";
-import type { PromptResourceRef } from "@astravia/runtime-core";
+import type { EcosystemHookContributionSource } from "@centfox/ecosystem-adapter";
+import type { PromptResourceRef } from "@centfox/runtime-core";
 import type { SessionResourceRuntime } from "../index.js";
 
 export interface ParsedSkillBlock {

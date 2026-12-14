@@ -11,7 +11,7 @@ describe("Skill discovery ResourceAccessPort", () => {
 	it("materializes ordered Skill content without host filesystem access", async () => {
 		const files = new Map([
 			["/agent/skills/user/SKILL.md", skillDocument("user", "User body")],
-			["/workspace/.astravia/skills/project/SKILL.md", skillDocument("project", "Project body")],
+			["/workspace/.centfox/skills/project/SKILL.md", skillDocument("project", "Project body")],
 			["/workspace/.agents/skills/generic/SKILL.md", skillDocument("generic", "Generic body")],
 		]);
 		const resourceAccess = createMemoryResourceAccess(files);
@@ -32,7 +32,7 @@ describe("Skill discovery ResourceAccessPort", () => {
 		expect(project?.content).toContain("Project body");
 
 		files.set(
-			"/workspace/.astravia/skills/project/SKILL.md",
+			"/workspace/.centfox/skills/project/SKILL.md",
 			skillDocument("project", "Changed after materialization"),
 		);
 		expect(project?.content).toContain("Project body");

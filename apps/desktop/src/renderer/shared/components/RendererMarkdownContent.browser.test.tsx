@@ -8,7 +8,7 @@ import {
 	activityPanelTabByProjectAtom,
 	browserUrlByWorkspaceAtom,
 } from "@shared/store/atoms";
-import { formatSshProjectUri } from "@astravia/ssh-transport/project-uri";
+import { formatSshProjectUri } from "@centfox/ssh-transport/project-uri";
 import { createActivityWorkspace } from "@shared/workspace/activity-workspace";
 import { toastsAtom } from "@shared/store/toast-atoms";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -22,8 +22,8 @@ vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => k
 afterEach(cleanup);
 
 const cases = [
-	createActivityWorkspace("C:/projects/astravia", "C:/projects/astravia"),
-	createActivityWorkspace("agent-team:delivery", "C:/projects/astravia"),
+	createActivityWorkspace("C:/projects/centfox", "C:/projects/centfox"),
+	createActivityWorkspace("agent-team:delivery", "C:/projects/centfox"),
 	createActivityWorkspace("conversation:no-project", null),
 ] as const;
 
@@ -66,7 +66,7 @@ describe("Markdown browser links", () => {
 		const workspace = cases[0];
 		const store = createStore();
 		const openExternal = vi.fn(async () => undefined);
-		vi.stubGlobal("astravia", { shell: { openExternal } });
+		vi.stubGlobal("centfox", { shell: { openExternal } });
 
 		function MarkdownMail(): JSX.Element {
 			const model = useRendererMarkdownModel(workspace.cwd, true, workspace.id);
@@ -112,7 +112,7 @@ describe("Markdown file links", () => {
 
 	function stubDesktop(stat: { size: number } | null): { showItemInFolder: ReturnType<typeof vi.fn> } {
 		const showItemInFolder = vi.fn(async () => undefined);
-		vi.stubGlobal("astravia", {
+		vi.stubGlobal("centfox", {
 			fs: { stat: vi.fn(async () => (stat ? { ...stat, modifiedAt: 0, createdAt: 0 } : null)) },
 			shell: { showItemInFolder },
 		});

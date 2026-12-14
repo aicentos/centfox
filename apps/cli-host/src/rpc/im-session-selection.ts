@@ -1,4 +1,4 @@
-import type { RuntimeSessionCatalog, SessionHistoryInfo } from "@astravia/runtime-core";
+import type { RuntimeSessionCatalog, SessionHistoryInfo } from "@centfox/runtime-core";
 
 export interface ResolveImSessionPathOptions {
 	readonly explicitSessionPath?: string;

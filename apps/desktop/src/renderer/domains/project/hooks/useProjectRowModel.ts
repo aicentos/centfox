@@ -1,5 +1,5 @@
-import { isSshProjectUri } from "@astravia/ssh-transport/project-uri";
-import type { ProjectRowViewProps } from "@astravia-org/theme-ui/project";
+import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
+import type { ProjectRowViewProps } from "@centfox-org/theme-ui/project";
 import type { Project, ProjectType } from "@shared/store/atoms";
 
 interface Args {

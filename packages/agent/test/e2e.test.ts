@@ -1,5 +1,5 @@
-import type { AssistantMessage, Model, ToolResultMessage, UserMessage } from "@astravia/ai";
-import { getModel } from "@astravia/ai";
+import type { AssistantMessage, Model, ToolResultMessage, UserMessage } from "@centfox/ai";
+import { getModel } from "@centfox/ai";
 import { describe, expect, it } from "vitest";
 import { Agent } from "../src/index.js";
 import { hasBedrockCredentials } from "./bedrock-utils.js";

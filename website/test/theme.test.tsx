@@ -18,7 +18,7 @@ let root: ReturnType<typeof createRoot> | null = null;
 beforeEach(() => {
 	document.documentElement.dataset.theme = "dark";
 	localStorage.clear();
-	localStorage.setItem("astravia-theme", "dark");
+	localStorage.setItem("centfox-theme", "dark");
 	host = document.createElement("div");
 	document.body.append(host);
 	root = createRoot(host);
@@ -79,7 +79,7 @@ describe("主题状态", () => {
 
 		expect(read()).toEqual(["light", "light", "light"]);
 		expect(document.documentElement.dataset.theme).toBe("light");
-		expect(localStorage.getItem("astravia-theme")).toBe("light");
+		expect(localStorage.getItem("centfox-theme")).toBe("light");
 	});
 
 	it("切换会同步 <meta name=theme-color>，移动端状态栏不变色", () => {

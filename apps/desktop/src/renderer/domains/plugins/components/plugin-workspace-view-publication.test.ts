@@ -29,8 +29,8 @@ function loadedPlugin(): LoadedPlugin {
 			{
 				id: "accounts",
 				label: "小红书账号",
-				icon: "astravia-plugin-nav-icon-1",
-				iconUrl: "astravia-plugin://xiaohongshu/assets/icon.png?v=1.0.9",
+				icon: "centfox-plugin-nav-icon-1",
+				iconUrl: "centfox-plugin://xiaohongshu/assets/icon.png?v=1.0.9",
 				component: () => null,
 			},
 		],
@@ -41,8 +41,8 @@ function loadedPlugin(): LoadedPlugin {
 describe("publishWorkspaceViews", () => {
 	it("preserves the full-color icon URL alongside its theme fallback", () => {
 		expect(publishWorkspaceViews([loadedPlugin()])[0]).toMatchObject({
-			icon: "astravia-plugin-nav-icon-1",
-			iconUrl: "astravia-plugin://xiaohongshu/assets/icon.png?v=1.0.9",
+			icon: "centfox-plugin-nav-icon-1",
+			iconUrl: "centfox-plugin://xiaohongshu/assets/icon.png?v=1.0.9",
 		});
 	});
 });

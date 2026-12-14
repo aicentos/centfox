@@ -14,13 +14,13 @@ import { windowsSupplementalArtifactNames } from "./windows-packaging-contract.m
 import { createWindowsVersionLayout, writeWindowsAppUpdateConfig } from "./windows-version-layout.mjs";
 
 test("refuses to build an installer whose packed version lost the update feed", async () => {
-	const sourceDir = await mkdtemp(join(tmpdir(), "astravia-inno-test-"));
+	const sourceDir = await mkdtemp(join(tmpdir(), "centfox-inno-test-"));
 	const version = "0.5.42";
 	const resourcesDir = join(sourceDir, "versions", version, "resources");
 	await mkdir(resourcesDir, { recursive: true });
 	const publishConfig = resolveUpdatePublishConfig({
-		ASTRAVIA_UPDATE_PROVIDER: "generic",
-		ASTRAVIA_UPDATE_URL: "https://releases.astravia.dev/desktop/test",
+		CENTFOX_UPDATE_PROVIDER: "generic",
+		CENTFOX_UPDATE_URL: "https://releases.centfox.dev/desktop/test",
 	});
 	assert.ok(publishConfig);
 
@@ -36,12 +36,12 @@ test("refuses to build an installer whose packed version lost the update feed", 
 });
 
 test("writes a stable versioned file manifest for pre-publish verification", async () => {
-	const sourceDir = await mkdtemp(join(tmpdir(), "astravia-inno-test-"));
+	const sourceDir = await mkdtemp(join(tmpdir(), "centfox-inno-test-"));
 	const manifestPath = join(sourceDir, "installer.files.json");
 	const versionDir = join(sourceDir, "version");
 	await mkdir(join(versionDir, "resources"), { recursive: true });
 	await Promise.all([
-		writeFile(join(versionDir, "Astravia.exe"), "exe"),
+		writeFile(join(versionDir, "Centfox.exe"), "exe"),
 		writeFile(join(versionDir, "resources", "app.asar"), "asar"),
 	]);
 
@@ -50,7 +50,7 @@ test("writes a stable versioned file manifest for pre-publish verification", asy
 		assert.deepEqual(JSON.parse(await readFile(manifestPath, "utf8")), {
 			version: "1.2.3",
 			files: [
-				{ path: "Astravia.exe", size: 3 },
+				{ path: "Centfox.exe", size: 3 },
 				{ path: "resources/app.asar", size: 4 },
 			],
 		});
@@ -83,11 +83,11 @@ test("maps each Windows architecture to the electron-builder unpacked directory"
 
 test("names supplemental Windows packages per architecture", () => {
 	assert.deepEqual(windowsSupplementalArtifactNames("1.2.3"), [
-		"Astravia-1.2.3-win-x64.msi",
-		"Astravia-1.2.3-win-x64.zip",
+		"Centfox-1.2.3-win-x64.msi",
+		"Centfox-1.2.3-win-x64.zip",
 	]);
 	assert.deepEqual(windowsSupplementalArtifactNames("1.2.3", "arm64"), [
-		"Astravia-1.2.3-win-arm64.msi",
-		"Astravia-1.2.3-win-arm64.zip",
+		"Centfox-1.2.3-win-arm64.msi",
+		"Centfox-1.2.3-win-arm64.zip",
 	]);
 });

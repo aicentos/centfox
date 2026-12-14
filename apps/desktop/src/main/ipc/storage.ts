@@ -2,10 +2,10 @@ import { ipcMain } from "electron";
 import { getDesktopStorageService } from "../storage/host.js";
 
 const STORAGE_CHANNELS = {
-	SCAN: "astravia:storage:scan",
-	GET_LAST_SCAN: "astravia:storage:get-last-scan",
-	CLEAN: "astravia:storage:clean",
-	TRASH_OWNER: "astravia:storage:trash-owner",
+	SCAN: "centfox:storage:scan",
+	GET_LAST_SCAN: "centfox:storage:get-last-scan",
+	CLEAN: "centfox:storage:clean",
+	TRASH_OWNER: "centfox:storage:trash-owner",
 } as const;
 
 export function registerStorageIpc(): () => void {

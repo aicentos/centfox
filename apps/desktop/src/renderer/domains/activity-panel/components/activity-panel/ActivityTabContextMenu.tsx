@@ -1,5 +1,5 @@
 import type { ActivityTabKey } from "@shared/lib/project-profile";
-import { ContextMenuView, type ContextMenuNode } from "@astravia-org/theme-ui/shared";
+import { ContextMenuView, type ContextMenuNode } from "@centfox-org/theme-ui/shared";
 
 export interface ActivityTabContextMenuLabels {
 	closeTab: string;

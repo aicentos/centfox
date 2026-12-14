@@ -7,7 +7,7 @@ import { rememberReactComponentStack } from "../shared/lib/react-error-details";
 let initialized = false;
 
 export function initializeRendererErrorMonitoring(rendererName: string): void {
-	if (initialized || process.env.ASTRAVIA_SENTRY_ENABLED !== "true") return;
+	if (initialized || process.env.CENTFOX_SENTRY_ENABLED !== "true") return;
 	try {
 		Sentry.init({
 			beforeBreadcrumb(breadcrumb) {
@@ -66,7 +66,7 @@ export function setRendererTelemetryContext(context: TelemetryContext): void {
 }
 
 export function captureReactError(error: unknown, errorInfo: ErrorInfo): void {
-	// Sentry 默认关闭（ASTRAVIA_SENTRY_ENABLED），而组件栈是 React #185 这类错误唯一能指认
+	// Sentry 默认关闭（CENTFOX_SENTRY_ENABLED），而组件栈是 React #185 这类错误唯一能指认
 	// 循环组件的信息。先记住它给错误页用，再落到渲染日志（renderer console 会被主进程落盘）。
 	rememberReactComponentStack(error, errorInfo.componentStack);
 	logReactError(error, errorInfo.componentStack);

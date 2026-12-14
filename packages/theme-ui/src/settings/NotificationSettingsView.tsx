@@ -1,6 +1,6 @@
 import type { JSX } from "react";
-import { SELECT_TRIGGER_CLASS, Switch } from "@astravia-org/ui";
-import { cn } from "@astravia-org/ui/utils";
+import { SELECT_TRIGGER_CLASS, Switch } from "@centfox-org/ui";
+import { cn } from "@centfox-org/ui/utils";
 import { Dialog } from "radix-ui";
 import { StageDialogContent } from "../shared/StageDialogContent";
 import { MotionSelect } from "./MotionSelect";

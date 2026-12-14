@@ -1,4 +1,4 @@
-import type { Model } from "@astravia/ai";
+import type { Model } from "@centfox/ai";
 import { describe, expect, test } from "vitest";
 import {
 	DEFAULT_MODEL_PER_PROVIDER as defaultModelPerProvider,

@@ -81,7 +81,7 @@ describe("matchCommandMenuEntry", () => {
 	});
 
 	it("returns merged highlight ranges when two tokens cover the same span", () => {
-		const match = matchCommandMenuEntry({ title: "openastravia" }, ["open", "opena"]);
+		const match = matchCommandMenuEntry({ title: "opencentfox" }, ["open", "opena"]);
 		expect(match?.titleHighlights).toEqual([{ start: 0, end: 5 }]);
 	});
 

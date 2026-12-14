@@ -4,10 +4,10 @@ import type {
 	KnowledgeProcessingSession,
 	KnowledgeProcessingSessionFactory,
 	KnowledgeProcessingUsage,
-} from "@astravia/coding-agent/composition";
-import { CODING_AGENT_KNOWLEDGE_PROCESSING_GUIDE } from "@astravia/coding-agent/composition";
-import * as knowledge from "@astravia/runtime-knowledge";
-import { createAsyncExecutionGate } from "@astravia/runtime-tools";
+} from "@centfox/coding-agent/composition";
+import { CODING_AGENT_KNOWLEDGE_PROCESSING_GUIDE } from "@centfox/coding-agent/composition";
+import * as knowledge from "@centfox/runtime-knowledge";
+import { createAsyncExecutionGate } from "@centfox/runtime-tools";
 
 const KB_MAX_FILES_PER_BATCH = 20;
 const KB_MAX_BYTES_PER_BATCH = 8 * 1024 * 1024;

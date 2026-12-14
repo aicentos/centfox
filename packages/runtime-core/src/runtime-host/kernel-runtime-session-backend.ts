@@ -1,4 +1,4 @@
-import type { Message } from "@astravia/ai";
+import type { Message } from "@centfox/ai";
 import type { HistoryEntry, PromptRequest, RuntimeQueuePromptIfRunningOutcome, SessionEvent } from "../contracts.js";
 import {
 	type ConversationDocument,

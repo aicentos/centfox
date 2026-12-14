@@ -40,7 +40,7 @@ const labels: PresetProvidersSectionLabels = {
 	testFailed: "Failed",
 	toggleProvider: (provider) => `Toggle ${provider}`,
 	managedConnected: "Managed by Magpie",
-	managedNotConnected: "Not connected · switch Astravia on in Magpie",
+	managedNotConnected: "Not connected · switch Centfox on in Magpie",
 	managedGuide: "How to connect",
 };
 

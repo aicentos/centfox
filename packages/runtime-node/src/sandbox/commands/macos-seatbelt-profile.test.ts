@@ -17,7 +17,7 @@ describe("buildMacosSandboxProfile 的动作服务放行", () => {
 
 	beforeAll(async () => {
 		// profile 会对路径做 realpath（沙箱规则里必须是真实路径），所以用真实存在的临时目录。
-		root = await mkdtemp(join(tmpdir(), "astravia-seatbelt-profile-"));
+		root = await mkdtemp(join(tmpdir(), "centfox-seatbelt-profile-"));
 		cwd = join(root, "project");
 		tempRoot = join(root, "sandbox");
 		endpointFile = join(root, "action-server.json");

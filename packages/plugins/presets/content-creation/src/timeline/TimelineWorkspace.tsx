@@ -1,5 +1,5 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
-import { Button, Slider } from "@astravia-org/ui";
+import { useTranslation } from "@centfox-org/plugin-sdk";
+import { Button, Slider } from "@centfox-org/ui";
 import { useEffect, useMemo, useState } from "react";
 import type { TimelineClip, ContentProjectDocument } from "../project/types";
 

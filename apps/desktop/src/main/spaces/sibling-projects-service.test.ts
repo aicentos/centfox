@@ -1,5 +1,5 @@
-import type { ConversationDocument, PromptRequest } from "@astravia/runtime-core";
-import type { SessionContextRecord } from "@astravia/runtime-core/kernel";
+import type { ConversationDocument, PromptRequest } from "@centfox/runtime-core";
+import type { SessionContextRecord } from "@centfox/runtime-core/kernel";
 import { describe, expect, it } from "vitest";
 import { SIBLING_PROJECTS_CONTEXT_TYPE } from "./sibling-projects.js";
 import {
@@ -9,10 +9,10 @@ import {
 } from "./sibling-projects-service.js";
 import { SpaceStore } from "./space-store.js";
 
-const CODE = { path: "/work/openastravia", name: "openastravia" };
+const CODE = { path: "/work/opencentfox", name: "opencentfox" };
 const DOCS = { path: "/work/docs", name: "文档" };
 const DESIGN = { path: "/work/design", name: "design" };
-const SESSION_PATH = "/c/.astravia/sessions/s1.jsonl";
+const SESSION_PATH = "/c/.centfox/sessions/s1.jsonl";
 
 const MIRROR = {
 	spaces: [{ id: "product", siblingProjects: true }],
@@ -109,7 +109,7 @@ describe("SiblingProjectsService.decoratePrompt", () => {
 			display: false,
 			metadata: { projects: [CODE, DOCS] },
 		});
-		expect(recordText(record)).toContain("- openastravia: /work/openastravia");
+		expect(recordText(record)).toContain("- opencentfox: /work/opencentfox");
 		expect(request.text).toBe("hi");
 	});
 
@@ -156,7 +156,7 @@ describe("SiblingProjectsService.decoratePrompt", () => {
 
 	it("adds nothing for sessions outside any custom space", async () => {
 		const { service, setSpaces } = createService();
-		const { runtime } = createRuntime({ getSessionPath: () => "/c/.astravia/sessions/other.jsonl" });
+		const { runtime } = createRuntime({ getSessionPath: () => "/c/.centfox/sessions/other.jsonl" });
 		service.attachRuntime(runtime);
 		await setSpaces(MIRROR);
 		const request: PromptRequest = { text: "hi" };

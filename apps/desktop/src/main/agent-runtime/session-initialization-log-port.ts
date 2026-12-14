@@ -1,8 +1,8 @@
 import {
 	CODING_AGENT_SESSION_INITIALIZATION_OBSERVATION,
 	type CodingAgentSessionInitializationObservation,
-} from "@astravia/coding-agent/composition";
-import type { RuntimeObservationPort, RuntimeObservationRecord } from "@astravia/runtime-core";
+} from "@centfox/coding-agent/composition";
+import type { RuntimeObservationPort, RuntimeObservationRecord } from "@centfox/runtime-core";
 
 interface SessionInitializationLogger {
 	info(message: string, fields: Record<string, unknown>): void;

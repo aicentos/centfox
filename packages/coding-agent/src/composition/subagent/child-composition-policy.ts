@@ -1,5 +1,5 @@
-import { RetryableCleanup, RuntimeHost } from "@astravia/runtime-core";
-import type { McpRuntimeToolView } from "@astravia/runtime-mcp";
+import { RetryableCleanup, RuntimeHost } from "@centfox/runtime-core";
+import type { McpRuntimeToolView } from "@centfox/runtime-mcp";
 import type { CodingAgentPromptResourceSource } from "../../runtime-contracts/index.js";
 import type {
 	CodingAgentRuntimeComposition,

@@ -53,7 +53,7 @@
 - 打开设置菜单触发的「顺带刷新订阅 / 更新检查」副作用消失；订阅仍由登录态变化与账号页拉取，
   更新仍由侧栏更新入口与周期性重查负责。
 - 主题层公共 API 变更：`SettingsMenuTriggerView` 的 `open` 换成 `active` / `iconOnly`；
-  两个本仓库独有的设置区段组件从 `@astravia-org/theme-ui/sidebar` 删除。外部主题若替换过
+  两个本仓库独有的设置区段组件从 `@centfox-org/theme-ui/sidebar` 删除。外部主题若替换过
   `sidebar.settingsTrigger`，需按新 props 调整（`SettingsMenuModel` 现在只有
   `active` / `clawOnline` / `clawTitle` / `actions.openSettings`）。
 - 团队会话页用另一套 `ChatHeaderActions.Group` 组合，本轮不挂通知按钮；通知仍可从普通对话页

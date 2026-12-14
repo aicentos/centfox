@@ -19,7 +19,7 @@ afterEach(() => {
 function installProjects(projects: { list: ReturnType<typeof vi.fn>; create: ReturnType<typeof vi.fn> }) {
 	Object.defineProperty(globalThis, "window", {
 		configurable: true,
-		value: { astravia: { plugins: { internalCapabilities: { projects, sessions: {} } } } },
+		value: { centfox: { plugins: { internalCapabilities: { projects, sessions: {} } } } },
 	});
 	return createOfficialProjectsApi(vi.fn(), "capability-session");
 }

@@ -3,14 +3,14 @@ import { dirname, resolve } from "node:path";
 import {
 	type CodingAgentHistoricalSessionMigrationIncompatible,
 	migrateCodingAgentHistoricalSession,
-} from "@astravia/coding-agent/historical-sessions";
+} from "@centfox/coding-agent/historical-sessions";
 import type {
 	RuntimeHostSessionAssembly,
 	RuntimeHostSessionBackend,
 	RuntimeSessionCatalog,
 	RuntimeSessionCreateRequest,
 	RuntimeSessionPathResolveRequest,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 import { createDesktopHistoricalSessionHost } from "./historical-session-host.js";
 
 export class DesktopHistoricalSessionImportError extends Error {

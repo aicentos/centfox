@@ -1,4 +1,4 @@
-import type { Disposable, PluginContext, PluginPermission } from "@astravia-org/plugin-sdk";
+import type { Disposable, PluginContext, PluginPermission } from "@centfox-org/plugin-sdk";
 import type { InstalledPlugin } from "@preload/api";
 import { logPluginRuntimeWarn } from "./plugin-runtime-log";
 

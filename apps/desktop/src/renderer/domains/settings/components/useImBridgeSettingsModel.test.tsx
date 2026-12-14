@@ -32,7 +32,7 @@ function installImStub(): { current: ImBridgeConfig; payloads: ImSetConfigPayloa
 		current: baseConfig(),
 		payloads: [],
 	};
-	Object.defineProperty(window, "astravia", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: {
 			im: {

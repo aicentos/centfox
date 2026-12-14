@@ -7,7 +7,7 @@ export function recordSettingsUsage(input: {
 	value?: string;
 }): void {
 	try {
-		window.astravia.appMonitor.recordEvent({
+		window.centfox.appMonitor.recordEvent({
 			type: "settings.changed",
 			tab: input.tab,
 			action: input.action,

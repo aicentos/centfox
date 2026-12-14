@@ -1,4 +1,4 @@
-import type { MessageSelectionContextMenuViewProps } from "@astravia-org/theme-ui/chat";
+import type { MessageSelectionContextMenuViewProps } from "@centfox-org/theme-ui/chat";
 import { focusInputRequestAtom, inputValueAtom } from "@shared/store/atoms";
 import { useSetAtom } from "jotai";
 import { type MouseEvent, type RefObject, useCallback, useRef, useState } from "react";

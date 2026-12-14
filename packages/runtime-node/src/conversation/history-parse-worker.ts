@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { parentPort } from "node:worker_threads";
-import type { HistoryEntry, SessionHistoryInfo } from "@astravia/runtime-core";
+import type { HistoryEntry, SessionHistoryInfo } from "@centfox/runtime-core";
 import { projectSessionFileInfo, projectSessionFileText } from "./file-conversation-session-services.js";
 
 /**

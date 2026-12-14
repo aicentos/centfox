@@ -1,5 +1,5 @@
-import { Button } from "@astravia-org/ui/button";
-import { cn } from "@astravia-org/ui";
+import { Button } from "@centfox-org/ui/button";
+import { cn } from "@centfox-org/ui";
 import { memo, useEffect, useState, type SyntheticEvent } from "react";
 import { useMarkdownHost } from "./host";
 import { useImageActions } from "./image-actions";

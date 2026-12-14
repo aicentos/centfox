@@ -9,13 +9,13 @@ import type {
 	RuntimeSessionCatalog,
 	RuntimeSessionFileHistoryReader,
 	SessionHistoryInfo,
-} from "@astravia/runtime-core";
-import { type ConversationDocument, projectConversationDocumentHistory } from "@astravia/runtime-core/conversation";
+} from "@centfox/runtime-core";
+import { type ConversationDocument, projectConversationDocumentHistory } from "@centfox/runtime-core/conversation";
 import {
 	type ConversationOwnershipManager,
 	isConversationFileHeader,
 	type ReadConversationFileHeader,
-} from "@astravia/runtime-storage/conversation";
+} from "@centfox/runtime-storage/conversation";
 import {
 	appendConversationFileText,
 	applyConversationRecords,

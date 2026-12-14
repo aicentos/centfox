@@ -16,7 +16,7 @@ export {
 	type HookEventName,
 	type HookOutputEntry,
 	type HookRunSummary,
-} from "@astravia/ecosystem-adapter";
+} from "@centfox/ecosystem-adapter";
 export {
 	type EcosystemHookAwareTool,
 	wrapToolsWithEcosystemHooks,

@@ -11,11 +11,11 @@ test("only bundled-target artifacts require the speech model", () => {
 	assert.equal(requiresSpeechModel(["darwin-arm64"], {}), true);
 	assert.equal(requiresSpeechModel(["darwin-x64"], {}), true);
 	assert.equal(requiresSpeechModel(["linux-x64"], {}), false);
-	assert.equal(requiresSpeechModel(["win32-x64"], { ASTRAVIA_SPEECH_INPUT_ENABLED: "false" }), false);
+	assert.equal(requiresSpeechModel(["win32-x64"], { CENTFOX_SPEECH_INPUT_ENABLED: "false" }), false);
 });
 
 test("downloads, verifies, and reuses a prepared model", async () => {
-	const root = await mkdtemp(join(tmpdir(), "astravia-speech-build-test-"));
+	const root = await mkdtemp(join(tmpdir(), "centfox-speech-build-test-"));
 	const content = Buffer.from("tokens");
 	const model = {
 		id: "test-model",
@@ -75,7 +75,7 @@ test("does not read or download the model for a disabled speech build", async ()
 	let requested = false;
 	const messages = [];
 	const result = await prepareSpeechModels({
-		env: { ASTRAVIA_SPEECH_INPUT_ENABLED: "false" },
+		env: { CENTFOX_SPEECH_INPUT_ENABLED: "false" },
 		platformTags: ["win32-x64"],
 		manifestPath: "missing.json",
 		fetchImpl: async () => {
@@ -86,11 +86,11 @@ test("does not read or download the model for a disabled speech build", async ()
 	});
 	assert.equal(result, null);
 	assert.equal(requested, false);
-	assert.deepEqual(messages, ["[speech-models] skipped: ASTRAVIA_SPEECH_INPUT_ENABLED=false"]);
+	assert.deepEqual(messages, ["[speech-models] skipped: CENTFOX_SPEECH_INPUT_ENABLED=false"]);
 });
 
 test("rejects a corrupt download without publishing a model file", async () => {
-	const root = await mkdtemp(join(tmpdir(), "astravia-speech-build-test-"));
+	const root = await mkdtemp(join(tmpdir(), "centfox-speech-build-test-"));
 	const model = {
 		id: "test-model",
 		sampleRate: 16_000,

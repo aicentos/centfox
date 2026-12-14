@@ -4,7 +4,7 @@ import { isNoAvailableModelError, sessionOpenFailureToast } from "./session-open
 const t = (key: string, params?: { reason?: string }) => (params?.reason ? `${key}:${params.reason}` : key);
 // 主进程经 IPC 抛回来的原样报错。
 const NO_MODEL_IPC_ERROR =
-	"Error invoking remote method 'astravia:session:create': Error: Desktop Runtime requires at least one available model";
+	"Error invoking remote method 'centfox:session:create': Error: Desktop Runtime requires at least one available model";
 
 describe("打开会话失败的提示", () => {
 	it("认出没有可用模型的报错，别的报错不算", () => {

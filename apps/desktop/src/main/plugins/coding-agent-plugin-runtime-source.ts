@@ -1,11 +1,11 @@
-import type { CodingAgentPluginRuntimeSource } from "@astravia/coding-agent/host-services";
+import type { CodingAgentPluginRuntimeSource } from "@centfox/coding-agent/host-services";
 import type {
 	AgentPluginContinuationInvoker,
 	AgentPluginRuntimeConfig,
 	AgentPluginSystemPromptInvoker,
 	AgentPluginToolInvoker,
 	AgentPluginTurnHandlerLeaseProvider,
-} from "@astravia/coding-agent/plugin-runtime";
+} from "@centfox/coding-agent/plugin-runtime";
 
 export interface DesktopCodingAgentPluginRuntimeSourceOptions {
 	readonly build: () => AgentPluginRuntimeConfig | undefined;

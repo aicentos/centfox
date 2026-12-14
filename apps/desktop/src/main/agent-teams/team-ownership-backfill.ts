@@ -1,4 +1,4 @@
-import type { TeamSessionDocument } from "@astravia/agent-team";
+import type { TeamSessionDocument } from "@centfox/agent-team";
 import type {
 	ConversationOwnershipCatalogPort,
 	ConversationOwnershipRecord,

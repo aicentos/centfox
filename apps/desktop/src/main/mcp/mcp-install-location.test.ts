@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { projectMcpConfigPath, resolveMcpInstallLocation } from "./mcp-install-location";
 
-const base = { configDirName: ".astravia" } as const;
+const base = { configDirName: ".centfox" } as const;
 
 describe("MCP 安装位置解析", () => {
 	it("缺省是全局，保持既有调用行为", () => {
@@ -35,6 +35,6 @@ describe("MCP 安装位置解析", () => {
 	});
 
 	it("配置文件落在项目自己的配置目录里", () => {
-		expect(projectMcpConfigPath("/Users/me/project/", ".astravia")).toBe("/Users/me/project/.astravia/mcp.json");
+		expect(projectMcpConfigPath("/Users/me/project/", ".centfox")).toBe("/Users/me/project/.centfox/mcp.json");
 	});
 });

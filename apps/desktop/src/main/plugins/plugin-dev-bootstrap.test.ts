@@ -81,7 +81,7 @@ describe("plugin development bootstrap", () => {
 		});
 
 		const result = await startConfiguredPluginDevWatches(desktopAppDir, {
-			ASTRAVIA_PLUGIN_DEV: "alpha,beta,gamma,delta,epsilon",
+			CENTFOX_PLUGIN_DEV: "alpha,beta,gamma,delta,epsilon",
 		});
 
 		expect(result.ready.map((project) => project.id)).toEqual(["alpha", "gamma", "delta", "epsilon"]);

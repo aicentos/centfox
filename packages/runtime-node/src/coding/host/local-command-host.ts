@@ -4,7 +4,7 @@ import { appendFileSync, createWriteStream, existsSync, readFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setImmediate } from "node:timers";
-import type { ForegroundCommandOperations } from "@astravia/runtime-tools";
+import type { ForegroundCommandOperations } from "@centfox/runtime-tools";
 import type {
 	BackgroundCommandHost,
 	BackgroundCommandOutputStore,
@@ -233,7 +233,7 @@ function createBackgroundProcessOperations(
 
 const localBackgroundCommandOutputStore: BackgroundCommandOutputStore = {
 	create(taskId) {
-		const path = join(tmpdir(), `astravia-task-${taskId}-${randomBytes(4).toString("hex")}.log`);
+		const path = join(tmpdir(), `centfox-task-${taskId}-${randomBytes(4).toString("hex")}.log`);
 		const stream = createWriteStream(path);
 		return {
 			path,

@@ -295,7 +295,7 @@ describe("useNewSessionSend", () => {
 				updatedAt: "t",
 			};
 		});
-		Object.defineProperty(window, "astravia", {
+		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: { session: { startGoal } },
 		});

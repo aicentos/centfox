@@ -5,7 +5,7 @@ import {
 	resolveNodeShell,
 	resolveNodeShellCommandPrefix,
 	WINDOWS_POWERSHELL_UTF8_COMMAND_PREFIX,
-} from "@astravia/runtime-node/coding";
+} from "@centfox/runtime-node/coding";
 import { getBinDir, getSettingsPath } from "../node-config.js";
 import { createCodingAgentNodeSettingsRuntime } from "../node-state-services.js";
 

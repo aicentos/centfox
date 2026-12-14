@@ -4,7 +4,7 @@ import {
 	identityKeyPairFromSecret,
 	type RemoteIdentityKeyPair,
 	toBase64Url,
-} from "@astravia/remote-control";
+} from "@centfox/remote-control";
 import type {
 	DesktopConfig,
 	DesktopConfigUpdater,

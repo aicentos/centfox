@@ -1,10 +1,10 @@
-# @astravia/remote-desktop
+# @centfox/remote-desktop
 
-Platform-neutral contracts and browser WebRTC orchestration for Astravia screen viewing and remote input.
+Platform-neutral contracts and browser WebRTC orchestration for Centfox screen viewing and remote input.
 
-This package is deliberately separate from `@astravia/remote-control`: desktop media uses WebRTC, input uses the ordered `astravia-input-v1` DataChannel, and the optional reliable `astravia-control-v2` DataChannel carries opaque application text. The application runs the replayable, end-to-end encrypted remote-control protocol over that text channel without exposing its frames to this package.
+This package is deliberately separate from `@centfox/remote-control`: desktop media uses WebRTC, input uses the ordered `centfox-input-v1` DataChannel, and the optional reliable `centfox-control-v2` DataChannel carries opaque application text. The application runs the replayable, end-to-end encrypted remote-control protocol over that text channel without exposing its frames to this package.
 
-The host also opens `astravia-view-v1`, on which the phone reports how large it shows the whole screen, in its own pixels with zoom applied (`{"width":1440,"height":900}`). The host uses this size to reduce unnecessary detail, in steps of at most half, and may send a smaller picture under encoder or network load. Older phones close the channel and supply no viewport limit; load adaptation still applies.
+The host also opens `centfox-view-v1`, on which the phone reports how large it shows the whole screen, in its own pixels with zoom applied (`{"width":1440,"height":900}`). The host uses this size to reduce unnecessary detail, in steps of at most half, and may send a smaller picture under encoder or network load. Older phones close the channel and supply no viewport limit; load adaptation still applies.
 
 Screen capture and sending target at most 30 fps with explicit `maintain-framerate`: Chromium 132 treats
 `balanced` screen sharing as `maintain-resolution`. The sender serializes track and parameter changes.

@@ -1,6 +1,6 @@
 import { open } from "node:fs/promises";
-import type { Message } from "@astravia/ai";
-import type { HistoryEntry } from "@astravia/runtime-core";
+import type { Message } from "@centfox/ai";
+import type { HistoryEntry } from "@centfox/runtime-core";
 
 /**
  * 会话文件尾部的「快速预览」读取。

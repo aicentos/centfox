@@ -1,4 +1,4 @@
-import type { PluginAiChatMessage } from "@astravia-org/plugin-sdk";
+import type { PluginAiChatMessage } from "@centfox-org/plugin-sdk";
 
 export type Side = "RED" | "BLACK";
 

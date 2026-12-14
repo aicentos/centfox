@@ -1,6 +1,6 @@
 import { NodeResizer, NodeToolbar, Position, type Node, type NodeProps } from "@xyflow/react";
-import { useTranslation } from "@astravia-org/plugin-sdk";
-import { Button } from "@astravia-org/ui";
+import { useTranslation } from "@centfox-org/plugin-sdk";
+import { Button } from "@centfox-org/ui";
 import { type DragEvent, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getContentNodeDefinition } from "./definitions";
 import type {

@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PluginFsApi } from "@astravia-org/plugin-sdk";
+import type { PluginFsApi } from "@centfox-org/plugin-sdk";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { awaitCommandsIdle, gitAsync, gitOk } from "./git-run";
 import { readDiff } from "../src/git/aiMessage";
@@ -11,7 +11,7 @@ let root: string;
 const git = (...args: string[]): Promise<string> => gitOk(args, { cwd: root });
 
 beforeEach(async () => {
-	root = mkdtempSync(join(tmpdir(), "astravia-ai-diff-"));
+	root = mkdtempSync(join(tmpdir(), "centfox-ai-diff-"));
 	await git("init", "-b", "main");
 	await git("config", "user.name", "Fixture");
 	await git("config", "user.email", "fixture@example.com");
@@ -36,7 +36,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
 	await awaitCommandsIdle();
-	if (root.startsWith(join(tmpdir(), "astravia-ai-diff-"))) rmSync(root, { recursive: true, force: true, maxRetries: 60, retryDelay: 100 });
+	if (root.startsWith(join(tmpdir(), "centfox-ai-diff-"))) rmSync(root, { recursive: true, force: true, maxRetries: 60, retryDelay: 100 });
 });
 
 describe("commit-message diff collection", () => {

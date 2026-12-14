@@ -1,5 +1,5 @@
-import type { SessionEvent } from "@astravia/runtime-core";
-import { defineSessionExtensionObservation } from "@astravia/runtime-core/session-extensions";
+import type { SessionEvent } from "@centfox/runtime-core";
+import { defineSessionExtensionObservation } from "@centfox/runtime-core/session-extensions";
 import { Type } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 import type { CodingAgentSubagentSnapshot } from "../../runtime-contracts/index.js";

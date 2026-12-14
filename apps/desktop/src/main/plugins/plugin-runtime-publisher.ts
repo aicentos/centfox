@@ -1,4 +1,4 @@
-import type { AgentPluginRuntimeConfig } from "@astravia/coding-agent/plugin-runtime";
+import type { AgentPluginRuntimeConfig } from "@centfox/coding-agent/plugin-runtime";
 import {
 	type AgentPluginRuntimeFingerprints,
 	fingerprintAgentPluginRuntimeConfig,

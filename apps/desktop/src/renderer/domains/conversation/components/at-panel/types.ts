@@ -1,11 +1,11 @@
-import type { AtPanelClassNames } from "@astravia-org/theme-ui/chat";
+import type { AtPanelClassNames } from "@centfox-org/theme-ui/chat";
 
 export type {
 	AtPanelClassNames,
 	AtPanelEntryModel,
 	AtPanelLabels,
 	AtPanelViewProps,
-} from "@astravia-org/theme-ui/chat";
+} from "@centfox-org/theme-ui/chat";
 
 /** A caller supplied candidate shown alongside file results in the shared @ panel. */
 export interface AtPanelItem {

@@ -6,7 +6,7 @@ import type {
 	OAuthCredentials,
 	OAuthLoginCallbacks,
 	SimpleStreamOptions,
-} from "@astravia/ai";
+} from "@centfox/ai";
 
 /** Configuration for registering a provider via pi.registerProvider(). */
 export interface ProviderConfig {

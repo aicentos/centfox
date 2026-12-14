@@ -24,13 +24,13 @@ describe("toPluginConversationMessage", () => {
 		const mapped = toPluginConversationMessage(
 			agentMessage([
 				{ type: "text" },
-				{ type: "tool_call", toolName: "astravia_design_create" },
-				{ type: "tool_call", toolName: "astravia_design_status" },
-				{ type: "tool_call", toolName: "astravia_design_create" },
+				{ type: "tool_call", toolName: "centfox_design_create" },
+				{ type: "tool_call", toolName: "centfox_design_status" },
+				{ type: "tool_call", toolName: "centfox_design_create" },
 			]),
 		);
 
-		expect(mapped?.toolNames).toEqual(["astravia_design_create", "astravia_design_status"]);
+		expect(mapped?.toolNames).toEqual(["centfox_design_create", "centfox_design_status"]);
 	});
 
 	it("没调用工具时省略该字段，而不是给一个空数组", () => {
@@ -42,7 +42,7 @@ describe("toPluginConversationMessage", () => {
 	});
 
 	it("同一条消息重复映射得到同一个对象（流式输出不该把整段历史重扫一遍）", () => {
-		const message = agentMessage([{ type: "tool_call", toolName: "astravia_design_create" }]);
+		const message = agentMessage([{ type: "tool_call", toolName: "centfox_design_create" }]);
 		expect(toPluginConversationMessage(message)).toBe(toPluginConversationMessage(message));
 	});
 });

@@ -1,5 +1,5 @@
-import type { RuntimeToolDefinition, RuntimeToolExecutionRequest } from "@astravia/runtime-core/kernel";
-import { ToolCallDescriptionSchema } from "@astravia/runtime-tools/coding";
+import type { RuntimeToolDefinition, RuntimeToolExecutionRequest } from "@centfox/runtime-core/kernel";
+import { ToolCallDescriptionSchema } from "@centfox/runtime-tools/coding";
 import { type Static, Type } from "@sinclair/typebox";
 import type { Skill } from "../contracts.js";
 import { INVOKE_SKILL_TOOL_DESCRIPTION } from "./description.js";

@@ -1,9 +1,9 @@
-import type { Api, Message, Model } from "@astravia/ai";
+import type { Api, Message, Model } from "@centfox/ai";
 import type {
 	ModelCallFrameCompositionContext,
 	RuntimeSnapshotAcquireContext,
 	RuntimeToolDefinition,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import type {
 	McpClientHandle,
 	McpResourceReadResult,
@@ -11,9 +11,9 @@ import type {
 	McpToolCallResult,
 	McpToolResultPolicy,
 	RuntimeMcpClientFactory,
-} from "@astravia/runtime-mcp";
-import { EMPTY_MCP_CONFIG_SOURCE, isHttpServerConfig } from "@astravia/runtime-mcp";
-import { createNodeMcpSupervisor } from "@astravia/runtime-node/mcp";
+} from "@centfox/runtime-mcp";
+import { EMPTY_MCP_CONFIG_SOURCE, isHttpServerConfig } from "@centfox/runtime-mcp";
+import { createNodeMcpSupervisor } from "@centfox/runtime-node/mcp";
 import { describe, expect, it, vi } from "vitest";
 import type { EcosystemHookAwareRuntimeTool } from "../src/adapters/ecosystem/tool-interceptor-adapter.js";
 import type { AgentPluginRuntimeConfig } from "../src/model-context/index.js";

@@ -5,8 +5,8 @@ import {
 	type TeamMemberTurnAttempt,
 	type TeamSessionDocument,
 	type TeamWorkItem,
-} from "@astravia/agent-team";
-import type { RuntimeHost } from "@astravia/runtime-core";
+} from "@centfox/agent-team";
+import type { RuntimeHost } from "@centfox/runtime-core";
 import { describe, expect, it, vi } from "vitest";
 import type { TeamCollaborationStore } from "./team-collaboration-store.js";
 import type { TeamSessionEventHub } from "./team-session-event-hub.js";

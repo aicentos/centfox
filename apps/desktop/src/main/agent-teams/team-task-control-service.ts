@@ -10,9 +10,9 @@ import type {
 	TeamWaitTasksRequest,
 	TeamWaitTasksResult,
 	TeamWorkItem,
-} from "@astravia/agent-team";
-import { canAutomaticallyRecoverTeamTask, matchesTeamExternalConditionChange } from "@astravia/agent-team";
-import type { ConversationDocument } from "@astravia/runtime-core";
+} from "@centfox/agent-team";
+import { canAutomaticallyRecoverTeamTask, matchesTeamExternalConditionChange } from "@centfox/agent-team";
+import type { ConversationDocument } from "@centfox/runtime-core";
 import { getAppLogger } from "../logger.js";
 import type { TeamCollaborationStore } from "./team-collaboration-store.js";
 import type { TeamMemberScheduler } from "./team-member-scheduler.js";

@@ -8,4 +8,4 @@ export {
 	DropdownMenuSubContent,
 	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
-} from "@astravia-org/ui";
+} from "@centfox-org/ui";

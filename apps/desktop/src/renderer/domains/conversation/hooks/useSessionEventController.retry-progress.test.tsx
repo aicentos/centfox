@@ -2,8 +2,8 @@
 
 import { act, renderHook } from "@testing-library/react";
 import { conversationFeedAtom, createConversationFeedState, retryProgressAtom } from "@shared/store/atoms";
-import type { AssistantMessage } from "@astravia/ai";
-import type { SessionEvent } from "@astravia/runtime-core";
+import type { AssistantMessage } from "@centfox/ai";
+import type { SessionEvent } from "@centfox/runtime-core";
 import { getDefaultStore } from "jotai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setChatStreamOwner } from "../services/chat-service";
@@ -41,7 +41,7 @@ describe("automatic retry progress", () => {
 		setChatStreamOwner("session-1");
 		store.set(conversationFeedAtom, createConversationFeedState("session-1"));
 		store.set(retryProgressAtom, null);
-		vi.stubGlobal("astravia", {
+		vi.stubGlobal("centfox", {
 			session: { getFullHistory: () => new Promise(() => undefined) },
 			config: { get: async () => ({ experimental: { promptPrediction: false } }) },
 		});

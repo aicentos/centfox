@@ -1,17 +1,18 @@
 const SUPPORTED_PROVIDERS = new Set(["generic", "github"]);
-const DEFAULT_UPDATE_PROVIDER = "generic";
-const DEFAULT_UPDATE_URL = "https://releases.astravia.dev/desktop/stable";
+const DEFAULT_UPDATE_PROVIDER = "github";
+const DEFAULT_UPDATE_GITHUB_OWNER = "aicentos";
+const DEFAULT_UPDATE_GITHUB_REPO = "centfox";
 
 /**
- * 开源版客户端从 R2 读取更新清单：安装包在 `app/v<version>/`，
- * 清单在 `app/latest*.yml`，因此这里是一个稳定路径的 generic 更新源。
+ * Centfox 更新源默认指向 aicentos/centfox 的 GitHub Release（私有仓库阶段
+ * 公开用户尚无法下载，正式分发前需换公开渠道）；不再读取上游 Centfox 的 R2 更新源。
+ * 显式设置 CENTFOX_UPDATE_PROVIDER=generic + CENTFOX_UPDATE_URL 可改走自有 CDN。
  */
-export const OPEN_SOURCE_UPDATE_CHANNEL_URL = "https://dl.astravia.dev/app";
 
 function requireValue(env, key, provider) {
 	const value = env[key]?.trim();
 	if (!value) {
-		throw new Error(`[update-publish] ${key} is required when ASTRAVIA_UPDATE_PROVIDER=${provider}`);
+		throw new Error(`[update-publish] ${key} is required when CENTFOX_UPDATE_PROVIDER=${provider}`);
 	}
 	return value;
 }
@@ -19,30 +20,30 @@ function requireValue(env, key, provider) {
 function normalizeHttpUrl(rawUrl) {
 	const url = new URL(rawUrl);
 	if (url.protocol !== "https:" && url.protocol !== "http:") {
-		throw new Error("[update-publish] ASTRAVIA_UPDATE_URL must use http or https");
+		throw new Error("[update-publish] CENTFOX_UPDATE_URL must use http or https");
 	}
 	return url.toString().replace(/\/+$/, "");
 }
 
 export function resolveUpdatePublishConfig(env = process.env) {
-	const provider = (env.ASTRAVIA_UPDATE_PROVIDER?.trim() || DEFAULT_UPDATE_PROVIDER).toLowerCase();
+	const provider = (env.CENTFOX_UPDATE_PROVIDER?.trim() || DEFAULT_UPDATE_PROVIDER).toLowerCase();
 	if (!SUPPORTED_PROVIDERS.has(provider)) {
 		throw new Error(
-			`[update-publish] unsupported ASTRAVIA_UPDATE_PROVIDER=${provider}; expected generic or github`,
+			`[update-publish] unsupported CENTFOX_UPDATE_PROVIDER=${provider}; expected generic or github`,
 		);
 	}
 	if (provider === "generic") {
 		return {
 			provider: "generic",
-			url: normalizeHttpUrl(env.ASTRAVIA_UPDATE_URL?.trim() || DEFAULT_UPDATE_URL),
+			url: normalizeHttpUrl(requireValue(env, "CENTFOX_UPDATE_URL", provider)),
 			useMultipleRangeRequest: true,
 		};
 	}
 
 	return {
 		provider: "github",
-		owner: requireValue(env, "ASTRAVIA_UPDATE_GITHUB_OWNER", provider),
-		repo: requireValue(env, "ASTRAVIA_UPDATE_GITHUB_REPO", provider),
+		owner: env.CENTFOX_UPDATE_GITHUB_OWNER?.trim() || DEFAULT_UPDATE_GITHUB_OWNER,
+		repo: env.CENTFOX_UPDATE_GITHUB_REPO?.trim() || DEFAULT_UPDATE_GITHUB_REPO,
 		releaseType: "release",
 	};
 }

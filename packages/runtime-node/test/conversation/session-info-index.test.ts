@@ -1,8 +1,8 @@
 import { mkdtemp, rm, stat, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { SessionHistoryInfo } from "@astravia/runtime-core";
-import type { MessageAppendedEvent, TurnStartedEvent } from "@astravia/runtime-core/kernel";
+import type { SessionHistoryInfo } from "@centfox/runtime-core";
+import type { MessageAppendedEvent, TurnStartedEvent } from "@centfox/runtime-core/kernel";
 import { afterEach, describe, expect, it } from "vitest";
 import {
 	clearSessionListSummaryCache,
@@ -134,7 +134,7 @@ describe("文件索引：会话摘要的跨进程复用", () => {
 });
 
 async function createTemporaryRoot(): Promise<string> {
-	const root = await mkdtemp(join(tmpdir(), "astravia-session-info-index-"));
+	const root = await mkdtemp(join(tmpdir(), "centfox-session-info-index-"));
 	temporaryRoots.push(root);
 	return root;
 }

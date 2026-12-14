@@ -1,6 +1,6 @@
 import { cn } from "@shared/lib/utils";
-import type { FilePreviewItem } from "@astravia-org/theme-ui/file-preview";
-import type { FilePreviewProps } from "@astravia-org/theme-ui/file-preview/host-file-preview";
+import type { FilePreviewItem } from "@centfox-org/theme-ui/file-preview";
+import type { FilePreviewProps } from "@centfox-org/theme-ui/file-preview/host-file-preview";
 import { useEffect, useMemo, useState } from "react";
 import { PreviewBody } from "../../file-preview/components/PreviewContent";
 import { PreviewErrorBoundary } from "../../file-preview/components/PreviewErrorBoundary";
@@ -38,7 +38,7 @@ export function EmbeddedFilePreview({ name, data, className }: FilePreviewProps)
 		[name, url, data],
 	);
 	return (
-		<div className={cn("flex h-full min-h-0 flex-col", className)} data-astravia-embedded-file-preview>
+		<div className={cn("flex h-full min-h-0 flex-col", className)} data-centfox-embedded-file-preview>
 			{item ? (
 				<PreviewErrorBoundary resetKey={item}>
 					<PreviewBody item={item} />

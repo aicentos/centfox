@@ -1,7 +1,7 @@
-import { ProviderIcon } from "@astravia-org/theme-ui/shared";
+import { ProviderIcon } from "@centfox-org/theme-ui/shared";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, cn } from "@astravia-org/ui";
+import { Button, cn } from "@centfox-org/ui";
 import { confirmDialogAtom } from "@shared/store/atoms";
 import { useSetAtom } from "jotai";
 import type { ModelsSettingsModel } from "./useModelsSettingsModel";

@@ -1,7 +1,7 @@
 import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { CONFIG_DIR_NAME, VERSION } from "@astravia/coding-agent/config";
-import type { McpServerConfig } from "@astravia/runtime-mcp";
+import { CONFIG_DIR_NAME, VERSION } from "@centfox/coding-agent/config";
+import type { McpServerConfig } from "@centfox/runtime-mcp";
 import {
 	EMPTY_MCP_CONFIG_SOURCE,
 	MCP_APP_CLIENT_CAPABILITY,
@@ -9,9 +9,9 @@ import {
 	type McpConfigSource,
 	type McpServerInteractionHandlers,
 	type McpServerSupervisor,
-} from "@astravia/runtime-mcp";
-import { createMcpClient, createNodeMcpSupervisor, FileMcpConfigSource } from "@astravia/runtime-node/mcp";
-import { isSshProjectUri } from "@astravia/ssh-transport";
+} from "@centfox/runtime-mcp";
+import { createMcpClient, createNodeMcpSupervisor, FileMcpConfigSource } from "@centfox/runtime-node/mcp";
+import { isSshProjectUri } from "@centfox/ssh-transport";
 import { ensureOpenMarketplaceManagedMcpRuntime } from "../abilities/open-marketplace/open-marketplace-mcp-runtime-host.js";
 import { getDesktopMcpElicitationBroker } from "../conversations/mcp-elicitation-broker.js";
 import { getAppLogger } from "../logger.js";

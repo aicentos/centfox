@@ -1,1 +1,1 @@
-export { InlineTokenChip as TokenChip } from "@astravia-org/theme-ui/markdown/InlineTokenChip";
+export { InlineTokenChip as TokenChip } from "@centfox-org/theme-ui/markdown/InlineTokenChip";

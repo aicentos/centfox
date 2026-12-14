@@ -13,9 +13,9 @@ export default defineWorkersConfig({
 	},
 	resolve: {
 		alias: {
-			"@astravia/remote-control": resolve(__dirname, "../../packages/remote-control/src/index.ts"),
-			"@astravia/remote-desktop/protocol": resolve(__dirname, "../../packages/remote-desktop/src/protocol-entry.ts"),
-			"@astravia/remote-desktop": resolve(__dirname, "../../packages/remote-desktop/src/index.ts"),
+			"@centfox/remote-control": resolve(__dirname, "../../packages/remote-control/src/index.ts"),
+			"@centfox/remote-desktop/protocol": resolve(__dirname, "../../packages/remote-desktop/src/protocol-entry.ts"),
+			"@centfox/remote-desktop": resolve(__dirname, "../../packages/remote-desktop/src/index.ts"),
 		},
 	},
 });

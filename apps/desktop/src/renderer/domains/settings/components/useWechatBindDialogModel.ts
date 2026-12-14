@@ -136,7 +136,7 @@ export function useWechatBindDialogModel({
 
 	const startBind = useCallback(async () => {
 		setState({ phase: "starting", qrAttempt: 0 });
-		const unsub = await window.astravia.im.wechat.subscribeBind((event: ImWechatBindEvent) => {
+		const unsub = await window.centfox.im.wechat.subscribeBind((event: ImWechatBindEvent) => {
 			switch (event.kind) {
 				case "qr":
 					clearBindTimer();
@@ -190,7 +190,7 @@ export function useWechatBindDialogModel({
 			);
 		}, BIND_FIRST_QR_TIMEOUT_MS);
 
-		const result = await window.astravia.im.wechat.startBind();
+		const result = await window.centfox.im.wechat.startBind();
 		if (!result.ok) {
 			clearBindTimer();
 			setState({

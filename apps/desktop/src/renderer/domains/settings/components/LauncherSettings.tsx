@@ -1,4 +1,4 @@
-import { LauncherSettingsView } from "@astravia-org/theme-ui/settings";
+import { LauncherSettingsView } from "@centfox-org/theme-ui/settings";
 import { useLauncherSettingsModel } from "./useLauncherSettingsModel";
 
 export function LauncherSettings(): JSX.Element {

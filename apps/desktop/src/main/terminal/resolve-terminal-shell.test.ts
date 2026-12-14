@@ -133,17 +133,17 @@ describe("自定义 shell", () => {
 });
 
 describe("createTerminalEnvironment", () => {
-	it("剔除 Astravia 内部变量与 askpass 注入", () => {
+	it("剔除 Centfox 内部变量与 askpass 注入", () => {
 		const env = createTerminalEnvironment({
 			PATH: "/usr/bin",
-			ASTRAVIA_CONFIG_DIR: "/tmp/.astravia",
+			CENTFOX_CONFIG_DIR: "/tmp/.centfox",
 			ELECTRON_RUN_AS_NODE: "1",
 			NODE_OPTIONS: "--import tsx",
 			SSH_ASKPASS: "/tmp/askpass",
 		});
 
 		expect(env.PATH).toBe("/usr/bin");
-		expect(env.ASTRAVIA_CONFIG_DIR).toBeUndefined();
+		expect(env.CENTFOX_CONFIG_DIR).toBeUndefined();
 		expect(env.ELECTRON_RUN_AS_NODE).toBeUndefined();
 		expect(env.NODE_OPTIONS).toBeUndefined();
 		expect(env.SSH_ASKPASS).toBeUndefined();

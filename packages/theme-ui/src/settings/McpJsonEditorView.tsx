@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { Button } from "@astravia-org/ui";
+import { Button } from "@centfox-org/ui";
 import type { SettingSectionMeta } from "./SettingChrome";
 import { SettingHeading } from "./SettingChrome";
 

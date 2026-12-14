@@ -6,4 +6,4 @@ export {
 	type DesktopCommandLocation,
 	type DesktopCommandPort,
 	type DesktopCommandResult,
-} from "@astravia/runtime-tools";
+} from "@centfox/runtime-tools";

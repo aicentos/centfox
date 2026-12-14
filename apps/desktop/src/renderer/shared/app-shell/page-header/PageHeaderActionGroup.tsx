@@ -1,2 +1,2 @@
-export type { PageHeaderActionGroupProps } from "@astravia-org/theme-ui/app-shell";
-export { PageHeaderActionGroup } from "@astravia-org/theme-ui/app-shell/PageHeaderActionGroup";
+export type { PageHeaderActionGroupProps } from "@centfox-org/theme-ui/app-shell";
+export { PageHeaderActionGroup } from "@centfox-org/theme-ui/app-shell/PageHeaderActionGroup";

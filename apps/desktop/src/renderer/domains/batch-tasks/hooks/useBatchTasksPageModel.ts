@@ -1,4 +1,4 @@
-import type { BatchTasksPageLabels, BatchTasksPageStatsView } from "@astravia-org/theme-ui/batch-tasks";
+import type { BatchTasksPageLabels, BatchTasksPageStatsView } from "@centfox-org/theme-ui/batch-tasks";
 import type { BatchProject } from "@shared/store/atoms";
 import { batchProjectDialogOpenAtom, batchProjectsAtom, pageHeaderTitleHiddenAtom } from "@shared/store/atoms";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";

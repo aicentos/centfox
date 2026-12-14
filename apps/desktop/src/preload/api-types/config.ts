@@ -39,7 +39,7 @@ export interface DesktopConfigData {
 	projects: ProjectEntry[];
 	archivedProjects: ProjectEntry[];
 	workspacePath: string;
-	astraviaAppPath?: string;
+	centfoxAppPath?: string;
 	defaultExecutionMode?: "sandbox" | "full-access";
 	/** 未配置的辅助任务使用会话的模型与思考强度。 */
 	sessionAssistance?: DesktopSessionAssistancePreferences;
@@ -83,8 +83,8 @@ export interface DesktopConfigData {
 	linkOpenTarget?: "builtin" | "system";
 	/** 实验性功能开关分组（「Agent配置 → 扩展功能」）。缺省视为全部开启。 */
 	experimental?: {
-		/** Astravia CLI 提示词开关。仅对桌面端对话会话生效，缺省开。 */
-		astraviaCli?: boolean;
+		/** Centfox CLI 提示词开关。仅对桌面端对话会话生效，缺省开。 */
+		centfoxCli?: boolean;
 		/** 输入预测开关。缺省关；批量/流转会话不适用。 */
 		promptPrediction?: boolean;
 		/** 适配通用 Agent Skill 开关。发现 ~/.agents/skills 与 <cwd>/.agents/skills，缺省开。 */
@@ -102,9 +102,9 @@ export interface DesktopConfigData {
 		imageToImageProviderId?: string | null;
 		imageToImageModelId?: string | null;
 	};
-	/** 默认「对话」项目的绝对路径（~/.astravia/conversation），主进程已确保目录存在。 */
+	/** 默认「对话」项目的绝对路径（~/.centfox/conversation），主进程已确保目录存在。 */
 	defaultConversationCwd?: string;
-	/** im-gateway 自己的 cwd（~/.astravia/im-gateway/conversation），与桌面「对话」物理分家。 */
+	/** im-gateway 自己的 cwd（~/.centfox/im-gateway/conversation），与桌面「对话」物理分家。 */
 	defaultImConversationCwd?: string;
 	/** 知识库加工设置。 */
 	knowledgeBase?: {
@@ -121,7 +121,7 @@ export interface DesktopConfigData {
 		/** 并发本地 OCR 子进程数（CPU 限流）。缺省 1。 */
 		ocrConcurrency?: number;
 	};
-	/** 知识库加工特殊项目的绝对路径（~/.astravia/knowledges/processing_records）。 */
+	/** 知识库加工特殊项目的绝对路径（~/.centfox/knowledges/processing_records）。 */
 	knowledgeProcessingCwd?: string;
 	/** Appshot（全局手势捕获前台应用窗口为附件）设置。缺省不启用。 */
 	appshot?: {

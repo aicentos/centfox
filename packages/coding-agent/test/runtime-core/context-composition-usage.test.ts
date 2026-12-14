@@ -1,4 +1,4 @@
-import type { ContextCompositionReport } from "@astravia/runtime-core";
+import type { ContextCompositionReport } from "@centfox/runtime-core";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_COMPACTION_SETTINGS } from "../../src/compaction/contracts.js";
 import { DefaultCodingAgentContextRuntime } from "../../src/compaction/runtime/context-runtime.js";

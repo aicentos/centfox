@@ -4,8 +4,8 @@ import type {
 	MediaFailure,
 	MediaGenerationMode,
 	MediaProviderJob,
-} from "@astravia-org/capability-sdk";
-import { MEDIA_PROTOCOL_VERSION } from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
+import { MEDIA_PROTOCOL_VERSION } from "@centfox-org/capability-sdk";
 import type { MediaArtifactStore } from "./media-artifact-store.js";
 import type { MediaHostProviderSubmitInput, MediaProviderRegistration } from "./media-provider-registry.js";
 

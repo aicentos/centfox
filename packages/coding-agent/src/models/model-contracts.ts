@@ -6,9 +6,9 @@ import type {
 	OAuthCredentials,
 	OAuthProviderInterface,
 	SimpleStreamOptions,
-} from "@astravia/ai";
+} from "@centfox/ai";
 
-declare module "@astravia/ai" {
+declare module "@centfox/ai" {
 	// biome-ignore lint/correctness/noUnusedVariables: 模块增强的类型参数名必须与原声明一致
 	interface Model<TApi extends Api> {
 		modelId?: string;

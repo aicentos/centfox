@@ -4,7 +4,7 @@ import type {
 	PluginFileExplorerEntry,
 	PluginFileExplorerRevealOptions,
 	PluginWorkspaceRoot,
-} from "@astravia-org/plugin-sdk";
+} from "@centfox-org/plugin-sdk";
 import { logPluginRuntimeError } from "./plugin-runtime-log";
 
 export interface PluginFileExplorerHostAdapter {

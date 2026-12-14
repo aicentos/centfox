@@ -3,10 +3,10 @@ import { basename, isAbsolute, join, resolve } from "node:path";
 import { isDirectRun, repoRoot } from "../quality/lib.mjs";
 
 const SIGNING_VARIABLES = [
-	"ASTRAVIA_ANDROID_KEYSTORE_BASE64",
-	"ASTRAVIA_ANDROID_KEYSTORE_PASSWORD",
-	"ASTRAVIA_ANDROID_KEY_ALIAS",
-	"ASTRAVIA_ANDROID_KEY_PASSWORD",
+	"CENTFOX_ANDROID_KEYSTORE_BASE64",
+	"CENTFOX_ANDROID_KEYSTORE_PASSWORD",
+	"CENTFOX_ANDROID_KEY_ALIAS",
+	"CENTFOX_ANDROID_KEY_PASSWORD",
 ];
 
 function gradleProperty(properties, name) {
@@ -16,8 +16,8 @@ function gradleProperty(properties, name) {
 }
 
 export function parseAndroidVersion(properties) {
-	const versionName = gradleProperty(properties, "astraviaAndroidVersionName");
-	const code = gradleProperty(properties, "astraviaAndroidVersionCode");
+	const versionName = gradleProperty(properties, "centfoxAndroidVersionName");
+	const code = gradleProperty(properties, "centfoxAndroidVersionCode");
 	if (!versionName || /[\\\\\r\n]/.test(versionName)) throw new Error("Invalid Android versionName.");
 	const versionCode = Number(code);
 	if (!/^[1-9]\d*$/.test(code) || !Number.isSafeInteger(versionCode) || versionCode > 2_100_000_000) {
@@ -27,7 +27,7 @@ export function parseAndroidVersion(properties) {
 }
 
 export function parseAndroidReleaseConfig(properties) {
-	const abi = gradleProperty(properties, "astraviaAndroidAbi");
+	const abi = gradleProperty(properties, "centfoxAndroidAbi");
 	if (abi !== "arm64-v8a") {
 		throw new Error("Invalid Android release ABI configuration.");
 	}
@@ -65,7 +65,7 @@ export function runAndroidSigningStep(env, config = readAndroidReleaseConfig()) 
 		if (env.GITHUB_STEP_SUMMARY) {
 			appendFileSync(
 				env.GITHUB_STEP_SUMMARY,
-				"### Android APK skipped\n\nNo `ASTRAVIA_ANDROID_KEYSTORE_*` signing credentials are configured, so no signed APK was built or uploaded.\n",
+				"### Android APK skipped\n\nNo `CENTFOX_ANDROID_KEYSTORE_*` signing credentials are configured, so no signed APK was built or uploaded.\n",
 			);
 		}
 		return "::warning::No Android signing credentials configured; skipping the signed Android APK build and release upload.";
@@ -85,17 +85,17 @@ export function prepareAndroidRelease(env, config = readAndroidReleaseConfig()) 
 	if (!env.RUNNER_TEMP || !isAbsolute(env.RUNNER_TEMP) || /[\r\n]/.test(env.RUNNER_TEMP)) {
 		throw new Error("RUNNER_TEMP must be an absolute single-line path.");
 	}
-	const encoded = env.ASTRAVIA_ANDROID_KEYSTORE_BASE64.replace(/\s/g, "");
+	const encoded = env.CENTFOX_ANDROID_KEYSTORE_BASE64.replace(/\s/g, "");
 	const keystore = Buffer.from(encoded, "base64");
 	if (!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded) || keystore.toString("base64") !== encoded) {
-		throw new Error("ASTRAVIA_ANDROID_KEYSTORE_BASE64 is not valid base64.");
+		throw new Error("CENTFOX_ANDROID_KEYSTORE_BASE64 is not valid base64.");
 	}
 	const signingDirectory = mkdtempSync(join(env.RUNNER_TEMP, "android-signing-"));
 	const keystorePath = join(signingDirectory, "release.jks");
 	writeFileSync(keystorePath, keystore, { mode: 0o600 });
 	return {
-		ASTRAVIA_ANDROID_KEYSTORE_PATH: keystorePath,
-		ASTRAVIA_ANDROID_APK_PATH: join(env.RUNNER_TEMP, "android-release", `Astravia-${config.abi}.apk`),
+		CENTFOX_ANDROID_KEYSTORE_PATH: keystorePath,
+		CENTFOX_ANDROID_APK_PATH: join(env.RUNNER_TEMP, "android-release", `Centfox-${config.abi}.apk`),
 	};
 }
 
@@ -105,7 +105,7 @@ export function stageAndroidApk(directory, env, config = readAndroidReleaseConfi
 	const element = metadata?.elements?.[0];
 	if (
 		!metadata ||
-		metadata.applicationId !== "org.astravia.android" ||
+		metadata.applicationId !== "org.centfox.android" ||
 		metadata.variantName !== "release" ||
 		!Array.isArray(metadata.elements) ||
 		metadata.elements.length !== 1 ||
@@ -122,8 +122,8 @@ export function stageAndroidApk(directory, env, config = readAndroidReleaseConfi
 	) {
 		throw new Error("Android APK metadata does not match the Android version or architecture configuration.");
 	}
-	const destination = join(env.RUNNER_TEMP, "android-release", `Astravia-${abi}.apk`);
-	if (env.ASTRAVIA_ANDROID_APK_PATH !== destination) throw new Error("Unexpected Android release APK destination.");
+	const destination = join(env.RUNNER_TEMP, "android-release", `Centfox-${abi}.apk`);
+	if (env.CENTFOX_ANDROID_APK_PATH !== destination) throw new Error("Unexpected Android release APK destination.");
 	const source = join(directory, element.outputFile);
 	if (!lstatSync(source).isFile()) throw new Error("Android release APK is not a regular file.");
 	mkdirSync(join(env.RUNNER_TEMP, "android-release"), { recursive: true });

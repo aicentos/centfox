@@ -1,7 +1,7 @@
 import type {
 	RuntimeConfigurationDefinition,
 	RuntimeConfigurationJsonObject,
-} from "@astravia/runtime-core/configuration";
+} from "@centfox/runtime-core/configuration";
 
 export const CODING_IMAGE_CONFIGURATION_ID = "coding.images";
 

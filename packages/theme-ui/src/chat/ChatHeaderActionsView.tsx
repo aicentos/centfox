@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ButtonGroup, ButtonGroupItem } from "@astravia-org/ui/button-group";
+import { ButtonGroup, ButtonGroupItem } from "@centfox-org/ui/button-group";
 
 export function ChatHeaderExportAction({
 	disabled,

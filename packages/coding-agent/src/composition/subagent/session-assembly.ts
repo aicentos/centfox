@@ -1,15 +1,15 @@
-import type { Message } from "@astravia/ai";
-import type { EcosystemHookRuntime } from "@astravia/ecosystem-adapter";
+import type { Message } from "@centfox/ai";
+import type { EcosystemHookRuntime } from "@centfox/ecosystem-adapter";
 import {
 	type RuntimeActiveSession,
 	type RuntimeObservationPublisher,
 	type RuntimeResourceContext,
 	runtimeObservationFailure,
 	type SessionConfig,
-} from "@astravia/runtime-core";
-import type { SessionContextRecord } from "@astravia/runtime-core/kernel";
-import { sessionExtensionObservation } from "@astravia/runtime-core/session-extensions";
-import type { McpRuntimeToolView } from "@astravia/runtime-mcp";
+} from "@centfox/runtime-core";
+import type { SessionContextRecord } from "@centfox/runtime-core/kernel";
+import { sessionExtensionObservation } from "@centfox/runtime-core/session-extensions";
+import type { McpRuntimeToolView } from "@centfox/runtime-mcp";
 import type {
 	SubagentChildHandle,
 	SubagentLifecycle,
@@ -17,7 +17,7 @@ import type {
 	SubagentSpawnRequest,
 	SubagentTypeDefinition,
 	SubagentTypeRegistryLike,
-} from "@astravia/runtime-subagents";
+} from "@centfox/runtime-subagents";
 import type { ConversationScenario } from "../../profiles/index.js";
 import type { CodingAgentRuntimeToolRegistration, CodingAgentToolActivation } from "../../runtime-contracts/index.js";
 import {

@@ -177,7 +177,7 @@ async function runLifecycleScenario(): Promise<LifecycleObservation> {
 		await writeProjectHookConfigs(fixture, auditPath);
 		process = startAgentRpc(executable, fixture, {
 			extraArgs: ["--extension", extensionPath],
-			env: { ASTRAVIA_TEST_FAIL_HOOK: "SessionEnd" },
+			env: { CENTFOX_TEST_FAIL_HOOK: "SessionEnd" },
 		});
 
 		const source = readIdentity(await process.request("runtime-source-state", "get_state"));
@@ -273,9 +273,9 @@ async function writeLifecycleExtension(
 }
 
 async function writeProjectHookConfigs(fixture: AgentRpcFixture, auditPath: string): Promise<void> {
-	const hookScriptPath = join(fixture.workspace, ".astravia", "lifecycle-hook.cjs");
-	const codexDirectory = join(fixture.workspace, ".astravia", ".codex");
-	const claudeDirectory = join(fixture.workspace, ".astravia", ".claude");
+	const hookScriptPath = join(fixture.workspace, ".centfox", "lifecycle-hook.cjs");
+	const codexDirectory = join(fixture.workspace, ".centfox", ".codex");
+	const claudeDirectory = join(fixture.workspace, ".centfox", ".claude");
 	await Promise.all([mkdir(codexDirectory, { recursive: true }), mkdir(claudeDirectory, { recursive: true })]);
 	await writeFile(
 		hookScriptPath,
@@ -288,11 +288,11 @@ async function writeProjectHookConfigs(fixture: AgentRpcFixture, auditPath: stri
 			sessionFile: input.transcript_path,
 			detail: input.source ?? input.reason,
 		}) + "\\n", "utf8");
-		if (process.env.ASTRAVIA_TEST_FAIL_HOOK === input.hook_event_name) process.exitCode = 9;
+		if (process.env.CENTFOX_TEST_FAIL_HOOK === input.hook_event_name) process.exitCode = 9;
 		`,
 		"utf8",
 	);
-	const command = "bun .astravia/lifecycle-hook.cjs";
+	const command = "bun .centfox/lifecycle-hook.cjs";
 	await Promise.all([
 		writeFile(
 			join(codexDirectory, "hooks.json"),

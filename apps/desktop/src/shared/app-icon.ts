@@ -69,7 +69,7 @@ export const APP_ICON_DEFAULT: AppIconId = "monogram-m";
  * Windows 任务栏身份。必须与 electron-builder 的 `appId`、安装器快捷方式的 AppUserModelID
  * 保持同一值：三处不一致时任务栏会把同一个应用当成两个，图标与固定项都会对不上。
  */
-export const APP_USER_MODEL_ID = "com.astravia.desktop";
+export const APP_USER_MODEL_ID = "com.aicentos.centfox";
 
 /**
  * 未打包（开发壳）用的任务栏身份。

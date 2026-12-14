@@ -1,11 +1,11 @@
 /**
  * Desktop Electron batch-1 smoke: boot contract / config isolation / main-process mock probe.
  * Does not cover product UI. Requires dist/ artifacts, or release/*-unpacked when
- * ASTRAVIA_E2E_PACKAGED=1.
+ * CENTFOX_E2E_PACKAGED=1.
  */
 
-const EXPECTED_CONFIG_DIR = process.env.ASTRAVIA_CONFIG_DIR ?? ".astravia-e2e";
-const EXPECTED_ASTRAVIA_HOME = process.env.ASTRAVIA_HOME;
+const EXPECTED_CONFIG_DIR = process.env.CENTFOX_CONFIG_DIR ?? ".centfox-e2e";
+const EXPECTED_CENTFOX_HOME = process.env.CENTFOX_HOME;
 
 function normalizePath(p: string): string {
 	return p.replaceAll("\\", "/").replace(/\/+$/, "").toLowerCase();
@@ -24,7 +24,7 @@ async function waitForRendererReady(): Promise<void> {
 	);
 }
 
-describe("Astravia Desktop smoke — boot contract", () => {
+describe("Centfox Desktop smoke — boot contract", () => {
 	it("main process is ready and has at least one live window", async () => {
 		const snapshot = await browser.electron.execute((electron) => {
 			const windows = electron.BrowserWindow.getAllWindows().filter((win) => !win.isDestroyed());
@@ -39,8 +39,8 @@ describe("Astravia Desktop smoke — boot contract", () => {
 
 		expect(snapshot.ready).toBe(true);
 		expect(snapshot.name.length).toBeGreaterThan(0);
-		if (process.platform === "linux" && process.env.ASTRAVIA_E2E_PACKAGED === "1") {
-			expect(snapshot.desktopName).toBe("astravia.desktop");
+		if (process.platform === "linux" && process.env.CENTFOX_E2E_PACKAGED === "1") {
+			expect(snapshot.desktopName).toBe("centfox.desktop");
 		}
 		expect(snapshot.version.length).toBeGreaterThan(0);
 		expect(snapshot.windowCount).toBeGreaterThanOrEqual(1);
@@ -95,24 +95,24 @@ describe("Astravia Desktop smoke — boot contract", () => {
 	});
 });
 
-describe("Astravia Desktop smoke — config isolation", () => {
+describe("Centfox Desktop smoke — config isolation", () => {
 	it("E2E env vars are injected into the main process", async () => {
 		const env = await browser.electron.execute(() => {
 			return {
-				astraviaE2e: process.env.ASTRAVIA_E2E,
-				configDir: process.env.ASTRAVIA_CONFIG_DIR,
-				astraviaHome: process.env.ASTRAVIA_HOME,
+				centfoxE2e: process.env.CENTFOX_E2E,
+				configDir: process.env.CENTFOX_CONFIG_DIR,
+				centfoxHome: process.env.CENTFOX_HOME,
 			};
 		});
 
-		expect(env.astraviaE2e).toBe("1");
+		expect(env.centfoxE2e).toBe("1");
 		expect(env.configDir).toBe(EXPECTED_CONFIG_DIR);
-		expect(env.astraviaHome).toBeTruthy();
-		if (EXPECTED_ASTRAVIA_HOME) {
-			expect(normalizePath(env.astraviaHome ?? "")).toBe(normalizePath(EXPECTED_ASTRAVIA_HOME));
+		expect(env.centfoxHome).toBeTruthy();
+		if (EXPECTED_CENTFOX_HOME) {
+			expect(normalizePath(env.centfoxHome ?? "")).toBe(normalizePath(EXPECTED_CENTFOX_HOME));
 		} else {
 			// Without an explicit override, home must still use the isolated config dir name.
-			expect(normalizePath(env.astraviaHome ?? "")).toContain(normalizePath(EXPECTED_CONFIG_DIR));
+			expect(normalizePath(env.centfoxHome ?? "")).toContain(normalizePath(EXPECTED_CONFIG_DIR));
 		}
 	});
 
@@ -123,10 +123,10 @@ describe("Astravia Desktop smoke — config isolation", () => {
 	});
 });
 
-describe("Astravia Desktop smoke — main-process mock probe", () => {
+describe("Centfox Desktop smoke — main-process mock probe", () => {
 	it("can mock dialog.showOpenDialogSync and intercept the call", async () => {
 		const mockShowOpenDialog = await browser.electron.mock("dialog", "showOpenDialogSync");
-		await mockShowOpenDialog.mockReturnValue(["astravia-e2e-selection"]);
+		await mockShowOpenDialog.mockReturnValue(["centfox-e2e-selection"]);
 
 		await browser.electron.execute((electron) => {
 			// Call tracking is the contract here. Do not also serialize the mocked array

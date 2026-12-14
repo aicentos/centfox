@@ -1,9 +1,9 @@
-import { astraviaPluginFederation } from "@astravia-org/plugin-vite";
+import { centfoxPluginFederation } from "@centfox-org/plugin-vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
 	plugins: [
-		astraviaPluginFederation({
+		centfoxPluginFederation({
 			name: "remotion_renderer",
 			entry: "./src/index.ts",
 			hostUi: true,

@@ -25,13 +25,13 @@ vi.mock("@tanstack/react-router", () => ({
 		);
 	},
 }));
-vi.mock("@astravia-org/theme-sdk", () => ({
+vi.mock("@centfox-org/theme-sdk", () => ({
 	useThemeComponent: (_key: string, fallback: unknown) => fallback,
 }));
 
 beforeEach(() => {
 	routedPath.value = "";
-	vi.stubGlobal("astravia", {
+	vi.stubGlobal("centfox", {
 		im: {
 			subscribeStatus: async () => () => {},
 			getStatus: async () => ({ transport: "offline" }),

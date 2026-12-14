@@ -1,4 +1,4 @@
-import type { ConversationEvent } from "@astravia-org/plugin-sdk";
+import type { ConversationEvent } from "@centfox-org/plugin-sdk";
 import { emitRefreshSignal, reviewStateKey, turnReviewSlot } from "./runtime";
 import { loadSettings, onSettingsChanged, type TurnReviewScope } from "./settings";
 import { forgetShadowRepo, resolveSnapshotRepo, ShadowRepoDisabled, type SnapshotRepo } from "./snapshotRepo";

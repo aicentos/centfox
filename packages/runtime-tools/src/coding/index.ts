@@ -54,9 +54,9 @@ export {
 	type CodingToolConfigurationObservation,
 } from "./observations.js";
 export {
-	ASTRAVIA_OCR_CONFIGURATION,
-	ASTRAVIA_OCR_CONFIGURATION_ID,
-	type AstraviaOcrConfiguration,
+	CENTFOX_OCR_CONFIGURATION,
+	CENTFOX_OCR_CONFIGURATION_ID,
+	type CentfoxOcrConfiguration,
 	DEFAULT_OCR_PROVIDER_ID,
 	type OcrDefaultOutput,
 	type OcrRemoteProviderPolicy,

@@ -1,4 +1,4 @@
-import type { DiagnosticsExportDialogPhase, DiagnosticsExportDialogViewLabels } from "@astravia-org/theme-ui/overlays";
+import type { DiagnosticsExportDialogPhase, DiagnosticsExportDialogViewLabels } from "@centfox-org/theme-ui/overlays";
 import { diagnosticsExportDialogOpenAtom } from "@shared/store/diagnostics-export-atoms";
 import { useAtom } from "jotai";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -7,7 +7,7 @@ import { isMac, isWindows } from "../lib/platform";
 
 /** 反馈页：渠道之一，用户也可以私下把诊断包发给开发者。 */
 export const DIAGNOSTICS_ISSUE_URL =
-	"https://github.com/maomaochong-ai/open-astravia/issues/new?template=bug-report.yml";
+	"https://github.com/aicentos/centfox/issues/new";
 
 export interface DiagnosticsExportDialogModel {
 	readonly visible: boolean;
@@ -45,7 +45,7 @@ export function useDiagnosticsExportDialogModel(): DiagnosticsExportDialogModel 
 		exportingRef.current = true;
 		setPhase("exporting");
 		setErrorMessage(undefined);
-		window.astravia.diagnostics
+		window.centfox.diagnostics
 			.exportDiagnosticsPackage({ dialogTitle: t("diagnosticsExport.saveDialogTitle") })
 			.then((result) => {
 				if (result.canceled) {
@@ -66,11 +66,11 @@ export function useDiagnosticsExportDialogModel(): DiagnosticsExportDialogModel 
 	}, [t]);
 
 	const onShowInFolder = useCallback(() => {
-		if (savedPath) void window.astravia.shell.showItemInFolder(savedPath);
+		if (savedPath) void window.centfox.shell.showItemInFolder(savedPath);
 	}, [savedPath]);
 
 	const onOpenIssue = useCallback(() => {
-		void window.astravia.shell.openExternal(DIAGNOSTICS_ISSUE_URL);
+		void window.centfox.shell.openExternal(DIAGNOSTICS_ISSUE_URL);
 	}, []);
 
 	const onClose = useCallback(() => setOpen(false), [setOpen]);

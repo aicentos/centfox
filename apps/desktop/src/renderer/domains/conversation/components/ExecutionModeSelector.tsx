@@ -1,4 +1,4 @@
-import { useThemeComponent } from "@astravia-org/theme-sdk";
+import { useThemeComponent } from "@centfox-org/theme-sdk";
 import { ExecutionModeSelectorView } from "./execution-mode-selector/ExecutionModeSelectorView";
 import type { ExecutionModeSelectorViewProps } from "./execution-mode-selector/types";
 

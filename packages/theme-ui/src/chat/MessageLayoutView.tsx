@@ -1,4 +1,4 @@
-import { cn } from "@astravia-org/ui/utils";
+import { cn } from "@centfox-org/ui/utils";
 import { Slot } from "radix-ui";
 import type { ComponentPropsWithoutRef } from "react";
 import { createContext, forwardRef, useContext } from "react";

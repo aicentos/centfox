@@ -2,8 +2,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ModelSelectorMenuPanel } from "@astravia-org/theme-ui/chat/ModelSelectorMenuPanel";
-import type { ModelSelectorLabels } from "@astravia-org/theme-ui/chat/ModelSelectorView";
+import { ModelSelectorMenuPanel } from "@centfox-org/theme-ui/chat/ModelSelectorMenuPanel";
+import type { ModelSelectorLabels } from "@centfox-org/theme-ui/chat/ModelSelectorView";
 
 afterEach(cleanup);
 

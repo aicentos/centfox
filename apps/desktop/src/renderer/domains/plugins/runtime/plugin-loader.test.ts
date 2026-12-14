@@ -1,4 +1,4 @@
-import type { PluginContext, PluginDefinition } from "@astravia-org/plugin-sdk";
+import type { PluginContext, PluginDefinition } from "@centfox-org/plugin-sdk";
 import type { InstalledPlugin } from "@preload/api";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -60,7 +60,7 @@ beforeEach(() => {
 	mocks.events.length = 0;
 	vi.clearAllMocks();
 	vi.stubGlobal("window", {
-		astravia: {
+		centfox: {
 			plugins: {
 				beginAgentContributionsLoad: async () => mocks.events.push("activation:begin"),
 				commitAgentContributionsLoad: async () => mocks.events.push("agent:commit"),

@@ -1,6 +1,6 @@
 import type { SkillInfo } from "@preload/api";
 import { useNavigate } from "@tanstack/react-router";
-import { useThemeComponent } from "@astravia-org/theme-sdk";
+import { useThemeComponent } from "@centfox-org/theme-sdk";
 import { useCommandPanelModel } from "../../hooks/useCommandPanelModel";
 import type { ConnectorGridItem } from "../../hooks/useConnectorGrid";
 import type { InputActionBarModel } from "../useInputActionBarModel";

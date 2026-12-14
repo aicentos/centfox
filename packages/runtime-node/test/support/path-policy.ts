@@ -19,7 +19,7 @@ function createTestPathPolicy(
 	tool: "edit" | "write",
 ): EditPathPolicy | WritePathPolicy {
 	const protectedDirectories = [
-		resolve(options.cwd, ".astravia", "skills"),
+		resolve(options.cwd, ".centfox", "skills"),
 		resolve(options.cwd, ".agents", "skills"),
 	];
 	const wikiDirectory = resolve(options.knowledgeRoot, "wiki");

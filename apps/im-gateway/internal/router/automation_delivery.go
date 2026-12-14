@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"astravia-im-gateway/internal/transport"
+	"centfox-im-gateway/internal/transport"
 )
 
 // ErrNoDeliveryChat means the request named no chat to send an automation

@@ -1,5 +1,5 @@
 import type { SessionInfo } from "@shared/store/atoms";
-import { SessionRenameInputView } from "@astravia-org/theme-ui/project";
+import { SessionRenameInputView } from "@centfox-org/theme-ui/project";
 import { useInlineSessionRenameModel } from "../../../hooks/useInlineSessionRenameModel";
 
 interface InlineSessionRenameInputProps {

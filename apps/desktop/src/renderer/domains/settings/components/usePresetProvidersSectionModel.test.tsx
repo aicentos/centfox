@@ -36,7 +36,7 @@ const models = {
 	refreshPresetModels: vi.fn(async () => ({ models: [{ id: "deepseek-chat" }] })),
 };
 
-vi.stubGlobal("window", Object.assign(globalThis.window, { astravia: { models } }));
+vi.stubGlobal("window", Object.assign(globalThis.window, { centfox: { models } }));
 
 describe("预设服务商启用", () => {
 	beforeEach(() => {

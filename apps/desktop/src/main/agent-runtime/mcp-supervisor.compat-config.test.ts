@@ -2,7 +2,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CONFIG_DIR_NAME } from "@astravia/coding-agent/config";
+import { CONFIG_DIR_NAME } from "@centfox/coding-agent/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDesktopMcpConfigSource } from "./mcp-supervisor.js";
 
@@ -15,7 +15,7 @@ describe("createDesktopMcpConfigSource 的 .mcp.json 接线", () => {
 	let root: string;
 
 	beforeEach(() => {
-		root = mkdtempSync(join(tmpdir(), "astravia-mcp-supervisor-"));
+		root = mkdtempSync(join(tmpdir(), "centfox-mcp-supervisor-"));
 	});
 
 	afterEach(() => {

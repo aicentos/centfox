@@ -13,7 +13,7 @@ export const EN: Record<string, string> = {
 	文档: "Docs",
 	开源: "Open source",
 	更新日志: "Changelog",
-	"关于 Astravia": "About Astravia",
+	"关于 Centfox": "About Centfox",
 	联系我们: "Contact us",
 	社群: "Community",
 	资源: "Resources",
@@ -28,23 +28,23 @@ export const EN: Record<string, string> = {
 	"开源，跑在你自己的电脑上。指给它一个文件夹，说你想要什么，然后去泡杯咖啡。":
 		"Open source, running on your own computer. Point it at a folder, say what you want, then go make coffee.",
 	"为真实工作而生。": "built for real work.",
-	"Astravia 面向工作与编程场景，与开源社区共同打造个人与企业可定制、可扩展、可掌控的 AI Agent。":
-		"Astravia targets everyday work and programming. Together with the open-source community we are building agents that people and companies can customise, extend and control.",
+	"Centfox 面向工作与编程场景，与开源社区共同打造个人与企业可定制、可扩展、可掌控的 AI Agent。":
+		"Centfox targets everyday work and programming. Together with the open-source community we are building agents that people and companies can customise, extend and control.",
 	下载客户端: "Download",
 	"在 GitHub 上探索": "Explore on GitHub",
 	隐私优先: "Privacy first",
 	私有化部署: "Self-hosted",
 	跨平台: "Cross-platform",
 	"支持的模型服务商": "Supported model providers",
-	"Astravia 的伙伴毛毛虫：红色绒毛、米白围领、奶油色球鞋，双手交叠站在你面前":
-		"Astravia's caterpillar companion: red fur, cream collar, cream sneakers, hands folded in front",
+	"Centfox 的伙伴毛毛虫：红色绒毛、米白围领、奶油色球鞋，双手交叠站在你面前":
+		"Centfox's caterpillar companion: red fur, cream collar, cream sneakers, hands folded in front",
 
 	// ---------- 首页 · 隐私段 ----------
 	"为掌控而设计": "Designed for control",
 	"你的数据。": "Your data.",
 	"你的隐私。": "Your privacy.",
-	"Astravia 跑在你指定的环境。连接自己的模型、工具与数据——始终由你掌控。":
-		"Astravia runs wherever you point it. Bring your own models, tools and data — you stay in control.",
+	"Centfox 跑在你指定的环境。连接自己的模型、工具与数据——始终由你掌控。":
+		"Centfox runs wherever you point it. Bring your own models, tools and data — you stay in control.",
 	"数据安全": "Data security",
 	"离线运行，或部署在你自己的基础设施中。": "Run offline, or on your own infrastructure.",
 	模型自由: "Model freedom",
@@ -53,12 +53,12 @@ export const EN: Record<string, string> = {
 	"插件、技能与 API，面向规模扩展。": "Plugins, skills and APIs built to scale.",
 
 	// ---------- 首页 · 任务走查 ----------
-	"在 Astravia 中完成一个真实任务": "A real task, start to finish",
+	"在 Centfox 中完成一个真实任务": "A real task, start to finish",
 	"看见工作如何在": "See how work moves",
-	"Astravia 中向前推进": "forward inside Astravia",
+	"Centfox 中向前推进": "forward inside Centfox",
 	"任务步骤": "Task steps",
 	"01 · 提出需求": "01 · Brief it",
-	"交给 Astravia 材料，也告诉它最终目标": "Hand over the material and state the goal",
+	"交给 Centfox 材料，也告诉它最终目标": "Hand over the material and state the goal",
 	"选好项目与工作模式，把已经确认的材料挂上来，再用一句话说明希望拿到什么结果。":
 		"Pick the project and the mode, attach the approved material, and say in one sentence what you want back.",
 	"输入已准备": "Input ready",
@@ -111,7 +111,7 @@ export const EN: Record<string, string> = {
 	// 01 · 新会话
 	"你好，毛毛虫": "Hi, Caterpillar",
 	"我可以帮助你处理工作，有什么我可以帮你的吗？": "I can help you get work done — what can I do for you?",
-	"向 Astravia 提问，使用 / 唤出技能，@ 引用文件": "Ask Astravia — type / for skills, @ to reference files",
+	"向 Centfox 提问，使用 / 唤出技能，@ 引用文件": "Ask Centfox — type / for skills, @ to reference files",
 	"品牌规范.md": "brand-guide.md",
 	"产品截图.png": "product-shot.png",
 	"竞品调研.pdf": "competitor-research.pdf",
@@ -179,8 +179,8 @@ export const EN: Record<string, string> = {
 	"技能与插件生态": "Skills and plugins",
 	"天生可扩展。": "Extensible by design.",
 	"边界由你定义。": "You draw the boundary.",
-	"Astravia 与你一起成长。构建自定义技能，用插件扩展能力，并连接你依赖的工具。":
-		"Astravia grows with you. Build custom skills, extend it with plugins, and connect the tools you already depend on.",
+	"Centfox 与你一起成长。构建自定义技能，用插件扩展能力，并连接你依赖的工具。":
+		"Centfox grows with you. Build custom skills, extend it with plugins, and connect the tools you already depend on.",
 	"安全 · 私有 · 属于你": "Secure · private · yours",
 	研究: "Research",
 	"网页检索、分析与摘要": "Search, analyse, summarise",
@@ -189,7 +189,7 @@ export const EN: Record<string, string> = {
 	自动化: "Automation",
 	"工作流、调度与动作执行": "Workflows, schedules, actions",
 	官方插件: "Official plugins",
-	"由 Astravia 构建并维护": "Built and maintained by Astravia",
+	"由 Centfox 构建并维护": "Built and maintained by Centfox",
 	社区插件: "Community plugins",
 	"来自社区的开源扩展": "Open-source extensions from the community",
 	自定义插件: "Your own plugins",
@@ -208,12 +208,12 @@ export const EN: Record<string, string> = {
 	"为规模而建。": "Built to scale.",
 
 	// ---------- 首页 · 知识库 ----------
-	"Astravia 知识库": "Astravia knowledge base",
+	"Centfox 知识库": "Centfox knowledge base",
 	"你已有的资料，": "Your existing material,",
 	变成可长期: "turned into knowledge",
 	"使用的知识。": "you can keep using.",
-	"把文档原样放进来即可。Astravia 会整理成条理清楚、互相关联的知识库，智能体真正用得上——你加得越多，它越得力。":
-		"Drop documents in as they are. Astravia organises them into a structured, interlinked knowledge base the agent can actually use — the more you add, the more it can do.",
+	"把文档原样放进来即可。Centfox 会整理成条理清楚、互相关联的知识库，智能体真正用得上——你加得越多，它越得力。":
+		"Drop documents in as they are. Centfox organises them into a structured, interlinked knowledge base the agent can actually use — the more you add, the more it can do.",
 	资料在你这边: "Your material stays with you",
 	来源可追溯: "Sources stay traceable",
 	越用越厚: "It gets richer as you use it",
@@ -224,8 +224,8 @@ export const EN: Record<string, string> = {
 	你的文件: "Your files",
 	"… 你平时收集的都可以": "… whatever you normally collect",
 	整理: "Organise",
-	"Astravia 读懂每一份材料，写成一篇篇好读的笔记——有标题、有主题，以后随时能打开。":
-		"Astravia reads each document and writes readable notes — titled, themed, ready to open later.",
+	"Centfox 读懂每一份材料，写成一篇篇好读的笔记——有标题、有主题，以后随时能打开。":
+		"Centfox reads each document and writes readable notes — titled, themed, ready to open later.",
 	找到: "Find",
 	"按标签、按索引，或顺着相关笔记进入——该看的上下文就在手边。":
 		"Go by tag, by index, or follow related notes — the context you need is right there.",
@@ -273,16 +273,16 @@ export const EN: Record<string, string> = {
 	流程: "Process",
 
 	// ---------- 首页 · FAQ ----------
-	"问问 Astravia": "Ask Astravia",
+	"问问 Centfox": "Ask Centfox",
 	"开始使用前，人们最关心什么？": "What people ask before they start",
 	"关于开源、隐私、能力与插件的真实问题，用产品本身来回答。":
 		"Real questions about open source, privacy, capabilities and plugins — answered by the product itself.",
 	"产品常见问题": "Product FAQ",
-	"什么是星轨 Astravia？": "What is Astravia?",
+	"什么是星轨 Centfox？": "What is Centfox?",
 	"产品与品牌形象": "Product and brand",
 	"一套开源、本地优先的 AI Agent 桌面应用：对话、编码、文档、数据库、批量任务、定时任务与设计画布都在同一个工作区里，模型与密钥由你自己配置。":
 		"An open-source, local-first AI agent for the desktop: chat, coding, documents, databases, batch tasks, scheduled jobs and a design canvas in one workspace, with your own models and keys.",
-	"星轨是开源的吗？": "Is Astravia open source?",
+	"星轨是开源的吗？": "Is Centfox open source?",
 	"可查看、可自用、可参与": "Read it, run it, join in",
 	"是。Apache-2.0 许可，客户端与服务端的可开源部分都在 GitHub 上，可查看、可自托管、可二次开发。":
 		"Yes. Apache-2.0, with the open-source parts of the client and server on GitHub — read it, self-host it, build on it.",
@@ -292,8 +292,8 @@ export const EN: Record<string, string> = {
 		"Plugins and skills add panels and tools; MCP connects external services. All three can be written by you or installed from the marketplace. Official and community sit side by side — you decide what to install.",
 	"我的数据安全吗？": "Is my data safe?",
 	"开源可查，数据在本地": "Open to inspection, stored locally",
-	"会话、工作区、知识库与数据库连接默认都在本机 ~/.astravia，密钥存系统钥匙串；没有遥测、没有崩溃上报，出站请求只发生在你配置的服务商与插件上。":
-		"Sessions, workspaces, the knowledge base and database connections live in ~/.astravia on your machine, and keys go into the system keychain. No telemetry, no crash reporting; outbound requests only reach providers and plugins you configured.",
+	"会话、工作区、知识库与数据库连接默认都在本机 ~/.centfox，密钥存系统钥匙串；没有遥测、没有崩溃上报，出站请求只发生在你配置的服务商与插件上。":
+		"Sessions, workspaces, the knowledge base and database connections live in ~/.centfox on your machine, and keys go into the system keychain. No telemetry, no crash reporting; outbound requests only reach providers and plugins you configured.",
 	"插件能做什么？": "What can a plugin do?",
 	"扩展应用本身，而不只是多一个工具": "Extend the app itself, not just add a tool",
 	"扩展应用本身，而不只是多一个工具：新增侧栏面板、活动区标签页与命令，接入数据库、外部 API 或内部系统，并把结果留在同一份工作区记录里。":
@@ -307,18 +307,18 @@ export const EN: Record<string, string> = {
 	"同一个窗口：会话 / 文件 / 任务 / 面板": "One window: sessions / files / tasks / panels",
 	深浅主题随系统切换: "Light and dark follow the system",
 	全部在本机运行: "Everything runs on your machine",
-	"Astravia 桌面应用真实界面：左侧会话与项目导航，右侧工作区与工具面板":
-		"The real Astravia desktop: sessions and projects on the left, workspace and tool panels on the right",
+	"Centfox 桌面应用真实界面：左侧会话与项目导航，右侧工作区与工具面板":
+		"The real Centfox desktop: sessions and projects on the left, workspace and tool panels on the right",
 	"你好，我叫毛毛虫。": "Hi, I'm the caterpillar.",
 	"我是住在你电脑里的 AI 伙伴。在你自己的机器上开始——把想法、资料与目标，一步步变成真正可交付的结果。":
 		"I'm the AI companion living on your computer. Start on your own machine — and turn ideas, material and goals into results you can actually hand over.",
-	"认识 Astravia": "Meet Astravia",
-	"Astravia · 问答会话": "Astravia · Q&A session",
-	"问 Astravia…": "Ask Astravia…",
+	"认识 Centfox": "Meet Centfox",
+	"Centfox · 问答会话": "Centfox · Q&A session",
+	"问 Centfox…": "Ask Centfox…",
 	"千人千个 Agent。": "A thousand people, a thousand agents.",
 	"从真实工作开始。": "Start from real work.",
-	"下载客户端，在自己的环境里体验 Astravia；或直接与我们联系，聊聊你的场景。":
-		"Download the client and try Astravia in your own environment — or get in touch and tell us about your case.",
+	"下载客户端，在自己的环境里体验 Centfox；或直接与我们联系，聊聊你的场景。":
+		"Download the client and try Centfox in your own environment — or get in touch and tell us about your case.",
 	"本地优先 · 模型自配 · 数据自持": "Local-first · Bring your own model · Your data stays yours",
 	"开源、本地优先的 AI Agent 工作台——模型与密钥自配，数据留在本机。":
 		"An open-source, local-first AI agent workbench. Bring your own models and keys; your data stays on your machine.",
@@ -453,10 +453,10 @@ export const EN: Record<string, string> = {
 	"提交本周进展": "Send weekly progress",
 	"已加入清单": "Added to list",
 	"使用场景": "Use case",
-	"让 Astravia 协助你的日常工作": "Let Astravia take on your daily work",
-	"邮件处理、文档撰写、表格整理、日程与待办——Astravia Work 围绕你每天的真实事务构建，把重复工作交给可掌控的智能体，并在关键分叉主动向你确认，而不是替你瞎猜。": "Email, writing, spreadsheets, schedule and to-dos — Astravia Work is built around the tasks you actually do every day. Hand the repetitive part to an agent you control, and let it ask at the forks instead of guessing.",
+	"让 Centfox 协助你的日常工作": "Let Centfox take on your daily work",
+	"邮件处理、文档撰写、表格整理、日程与待办——Centfox Work 围绕你每天的真实事务构建，把重复工作交给可掌控的智能体，并在关键分叉主动向你确认，而不是替你瞎猜。": "Email, writing, spreadsheets, schedule and to-dos — Centfox Work is built around the tasks you actually do every day. Hand the repetitive part to an agent you control, and let it ask at the forks instead of guessing.",
 	"工作场景": "Work scenarios",
-	"Astravia 擅长编程": "Astravia is good at code",
+	"Centfox 擅长编程": "Centfox is good at code",
 	"编码能力围绕真实开发流程构建：内置 Git 审阅、并行工作流、可溯源的代码库引用，以及在关键分叉主动向你确认——而不是替你瞎猜。": "Coding is built around a real development loop: built-in Git review, parallel workflows, traceable references into the codebase, and a question at the forks instead of a guess.",
 	"刚刚 · 12.4s": "just now · 12.4s",
 	"显示 2 个步骤": "2 steps shown",
@@ -478,8 +478,8 @@ export const EN: Record<string, string> = {
 	"丰富的回答": "Rich answers",
 	"Agent 的回答不必止于文字。同一条消息里可以嵌图、嵌表、嵌交互组件——形态随问题变化，表达完全由你定义。": "An agent's answer need not stop at text. One message can hold a chart, a table, an interactive component — the shape follows the question, and you define it.",
 	"批量任务": "Batch tasks",
-	"上百个任务一次交给 Astravia，你只需等待": "Hand Astravia a hundred tasks and wait",
-	"配置一次，让 AI 自动处理成百上千个文件夹与任务。Astravia 并行跑完整个队列、实时展示每个任务的运行与完成状态，把重复劳动从你手里拿走——剩下的只是等它跑完。": "Configure once and let it work through hundreds of folders and tasks. Astravia runs the queue in parallel and shows every task's state live — the repetitive part is gone, and all that is left is waiting.",
+	"上百个任务一次交给 Centfox，你只需等待": "Hand Centfox a hundred tasks and wait",
+	"配置一次，让 AI 自动处理成百上千个文件夹与任务。Centfox 并行跑完整个队列、实时展示每个任务的运行与完成状态，把重复劳动从你手里拿走——剩下的只是等它跑完。": "Configure once and let it work through hundreds of folders and tasks. Centfox runs the queue in parallel and shows every task's state live — the repetitive part is gone, and all that is left is waiting.",
 	"批量队列": "Batch queue",
 	"128 个任务 · 3 并发": "128 tasks · 3 concurrent",
 	"完成": "Done",
@@ -488,7 +488,7 @@ export const EN: Record<string, string> = {
 	"已完成 84 · 运行中 3 · 排队 41": "84 done · 3 running · 41 queued",
 	"实时": "Live",
 	"能力广场": "Marketplace",
-	"扩展 Astravia 的专业能力": "Add specialised capability to Astravia",
+	"扩展 Centfox 的专业能力": "Add specialised capability to Centfox",
 	"按你想完成的事挑选，一键启用": "Pick by what you want done, enable in one click",
 	"搜索能力": "Search capabilities",
 	"添加能力": "Add capability",
@@ -501,7 +501,7 @@ export const EN: Record<string, string> = {
 	"兼容本机通用 Skill": "Works with the skills you already have",
 	"自动识别你电脑中已有的通用 Agent Skill，无需改写即可直接使用": "General agent skills already on your machine are picked up as they are",
 	"零成本迁移": "No migration cost",
-	"沿用你已经习惯的工作方式，把工作偏好平滑迁到 Astravia": "Keep the way you already work and move your preferences over smoothly",
+	"沿用你已经习惯的工作方式，把工作偏好平滑迁到 Centfox": "Keep the way you already work and move your preferences over smoothly",
 	"内置 Git": "Built-in Git",
 	"逐文件审查每一处改动": "Review every change, file by file",
 	"不必切回终端。Changes 视图按文件分组、逐行高亮增删，绿色新增、红色删除一目了然，配合行号锚点直接定位智能体改了什么、为什么改。": "No switching back to a terminal. The Changes view groups by file and highlights additions and deletions line by line — green added, red removed — with line anchors that show exactly what the agent changed and why.",

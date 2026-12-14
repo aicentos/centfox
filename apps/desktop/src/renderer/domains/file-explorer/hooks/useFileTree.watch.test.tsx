@@ -27,7 +27,7 @@ function installFsStub(): FsStub {
 	]);
 	const watchDir = vi.fn(async () => {});
 	const unwatchDir = vi.fn(async () => {});
-	Object.defineProperty(window, "astravia", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: {
 			fs: {

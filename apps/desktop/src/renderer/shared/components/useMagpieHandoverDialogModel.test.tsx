@@ -34,7 +34,7 @@ const writeText = async (text: string) => {
 
 vi.stubGlobal(
 	"window",
-	Object.assign(globalThis.window, { astravia: { models: { takeMagpieHandoverNotice }, shell: { openExternal } } }),
+	Object.assign(globalThis.window, { centfox: { models: { takeMagpieHandoverNotice }, shell: { openExternal } } }),
 );
 Object.defineProperty(globalThis.navigator, "clipboard", { value: { writeText }, configurable: true });
 
@@ -104,7 +104,7 @@ describe("Magpie 接入方式变化提示", () => {
 		});
 
 		expect(openedLinks).toEqual([MAGPIE_PLUGIN_REPO_URL]);
-		expect(MAGPIE_PLUGIN_REPO_URL).toBe("https://github.com/maomaochong-ai/magpie-astravia#readme");
+		expect(MAGPIE_PLUGIN_REPO_URL).toBe("https://github.com/maomaochong-ai/magpie-centfox#readme");
 		expect(result.current.labels.guide).toBe("magpieHandover.guide");
 	});
 

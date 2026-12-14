@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import type { SkillProvenance } from "@astravia-org/capability-sdk";
+import type { SkillProvenance } from "@centfox-org/capability-sdk";
 
 interface SkillManifestState {
 	enabled?: boolean;
@@ -51,7 +51,7 @@ export function resolveSkillOrigin(input: {
 	const { builtin, pluginId, manifestEntry, scannedSource, scannedProvenance } = input;
 
 	if (builtin) {
-		return { source: "builtin", provenance: { kind: "builtin", providerId: "astravia" } };
+		return { source: "builtin", provenance: { kind: "builtin", providerId: "centfox" } };
 	}
 	if (pluginId) {
 		return { source: "plugin", provenance: { kind: "provided", providerType: "plugin", providerId: pluginId } };

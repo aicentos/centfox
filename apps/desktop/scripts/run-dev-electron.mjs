@@ -27,10 +27,10 @@ export function findMissingElectronRuntimeFiles(electronBinaryPath, platform = p
 }
 
 function resolveRendererPort() {
-	const rawPort = process.env.ASTRAVIA_DESKTOP_DEV_PORT ?? "3020";
+	const rawPort = process.env.CENTFOX_DESKTOP_DEV_PORT ?? "3020";
 	const port = Number(rawPort);
 	if (!Number.isInteger(port) || port < 1 || port > 65_535) {
-		throw new Error(`Invalid ASTRAVIA_DESKTOP_DEV_PORT: ${rawPort}`);
+		throw new Error(`Invalid CENTFOX_DESKTOP_DEV_PORT: ${rawPort}`);
 	}
 	return port;
 }
@@ -77,19 +77,19 @@ function resolveConfigRoot(configDirOrPath, homeDirectory) {
 }
 
 export function resolveDevLaunchEnvironment(environment = process.env, homeDirectory = homedir()) {
-	const verificationEnabled = environment.ASTRAVIA_UI_VERIFICATION === "1";
+	const verificationEnabled = environment.CENTFOX_UI_VERIFICATION === "1";
 	const configDir =
-		environment.ASTRAVIA_CONFIG_DIR?.trim() || (verificationEnabled ? ".astravia-ui-verify" : ".astravia-dev");
-	// 继承来的 ASTRAVIA_CONFIG_DIR 可能是绝对路径（宿主导出的就是），直接 join 会拼出
+		environment.CENTFOX_CONFIG_DIR?.trim() || (verificationEnabled ? ".centfox-ui-verify" : ".centfox-dev");
+	// 继承来的 CENTFOX_CONFIG_DIR 可能是绝对路径（宿主导出的就是），直接 join 会拼出
 	// ~/Users/<name>/... 这种重复前缀的目录。
 	const configRoot = resolveConfigRoot(configDir, homeDirectory);
-	const configuredUserDataDir = environment.ASTRAVIA_DESKTOP_USER_DATA_DIR?.trim();
+	const configuredUserDataDir = environment.CENTFOX_DESKTOP_USER_DATA_DIR?.trim();
 	const userDataDir = configuredUserDataDir ? resolve(configuredUserDataDir) : join(configRoot, "electron-user-data");
-	// 数据根必须钉在这套配置目录下：getAstraviaHomePath() 里 ASTRAVIA_HOME 优先于
-	// ASTRAVIA_CONFIG_DIR，而父进程（已安装的桌面应用、agent shell）会把它导出给子进程。
-	// 只设 ASTRAVIA_CONFIG_DIR 的话，dev 实例的实际数据根仍是宿主的 ~/.astravia，
+	// 数据根必须钉在这套配置目录下：getCentfoxHomePath() 里 CENTFOX_HOME 优先于
+	// CENTFOX_CONFIG_DIR，而父进程（已安装的桌面应用、agent shell）会把它导出给子进程。
+	// 只设 CENTFOX_CONFIG_DIR 的话，dev 实例的实际数据根仍是宿主的 ~/.centfox，
 	// 于是两边共用同一份 sessions/插件/action 端点，宿主会被连带重载。
-	const configuredHomeDir = environment.ASTRAVIA_DEV_HOME?.trim();
+	const configuredHomeDir = environment.CENTFOX_DEV_HOME?.trim();
 	const homePath = configuredHomeDir ? resolveConfigRoot(configuredHomeDir, homeDirectory) : configRoot;
 	return { configDir, userDataDir, homePath };
 }
@@ -98,10 +98,10 @@ export function resolveDevPluginIds(
 	environment = process.env,
 	tenantResolver = resolveSystemPluginSelection,
 ) {
-	if (Object.hasOwn(environment, "ASTRAVIA_PLUGIN_DEV")) {
-		return environment.ASTRAVIA_PLUGIN_DEV ?? "";
+	if (Object.hasOwn(environment, "CENTFOX_PLUGIN_DEV")) {
+		return environment.CENTFOX_PLUGIN_DEV ?? "";
 	}
-	const tenant = tenantResolver(environment.ASTRAVIA_TENANT, "development");
+	const tenant = tenantResolver(environment.CENTFOX_TENANT, "development");
 	return tenant.pluginIds ? Array.from(tenant.pluginIds).sort().join(",") : "";
 }
 
@@ -110,7 +110,7 @@ export function resolveDevProcessEnvironment(environment = process.env) {
 		...environment,
 		// Keep local action/plugin iteration frictionless without weakening packaged builds.
 		// Set to "0" when manually testing the approval flow in development.
-		ASTRAVIA_DEV_AUTO_APPROVE_ACTIONS: environment.ASTRAVIA_DEV_AUTO_APPROVE_ACTIONS ?? "1",
+		CENTFOX_DEV_AUTO_APPROVE_ACTIONS: environment.CENTFOX_DEV_AUTO_APPROVE_ACTIONS ?? "1",
 	};
 }
 
@@ -164,8 +164,8 @@ async function main() {
 	const { configDir, homePath, userDataDir } = resolveDevLaunchEnvironment();
 	const pluginIds = resolveDevPluginIds();
 	const electronArgs = [];
-	if (process.env.ASTRAVIA_UI_VERIFICATION === "1") {
-		if (process.env.ASTRAVIA_DESKTOP_RUNTIME_CANARY === "1") {
+	if (process.env.CENTFOX_UI_VERIFICATION === "1") {
+		if (process.env.CENTFOX_DESKTOP_RUNTIME_CANARY === "1") {
 			electronArgs.push("--disable-gpu");
 			electronArgs.push("--no-sandbox");
 		}
@@ -201,11 +201,11 @@ async function main() {
 		cwd: projectRoot,
 		env: {
 			...resolveDevProcessEnvironment(),
-			ASTRAVIA_CONFIG_DIR: configDir,
-			// 显式钉住数据根，不让宿主导出的 ASTRAVIA_HOME 透进来。
-			ASTRAVIA_HOME: homePath,
-			ASTRAVIA_DESKTOP_DEV_URL: rendererUrl,
-			ASTRAVIA_PLUGIN_DEV: pluginIds,
+			CENTFOX_CONFIG_DIR: configDir,
+			// 显式钉住数据根，不让宿主导出的 CENTFOX_HOME 透进来。
+			CENTFOX_HOME: homePath,
+			CENTFOX_DESKTOP_DEV_URL: rendererUrl,
+			CENTFOX_PLUGIN_DEV: pluginIds,
 		},
 		stdio: "inherit",
 	});

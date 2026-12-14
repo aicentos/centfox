@@ -32,14 +32,14 @@ export function usePetWidgetLayout({
 				});
 				if (!samePetContentBounds(lastContentRef.current, content)) {
 					lastContentRef.current = content;
-					void window.astraviaPet?.setContentSize(content);
+					void window.centfoxPet?.setContentSize(content);
 				}
 			}
 
 			const videoHitbox = videoEl ? clientRectToHitbox(videoEl.getBoundingClientRect(), viewport) : undefined;
 			if (!samePetHitbox(lastHitboxRef.current, videoHitbox)) {
 				lastHitboxRef.current = videoHitbox;
-				void window.astraviaPet?.setVideoHitbox(videoHitbox);
+				void window.centfoxPet?.setVideoHitbox(videoHitbox);
 			}
 		};
 		reportRef.current = report;
@@ -55,7 +55,7 @@ export function usePetWidgetLayout({
 			reportRef.current = undefined;
 			lastHitboxRef.current = undefined;
 			lastContentRef.current = undefined;
-			void window.astraviaPet?.setVideoHitbox(undefined);
+			void window.centfoxPet?.setVideoHitbox(undefined);
 		};
 	}, [shellRef, videoRef]);
 

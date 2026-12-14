@@ -1,10 +1,10 @@
-import { ContextRingView } from "@astravia-org/theme-ui/chat/ContextRingView";
-import { AgentAvatarView } from "@astravia-org/theme-ui/chat/AgentAvatarView";
-import { ScrollFade, StageDialogContent } from "@astravia-org/theme-ui/shared";
+import { ContextRingView } from "@centfox-org/theme-ui/chat/ContextRingView";
+import { AgentAvatarView } from "@centfox-org/theme-ui/chat/AgentAvatarView";
+import { ScrollFade, StageDialogContent } from "@centfox-org/theme-ui/shared";
 import { Button } from "@shared/components/ui/button";
 import { formatUsdCost } from "@shared/lib/format-cost";
 import { chatMessagesAtom } from "@shared/store/atoms";
-import { cn } from "@astravia-org/ui/utils";
+import { cn } from "@centfox-org/ui/utils";
 import { useAtomValue } from "jotai";
 import { Dialog } from "radix-ui";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";

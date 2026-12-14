@@ -1,10 +1,10 @@
-import type { PluginOfficialApi } from "@astravia-org/plugin-sdk";
+import type { PluginOfficialApi } from "@centfox-org/plugin-sdk";
 
 export function createOfficialStorageUsageApi(
 	assertOfficial: () => void,
 	capabilitySessionId: string,
 ): PluginOfficialApi["storageUsage"] {
-	const storageUsage = window.astravia.plugins.internalCapabilities.storageUsage;
+	const storageUsage = window.centfox.plugins.internalCapabilities.storageUsage;
 	return {
 		scan: async () => {
 			assertOfficial();

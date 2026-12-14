@@ -1,5 +1,5 @@
-import { type RuntimeObservationPublisher, runtimeObservationFailure } from "@astravia/runtime-core";
-import type { RuntimeToolDefinition } from "@astravia/runtime-core/kernel";
+import { type RuntimeObservationPublisher, runtimeObservationFailure } from "@centfox/runtime-core";
+import type { RuntimeToolDefinition } from "@centfox/runtime-core/kernel";
 import { MCP_RUNTIME_OBSERVATION } from "./observations.js";
 
 export interface McpRuntimeToolBinding {

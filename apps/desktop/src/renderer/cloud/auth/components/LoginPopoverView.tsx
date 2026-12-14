@@ -1,4 +1,4 @@
-import { Button, Spin } from "@astravia-org/ui";
+import { Button, Spin } from "@centfox-org/ui";
 import type { OAuthLoginPhase } from "../hooks/useOAuthLogin";
 
 export interface LoginPopoverViewLabels {

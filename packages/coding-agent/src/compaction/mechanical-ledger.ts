@@ -1,4 +1,4 @@
-import type { AgentMessage } from "@astravia/agent-core";
+import type { AgentMessage } from "@centfox/agent-core";
 import type { CompactionHistoryEntry } from "./contracts.js";
 import { extractFileOpsFromMessage, type FileOperations } from "./summary-support.js";
 import { estimateTokens } from "./token-policy.js";

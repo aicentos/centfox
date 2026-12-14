@@ -29,5 +29,5 @@
 	],
 	"commands": ["git"],
 	"description": "%plugin.description%",
-	"author": "Astravia"
+	"author": "Centfox"
 }

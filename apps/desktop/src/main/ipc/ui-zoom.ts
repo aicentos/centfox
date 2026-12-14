@@ -9,11 +9,11 @@ import {
 	stepUiZoom,
 } from "../ui-zoom/ui-zoom-service.js";
 
-export const UI_ZOOM_GET_CHANNEL = "astravia:ui-zoom:get";
-export const UI_ZOOM_SET_CHANNEL = "astravia:ui-zoom:set";
-export const UI_ZOOM_STEP_CHANNEL = "astravia:ui-zoom:step";
-export const UI_ZOOM_RESET_CHANNEL = "astravia:ui-zoom:reset";
-export const UI_ZOOM_TITLEBAR_CENTER_CHANNEL = "astravia:ui-zoom:titlebar-center";
+export const UI_ZOOM_GET_CHANNEL = "centfox:ui-zoom:get";
+export const UI_ZOOM_SET_CHANNEL = "centfox:ui-zoom:set";
+export const UI_ZOOM_STEP_CHANNEL = "centfox:ui-zoom:step";
+export const UI_ZOOM_RESET_CHANNEL = "centfox:ui-zoom:reset";
+export const UI_ZOOM_TITLEBAR_CENTER_CHANNEL = "centfox:ui-zoom:titlebar-center";
 
 export function registerUiZoomIpc(): () => void {
 	ipcMain.handle(UI_ZOOM_GET_CHANNEL, () => getUiZoomFactor());

@@ -1,4 +1,4 @@
-import { parseProjectLocation } from "@astravia/ssh-transport/project-uri";
+import { parseProjectLocation } from "@centfox/ssh-transport/project-uri";
 import type { PortForward } from "@preload/api-types/ssh";
 import { useEffect, useState } from "react";
 
@@ -25,11 +25,11 @@ export function useSshPortForwards(hostId: string | null): readonly PortForward[
 		}
 		let cancelled = false;
 		const refresh = async (): Promise<void> => {
-			const next = await window.astravia.ssh.listPortForwards(hostId);
+			const next = await window.centfox.ssh.listPortForwards(hostId);
 			if (!cancelled) setForwards(next);
 		};
 		void refresh();
-		const off = window.astravia.ssh.onPortForwardsChanged(() => void refresh());
+		const off = window.centfox.ssh.onPortForwardsChanged(() => void refresh());
 		return () => {
 			cancelled = true;
 			off();

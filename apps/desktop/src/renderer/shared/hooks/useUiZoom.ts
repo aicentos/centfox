@@ -19,12 +19,12 @@ export function useUiZoom(): {
 
 	useEffect(() => {
 		let cancelled = false;
-		void window.astravia.uiZoom.get().then((value) => {
+		void window.centfox.uiZoom.get().then((value) => {
 			if (cancelled) return;
 			setFactorState(normalizeUiZoomFactor(value));
 			setLoaded(true);
 		});
-		const off = window.astravia.uiZoom.onChanged((value) => setFactorState(normalizeUiZoomFactor(value)));
+		const off = window.centfox.uiZoom.onChanged((value) => setFactorState(normalizeUiZoomFactor(value)));
 		return () => {
 			cancelled = true;
 			off();
@@ -41,7 +41,7 @@ export function useUiZoom(): {
 			frameRef.current = null;
 			const pending = pendingRef.current;
 			pendingRef.current = null;
-			if (pending !== null) void window.astravia.uiZoom.set(pending);
+			if (pending !== null) void window.centfox.uiZoom.set(pending);
 		});
 	}, []);
 

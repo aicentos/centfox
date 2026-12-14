@@ -5,7 +5,7 @@ import {
 	PageHeaderTitle,
 	usePageHeaderModel,
 	useWindowControlsModel,
-} from "@astravia-org/theme-ui/app-shell";
+} from "@centfox-org/theme-ui/app-shell";
 import type { JSX } from "react";
 import { sanctumPageAssets } from "./assets";
 

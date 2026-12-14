@@ -1,4 +1,4 @@
-import type { ConversationDocument } from "@astravia/runtime-core";
+import type { ConversationDocument } from "@centfox/runtime-core";
 
 /**
  * recall 工具可搜索的条目投影（G3）。

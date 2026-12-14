@@ -1,4 +1,4 @@
-import type { RuntimeSessionAccess } from "@astravia/runtime-core";
+import type { RuntimeSessionAccess } from "@centfox/runtime-core";
 import { pathBasename } from "@shared/lib/utils";
 import type { Project, SessionInfo } from "@shared/store/atoms";
 import type { DesktopSessionSearchResult } from "@/shared/session-search";

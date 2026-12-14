@@ -1,6 +1,6 @@
 import { cn } from "@shared/lib/utils";
-import { StageDialogContent } from "@astravia-org/theme-ui/shared";
-import { SELECT_TRIGGER_CLASS } from "@astravia-org/ui";
+import { StageDialogContent } from "@centfox-org/theme-ui/shared";
+import { SELECT_TRIGGER_CLASS } from "@centfox-org/ui";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { useState } from "react";
 import type { AppIconId } from "@/shared/app-icon";

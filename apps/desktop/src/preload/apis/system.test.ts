@@ -54,7 +54,7 @@ describe("createSystemApi fs preview contract", () => {
 			images: [{ path: "C:\\cache\\one.png", format: "png", sizeBytes: 3 }],
 		};
 		const invoke = vi.fn(async (channel: string) =>
-			channel === "astravia:clipboard:paste-user-message" ? pasteResult : undefined,
+			channel === "centfox:clipboard:paste-user-message" ? pasteResult : undefined,
 		);
 		const api = createSystemApi({ invoke } as unknown as IpcRenderer, {} as WebUtils);
 		const request = {
@@ -64,9 +64,9 @@ describe("createSystemApi fs preview contract", () => {
 
 		await api.clipboard.writeUserMessage(request);
 
-		expect(invoke).toHaveBeenCalledWith("astravia:clipboard:write-user-message", request);
+		expect(invoke).toHaveBeenCalledWith("centfox:clipboard:write-user-message", request);
 		await expect(api.clipboard.pasteUserMessage("session-1")).resolves.toEqual(pasteResult);
-		expect(invoke).toHaveBeenCalledWith("astravia:clipboard:paste-user-message", "session-1");
+		expect(invoke).toHaveBeenCalledWith("centfox:clipboard:paste-user-message", "session-1");
 	});
 });
 
@@ -79,9 +79,9 @@ describe("createSystemApi MCP setup login contract", () => {
 		await api.mcp.cancelSetupLogin("qr-request-1");
 		await api.mcp.clearSetupLogin("xiaohongshu-mcp");
 
-		expect(invoke).toHaveBeenNthCalledWith(1, "astravia:mcp:start-setup-login", "xiaohongshu-mcp", "qr-request-1");
-		expect(invoke).toHaveBeenNthCalledWith(2, "astravia:mcp:cancel-setup-login", "qr-request-1");
-		expect(invoke).toHaveBeenNthCalledWith(3, "astravia:mcp:clear-setup-login", "xiaohongshu-mcp");
+		expect(invoke).toHaveBeenNthCalledWith(1, "centfox:mcp:start-setup-login", "xiaohongshu-mcp", "qr-request-1");
+		expect(invoke).toHaveBeenNthCalledWith(2, "centfox:mcp:cancel-setup-login", "qr-request-1");
+		expect(invoke).toHaveBeenNthCalledWith(3, "centfox:mcp:clear-setup-login", "xiaohongshu-mcp");
 	});
 });
 
@@ -90,5 +90,5 @@ it("returns the MCP tool discovery result through the preload boundary", async (
 	const invoke = vi.fn(async () => tools);
 	const api = createSystemApi({ invoke } as unknown as IpcRenderer, {} as WebUtils);
 	await expect(api.mcp.listTools("remote", "/workspace/demo")).resolves.toEqual(tools);
-	expect(invoke).toHaveBeenCalledWith("astravia:mcp:list-tools", "remote", "/workspace/demo");
+	expect(invoke).toHaveBeenCalledWith("centfox:mcp:list-tools", "remote", "/workspace/demo");
 });

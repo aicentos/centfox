@@ -26,7 +26,7 @@ const WORK_STATE = {
 			id: "b119",
 			command: "cd /repo && grep -c 'console' useMessageFeedScrollModel.ts",
 			status: "completed" as const,
-			outputFile: "/var/folders/rw/astravia-task-b119.log",
+			outputFile: "/var/folders/rw/centfox-task-b119.log",
 			exitCode: 0,
 		},
 	],

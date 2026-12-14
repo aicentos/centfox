@@ -1,5 +1,5 @@
-import { type PluginCardProps, useTranslation } from "@astravia-org/plugin-sdk";
-import { Button } from "@astravia-org/ui";
+import { type PluginCardProps, useTranslation } from "@centfox-org/plugin-sdk";
+import { Button } from "@centfox-org/ui";
 import {
 	ArcElement,
 	BarElement,

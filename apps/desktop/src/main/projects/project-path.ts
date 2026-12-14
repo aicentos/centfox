@@ -1,4 +1,4 @@
-import { sameProjectLocation } from "@astravia/ssh-transport";
+import { sameProjectLocation } from "@centfox/ssh-transport";
 
 /**
  * 项目身份比较。

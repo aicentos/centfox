@@ -1,5 +1,5 @@
 import { ModelSelect } from "@shared/components/ModelSelect";
-import { SettingRow } from "@astravia-org/theme-ui/settings";
+import { SettingRow } from "@centfox-org/theme-ui/settings";
 import type { SessionAssistanceSettingsModel, SessionAssistanceTask } from "./useSessionAssistanceSettingsModel";
 
 export interface SessionAssistanceModelRowProps {

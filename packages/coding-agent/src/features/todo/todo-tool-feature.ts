@@ -2,7 +2,7 @@ import type {
 	AgentFeatureDefinition,
 	ModelCallContribution,
 	ModelCallContributionProvider,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import type { CodingAgentRuntimeToolRegistration } from "../../runtime-contracts/index.js";
 import { CODING_AGENT_MODEL_TOOL_ORDER } from "../../tool-policy/model-tool-order.js";
 import type { CodingAgentTodoRuntime } from "./contracts.js";

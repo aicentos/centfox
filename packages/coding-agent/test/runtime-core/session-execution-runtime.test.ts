@@ -1,10 +1,10 @@
-import type { RuntimeSessionObservationEvent } from "@astravia/runtime-core";
-import type { AgentSession, ModelCallContributionContext, SessionContextRecord } from "@astravia/runtime-core/kernel";
+import type { RuntimeSessionObservationEvent } from "@centfox/runtime-core";
+import type { AgentSession, ModelCallContributionContext, SessionContextRecord } from "@centfox/runtime-core/kernel";
 import {
 	createNodeSandboxCodingToolEnvironment,
 	type ForegroundCommandOperations,
-} from "@astravia/runtime-node/coding";
-import type { CodingToolCatalogEntry } from "@astravia/runtime-tools";
+} from "@centfox/runtime-node/coding";
+import type { CodingToolCatalogEntry } from "@centfox/runtime-tools";
 import { describe, expect, it } from "vitest";
 import type { CodingAgentSandboxAuthorizationPort } from "../../src/execution/sandbox/authorization-contract.js";
 import { CodingAgentSessionExecutionRuntime } from "../../src/execution/session/runtime.js";

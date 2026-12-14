@@ -1,4 +1,4 @@
-import { Button } from "@astravia-org/ui";
+import { Button } from "@centfox-org/ui";
 import type { MouseEvent } from "react";
 import { memo, useEffect, useState } from "react";
 import { CodeBlock } from "./CodeBlock";

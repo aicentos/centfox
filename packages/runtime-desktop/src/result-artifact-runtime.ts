@@ -1,8 +1,8 @@
 import { join } from "node:path";
-import { createCodingAgentCodingToolResultPolicy } from "@astravia/coding-agent/composition";
-import { createMcpToolResultPolicy, type McpToolResultPolicy } from "@astravia/runtime-mcp";
-import { createNodeResultArtifactStorage, type NodeSessionArtifactStore } from "@astravia/runtime-node/host";
-import type { CodingToolResultPolicy } from "@astravia/runtime-tools";
+import { createCodingAgentCodingToolResultPolicy } from "@centfox/coding-agent/composition";
+import { createMcpToolResultPolicy, type McpToolResultPolicy } from "@centfox/runtime-mcp";
+import { createNodeResultArtifactStorage, type NodeSessionArtifactStore } from "@centfox/runtime-node/host";
+import type { CodingToolResultPolicy } from "@centfox/runtime-tools";
 
 export interface DesktopResultArtifactRuntime {
 	readonly codingToolResultPolicy: CodingToolResultPolicy;

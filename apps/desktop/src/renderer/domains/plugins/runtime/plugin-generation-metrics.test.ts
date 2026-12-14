@@ -1,5 +1,5 @@
-import type { SessionEvent } from "@astravia/runtime-core";
-import type { GenerationMetricsSnapshot } from "@astravia-org/plugin-sdk";
+import type { SessionEvent } from "@centfox/runtime-core";
+import type { GenerationMetricsSnapshot } from "@centfox-org/plugin-sdk";
 import { describe, expect, it } from "vitest";
 import {
 	estimateTokens,

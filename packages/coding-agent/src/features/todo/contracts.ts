@@ -34,4 +34,4 @@ export interface CodingAgentTodoRuntime extends RuntimeDocumentParticipant {
 	dispose(): Promise<void>;
 }
 
-import type { RuntimeDocumentParticipant } from "@astravia/runtime-core";
+import type { RuntimeDocumentParticipant } from "@centfox/runtime-core";

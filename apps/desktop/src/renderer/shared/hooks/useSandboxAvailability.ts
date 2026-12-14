@@ -67,7 +67,7 @@ async function readOnce(): Promise<void> {
 	let reasonCode = "unknown_error";
 	let platform = "unknown";
 	try {
-		const config = await window.astravia.config.get();
+		const config = await window.centfox.config.get();
 		const capability = config.sandbox ?? config.linuxSandbox;
 		nextStatus = (capability?.status ?? "unknown") as SandboxAvailabilityStatus;
 		reasonCode = capability?.reason ?? (nextStatus === "unknown" ? "checking" : "unknown_error");

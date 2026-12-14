@@ -1,1 +1,1 @@
-export { ASTRAVIA_CLI_GUIDANCE } from "../model-context/system-prompt-policy.js";
+export { CENTFOX_CLI_GUIDANCE } from "../model-context/system-prompt-policy.js";

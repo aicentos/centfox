@@ -1,5 +1,5 @@
-import type { Usage } from "@astravia/ai";
-import type { PromptAttachmentRef, PromptResourceRef } from "@astravia/runtime-core";
+import type { Usage } from "@centfox/ai";
+import type { PromptAttachmentRef, PromptResourceRef } from "@centfox/runtime-core";
 import type { InputSegment } from "@shared/lib/input-tokens";
 import type { BrowserCapture } from "../../../shared/browser-capture";
 import type { ContentBlock } from "./content-blocks";

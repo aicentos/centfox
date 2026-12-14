@@ -1,4 +1,4 @@
-import type { WorkflowSwitcherItem } from "@astravia-org/theme-ui/activity";
+import type { WorkflowSwitcherItem } from "@centfox-org/theme-ui/activity";
 import { subagentErrorPresentation, subagentObjective, subagentUsageLabel } from "@shared/lib/subagent-presentation";
 import { workflowProgressLabel, workflowStatusMeta } from "@shared/lib/workflow-status";
 import {
@@ -91,10 +91,10 @@ export function useWorkflowTabPanelModel(): WorkflowTabPanelModel {
 
 		(async () => {
 			try {
-				const initial = await window.astravia.session.openViewer(sessionFile);
+				const initial = await window.centfox.session.openViewer(sessionFile);
 				if (cancelled) return;
 				setMessages(fullHistoryToChat(initial.history));
-				unsubscribe = await window.astravia.session.subscribeViewer(sessionFile, (delta) => {
+				unsubscribe = await window.centfox.session.subscribeViewer(sessionFile, (delta) => {
 					setMessages((prev) => applyViewerHistoryDelta(prev, delta));
 				});
 				if (cancelled) unsubscribe?.();
@@ -114,7 +114,7 @@ export function useWorkflowTabPanelModel(): WorkflowTabPanelModel {
 		(id: string) => {
 			const runtimeId = runtimeIdByWorkflowId.get(id);
 			if (!runtimeId) return;
-			void window.astravia.session.interruptSubagent?.(runtimeId, id);
+			void window.centfox.session.interruptSubagent?.(runtimeId, id);
 		},
 		[runtimeIdByWorkflowId],
 	);

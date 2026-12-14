@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@astravia/agent-core";
-import type { AssistantMessage, Usage } from "@astravia/ai";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { AssistantMessage, Usage } from "@centfox/ai";
 import type { CompactionHistoryEntry, CompactionSettings } from "./contracts.js";
 
 export function calculateContextTokens(usage: Usage): number {

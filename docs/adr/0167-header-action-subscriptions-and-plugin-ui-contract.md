@@ -13,7 +13,7 @@
    每个注册了顶栏动作的插件都挂着一个，会话对象一换实例它们就全部重渲一次。上游在
    `2e2d5df56` 里把它拆成三个派生 atom，本仓只补了 `activeSessionCwdAtom` 一个。
 2. `egco` 的上游改动让插件能用宿主设置页那套皮肤（`MotionSelect`、
-   `SettingSection`、`SettingRow`、`SettingHeading`）。本仓 `@astravia-org/ui` 的
+   `SettingSection`、`SettingRow`、`SettingHeading`）。本仓 `@centfox-org/ui` 的
    `ButtonGroup` / `Button variant="field"` 插件已可用，但 `theme-ui/plugin-ui` 这份
    出口清单里没有设置页组件，插件只能自绘下拉与分区——设置页与插件设置页因此会漂移，
    同一款「无边框底色下拉」被实现两遍。
@@ -54,7 +54,7 @@ bridge 的 `useActiveConversation` 改为分别订阅 `runtimeId` / `cwd` / `ses
 
 ## 备选方案
 
-- **让插件直接依赖 `@astravia-org/theme-ui`**：Module Federation 共享域里只有
+- **让插件直接依赖 `@centfox-org/theme-ui`**：Module Federation 共享域里只有
   `ui` 与 `plugin-sdk`，整包开放等于把设置、能力页、会话等全部业务视图都变成合同，
   与 `plugin-ui` 有意收窄的原则冲突。
 - **插件继续自绘下拉**：现成的两个外置插件已经各自写过一次近似下拉，样式与键盘行为

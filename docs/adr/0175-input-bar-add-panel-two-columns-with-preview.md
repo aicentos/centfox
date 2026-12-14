@@ -105,7 +105,7 @@ ADR-0156 把这条入口定为「一条入口 + 按类型分区」，五类（�
 ### 词汇冲突（必须在本轮解决）
 
 ADR-0156 §1 造了 `CapabilityEntry` / `CapabilitySection` / `CapabilityCatalog`。
-但本仓 `Capability` 已经被**授权契约**（`docs/capabilities/`、`@astravia-org/capability-sdk`）
+但本仓 `Capability` 已经被**授权契约**（`docs/capabilities/`、`@centfox-org/capability-sdk`）
 占用，见 [CONTEXT.md](../../CONTEXT.md) 的「Capability（授权契约）」词条：它回答的是「某个
 subject 能否调用某个宿主能力出口」。而这个面板列的是**可以往这条消息里加的东西**——
 文件动作、技能、连接器、插件、应用——既不都是 [[Ability（能力）]]（连接器与文件动作
@@ -130,7 +130,7 @@ subject 能否调用某个宿主能力出口」。而这个面板列的是**可�
 
 | 已有概念 | 归属 | 含义 | 本面板能借用的词 |
 | --- | --- | --- | --- |
-| [[Capability（授权契约）]] | `@astravia-org/capability-sdk`、`packages/capability-*` | 「某个 subject 能否调用某个宿主能力出口」——Grant、access session、audit | **一个都不能用**。`Capability*` 类型名、`capability` 目录名、`capabilities` 表名都已被占 |
+| [[Capability（授权契约）]] | `@centfox-org/capability-sdk`、`packages/capability-*` | 「某个 subject 能否调用某个宿主能力出口」——Grant、access session、audit | **一个都不能用**。`Capability*` 类型名、`capability` 目录名、`capabilities` 表名都已被占 |
 | [[Ability（能力）]] | 服务端 `abilities` 表、desktop 能力广场 | 可分发扩展单元（skill / mcp / plugin / bundle），有 slug、可安装 | 中文「能力」只能用来说广场里的条目（如「能力广场」「在能力广场中查看」），**不能**指整个面板 |
 | 添加面板（本 ADR） | `AddPanel*` | 往当前消息里加东西的五类条目 | 全部新增，前缀 `AddPanel` |
 
@@ -240,7 +240,7 @@ subject 能否调用某个宿主能力出口」。而这个面板列的是**可�
 
 - 一栏第一格「收藏」聚合五类里的常用项，按分类分组；
 - 行内星标悬停出现，点击就地加入/取消；已收藏的行星标常亮（琥珀色）；
-- 存储沿用 ADR-0159 §4 的口径：键 `astravia-add-panel-favorites`，只存 `category::id`，
+- 存储沿用 ADR-0159 §4 的口径：键 `centfox-add-panel-favorites`，只存 `category::id`，
   只存本机、不跨设备同步；存储不可用时退化为会话内有效；
 - 空态：星形图标 + 「还没有收藏」+ 一句怎么收藏。不放「去逛逛」这类引流按钮。
 

@@ -1,4 +1,4 @@
-import type { PluginExternalApplication, PluginExternalApplicationKind } from "@astravia-org/plugin-sdk";
+import type { PluginExternalApplication, PluginExternalApplicationKind } from "@centfox-org/plugin-sdk";
 
 /**
  * 顶栏菜单的纯逻辑：只做「什么能进菜单、按什么顺序、图标怎么兜底」，

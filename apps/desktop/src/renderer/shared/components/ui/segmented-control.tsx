@@ -1,2 +1,2 @@
-export type { SegmentedControlItem, SegmentedControlProps } from "@astravia-org/theme-ui/shared";
-export { SegmentedControl } from "@astravia-org/theme-ui/shared";
+export type { SegmentedControlItem, SegmentedControlProps } from "@centfox-org/theme-ui/shared";
+export { SegmentedControl } from "@centfox-org/theme-ui/shared";

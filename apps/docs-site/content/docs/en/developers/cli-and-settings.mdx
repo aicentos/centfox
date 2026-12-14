@@ -9,16 +9,16 @@ The CLI is useful for one-off terminal tasks, JSON event output, and RPC startup
 
 ```bash
 # Default text output
-astravia "Summarize the project structure in the current directory"
+centfox "Summarize the project structure in the current directory"
 
 # Structured JSON event stream
-astravia --mode json "Check the scripts in package.json"
+centfox --mode json "Check the scripts in package.json"
 
 # Choose a model and thinking level
-astravia --model openai/gpt-4o:high "Analyze this failure"
+centfox --model openai/gpt-4o:high "Analyze this failure"
 
 # Resume the most recent session
-astravia --continue "Continue the previous task"
+centfox --continue "Continue the previous task"
 ```
 
 | Option | Description |
@@ -37,12 +37,12 @@ astravia --continue "Continue the previous task"
 
 | Scope | Path |
 | --- | --- |
-| Global | `~/.astravia/agent/settings.json` |
-| Project | `<cwd>/.astravia/settings.json` |
+| Global | `~/.centfox/agent/settings.json` |
+| Project | `<cwd>/.centfox/settings.json` |
 
 Project settings override global settings. Relative paths are resolved from the directory containing their configuration file; absolute paths and `~` are also supported.
 
-Common settings include the default model, thinking level, message queue, context compaction, automatic retry, resource paths, MCP, image processing, personalization, and shell. The schema exported by `@astravia/coding-agent/settings` is the source of truth for all fields.
+Common settings include the default model, thinking level, message queue, context compaction, automatic retry, resource paths, MCP, image processing, personalization, and shell. The schema exported by `@centfox/coding-agent/settings` is the source of truth for all fields.
 
 ## Windows shell
 
@@ -74,11 +74,11 @@ The built-in terminal starts an interactive login shell (`bash -l`, `pwsh -NoLog
 The CLI can install resources containing extensions, skills, and prompts from npm, Git, or a local source:
 
 ```bash
-astravia install npm:@scope/package@1.2.3
-astravia install git:github.com/example/repo@v1
-astravia list
-astravia update
-astravia remove npm:@scope/package
+centfox install npm:@scope/package@1.2.3
+centfox install git:github.com/example/repo@v1
+centfox list
+centfox update
+centfox remove npm:@scope/package
 ```
 
 Resource packages can execute code. Review their source, version, and permissions before installing them into a long-lived configuration.

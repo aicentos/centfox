@@ -1,5 +1,5 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
-import { FilePreview, SegmentedControl } from "@astravia-org/theme-ui/plugin-ui";
+import { useTranslation } from "@centfox-org/plugin-sdk";
+import { FilePreview, SegmentedControl } from "@centfox-org/theme-ui/plugin-ui";
 import { useEffect, useMemo, useState } from "react";
 import type { FileVersions, FileVersionSource } from "../git/fileVersions";
 import { readFileVersion } from "../git/fileVersions";

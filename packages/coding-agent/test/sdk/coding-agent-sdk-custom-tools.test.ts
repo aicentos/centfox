@@ -1,4 +1,4 @@
-import type { AgentToolUpdateCallback } from "@astravia/agent-core";
+import type { AgentToolUpdateCallback } from "@centfox/agent-core";
 import { type TSchema, Type } from "@sinclair/typebox";
 import { describe, expect, it, vi } from "vitest";
 import type { ExtensionContext } from "../../src/extensions/index.js";

@@ -1,4 +1,4 @@
-import type { Transport } from "@astravia/ai";
+import type { Transport } from "@centfox/ai";
 
 export interface CompactionSettings {
 	enabled?: boolean;

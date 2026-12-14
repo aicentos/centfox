@@ -1,5 +1,5 @@
-import type { RuntimeToolDefinition } from "@astravia/runtime-core/kernel";
-import type { BackgroundCommandService, BackgroundCommandStatus } from "@astravia/runtime-tools";
+import type { RuntimeToolDefinition } from "@centfox/runtime-core/kernel";
+import type { BackgroundCommandService, BackgroundCommandStatus } from "@centfox/runtime-tools";
 import { type Static, Type } from "@sinclair/typebox";
 import { truncateBackgroundTaskOutputTail } from "../../output-truncation.js";
 import { TASK_OUTPUT_TOOL_DESCRIPTION } from "./description.js";

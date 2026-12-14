@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"astravia-im-gateway/internal/hostproto"
-	signalcli "astravia-im-gateway/internal/transport/signal"
+	"centfox-im-gateway/internal/hostproto"
+	signalcli "centfox-im-gateway/internal/transport/signal"
 )
 
 func TestBindCoordinatorKind(t *testing.T) {

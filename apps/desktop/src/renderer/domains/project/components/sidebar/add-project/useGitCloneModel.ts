@@ -22,7 +22,7 @@ export function useGitCloneModel(onCloned: (path: string) => void): {
 	// 默认存到工作目录：与「新建项目」落点一致，用户通常不必再选。
 	useEffect(() => {
 		let alive = true;
-		void window.astravia.project
+		void window.centfox.project
 			.list()
 			.then((snapshot) => {
 				if (alive) setParentDir((current) => current || snapshot.workspacePath);
@@ -36,7 +36,7 @@ export function useGitCloneModel(onCloned: (path: string) => void): {
 	// 面板在克隆中被关掉（Esc、卸载）时，别让 git 在后台继续下载。
 	useEffect(
 		() => () => {
-			if (requestIdRef.current) void window.astravia.project.cancelClone(requestIdRef.current);
+			if (requestIdRef.current) void window.centfox.project.cancelClone(requestIdRef.current);
 		},
 		[],
 	);
@@ -47,7 +47,7 @@ export function useGitCloneModel(onCloned: (path: string) => void): {
 	}, []);
 
 	const chooseParentDir = useCallback(async () => {
-		const dir = await window.astravia.dialog.selectFolder();
+		const dir = await window.centfox.dialog.selectFolder();
 		if (dir) {
 			setParentDir(dir);
 			setError("");
@@ -64,7 +64,7 @@ export function useGitCloneModel(onCloned: (path: string) => void): {
 		setCloning(true);
 		setError("");
 		try {
-			const result = await window.astravia.project.clone({ requestId, url: trimmedUrl, parentDir });
+			const result = await window.centfox.project.clone({ requestId, url: trimmedUrl, parentDir });
 			if ("error" in result) {
 				if (result.error.code !== "cancelled") {
 					setError(t(`gitCloneDialog.errors.${result.error.code}`, { message: result.error.message }));
@@ -86,7 +86,7 @@ export function useGitCloneModel(onCloned: (path: string) => void): {
 	}, [canSubmit, trimmedUrl, parentDir, onCloned, t]);
 
 	const cancel = useCallback(() => {
-		if (requestIdRef.current) void window.astravia.project.cancelClone(requestIdRef.current);
+		if (requestIdRef.current) void window.centfox.project.cancelClone(requestIdRef.current);
 	}, []);
 
 	return { url, parentDir, cloning, error, canSubmit, setUrl, chooseParentDir, submit, cancel };

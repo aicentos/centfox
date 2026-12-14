@@ -16,7 +16,7 @@ test("sandbox release pins come from the CI action, not a second copy", async ()
 	const pins = readSandboxReleasePins(repoRoot);
 
 	assert.equal(pins.repository, "maomaochong-ai/codex");
-	assert.match(pins.tag, /^astravia-sandbox-v\d+\.\d+\.\d+$/);
+	assert.match(pins.tag, /^centfox-sandbox-v\d+\.\d+\.\d+$/);
 	assert.match(pins.commit, /^[0-9a-f]{40}$/);
 	assert.match(pins.archiveSha256, /^[0-9a-f]{64}$/);
 	assert.match(pins.archive, /\.zip$/);
@@ -32,8 +32,8 @@ test("sandbox release pins come from the CI action, not a second copy", async ()
  * prepare-pack 的 stageWindowsSandboxBinaries 会在打包阶段直接抛错。
  */
 test("staging from an installed version copies every binary the packager requires", async () => {
-	const repoRoot = await mkdtemp(join(tmpdir(), "astravia-stage-"));
-	const resourcesDir = await mkdtemp(join(tmpdir(), "astravia-resources-"));
+	const repoRoot = await mkdtemp(join(tmpdir(), "centfox-stage-"));
+	const resourcesDir = await mkdtemp(join(tmpdir(), "centfox-resources-"));
 	await mkdir(join(resourcesDir, "sandbox", "windows"), { recursive: true });
 	await mkdir(join(resourcesDir, "im-gateway"), { recursive: true });
 	for (const name of WINDOWS_SANDBOX_BINARY_NAMES) {
@@ -53,8 +53,8 @@ test("staging from an installed version copies every binary the packager require
 });
 
 test("a missing binary is reported instead of silently skipped", async () => {
-	const repoRoot = await mkdtemp(join(tmpdir(), "astravia-stage-missing-"));
-	const resourcesDir = await mkdtemp(join(tmpdir(), "astravia-resources-missing-"));
+	const repoRoot = await mkdtemp(join(tmpdir(), "centfox-stage-missing-"));
+	const resourcesDir = await mkdtemp(join(tmpdir(), "centfox-resources-missing-"));
 	await mkdir(join(resourcesDir, "sandbox", "windows"), { recursive: true });
 
 	const { missing } = stageNativeBinaries({ resourcesDir, repoRoot, log: () => {} });

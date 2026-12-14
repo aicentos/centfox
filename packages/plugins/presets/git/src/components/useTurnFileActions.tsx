@@ -1,4 +1,4 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
+import { useTranslation } from "@centfox-org/plugin-sdk";
 import { useCallback, useState } from "react";
 import { notifyError } from "../git/runtime";
 import { applyTurnFiles } from "../git/turnReview";

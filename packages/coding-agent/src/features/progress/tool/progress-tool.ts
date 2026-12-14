@@ -1,4 +1,4 @@
-import type { RuntimeToolDefinition } from "@astravia/runtime-core/kernel";
+import type { RuntimeToolDefinition } from "@centfox/runtime-core/kernel";
 import { type Static, Type } from "@sinclair/typebox";
 import { PROGRESS_TOOL_DESCRIPTION } from "./description.js";
 

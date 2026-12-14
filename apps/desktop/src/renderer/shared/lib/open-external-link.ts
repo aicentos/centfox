@@ -15,5 +15,5 @@ export function openExternalLink(event: MouseEvent<HTMLAnchorElement>, href: str
 	if (!isExternalLink(href)) return;
 
 	event.preventDefault();
-	void window.astravia.shell.openExternal(href);
+	void window.centfox.shell.openExternal(href);
 }

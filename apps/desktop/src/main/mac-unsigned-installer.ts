@@ -28,7 +28,7 @@ import { dirname, join } from "node:path";
 
 /** 与 updater.ts 的 quit hook 一致：脚本里的重启必须走同一个 bundle 路径。 */
 export interface MacUnsignedInstallPlan {
-	/** 目标 `.app`，通常是 `/Applications/Astravia.app`。 */
+	/** 目标 `.app`，通常是 `/Applications/Centfox.app`。 */
 	appPath: string;
 	/** 已校验过的更新 ZIP。 */
 	archivePath: string;
@@ -67,7 +67,7 @@ export function createMacUnsignedInstallScript(
 	const log = shellQuote(plan.logPath);
 
 	return `#!/bin/bash
-# Astravia 未签名包原地升级。由应用交棒后运行，日志：
+# Centfox 未签名包原地升级。由应用交棒后运行，日志：
 #   ${plan.logPath}
 set -u
 exec >>${log} 2>&1
@@ -75,7 +75,7 @@ echo "[$(date -u +%FT%TZ)] start pid=${plan.pid}"
 
 APP=${app}
 ARCHIVE=${archive}
-STAGE="$(/usr/bin/mktemp -d "\${TMPDIR:-/tmp}/astravia-update.XXXXXX")" || exit 1
+STAGE="$(/usr/bin/mktemp -d "\${TMPDIR:-/tmp}/centfox-update.XXXXXX")" || exit 1
 cleanup() { /bin/rm -rf "$STAGE"; }
 trap cleanup EXIT
 

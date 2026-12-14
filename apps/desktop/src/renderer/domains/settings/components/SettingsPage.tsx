@@ -1,5 +1,5 @@
 import { PluginWorkspaceViewSurface } from "@domains/plugins/components/PluginWorkspaceViewRoute";
-import { useThemeSurface } from "@astravia-org/theme-sdk/appearance";
+import { useThemeSurface } from "@centfox-org/theme-sdk/appearance";
 import type { SettingsTab } from "@shared/store/atoms";
 import { settingsOverlayAtom } from "@shared/store/atoms";
 import { useAtomValue } from "jotai";

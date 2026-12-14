@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import { type JSX, useRef } from "react";
-import { cn, OVERLAY_BACKDROP_CLASS, PANEL_SHADOW_CLASS } from "@astravia-org/ui/utils";
+import { cn, OVERLAY_BACKDROP_CLASS, PANEL_SHADOW_CLASS } from "@centfox-org/ui/utils";
 import diagnosticsBannerUrl from "./assets/diagnostics-banner.webp";
 
 /** idle：还没导出；exporting：保存对话框已确认，正在打包；done：已写到用户选的位置；error：打包或写盘失败。 */
@@ -10,7 +10,7 @@ export interface DiagnosticsExportDialogViewLabels {
 	readonly eyebrow: string;
 	readonly title: string;
 	readonly description: string;
-	/** 讲明 Astravia 不收集用户数据、诊断包只在用户主动附上时才被看到。 */
+	/** 讲明 Centfox 不收集用户数据、诊断包只在用户主动附上时才被看到。 */
 	readonly noCollection: string;
 	/** 「诊断包里有什么」小标题与三项内容。 */
 	readonly contentsTitle: string;
@@ -53,7 +53,7 @@ const pillClass =
 	"inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 text-[14px] font-medium whitespace-nowrap text-primary-foreground shadow-lg shadow-black/15 transition-all outline-none select-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/50 active:translate-y-px disabled:pointer-events-none disabled:opacity-70";
 
 /**
- * 「导出诊断包」引导弹窗：说明 Astravia 不收集数据、包里有什么、怎么把它发给开发者。
+ * 「导出诊断包」引导弹窗：说明 Centfox 不收集数据、包里有什么、怎么把它发给开发者。
  * 外观沿用 Magpie 接入弹窗：大圆角面板、静态横幅、编号步骤、通栏胶囊主按钮。
  * 主按钮随阶段变化：导出 → 正在打包 → 在文件夹中显示。
  */

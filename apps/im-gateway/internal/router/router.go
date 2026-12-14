@@ -10,11 +10,11 @@ import (
 	"sync"
 	"time"
 
-	"astravia-im-gateway/internal/bridge"
-	"astravia-im-gateway/internal/command"
-	"astravia-im-gateway/internal/hostclient"
-	"astravia-im-gateway/internal/state"
-	"astravia-im-gateway/internal/transport"
+	"centfox-im-gateway/internal/bridge"
+	"centfox-im-gateway/internal/command"
+	"centfox-im-gateway/internal/hostclient"
+	"centfox-im-gateway/internal/state"
+	"centfox-im-gateway/internal/transport"
 )
 
 // Router is the gateway's central message dispatcher. It implements

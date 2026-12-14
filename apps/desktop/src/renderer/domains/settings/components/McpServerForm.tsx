@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, cn } from "@astravia-org/ui";
-import { SegmentedControl } from "@astravia-org/theme-ui/shared";
+import { Button, cn } from "@centfox-org/ui";
+import { SegmentedControl } from "@centfox-org/theme-ui/shared";
 import { getMcpAuthorization, setMcpAuthorization } from "./mcp-authorization-header";
-import { CheckboxField, InputField, TextareaField } from "@astravia-org/theme-ui/settings";
+import { CheckboxField, InputField, TextareaField } from "@centfox-org/theme-ui/settings";
 import { isMcpFormValid, type McpServerFormState, type McpTransportType } from "./useMcpSettingsModel";
 
 export function McpServerForm({

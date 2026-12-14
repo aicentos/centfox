@@ -1,4 +1,4 @@
-import type { BackgroundCommandSnapshot } from "@astravia/runtime-tools";
+import type { BackgroundCommandSnapshot } from "@centfox/runtime-tools";
 
 /** 通知中随包回传的尾部输出上限：即使工具结果丢失，模型也能看到真实输出。 */
 const OUTPUT_TAIL_MAX_CHARS = 2000;

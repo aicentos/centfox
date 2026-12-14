@@ -1,4 +1,4 @@
-import type { RuntimeRecalledQueuedMessage } from "@astravia/runtime-core";
+import type { RuntimeRecalledQueuedMessage } from "@centfox/runtime-core";
 import { type ConversationUserMessageViewModel, userAuthoredText } from "@shared/conversation";
 import { deriveAttachments, type InputSegment, parseInputSegments, segmentsToText } from "@shared/lib/input-tokens";
 import { pathBasename } from "@shared/lib/utils";

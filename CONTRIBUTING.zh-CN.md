@@ -1,4 +1,4 @@
-# 参与 Open Astravia
+# 参与 Open Centfox
 
 <p align="center"><a href="CONTRIBUTING.md">English</a> · <b>简体中文</b></p>
 
@@ -14,10 +14,10 @@
 
 | 如果你想… | 实际在交 | 放哪里 | 体量 |
 |---|---|---|---|
-| 给桌面加一个插件 | 插件包 | [`packages/plugins/`](packages/plugins/) · 手册 [`docs/plugin/`](docs/plugin/) · 公开指南 [docs.astravia.dev/plugins](https://docs.astravia.dev/plugins/getting-started/) | 一个包 + `plugin.json` |
+| 给桌面加一个插件 | 插件包 | [`packages/plugins/`](packages/plugins/) · 手册 [`docs/plugin/`](docs/plugin/) · 公开指南 [docs.centfox.dev/plugins](https://docs.centfox.dev/plugins/getting-started/) | 一个包 + `plugin.json` |
 | 沉淀一种可复用的工作方式 | Skill | [`packages/skill-presets/`](packages/skill-presets/) 或 GitHub 市场源，见 [`docs/open-marketplace.md`](docs/open-marketplace.md) | 一个带 `SKILL.md` 的目录 |
-| 换一套外观 | 主题 | [`packages/themes/`](packages/themes/) · [`docs/theme/`](docs/theme/) · [主题指南](https://docs.astravia.dev/themes/getting-started/) | 一个主题包 |
-| 发布可安装能力 | 市场条目 | [`maomaochong-ai/astravia-official-marketplace`](https://github.com/maomaochong-ai/astravia-official-marketplace)，格式见 [开放市场文档](docs/open-marketplace.md) | 一个目录 + 清单行 |
+| 换一套外观 | 主题 | [`packages/themes/`](packages/themes/) · [`docs/theme/`](docs/theme/) · [主题指南](https://docs.centfox.dev/themes/getting-started/) | 一个主题包 |
+| 发布可安装能力 | 市场条目 | [`maomaochong-ai/centfox-official-marketplace`](https://github.com/maomaochong-ai/centfox-official-marketplace)，格式见 [开放市场文档](docs/open-marketplace.md) | 一个目录 + 清单行 |
 | 改进产品或开发者文档 | 文档页 | [`apps/docs-site/content/docs/`](apps/docs-site/content/docs/) | 一篇 MDX |
 | 翻译界面文案 | i18n 词条 | 桌面端语言包；用户可见文案不得硬编码 | 一个 PR |
 | 修 bug 或加产品功能 | 代码 | 已经拥有该行为的 `apps/` 或 `packages/` | 正常 PR |
@@ -32,11 +32,11 @@
 
 ```bash
 git clone https://github.com/maomaochong-ai/open-astravia.git
-cd open-astravia
+cd open-centfox
 git checkout dev
 bun install                 # 需要 Bun 1.3+
 cd apps/desktop
-bun run dev                 # Vite renderer + Electron，数据在 ~/.astravia-dev
+bun run dev                 # Vite renderer + Electron，数据在 ~/.centfox-dev
 ```
 
 **不要**在仓库根目录跑 `bun run dev` 或 `bun run build`——那是编译核心库，不会启动应用。**不要**直接跑 `bun test`；用 `bun run test:pkg <name>` 或 `bun scripts/quality/run-vitest.mjs --run <file>`。

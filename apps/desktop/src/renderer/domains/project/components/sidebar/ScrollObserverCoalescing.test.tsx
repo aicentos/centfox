@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render } from "@testing-library/react";
-import { QuickScrollOverlay } from "@astravia-org/theme-ui/project";
-import { ScrollFade } from "@astravia-org/theme-ui/shared";
+import { QuickScrollOverlay } from "@centfox-org/theme-ui/project";
+import { ScrollFade } from "@centfox-org/theme-ui/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-import { parseCapabilityJsonValue } from "@astravia-org/capability-sdk";
-import type { PluginNetworkResponse } from "@astravia-org/plugin-sdk";
+import { parseCapabilityJsonValue } from "@centfox-org/capability-sdk";
+import type { PluginNetworkResponse } from "@centfox-org/plugin-sdk";
 import type { InstalledPlugin } from "@preload/api";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createPluginNetworkApi } from "./plugin-network-api";
@@ -20,7 +20,7 @@ const plugin = {
 describe("plugin network API", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		Object.defineProperty(window, "astravia", {
+		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: { plugins: { networkRequest } },
 		});

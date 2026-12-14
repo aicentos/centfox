@@ -1,17 +1,17 @@
 import { basename } from "node:path";
-import type { Message } from "@astravia/ai";
+import type { Message } from "@centfox/ai";
 import type {
 	CodingAgentQuestionFunctionRequest,
 	CodingAgentQuestionResult,
-} from "@astravia/coding-agent/function-extensions";
+} from "@centfox/coding-agent/function-extensions";
 import type {
 	RemoteQuestionRequest,
 	RemoteToolCallSummary,
 	RemoteToolResult,
 	RemoteTranscriptEntry,
-} from "@astravia/remote-control";
-import { REMOTE_MAX_TOOL_RESULT_CHARS, sha256Hex } from "@astravia/remote-control";
-import type { HistoryEntry } from "@astravia/runtime-core";
+} from "@centfox/remote-control";
+import { REMOTE_MAX_TOOL_RESULT_CHARS, sha256Hex } from "@centfox/remote-control";
+import type { HistoryEntry } from "@centfox/runtime-core";
 import { RemoteOperationError } from "./remote-error-mapping.js";
 
 const PREVIEW_CHARS = 1_200;

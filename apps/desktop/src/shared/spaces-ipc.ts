@@ -1,7 +1,7 @@
 /**
  * 工作空间存储的 IPC 合同。
  *
- * 空间与归属由主进程持有在 `~/.astravia/spaces.v1.json`；Renderer 的 localStorage 只是同形缓存
+ * 空间与归属由主进程持有在 `~/.centfox/spaces.v1.json`；Renderer 的 localStorage 只是同形缓存
  * 与界面状态（选中空间、各空间上次位置）。这里只放两侧都要用的类型与通道名。
  */
 
@@ -65,8 +65,8 @@ export function sharedSpaceDataKey(data: SharedSpaceData): string {
 }
 
 export const SPACES_CHANNELS = {
-	SYNC: "astravia:spaces:sync",
-	SAVE: "astravia:spaces:save",
+	SYNC: "centfox:spaces:sync",
+	SAVE: "centfox:spaces:save",
 	/** main → renderer：载荷为 {@link SpaceStoreSnapshot}。 */
-	CHANGED: "astravia:spaces:changed",
+	CHANGED: "centfox:spaces:changed",
 } as const;

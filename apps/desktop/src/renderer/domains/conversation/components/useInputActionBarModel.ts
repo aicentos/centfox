@@ -1,4 +1,4 @@
-import type { ConversationScenario } from "@astravia-org/plugin-sdk";
+import type { ConversationScenario } from "@centfox-org/plugin-sdk";
 import {
 	activeInputActionIdsAtom,
 	activeSessionAtom,

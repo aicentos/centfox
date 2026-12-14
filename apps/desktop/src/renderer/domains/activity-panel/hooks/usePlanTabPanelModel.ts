@@ -1,4 +1,4 @@
-import type { CodingAgentPlan } from "@astravia/coding-agent/session-extensions";
+import type { CodingAgentPlan } from "@centfox/coding-agent/session-extensions";
 import type { PlanStatusTone } from "@shared/components/PlanStatusBadge";
 import { planModeStateBySessionAtom } from "@shared/store/atoms";
 import { useAtomValue } from "jotai";

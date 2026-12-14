@@ -140,7 +140,7 @@ function normalizeReleaseNotes(
 	releaseNotes: UpdateInfo["releaseNotes"],
 	language: ReleaseNoteLanguage,
 ): Pick<UpdateEngineInfo, "releaseNote" | "earlierReleaseNotes"> {
-	// 双语说明只留界面语言那一段；正文开头的「# Astravia x.y.z」对话框已有，一并去掉。
+	// 双语说明只留界面语言那一段；正文开头的「# Centfox x.y.z」对话框已有，一并去掉。
 	const toMarkdown = (note: string) =>
 		stripReleaseNoteHeader(selectReleaseNoteLanguage(releaseNotesHtmlToMarkdown(note), language));
 	if (typeof releaseNotes === "string") return { releaseNote: toMarkdown(releaseNotes) || undefined };

@@ -1,4 +1,4 @@
-import { useActiveConversation, useTranslation } from "@astravia-org/plugin-sdk";
+import { useActiveConversation, useTranslation } from "@centfox-org/plugin-sdk";
 import { useCallback, useState } from "react";
 import { parseStatus } from "../git/parseStatus";
 import { stagePaths, statusPorcelain, unstageAll } from "../git/run";

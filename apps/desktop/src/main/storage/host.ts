@@ -1,4 +1,4 @@
-import { getAstraviaHomePath } from "@astravia/action-rpc";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
 import { app, session, shell } from "electron";
 import { DEFAULT_CONVERSATION_SESSION_DIR } from "../config/desktop-config-store.js";
 import { readSessionCwdFromHeader } from "../conversations/session-paths.js";
@@ -13,7 +13,7 @@ let service: StorageService | undefined;
 
 export function getDesktopStorageService(): StorageService {
 	service ??= new StorageService({
-		home: getAstraviaHomePath(),
+		home: getCentfoxHomePath(),
 		appDataDir: app.getPath("sessionData"),
 		conversationSessionDir: DEFAULT_CONVERSATION_SESSION_DIR,
 		readSessionCwd: readSessionCwdFromHeader,

@@ -134,12 +134,12 @@ export function useGeneralSettingsModel(): GeneralSettingsModel {
 	);
 
 	useEffect(() => {
-		void window.astravia.config.get().then((config) => {
+		void window.centfox.config.get().then((config) => {
 			setNotificationsEnabled(config.notificationsEnabled !== false);
 			setNotificationPreferences(config.notificationPreferences);
 			const mode = config.defaultExecutionMode ?? "full-access";
 			setExecutionMode(mode);
-			localStorage.setItem("astravia-session-execution-mode", mode);
+			localStorage.setItem("centfox-session-execution-mode", mode);
 		});
 	}, [setExecutionMode]);
 
@@ -154,7 +154,7 @@ export function useGeneralSettingsModel(): GeneralSettingsModel {
 		async (nextPath: string, action: "selected" | "reset") => {
 			try {
 				// 写入成功才改界面；写失败会抛出，界面保持原值。
-				await window.astravia.config.set({ workspacePath: nextPath });
+				await window.centfox.config.set({ workspacePath: nextPath });
 				setWorkspacePath(nextPath);
 				recordSettingsUsage({ tab: "general", action, target: "workspace" });
 			} catch (error) {
@@ -172,13 +172,13 @@ export function useGeneralSettingsModel(): GeneralSettingsModel {
 	);
 
 	const selectWorkspace = useCallback(async () => {
-		const selected = await window.astravia.dialog.selectFolder();
+		const selected = await window.centfox.dialog.selectFolder();
 		if (!selected) return;
 		await persistWorkspace(selected, "selected");
 	}, [persistWorkspace]);
 
 	const resetWorkspace = useCallback(async () => {
-		await persistWorkspace("~/.astravia/workspace", "reset");
+		await persistWorkspace("~/.centfox/workspace", "reset");
 	}, [persistWorkspace]);
 
 	const toggleDebug = useCallback(
@@ -190,18 +190,18 @@ export function useGeneralSettingsModel(): GeneralSettingsModel {
 					confirmLabel: t("closeDebugConfirm"),
 					variant: "danger",
 					onConfirm: () => {
-						void window.astravia.debug.clearDebugDir();
+						void window.centfox.debug.clearDebugDir();
 						setDebugMode(false);
-						localStorage.setItem("astravia-debug-mode", "false");
-						void window.astravia.config.set({ debugMode: false });
+						localStorage.setItem("centfox-debug-mode", "false");
+						void window.centfox.config.set({ debugMode: false });
 						recordSettingsUsage({ tab: "general", action: "disabled", target: "debug-mode" });
 					},
 				});
 				return;
 			}
 			setDebugMode(true);
-			localStorage.setItem("astravia-debug-mode", "true");
-			void window.astravia.config.set({ debugMode: true });
+			localStorage.setItem("centfox-debug-mode", "true");
+			void window.centfox.config.set({ debugMode: true });
 			recordSettingsUsage({ tab: "general", action: "enabled", target: "debug-mode" });
 		},
 		[setConfirmDialog, setDebugMode, t],
@@ -215,7 +215,7 @@ export function useGeneralSettingsModel(): GeneralSettingsModel {
 
 	const toggleNotifications = useCallback((checked: boolean) => {
 		setNotificationsEnabled(checked);
-		void window.astravia.config.set({ notificationsEnabled: checked });
+		void window.centfox.config.set({ notificationsEnabled: checked });
 		recordSettingsUsage({ tab: "general", action: checked ? "enabled" : "disabled", target: "notifications" });
 	}, []);
 
@@ -223,7 +223,7 @@ export function useGeneralSettingsModel(): GeneralSettingsModel {
 		(update: (current: DesktopNotificationPreferences) => DesktopNotificationPreferences) => {
 			setNotificationPreferences((current) => {
 				const next = update(current);
-				void window.astravia.config.set({ notificationPreferences: next });
+				void window.centfox.config.set({ notificationPreferences: next });
 				return next;
 			});
 		},
@@ -258,13 +258,13 @@ export function useGeneralSettingsModel(): GeneralSettingsModel {
 			}
 			const previousMode = executionMode;
 			setExecutionMode(nextMode);
-			localStorage.setItem("astravia-session-execution-mode", nextMode);
+			localStorage.setItem("centfox-session-execution-mode", nextMode);
 			try {
-				await window.astravia.config.set({ defaultExecutionMode: nextMode });
+				await window.centfox.config.set({ defaultExecutionMode: nextMode });
 				recordSettingsUsage({ tab: "general", action: "changed", target: "execution-mode", value: nextMode });
 			} catch (error) {
 				setExecutionMode(previousMode);
-				localStorage.setItem("astravia-session-execution-mode", previousMode);
+				localStorage.setItem("centfox-session-execution-mode", previousMode);
 				console.error("[GeneralSettings] failed to switch execution mode:", error);
 				notifySandboxUnavailable(sandboxUnavailableReason ?? String(error));
 			}
@@ -281,7 +281,7 @@ export function useGeneralSettingsModel(): GeneralSettingsModel {
 		(target: LinkOpenTarget) => {
 			if (target === linkOpenTarget) return;
 			setLinkOpenTarget(target);
-			void window.astravia.config.set({ linkOpenTarget: target }).catch((error: unknown) => {
+			void window.centfox.config.set({ linkOpenTarget: target }).catch((error: unknown) => {
 				console.error("[GeneralSettings] failed to save link open target:", error);
 			});
 			recordSettingsUsage({ tab: "general", action: "changed", target: "link-open-target", value: target });

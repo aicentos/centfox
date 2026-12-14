@@ -1,6 +1,6 @@
 import type { ConversationUserMessageViewModel } from "@shared/conversation";
-import { MessageLayout } from "@astravia-org/theme-ui/chat/MessageLayoutView";
-import { UserMessageContextMenuView } from "@astravia-org/theme-ui/chat/UserMessageContextMenuView";
+import { MessageLayout } from "@centfox-org/theme-ui/chat/MessageLayoutView";
+import { UserMessageContextMenuView } from "@centfox-org/theme-ui/chat/UserMessageContextMenuView";
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useUserMessageContextMenu, useUserMessageCopyAction } from "../../hooks/useUserMessageActions";

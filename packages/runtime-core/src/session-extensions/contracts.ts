@@ -1,4 +1,4 @@
-import type { UserMessage } from "@astravia/ai";
+import type { UserMessage } from "@centfox/ai";
 import type { AgentFeatureDefinition, Clock, ContinuationPolicyContext } from "../kernel/contracts.js";
 import type { RuntimeDocumentParticipant } from "../runtime-host/runtime-document-participant.js";
 

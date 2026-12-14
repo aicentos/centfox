@@ -1,5 +1,5 @@
-import { MessageTimeline } from "@astravia-org/theme-ui/chat/MessageTimelineView";
-import { ScrollFade, StageDialogContent } from "@astravia-org/theme-ui/shared";
+import { MessageTimeline } from "@centfox-org/theme-ui/chat/MessageTimelineView";
+import { ScrollFade, StageDialogContent } from "@centfox-org/theme-ui/shared";
 import { Dialog } from "radix-ui";
 import { useMemo, useState } from "react";
 import { Virtuoso } from "react-virtuoso";

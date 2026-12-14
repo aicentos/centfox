@@ -7,7 +7,7 @@
  */
 
 import { mkdir, rm } from "node:fs/promises";
-import * as knowledge from "@astravia/runtime-knowledge";
+import * as knowledge from "@centfox/runtime-knowledge";
 import { KB_PROCESSING_CWD, KB_PROCESSING_SESSION_DIR } from "../ipc/fs.js";
 import { runKnowledgeMaintenance } from "./poller.js";
 

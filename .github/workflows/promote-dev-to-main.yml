@@ -6,21 +6,8 @@ name: promote-dev-to-main
 # produce; the schedule and the dispatch sent by pr-auto-merge.mjs cover that
 # case, and either way the script refuses to promote an unverified commit.
 
+# Centfox: 一期停用自动触发（仅保留手动 workflow_dispatch），避免改动 main / 烧 Actions 分钟数。
 on:
-  workflow_run:
-    workflows:
-      - quality
-      - desktop-packaged
-      - im-gateway
-      - kotlin
-      - mobile-apple
-      - docs-site
-    types:
-      - completed
-    branches:
-      - dev
-  schedule:
-    - cron: "23 3 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -38,7 +25,7 @@ concurrency:
 jobs:
   promote:
     name: Promote dev to main
-    if: vars.ASTRAVIA_AUTOMATION_ENABLED != 'false'
+    if: vars.CENTFOX_AUTOMATION_ENABLED != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -52,6 +39,6 @@ jobs:
 
       - name: Promote the verified dev head
         env:
-          GITHUB_TOKEN: ${{ secrets.ASTRAVIA_AUTOMATION_TOKEN || secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.CENTFOX_AUTOMATION_TOKEN || secrets.GITHUB_TOKEN }}
           PROMOTION_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true' }}
         run: node scripts/quality/promote-dev-to-main.mjs

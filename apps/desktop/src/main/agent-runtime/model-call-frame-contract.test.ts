@@ -1,19 +1,19 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Api, Model } from "@astravia/ai";
-import { createCodingAgentRuntimeSessionSelection } from "@astravia/coding-agent/composition";
-import { ENV_AGENT_DIR, getAgentDir } from "@astravia/coding-agent/config";
+import type { Api, Model } from "@centfox/ai";
+import { createCodingAgentRuntimeSessionSelection } from "@centfox/coding-agent/composition";
+import { ENV_AGENT_DIR, getAgentDir } from "@centfox/coding-agent/config";
 import {
 	type CodingAgentPluginRuntimeSource,
 	type CodingAgentRuntimeModelSource,
 	createCodingAgentMcpRuntimeToolSource,
 	createCodingAgentPluginMcpRuntime,
-} from "@astravia/coding-agent/host-services";
-import type { AgentPluginRuntimeConfig } from "@astravia/coding-agent/plugin-runtime";
-import { ALL_SCENARIOS, type ConversationScenario, getPersonaPrompt } from "@astravia/coding-agent/profile";
-import { RuntimeHost } from "@astravia/runtime-core";
-import { DesktopRuntimeBackendPool } from "@astravia/runtime-desktop";
+} from "@centfox/coding-agent/host-services";
+import type { AgentPluginRuntimeConfig } from "@centfox/coding-agent/plugin-runtime";
+import { ALL_SCENARIOS, type ConversationScenario, getPersonaPrompt } from "@centfox/coding-agent/profile";
+import { RuntimeHost } from "@centfox/runtime-core";
+import { DesktopRuntimeBackendPool } from "@centfox/runtime-desktop";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
 	type OpenAiResponsesTestServer,
@@ -171,7 +171,7 @@ describe("Desktop RuntimeHost model-call frame contract", () => {
 			});
 
 			await fixture.runtime.prompt(created.sessionId, { text: "Observe skills before creation" });
-			const skillDirectory = join(cwd, ".astravia", "skills", "phase-112-dynamic-skill");
+			const skillDirectory = join(cwd, ".centfox", "skills", "phase-112-dynamic-skill");
 			const skillPath = join(skillDirectory, "SKILL.md");
 			await mkdir(skillDirectory, { recursive: true });
 			await writeFile(skillPath, skillDocument(PHASE_112_SKILL_V1), "utf8");
@@ -337,7 +337,7 @@ describe("Desktop RuntimeHost model-call frame contract", () => {
 		);
 		expect(getPersonaPrompt("interactive")).toContain("replaces any default to act autonomously");
 		// 身份只由核心块声明一次。
-		expect(systemPrompt.match(/Your name is Astravia/g)).toHaveLength(1);
+		expect(systemPrompt.match(/Your name is Centfox/g)).toHaveLength(1);
 		expect(systemPrompt).not.toMatch(/You are "Interactive"/);
 	}, 30_000);
 

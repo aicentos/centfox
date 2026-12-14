@@ -1,5 +1,5 @@
-import { NineSliceImageFrame } from "@astravia-org/theme-ui";
-import { cn } from "@astravia-org/ui";
+import { NineSliceImageFrame } from "@centfox-org/theme-ui";
+import { cn } from "@centfox-org/ui";
 import { AnimatePresence, motion } from "motion/react";
 import { useLayoutEffect, useRef, useState, type JSX } from "react";
 import { sanctumPageAssets } from "./assets";
