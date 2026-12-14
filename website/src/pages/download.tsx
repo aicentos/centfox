@@ -6,7 +6,7 @@ import { Icon } from "../app/ui";
 import { type LocalizedText, useLang } from "../app/lang";
 
 // R2 上的安装包以文件名区分版本，上传完成后再更新这里。
-export const DOWNLOAD_VERSION = "0.1.1";
+export const DOWNLOAD_VERSION = "0.1.2";
 
 /** 产物标签里只有「平台 / 架构 / 格式」这类专有名词，中英一致，只有少数带说明的才需要译。 */
 const OTHERS: { label: LocalizedText; href: string; rec?: boolean }[] = [
