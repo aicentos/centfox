@@ -256,18 +256,19 @@ describe("promotion run", () => {
 describe("promote-dev-to-main workflow", () => {
 	const source = readFileSync(join(repoRoot, ".github/workflows/promote-dev-to-main.yml"), "utf8");
 
-	it("wakes up on every workflow that verifies dev", () => {
-		for (const file of ["pr-automation.yml", "promote-dev-to-main.yml"]) {
-			const workflowFile = readFileSync(join(repoRoot, ".github/workflows", file), "utf8");
-			const block = workflowFile.split("  workflow_run:")[1].split("    types:")[0];
-			const names = [...block.matchAll(/^ {6}- (.+?)\s*$/gm)].map((match) => match[1]);
-			expect(names).toEqual(PROMOTION_TRIGGER_WORKFLOWS);
-		}
+	it("is manual-only while pr-automation still wakes on verifying workflows", () => {
+		// Centfox 一期停用 promote 的自动触发，避免改动 main；pr-automation 不受影响。
+		const prAutomation = readFileSync(join(repoRoot, ".github/workflows/pr-automation.yml"), "utf8");
+		const block = prAutomation.split("  workflow_run:")[1].split("    types:")[0];
+		const names = [...block.matchAll(/^ {6}- (.+?)\s*$/gm)].map((match) => match[1]);
+		expect(names).toEqual(PROMOTION_TRIGGER_WORKFLOWS);
+		expect(source).not.toContain("  workflow_run:");
+		expect(source).not.toContain("  schedule:");
+		expect(source).toContain("  workflow_dispatch:");
 	});
 
 	it("verifies the integration branch before touching main", () => {
-		expect(source).toContain(`      - ${PROMOTION_SOURCE_BRANCH}`);
-		expect(source).toContain("cron:");
+		expect(source).not.toContain("cron:");
 		expect(source).toContain("workflow_dispatch:");
 		expect(source).toContain("type: boolean");
 	});
