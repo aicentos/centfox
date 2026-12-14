@@ -331,6 +331,9 @@ export class StatelessAgentCoreTurnEngine implements TurnEnginePort {
 								)
 							: [...inputQueue.takeSteering()]
 				: undefined,
+			...(inputQueue?.hasPendingSteering
+				? { hasPendingSteering: () => inputQueue.hasPendingSteering?.() ?? false }
+				: {}),
 			takeContextMessages: inputQueue?.takeAsyncContext
 				? async ({ signal }) => {
 						// 先等前置事件落盘再取走 Session 的续跑上下文：等待期间用户取消回合时，
@@ -764,6 +767,7 @@ function toAgentTool(
 					onUpdate: (update) =>
 						context.onUpdate({ content: update.content, details: update.details, isError: update.isError }),
 					reportPhase: context.reportPhase,
+					throwIfSuperseded: context.throwIfSuperseded,
 				});
 				return {
 					content: [...result.content],
