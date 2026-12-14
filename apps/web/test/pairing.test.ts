@@ -35,7 +35,7 @@ async function mailboxFetch(code: string, password: string): Promise<{ fetchFn: 
 		if (!url.endsWith(`/v2/invite/${inviteBoxId(code)}`)) {
 			return { ok: false, status: 404, json: async () => ({}) };
 		}
-		return { ok: true, status: 200, json: async () => envelope };
+		return { ok: true, status: 200, json: async () => ({ envelope }) };
 	};
 	return { fetchFn, urls };
 }
