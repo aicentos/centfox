@@ -7,10 +7,23 @@ import { getDesktopModelSettingsService } from "./model-settings-host.js";
  * key 只在主进程内使用，错误摘要不含 key。
  */
 
+/** 结构化失败码：渲染层据此出人话文案，主进程不产出面向用户的文案。 */
+export type ModelTestErrorCode =
+	| "provider-not-found"
+	| "missing-base-url"
+	| "missing-api-key"
+	| "unsupported-api"
+	| "http-status"
+	| "timeout"
+	| "network";
+
 export interface ModelTestResult {
 	ok: boolean;
 	durationMs: number;
-	/** 失败摘要：HTTP 状态 + 上游错误信息截断，或网络错误原文。 */
+	errorCode?: ModelTestErrorCode;
+	/** errorCode 为 http-status 时的上游状态码。 */
+	status?: number;
+	/** 技术细节原文（上游错误摘要/网络错误），只进 title 等降级展示。 */
 	error?: string;
 }
 
@@ -98,16 +111,19 @@ export async function testProviderModel(
 	now: () => number = Date.now,
 ): Promise<ModelTestResult> {
 	const startedAt = now();
-	const done = (ok: boolean, error?: string): ModelTestResult => ({
+	const done = (
+		ok: boolean,
+		failure?: { errorCode: ModelTestErrorCode; status?: number; error?: string },
+	): ModelTestResult => ({
 		ok,
 		durationMs: Math.max(0, now() - startedAt),
-		...(error ? { error } : {}),
+		...(failure ? failure : {}),
 	});
 	const config = await getDesktopModelSettingsService().getConfig();
 	const provider = config.providers[providerId];
-	if (!provider) return done(false, "provider not found");
-	if (!provider.baseUrl) return done(false, "missing baseUrl");
-	if (!provider.apiKey) return done(false, "missing api key");
+	if (!provider) return done(false, { errorCode: "provider-not-found" });
+	if (!provider.baseUrl) return done(false, { errorCode: "missing-base-url" });
+	if (!provider.apiKey) return done(false, { errorCode: "missing-api-key" });
 	const model = provider.models?.find((entry) => entry.id === modelId);
 	const request = buildModelTestRequest(
 		{
@@ -118,7 +134,7 @@ export async function testProviderModel(
 		},
 		model?.modelId ?? modelId,
 	);
-	if (!request) return done(false, `unsupported api: ${model?.api ?? provider.api ?? "(none)"}`);
+	if (!request) return done(false, { errorCode: "unsupported-api", error: model?.api ?? provider.api ?? "(none)" });
 	const controller = new AbortController();
 	const timer = setTimeout(() => controller.abort(), TEST_TIMEOUT_MS);
 	try {
@@ -129,15 +145,17 @@ export async function testProviderModel(
 			return done(true);
 		}
 		const bodyText = await response.text().catch(() => "");
-		return done(false, summarizeTestError(response.status, bodyText));
+		return done(false, {
+			errorCode: "http-status",
+			status: response.status,
+			error: summarizeTestError(response.status, bodyText),
+		});
 	} catch (err) {
-		const message =
-			err instanceof Error && err.name === "AbortError"
-				? `timeout after ${TEST_TIMEOUT_MS / 1000}s`
-				: err instanceof Error
-					? err.message
-					: String(err);
-		return done(false, message.slice(0, 200));
+		if (err instanceof Error && err.name === "AbortError") {
+			return done(false, { errorCode: "timeout", error: `timeout after ${TEST_TIMEOUT_MS / 1000}s` });
+		}
+		const message = err instanceof Error ? err.message : String(err);
+		return done(false, { errorCode: "network", error: message.slice(0, 200) });
 	} finally {
 		clearTimeout(timer);
 	}

@@ -2,6 +2,7 @@
 import type { ModelsConfigData, PresetProviderInfo } from "@preload/api.js";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { showToast } from "../../../shared/store/toast-atoms";
 import { usePresetProvidersSectionModel } from "./usePresetProvidersSectionModel";
 
 vi.mock("react-i18next", () => {
@@ -9,7 +10,7 @@ vi.mock("react-i18next", () => {
 	const translation = { t: (key: string) => key, i18n: { language: "zh-CN" } };
 	return { useTranslation: () => translation };
 });
-vi.mock("@shared/store/toast-atoms", () => ({ showToast: vi.fn() }));
+vi.mock("../../../shared/store/toast-atoms", () => ({ showToast: vi.fn() }));
 
 const deepseekPreset: PresetProviderInfo = {
 	id: "deepseek",
@@ -33,7 +34,12 @@ const magpiePreset: PresetProviderInfo = {
 const models = {
 	listPresets: vi.fn(async () => ({ providers: [deepseekPreset, magpiePreset], catalogSource: "live" as const })),
 	onPresetsUpdated: vi.fn(() => () => {}),
-	refreshPresetModels: vi.fn(async () => ({ models: [{ id: "deepseek-chat" }] })),
+	refreshPresetModels: vi.fn(async () => ({ models: [{ id: "deepseek-chat" }, { id: "deepseek-reasoner" }] })),
+	testModel: vi.fn(async (_provider: string, model: string) =>
+		model === "deepseek-chat"
+			? { ok: true, durationMs: 12 }
+			: { ok: false, durationMs: 9, errorCode: "http-status" as const, status: 429, error: "HTTP 429: slow down" },
+	),
 };
 
 vi.stubGlobal("window", Object.assign(globalThis.window, { centfox: { models } }));
@@ -85,5 +91,51 @@ describe("预设服务商启用", () => {
 
 		rerender({ config: { providers: { magpie: { baseUrl: "http://127.0.0.1:3425/v1", models: [{ id: "x" }] } } } });
 		expect(result.current.rows.find((row) => row.id === "magpie")).toMatchObject({ adopted: false, models: [] });
+	});
+
+	it("批量测试结束给汇总，一键启用无结果时明示，落盘失败不静默", async () => {
+		const saveConfig = vi.fn(async (_next: ModelsConfigData) => {});
+		const config: ModelsConfigData = {
+			providers: {
+				deepseek: {
+					source: "template",
+					templateId: "deepseek",
+					apiKey: "sk-test",
+					models: [{ id: "deepseek-chat" }, { id: "deepseek-reasoner" }],
+				},
+			},
+		};
+		const { result } = renderHook(() => usePresetProvidersSectionModel({ config, saveConfig }));
+		await waitFor(() => expect(result.current.rows.some((row) => row.id === "deepseek")).toBe(true));
+		const row = result.current.rows.find((item) => item.id === "deepseek");
+		if (!row) throw new Error("missing deepseek row");
+
+		// 还没测过就一键启用：给提示而不是静默。
+		await act(async () => {
+			await result.current.onEnableAvailableModels(row);
+		});
+		expect(showToast).toHaveBeenCalledWith(expect.objectContaining({ message: "enableAvailableNoResults" }));
+
+		await act(async () => {
+			await result.current.onBatchTestModels(row, ["deepseek-chat", "deepseek-reasoner"]);
+		});
+		expect(showToast).toHaveBeenCalledWith(
+			expect.objectContaining({ variant: "warning", message: "batchTestSummary" }),
+		);
+		// 模型行是人话，原文只进 detail。
+		expect(result.current.modelTestStates["deepseek/deepseek-reasoner"]).toMatchObject({
+			status: "fail",
+			message: "modelTestErrorRateLimited",
+			detail: "HTTP 429: slow down",
+		});
+
+		// 落盘失败：toast 明说未生效。
+		saveConfig.mockRejectedValueOnce(new Error("disk full"));
+		await act(async () => {
+			await result.current.onEnableAvailableModels(row);
+		});
+		expect(showToast).toHaveBeenCalledWith(
+			expect.objectContaining({ variant: "error", message: expect.stringContaining("modelsSaveFailed") }),
+		);
 	});
 });

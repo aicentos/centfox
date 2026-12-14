@@ -8,6 +8,7 @@ import { useSetAtom } from "jotai";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { applyTestResults, diffSyncModels, runWithConcurrency } from "./model-batch";
+import { translateModelTestError } from "./model-test-error";
 import { isInvalidKey, translatePresetError } from "./translatePresetError";
 
 type ProviderEntry = ModelsConfigData["providers"][string];
@@ -293,24 +294,29 @@ export function usePresetProvidersSectionModel({
 				setModelsErrors((prev) => withError(prev, row.id, undefined, t));
 				// 改 key 重新启用时整条重写,用户手加的请求头要带过来。
 				const headers = config.providers[row.id]?.headers;
-				await saveConfig({
-					...config,
-					providers: {
-						...config.providers,
-						[row.id]: {
-							source: "template",
-							templateId: row.templateId ?? row.id,
-							displayName: row.displayName,
-							icon: row.icon,
-							api: row.api,
-							baseUrl,
-							apiKey: key,
-							...(headers ? { headers } : {}),
-							models: fetched ? diffSyncModels(row.models, fetched.models).merged : row.models,
-							...(fetched ? { modelsSyncedAt: new Date().toISOString() } : {}),
+				try {
+					await saveConfig({
+						...config,
+						providers: {
+							...config.providers,
+							[row.id]: {
+								source: "template",
+								templateId: row.templateId ?? row.id,
+								displayName: row.displayName,
+								icon: row.icon,
+								api: row.api,
+								baseUrl,
+								apiKey: key,
+								...(headers ? { headers } : {}),
+								models: fetched ? diffSyncModels(row.models, fetched.models).merged : row.models,
+								...(fetched ? { modelsSyncedAt: new Date().toISOString() } : {}),
+							},
 						},
-					},
-				});
+					});
+				} catch (err) {
+					notifySaveFailed(row.displayName, err, t);
+					return;
+				}
 				setOpenId((current) => (current === row.id ? null : current));
 				setDraftKeys((prev) => {
 					const next = { ...prev };
@@ -338,13 +344,18 @@ export function usePresetProvidersSectionModel({
 				}
 				if (result.models.length === 0) return;
 				const diff = diffSyncModels(provider.models ?? [], result.models);
-				await saveConfig({
-					...config,
-					providers: {
-						...config.providers,
-						[row.id]: { ...provider, models: diff.merged, modelsSyncedAt: new Date().toISOString() },
-					},
-				});
+				try {
+					await saveConfig({
+						...config,
+						providers: {
+							...config.providers,
+							[row.id]: { ...provider, models: diff.merged, modelsSyncedAt: new Date().toISOString() },
+						},
+					});
+				} catch (err) {
+					notifySaveFailed(row.displayName, err, t);
+					return;
+				}
 				showToast({
 					variant: "success",
 					message: t("modelsSynced", {
@@ -422,26 +433,35 @@ export function usePresetProvidersSectionModel({
 	const [batchTestingId, setBatchTestingId] = useState<string | null>(null);
 	const batchCancelRef = useRef(false);
 
-	const testOneModel = useCallback(async (rowId: string, model: string): Promise<boolean> => {
-		const key = `${rowId}/${model}`;
-		setModelTestStates((prev) => ({ ...prev, [key]: { status: "testing" } }));
-		try {
-			const result = await window.centfox.models.testModel(rowId, model);
-			setModelTestStates((prev) => ({
-				...prev,
-				[key]: result.ok
-					? { status: "ok", durationMs: result.durationMs }
-					: { status: "fail", durationMs: result.durationMs, ...(result.error ? { message: result.error } : {}) },
-			}));
-			return result.ok;
-		} catch (err) {
-			setModelTestStates((prev) => ({
-				...prev,
-				[key]: { status: "fail", message: err instanceof Error ? err.message : String(err) },
-			}));
-			return false;
-		}
-	}, []);
+	const testOneModel = useCallback(
+		async (rowId: string, model: string): Promise<boolean> => {
+			const key = `${rowId}/${model}`;
+			setModelTestStates((prev) => ({ ...prev, [key]: { status: "testing" } }));
+			try {
+				const result = await window.centfox.models.testModel(rowId, model);
+				setModelTestStates((prev) => ({
+					...prev,
+					[key]: result.ok
+						? { status: "ok", durationMs: result.durationMs }
+						: { status: "fail", durationMs: result.durationMs, ...translateModelTestError(result, t) },
+				}));
+				return result.ok;
+			} catch (err) {
+				setModelTestStates((prev) => ({
+					...prev,
+					[key]: {
+						status: "fail",
+						...translateModelTestError(
+							{ errorCode: "network", error: err instanceof Error ? err.message : String(err) },
+							t,
+						),
+					},
+				}));
+				return false;
+			}
+		},
+		[t],
+	);
 
 	const testModel = useCallback(
 		async (rowId: string, model: string): Promise<void> => {
@@ -459,20 +479,32 @@ export function usePresetProvidersSectionModel({
 			if (!targets.length) return;
 			batchCancelRef.current = false;
 			setBatchTestingId(row.id);
+			let ok = 0;
+			let fail = 0;
 			try {
 				await runWithConcurrency(
 					targets,
 					4,
 					async (modelId) => {
-						await testOneModel(row.id, modelId);
+						if (await testOneModel(row.id, modelId)) ok += 1;
+						else fail += 1;
 					},
 					() => batchCancelRef.current,
 				);
 			} finally {
 				setBatchTestingId(null);
 			}
+			const cancelled = targets.length - ok - fail;
+			showToast({
+				variant: fail === 0 && cancelled === 0 ? "success" : ok === 0 && cancelled === 0 ? "error" : "warning",
+				message:
+					cancelled > 0
+						? t("batchTestSummaryCancelled", { provider: row.displayName, ok, fail, cancelled })
+						: t("batchTestSummary", { provider: row.displayName, ok, fail, total: targets.length }),
+				durationMs: 6000,
+			});
 		},
-		[batchTestingId, testOneModel],
+		[batchTestingId, t, testOneModel],
 	);
 
 	const cancelBatchTest = useCallback((): void => {
@@ -483,7 +515,10 @@ export function usePresetProvidersSectionModel({
 	const enableAvailableModels = useCallback(
 		async (row: PresetProviderRow, ids?: readonly string[]): Promise<void> => {
 			const provider = config.providers[row.id];
-			if (!provider?.models) return;
+			if (!provider?.models) {
+				showToast({ variant: "warning", message: t("enableAvailableNoResults") });
+				return;
+			}
 			const results = new Map<string, boolean>();
 			const scope = ids?.length ? new Set(ids) : null;
 			for (const model of provider.models) {
@@ -492,13 +527,21 @@ export function usePresetProvidersSectionModel({
 				if (state?.status === "ok") results.set(model.id, true);
 				else if (state?.status === "fail") results.set(model.id, false);
 			}
-			if (results.size === 0) return;
+			if (results.size === 0) {
+				showToast({ variant: "warning", message: t("enableAvailableNoResults") });
+				return;
+			}
 			const models = applyTestResults(provider.models, results);
 			const enabledCount = models.filter((model) => !model.disabled).length;
-			await saveConfig({
-				...config,
-				providers: { ...config.providers, [row.id]: { ...provider, models } },
-			});
+			try {
+				await saveConfig({
+					...config,
+					providers: { ...config.providers, [row.id]: { ...provider, models } },
+				});
+			} catch (err) {
+				notifySaveFailed(row.displayName, err, t);
+				return;
+			}
 			showToast({
 				variant: "success",
 				message: t("enableAvailableDone", {
@@ -673,6 +716,16 @@ function notifyKeyRejected(provider: string, error: PresetError, t: TFunction<"s
 		variant: "error",
 		title: isInvalidKey(error) ? t("keyRejected", { provider }) : t("keyNotVerified", { provider }),
 		message: `${translatePresetError(error, t)} ${t("keyRejectedHint")}`,
+		durationMs: 8000,
+	});
+}
+
+/** 落盘失败必须明说未生效，原文降级为技术细节。 */
+function notifySaveFailed(provider: string, err: unknown, t: TFunction<"settings">): void {
+	const detail = (err instanceof Error ? err.message : String(err)).slice(0, 200);
+	showToast({
+		variant: "error",
+		message: `${t("modelsSaveFailed", { provider })} ${t("presetErrorDetail", { detail })}`,
 		durationMs: 8000,
 	});
 }

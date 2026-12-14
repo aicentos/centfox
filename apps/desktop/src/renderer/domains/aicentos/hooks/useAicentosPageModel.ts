@@ -8,7 +8,9 @@ import {
 	type AicentosImportRequest,
 	type AicentosPresetId,
 	collectImportOutcome,
-	describePresetFailure,
+	presetFailureErrorKey,
+	presetFailureTechnicalDetail,
+	redactTechnicalDetail,
 	isAicentosOrigin,
 	maskKey,
 	mergeImportedProviders,
@@ -141,10 +143,14 @@ export function useAicentosPageModel(active = true): AicentosPageModel {
 				}
 				const { entries, failures } = collectImportOutcome(attempts);
 				if (entries.length === 0) {
+					const reasons = failures
+						.map((failure) => `${failure.displayName}：${t(presetFailureErrorKey(failure))}`)
+						.join("；");
+					const detail = failures.map(presetFailureTechnicalDetail).join("；");
 					showToast({
 						variant: "error",
 						title: t("import.failedTitle"),
-						message: t("import.failedModels", { detail: failures.map(describePresetFailure).join("；") }),
+						message: `${t("import.failedModels", { detail: reasons })} ${t("import.technicalDetail", { detail })}`,
 						durationMs: 8000,
 					});
 					return;
@@ -165,7 +171,9 @@ export function useAicentosPageModel(active = true): AicentosPageModel {
 							: t("import.successPartialMessage", {
 									providers,
 									count: modelCount,
-									skipped: failures.map((failure) => failure.displayName).join("、"),
+									skipped: failures
+										.map((failure) => `${failure.displayName}（${t(presetFailureErrorKey(failure))}）`)
+										.join("、"),
 								}),
 					durationMs: 8000,
 					action: {
@@ -173,11 +181,14 @@ export function useAicentosPageModel(active = true): AicentosPageModel {
 						onClick: () => void navigate({ to: "/settings/$tab", params: { tab: "models" } }),
 					},
 				});
-			} catch {
+			} catch (err) {
+				const detail = redactTechnicalDetail(err instanceof Error ? err.message : String(err));
 				showToast({
 					variant: "error",
 					title: t("import.failedTitle"),
-					message: t("import.failedGeneric"),
+					message: detail
+						? `${t("import.failedGeneric")} ${t("import.technicalDetail", { detail })}`
+						: t("import.failedGeneric"),
 					durationMs: 8000,
 				});
 			} finally {
