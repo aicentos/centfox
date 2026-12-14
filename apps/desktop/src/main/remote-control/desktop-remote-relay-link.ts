@@ -125,8 +125,8 @@ export class DesktopRemoteRelayLink {
 		this.unsubscribe = undefined;
 		this.connection = undefined;
 		void from.close().catch(() => undefined);
-		const delay = this.backoffMs;
-		this.backoffMs = Math.min(this.options.maxBackoffMs ?? 30_000, this.backoffMs * 2);
+		const delay = this.backoffMs * (0.5 + Math.random() * 0.5);
+		this.backoffMs = Math.min(this.options.maxBackoffMs ?? 60_000, this.backoffMs * 2);
 		this.timer = setTimeout(() => {
 			this.timer = undefined;
 			void this.connect();

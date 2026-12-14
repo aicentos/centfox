@@ -22,10 +22,12 @@ public struct ChannelManagerOptions {
 	public var standbyRetryMs: Double = 5_000
 	public var keepaliveIntervalMs: Double = 25_000
 	public var requestTimeoutMs: Double = 30_000
-	public var maxBackoffMs: Double = 30_000
+	public var maxBackoffMs: Double = 60_000
 	/// In the foreground, how often the round trip is measured: often enough that the figure
 	/// is current whenever someone looks, for a request of under a kilobyte.
 	public var rttSampleIntervalMs: Double = 2_000
+	/// On the relay each sample is forwarded by the relay Worker/DO and costs quota; sample slower.
+	public var relayRttSampleIntervalMs: Double = 15_000
 	/// How long a request waits for a recovering connection to catch up.
 	public var recoveryWaitMs: Double = 3_000
 	public var now: () -> Double = WallClock.nowMs
@@ -675,7 +677,8 @@ public final class ChannelManager {
 		rttWindow.clear()
 		rttTimer = Task { [weak self] in
 			while !Task.isCancelled {
-				guard let interval = self?.options.rttSampleIntervalMs else { return }
+				guard let self else { return }
+				let interval = self.active?.channel == .relay ? self.options.relayRttSampleIntervalMs : self.options.rttSampleIntervalMs
 				try? await Task.sleep(nanoseconds: UInt64(interval * 1_000_000))
 				guard !Task.isCancelled, let self else { return }
 				await self.sampleRtt()

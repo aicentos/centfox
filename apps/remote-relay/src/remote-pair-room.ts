@@ -235,7 +235,6 @@ export class RemotePairRoom extends DurableObject<Env> {
 			return;
 		}
 		peer.send(encodeRemoteFrame(frame));
-		relayInfo("frame_forwarded", { roomTag: attachment.roomTag, role: attachment.role, frameType: frame.type });
 	}
 
 	private authenticatedSockets(role: RelayRole): WebSocket[] {
@@ -250,6 +249,10 @@ export class RemotePairRoom extends DurableObject<Env> {
 	}
 
 	private async refreshExpiry(): Promise<void> {
+		// 每次连接/关闭都写存储会把 DO 写入额度吃掉；剩余寿命还长就跳过，
+		// alarm 已排好，到期前下一次活动会再续。
+		const existing = await this.ctx.storage.get<number>(EXPIRES_AT_KEY);
+		if (existing !== undefined && existing - Date.now() > ROOM_IDLE_TTL_MS / 2) return;
 		const expiresAt = Date.now() + ROOM_IDLE_TTL_MS;
 		await this.ctx.storage.put(EXPIRES_AT_KEY, expiresAt);
 		await this.ctx.storage.setAlarm(expiresAt);

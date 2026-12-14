@@ -4,7 +4,7 @@
 提问、切换模型、中断运行。文件与工具仍在桌面端执行，浏览器只是遥控器。
 
 部署在独立子域 `app.centfox.aicentos.com`（旧 `app.aicentos.com` 兼容期双绑）（Cloudflare Pages 项目 `centfox-web`），
-经自有中继 `relay.aicentos.com`（新 `relay.centfox.aicentos.com` 双绑，默认待同批切换） 与桌面端通信，协议为
+经自有中继 `relay.centfox.aicentos.com`（旧 `relay.aicentos.com` 双绑保留，存量配对继续可用） 与桌面端通信，协议为
 `@centfox/remote-control` v2（端到端加密，relay 只转发密文）。
 
 ## 形态与边界

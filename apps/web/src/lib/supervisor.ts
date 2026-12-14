@@ -289,8 +289,9 @@ export class LinkSupervisor {
 		this.teardownConnection();
 		this.peerOnline = false;
 		this.setStatus("reconnecting");
-		const delay = this.backoffMs;
-		this.backoffMs = Math.min(this.options.maxBackoffMs ?? 30_000, this.backoffMs * 2);
+		// 抖动防多端同步重连风暴；只向下抖，首延不超退避值。
+		const delay = this.backoffMs * (0.5 + Math.random() * 0.5);
+		this.backoffMs = Math.min(this.options.maxBackoffMs ?? 60_000, this.backoffMs * 2);
 		this.reconnectTimer = setTimeout(() => {
 			this.reconnectTimer = undefined;
 			void this.connectOnce();
@@ -311,7 +312,7 @@ export class LinkSupervisor {
 
 	private startProbing(): void {
 		this.stopProbing();
-		const interval = this.options.probeIntervalMs ?? 30_000;
+		const interval = this.options.probeIntervalMs ?? 60_000;
 		if (interval <= 0) return;
 		this.probeTimer = setInterval(() => {
 			if (this.status === "online") void this.probe();
@@ -323,6 +324,8 @@ export class LinkSupervisor {
 	 * 往返即链路延迟。连续两次失败视为半开连接，整条重建。
 	 */
 	private async probe(): Promise<void> {
+		// 后台标签页不探活：每探一次都经 relay 转发唤醒 DO，纯耗额度。
+		if (typeof document !== "undefined" && document.hidden) return;
 		const connection = this.connection;
 		if (!connection || this.status !== "online") return;
 		const startedAt = (this.options.now ?? Date.now)();

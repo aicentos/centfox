@@ -67,12 +67,14 @@ data class DesktopLinkOptions(
     val p2pTimeoutMs: Long = 12_000,
     val p2pProbeIntervalMs: Long = 20_000,
     val requestTimeoutMs: Long = 30_000,
-    val maxBackoffMs: Long = 30_000,
+    val maxBackoffMs: Long = 60_000,
     /**
      * In the foreground, how often the round trip is measured: often enough that the figure
      * is current whenever someone looks, for a request of under a kilobyte.
      */
     val rttSampleIntervalMs: Long = 2_000,
+    /** On the relay each sample is forwarded by the relay Worker/DO and costs quota; sample slower. */
+    val relayRttSampleIntervalMs: Long = 15_000,
     /** How long a request waits for a recovering connection to catch up. */
     val recoveryWaitMs: Long = 3_000,
     val logger: RemoteLogger = NoopRemoteLogger,
@@ -539,7 +541,7 @@ class DesktopLink(
             scope.launch {
                 sampleRtt()
                 while (isActive) {
-                    delay(options.rttSampleIntervalMs)
+                    delay(if (active?.channel == LinkChannel.Relay) options.relayRttSampleIntervalMs else options.rttSampleIntervalMs)
                     if (foreground && _snapshot.value.isUsable) sampleRtt()
                 }
             }
