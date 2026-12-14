@@ -413,6 +413,7 @@
 }
 
 .docs-article-body th {
+	color: var(--color-fd-muted-foreground);
 	padding: 0.45rem 1rem 0.7rem 0;
 	font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 	font-size: 0.64rem;
@@ -423,6 +424,7 @@
 }
 
 .docs-article-body td {
+	color: var(--color-fd-foreground);
 	padding: 0.85rem 1rem 0.85rem 0;
 	border-bottom: 1px dashed var(--color-fd-border);
 	vertical-align: top;

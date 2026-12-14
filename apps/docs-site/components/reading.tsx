@@ -167,24 +167,45 @@ export function Signals({ children, language = "zh" }: { children: ReactNode; la
 	);
 }
 
-export function Signal({ name, ok, bad, language = "zh" }: { name: string; ok: string; bad: string; language?: DocsLanguage }) {
+export function Signal({
+	name,
+	ok,
+	bad,
+	title,
+	children,
+	language = "zh",
+}: {
+	name?: string;
+	ok?: string;
+	bad?: string;
+	/** 简写形态：<Signal title="基线">正常信号描述</Signal>，等价 name=title、ok=children、无 bad 列 */
+	title?: string;
+	children?: ReactNode;
+	language?: DocsLanguage;
+}) {
 	const text = getDocsMessages(language);
+	const label = name ?? title;
+	const healthy = ok ?? children;
 
 	return (
 		<div className="grid grid-cols-1 border-b border-fd-border md:grid-cols-[minmax(0,0.8fr)_1.1fr_1.1fr]">
-			<strong className="px-4 py-3.5 font-display text-[0.95rem] font-semibold">{name}</strong>
-			<span className="px-4 py-3.5 text-[0.8rem] leading-[1.55] text-fd-muted-foreground md:border-s md:border-fd-border">
+			<strong className="px-4 py-3.5 font-display text-[0.95rem] font-semibold">{label}</strong>
+			<span
+				className={`px-4 py-3.5 text-[0.8rem] leading-[1.55] text-fd-muted-foreground md:border-s md:border-fd-border ${bad ? "" : "md:col-span-2"}`}
+			>
 				<span className="mb-1 block font-mono text-[0.6rem] tracking-[0.1em] text-centfox-coral uppercase md:hidden">
 					{text.healthy}
 				</span>
-				{ok}
+				{healthy}
 			</span>
-			<span className="bg-centfox-coral/[0.05] px-4 py-3.5 text-[0.8rem] leading-[1.55] md:border-s md:border-fd-border">
-				<span className="mb-1 block font-mono text-[0.6rem] tracking-[0.1em] text-centfox-coral uppercase md:hidden">
-					{text.needsAttention}
+			{bad ? (
+				<span className="bg-centfox-coral/[0.05] px-4 py-3.5 text-[0.8rem] leading-[1.55] md:border-s md:border-fd-border">
+					<span className="mb-1 block font-mono text-[0.6rem] tracking-[0.1em] text-centfox-coral uppercase md:hidden">
+						{text.needsAttention}
+					</span>
+					{bad}
 				</span>
-				{bad}
-			</span>
+			) : null}
 		</div>
 	);
 }
