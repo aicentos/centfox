@@ -4,11 +4,11 @@ export const LINUX_RELEASE_EXTENSIONS = Object.freeze([".AppImage", ".deb", ".rp
 
 export const LINUX_PACKAGE_METADATA = Object.freeze({
 	author: Object.freeze({
-		name: "OpenCentfox",
-		email: "maomaochong-ai@users.noreply.github.com",
+		name: "Aicentos",
+		email: "hello@centfox.aicentos.com",
 	}),
-	homepage: "https://github.com/maomaochong-ai/open-astravia",
+	homepage: "https://centfox.aicentos.com",
 	license: "Apache-2.0",
-	maintainer: "OpenCentfox <maomaochong-ai@users.noreply.github.com>",
-	vendor: "OpenCentfox",
+	maintainer: "Aicentos <hello@centfox.aicentos.com>",
+	vendor: "Aicentos",
 });

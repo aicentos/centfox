@@ -105,7 +105,7 @@ describe("MarketplaceSourceStore", () => {
 	});
 
 	it.each(["true", "false"])(
-		"registers the Centfox official gh-pages distribution without configuration with cloud=%s",
+		"registers the community gh-pages distribution without configuration with cloud=%s",
 		async (cloud) => {
 			vi.stubEnv("CENTFOX_CLOUD_ENABLED", cloud);
 			vi.stubEnv("CENTFOX_OPEN_MARKETPLACE_REF", undefined);
@@ -115,7 +115,7 @@ describe("MarketplaceSourceStore", () => {
 				expect(new MarketplaceSourceStore({ filePath: await temporaryFile() }).list()).toMatchObject([
 					{
 						id: "centfox-official",
-						name: "Centfox Official",
+						name: "Community Plugin Marketplace",
 						repository: OFFICIAL_MARKETPLACE_REPOSITORY,
 						ref: OFFICIAL_MARKETPLACE_REF,
 						archiveUrl: `${OFFICIAL_MARKETPLACE_REPOSITORY}/archive/refs/heads/${OFFICIAL_MARKETPLACE_REF}.zip`,
@@ -174,7 +174,14 @@ describe("MarketplaceSourceStore", () => {
 			},
 		]);
 		expect(JSON.parse(await readFile(filePath, "utf-8"))).toMatchObject({
-			sources: [{ id: "centfox-official", ref: OFFICIAL_MARKETPLACE_REF, autoUpdate: false }],
+			sources: [
+				{
+					id: "centfox-official",
+					name: "Community Plugin Marketplace",
+					ref: OFFICIAL_MARKETPLACE_REF,
+					autoUpdate: false,
+				},
+			],
 		});
 	});
 

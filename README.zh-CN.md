@@ -6,28 +6,26 @@
 > 以下为 Centfox 原始文档。
 
 <p align="center">
-  <img src="docs/assets/banner-zh.webp" alt="Centfox——Aicentos 开源桌面 AI Agent，为真实工作而生">
+  <img src="docs/assets/banner-zh.webp" alt="Centfox">
 </p>
 
 <h1 align="center">Centfox</h1>
 
 <p align="center">
-  面向真实工作的开源桌面 AI Agent——本地优先、可扩展、由你掌控。
+  面向真实工作的桌面 AI Agent——本地优先、可扩展、由你掌控。
 </p>
 
 <p align="center">
   <a href="https://centfox.aicentos.com"><img src="https://img.shields.io/badge/官网-centfox.aicentos.com-0b7285" alt="官方网站"></a>
   <a href="https://centfox.aicentos.com/docs"><img src="https://img.shields.io/badge/文档-centfox.aicentos.com-f06449" alt="文档站"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/许可-Apache--2.0-blue" alt="Apache-2.0 许可"></a>
   <img src="https://img.shields.io/badge/平台-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey" alt="macOS、Windows 与 Linux">
 </p>
 
 <p align="center">
   <b>简体中文</b> ·
   <a href="README.md">English</a> ·
-  <a href="https://centfox.aicentos.com/#download">下载</a> ·
+  <a href="https://centfox.aicentos.com/download">下载</a> ·
   <a href="https://centfox.aicentos.com/docs/getting-started/">快速开始</a> ·
-  <a href="https://github.com/aicentos/centfox/discussions">社区讨论</a> ·
   <a href="CONTRIBUTING.zh-CN.md">参与贡献</a>
 </p>
 
@@ -38,7 +36,7 @@ Centfox 把模型、项目文件、本机工具和可复用能力放进同一个
 它不只是聊天界面：Centfox 能读懂工作区、在可见的权限边界内调用工具、交付真实文件，并把整条执行轨迹留给你复核。
 
 <p align="center">
-  <img src="docs/assets/screenshot-main.webp" alt="Centfox 桌面工作区">
+  <img src="docs/assets/screenshot-main.webp" alt="Centfox">
 </p>
 
 ## 为什么选择 Centfox
@@ -56,14 +54,14 @@ Centfox 把模型、项目文件、本机工具和可复用能力放进同一个
 
 | 我想… | 从这里开始 |
 |---|---|
-| 装上就用 | [下载 macOS、Windows 或 Linux 客户端](https://centfox.aicentos.com/#download)，再按[安装与更新](https://centfox.aicentos.com/docs/getting-started/installation-and-updates/)完成首次设置。 |
+| 装上就用 | [下载 macOS、Windows 或 Linux 客户端](https://centfox.aicentos.com/download)，再按[安装与更新](https://centfox.aicentos.com/docs/getting-started/installation-and-updates/)完成首次设置。 |
 | 跑通一个真实任务 | 跟着[运行第一个任务](https://centfox.aicentos.com/docs/getting-started/first-task/)走一遍。 |
 | 理解产品边界 | 读[使用指南概览](https://centfox.aicentos.com/docs/product/overview/)与[安全与数据边界](https://centfox.aicentos.com/docs/reference/security-and-data/)。 |
 | 让任务自己跑 | 从[批量任务](https://centfox.aicentos.com/docs/product/batch-tasks/)和[自动化](https://centfox.aicentos.com/docs/product/automation/)开始。 |
 | 开发扩展 | 在[技能、MCP、插件、主题、SDK、RPC、CLI](https://centfox.aicentos.com/docs/developers/overview/)之间选一条路径。 |
 | 参与代码开发 | 读 [`QUICKSTART.zh-CN.md`](QUICKSTART.zh-CN.md) 与 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md)。 |
 
-### 从源码运行
+### 从源码运行（需仓库访问权限）
 
 需要 **Bun 1.3+** 与 **Node.js 20+**。
 
@@ -87,14 +85,14 @@ bun run dev
 - **复用组织知识。** 把本地资料做成[知识库](https://centfox.aicentos.com/docs/product/knowledge-base/)，从[能力市场](https://centfox.aicentos.com/docs/product/abilities/)安装技能、MCP、插件与套装。
 - **离开电脑也继续。** 通过 IM 网关接入飞书、钉钉、企业微信等渠道，或用[手机](https://centfox.aicentos.com/docs/product/remote-control/)接着看这台电脑上的会话。
 
-产品文档里有每一类工作的完整任务指南与截图：[浏览全部产品能力](https://centfox.aicentos.com/docs/product/overview/)。
+产品文档里有每一类工作的完整任务指南：[浏览全部产品能力](https://centfox.aicentos.com/docs/product/overview/)。
 
 ## Git 与代码审查
 
 不用离开会话，就能看清智能体改了什么、写好提交信息并提交。
 
 <p align="center">
-  <img src="docs/assets/git-graph.webp" alt="Centfox Git 面板">
+  <img src="docs/assets/git-graph.webp" alt="Centfox">
 </p>
 
 - **AI 写提交信息。** 点提交框里的 ✨，Centfox 会按你的 diff 生成提交信息：先遵循项目里的 `AGENTS.md` / `CLAUDE.md`，其次是你自己的模板，并贴着最近几次提交的风格写。随时可以停下或改结果，用哪个模型在设置里选。它不会往侧栏里塞一个会话。
@@ -109,8 +107,8 @@ bun run dev
 装上 GitHub 工作台插件，不用离开 Centfox 就能处理 Issue 和 PR。它不是预装的：点侧栏的 **能力**，在能力市场里搜索 **GitHub 工作台**，添加即可。
 
 <p align="center">
-  <img src="docs/assets/github-workbench.webp" width="49%" alt="Centfox GitHub 工作台">
-  <img src="docs/assets/github-repository.webp" width="49%" alt="Centfox GitHub 仓库">
+  <img src="docs/assets/github-workbench.webp" width="49%" alt="Centfox">
+  <img src="docs/assets/github-repository.webp" width="49%" alt="Centfox">
 </p>
 
 - **一眼看到要处理的事。** 等你审阅的 PR、你自己 CI 失败或被要求修改的 PR、提到你的和分配给你的，都在一个列表里。
@@ -118,14 +116,14 @@ bun run dev
 - **仓库信息就在代码旁边。** GitHub 标签页显示仓库数据、当前分支的 PR 和检查结果，以及全部 Issue，还能让 AI 起草 PR。
 - **改动前先确认。** 在工作台里评论、批准、合并、加标签和关闭，都会先显示将要执行的命令。
 
-需要 Centfox 0.6.32 或更高版本，并安装 [GitHub CLI](https://cli.github.com/)，用 `gh auth login` 登录。
+需要安装 [GitHub CLI](https://cli.github.com/)，用 `gh auth login` 登录。
 
 ## 远程开发
 
 把 SSH 主机上的一个目录当作项目打开。智能体的命令、文件编辑与搜索都在那台机器上跑，模型密钥与会话历史则留在你自己的电脑上。
 
 <p align="center">
-  <img src="docs/assets/remote-development.webp" alt="Centfox 远程开发">
+  <img src="docs/assets/remote-development.webp" alt="Centfox">
 </p>
 
 - **复用你现有的 SSH 配置。** 终端里 `ssh host` 能通，Centfox 就能连。可以从 `~/.ssh/config` 导入别名，跳板机照旧生效。
@@ -140,8 +138,8 @@ bun run dev
 设计画布内置在桌面应用里。说清你要哪些界面，Centfox 会把它们并排铺开；每个画框都是真实的 React 页面，而不是一张图。
 
 <p align="center">
-  <img src="docs/assets/design-gallery.webp" width="49%" alt="Centfox 设计画廊">
-  <img src="docs/assets/design-canvas.webp" width="49%" alt="Centfox 设计画布">
+  <img src="docs/assets/design-gallery.webp" width="49%" alt="Centfox">
+  <img src="docs/assets/design-canvas.webp" width="49%" alt="Centfox">
 </p>
 
 - **不只做 App 页面。** 手机、手表、桌面界面，落地页、幻灯片、海报都能做，尺寸可以混在同一份设计里。
@@ -159,15 +157,15 @@ bun run dev
 **手表**
 
 <p align="center">
-  <img src="docs/assets/design-watch-sleep.webp" width="49%" alt="Centfox 设计画布作品示例">
-  <img src="docs/assets/design-watch-recorder.webp" width="49%" alt="Centfox 设计画布作品示例">
+  <img src="docs/assets/design-watch-sleep.webp" width="49%" alt="Centfox">
+  <img src="docs/assets/design-watch-recorder.webp" width="49%" alt="Centfox">
 </p>
 
 **iPad 与 iPhone**
 
 <p align="center">
-  <img src="docs/assets/design-ipad-meeting.webp" width="72%" alt="Centfox 设计画布作品示例">
-  <img src="docs/assets/design-iphone-community.webp" width="25%" alt="Centfox 设计画布作品示例">
+  <img src="docs/assets/design-ipad-meeting.webp" width="72%" alt="Centfox">
+  <img src="docs/assets/design-iphone-community.webp" width="25%" alt="Centfox">
 </p>
 
 ### Logo 设计
@@ -175,8 +173,8 @@ bun run dev
 Logo 和应用图标也可以用设计画布来做。
 
 <p align="center">
-  <img src="docs/assets/design-logo-play.webp" width="49%" alt="Centfox 设计画布作品示例">
-  <img src="docs/assets/design-logo-hexagon.webp" width="49%" alt="Centfox 设计画布作品示例">
+  <img src="docs/assets/design-logo-play.webp" width="49%" alt="Centfox">
+  <img src="docs/assets/design-logo-hexagon.webp" width="49%" alt="Centfox">
 </p>
 
 ## 自动化与批量任务
@@ -204,8 +202,8 @@ Logo 和应用图标也可以用设计画布来做。
 插件可以给 Centfox 增加新的页面、面板和 Agent 工具。点侧栏的 **能力** 就能找到，技能、MCP 连接器和套装也在这里。
 
 <p align="center">
-  <img src="docs/assets/abilities.webp" width="49%" alt="Centfox 能力页">
-  <img src="docs/assets/plugin-detail.webp" width="49%" alt="Centfox 插件详情">
+  <img src="docs/assets/abilities.webp" width="49%" alt="Centfox">
+  <img src="docs/assets/plugin-detail.webp" width="49%" alt="Centfox">
 </p>
 
 - **不只扩展对话。** 插件可以增加整页视图、活动面板和底部面板、文件预览、消息卡片和顶栏按钮。
@@ -297,7 +295,7 @@ bun run test:changed             # 运行当前 diff 影响的测试
 
 Pull Request 发往 **`centfox`** 分支（`main` 是干净的上游镜像）。贡献地图、测试要求与评审门槛见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md)。架构与 Agent 协作规则见 [`AGENTS.md`](AGENTS.md)。
 
-问题与早期想法请发到 [GitHub Discussions](https://github.com/aicentos/centfox/discussions)。安全漏洞请通过 [GitHub Security Advisories](https://github.com/aicentos/centfox/security/advisories/new) 私下报告。
+如需反馈，请[联系 Aicentos](mailto:hello@centfox.aicentos.com)。
 
 ## 文档
 
@@ -318,7 +316,7 @@ Pull Request 发往 **`centfox`** 分支（`main` 是干净的上游镜像）。
 
 Centfox 同时也建立在更广泛的开源生态之上，包括 pi、Codex CLI、MCP、Electron、React、Bun、models.dev，以及 [`NOTICE`](NOTICE) 中列出的项目。完整第三方清单与原始版权声明以该文件为准。
 
-本项目采用 [Apache-2.0](LICENSE) 许可。
+上游项目 Open Astravia 采用 [Apache-2.0](LICENSE) 许可。Centfox 仓库暂未公开。
 
 - **友情链接：** [LINUX DO](https://linux.do/) - 一个面向技术爱好者的中文社区。
 

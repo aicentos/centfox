@@ -26,11 +26,11 @@ let
 in
 appimageTools.wrapType2 (finalAttrs: {
   pname = "centfox";
-  version = "0.6.38";
+  version = "0.1.0";
 
   src = fetchurl {
-    url = "https://github.com/openvetta/open-centfox/releases/download/v${finalAttrs.version}/Centfox-${finalAttrs.version}.AppImage";
-    hash = "sha256-J55CbQhueI6Lc77/BhZ9hn0nf30zWGDW2qGD3uBlqcw=";
+    url = "https://dl.aicentos.com/app/Centfox-${finalAttrs.version}.AppImage";
+    hash = "sha512-0s49c94yI1gjTFmzCLF2BirYVDrm090gpfaPo6mEz2yS0MjtHGogP9J5NEWMqzcBRVrAPXgznyes4MF/h9pXfA==";
   };
 
   # AppRun uses unshare to detect whether the Chromium sandbox can run.
@@ -66,7 +66,7 @@ appimageTools.wrapType2 (finalAttrs: {
 
   meta = {
     description = "Centfox AI agent desktop application";
-    homepage = "https://www.openvetta.com";
+    homepage = "https://centfox.aicentos.com";
     platforms = [ "x86_64-linux" ];
     license = lib.licenses.asl20;
   };

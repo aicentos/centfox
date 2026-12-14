@@ -2,9 +2,9 @@
 
 *[中文](./build-modes.md)*
 
-Centfox Desktop ships in two editions, selected by the build-time flag `CENTFOX_CLOUD_ENABLED`. An unconfigured development session remains serv-less, but **packaging requires an explicit `true` or `false`** so release builds never guess their edition.
+Centfox ships the lite edition. The code supports two build modes, selected by the build-time flag `CENTFOX_CLOUD_ENABLED`. An unconfigured development session remains serv-less, but **packaging requires an explicit `true` or `false`** so release builds never guess their edition.
 
-| | **open-source (serv-less)** | **commercial (Centfox Serv)** |
+| | **lite (serv-less)** | **commercial (Centfox Serv)** |
 | --- | --- | --- |
 | Flag | `CENTFOX_CLOUD_ENABLED=false` | `CENTFOX_CLOUD_ENABLED=true` |
 | Account login / OAuth | ❌ not in the bundle | ✅ |
@@ -17,28 +17,25 @@ Centfox Desktop ships in two editions, selected by the build-time flag `CENTFOX_
 **Available in both modes**: local sessions, the coding agent, the plugin system, themes, bring-your-own-key models, the IM gateway, and the knowledge base.
 
 Cloud and GitHub sources are independent: `CENTFOX_CLOUD_ENABLED` controls cloud services only.
-Commercial builds do not include a GitHub repository by default. In either edition, a built-in source is registered
-only when `CENTFOX_OPEN_MARKETPLACE_REPOSITORY` is explicitly configured. Unset, empty, or whitespace-only means
-no registration; there is no hard-coded repository fallback. Open-source distributions can configure the official
-repository through the same environment variable.
+The built-in community plugin marketplace is maintained by a third party. Set `CENTFOX_OPEN_MARKETPLACE_REPOSITORY` to override it. Blank values keep the default.
 Under Abilities → Marketplace sources, users can add multiple GitHub repositories and independently enable,
 auto-update, or refresh each source. A failing source does not block others. Same-name abilities retain their
 source identities; physical installation conflicts still require explicit resolution instead of silent overwrites.
 
 `CENTFOX_OPEN_MARKETPLACE_REPOSITORY` optionally declares the distribution's built-in source.
-Removing it does not delete persisted sources or uninstall abilities; existing sources can be disabled in the UI.
+Removing it does not delete persisted sources or uninstall abilities; users can disable their own sources, while the built-in source stays enabled.
 Adding sources through the UI does not require rebuilding. Normally omit `CENTFOX_OPEN_MARKETPLACE_ARCHIVE_URL`
 so it follows the repository and ref. Restart development processes after editing environment files;
 subsequent repository content changes only require Refresh. A GitHub commit does not publish to the Centfox Serv
 marketplace. See [GitHub marketplace format](../open-marketplace.md) for source and upgrade semantics.
 
-> `CENTFOX_CLOUD_ENABLED` is a **build-time** flag, inlined as a constant and folded away: in an open-source build the cloud module and its chunks are never bundled. **It cannot be re-enabled at runtime after shipping** — switching editions requires a rebuild.
+> `CENTFOX_CLOUD_ENABLED` is a **build-time** flag, inlined as a constant and folded away: in a lite build the cloud module and its chunks are never bundled. **It cannot be re-enabled at runtime after shipping** — switching editions requires a rebuild.
 
 ---
 
-## Building the open-source edition
+## Building the lite edition
 
-Windows, macOS, and Linux use the same entry point. It selects the host platform, disables cloud, and takes updates from the `https://dl.aicentos.com/app` channel manifests (installers and `latest*.yml` live in the same R2 directory, so the client never talks to GitHub). GitHub ability sources come only from environment configuration, not script defaults.
+Windows, macOS, and Linux use the same entry point. It selects the host platform, disables cloud, and takes updates from the `https://dl.aicentos.com/app` channel manifests (installers and `latest*.yml` live in the same R2 directory, so the updater does not contact GitHub).
 
 ```bash
 cd apps/desktop
@@ -67,7 +64,7 @@ CENTFOX_UPDATE_GITHUB_OWNER=your-org
 CENTFOX_UPDATE_GITHUB_REPO=your-fork
 ```
 
-Open-source builds reject `CENTFOX_SERVER_URL` and `CENTFOX_SITE_URL`: login, the official marketplace, and the remote model catalog are absent from the bundle.
+Lite builds reject `CENTFOX_SERVER_URL` and `CENTFOX_SITE_URL`: login, the cloud marketplace, and the remote model catalog are absent from the bundle.
 
 ## Building the commercial edition
 
@@ -139,11 +136,11 @@ CENTFOX_UPDATE_URL=https://dl.aicentos.com/desktop/test
 
 | Variable | Description |
 | --- | --- |
-| `CENTFOX_CLOUD_ENABLED` | `false` produces open-source; `true` produces commercial; packaging requires an explicit value |
-| `CENTFOX_SERVER_URL` | Server API endpoint. Required for commercial and forbidden in open-source builds |
+| `CENTFOX_CLOUD_ENABLED` | `false` produces lite; `true` produces commercial; packaging requires an explicit value |
+| `CENTFOX_SERVER_URL` | Server API endpoint. Required for commercial and forbidden in lite builds |
 | `CENTFOX_SITE_URL` | Site URL used for the OAuth login redirect. Derived from `CENTFOX_SERVER_URL` when unset |
-| `CENTFOX_OPEN_MARKETPLACE_REPOSITORY` | Optional built-in GitHub source for either edition; empty means no registration, with no default repository address |
-| `CENTFOX_OPEN_MARKETPLACE_REF` | Branch or tag, defaults to `main` |
+| `CENTFOX_OPEN_MARKETPLACE_REPOSITORY` | Override the built-in GitHub source. Leave blank to keep the community plugin marketplace. |
+| `CENTFOX_OPEN_MARKETPLACE_REF` | Branch or tag. Defaults to `gh-pages` for the community source and `main` for other repositories. |
 | `CENTFOX_OPEN_MARKETPLACE_ARCHIVE_URL` | Explicit archive URL; derived from repository and ref when omitted |
 
 ### Build-time trimming
@@ -164,8 +161,8 @@ CENTFOX_UPDATE_URL=https://dl.aicentos.com/desktop/test
 
 | Variable | Description |
 | --- | --- |
-| `CENTFOX_UPDATE_PROVIDER` | `generic` (the default); commercial builds must be `generic`. Open-source builds default to `generic` pointing at R2, and may opt into `github` |
-| `CENTFOX_UPDATE_URL` | For `generic`: R2, self-hosted object storage, or any static HTTP/CDN root; open-source builds default to `https://dl.aicentos.com/app` |
+| `CENTFOX_UPDATE_PROVIDER` | `generic` (the default); commercial builds must be `generic`. Lite builds default to `generic` pointing at R2, and may opt into `github` |
+| `CENTFOX_UPDATE_URL` | For `generic`: R2, self-hosted object storage, or any static HTTP/CDN root; lite builds default to `https://dl.aicentos.com/app` |
 | `CENTFOX_UPDATE_GITHUB_OWNER` · `CENTFOX_UPDATE_GITHUB_REPO` | For `github` |
 | `CENTFOX_R2_BUCKET` · `CENTFOX_R2_PREFIX` | R2 upload target, used only by `publish:updates:r2` |
 
@@ -211,15 +208,11 @@ The update source is build configuration and is independent of the operating sys
 
 1. **Actions → desktop-release → Run workflow form** (`workflow_dispatch` only; `default` / empty means no override)
 2. **Environment / repository Variables** (when the job sets `environment: desktop-production`, Environment values overlay same-named repository variables)
-3. Built-in defaults: `CENTFOX_RELEASE_TARGET=github` selects open-source; `r2` selects commercial
+3. The default is lite (`CENTFOX_CLOUD_ENABLED=false`) for both GitHub and R2.
 
-Both editions read the `CENTFOX_OPEN_MARKETPLACE_REPOSITORY` Variable, optionally overridden by the
-`marketplace_repository` input on manual runs. If neither is configured, no GitHub source is bundled.
-To include the official source in an open-source distribution, set the Variable to
-`https://github.com/maomaochong-ai/centfox-official-marketplace`; no code changes are needed.
-An unconfigured commercial build uses only the cloud marketplace.
+Set `CENTFOX_OPEN_MARKETPLACE_REPOSITORY` to replace the default community plugin marketplace for your distribution.
 
-**A fork with no Variables set produces an open-source build.** For an official commercial build, put these on Settings → Environments → `desktop-production` → Environment variables (credentials stay in Environment secrets):
+**A fork with no Variables set produces a lite build.** For an official commercial build, put these on Settings → Environments → `desktop-production` → Environment variables (credentials stay in Environment secrets):
 
 ```
 CENTFOX_CLOUD_ENABLED = true
@@ -233,7 +226,7 @@ CENTFOX_R2_PREFIX      = desktop/stable
 
 Optional: `CENTFOX_UPDATE_URL_TEST` / `CENTFOX_R2_PREFIX_TEST` (and `_STABLE`). Choosing channel `test` on a manual run prefers those; otherwise a trailing `stable` / `test` / `beta` / `prod` / `production` segment is rewritten.
 
-The form can override the edition, server URLs, tenant, speech input, publish target, and channel. GitHub + open-source and R2 + commercial must stay paired. **Do not type R2 keys, certificates, or DSNs into the form** — those stay in Secrets.
+The form can override the edition, server URLs, tenant, speech input, publish target, and channel. GitHub releases require lite. R2 also supports lite. **Do not type R2 keys, certificates, or DSNs into the form** — those stay in Secrets.
 
 The release matrix waits for a dedicated quality job first: the root `bun run check`, quality-script tests, and Desktop packaging contract tests must pass before any platform build starts. Each platform then verifies updater metadata, hashes, blockmaps, and installable contents.
 

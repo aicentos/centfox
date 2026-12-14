@@ -40,21 +40,21 @@ export const ROUTE_META: Record<RoutePath, Record<Lang, Meta>> = {
 	"/download": {
 		zh: {
 			title: "下载 · Centfox",
-			description: "macOS、Windows、Linux 桌面客户端与手机端，免费开源，无需注册。",
+			description: "macOS、Windows、Linux 桌面客户端与手机端，填入 Aicentos Key 即可使用。",
 		},
 		en: {
 			title: "Download · Centfox",
-			description: "Desktop clients for macOS, Windows and Linux, plus mobile. Free, open source, no sign-up.",
+			description: "Desktop clients for macOS, Windows and Linux, plus mobile. Get started with an Aicentos key.",
 		},
 	},
 	"/about": {
 		zh: {
 			title: "关于 · Centfox",
-			description: "Centfox 从哪里开始、是什么、为什么选择开源，以及我们要去的地方。",
+			description: "Centfox 从哪里开始、是什么、如何扩展工作台，以及我们要去的地方。",
 		},
 		en: {
 			title: "About · Centfox",
-			description: "Where Centfox started, what it is, why we chose open source, and where we are going.",
+			description: "Where Centfox started, what it is, how to extend it, and where we are going.",
 		},
 	},
 };

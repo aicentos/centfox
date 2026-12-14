@@ -2,9 +2,9 @@
 
 *[English](./build-modes.en.md)*
 
-Centfox Desktop 有两种发行形态，由构建期开关 `CENTFOX_CLOUD_ENABLED` 决定。开发启动时未配置仍按 serv-less 运行；**正式打包必须显式选择 `true` 或 `false`**，前置检查不会再猜测版本类型。
+Centfox 使用 lite 形态。代码保留两种构建配置，由构建期开关 `CENTFOX_CLOUD_ENABLED` 决定。开发启动时未配置仍按 serv-less 运行；**正式打包必须显式选择 `true` 或 `false`**，前置检查不会再猜测版本类型。
 
-| | **开源版（serv-less）** | **商业版（Centfox Serv）** |
+| | **lite 版（serv-less）** | **商业版（Centfox Serv）** |
 | --- | --- | --- |
 | 开关 | `CENTFOX_CLOUD_ENABLED=false` | `CENTFOX_CLOUD_ENABLED=true` |
 | 账号登录 / OAuth | ❌ 代码不进产物 | ✅ |
@@ -17,24 +17,23 @@ Centfox Desktop 有两种发行形态，由构建期开关 `CENTFOX_CLOUD_ENABLE
 **两种模式共有**：本地会话、编码 Agent、插件系统、主题、自带 API Key 的模型、IM 旁路、知识库。
 
 云市场与 GitHub 来源相互独立：`CENTFOX_CLOUD_ENABLED` 只控制云服务，不启停 GitHub 来源。
-商业版默认不包含 GitHub 仓库。两种版本均只在显式配置 `CENTFOX_OPEN_MARKETPLACE_REPOSITORY` 时注册内置来源；
-未设置、空串或纯空白表示不注册，代码不兜底到官方地址。开源发行版若需默认官方源，也通过环境变量配置。
+默认内置第三方维护的社区插件市场。配置 `CENTFOX_OPEN_MARKETPLACE_REPOSITORY` 可以替换来源，留空使用默认仓库。
 用户可在「能力 → 市场来源」管理多个 GitHub 仓库，分别启停、自动更新或手动刷新；单源失败不阻断其他来源。
 同名能力保留来源身份，实际安装冲突仍需显式处理，不会静默覆盖。
 
 `CENTFOX_OPEN_MARKETPLACE_REPOSITORY` 用于声明发行版的内置默认仓库；日常添加来源使用界面，无须重新构建。
-移除环境配置不会删除已经保存的来源，也不会卸载能力；已有来源可在界面停用。
+移除环境配置不会删除已经保存的来源，也不会卸载能力；自行添加的来源可以停用，内置来源始终启用。
 默认省略 `CENTFOX_OPEN_MARKETPLACE_ARCHIVE_URL`，让它从仓库与分支推导。
 修改环境文件后须重启开发进程（仅刷新页面无效）；之后仓库内容更新只需点击刷新。
 GitHub 提交不会自动发布到 Centfox Serv 市场。来源与升级语义见 [GitHub 能力市场](../open-marketplace.md)。
 
-> `CENTFOX_CLOUD_ENABLED` 是**构建期**开关，经常量折叠写死进产物：开源版里 cloud 模块连同它的 chunk 都不会被打包。**发包之后无法由运行环境重新开启**，切换必须重新构建。
+> `CENTFOX_CLOUD_ENABLED` 是**构建期**开关，经常量折叠写死进产物：lite 版里 cloud 模块连同它的 chunk 都不会被打包。**发包之后无法由运行环境重新开启**，切换必须重新构建。
 
 ---
 
-## 开源版构建
+## lite 版构建
 
-Windows、macOS、Linux 使用同一个入口；脚本按当前宿主选择平台，关闭 cloud，并通过 `https://dl.aicentos.com/app` 的更新清单更新（安装包和 `latest*.yml` 都在同一个 R2 目录下，客户端不访问 GitHub）。GitHub 能力来源仅取环境配置，不由脚本自动补充。
+Windows、macOS、Linux 使用同一个入口；脚本按当前宿主选择平台，关闭 cloud，并通过 `https://dl.aicentos.com/app` 的更新清单更新（安装包和 `latest*.yml` 都在同一个 R2 目录下，更新器不访问 GitHub）。
 
 ```bash
 cd apps/desktop
@@ -55,7 +54,7 @@ CENTFOX_UPDATE_URL=https://updates.example.com/app
 CENTFOX_OPEN_MARKETPLACE_REPOSITORY=your-org/your-marketplace
 ```
 
-要是把安装包发到自己的 GitHub Release，把 provider 换成 `github` 并给出仓库坐标（这种方式没有稳定的渠道清单目录，所以必须显式覆盖，不会自动继承官方开源版的 R2 更新源）：
+要是把安装包发到自己的 GitHub Release，把 provider 换成 `github` 并给出仓库坐标（这种方式没有稳定的渠道清单目录，所以必须显式覆盖，不会自动继承官方lite 版的 R2 更新源）：
 
 ```bash
 CENTFOX_UPDATE_PROVIDER=github
@@ -63,7 +62,7 @@ CENTFOX_UPDATE_GITHUB_OWNER=your-org
 CENTFOX_UPDATE_GITHUB_REPO=your-fork
 ```
 
-开源版**不接受** `CENTFOX_SERVER_URL` / `CENTFOX_SITE_URL`——登录、官方市场与远程模型目录都不在产物里，它们没有实际消费方。
+lite 版**不接受** `CENTFOX_SERVER_URL` / `CENTFOX_SITE_URL`——登录、云市场与远程模型目录都不在产物里，它们没有实际消费方。
 
 ## 商业版构建
 
@@ -135,11 +134,11 @@ CENTFOX_UPDATE_URL=https://dl.aicentos.com/desktop/test
 
 | 变量 | 说明 |
 | --- | --- |
-| `CENTFOX_CLOUD_ENABLED` | `false` 产出开源版，`true` 产出商业版；正式打包必须显式填写 |
-| `CENTFOX_SERVER_URL` | 服务端 API 端点。商业版必填，开源版禁止设置 |
+| `CENTFOX_CLOUD_ENABLED` | `false` 产出lite 版，`true` 产出商业版；正式打包必须显式填写 |
+| `CENTFOX_SERVER_URL` | 服务端 API 端点。商业版必填，lite 版禁止设置 |
 | `CENTFOX_SITE_URL` | 站点地址，用于 OAuth 登录跳转。缺省从 `CENTFOX_SERVER_URL` 推导 |
-| `CENTFOX_OPEN_MARKETPLACE_REPOSITORY` | 两种版本均生效的可选内置 GitHub 源；留空不注册，没有仓库地址默认值 |
-| `CENTFOX_OPEN_MARKETPLACE_REF` | 分支或标签，缺省 `main` |
+| `CENTFOX_OPEN_MARKETPLACE_REPOSITORY` | 覆盖内置 GitHub 来源，留空使用社区插件市场 |
+| `CENTFOX_OPEN_MARKETPLACE_REF` | 分支或标签，社区源默认 `gh-pages`，其他仓库默认 `main` |
 | `CENTFOX_OPEN_MARKETPLACE_ARCHIVE_URL` | 直接指定归档地址，省略时由仓库与 REF 推导 |
 
 ### 构建期裁剪
@@ -160,8 +159,8 @@ CENTFOX_UPDATE_URL=https://dl.aicentos.com/desktop/test
 
 | 变量 | 说明 |
 | --- | --- |
-| `CENTFOX_UPDATE_PROVIDER` | `generic`（缺省即此值）；商业版必须是 `generic`。开源版默认 `generic` 指向 R2，也可自行改成 `github` |
-| `CENTFOX_UPDATE_URL` | `generic` 用，适用于 R2、自建对象存储或任意静态 HTTP/CDN 根路径；开源版缺省为 `https://dl.aicentos.com/app` |
+| `CENTFOX_UPDATE_PROVIDER` | `generic`（缺省即此值）；商业版必须是 `generic`。lite 版默认 `generic` 指向 R2，也可自行改成 `github` |
+| `CENTFOX_UPDATE_URL` | `generic` 用，适用于 R2、自建对象存储或任意静态 HTTP/CDN 根路径；lite 版缺省为 `https://dl.aicentos.com/app` |
 | `CENTFOX_UPDATE_GITHUB_OWNER` · `CENTFOX_UPDATE_GITHUB_REPO` | `github` 用 |
 | `CENTFOX_R2_BUCKET` · `CENTFOX_R2_PREFIX` | R2 上传目标，仅 `publish:updates:r2` 使用 |
 
@@ -207,13 +206,11 @@ CENTFOX_UPDATE_URL=https://dl.aicentos.com/desktop/test
 
 1. **Actions → desktop-release → Run workflow 表单**（仅 `workflow_dispatch`；选 `default` 或留空表示不覆盖）
 2. **Environment / 仓库 Variables**（job 声明了 `environment: desktop-production` 时，Environment 覆盖同名仓库变量）
-3. 内置默认：`CENTFOX_RELEASE_TARGET=github` 对应开源版，`r2` 对应商业版
+3. 默认采用 lite 版（`CENTFOX_CLOUD_ENABLED=false`），可发布到 GitHub 或 R2
 
-GitHub 能力源在两种版本中均读取 `CENTFOX_OPEN_MARKETPLACE_REPOSITORY` Variable，手动运行时可由
-`marketplace_repository` 表单覆盖；均未配置就不内置 GitHub 源。想随开源包提供官方仓库时，将 Variable
-设为 `https://github.com/maomaochong-ai/centfox-official-marketplace`，不用修改代码。商业版未配置时只有云市场。
+可通过 `CENTFOX_OPEN_MARKETPLACE_REPOSITORY` 指定发行版使用的 GitHub 仓库，未指定时保留社区插件市场。
 
-**fork 不配任何 Variables 就得到开源版构建。** 官方商业版把这些放到 Settings → Environments → `desktop-production` → Environment variables（密钥走 Environment secrets）：
+**fork 不配任何 Variables 就得到 lite 版构建。** 官方商业版把这些放到 Settings → Environments → `desktop-production` → Environment variables（密钥走 Environment secrets）：
 
 ```
 CENTFOX_CLOUD_ENABLED = true
@@ -227,7 +224,7 @@ CENTFOX_R2_PREFIX      = desktop/stable
 
 可选：`CENTFOX_UPDATE_URL_TEST` / `CENTFOX_R2_PREFIX_TEST`（以及 `_STABLE`）。手动 Run 时把 channel 选成 `test` 会优先用它们；没有的话，若现有 URL/前缀末段是 `stable`/`test`/`beta`/`prod`/`production`，则改写成 `test`。
 
-表单可以覆盖版本形态、服务端地址、租户、语音开关、发布目标和通道；GitHub + 开源版、R2 + 商业版必须成对。**不要在表单里填 R2 key、证书或 DSN**——它们继续走 Secrets。
+表单可以覆盖版本形态、服务端地址、租户、语音开关、发布目标和通道；GitHub 发布仅支持 lite 版，R2 也可发布 lite 版。**不要在表单里填 R2 key、证书或 DSN**——它们继续走 Secrets。
 
 发布矩阵前会先等待独立质量 Job：根 `bun run check`、质量脚本测试、Desktop packaging 合同测试全部通过后才开始平台构建。每个平台构建后还会校验 updater metadata、hash 和 blockmap（macOS 含签名公证）。
 

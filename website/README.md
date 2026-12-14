@@ -13,10 +13,10 @@
 
 | 路径 | 页面 | 内容 |
 | --- | --- | --- |
-| `/` | `pages/home.tsx` | 首屏（文案 + 角色）、**应用真实截图段**（深浅主题各一张）、隐私承诺、真实任务走查（竖向时间线 + 应用窗口）、技能与插件生态、知识库、FAQ、收尾（自我介绍 + 五张角色拼贴） |
+| `/` | `pages/home.tsx` | 首屏（文案 + 角色）、**工作区介绍**（使用品牌占位图）、隐私承诺、真实任务走查（竖向时间线 + 应用窗口）、技能与插件生态、知识库、FAQ、收尾（自我介绍 + 五张角色拼贴） |
 | `/features` | `pages/features.tsx` | Work / Coding 两档切换（默认 Work）：工作场景 tab + 邮件 mock；Work 下有丰富回答/批量队列/能力广场；Coding 下有内置 Git/插件生态 + SDK；两档共用并行工作流、主动澄清、工具箱 |
 | `/download` | `pages/download.tsx` | 居中首屏：服务商图标弧 + 大字「下载」+ 描边胶囊 + 版本 + 其他版本；其下平台矩阵、手机端、安装说明 |
-| `/about` | `pages/about.tsx` | 「大家好，我叫毛毛虫」开场 + 四个编号长文段（含行内引语）+ 千人千个 Agent + 收尾 CTA |
+| `/about` | `pages/about.tsx` | 「大家好，我叫小狐狸」开场 + 四个编号长文段（含行内引语）+ 千人千个 Agent + 收尾 CTA |
 | 文档 | 外链 | `https://centfox.aicentos.com/docs` |
 
 路由表、标题与描述集中在 `src/app/router.ts`；新增页面要同时登记 `ROUTES`（运行时校验）与
@@ -71,20 +71,20 @@ website/
 ## 内容维护
 
 - **文案**：改对应页面里的数据常量（如 `pages/home.tsx` 的 `JOURNEY` / `FAQ` / `PROMISES`），不要散落在 JSX 里
-- **角色素材**：全部来自 `Desktop/maomaochong-pet/maomao_covers/…/centfox_replica`（白底照片，非透明），产物在 `public/mascot/`：`hero.webp`（700×1470，**保留石台**，首屏用）、`laptop / headphones / tea / dumbbell / sleep` 各 560px（收尾拼贴）、`icon.webp` 256（轨道中心与头像）。
+- **角色素材**：`public/mascot/` 中使用 Centfox 品牌占位图，替换时保持文件名不变。
   抠图流程（已在 1024 原尺寸上验证，不要再自己写颜色阀值）：
   ① 上传到免登录的 [iloveimg 抠图](https://www.iloveimg.com/remove-background)（无登录、无水印、免费），拿回 1024 宽透明 PNG；
   ② 本地用页内 canvas 找 alpha bbox → 加 2% 边距 → 按目标宽度缩成 webp。
   为什么不自己算：影棚地面与石台都接近白底/深底，颜色阀值要么留下地板要么把石台削掉；模型抠图能分清半透明边、毛发与石台。
   源图与脚本不落户仓库；新增或删除图片必须同步更新引用，`test/no-zombie-assets.test.ts` 会拦住没人用的图
 - **分段切换**：页面内用 `useState` 控制，只切内容不换路由；新增分段要同时更新可访问属性（`role="tab"` / `aria-selected`）
-- **品牌叙事（重要）**：Centfox 定位为 Aicentos 的桌面 AI Agent 客户端，官网 GitHub 入口统一指向 `aicentos/centfox`（仓库私有，不拉取/展示 Star 数）；上游署名只在 about 页保留一处「基于 Open Astravia」链接，其余页面不出现上游仓库链接。这条由 `test/site-sections.test.ts` 的品牌口径用例守着
-- **品牌图标**：统一用 `Desktop/maomaochong-pet/brand-logo/v2/icon-1024.png`（暗底圆角 + 角色），导出 `banner-rounded.png`（128，导航与页脚）、`favicon.png`（512）、`favicon-32.png`、`apple-touch-icon.png`（180）与 `mascot/icon.webp`（256，轨道中心、问答头像）。
+- **品牌叙事（重要）**：Centfox 定位为 Aicentos 的桌面 AI Agent 客户端，官网引导用户阅读文档，不链接私有仓库；上游署名只在 about 页保留一处「基于 Open Astravia」链接，其余页面不出现上游仓库链接。这条由 `test/site-sections.test.ts` 的品牌口径用例守着
+- **品牌图标**：导航、页脚与站点图标使用 Centfox 品牌资源。
 - **收尾拼贴**：`3 + 2` 马赛克，`grid-template-rows` 必须写 px（用 1fr/auto 时 `img{height:100%}` 会退回自身 520px 把行撑开）；角色用 `object-fit: contain`，卡片底色是一圈暖光而不是实底
 - **升级版本号**（发版后）：由 `desktop-release` 自动跑 `scripts/release/bump-website-version.mjs`，改齐 4 个文件
   （`src/pages/download.tsx` 的 `DOWNLOAD_VERSION` 与产物链接、`package.json` 的 `version`、
   `test/download-target.test.ts` 的 `VERSION`）。只有手工补发时才需要自己跑（`--check` 可校对）
-- **下载链接**：指向 R2 直链 `https://dl.aicentos.com/app/v<版本>/<产物名>`，必须在产物上传完成后再改版本号，
+- **下载链接**：指向 R2 直链 `https://dl.aicentos.com/app/<带版本号的产物名>`，必须在产物上传完成后再改版本号，
   否则链接 404。顺序见 [docs/release/desktop-release-runbook.md](../docs/release/desktop-release-runbook.md) 的「顺序不能换」
 
 ## 部署

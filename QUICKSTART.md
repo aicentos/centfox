@@ -10,18 +10,18 @@ Installers for macOS, Windows, and Linux:
 
 **→ [centfox.aicentos.com](https://centfox.aicentos.com)**
 
-Official installers are published on the website CDN. This repository is the source. After install, the setup wizard walks through model configuration (BYOK) and permissions. Product guides: [centfox.aicentos.com/docs](https://centfox.aicentos.com/docs).
+Official installers are published on the website CDN. After install, the setup wizard walks through model configuration (BYOK) and permissions. Product guides: [centfox.aicentos.com/docs](https://centfox.aicentos.com/docs).
 
-A source checkout produces the **lite** build: no Centfox login, no subscription, keys stay on your machine. Official installers may be the **full** build. The two shapes are documented in [Build Modes](docs/desktop/build-modes.en.md).
+Centfox uses the **lite** build. Enter an Aicentos key in model settings. No Centfox account is required.
 
-## Develop from source
+## Develop from source (private repository access required)
 
 Requires **Bun 1.3+** and **Node 20+**. macOS, Windows, and Linux are supported.
 
 ```bash
-git clone https://github.com/maomaochong-ai/open-astravia.git
-cd open-centfox
-git checkout dev
+git clone https://github.com/aicentos/centfox.git
+cd centfox
+git switch centfox
 bun install
 ```
 

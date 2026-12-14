@@ -48,15 +48,6 @@ const NAV_ICONS = {
 	),
 };
 
-/** GitHub 入口：静态徽标链接。仓库为私有，不拉取也不展示 Star 数。 */
-function GitHubBadge() {
-	return (
-		<svg className="nav__gh-logo" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-			<path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z" />
-		</svg>
-	);
-}
-
 export function SiteHeader() {
 	const { theme, toggle } = useTheme();
 	const { lang, toggle: toggleLang } = useLang();
@@ -120,13 +111,6 @@ export function SiteHeader() {
 				</nav>
 
 				<div className="nav__actions">
-					<ExternalLink
-						href="https://github.com/aicentos/centfox"
-						className="nav__gh"
-						ariaLabel={lang === "zh" ? "在 GitHub 上查看 Centfox" : "View Centfox on GitHub"}
-					>
-						<GitHubBadge />
-					</ExternalLink>
 					<button
 						className="nav__lang"
 						type="button"
@@ -196,20 +180,10 @@ export function SiteFooter() {
 						</Link>
 						<p className="footer__brand-desc">
 							{zh
-								? "开源、本地优先的 AI Agent 工作台——模型与密钥自配，数据留在本机。"
-								: "An open-source, local-first AI agent workbench. Bring your own models and keys; your data stays on your machine."}
+								? "本地优先的 AI Agent 工作台——模型与密钥自配，数据留在本机。"
+								: "A local-first AI agent workbench. Bring your own models and keys; your data stays on your machine."}
 						</p>
 						<ul className="footer__social" aria-label={zh ? "项目入口" : "Project links"}>
-							<li>
-								<ExternalLink href="https://github.com/aicentos/centfox" ariaLabel="GitHub">
-									<Icon.GitHub />
-								</ExternalLink>
-							</li>
-							<li>
-								<ExternalLink href="https://github.com/aicentos/centfox/issues" ariaLabel="Issues">
-									<Icon.Issue />
-								</ExternalLink>
-							</li>
 							<li>
 								<a href="mailto:hello@centfox.aicentos.com" aria-label={zh ? "邮件联系" : "Email us"}>
 									<Icon.Mail />
@@ -239,12 +213,6 @@ export function SiteFooter() {
 								<li>
 									<ExternalLink href="https://centfox.aicentos.com/docs">{zh ? "文档" : "Docs"}</ExternalLink>
 								</li>
-								<li>
-									<ExternalLink href="https://github.com/aicentos/centfox">{zh ? "开源" : "Source"}</ExternalLink>
-								</li>
-								<li>
-									<ExternalLink href="https://github.com/aicentos/centfox/releases">{zh ? "更新日志" : "Changelog"}</ExternalLink>
-								</li>
 							</ul>
 						</div>
 						<div className="footer__link-group">
@@ -253,12 +221,6 @@ export function SiteFooter() {
 								<li>
 									<Link to="/about">{zh ? "关于 Centfox" : "About Centfox"}</Link>
 								</li>
-								<li>
-									<ExternalLink href="https://github.com/aicentos/centfox/issues/new">{zh ? "联系我们" : "Contact us"}</ExternalLink>
-								</li>
-								<li>
-									<ExternalLink href="https://github.com/aicentos/centfox/blob/main/LICENSE">Apache-2.0</ExternalLink>
-								</li>
 							</ul>
 						</div>
 					</nav>
@@ -266,7 +228,7 @@ export function SiteFooter() {
 				</div>
 
 				<div className="footer__bottom">
-					<p>© {year} Centfox · Apache-2.0</p>
+					<p>© {year} Centfox · Aicentos</p>
 					<p>{zh ? "一切跑在你自己的机器上。" : "Everything runs on your own machine."}</p>
 				</div>
 			</div>

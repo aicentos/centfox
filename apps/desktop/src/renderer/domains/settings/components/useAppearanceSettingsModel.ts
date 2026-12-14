@@ -95,7 +95,7 @@ export interface AppearanceCursorOption {
 	hint: string;
 	id: CursorStyle;
 	label: string;
-	/** 白鼬指针的预览图；默认档没有预览，卡片改画系统箭头图标。 */
+	/** 小狐狸指针的预览图；默认档没有预览，卡片改画系统箭头图标。 */
 	preview?: string;
 }
 

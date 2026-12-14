@@ -57,7 +57,7 @@ describe("MarketplaceSourcesDialog", () => {
 	it("官方内置来源不可停用也不可删除，自定义来源仍可管理", async () => {
 		const user = userEvent.setup();
 		renderDialog([
-			source({ id: "centfox-official", name: "Centfox Official", builtin: true }),
+			source({ id: "centfox-official", name: "Community Plugin Marketplace", builtin: true }),
 			source({ name: "my-abilities" }),
 		]);
 

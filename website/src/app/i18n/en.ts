@@ -11,7 +11,7 @@ export const EN: Record<string, string> = {
 	下载: "Download",
 	关于: "About",
 	文档: "Docs",
-	开源: "Open source",
+	可扩展: "Extensible",
 	更新日志: "Changelog",
 	"关于 Centfox": "About Centfox",
 	联系我们: "Contact us",
@@ -22,13 +22,13 @@ export const EN: Record<string, string> = {
 	"硬核": "A hardcore",
 	"平台，": "platform,",
 	"顺手到不想关。": "so good you won't close it.",
-	"开源，跑在你自己的电脑上。指给它一个文件夹，说你想要什么，然后去泡杯咖啡。":
-		"Open source, running on your own computer. Point it at a folder, say what you want, then go make coffee.",
+	"跑在你自己的电脑上。指给它一个文件夹，说你想要什么，然后去泡杯咖啡。":
+		"Runs on your own computer. Point it at a folder, say what you want, then go make coffee.",
 	"为真实工作而生。": "built for real work.",
-	"Centfox 面向工作与编程场景，与开源社区共同打造个人与企业可定制、可扩展、可掌控的 AI Agent。":
-		"Centfox targets everyday work and programming. Together with the open-source community we are building agents that people and companies can customise, extend and control.",
+	"Centfox 面向工作与编程场景，提供个人与企业可定制、可扩展、可掌控的 AI Agent。":
+		"Centfox targets everyday work and programming. We build agents that people and companies can customise, extend and control.",
 	下载客户端: "Download",
-	"在 GitHub 上探索": "Explore on GitHub",
+	"阅读使用指南": "Read the guide",
 	隐私优先: "Privacy first",
 	私有化部署: "Self-hosted",
 	跨平台: "Cross-platform",
@@ -200,17 +200,17 @@ export const EN: Record<string, string> = {
 	"查询、可视化与洞察提取": "Query, visualise, extract insight",
 	自动化: "Automation",
 	"工作流、调度与动作执行": "Workflows, schedules, actions",
-	官方插件: "Official plugins",
-	"由 Centfox 构建并维护": "Built and maintained by Centfox",
+	内置插件: "Built-in plugins",
+	"随应用提供": "Included with the app",
 	社区插件: "Community plugins",
-	"来自社区的开源扩展": "Open-source extensions from the community",
+	"由社区开发者提供": "Extensions by community developers",
 	自定义插件: "Your own plugins",
 	"用 SDK 构建你自己的扩展": "Build your own with the SDK",
 	连接工具: "Connect tools",
 	构建技能: "Build skills",
 	"按业务领域打造定制能力。": "Custom capabilities for your domain.",
 	用插件扩展: "Extend with plugins",
-	"即刻安装生态中的开源插件。": "Install open-source plugins from the ecosystem.",
+	"从社区插件市场选择扩展。": "Choose extensions from the community plugin marketplace.",
 	"把数据、应用与服务汇入同一工作区。": "Bring data, apps and services into one workspace.",
 	图表: "Charts",
 	数据库: "Database",
@@ -287,23 +287,23 @@ export const EN: Record<string, string> = {
 	// ---------- 首页 · FAQ ----------
 	"问问 Centfox": "Ask Centfox",
 	"开始使用前，人们最关心什么？": "What people ask before they start",
-	"关于开源、隐私、能力与插件的真实问题，用产品本身来回答。":
-		"Real questions about open source, privacy, capabilities and plugins — answered by the product itself.",
+	"关于模型、隐私、能力与插件的真实问题，用产品本身来回答。":
+		"Real questions about models, privacy, capabilities and plugins — answered by the product itself.",
 	"产品常见问题": "Product FAQ",
 	"什么是 Centfox？": "What is Centfox?",
 	"产品与品牌形象": "Product and brand",
 	"Aicentos 的桌面 AI Agent 客户端：一套本地优先的 AI Agent 桌面应用，对话、编码、文档、数据库、批量任务、定时任务与设计画布都在同一个工作区里。粘贴 Aicentos Key 即用，也可以连接自己的模型与端点。":
 		"The Aicentos desktop AI agent client: a local-first desktop app with chat, coding, documents, databases, batch tasks, scheduled jobs and a design canvas in one workspace. Paste your Aicentos key and go, or connect your own models and endpoints.",
-	"Centfox 是开源的吗？": "Is Centfox open source?",
-	"可查看、可自用、可参与": "Read it, run it, join in",
-	"是。Apache-2.0 许可，客户端与服务端的可开源部分都在 GitHub 上，可查看、可自托管、可二次开发。":
-		"Yes. Apache-2.0, with the open-source parts of the client and server on GitHub — read it, self-host it, build on it.",
+	"如何使用 Aicentos 模型？": "How do I use Aicentos models?",
+	"一个密钥，两种协议": "One key, two protocols",
+	"在模型配置中选择 Aicentos 的 Claude 或 OpenAI 预设，填入 Aicentos Key，再选择默认模型。":
+		"Choose the Aicentos Claude or OpenAI preset in model settings, enter your Aicentos key and select a default model.",
 	"Centfox 能扩展哪些能力？": "What can I extend?",
-	"官方与社区，都能装、也能自己写": "Official and community — install or write your own",
-	"插件与技能能给应用加面板、加工具，MCP 能接外部服务；三者都能自己写，也能从能力市场装。官方与社区并行，装不装由你决定。":
-		"Plugins and skills add panels and tools; MCP connects external services. All three can be written by you or installed from the marketplace. Official and community sit side by side — you decide what to install.",
+	"内置与社区，都能装、也能自己写": "Built-in and community — install or write your own",
+	"插件与技能能给应用加面板、加工具，MCP 能接外部服务；三者都能自己写，也能从能力市场装。内置与社区并行，装不装由你决定。":
+		"Plugins and skills add panels and tools; MCP connects external services. All three can be written by you or installed from the marketplace. Built-in and community sit side by side — you decide what to install.",
 	"我的数据安全吗？": "Is my data safe?",
-	"开源可查，数据在本地": "Open to inspection, stored locally",
+	"会话保存在本机": "Sessions are stored locally",
 	"会话、工作区、知识库与数据库连接默认都在本机 ~/.centfox，密钥存系统钥匙串；没有遥测、没有崩溃上报，出站请求只发生在你配置的服务商与插件上。":
 		"Sessions, workspaces, the knowledge base and database connections live in ~/.centfox on your machine, and keys go into the system keychain. No telemetry, no crash reporting; outbound requests only reach providers and plugins you configured.",
 	"插件能做什么？": "What can a plugin do?",
@@ -312,15 +312,15 @@ export const EN: Record<string, string> = {
 		"Extend the app itself rather than adding one more tool: new sidebar panels, activity tabs and commands, connections to databases, external APIs or internal systems — with results kept in the same workspace record.",
 
 	// ---------- 首页 · 应用截图与收尾 ----------
-	真实界面: "The real interface",
-	"左边是会话，右边是你正在做的事": "Sessions on the left, your work on the right",
-	"不是渲染图：下载客户端看到的就是这个样子。会话、任务、文件与工具面板在同一个窗口里，深浅两套主题都自带。":
-		"Not a render: this is what the app looks like. Sessions, tasks, files and tool panels in one window, in both light and dark themes.",
+	桌面工作区: "Desktop workspace",
+	"在同一个工作区里对话和处理文件": "Chat and work with files in one workspace",
+	"会话、任务、文件与工具面板在同一个窗口里，深浅两套主题都自带。":
+		"Sessions, tasks, files and tool panels in one window, in both light and dark themes.",
 	"同一个窗口：会话 / 文件 / 任务 / 面板": "One window: sessions / files / tasks / panels",
 	深浅主题随系统切换: "Light and dark follow the system",
 	全部在本机运行: "Everything runs on your machine",
-	"Centfox 桌面应用真实界面：左侧会话与项目导航，右侧工作区与工具面板":
-		"The real Centfox desktop: sessions and projects on the left, workspace and tool panels on the right",
+	"Centfox 品牌插图":
+		"Centfox brand illustration",
 	"你好，我叫小狐狸。": "Hi, I'm the little fox.",
 	"我是住在你电脑里的 AI 伙伴。在你自己的机器上开始——把想法、资料与目标，一步步变成真正可交付的结果。":
 		"I'm the AI companion living on your computer. Start on your own machine — and turn ideas, material and goals into results you can actually hand over.",
@@ -332,8 +332,8 @@ export const EN: Record<string, string> = {
 	"下载客户端，在自己的环境里体验 Centfox；或直接与我们联系，聊聊你的场景。":
 		"Download the client and try Centfox in your own environment — or get in touch and tell us about your case.",
 	"本地优先 · 模型自配 · 数据自持": "Local-first · Bring your own model · Your data stays yours",
-	"开源、本地优先的 AI Agent 工作台——模型与密钥自配，数据留在本机。":
-		"An open-source, local-first AI agent workbench. Bring your own models and keys; your data stays on your machine.",
+	"本地优先的 AI Agent 工作台——模型与密钥自配，数据留在本机。":
+		"A local-first AI agent workbench. Bring your own models and keys; your data stays on your machine.",
 
 	// ---------- 补充 ----------
 	"豆包": "Doubao",
@@ -504,12 +504,12 @@ export const EN: Record<string, string> = {
 	"按你想完成的事挑选，一键启用": "Pick by what you want done, enable in one click",
 	"搜索能力": "Search capabilities",
 	"添加能力": "Add capability",
-	"官方插件、Skill 与 MCP，都在一个广场里": "Official plugins, skills and MCP in one place",
+	"内置插件、Skill 与 MCP，都在一个广场里": "Built-in plugins, skills and MCP in one place",
 	"能力广场汇集了各式各样的 Skill 与 MCP：写作、表格、演示文稿、网页检索、语音合成……按需一键启用。它同时兼容你电脑里已有的通用 Agent Skill。": "The marketplace gathers skills and MCP servers of every kind — writing, spreadsheets, presentations, web search, speech — enabled on demand. It also recognises the general agent skills already on your machine.",
 	"一个入口，按需启用": "One entry point, enabled on demand",
 	"按你想完成的事挑选能力，不必关心背后用的是什么技术": "Choose capability by the outcome, not by the technology behind it",
 	"Skill 与 MCP 都能装": "Skills and MCP both install",
-	"官方能力、第三方 MCP 服务、自定义能力，统一在同一个列表里管理": "Official capabilities, third-party MCP services and your own live in one list",
+	"内置能力、第三方 MCP 服务、自定义能力，统一在同一个列表里管理": "Built-in capabilities, third-party MCP services and your own live in one list",
 	"兼容本机通用 Skill": "Works with the skills you already have",
 	"自动识别你电脑中已有的通用 Agent Skill，无需改写即可直接使用": "General agent skills already on your machine are picked up as they are",
 	"零成本迁移": "No migration cost",

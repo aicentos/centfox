@@ -7,6 +7,8 @@
  * 同时把 Intel 版留在「其他版本」里明确标注，并在版本标签上指路。
  */
 
+export const DESKTOP_DOWNLOAD_BASE = "https://dl.aicentos.com/app";
+
 export type DownloadOs = "macos" | "windows" | "linux" | "mobile";
 
 export type DownloadArchitecture = "arm64" | "x64" | "unknown";
@@ -20,7 +22,7 @@ export interface DownloadSignals {
 
 export interface DownloadTargetOptions {
 	readonly version: string;
-	/** 产物根地址，默认按版本推导。 */
+	/** 版本号只出现在文件名中，所有桌面安装包共用下载目录。 */
 	readonly base?: string;
 	/** 架构未知时是否在版本标签里指路 Intel 版，默认 true。 */
 	readonly intelHint?: boolean;
@@ -60,7 +62,7 @@ export function resolveMacArchitecture(signals: DownloadSignals): DownloadArchit
 
 export function resolveDownloadTarget(
 	signals: DownloadSignals,
-	{ version, base = `https://dl.aicentos.com/app/v${version}`, intelHint = true }: DownloadTargetOptions,
+	{ version, base = DESKTOP_DOWNLOAD_BASE, intelHint = true }: DownloadTargetOptions,
 ): DownloadTarget {
 	const os = resolveDownloadOs(signals.userAgent);
 

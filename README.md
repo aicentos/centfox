@@ -7,28 +7,26 @@
 > below and in [NOTICE](NOTICE). The original Centfox documentation follows.
 
 <p align="center">
-  <img src="docs/assets/banner-en.webp" alt="Centfox — an open-source desktop AI agent for real work">
+  <img src="docs/assets/banner-en.webp" alt="Centfox">
 </p>
 
 <h1 align="center">Centfox</h1>
 
 <p align="center">
-  An open-source desktop AI agent for real work — local-first, extensible, and under your control.
+  A desktop AI agent for real work — local-first, extensible, and under your control.
 </p>
 
 <p align="center">
   <a href="https://centfox.aicentos.com"><img src="https://img.shields.io/badge/website-centfox.aicentos.com-0b7285" alt="Website"></a>
   <a href="https://centfox.aicentos.com/docs"><img src="https://img.shields.io/badge/docs-centfox.aicentos.com-f06449" alt="Documentation"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache-2.0 license"></a>
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey" alt="macOS, Windows, and Linux">
 </p>
 
 <p align="center">
   <a href="README.zh-CN.md">简体中文</a> ·
   <b>English</b> ·
-  <a href="https://centfox.aicentos.com/#download">Download</a> ·
+  <a href="https://centfox.aicentos.com/download">Download</a> ·
   <a href="https://centfox.aicentos.com/docs/getting-started/">Get started</a> ·
-  <a href="https://github.com/aicentos/centfox/discussions">Discussions</a> ·
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
@@ -39,7 +37,7 @@ Centfox brings models, project files, local tools, and reusable capabilities int
 It is more than a chat interface: Centfox can inspect a workspace, use tools with visible permission boundaries, produce real files, and keep the execution trail available for review.
 
 <p align="center">
-  <img src="docs/assets/screenshot-main.webp" alt="Centfox 桌面工作区">
+  <img src="docs/assets/screenshot-main.webp" alt="Centfox">
 </p>
 
 ## Why Centfox
@@ -57,14 +55,14 @@ It is more than a chat interface: Centfox can inspect a workspace, use tools wit
 
 | I want to… | Start with |
 |---|---|
-| Use the desktop app | [Download for macOS, Windows, or Linux](https://centfox.aicentos.com/#download), then follow [installation and first setup](https://centfox.aicentos.com/docs/getting-started/installation-and-updates/). |
+| Use the desktop app | [Download for macOS, Windows, or Linux](https://centfox.aicentos.com/download), then follow [installation and first setup](https://centfox.aicentos.com/docs/getting-started/installation-and-updates/). |
 | Complete a real task | Follow the [first-task walkthrough](https://centfox.aicentos.com/docs/getting-started/first-task/). |
 | Understand the product | Read the [product guide](https://centfox.aicentos.com/docs/product/overview/) and [security and data boundaries](https://centfox.aicentos.com/docs/reference/security-and-data/). |
 | Put work on a schedule | Start with [batch tasks](https://centfox.aicentos.com/docs/product/batch-tasks/) and [automation](https://centfox.aicentos.com/docs/product/automation/). |
 | Build an extension | Choose between [skills, MCP, plugins, themes, SDK, RPC, and CLI](https://centfox.aicentos.com/docs/developers/overview/). |
 | Contribute code | Read [`QUICKSTART.md`](QUICKSTART.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md). |
 
-### Run from source
+### Run from source (repository access required)
 
 Requires **Bun 1.3+** and **Node.js 20+**.
 
@@ -88,14 +86,14 @@ The development app uses `~/.centfox-dev` by default, keeping installed-app data
 - **Reuse organizational knowledge.** Build local [knowledge bases](https://centfox.aicentos.com/docs/product/knowledge-base/) and install skills, MCP servers, plugins, and bundles from [Capabilities](https://centfox.aicentos.com/docs/product/abilities/).
 - **Keep working away from the desk.** Reach your sessions through the IM gateway or follow them from your [phone](https://centfox.aicentos.com/docs/product/remote-control/).
 
-The public documentation has the current task guides and screenshots: [browse all product capabilities](https://centfox.aicentos.com/docs/product/overview/).
+The public documentation has the current task guides: [browse all product capabilities](https://centfox.aicentos.com/docs/product/overview/).
 
 ## Git and code review
 
 Review what the agent changed, write the commit message, and commit without leaving the session.
 
 <p align="center">
-  <img src="docs/assets/git-graph.webp" alt="Centfox Git 面板">
+  <img src="docs/assets/git-graph.webp" alt="Centfox">
 </p>
 
 - **AI commit messages.** Click ✨ in the commit box and Centfox writes the message from your diff. It follows the rules in the project's `AGENTS.md` / `CLAUDE.md` first, then your own template, and matches the style of recent commits. Stop it at any time or edit the result, and pick the model it uses in settings. It never adds a session to your sidebar.
@@ -110,8 +108,8 @@ Staging only part of a file is not supported yet; use the built-in terminal for 
 The GitHub Workbench plugin lets you handle issues and pull requests without leaving Centfox. It is not preinstalled: open **Capabilities** in the sidebar, search for **GitHub Workbench**, and add it.
 
 <p align="center">
-  <img src="docs/assets/github-workbench.webp" width="49%" alt="Centfox GitHub 工作台">
-  <img src="docs/assets/github-repository.webp" width="49%" alt="Centfox GitHub 仓库">
+  <img src="docs/assets/github-workbench.webp" width="49%" alt="Centfox">
+  <img src="docs/assets/github-repository.webp" width="49%" alt="Centfox">
 </p>
 
 - **See what needs you.** Review requests, your own pull requests with failing CI or requested changes, mentions, and assignments, all in one list.
@@ -119,14 +117,14 @@ The GitHub Workbench plugin lets you handle issues and pull requests without lea
 - **Keep the repository beside your code.** The GitHub tab shows repository stats, the current branch's pull request and checks, and every issue. It can also draft a pull request with AI.
 - **Confirm before anything changes.** Commenting, approving, merging, labeling, and closing from the workbench show the exact command first.
 
-It needs Centfox 0.6.32 or later and the [GitHub CLI](https://cli.github.com/), signed in with `gh auth login`.
+It requires the [GitHub CLI](https://cli.github.com/), signed in with `gh auth login`.
 
 ## Remote development
 
 Open a folder on an SSH host as a project. The agent's commands, file edits, and searches run on that machine, while model keys and session history stay on your computer.
 
 <p align="center">
-  <img src="docs/assets/remote-development.webp" alt="Centfox 远程开发">
+  <img src="docs/assets/remote-development.webp" alt="Centfox">
 </p>
 
 - **Uses your existing SSH setup.** If `ssh host` works in your terminal, Centfox can connect. Import aliases from `~/.ssh/config`; jump hosts keep working.
@@ -141,8 +139,8 @@ Remote hosts need Linux or macOS; you can connect from macOS, Windows, or Linux.
 The design canvas is built into the desktop app. Describe the screens you need, and Centfox lays them out side by side. Every frame is a real React page rather than a picture.
 
 <p align="center">
-  <img src="docs/assets/design-gallery.webp" width="49%" alt="Centfox 设计画廊">
-  <img src="docs/assets/design-canvas.webp" width="49%" alt="Centfox 设计画布">
+  <img src="docs/assets/design-gallery.webp" width="49%" alt="Centfox">
+  <img src="docs/assets/design-canvas.webp" width="49%" alt="Centfox">
 </p>
 
 - **Design more than app screens.** Make mobile, watch, and desktop interfaces, landing pages, slides, and posters, and mix sizes in one design.
@@ -160,15 +158,15 @@ The design canvas also covers multi-device work, with frames sized for each scre
 **Watch**
 
 <p align="center">
-  <img src="docs/assets/design-watch-sleep.webp" width="49%" alt="Centfox 设计画布作品示例">
-  <img src="docs/assets/design-watch-recorder.webp" width="49%" alt="Centfox 设计画布作品示例">
+  <img src="docs/assets/design-watch-sleep.webp" width="49%" alt="Centfox">
+  <img src="docs/assets/design-watch-recorder.webp" width="49%" alt="Centfox">
 </p>
 
 **iPad & iPhone**
 
 <p align="center">
-  <img src="docs/assets/design-ipad-meeting.webp" width="72%" alt="Centfox 设计画布作品示例">
-  <img src="docs/assets/design-iphone-community.webp" width="25%" alt="Centfox 设计画布作品示例">
+  <img src="docs/assets/design-ipad-meeting.webp" width="72%" alt="Centfox">
+  <img src="docs/assets/design-iphone-community.webp" width="25%" alt="Centfox">
 </p>
 
 ### Logos
@@ -176,8 +174,8 @@ The design canvas also covers multi-device work, with frames sized for each scre
 The design canvas works for logos and app icons as well.
 
 <p align="center">
-  <img src="docs/assets/design-logo-play.webp" width="49%" alt="Centfox 设计画布作品示例">
-  <img src="docs/assets/design-logo-hexagon.webp" width="49%" alt="Centfox 设计画布作品示例">
+  <img src="docs/assets/design-logo-play.webp" width="49%" alt="Centfox">
+  <img src="docs/assets/design-logo-hexagon.webp" width="49%" alt="Centfox">
 </p>
 
 ## Automation and batch tasks
@@ -205,8 +203,8 @@ Automations run on your computer, so Centfox must be open and the computer awake
 Plugins add new pages, panels, and agent tools to Centfox. Find them under **Capabilities** in the sidebar, next to skills, MCP connectors, and bundles.
 
 <p align="center">
-  <img src="docs/assets/abilities.webp" width="49%" alt="Centfox 能力页">
-  <img src="docs/assets/plugin-detail.webp" width="49%" alt="Centfox 插件详情">
+  <img src="docs/assets/abilities.webp" width="49%" alt="Centfox">
+  <img src="docs/assets/plugin-detail.webp" width="49%" alt="Centfox">
 </p>
 
 - **Change more than the chat.** A plugin can add a full page, an activity or bottom panel, file previews, message cards, and top bar buttons.
@@ -230,7 +228,7 @@ Centfox exposes several extension levels so a simple workflow does not need to b
 
 ### Build a plugin from any directory
 
-You do not need this repository, or an Centfox source checkout, to build a plugin. Nor does an agent:
+You do not need this repository, or a Centfox source checkout, to build a plugin. Nor does an agent:
 
 ```bash
 npx @centfox-org/plugin-cli init --id my-plugin --name "My Plugin"
@@ -298,7 +296,7 @@ bun run test:changed             # tests affected by the current diff
 
 Pull requests target the **`centfox`** branch (`main` is a clean upstream mirror). The contribution map, test expectations, and review bar are in [`CONTRIBUTING.md`](CONTRIBUTING.md). Architecture and Agent collaboration rules are in [`AGENTS.md`](AGENTS.md).
 
-Questions and early ideas belong in [GitHub Discussions](https://github.com/aicentos/centfox/discussions). Report vulnerabilities privately through [GitHub Security Advisories](https://github.com/aicentos/centfox/security/advisories/new).
+For feedback, [contact Aicentos](mailto:hello@centfox.aicentos.com).
 
 ## Documentation
 
@@ -319,7 +317,7 @@ The documentation site also publishes [`llms.txt`](https://centfox.aicentos.com/
 
 Centfox also builds on work from the wider open-source ecosystem, including pi, Codex CLI, MCP, Electron, React, Bun, models.dev, and the projects listed in [`NOTICE`](NOTICE). The complete third-party inventory and original notices live there.
 
-Licensed under [Apache-2.0](LICENSE).
+Open Astravia is licensed under [Apache-2.0](LICENSE). The Centfox repository is private.
 
 - **Friends & Links:** [LINUX DO](https://linux.do/) — a Chinese community for technology enthusiasts.
 

@@ -51,7 +51,6 @@ export function buildOrganizationNode(origin = getSiteOrigin()): JsonLdNode {
 			"@type": "ImageObject",
 			url: toAbsoluteUrl(site.logoPath, origin),
 		},
-		sameAs: [site.githubUrl],
 	};
 }
 

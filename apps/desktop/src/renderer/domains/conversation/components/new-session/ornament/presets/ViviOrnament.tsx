@@ -1,16 +1,15 @@
+import { FOX_ORNAMENT_URL } from "@shared/theme/ornament";
 import { motion } from "motion/react";
 import type { OrnamentProps } from "../ornament-registry";
 import { useOrnamentSlot } from "../useOrnamentSlot";
 
-const MAOMAO_IMAGE_URL = "./new-session/maomao.webp";
-
 /**
- * MaoMao：一张静态图，趴在输入框顶边上，前爪和尾巴垂过边沿。
+ * 小狐狸：一张静态图，趴在输入框顶边上，前爪和尾巴垂过边沿。
  *
  * 不再播动画、也不给隐藏按钮：不想要就在「设置 - 外观 - 装饰件」里选「无」。
  */
 export function ViviOrnament({ mounted }: OrnamentProps): JSX.Element {
-	// 页面被压窄（窗口小、活动面板/侧边栏展开）时插槽放不下素材，整块 MaoMao 不渲染。
+	// 页面被压窄（窗口小、活动面板/侧边栏展开）时插槽放不下素材，整块 小狐狸 不渲染。
 	const slot = useOrnamentSlot();
 
 	return (
@@ -33,7 +32,7 @@ export function ViviOrnament({ mounted }: OrnamentProps): JSX.Element {
 					className="pointer-events-none absolute right-8 bottom-[14px] h-auto w-32"
 					data-testid="vivi-ornament"
 					draggable={false}
-					src={MAOMAO_IMAGE_URL}
+					src={FOX_ORNAMENT_URL}
 				/>
 			) : null}
 		</motion.div>

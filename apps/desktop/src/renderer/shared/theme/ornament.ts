@@ -28,8 +28,8 @@ export interface OrnamentCatalogEntry {
 	readonly preview?: string;
 }
 
-/** MaoMao 静态图：与新会话页用的是同一张，走 public 相对路径。 */
-const VIVI_PREVIEW_URL = "./new-session/maomao.webp";
+/** 小狐狸 静态图：与新会话页用的是同一张，走 public 相对路径。 */
+export const FOX_ORNAMENT_URL = "./new-session/fox.webp";
 
 /**
  * 装饰件目录：新增装饰件只要在这里加一项，再在 ornament-registry 里挂上组件。
@@ -38,7 +38,7 @@ const VIVI_PREVIEW_URL = "./new-session/maomao.webp";
 export const ORNAMENT_CATALOG = [
 	// preview 显式给 undefined：`as const` 下缺字段会让联合类型里读不到 preview。
 	{ id: "none", labelKey: "ornamentNoneTitle", hintKey: "ornamentNoneHint", preview: undefined },
-	{ id: "vivi", labelKey: "ornamentViviTitle", hintKey: "ornamentViviHint", preview: VIVI_PREVIEW_URL },
+	{ id: "vivi", labelKey: "ornamentViviTitle", hintKey: "ornamentViviHint", preview: FOX_ORNAMENT_URL },
 	// 马里奥没有静帧：砖块是按点阵画的 SVG，预览卡直接画一排小的。
 	{ id: "mario", labelKey: "ornamentMarioTitle", hintKey: "ornamentMarioHint", preview: undefined },
 ] as const satisfies readonly OrnamentCatalogEntry[];

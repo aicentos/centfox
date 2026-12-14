@@ -1,4 +1,4 @@
-import { CENTFOX_GITHUB_URL, CENTFOX_ISSUES_URL, openCentfoxGithub } from "@shared/github";
+import { CENTFOX_DOWNLOAD_URL, CENTFOX_FEEDBACK_URL, CENTFOX_WEBSITE_URL, openCentfoxDocs } from "@shared/centfox-links";
 import { useAppIcon } from "@shared/hooks/useAppIcon";
 import { useUpdateCheckerModel } from "@shared/hooks/useUpdateCheckerModel";
 import { shouldShowUpdateDetail, UpdateCheckerAction, UpdateCheckerDetail } from "@centfox-org/theme-ui/overlays";
@@ -8,8 +8,6 @@ import { APP_ICON_PREVIEWS } from "../app-icon-previews";
 import { SETTINGS_SECTION } from "../registry";
 import { useSettingsPageHeader } from "./useSettingsPageHeader";
 import { SquircleIcon } from "./SquircleIcon";
-
-const WEBSITE_URL = "https://aicentos.com";
 
 function openExternal(url: string): () => void {
 	return () => void window.centfox.shell.openExternal(url);
@@ -29,15 +27,15 @@ export function AboutSettings(): JSX.Element {
 			title: t("aboutWebsite"),
 			description: t("aboutWebsiteDescription"),
 			actionLabel: t("aboutWebsiteAction"),
-			onOpen: openExternal(WEBSITE_URL),
+			onOpen: openExternal(CENTFOX_WEBSITE_URL),
 		},
 		{
 			id: "github",
-			icon: <span aria-hidden className="icon-[mdi--github] size-4" />,
+			icon: <span aria-hidden className="icon-[mdi--book-open-outline] size-4" />,
 			title: t("aboutGithub"),
 			description: t("aboutGithubDescription"),
 			actionLabel: t("aboutGithubAction"),
-			onOpen: openCentfoxGithub,
+			onOpen: openCentfoxDocs,
 		},
 		{
 			id: "issues",
@@ -45,15 +43,15 @@ export function AboutSettings(): JSX.Element {
 			title: t("aboutIssues"),
 			description: t("aboutIssuesDescription"),
 			actionLabel: t("aboutIssuesAction"),
-			onOpen: openExternal(CENTFOX_ISSUES_URL),
+			onOpen: openExternal(CENTFOX_FEEDBACK_URL),
 		},
 		{
 			id: "releases",
-			icon: <span aria-hidden className="icon-[mdi--tag-outline] size-4" />,
+			icon: <span aria-hidden className="icon-[mdi--download] size-4" />,
 			title: t("aboutReleases"),
 			description: t("aboutReleasesDescription"),
 			actionLabel: t("aboutReleasesAction"),
-			onOpen: openExternal(`${CENTFOX_GITHUB_URL}/releases`),
+			onOpen: openExternal(CENTFOX_DOWNLOAD_URL),
 		},
 	];
 

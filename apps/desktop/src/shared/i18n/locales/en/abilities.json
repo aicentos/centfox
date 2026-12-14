@@ -118,7 +118,7 @@
 		"installSourceConflict": "The same ability identifier is installed from another source and will not be overwritten. Check the source on the details page.",
 		"membersUnavailable": "These members are unavailable and were not installed: {{names}}",
 		"partial": "Some abilities could not be loaded: {{error}}",
-		"openMarketplaceSyncFailed": "Open abilities could not be synced; the last usable snapshot was kept"
+		"openMarketplaceSyncFailed": "Community plugin marketplace sync failed; the last usable snapshot was kept"
 	},
 	"message": {
 		"installed": "Installed {{name}}",
@@ -529,11 +529,11 @@
 		"trigger": "Sources",
 		"dialog": {
 			"title": "Marketplace sources",
-			"description": "Manage GitHub marketplace sources. Enabled sources are aggregated in the marketplace; the built-in official source cannot be disabled or removed."
+			"description": "Manage GitHub marketplace sources. Enabled sources are aggregated in the marketplace; the built-in community plugin marketplace cannot be disabled or removed."
 		},
 		"empty": "No sources configured yet",
 		"builtinBadge": "Built-in",
-		"lockedHint": "The built-in official source is always enabled and cannot be removed",
+		"lockedHint": "The built-in community plugin marketplace is always enabled and cannot be removed",
 		"credentialConfigured": "GitHub access credential configured",
 		"status": {
 			"disabled": "Disabled",

@@ -2,24 +2,24 @@
 
 ## Supported versions
 
-This repository is the Open Centfox client. Security fixes land on the `dev` branch and ship with the next desktop release. We do not maintain long-lived patched release lines.
+This repository is the Centfox client. Security fixes land on the `centfox` branch and ship with the next desktop release. We do not maintain long-lived patched release lines.
 
 ## Reporting a vulnerability
 
 **Do not open a public GitHub issue** for a security report.
 
-Use [GitHub Private Vulnerability Reporting](https://github.com/maomaochong-ai/open-astravia/security/advisories/new) so only maintainers see the details.
+[Contact Aicentos privately](mailto:hello@centfox.aicentos.com) to coordinate a secure way to share details.
 
 Please include:
 
 - A description of the issue and its impact
 - Steps to reproduce, or a proof of concept that does **not** include real user data
-- Affected version (Settings → General, or `apps/desktop/package.json` for a source build)
+- Affected version (Settings → About, or `apps/desktop/package.json` for a source build)
 - Whether the issue is in the lite (source) build, an official installer, a plugin, or the IM gateway
 
 Do **not** attach API keys, tokens, cookies, session files, or production configuration.
 
-We will acknowledge a valid report and follow up on the advisory. Please give us a reasonable window to ship a fix before any public disclosure.
+We will acknowledge a valid report and follow up privately. Please give us a reasonable window to ship a fix before any public disclosure.
 
 ## Scope
 

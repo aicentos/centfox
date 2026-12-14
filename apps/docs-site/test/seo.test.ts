@@ -142,7 +142,8 @@ describe("structured data", () => {
 		const serialized = JSON.stringify(graph);
 		expect(serialized).not.toContain("http://schema.org");
 		expect(serialized).toContain(`${origin}/product/models/`);
-		expect(serialized).toContain(site.githubUrl);
+		expect(serialized).not.toContain(site.githubUrl);
+		expect(serialized).toContain(site.marketingUrl);
 		expect(serialized).toContain("2026-08-01T00:00:00+08:00");
 
 		const breadcrumb = graph["@graph"].find((node) => node["@type"] === "BreadcrumbList");

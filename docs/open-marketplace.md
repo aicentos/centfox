@@ -1,10 +1,10 @@
-# GitHub 开源能力市场格式
+# GitHub 社区插件市场格式
 
 Desktop 从 GitHub 下载配置 ref 的归档，并在本地读取 `.centfox/marketplace.json`。GitHub 不承担搜索、筛选或分页；这些操作全部基于客户端已校验的本地快照完成。
 
 ## 推荐发布模式：静态分发分支
 
-市场源码与可安装分发分开：新仓库通常由 main 保存能力源码；已有官方市场为避免影响仍读取
+市场源码与可安装分发分开：新仓库通常由 main 保存能力源码；上游社区市场为避免影响仍读取
 schema v2 的旧版 Desktop，使用独立的 marketplace-source 保存 `.centfox/marketplace.source.json`，并冻结 main 作为兼容来源；
 普通源码 PR 审核通过后，CI 构建未发布的插件版本并上传不可变 `.centfoxpkg`，
 再生成 gh-pages 上的 `.centfox/marketplace.json`、展示资源和非插件安装文件。
@@ -21,13 +21,13 @@ Desktop 的市场来源 ref 配置为 gh-pages，无需另建注册服务或启�
 
 ## 客户端来源管理
 
-云市场与 GitHub 来源独立启用：开源版只不包含云服务，仍可配置多个 GitHub 仓库；云版可同时浏览两类来源。
-内置官方 GitHub 来源与云市场独立存在。发行方可以通过 `CENTFOX_OPEN_MARKETPLACE_REPOSITORY` 替换其仓库；
-未配置时使用 OpenCentfox 官方仓库。分支由 `CENTFOX_OPEN_MARKETPLACE_REF` 指定；官方仓库省略时使用
+Centfox 使用 GitHub 社区插件市场，支持配置多个来源。
+发行方可以通过 `CENTFOX_OPEN_MARKETPLACE_REPOSITORY` 替换其仓库；
+未配置时使用 第三方维护的 `maomaochong-ai/centfox-official-marketplace`。分支由 `CENTFOX_OPEN_MARKETPLACE_REF` 指定；社区仓库省略时使用
 `gh-pages`，自定义仓库省略时保留 `main` 兼容行为。归档 URL 可单独配置，否则从仓库与分支推导。
 
 在「能力 → 市场来源」可添加多个仓库，分别设置启用、自动更新和分支，并单独刷新。
-内置来源可启停及设置自动更新，但不能在界面修改坐标或删除；自定义来源支持编辑和删除。
+内置来源始终启用，可设置自动更新，但不能在界面修改坐标或删除；自定义来源支持编辑和删除。
 关闭自动更新后浏览只读缓存，手动刷新仍会拉取远程内容。同步失败会标记对应来源，有可用缓存则继续展示。
 关闭或删除来源只影响目录发现，不卸载已经安装的能力。跨来源同名条目不合并身份，物理安装冲突仍需显式处理。
 
@@ -496,6 +496,6 @@ bun scripts/quality/run-vitest.mjs --run apps/desktop/src/main/abilities/open-ma
 
 客户端始终注册内置 GitHub 来源，发行方可以用环境变量替换其坐标：
 
-- `CENTFOX_OPEN_MARKETPLACE_REPOSITORY`：GitHub 仓库 URL；未设置时使用 Centfox 官方市场仓库。
-- `CENTFOX_OPEN_MARKETPLACE_REF`：分支或 ref；官方仓库默认 `gh-pages`，发行方 fork 默认 `main`。
+- `CENTFOX_OPEN_MARKETPLACE_REPOSITORY`：GitHub 仓库 URL；未设置时使用 社区插件市场仓库。
+- `CENTFOX_OPEN_MARKETPLACE_REF`：分支或 ref；社区仓库默认 `gh-pages`，发行方 fork 默认 `main`。
 - `CENTFOX_OPEN_MARKETPLACE_ARCHIVE_URL`：可选归档地址；未设置时根据仓库与 ref 推导。
