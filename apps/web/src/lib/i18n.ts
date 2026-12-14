@@ -127,6 +127,21 @@ const zh = {
 	errRevoked: "配对已被桌面撤销或校验失败，需要重新配对。",
 	errRemote: "桌面拒绝了这次操作。看会话状态后重试，或在桌面上确认。",
 	errUnknown: "操作没成功。检查连接状态后重试。",
+	files: "文件",
+	filesTitle: "会话文件",
+	filesRoot: "工作目录",
+	filesEmpty: "这个目录是空的。",
+	filesLoading: "正在读取…",
+	filesUnavailable: "桌面版本不支持文件预览，或还没连上。更新桌面 Centfox 后重试。",
+	filesTooLarge: "文件超过 10 MB 预览上限。",
+	filesReadFailed: "读取失败，文件可能已被修改或删除。返回目录重试。",
+	filesNotFound: "这个路径在桌面上不存在或不可预览。",
+	filesDownload: "下载",
+	filesOpenNewTab: "新标签打开",
+	filesBinaryNote: "二进制文件不内联预览，可下载后查看。",
+	filesHtmlNote: "HTML 按源码文本展示，不内联渲染。",
+	closeFiles: "关闭文件预览",
+	backToFiles: "返回目录",
 } as const;
 
 export type MessageKey = keyof typeof zh;
@@ -269,6 +284,22 @@ const en: Record<MessageKey, string> = {
 	errRevoked: "The pairing was revoked by the desktop or failed verification. Pair again to continue.",
 	errRemote: "The desktop rejected this action. Check the session state and retry, or confirm on the desktop.",
 	errUnknown: "That didn't go through. Check the connection and retry.",
+	files: "Files",
+	filesTitle: "Session files",
+	filesRoot: "Working directory",
+	filesEmpty: "This folder is empty.",
+	filesLoading: "Loading…",
+	filesUnavailable:
+		"The desktop doesn't support file preview yet, or isn't connected. Update desktop Centfox and retry.",
+	filesTooLarge: "File exceeds the 10 MB preview limit.",
+	filesReadFailed: "Read failed; the file may have changed or been deleted. Go back and retry.",
+	filesNotFound: "That path doesn't exist on the desktop or can't be previewed.",
+	filesDownload: "Download",
+	filesOpenNewTab: "Open in new tab",
+	filesBinaryNote: "Binary files aren't previewed inline; download to view.",
+	filesHtmlNote: "HTML is shown as source text, not rendered inline.",
+	closeFiles: "Close file preview",
+	backToFiles: "Back to folder",
 };
 
 export function messages(lang: Lang): Record<MessageKey, string> {

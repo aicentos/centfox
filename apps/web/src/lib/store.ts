@@ -1,5 +1,7 @@
 import {
 	type RemoteDeviceStatus,
+	type RemoteFileEntry,
+	type RemoteFileInfo,
 	type RemoteEvent,
 	type RemoteModelOption,
 	type RemoteProjectSummary,
@@ -8,6 +10,9 @@ import {
 	type RemoteSessionState,
 	type RemoteSessionSummary,
 	readDeviceStatus,
+	readFileChunk,
+	readFileEntries,
+	readFileInfo,
 	readMessageEvent,
 	readModelOptions,
 	readProjectSummaries,
@@ -19,6 +24,7 @@ import {
 	readTranscriptEntries,
 } from "@centfox/remote-control";
 import { type ClassifiedError, classifyError } from "./errors";
+import { type DownloadedFile, type FileReadProgress, readFileInChunks } from "./files";
 import { clearPairedDevice, loadPairedDevice, type PairedDevice, savePairedDevice } from "./storage";
 import { type LinkConnectionFactory, type LinkSnapshot, LinkSupervisor } from "./supervisor";
 import { createTabLeaderElection, type TabLeaderElection, type TabRole } from "./tab-leader";
@@ -417,6 +423,45 @@ export class AppStore {
 			throw error;
 		}
 		if (this.state.question?.requestId === requestId) this.setState({ question: undefined });
+	}
+
+	/** 文件预览可用：已选会话且桌面声明 fileRead。老桌面绝不发 file.*。 */
+	get canReadFiles(): boolean {
+		return this.state.activeSessionId !== undefined && this.state.deviceStatus?.fileRead === true;
+	}
+
+	/** 列目录；path 省略/"" 是会话工作目录本身。不可用时返回 undefined 不发请求。 */
+	async listFiles(path?: string): Promise<{ path: string; entries: RemoteFileEntry[] } | undefined> {
+		const sessionId = this.state.activeSessionId;
+		if (!sessionId || this.state.deviceStatus?.fileRead !== true) return undefined;
+		const payload = await this.supervisor.request("file.list", path ? { path } : undefined, sessionId);
+		const record = payload as { path?: unknown } | undefined;
+		return {
+			path: typeof record?.path === "string" ? record.path : (path ?? ""),
+			entries: readFileEntries(payload),
+		};
+	}
+
+	/** stat 探活：转写路径点击先走这里，不存在由调用方提示。 */
+	async statFile(path: string): Promise<RemoteFileInfo | undefined> {
+		const sessionId = this.state.activeSessionId;
+		if (!sessionId || this.state.deviceStatus?.fileRead !== true) return undefined;
+		const payload = await this.supervisor.request("file.stat", { path }, sessionId);
+		return readFileInfo(payload);
+	}
+
+	/** 分块读全文件（700KB/块、10MB 上限、进度/取消见 files.ts）。 */
+	async readFile(
+		path: string,
+		options?: { readonly signal?: AbortSignal; readonly onProgress?: (p: FileReadProgress) => void },
+	): Promise<DownloadedFile | undefined> {
+		const sessionId = this.state.activeSessionId;
+		if (!sessionId || this.state.deviceStatus?.fileRead !== true) return undefined;
+		return readFileInChunks(
+			async (payload) => readFileChunk(await this.supervisor.request("file.read", payload, sessionId)),
+			path,
+			options,
+		);
 	}
 
 	/** 工具结果全文；老桌面无此 method，必须等 device.status 标志确认。 */
