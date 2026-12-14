@@ -1,8 +1,11 @@
 export type RemotePairingChannel = "p2p" | "lan" | "relay";
+/** Phone app or browser; resolved on the desktop, legacy records by name. */
+export type RemotePairingClientKind = "phone" | "web";
 
 export interface RemotePairingDevice {
 	id: string;
 	name: string;
+	clientKind: RemotePairingClientKind;
 	/** False while the invite is still waiting for its first phone. */
 	claimed: boolean;
 	online: boolean;
@@ -35,6 +38,7 @@ export interface RemotePairingInvite {
 export interface RemotePairingApproval {
 	id: string;
 	deviceName: string;
+	clientKind: RemotePairingClientKind;
 	code: string;
 	requestedAt: number;
 }

@@ -122,22 +122,26 @@
 	"title": "设置",
 	"remote": {
 		"title": "远程连接",
-		"description": "在手机上查看并继续这台电脑上的会话，全程端到端加密。",
+		"description": "在手机或浏览器上查看并继续这台电脑上的会话，全程端到端加密。",
 		"actionFailed": "操作失败，请重试。",
 		"loadFailed": "暂时无法加载远程连接状态，请稍后重试。",
-		"connectionFailed": "手机连接暂时不可用，请稍后重试。",
+		"connectionFailed": "远程连接暂时不可用，请稍后重试。",
 		"approvals": {
-			"title": "等待你放行的手机",
-			"description": "核对手机上的验证码一致后再允许。",
-			"hint": "手机上应显示相同的验证码",
-			"allow": "允许这台手机",
+			"title": "等待你放行的设备",
+			"description": "核对设备上的验证码一致后再允许。",
+			"hint": "设备上应显示相同的验证码",
+			"allow": "允许这台设备",
 			"deny": "拒绝"
 		},
 		"devices": {
-			"title": "已配对的手机",
-			"empty": "还没有配对的手机",
-			"emptyHint": "用上方的二维码或连接码，在手机上的 Centfox 里完成配对。",
-			"unnamed": "手机",
+			"title": "已配对的设备",
+			"empty": "还没有配对的设备",
+			"emptyHint": "用上方的二维码或连接码，在手机上的 Centfox 或浏览器里完成配对。",
+			"unnamed": "设备",
+			"kind": {
+				"phone": "手机",
+				"web": "浏览器"
+			},
 			"online": "在线",
 			"onlineVia": "在线 · {{channel}}",
 			"channel": {
@@ -179,7 +183,7 @@
 		},
 		"relay": {
 			"title": "外网访问设置",
-			"note": "手机不在同一 Wi-Fi 时经这个中继连接。更换后，已连上的手机会自动改用新地址，二维码也会刷新。",
+			"note": "设备不在同一 Wi-Fi 时经这个中继连接。更换后，已连上的设备会自动改用新地址，二维码也会刷新。",
 			"label": "中继服务器",
 			"defaultHint": "留空使用默认：{{url}}",
 			"test": "测试连接",
@@ -1446,7 +1450,7 @@
 	"tabPet": "Centfox 桌宠",
 	"tabPermissions": "权限管理",
 	"tabRemote": "远程连接",
-	"section_remote-pairing": "添加手机",
+	"section_remote-pairing": "添加设备",
 	"section_general-basics": "基础",
 	"section_general-notifications": "通知",
 	"section_general-network": "网络代理",
@@ -2731,7 +2735,7 @@
 	"sshPromptSubmit": "继续连接",
 	"sshPromptAccept": "确认并连接",
 	"sshPromptReject": "取消连接",
-	"section_remote-devices": "已配对的手机",
+	"section_remote-devices": "已配对的设备",
 	"section_remote-cloud": "外网访问",
 	"onboardingResetPermissions": "系统设置里已勾选却仍显示未授权？重置授权记录后重新拖入下方图标",
 	"section_appearance-app-icon": "应用图标",

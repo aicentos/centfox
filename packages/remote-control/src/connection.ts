@@ -14,6 +14,7 @@ import { RemoteEventJournal } from "./event-journal.js";
 import { decodeRemoteFrame, RemoteProtocolError } from "./protocol.js";
 import type {
 	RemoteCapabilities,
+	RemoteClientKind,
 	RemoteConnectionEvent,
 	RemoteConnectionOptions,
 	RemoteConnectionSnapshot,
@@ -70,6 +71,7 @@ export class RemoteConnection {
 	private peerAuthenticated = false;
 	private peerDeviceId: string | undefined;
 	private peerDeviceName: string | undefined;
+	private peerClientKind: RemoteClientKind | undefined;
 	private peerCapabilities: RemoteCapabilities | undefined;
 	private peerIdentityKey: Uint8Array | undefined;
 	private lastEventSequence: number;
@@ -113,6 +115,7 @@ export class RemoteConnection {
 			connectionId: this.connectionId,
 			peerDeviceId: this.peerDeviceId,
 			peerDeviceName: this.peerDeviceName,
+			peerClientKind: this.peerClientKind,
 			peerCapabilities: this.peerCapabilities,
 			peerIdentityKey: this.peerIdentityKey ? toBase64Url(this.peerIdentityKey) : undefined,
 			verificationCode: this.peerIdentityKey
@@ -237,6 +240,7 @@ export class RemoteConnection {
 			role: this.options.role,
 			deviceId: this.options.deviceId,
 			deviceName: this.options.deviceName,
+			clientKind: this.options.clientKind,
 			capabilities: this.options.capabilities,
 			connectionId: this.connectionId,
 			identityKey: toBase64Url(this.options.identity.publicKey),
@@ -339,6 +343,7 @@ export class RemoteConnection {
 		this.peerIdentityKey = peerIdentityKey;
 		this.peerDeviceId = hello.deviceId;
 		this.peerDeviceName = hello.deviceName;
+		this.peerClientKind = hello.clientKind;
 		this.peerCapabilities = hello.capabilities;
 		const decision = this.options.onHello
 			? await this.options.onHello(hello)
@@ -385,6 +390,7 @@ export class RemoteConnection {
 				connectionId: hello.connectionId,
 				peerDeviceId: this.options.deviceId,
 				peerDeviceName: this.options.deviceName,
+				peerClientKind: this.options.clientKind,
 				peerIdentityKey: toBase64Url(this.options.identity.publicKey),
 				peerEphemeralKey: toBase64Url(this.ephemeral.publicKey),
 			} satisfies RemoteHelloAck);
@@ -438,6 +444,7 @@ export class RemoteConnection {
 		// Older relays/acceptors omit the name; keep whatever we already hold
 		// rather than forgetting a name an earlier handshake provided.
 		if (frame.peerDeviceName) this.peerDeviceName = frame.peerDeviceName;
+		if (frame.peerClientKind) this.peerClientKind = frame.peerClientKind;
 		this.goOnline();
 	}
 

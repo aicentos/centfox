@@ -1,3 +1,4 @@
+import type { RemoteClientKind } from "@centfox/remote-control";
 import type { RemoteControlConfig, RemoteControlDeviceRecord } from "../config/desktop-config-store.js";
 
 export function pairingIdOf(device: RemoteControlDeviceRecord): string {
@@ -11,6 +12,7 @@ export function completeDevicePairing(
 	identityKey: string,
 	name: string | undefined,
 	now: number,
+	clientKind?: RemoteClientKind,
 ): { config: RemoteControlConfig; device: RemoteControlDeviceRecord; retired: string[] } {
 	const pending = current.pendingPairings?.find((entry) => entry.pairingId === pairingId);
 	if (!pending || pending.expiresAt <= now) throw new Error("pairing is no longer available");
@@ -24,6 +26,7 @@ export function completeDevicePairing(
 		pairingId,
 		pairedAt: now,
 		name: renamed?.name ?? target?.name ?? name?.trim() ?? pairingId,
+		...((clientKind ?? target?.clientKind) ? { clientKind: clientKind ?? target?.clientKind } : {}),
 		...(renamed ? { renamed: true } : {}),
 		...(replaced.some((entry) => entry.desktopControl === false) ? { desktopControl: false } : {}),
 		...(target?.screenOnDemand ? { screenOnDemand: true } : {}),

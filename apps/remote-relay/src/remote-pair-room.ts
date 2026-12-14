@@ -6,6 +6,7 @@ import {
 	parseRemoteFrame,
 	REMOTE_PROTOCOL_VERSION,
 	type RemoteFrame,
+	type RemoteClientKind,
 	type RemoteHello,
 } from "@centfox/remote-control";
 import type { RelayRole } from "./auth.js";
@@ -26,6 +27,8 @@ interface ConnectionAttachment {
 	readonly deviceId?: string;
 	/** From `hello.deviceName`; absent on attachments serialized before it was kept. */
 	readonly deviceName?: string;
+	/** From `hello.clientKind`; absent for older clients (treated as phone). */
+	readonly clientKind?: RemoteClientKind;
 	readonly connectionId?: string;
 	readonly identityKey?: string;
 	readonly ephemeralKey?: string;
@@ -181,6 +184,7 @@ export class RemotePairRoom extends DurableObject<Env> {
 			authenticated: true,
 			deviceId: hello.deviceId,
 			deviceName: hello.deviceName,
+			clientKind: hello.clientKind,
 			connectionId: hello.connectionId,
 			identityKey: hello.identityKey,
 			ephemeralKey: hello.ephemeralKey,
@@ -204,6 +208,7 @@ export class RemotePairRoom extends DurableObject<Env> {
 				connectionId: mobileAttachment.connectionId,
 				peerDeviceId: desktopAttachment.deviceId,
 				peerDeviceName: desktopAttachment.deviceName,
+				peerClientKind: desktopAttachment.clientKind,
 				peerIdentityKey: desktopAttachment.identityKey,
 				peerEphemeralKey: desktopAttachment.ephemeralKey,
 			}),
@@ -215,6 +220,7 @@ export class RemotePairRoom extends DurableObject<Env> {
 				connectionId: desktopAttachment.connectionId,
 				peerDeviceId: mobileAttachment.deviceId,
 				peerDeviceName: mobileAttachment.deviceName,
+				peerClientKind: mobileAttachment.clientKind,
 				peerIdentityKey: mobileAttachment.identityKey,
 				peerEphemeralKey: mobileAttachment.ephemeralKey,
 			}),

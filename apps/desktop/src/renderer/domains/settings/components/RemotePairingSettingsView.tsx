@@ -348,7 +348,7 @@ function SectionTitle({ children, count }: { children: string; count?: number })
 }
 
 /** Same rhythm as a paired-phone row, so the empty section is a place a phone will land. */
-function EmptyPhones({ title, hint }: { title: string; hint: string }): JSX.Element {
+function EmptyDevices({ title, hint }: { title: string; hint: string }): JSX.Element {
 	return (
 		<div className="flex items-center gap-3.5 rounded-xl bg-muted/40 px-3 py-3">
 			<span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-dashed border-border bg-background text-muted-foreground">
@@ -410,7 +410,12 @@ export function RemotePairingSettingsView({ model }: { model: RemotePairingSetti
 							<div className="flex items-center justify-between gap-4">
 								<div className="min-w-0">
 									<div className="text-[12px] text-amber-400">{labels.approvals.title}</div>
-									<div className="mt-1 truncate text-[13px] font-medium text-foreground">{approval.deviceName}</div>
+									<div className="mt-1 truncate text-[13px] font-medium text-foreground">
+										{approval.deviceName}
+										<span className="ml-2 text-[12px] font-normal text-muted-foreground">
+											{approval.clientKind === "web" ? labels.devices.kindWeb : labels.devices.kindPhone}
+										</span>
+									</div>
 									<div className="mt-0.5 text-[12px] text-muted-foreground">{labels.approvals.hint}</div>
 								</div>
 								<div className="font-mono text-[20px] font-semibold tracking-[0.3em] text-foreground">
@@ -442,13 +447,13 @@ export function RemotePairingSettingsView({ model }: { model: RemotePairingSetti
 			<section id="remote-devices" className="mt-8">
 				<SectionTitle count={model.devices.length}>{labels.devices.title}</SectionTitle>
 				{model.devices.length === 0 ? (
-					<EmptyPhones title={labels.devices.empty} hint={labels.devices.emptyHint} />
+					<EmptyDevices title={labels.devices.empty} hint={labels.devices.emptyHint} />
 				) : (
 					<ul className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-x-2">
 						{model.devices.map((device) => (
 							<li key={device.id}>
 								<Row
-									icon="icon-[solar--smartphone-2-linear]"
+									icon={device.clientKind === "web" ? "icon-[solar--global-linear]" : "icon-[solar--smartphone-2-linear]"}
 									title={device.name}
 									detail={device.status}
 									detailClassName={device.online ? "text-foreground" : "text-muted-foreground"}

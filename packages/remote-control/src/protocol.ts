@@ -1,6 +1,7 @@
 import type {
 	RemoteAck,
 	RemoteCapabilities,
+	RemoteClientKind,
 	RemoteError,
 	RemoteEvent,
 	RemoteFrame,
@@ -105,6 +106,12 @@ function optionalString(value: unknown, field: string, maxLength = 512): string 
 	return requiredString(value, field, maxLength);
 }
 
+function optionalClientKind(value: unknown, field: string): RemoteClientKind | undefined {
+	if (value === undefined) return undefined;
+	if (value !== "phone" && value !== "web") throw new RemoteProtocolError(`${field} must be phone or web`);
+	return value;
+}
+
 function requiredBoolean(value: unknown, field: string): boolean {
 	if (typeof value !== "boolean") throw new RemoteProtocolError(`${field} must be boolean`);
 	return value;
@@ -168,6 +175,7 @@ export function decodeRemoteFrame(value: unknown): RemoteFrame {
 				role: role as RemoteHello["role"],
 				deviceId: requiredString(input.deviceId, "deviceId", 256),
 				deviceName: requiredString(input.deviceName, "deviceName", 128),
+				clientKind: optionalClientKind(input.clientKind, "clientKind"),
 				capabilities: capabilities(input.capabilities),
 				connectionId: requiredString(input.connectionId, "connectionId", 256),
 				identityKey: publicKey(input.identityKey, "identityKey"),
@@ -181,6 +189,7 @@ export function decodeRemoteFrame(value: unknown): RemoteFrame {
 				connectionId: requiredString(input.connectionId, "connectionId", 256),
 				peerDeviceId: requiredString(input.peerDeviceId, "peerDeviceId", 256),
 				peerDeviceName: optionalString(input.peerDeviceName, "peerDeviceName", 128),
+				peerClientKind: optionalClientKind(input.peerClientKind, "peerClientKind"),
 				peerIdentityKey: publicKey(input.peerIdentityKey, "peerIdentityKey"),
 				peerEphemeralKey: publicKey(input.peerEphemeralKey, "peerEphemeralKey"),
 			} satisfies RemoteHelloAck;

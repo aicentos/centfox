@@ -99,6 +99,11 @@ export interface RemoteControlDeviceRecord {
 	/** 当前凭据建立时间，与设备首次加入时间区分。 */
 	pairedAt?: number;
 	name: string;
+	/**
+	 * 客户端类型：手机 App 还是浏览器。配对时由对方在 hello 里自报；
+	 * 旧记录缺省，展示时按名称启发式兜底（见 remote-device-kind）。
+	 */
+	clientKind?: "phone" | "web";
 	/** 用户在电脑上改过名字；此后不再用手机报上的名称覆盖。 */
 	renamed?: boolean;
 	/** 允许这部手机查看并操作电脑屏幕；缺省开启，用户可逐台关闭。 */
@@ -461,6 +466,9 @@ export function normalizeRemoteControl(value: unknown): DesktopConfig["remoteCon
 									? record.createdAt
 									: 0,
 						name: typeof record.name === "string" && record.name ? record.name : record.id,
+						...(record.clientKind === "phone" || record.clientKind === "web"
+							? { clientKind: record.clientKind }
+							: {}),
 						...(record.renamed === true ? { renamed: true } : {}),
 						...(record.desktopControl === false ? { desktopControl: false } : {}),
 						...(record.screenOnDemand === true ? { screenOnDemand: true } : {}),

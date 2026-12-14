@@ -98,6 +98,8 @@ describe("remote control JSON Schema", () => {
 		expect(validate({ ...ack, peerDeviceName: "Chrome · macOS" })).toBe(true);
 		expect(validate({ ...ack, peerDeviceName: "" })).toBe(false);
 		expect(validate({ ...ack, peerDeviceName: "x".repeat(129) })).toBe(false);
+		expect(validate({ ...ack, peerClientKind: "web" })).toBe(true);
+		expect(validate({ ...ack, peerClientKind: "tablet" })).toBe(false);
 	});
 
 	it("rejects authority-expanding unknown fields", () => {

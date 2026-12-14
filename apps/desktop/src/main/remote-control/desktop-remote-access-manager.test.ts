@@ -658,7 +658,7 @@ describe("DesktopRemoteAccessManager", () => {
 		await manager.createInvite();
 		const approval = lanServers[0]?.options.onManualHello(hello("k".repeat(43), "Pixel"), "123456", "conn-9");
 		expect(manager.getState().approvals).toEqual([
-			{ id: "conn-9", deviceName: "Pixel", code: "123456", requestedAt: expect.any(Number) },
+			{ id: "conn-9", deviceName: "Pixel", clientKind: "phone", code: "123456", requestedAt: expect.any(Number) },
 		]);
 		expect(notifications).toContain("pairing:Pixel:123456");
 		await manager.approvePairing("conn-9", true);
@@ -808,6 +808,31 @@ describe("DesktopRemoteAccessManager", () => {
 		await manager.shutdown();
 	});
 
+	it("resolves legacy devices without a kind by name", async () => {
+		const { manager } = harness({
+			cloudEnabled: true,
+			devices: [
+				{
+					id: "a".repeat(24),
+					name: "Chrome · macOS",
+					mobileSecretHash: "h",
+					mobileIdentityKey: "k".repeat(43),
+					createdAt: 1,
+				},
+				{
+					id: "b".repeat(24),
+					name: "Pixel 9",
+					mobileSecretHash: "h",
+					mobileIdentityKey: "j".repeat(43),
+					createdAt: 1,
+				},
+			],
+		});
+		await manager.restore();
+		expect(manager.getState().devices.map((device) => device.clientKind)).toEqual(["web", "phone"]);
+		await manager.shutdown();
+	});
+
 	it("shows the name a phone gives when it connects, replacing an older one", async () => {
 		const pairingId = "a".repeat(24);
 		const phoneKey = "k".repeat(43);
@@ -821,12 +846,18 @@ describe("DesktopRemoteAccessManager", () => {
 		await manager.restore();
 		const connection = {
 			onEvent: () => () => undefined,
-			getSnapshot: () => ({ state: "online", peerIdentityKey: phoneKey, peerDeviceName: "Xiaomi 14" }),
+			getSnapshot: () => ({
+				state: "online",
+				peerIdentityKey: phoneKey,
+				peerDeviceName: "Xiaomi 14",
+				peerClientKind: "phone",
+			}),
 			deliverEvent: async () => undefined,
 			close: async () => undefined,
 		} as unknown as RemoteConnection;
 		relayLinks[0]?.options.onConnection(connection);
 		await vi.waitFor(() => expect(manager.getState().devices[0]?.name).toBe("Xiaomi 14"));
+		expect(manager.getState().devices[0]?.clientKind).toBe("phone");
 		await manager.shutdown();
 	});
 

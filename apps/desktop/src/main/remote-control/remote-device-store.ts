@@ -2,6 +2,7 @@ import {
 	fromBase64Url,
 	generateIdentityKeyPair,
 	identityKeyPairFromSecret,
+	type RemoteClientKind,
 	type RemoteIdentityKeyPair,
 	toBase64Url,
 } from "@centfox/remote-control";
@@ -93,10 +94,16 @@ export class RemoteDeviceStore {
 		this.options.vault.remove(ref(mobileSecretName(pairingId)));
 	}
 
-	async completePairing(pairingId: string, identityKey: string, name: string | undefined, now: number) {
+	async completePairing(
+		pairingId: string,
+		identityKey: string,
+		name: string | undefined,
+		now: number,
+		clientKind?: RemoteClientKind,
+	) {
 		let completed: ReturnType<typeof completeDevicePairing> | undefined;
 		const config = await this.update((current) => {
-			completed = completeDevicePairing(current, pairingId, identityKey, name, now);
+			completed = completeDevicePairing(current, pairingId, identityKey, name, now, clientKind);
 			return completed.config;
 		});
 		if (!completed) throw new Error("pairing was not saved");

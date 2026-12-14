@@ -33,7 +33,7 @@
       "required": ["type", "protocolVersion", "role", "deviceId", "deviceName", "capabilities", "connectionId", "identityKey", "ephemeralKey"],
       "properties": {
         "type": { "const": "hello" }, "protocolVersion": { "const": 2 }, "role": { "enum": ["mobile", "desktop"] },
-        "deviceId": { "$ref": "#/$defs/id" }, "deviceName": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "deviceId": { "$ref": "#/$defs/id" }, "deviceName": { "type": "string", "minLength": 1, "maxLength": 128 }, "clientKind": { "enum": ["phone", "web"] },
         "capabilities": { "$ref": "#/$defs/capabilities" }, "connectionId": { "$ref": "#/$defs/id" },
         "identityKey": { "$ref": "#/$defs/publicKey" }, "ephemeralKey": { "$ref": "#/$defs/publicKey" }
       }
@@ -43,7 +43,7 @@
       "required": ["type", "protocolVersion", "connectionId", "peerDeviceId", "peerIdentityKey", "peerEphemeralKey"],
       "properties": {
         "type": { "const": "hello_ack" }, "protocolVersion": { "const": 2 }, "connectionId": { "$ref": "#/$defs/id" }, "peerDeviceId": { "$ref": "#/$defs/id" },
-        "peerDeviceName": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "peerDeviceName": { "type": "string", "minLength": 1, "maxLength": 128 }, "peerClientKind": { "enum": ["phone", "web"] },
         "peerIdentityKey": { "$ref": "#/$defs/publicKey" }, "peerEphemeralKey": { "$ref": "#/$defs/publicKey" }
       }
     },
