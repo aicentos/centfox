@@ -107,7 +107,7 @@ export function ForkYes({ title, children }: { title: string; children: ReactNod
 		<section className="border-e border-b border-fd-border p-5 md:p-6">
 			<StudioKicker className="text-[#2f7d56] dark:text-[#7dbe9a]">USE THIS</StudioKicker>
 			<h3 className="mt-3 mb-4 font-display text-[1.15rem] font-semibold">{title}</h3>
-			<ul className="m-0 grid list-none gap-2.5 p-0 text-[0.82rem] leading-[1.55] text-fd-muted-foreground [&>li]:relative [&>li]:ps-4 [&>li]:before:absolute [&>li]:before:left-0 [&>li]:before:top-[0.7em] [&>li]:before:h-px [&>li]:before:w-2 [&>li]:before:bg-[#2f7d56] [&>li]:before:content-['']">
+			<ul className="m-0 grid list-none gap-2.5 p-0 text-[0.82rem] leading-[1.55] text-fd-muted-foreground [&>li]:relative [&>li]:ps-4 [&>li]:before:absolute [&>li]:before:left-0 [&>li]:before:top-[0.7em] [&>li]:before:h-px [&>li]:before:w-2 [&>li]:before:bg-[#2f7d56] dark:[&>li]:before:bg-[#7dbe9a] [&>li]:before:content-['']">
 				{children}
 			</ul>
 		</section>
@@ -140,9 +140,9 @@ export function ForkPane({ kicker, title, children }: { kicker: string; title: s
 
 export function Plate({ no, title, children }: { no: string; title: string; children: ReactNode }) {
 	return (
-		<figure className="not-prose my-8 overflow-hidden rounded-[10px] border border-fd-border bg-centfox-binding text-centfox-binding-fg">
-			<figcaption className="flex items-baseline justify-between gap-4 border-b border-white/12 px-4 py-3">
-				<StudioKicker className="text-centfox-coral">PLATE {no}</StudioKicker>
+		<figure className="docs-plate not-prose my-8 overflow-hidden rounded-[10px] border border-fd-border bg-centfox-binding text-centfox-binding-fg">
+			<figcaption className="flex items-baseline justify-between gap-4 border-b border-centfox-binding-border px-4 py-3">
+				<StudioKicker className="text-centfox-binding-accent">PLATE {no}</StudioKicker>
 				<strong className="font-display text-[0.92rem] font-semibold">{title}</strong>
 			</figcaption>
 			<div className="px-1 py-1 text-[0.8rem] leading-[1.7] [&_figure]:m-0 [&_figure]:rounded-none [&_figure]:border-0 [&_figure]:bg-transparent [&_figure]:shadow-none [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-4">

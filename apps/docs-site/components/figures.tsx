@@ -11,7 +11,7 @@ export function MediaFrame({
 	return (
 		<figure
 			className={cn(
-				"my-8 overflow-hidden rounded-[10px] border border-fd-border bg-centfox-binding [&_img]:m-0 [&_img]:block [&_img]:h-auto [&_img]:w-full [&_figcaption]:m-0 [&_figcaption]:border-t [&_figcaption]:border-white/12 [&_figcaption]:px-4 [&_figcaption]:py-3.5 [&_figcaption]:text-[0.72rem] [&_figcaption]:leading-[1.55] [&_figcaption]:text-[#b7b9c2]",
+				"docs-media-frame my-8 overflow-hidden rounded-[10px] border border-fd-border bg-centfox-binding [&_img]:m-0 [&_img]:block [&_img]:h-auto [&_img]:w-full [&_figcaption]:m-0 [&_figcaption]:border-t [&_figcaption]:border-centfox-binding-border [&_figcaption]:px-4 [&_figcaption]:py-3.5 [&_figcaption]:text-[0.72rem] [&_figcaption]:leading-[1.55] [&_figcaption]:text-centfox-binding-muted",
 				portrait && "max-w-[34rem]",
 				className,
 			)}

@@ -23,6 +23,8 @@
 	padding-block: clamp(2rem, 5cqi, 4rem);
 }
 .guide-cover img { width: 100%; height: auto; margin: 0; }
+/* 狐狸插图是浅色画面，深色下略压亮度避免刺眼 */
+.dark .guide-cover img { filter: brightness(.94) saturate(.94); }
 .guide-cover p:first-child {
 	font: 600 .76rem/1.5 ui-monospace, monospace;
 	text-transform: uppercase;
