@@ -89,6 +89,7 @@ jobs:
           CENTFOX_R2_ACCOUNT_ID: ${{ secrets.CENTFOX_R2_ACCOUNT_ID }}
           CENTFOX_R2_ACCESS_KEY_ID: ${{ secrets.CENTFOX_R2_ACCESS_KEY_ID }}
           CENTFOX_R2_SECRET_ACCESS_KEY: ${{ secrets.CENTFOX_R2_SECRET_ACCESS_KEY }}
+          CENTFOX_R2_BUCKET: ${{ secrets.CENTFOX_R2_BUCKET }}
           PROMOTE_VERSION: ${{ inputs.version }}
           PROMOTE_PLATFORMS: ${{ inputs.platforms }}
           PROMOTE_DRY_RUN: ${{ inputs.dry_run }}
