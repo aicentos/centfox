@@ -172,8 +172,14 @@ function PairingAside({
 	);
 }
 
+/** Centfox Web 一键授权链接：凭据只放 fragment，不发服务器、不进日志。 */
+export function webPairingLink(code: string, password: string): string {
+	return `https://app.aicentos.com/#pair=${encodeURIComponent(code)}&pw=${encodeURIComponent(password)}`;
+}
+
 function PairingPanel({ model }: { model: RemotePairingSettingsModel }): JSX.Element {
 	const [manualOpen, setManualOpen] = useState(false);
+	const [copied, setCopied] = useState(false);
 	const { pairing, labels } = model;
 	const code = pairing.code;
 	// A relay with no mailbox route and a relay that does not answer are different problems:
@@ -271,6 +277,34 @@ function PairingPanel({ model }: { model: RemotePairingSettingsModel }): JSX.Ele
 					</PairingAside>
 				) : null}
 			</div>
+
+			{code?.status === "ready" && showLiveQr ? (
+				<div className="mt-4 flex flex-col gap-2">
+					<div className="flex items-center gap-2">
+						<Button
+							size="sm"
+							onClick={() => void window.centfox.shell.openExternal(webPairingLink(code.code, code.password))}
+						>
+							<span className="icon-[solar--global-linear] h-3.5 w-3.5" aria-hidden="true" />
+							{labels.pairing.webOpen}
+						</Button>
+						<Button
+							size="sm"
+							variant="field"
+							onClick={() => {
+								void navigator.clipboard.writeText(webPairingLink(code.code, code.password)).then(() => {
+									setCopied(true);
+									setTimeout(() => setCopied(false), 2000);
+								});
+							}}
+						>
+							<span className="icon-[solar--link-round-linear] h-3.5 w-3.5" aria-hidden="true" />
+							{copied ? labels.pairing.webCopied : labels.pairing.webCopy}
+						</Button>
+					</div>
+					<p className="text-[12px] leading-relaxed text-muted-foreground">{labels.pairing.webHint}</p>
+				</div>
+			) : null}
 
 			{pairing.endpoints.length > 0 ? (
 				<div className="mt-4 -ml-2.5">

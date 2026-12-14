@@ -40,6 +40,8 @@ const zh = {
 	reconnectNow: "立即重连",
 	unpair: "解除配对",
 	unpairConfirm: "解除后这个浏览器将无法再操控桌面，需要重新配对。桌面端设备列表里的记录需在桌面设置里删除。",
+	linkPairTitle: "用授权链接重新配对？",
+	linkPairConfirm: "这个浏览器已配对一台桌面。继续将解除现有配对，并用链接里的连接码配对新的桌面。",
 	cancel: "取消",
 	confirm: "确定",
 	sessions: "会话",
@@ -126,6 +128,9 @@ const en: Record<MessageKey, string> = {
 	unpair: "Unpair",
 	unpairConfirm:
 		"This browser will no longer control the desktop and will need to pair again. Remove the device record in desktop settings too.",
+	linkPairTitle: "Re-pair with this link?",
+	linkPairConfirm:
+		"This browser is already paired with a desktop. Continuing unpairs it and pairs with the desktop from the link.",
 	cancel: "Cancel",
 	confirm: "Confirm",
 	sessions: "Sessions",

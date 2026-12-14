@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { messages } from "./lib/i18n";
 import { AppStore } from "./lib/store";
+import { consumePairHash, type PairHashParams } from "./lib/pairing";
 import { loadLang, saveLang, type Lang } from "./lib/storage";
 import { PairingView } from "./components/PairingView";
 import { SessionView } from "./components/SessionView";
@@ -11,6 +12,9 @@ export function App() {
 	const state = useSyncExternalStore(store.subscribe, store.getState);
 	const [lang, setLang] = useState<Lang>(() => loadLang());
 	const [confirmUnpair, setConfirmUnpair] = useState(false);
+	// 一键授权链接：启动即领取 fragment 参数并清除 hash，凭据不留地址栏/历史。
+	const [linkPair, setLinkPair] = useState<PairHashParams | undefined>(() => consumePairHash());
+	const [confirmLinkPair, setConfirmLinkPair] = useState(false);
 	const t = messages(lang);
 
 	useEffect(() => {
@@ -28,6 +32,11 @@ export function App() {
 	}, [store]);
 
 	useEffect(() => {
+		// 已配对时打开授权链接不静默覆盖，先确认再解除旧配对走新领取。
+		if (linkPair && state.device) setConfirmLinkPair(true);
+	}, [linkPair, state.device]);
+
+	useEffect(() => {
 		document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
 		saveLang(lang);
 	}, [lang]);
@@ -42,7 +51,7 @@ export function App() {
 				>
 					{t.langToggle}
 				</button>
-				<PairingView t={t} onPaired={(device) => store.pair(device)} />
+				<PairingView t={t} initialPair={linkPair} onPaired={(device) => store.pair(device)} />
 			</>
 		);
 	}
@@ -85,6 +94,36 @@ export function App() {
 								className="primary danger-bg"
 								onClick={() => {
 									setConfirmUnpair(false);
+									store.unpair();
+								}}
+							>
+								{t.confirm}
+							</button>
+						</div>
+					</div>
+				</div>
+			) : null}
+			{confirmLinkPair ? (
+				<div className="modal-backdrop" role="presentation">
+					<div className="modal" role="alertdialog" aria-modal="true" aria-label={t.linkPairTitle}>
+						<strong>{t.linkPairTitle}</strong>
+						<p className="muted">{t.linkPairConfirm}</p>
+						<div className="modal-actions">
+							<button
+								type="button"
+								className="ghost"
+								onClick={() => {
+									setConfirmLinkPair(false);
+									setLinkPair(undefined);
+								}}
+							>
+								{t.cancel}
+							</button>
+							<button
+								type="button"
+								className="primary"
+								onClick={() => {
+									setConfirmLinkPair(false);
 									store.unpair();
 								}}
 							>
