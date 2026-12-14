@@ -332,3 +332,42 @@ describe("AppStore 文件预览门控", () => {
 		expect(connection.calls.some((c) => c.method.startsWith("file."))).toBe(false);
 	});
 });
+
+describe("AppStore 非当前会话状态（本地通知数据源）", () => {
+	it("session.input/state 把非当前会话状态与提问落到列表，resolved 清除", async () => {
+		const connection = new FakeConnection();
+		const store = new AppStore({ createConnection: () => connection, createTabElection: () => undefined });
+		store.pair(device);
+		connection.listener?.({ type: "state", state: "online" });
+		await vi.waitFor(() => expect(store.getState().sessionsLoaded).toBe(true));
+		expect(store.getState().sessions[0]?.status).toBe("idle");
+
+		const emit = (name: string, payload: unknown, sequence: number) =>
+			connection.listener?.({
+				type: "remote-event",
+				event: { type: "event", eventId: `e${sequence}`, sequence, name: name as never, sessionId: "s1", payload },
+			});
+
+		emit("session.state", { status: "running" }, 1);
+		expect(store.getState().sessions[0]?.status).toBe("running");
+
+		emit(
+			"session.input",
+			{
+				kind: "question",
+				request: { requestId: "q1", questions: [{ question: "用哪种方案？", header: "方案", options: [] }] },
+			},
+			2,
+		);
+		expect(store.getState().sessions[0]?.status).toBe("waiting_input");
+		expect(store.getState().questionBySession.s1?.questions[0]?.question).toBe("用哪种方案？");
+		// 不是当前会话，不弹提问面板。
+		expect(store.getState().question).toBeUndefined();
+
+		emit("session.input", { kind: "resolved", requestId: "q1" }, 3);
+		expect(store.getState().questionBySession.s1).toBeUndefined();
+
+		emit("session.state", { status: "completed" }, 4);
+		expect(store.getState().sessions[0]?.status).toBe("completed");
+	});
+});

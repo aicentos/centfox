@@ -71,6 +71,8 @@ export interface AppState {
 	readonly historyLoading: boolean;
 	readonly models: readonly RemoteModelOption[];
 	readonly question: RemoteQuestionRequest | undefined;
+	/** 各会话待答提问（含非当前会话）：本地通知正文与侧栏状态要用。 */
+	readonly questionBySession: Readonly<Record<string, RemoteQuestionRequest>>;
 	/** 已分类的错误：UI 按 kind 显示人话，detail 降级诊断小字。 */
 	readonly notice: ClassifiedError | undefined;
 	readonly outbox: readonly QueuedPrompt[];
@@ -92,6 +94,7 @@ const INITIAL_STATE: AppState = {
 	historyLoading: false,
 	models: [],
 	question: undefined,
+	questionBySession: {},
 	notice: undefined,
 	outbox: [],
 };
@@ -277,6 +280,7 @@ export class AppStore {
 			if (this.state.activeSessionId !== sessionId) return;
 			const state = readSessionState((opened as { state?: unknown } | undefined)?.state);
 			this.setState({ sessionState: state, question: state.pendingQuestion });
+			this.recordQuestion(sessionId, state.pendingQuestion);
 			void this.supervisor
 				.request("model.list", undefined, sessionId)
 				.then((payload) => this.setState({ models: readModelOptions(payload) }))
@@ -423,6 +427,9 @@ export class AppStore {
 			throw error;
 		}
 		if (this.state.question?.requestId === requestId) this.setState({ question: undefined });
+		if (this.state.questionBySession[sessionId]?.requestId === requestId) {
+			this.recordQuestion(sessionId, undefined);
+		}
 	}
 
 	/** 文件预览可用：已选会话且桌面声明 fileRead。老桌面绝不发 file.*。 */
@@ -550,6 +557,7 @@ export class AppStore {
 			sessionState: state,
 			question: state.pendingQuestion ?? this.state.question,
 		});
+		if (state.pendingQuestion) this.recordQuestion(sessionId, state.pendingQuestion);
 	}
 
 	private handleRemoteEvent(event: RemoteEvent): void {
@@ -564,12 +572,19 @@ export class AppStore {
 			case "session.list":
 				this.setState({ sessions: sortSessions(readSessionSummaries(event.payload)), sessionsLoaded: true });
 				return;
-			case "session.state":
+			case "session.state": {
+				if (!event.sessionId) return;
+				const state = readSessionState(event.payload);
+				// 非当前会话的状态也落到列表：侧栏徽标与本地通知都靠它，
+				// 只等 session.list 全量刷新会迟到甚至漏掉短暂的提问态。
+				this.patchSessionStatus(event.sessionId, state.status);
+				if (state.pendingQuestion) this.recordQuestion(event.sessionId, state.pendingQuestion);
+				else if (state.status !== "waiting_input") this.recordQuestion(event.sessionId, undefined);
 				if (event.sessionId === active) {
-					const state = readSessionState(event.payload);
 					this.setState({ sessionState: state, question: state.pendingQuestion ?? this.state.question });
 				}
 				return;
+			}
 			case "session.message": {
 				if (event.sessionId !== active) return;
 				const message = readMessageEvent(event.payload);
@@ -583,13 +598,22 @@ export class AppStore {
 				return;
 			}
 			case "session.input": {
-				if (event.sessionId !== active) return;
+				if (!event.sessionId) return;
 				const payload = event.payload as { kind?: unknown; request?: unknown; requestId?: unknown } | undefined;
 				if (payload?.kind === "question") {
 					const question = readQuestionRequest(payload.request);
-					if (question) this.setState({ question });
-				} else if (payload?.kind === "resolved" && this.state.question?.requestId === payload.requestId) {
-					this.setState({ question: undefined });
+					if (question) {
+						this.recordQuestion(event.sessionId, question);
+						this.patchSessionStatus(event.sessionId, "waiting_input");
+						if (event.sessionId === active) this.setState({ question });
+					}
+				} else if (payload?.kind === "resolved") {
+					if (this.state.questionBySession[event.sessionId]?.requestId === payload.requestId) {
+						this.recordQuestion(event.sessionId, undefined);
+					}
+					if (event.sessionId === active && this.state.question?.requestId === payload.requestId) {
+						this.setState({ question: undefined });
+					}
 				}
 				return;
 			}
@@ -600,6 +624,23 @@ export class AppStore {
 			default:
 				return;
 		}
+	}
+
+	/** 列表里某个会话的状态就地更新；不在列表里（还没拉到）则忽略。 */
+	private patchSessionStatus(sessionId: string, status: RemoteSessionSummary["status"]): void {
+		if (!this.state.sessions.some((entry) => entry.id === sessionId && entry.status !== status)) return;
+		this.setState({
+			sessions: this.state.sessions.map((entry) => (entry.id === sessionId ? { ...entry, status } : entry)),
+		});
+	}
+
+	private recordQuestion(sessionId: string, question: RemoteQuestionRequest | undefined): void {
+		const current = this.state.questionBySession[sessionId];
+		if (current?.requestId === question?.requestId) return;
+		const next = { ...this.state.questionBySession };
+		if (question) next[sessionId] = question;
+		else delete next[sessionId];
+		this.setState({ questionBySession: next });
 	}
 
 	private upsertSession(session: RemoteSessionSummary): void {

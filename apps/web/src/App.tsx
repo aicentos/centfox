@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, PanelLeftOpen } from "lucide-react";
 import { messages, type MessageKey } from "./lib/i18n";
 import {
@@ -27,6 +27,19 @@ import {
 } from "./lib/migration";
 import { consumePairHash, type PairHashParams } from "./lib/pairing";
 import { loadLang, saveLang, type Lang } from "./lib/storage";
+import {
+	diffSessionAlerts,
+	loadNotificationsEnabled,
+	type NotificationLike,
+	type NotificationPermissionState,
+	notificationPermission,
+	notificationToggleState,
+	saveNotificationsEnabled,
+	type SessionAlertKind,
+	shouldNotify,
+	showSessionNotification,
+} from "./lib/notifications";
+import type { RemoteSessionSummary } from "@centfox/remote-control";
 import { preloadMarkdown } from "./components/LazyMarkdown";
 import { type PwaUpdateHandle, registerServiceWorker } from "./lib/pwa";
 // PairingView 不懒加载：未配对首屏就是它，懒加载只会给首屏加一次
@@ -45,6 +58,12 @@ const SessionView = lazy(() =>
 		.then((module) => ({ default: module.SessionView }))
 		.catch(() => ({ default: SessionViewLoadFailed })),
 );
+
+const ALERT_BODY_KEYS: Record<SessionAlertKind, MessageKey> = {
+	"needs-input": "notifyQuestion",
+	finished: "notifyFinished",
+	failed: "notifyFailed",
+};
 
 const NOTICE_KEYS: Record<ErrorKind, MessageKey> = {
 	timeout: "errTimeout",
@@ -91,6 +110,13 @@ export function App() {
 	const [migratedDevice, setMigratedDevice] = useState(() => consumeMigrateHash());
 	const [confirmMigrate, setConfirmMigrate] = useState(false);
 	const [migrationDismissed, setMigrationDismissed] = useState(() => loadMigrationDismissed());
+	// 本地通知：开关记住，权限只在点开关时申请（不进页面就弹）。
+	const [notifyEnabled, setNotifyEnabled] = useState(() => loadNotificationsEnabled());
+	const [notifyPermission, setNotifyPermission] = useState<NotificationPermissionState>(() =>
+		notificationPermission(),
+	);
+	const prevSessionsRef = useRef<readonly RemoteSessionSummary[]>([]);
+	const openNotificationsRef = useRef(new Map<string, NotificationLike>());
 	const [pwaUpdate, setPwaUpdate] = useState<PwaUpdateHandle | undefined>();
 	// 自适应布局：断点模式 + 侧边栏状态（桌面收起偏好从 localStorage 恢复）。
 	const [mode, setMode] = useState<LayoutMode>(() => layoutModeForWidth(window.innerWidth));
@@ -198,6 +224,72 @@ export function App() {
 		return () => window.removeEventListener("keydown", onKeyDown);
 	}, [state.device, mode, store]);
 
+	// 会话状态转换 → 本地通知。正在看的会话不打扰；点击打开对应会话。
+	// lang/t 只影响正文语言，不进依赖免得切语言重 diff（prev 已推进，
+	// 重跑也无新 alert，但保持依赖最小更清楚）。
+	// biome-ignore lint/correctness/useExhaustiveDependencies: t 随 lang 变，正文语言以触发时刻为准
+	useEffect(() => {
+		const alerts = diffSessionAlerts(prevSessionsRef.current, state.sessions);
+		prevSessionsRef.current = state.sessions;
+		for (const alert of alerts) {
+			if (
+				!shouldNotify({
+					enabled: notifyEnabled,
+					permission: notifyPermission,
+					pageVisible: document.visibilityState === "visible",
+					pageFocused: document.hasFocus(),
+					activeSessionId: state.activeSessionId,
+					alertSessionId: alert.sessionId,
+				})
+			) {
+				continue;
+			}
+			const detail =
+				alert.kind === "needs-input"
+					? state.questionBySession[alert.sessionId]?.questions[0]?.question
+					: undefined;
+			const notification = showSessionNotification({
+				alert,
+				detail,
+				body: t[ALERT_BODY_KEYS[alert.kind]],
+				onOpen: (sessionId) => {
+					openNotificationsRef.current.delete(sessionId);
+					preloadSessionView();
+					setSidebar((prev) => openSessionPane(prev, mode));
+					void store.openSession(sessionId);
+				},
+			});
+			if (notification) openNotificationsRef.current.set(alert.sessionId, notification);
+		}
+	}, [state.sessions, state.activeSessionId, state.questionBySession, notifyEnabled, notifyPermission, mode, store]);
+
+	// 会话被打开（点通知或侧栏）后收回它的通知，不留过期提醒。
+	useEffect(() => {
+		if (!state.activeSessionId) return;
+		openNotificationsRef.current.get(state.activeSessionId)?.close();
+		openNotificationsRef.current.delete(state.activeSessionId);
+	}, [state.activeSessionId]);
+
+	async function toggleNotifications(): Promise<void> {
+		const toggleState = notificationToggleState(notifyEnabled, notifyPermission);
+		if (toggleState === "on") {
+			setNotifyEnabled(false);
+			saveNotificationsEnabled(false);
+			return;
+		}
+		if (toggleState === "unsupported" || toggleState === "denied") return;
+		// off / needs-permission：这次点击就是申请权限的用户手势。
+		setNotifyEnabled(true);
+		saveNotificationsEnabled(true);
+		if (notifyPermission === "default" && typeof Notification !== "undefined") {
+			try {
+				setNotifyPermission(await Notification.requestPermission());
+			} catch {
+				setNotifyPermission(notificationPermission());
+			}
+		}
+	}
+
 	if (!state.device) {
 		return (
 			<>
@@ -253,6 +345,8 @@ export function App() {
 						: undefined
 				}
 				onToggleLang={() => setLang(lang === "zh" ? "en" : "zh")}
+				notifyState={notificationToggleState(notifyEnabled, notifyPermission)}
+				onToggleNotify={() => void toggleNotifications()}
 			/>
 			{visibility === "drawer-open" ? (
 				<button
