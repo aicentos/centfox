@@ -6,8 +6,7 @@ import { useTranslation } from "react-i18next";
 import { isMac, isWindows } from "../lib/platform";
 
 /** 反馈页：渠道之一，用户也可以私下把诊断包发给开发者。 */
-export const DIAGNOSTICS_ISSUE_URL =
-	"https://github.com/aicentos/centfox/issues/new";
+export const DIAGNOSTICS_ISSUE_URL = "https://github.com/aicentos/centfox/issues/new";
 
 export interface DiagnosticsExportDialogModel {
 	readonly visible: boolean;

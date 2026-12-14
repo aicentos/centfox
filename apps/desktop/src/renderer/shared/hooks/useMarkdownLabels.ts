@@ -22,8 +22,7 @@ export function useMarkdownLabels(): MarkdownLabels {
 			},
 			// 第一项永远是当前默认方式，第二项是另一种，跟随「链接打开方式」设置互换。
 			urlLink: {
-				open:
-					linkOpenTarget === "system" ? t("markdown.openLinkInSystemBrowser") : t("markdown.openLinkInCentfox"),
+				open: linkOpenTarget === "system" ? t("markdown.openLinkInSystemBrowser") : t("markdown.openLinkInCentfox"),
 				openAlternate:
 					linkOpenTarget === "system" ? t("markdown.openLinkInCentfox") : t("markdown.openLinkInSystemBrowser"),
 				copy: t("markdown.copyLink"),

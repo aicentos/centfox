@@ -163,14 +163,10 @@ async function createCentfoxCliShim(
 	if (!centfoxCliAppPath) return undefined;
 	const shimDir = join(tempRoot, "bin");
 	await mkdir(shimDir, { recursive: true });
-	await writeFile(
-		join(shimDir, "centfox"),
-		["#!/usr/bin/env sh", `exec "${centfoxCliAppPath}" "$@"`, ""].join("\n"),
-		{
-			encoding: "utf8",
-			mode: 0o755,
-		},
-	);
+	await writeFile(join(shimDir, "centfox"), ["#!/usr/bin/env sh", `exec "${centfoxCliAppPath}" "$@"`, ""].join("\n"), {
+		encoding: "utf8",
+		mode: 0o755,
+	});
 	return shimDir;
 }
 

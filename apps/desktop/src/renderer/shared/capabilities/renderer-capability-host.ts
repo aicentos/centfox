@@ -1,8 +1,4 @@
-import {
-	CapabilityAccessController,
-	CapabilityHub,
-	type CapabilityProviderBinding,
-} from "@centfox/capability-runtime";
+import { CapabilityAccessController, CapabilityHub, type CapabilityProviderBinding } from "@centfox/capability-runtime";
 import type {
 	CapabilityAccessHandle,
 	CapabilityAccessSessionFactory,

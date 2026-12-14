@@ -1,8 +1,4 @@
-import type {
-	PluginFileExplorerEntry,
-	PluginFileIconAssociations,
-	PluginFileIconTheme,
-} from "@centfox-org/plugin-sdk";
+import type { PluginFileExplorerEntry, PluginFileIconAssociations, PluginFileIconTheme } from "@centfox-org/plugin-sdk";
 import type { ReactNode } from "react";
 
 export function resolveFileIconTheme(

@@ -117,14 +117,7 @@ export function initWindowsTaskbarIdentity(): { repairShortcuts(): Promise<void>
 	const localAppData = process.env.LOCALAPPDATA;
 	if (process.platform !== "win32" || !app.isPackaged || !localAppData) return undefined;
 
-	const startMenuDir = win32.join(
-		app.getPath("appData"),
-		"Microsoft",
-		"Windows",
-		"Start Menu",
-		"Programs",
-		"Centfox",
-	);
+	const startMenuDir = win32.join(app.getPath("appData"), "Microsoft", "Windows", "Start Menu", "Programs", "Centfox");
 	const launcher = resolveWindowsLauncher({
 		execPath: process.execPath,
 		localAppData,

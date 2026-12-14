@@ -27,9 +27,7 @@ describe("ensureMacosAdHocSignature", () => {
 	it("re-signs ad hoc when the signature does not match the binary, so macOS stops killing it", async () => {
 		const { calls, exec } = recordingExec(new Set(["--verify"]));
 
-		await expect(ensureMacosAdHocSignature("/dev/centfox-cli-app", { platform: "darwin", exec })).resolves.toBe(
-			true,
-		);
+		await expect(ensureMacosAdHocSignature("/dev/centfox-cli-app", { platform: "darwin", exec })).resolves.toBe(true);
 
 		expect(calls).toEqual([
 			["codesign", "--verify", "/dev/centfox-cli-app"],
@@ -43,9 +41,7 @@ describe("ensureMacosAdHocSignature", () => {
 		await expect(ensureMacosAdHocSignature("C:/dev/centfox-cli-app.exe", { platform: "win32", exec })).resolves.toBe(
 			false,
 		);
-		await expect(ensureMacosAdHocSignature("/dev/centfox-cli-app", { platform: "linux", exec })).resolves.toBe(
-			false,
-		);
+		await expect(ensureMacosAdHocSignature("/dev/centfox-cli-app", { platform: "linux", exec })).resolves.toBe(false);
 
 		expect(calls).toEqual([]);
 	});

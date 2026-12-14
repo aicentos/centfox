@@ -1,9 +1,5 @@
 export type { CodingToolExecutable, CodingToolExecutableResolver } from "@centfox/runtime-tools/coding";
 export {
-	createNodeCentfoxDesktopCommandPort,
-	type NodeCentfoxDesktopCommandPortOptions,
-} from "./centfox-desktop-command-port.js";
-export {
 	createNodeHostBashExecutor,
 	type NodeHostBashExecutionOptions,
 	type NodeHostBashExecutor,
@@ -13,6 +9,10 @@ export {
 	type NodeHostBashResult,
 	type NodeHostBashShell,
 } from "./bash-executor.js";
+export {
+	createNodeCentfoxDesktopCommandPort,
+	type NodeCentfoxDesktopCommandPortOptions,
+} from "./centfox-desktop-command-port.js";
 export { createNodeCommandProcessHost, NodeCommandProcessAbortedError } from "./command-process.js";
 export {
 	createNodeDetachedProcessRegistry,

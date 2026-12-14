@@ -1,8 +1,8 @@
 import {
+	buildBuiltinMcpServers,
 	CENTFOX_BUILTIN_MCP_NAME,
 	CENTFOX_CLIENT_VERSION_HEADER,
 	type CentfoxCredentials,
-	buildBuiltinMcpServers,
 } from "@centfox/runtime-node/mcp";
 import { describe, expect, it } from "vitest";
 

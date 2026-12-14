@@ -157,9 +157,7 @@ export function useSpaceNavigation() {
 						projectCwd === undefined
 							? true
 							: (knownProjectAvailability(store, projectCwd) ??
-								Boolean(
-									(await window.centfox.config.get())?.projects.some(({ path }) => path === projectCwd),
-								));
+								Boolean((await window.centfox.config.get())?.projects.some(({ path }) => path === projectCwd)));
 					perfSessionSwitchMark("space-target-resolved", interactionId);
 					if (!current()) {
 						perfSessionSwitchComplete("cancelled", interactionId);

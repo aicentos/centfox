@@ -472,9 +472,7 @@ export function useImBridgeSettingsModel(): ImBridgeSettingsModel {
 		setChannelError(null);
 		setChannelMessage(null);
 		try {
-			const result = await window.centfox.im.testConnection(
-				channelTestPayload(channelDialogTransport, channelForm),
-			);
+			const result = await window.centfox.im.testConnection(channelTestPayload(channelDialogTransport, channelForm));
 			if (result.ok) setChannelMessage(result.message ?? t("testPass"));
 			else setChannelError(result.error ?? t("testFail"));
 		} finally {

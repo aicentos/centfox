@@ -308,9 +308,7 @@ describe("远端端口与进程", () => {
 		const { connection } = connect((command) => {
 			if (command.startsWith("uname")) return ok("Linux\nx86_64\n");
 			if (command.includes("@centfox-listeners")) {
-				return ok(
-					'@centfox-listeners ss\nLISTEN 0 511 127.0.0.1:3000 0.0.0.0:* users:(("node",pid=1234,fd=23))\n',
-				);
+				return ok('@centfox-listeners ss\nLISTEN 0 511 127.0.0.1:3000 0.0.0.0:* users:(("node",pid=1234,fd=23))\n');
 			}
 			return { exitCode: 127, stdout: encode(""), stderr: "ps: not found", aborted: false };
 		});

@@ -12,9 +12,7 @@ describe("isAppSelfNavigation", () => {
 	});
 
 	it("rejects web pages so they cannot replace the app window", () => {
-		expect(isAppSelfNavigation("https://github.com/aicentos/centfox", "http://localhost:5173/")).toBe(
-			false,
-		);
+		expect(isAppSelfNavigation("https://github.com/aicentos/centfox", "http://localhost:5173/")).toBe(false);
 		expect(
 			isAppSelfNavigation(
 				"https://github.com/aicentos/centfox",

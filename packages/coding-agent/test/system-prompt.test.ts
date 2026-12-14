@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { CENTFOX_CLI_GUIDANCE, buildSystemPrompt } from "../src/model-context/index.js";
+import { buildSystemPrompt, CENTFOX_CLI_GUIDANCE } from "../src/model-context/index.js";
 
 describe("CENTFOX_CLI_GUIDANCE", () => {
 	test("distinguishes the target application and inspection from execution", () => {

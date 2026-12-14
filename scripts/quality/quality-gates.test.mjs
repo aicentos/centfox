@@ -233,9 +233,7 @@ describe("source path maps", () => {
 		expect(
 			findImportedSourcePathMapViolations({
 				paths: {
-					"@centfox/coding-agent/plugin-runtime": [
-						"../../packages/coding-agent/src/public-api/plugin-runtime.ts",
-					],
+					"@centfox/coding-agent/plugin-runtime": ["../../packages/coding-agent/src/public-api/plugin-runtime.ts"],
 				},
 				importedSpecifiers,
 				packages,
@@ -632,9 +630,7 @@ describe("affected package selection", () => {
 	});
 
 	it("keeps packages with test prerequisites on targeted tests", () => {
-		const plan = createImpactTestPlan([
-			"packages/plugins/presets/centfox-ui-design/src/centfox-design/tool-gate.ts",
-		]);
+		const plan = createImpactTestPlan(["packages/plugins/presets/centfox-ui-design/src/centfox-design/tool-gate.ts"]);
 		expect(plan.selectionErrors).toEqual([]);
 		expect(plan.targets).toMatchObject([
 			{
@@ -844,10 +840,7 @@ describe("durable package boundaries", () => {
 	it("requires explicit Coding Agent subpaths and does not publish concrete tools", () => {
 		expect(check("apps/desktop/src/main/example.ts", 'import "@centfox/coding-agent";')).toHaveLength(1);
 		expect(
-			check(
-				"packages/coding-agent/src/index.ts",
-				'export { createReadTool } from "@centfox/runtime-tools/coding";',
-			),
+			check("packages/coding-agent/src/index.ts", 'export { createReadTool } from "@centfox/runtime-tools/coding";'),
 		).not.toEqual([]);
 	});
 
