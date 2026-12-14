@@ -31,6 +31,7 @@ interface EndpointOptions {
 	readonly now?: () => number;
 	readonly requestTimeoutMs?: number;
 	readonly connectionId?: string;
+	readonly clientKind?: "phone" | "web";
 }
 
 function mobile(transport: FakeTransport | ReturnType<FakeRelay["createTransport"]>, options: EndpointOptions = {}) {
@@ -46,6 +47,7 @@ function mobile(transport: FakeTransport | ReturnType<FakeRelay["createTransport
 		now: options.now,
 		requestTimeoutMs: options.requestTimeoutMs,
 		connectionId: options.connectionId,
+		clientKind: options.clientKind,
 	});
 }
 
@@ -105,6 +107,7 @@ describe("RemoteConnection over a direct link (LAN)", () => {
 		expect(host.getSnapshot().state).toBe("online");
 		expect(phone.getSnapshot().peerDeviceId).toBe("desktop-1");
 		expect(host.getSnapshot().peerDeviceName).toBe("Phone");
+		expect(host.getSnapshot().peerClientKind).toBeUndefined();
 		expect(phone.getSnapshot().peerDeviceName).toBe("MacBook");
 		expect(host.getSnapshot().peerCapabilities).toEqual(capabilities);
 		expect(phone.getSnapshot().peerCapabilities).toBeUndefined();

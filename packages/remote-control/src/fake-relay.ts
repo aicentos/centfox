@@ -74,6 +74,7 @@ export class FakeRelay {
 			connectionId: mobile.hello.connectionId,
 			peerDeviceId: desktop.hello.deviceId,
 			peerDeviceName: desktop.hello.deviceName,
+			peerClientKind: desktop.hello.clientKind,
 			peerIdentityKey: desktop.hello.identityKey,
 			peerEphemeralKey: desktop.hello.ephemeralKey,
 		});
@@ -83,6 +84,7 @@ export class FakeRelay {
 			connectionId: desktop.hello.connectionId,
 			peerDeviceId: mobile.hello.deviceId,
 			peerDeviceName: mobile.hello.deviceName,
+			peerClientKind: mobile.hello.clientKind,
 			peerIdentityKey: mobile.hello.identityKey,
 			peerEphemeralKey: mobile.hello.ephemeralKey,
 		});

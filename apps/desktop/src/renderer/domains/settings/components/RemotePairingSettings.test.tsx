@@ -260,6 +260,7 @@ describe("远程连接设置", () => {
 		const device = {
 			id: "d1",
 			name: "Pixel",
+			clientKind: "phone" as const,
 			claimed: true,
 			online: false,
 			channels: [],
@@ -272,7 +273,7 @@ describe("远程连接设置", () => {
 		expect(await screen.findByText(/remote\.devices\.lastSeen/)).toBeTruthy();
 
 		act(() => push({ ...inviteState(), devices: [{ ...device, online: true, channels: ["lan"] }] }));
-		expect(await screen.findByText("remote.devices.onlineVia:remote.devices.channel.lan")).toBeTruthy();
+		expect(await screen.findByText(/remote\.devices\.kind\.phone · remote\.devices\.onlineVia/)).toBeTruthy();
 	});
 
 	it("二维码过期或被用掉后立即换一个新的，不用再点生成", async () => {
@@ -291,6 +292,7 @@ describe("远程连接设置", () => {
 		const device = {
 			id: "d1",
 			name: "Pixel",
+			clientKind: "phone" as const,
 			claimed: true,
 			online: true,
 			channels: ["lan" as const],
@@ -311,6 +313,7 @@ describe("远程连接设置", () => {
 		const offline = {
 			id: "d1",
 			name: "Pixel",
+			clientKind: "phone" as const,
 			claimed: true,
 			online: false,
 			channels: [],
@@ -326,7 +329,7 @@ describe("远程连接设置", () => {
 		act(() =>
 			push({ ...inviteState(), cloudEnabled: false, devices: [{ ...offline, online: true, channels: ["lan"] }] }),
 		);
-		expect(await screen.findByText("remote.devices.onlineVia:remote.devices.channel.lan")).toBeTruthy();
+		expect(await screen.findByText(/remote\.devices\.kind\.phone · remote\.devices\.onlineVia/)).toBeTruthy();
 		expect(screen.queryByRole("button", { name: "Pixel · remote.devices.desktop" })).toBeNull();
 	});
 
@@ -426,7 +429,7 @@ describe("远程连接设置", () => {
 
 
 it("设备行不再提供重新配对按钮，仍可通过页面二维码完成普通配对", async () => {
-	const device = { id: "phone-1", name: "My phone", claimed: true, online: true, channels: ["lan" as const], desktopControl: true, createdAt: 1 };
+	const device = { id: "phone-1", name: "My phone", clientKind: "phone" as const, claimed: true, online: true, channels: ["lan" as const], desktopControl: true, createdAt: 1 };
 	const initial = { ...inviteState(), devices: [device] };
 	const { createInvite } = installRemotePairing({ initial,
 		cancelInvite: async () => ({ ...BASE_STATE, devices: [device] }),

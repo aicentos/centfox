@@ -1,6 +1,12 @@
 export const REMOTE_PROTOCOL_VERSION = 2 as const;
 
 export type RemoteRole = "mobile" | "desktop" | "relay";
+/**
+ * What kind of client sits on the mobile side of a pairing: the phone app or a
+ * browser. Self-reported in `hello`; older clients omit it and consumers treat
+ * a missing kind as `"phone"`.
+ */
+export type RemoteClientKind = "phone" | "web";
 export type RemoteConnectionState =
 	| "idle"
 	| "connecting"
@@ -35,6 +41,8 @@ export interface RemoteHello {
 	readonly role: Exclude<RemoteRole, "relay">;
 	readonly deviceId: string;
 	readonly deviceName: string;
+	/** Optional so older clients stay compatible; missing means `"phone"`. */
+	readonly clientKind?: RemoteClientKind;
 	readonly capabilities: RemoteCapabilities;
 	readonly connectionId: string;
 	readonly identityKey: string;
@@ -53,6 +61,8 @@ export interface RemoteHelloAck {
 	 * to whatever name they already hold.
 	 */
 	readonly peerDeviceName?: string;
+	/** The peer's self-reported client kind, copied like `peerDeviceName`. */
+	readonly peerClientKind?: RemoteClientKind;
 	readonly peerIdentityKey: string;
 	readonly peerEphemeralKey: string;
 }
@@ -251,6 +261,8 @@ export interface RemoteConnectionOptions {
 	readonly role: Exclude<RemoteRole, "relay">;
 	readonly deviceId: string;
 	readonly deviceName: string;
+	/** Reported in `hello` so the peer can tell a browser from a phone. */
+	readonly clientKind?: RemoteClientKind;
 	readonly capabilities: RemoteCapabilities;
 	readonly identity: RemoteIdentityKeyPair;
 	/**
@@ -282,6 +294,8 @@ export interface RemoteConnectionSnapshot extends RemoteDiagnostics {
 	 * acceptor sends one.
 	 */
 	readonly peerDeviceName?: string;
+	/** The peer's client kind when it reported one; missing means an older client. */
+	readonly peerClientKind?: RemoteClientKind;
 	/** What the peer declared in its hello; only the accepting end hears one. */
 	readonly peerCapabilities?: RemoteCapabilities;
 	readonly peerIdentityKey?: string;

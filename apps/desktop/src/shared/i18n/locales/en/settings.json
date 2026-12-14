@@ -122,22 +122,26 @@
 	"title": "Settings",
 	"remote": {
 		"title": "Remote access",
-		"description": "Follow and continue this computer’s sessions on your phone, end-to-end encrypted.",
+		"description": "Follow and continue this computer’s sessions from your phone or browser, end-to-end encrypted.",
 		"actionFailed": "That action failed. Try again.",
 		"loadFailed": "Remote access status is temporarily unavailable. Try again shortly.",
-		"connectionFailed": "Phone connections are temporarily unavailable. Try again shortly.",
+		"connectionFailed": "Remote connections are temporarily unavailable. Try again shortly.",
 		"approvals": {
-			"title": "Phones waiting for approval",
-			"description": "Allow it only if the phone shows the same code.",
-			"hint": "The phone should show the same code",
-			"allow": "Allow this phone",
+			"title": "Devices waiting for approval",
+			"description": "Allow it only if the device shows the same code.",
+			"hint": "The device should show the same code",
+			"allow": "Allow this device",
 			"deny": "Deny"
 		},
 		"devices": {
-			"title": "Paired phones",
-			"empty": "No phone paired yet",
-			"emptyHint": "Use the QR code or connection code above in Centfox on your phone.",
-			"unnamed": "Phone",
+			"title": "Paired devices",
+			"empty": "No device paired yet",
+			"emptyHint": "Use the QR code or connection code above in Centfox on your phone or in your browser.",
+			"unnamed": "Device",
+			"kind": {
+				"phone": "Phone",
+				"web": "Browser"
+			},
 			"online": "Online",
 			"onlineVia": "Online · {{channel}}",
 			"channel": {
@@ -174,12 +178,12 @@
 		},
 		"cloud": {
 			"title": "Allow access away from home",
-			"description": "When off, phones can only connect on the same Wi-Fi.",
+			"description": "When off, devices can only connect on the same Wi-Fi.",
 			"unavailable": "Access away from this Wi-Fi is unavailable right now."
 		},
 		"relay": {
 			"title": "Away-from-home settings",
-			"note": "Phones reach this computer through this relay when not on the same Wi-Fi. After a change, connected phones switch to the new address and the QR code is renewed.",
+			"note": "Devices reach this computer through this relay when not on the same Wi-Fi. After a change, connected devices switch to the new address and the QR code is renewed.",
 			"label": "Relay server",
 			"defaultHint": "Leave empty for the default: {{url}}",
 			"test": "Test connection",
@@ -1447,7 +1451,7 @@
 	"tabPet": "Centfox Desktop Pet",
 	"tabPermissions": "Permissions",
 	"tabRemote": "Remote access",
-	"section_remote-pairing": "Add a phone",
+	"section_remote-pairing": "Add a device",
 	"section_general-basics": "Basics",
 	"section_general-notifications": "Notifications",
 	"section_general-network": "Network proxy",
@@ -2732,7 +2736,7 @@
 	"sshPromptSubmit": "Continue connecting",
 	"sshPromptAccept": "Confirm and connect",
 	"sshPromptReject": "Cancel connection",
-	"section_remote-devices": "Paired phones",
+	"section_remote-devices": "Paired devices",
 	"section_remote-cloud": "Away from home",
 	"onboardingResetPermissions": "Already granted in System Settings but still shows unauthorized? Reset the permission records, then drag the icon below in again",
 	"section_appearance-app-icon": "App icon",

@@ -1,5 +1,6 @@
 import type {
 	RemotePairingChannel,
+	RemotePairingClientKind,
 	RemotePairingState,
 	RemoteRelayTestResult,
 } from "@preload/api-types/remote-pairing";
@@ -32,6 +33,8 @@ export interface RemotePairingSettingsModel {
 	readonly devices: readonly {
 		readonly id: string;
 		readonly name: string;
+		readonly clientKind: RemotePairingClientKind;
+		readonly kindLabel: string;
 		readonly online: boolean;
 		readonly status: string;
 		readonly desktopControl: boolean;
@@ -59,6 +62,8 @@ export interface RemotePairingSettingsModel {
 			readonly unset: string;
 		};
 		readonly devices: {
+			readonly kindPhone: string;
+			readonly kindWeb: string;
 			readonly desktop: string;
 			readonly empty: string;
 			readonly emptyHint: string;
@@ -258,6 +263,8 @@ export function useRemotePairingSettingsModel(): RemotePairingSettingsModel {
 				deny: t("remote.approvals.deny"),
 			},
 			devices: {
+				kindPhone: t("remote.devices.kind.phone"),
+				kindWeb: t("remote.devices.kind.web"),
 				title: t("remote.devices.title"),
 				empty: t("remote.devices.empty"),
 				emptyHint: t("remote.devices.emptyHint"),
@@ -310,14 +317,19 @@ export function useRemotePairingSettingsModel(): RemotePairingSettingsModel {
 					return {
 						id: device.id,
 						name: device.name || t("remote.devices.unnamed"),
+						clientKind: device.clientKind,
+						kindLabel:
+							device.clientKind === "web" ? t("remote.devices.kind.web") : t("remote.devices.kind.phone"),
 						online: device.online,
-						status: channel
-							? t("remote.devices.onlineVia", { channel: t(CHANNEL_LABELS[channel]) })
-							: device.online
-								? t("remote.devices.online")
-								: device.lastSeenAt
-									? t("remote.devices.lastSeen", { time: new Date(device.lastSeenAt).toLocaleString() })
-									: t("remote.devices.neverSeen"),
+						status: `${device.clientKind === "web" ? t("remote.devices.kind.web") : t("remote.devices.kind.phone")} · ${
+							channel
+								? t("remote.devices.onlineVia", { channel: t(CHANNEL_LABELS[channel]) })
+								: device.online
+									? t("remote.devices.online")
+									: device.lastSeenAt
+										? t("remote.devices.lastSeen", { time: new Date(device.lastSeenAt).toLocaleString() })
+										: t("remote.devices.neverSeen")
+						}`,
 						desktopControl: device.desktopControl,
 					};
 				}),

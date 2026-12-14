@@ -83,7 +83,10 @@ describe("remote relay Worker (protocol v2)", () => {
 		const desktop = await requireSocket(await upgrade("desktop", desktopSecret, room, mobileHash));
 		const mobile = await requireSocket(await upgrade("mobile", mobileSecret, room));
 		const desktopHello = hello("desktop", "desktop-1", "desktop-connection");
-		const mobileHello = hello("mobile", "phone-1", "mobile-connection", "Chrome · macOS");
+		const mobileHello = {
+			...hello("mobile", "phone-1", "mobile-connection", "Chrome · macOS"),
+			clientKind: "web" as const,
+		};
 		const desktopAck = nextFrame(desktop);
 		const mobileAck = nextFrame(mobile);
 		desktop.send(encodeRemoteFrame(desktopHello));
@@ -95,6 +98,7 @@ describe("remote relay Worker (protocol v2)", () => {
 			connectionId: "desktop-connection",
 			peerDeviceId: "phone-1",
 			peerDeviceName: "Chrome · macOS",
+			peerClientKind: "web",
 			peerIdentityKey: mobileHello.identityKey,
 			peerEphemeralKey: mobileHello.ephemeralKey,
 		});

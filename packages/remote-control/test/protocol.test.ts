@@ -92,6 +92,22 @@ describe("remote protocol v2", () => {
 		}
 	});
 
+	it("carries the optional client kind in hello and hello_ack", () => {
+		expect(decodeRemoteFrame(hello)).toMatchObject({ deviceId: hello.deviceId });
+		expect(decodeRemoteFrame({ ...hello, clientKind: "web" })).toMatchObject({ clientKind: "web" });
+		expect(() => decodeRemoteFrame({ ...hello, clientKind: "tablet" })).toThrow(RemoteProtocolError);
+		const ack = {
+			type: "hello_ack",
+			protocolVersion: 2,
+			connectionId: "conn-1",
+			peerDeviceId: "phone-1",
+			peerIdentityKey: identity,
+			peerEphemeralKey: ephemeral,
+		} as const;
+		expect(decodeRemoteFrame({ ...ack, peerClientKind: "web" })).toMatchObject({ peerClientKind: "web" });
+		expect(() => decodeRemoteFrame({ ...ack, peerClientKind: "desktop" })).toThrow(RemoteProtocolError);
+	});
+
 	it("validates sealed envelopes without looking inside", () => {
 		const nonce = "A".repeat(32);
 		expect(decodeRemoteFrame({ type: "sealed", nonce, ciphertext: "abc_-123" })).toEqual({
