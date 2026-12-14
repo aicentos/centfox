@@ -188,4 +188,23 @@ describe("LinkSupervisor", () => {
 		expect(connections).toHaveLength(2);
 		supervisor.stop();
 	});
+	it("被另一处顶替（4001）停自动重连，手动 reconnectNow 才抢回", async () => {
+		const { supervisor, connections } = harness();
+		supervisor.start(device);
+		connections[0].emit({ type: "state", state: "online" });
+		connections[0].emit({
+			type: "state",
+			state: "reconnecting",
+			closeCode: 4001,
+			closeReason: "Connection replaced",
+		});
+		expect(supervisor.snapshot.status).toBe("replaced");
+		expect(supervisor.snapshot.lastCloseCode).toBe(4001);
+		await vi.advanceTimersByTimeAsync(60_000);
+		expect(connections).toHaveLength(1);
+		supervisor.reconnectNow();
+		await vi.advanceTimersByTimeAsync(0);
+		expect(connections).toHaveLength(2);
+		supervisor.stop();
+	});
 });

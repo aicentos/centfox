@@ -137,7 +137,7 @@ export class RemoteConnection {
 		try {
 			await this.transport.connect({
 				onFrame: (frame) => this.handleFrame(frame),
-				onClose: (reason) => this.handleClose(reason),
+				onClose: (reason, code) => this.handleClose(reason, code),
 			});
 			if (this.handshake === "initiate") await this.transport.send(this.buildHello());
 		} catch (error) {
@@ -614,7 +614,7 @@ export class RemoteConnection {
 		void this.transport.close(message).catch(() => undefined);
 	}
 
-	private handleClose(reason?: string): void {
+	private handleClose(reason?: string, code?: number): void {
 		if (this.state === "closed") return;
 		this.reconnectCount += 1;
 		this.keys = undefined;
@@ -626,7 +626,7 @@ export class RemoteConnection {
 			reason,
 			reconnectCount: this.reconnectCount,
 		});
-		if (this.state !== "failed") this.setState("reconnecting");
+		if (this.state !== "failed") this.setState("reconnecting", code, reason);
 	}
 
 	private rejectPending(message: string): void {
@@ -638,10 +638,10 @@ export class RemoteConnection {
 		this.pending.clear();
 	}
 
-	private setState(state: RemoteConnectionState): void {
-		if (this.state === state) return;
+	private setState(state: RemoteConnectionState, closeCode?: number, closeReason?: string): void {
+		if (this.state === state && closeCode === undefined && closeReason === undefined) return;
 		this.state = state;
-		this.emit({ type: "state", state });
+		this.emit({ type: "state", state, closeCode, closeReason });
 	}
 
 	private emit(event: RemoteConnectionEvent): void {

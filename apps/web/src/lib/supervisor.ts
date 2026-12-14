@@ -17,7 +17,15 @@ import type { PairedDevice } from "./storage";
  * Web 版 relay-only 一条通道，没有 LAN/P2P 候选竞速，逻辑相应简化。
  */
 
-export type LinkStatus = "idle" | "connecting" | "online" | "peer-offline" | "reconnecting" | "revoked" | "failed";
+export type LinkStatus =
+	| "idle"
+	| "connecting"
+	| "online"
+	| "peer-offline"
+	| "reconnecting"
+	| "replaced"
+	| "revoked"
+	| "failed";
 
 export interface LinkSnapshot {
 	readonly status: LinkStatus;
@@ -25,6 +33,9 @@ export interface LinkSnapshot {
 	readonly attempt: number;
 	readonly rttMs?: number;
 	readonly lastError?: string;
+	/** 最近一次传输关闭的 code/reason（诊断用，如 relay 4001 Connection replaced）。 */
+	readonly lastCloseCode?: number;
+	readonly lastCloseReason?: string;
 }
 
 /** supervisor 需要的连接面；测试注入假连接。 */
@@ -90,6 +101,8 @@ export class LinkSupervisor {
 	private backoffMs: number;
 	private rttMs: number | undefined;
 	private lastError: string | undefined;
+	private lastCloseCode: number | undefined;
+	private lastCloseReason: string | undefined;
 	private lastSequence = 0;
 	private reconnectTimer: ReturnType<typeof setTimeout> | undefined;
 	private handshakeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -108,6 +121,8 @@ export class LinkSupervisor {
 			attempt: this.attempt,
 			rttMs: this.rttMs,
 			lastError: this.lastError,
+			lastCloseCode: this.lastCloseCode,
+			lastCloseReason: this.lastCloseReason,
 		};
 	}
 
@@ -136,6 +151,12 @@ export class LinkSupervisor {
 	/** 回到前台/网络恢复时调用：不等退避，立刻重连（已在线则只探活）。 */
 	reconnectNow(): void {
 		if (!this.device || this.status === "revoked" || this.status === "failed") return;
+		if (this.status === "replaced") {
+			// 被另一个标签页/浏览器顶替后不自动抢回，用户点重连才抢。
+			this.backoffMs = this.options.initialBackoffMs ?? 1_000;
+			void this.connectOnce();
+			return;
+		}
 		if (this.status === "online") {
 			void this.probe();
 			return;
@@ -198,6 +219,17 @@ export class LinkSupervisor {
 						this.scheduleReconnect(this.generation);
 					}
 				} else if (event.state === "reconnecting") {
+					if (event.closeCode !== undefined) this.lastCloseCode = event.closeCode;
+					if (event.closeReason) this.lastCloseReason = event.closeReason;
+					if (event.closeCode === 4001 || event.closeReason === "Connection replaced") {
+						// relay 一房间一 mobile：另一个标签页/浏览器已接管。
+						// 自动重连只会互相顶替循环，停下来等用户手动抢回。
+						this.clearTimers();
+						this.teardownConnection();
+						this.peerOnline = false;
+						this.setStatus("replaced");
+						return;
+					}
 					// transport 已断（onClose），这条连接不会自愈，新建一条。
 					this.scheduleReconnect(this.generation);
 				}
@@ -248,7 +280,7 @@ export class LinkSupervisor {
 
 	private scheduleReconnect(generation: number): void {
 		if (generation !== this.generation || !this.device) return;
-		if (this.status === "revoked" || this.status === "failed") return;
+		if (this.status === "revoked" || this.status === "failed" || this.status === "replaced") return;
 		this.clearHandshakeTimer();
 		this.stopProbing();
 		this.teardownConnection();

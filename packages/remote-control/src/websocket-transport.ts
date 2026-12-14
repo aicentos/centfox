@@ -5,7 +5,7 @@ export interface RemoteWebSocket {
 	readonly readyState: number;
 	onopen: (() => void) | null;
 	onerror: (() => void) | null;
-	onclose: ((event: { reason?: string }) => void) | null;
+	onclose: ((event: { code?: number; reason?: string }) => void) | null;
 	onmessage: ((event: { data: unknown }) => void) | null;
 	send(data: string): void;
 	close(code?: number, reason?: string): void;
@@ -73,7 +73,7 @@ export class WebSocketRemoteTransport implements RemoteTransport {
 		socket.onmessage = (event) => this.handleMessage(event.data);
 		socket.onclose = (event) => {
 			this.stopKeepalive();
-			this.handlers?.onClose(event.reason);
+			this.handlers?.onClose(event.reason, event.code);
 		};
 		if (socket.readyState !== WEBSOCKET_OPEN) {
 			await new Promise<void>((resolve, reject) => {

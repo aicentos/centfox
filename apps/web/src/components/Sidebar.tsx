@@ -18,6 +18,7 @@ const STATUS_KEYS: Record<LinkStatus, MessageKey> = {
 	online: "statusOnline",
 	"peer-offline": "statusPeerOffline",
 	reconnecting: "statusReconnecting",
+	replaced: "statusReplaced",
 	revoked: "statusRevoked",
 	failed: "statusFailed",
 };
@@ -47,6 +48,14 @@ export function Sidebar({ t, state, onSelect, onCreate, onReconnect, onUnpair }:
 				</span>
 			</div>
 			{link.status === "peer-offline" ? <p className="muted small pad">{t.peerOfflineHint}</p> : null}
+			{link.status === "replaced" ? <p className="muted small pad">{t.replacedHint}</p> : null}
+			<p className="muted small pad diag">
+				{t.diagDeviceStatus}: {state.deviceStatusAt ? t.diagArrived : t.diagNotArrived}
+				{link.lastCloseCode !== undefined || link.lastCloseReason
+					? ` · ${t.diagLastClose}: ${link.lastCloseCode ?? ""} ${link.lastCloseReason ?? ""}`.trimEnd()
+					: ""}
+				{link.lastError ? ` · ${t.diagLastError}: ${link.lastError}` : ""}
+			</p>
 			{link.status === "revoked" ? <p className="muted small pad">{t.revokedHint}</p> : null}
 			{link.status === "failed" ? <p className="muted small pad">{t.failedHint}</p> : null}
 			{!online && link.status !== "revoked" && link.status !== "failed" ? (

@@ -213,7 +213,7 @@ export interface RemoteTransport {
 
 export interface RemoteTransportHandlers {
 	onFrame(frame: RemoteFrame): void;
-	onClose(reason?: string): void;
+	onClose(reason?: string, code?: number): void;
 }
 
 export interface RemoteIdentityKeyPair {
@@ -281,7 +281,12 @@ export interface RemoteConnectionSnapshot extends RemoteDiagnostics {
 export type RemoteConnectionEvent =
 	/** Emitted once per handshake after successfully decrypting the peer's first session frame. */
 	| { readonly type: "peer-authenticated" }
-	| { readonly type: "state"; readonly state: RemoteConnectionState }
+	| {
+			readonly type: "state";
+			readonly state: RemoteConnectionState;
+			readonly closeCode?: number;
+			readonly closeReason?: string;
+	  }
 	| { readonly type: "remote-request"; readonly request: RemoteRequest }
 	| { readonly type: "remote-event"; readonly event: RemoteEvent }
 	| { readonly type: "peer-status"; readonly online: boolean }

@@ -19,7 +19,7 @@ import {
 	readTranscriptEntries,
 } from "@centfox/remote-control";
 import { clearPairedDevice, loadPairedDevice, type PairedDevice, savePairedDevice } from "./storage";
-import { type LinkSnapshot, LinkSupervisor } from "./supervisor";
+import { type LinkConnectionFactory, type LinkSnapshot, LinkSupervisor } from "./supervisor";
 import {
 	appendLocalUserMessage,
 	applyHistory,
@@ -34,6 +34,9 @@ export interface AppState {
 	readonly device: PairedDevice | undefined;
 	readonly link: LinkSnapshot;
 	readonly deviceStatus: RemoteDeviceStatus | undefined;
+	/** device.status 最近到达时刻（诊断：区分链路通但桌面没发状态）。 */
+	readonly deviceStatusAt: number | undefined;
+	readonly lastEventAt: number | undefined;
 	readonly projects: readonly RemoteProjectSummary[];
 	readonly sessions: readonly RemoteSessionSummary[];
 	readonly sessionsLoaded: boolean;
@@ -50,6 +53,8 @@ const INITIAL_STATE: AppState = {
 	device: undefined,
 	link: { status: "idle", peerOnline: false, attempt: 0 },
 	deviceStatus: undefined,
+	deviceStatusAt: undefined,
+	lastEventAt: undefined,
 	projects: [],
 	sessions: [],
 	sessionsLoaded: false,
@@ -77,11 +82,12 @@ export class AppStore {
 	private sequenceSaveTimer: ReturnType<typeof setTimeout> | undefined;
 	private wasOnline = false;
 
-	constructor() {
+	constructor(options?: { readonly createConnection?: LinkConnectionFactory }) {
 		this.supervisor = new LinkSupervisor({
 			onRemoteEvent: (event) => this.handleRemoteEvent(event),
 			onStatus: (link) => this.handleLinkStatus(link),
 			onSequence: (sequence) => this.persistSequence(sequence),
+			createConnection: options?.createConnection,
 		});
 	}
 
@@ -144,6 +150,10 @@ export class AppStore {
 			if (this.state.activeSessionId !== sessionId) return;
 			const state = readSessionState((opened as { state?: unknown } | undefined)?.state);
 			this.setState({ sessionState: state, question: state.pendingQuestion });
+			void this.supervisor
+				.request("model.list", undefined, sessionId)
+				.then((payload) => this.setState({ models: readModelOptions(payload) }))
+				.catch(() => undefined);
 			await this.loadHistory(sessionId);
 		} catch (error) {
 			this.notice(error);
@@ -227,25 +237,40 @@ export class AppStore {
 		}
 	}
 
+	/**
+	 * 上线后拉列表：与手机端同序（先 session.list，再 project.list），
+	 * 三请求独立结算——任一超时/失败不拖垮其余，session 成功先展示。
+	 * model.list 桌面要求带 sessionId（借一个已有会话，与手机端同法），
+	 * 无会话时跳过，打开会话后再补。
+	 */
 	private async refreshAfterOnline(): Promise<void> {
+		let sessions: readonly RemoteSessionSummary[] = this.state.sessions;
 		try {
-			const [projectsPayload, sessionsPayload, modelsPayload] = await Promise.all([
-				this.supervisor.request("project.list"),
-				this.supervisor.request("session.list"),
-				this.supervisor.request("model.list"),
-			]);
-			this.setState({
-				projects: readProjectSummaries(projectsPayload),
-				sessions: sortSessions(readSessionSummaries(sessionsPayload)),
-				sessionsLoaded: true,
-				models: readModelOptions(modelsPayload),
-			});
-			// 重连后把当前会话的历史与状态对齐一遍（事件重放可能有断档）。
-			const active = this.state.activeSessionId;
-			if (active) await this.openSession(active);
+			const payload = await this.supervisor.request("session.list", { limit: 80 });
+			sessions = sortSessions(readSessionSummaries(payload));
+			this.setState({ sessions, sessionsLoaded: true });
+		} catch (error) {
+			this.setState({ sessionsLoaded: true });
+			this.notice(error);
+		}
+		try {
+			const payload = await this.supervisor.request("project.list");
+			this.setState({ projects: readProjectSummaries(payload) });
 		} catch (error) {
 			this.notice(error);
 		}
+		const borrow = sessions.find((session) => session.live) ?? sessions[0];
+		if (borrow) {
+			try {
+				const payload = await this.supervisor.request("model.list", undefined, borrow.id);
+				this.setState({ models: readModelOptions(payload) });
+			} catch {
+				// 模型列表失败不阻塞会话使用，打开会话时还会再拉。
+			}
+		}
+		// 重连后把当前会话的历史与状态对齐一遍（事件重放可能有断档）。
+		const active = this.state.activeSessionId;
+		if (active) await this.openSession(active);
 	}
 
 	private async loadHistory(sessionId: string): Promise<void> {
@@ -261,11 +286,12 @@ export class AppStore {
 	}
 
 	private handleRemoteEvent(event: RemoteEvent): void {
+		this.state = { ...this.state, lastEventAt: Date.now() };
 		const active = this.state.activeSessionId;
 		switch (event.name) {
 			case "device.status": {
 				const status = readDeviceStatus(event.payload);
-				if (status) this.setState({ deviceStatus: status });
+				if (status) this.setState({ deviceStatus: status, deviceStatusAt: Date.now() });
 				return;
 			}
 			case "session.list":
