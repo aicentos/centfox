@@ -53,6 +53,12 @@ import { Sidebar } from "./components/Sidebar";
  * 会话列表先可用。加载失败（如打开期间发了新版）降级为刷新提示，
  * 不让整页崩掉。
  */
+const DesktopView = lazy(() =>
+	import("./components/DesktopView")
+		.then((module) => ({ default: module.DesktopView }))
+		.catch(() => ({ default: SessionViewLoadFailed })),
+);
+
 const SessionView = lazy(() =>
 	import("./components/SessionView")
 		.then((module) => ({ default: module.SessionView }))
@@ -115,6 +121,7 @@ export function App() {
 	const [notifyPermission, setNotifyPermission] = useState<NotificationPermissionState>(() =>
 		notificationPermission(),
 	);
+	const [desktopOpen, setDesktopOpen] = useState(false);
 	const prevSessionsRef = useRef<readonly RemoteSessionSummary[]>([]);
 	const openNotificationsRef = useRef(new Map<string, NotificationLike>());
 	const [pwaUpdate, setPwaUpdate] = useState<PwaUpdateHandle | undefined>();
@@ -254,6 +261,7 @@ export function App() {
 				body: t[ALERT_BODY_KEYS[alert.kind]],
 				onOpen: (sessionId) => {
 					openNotificationsRef.current.delete(sessionId);
+					setDesktopOpen(false);
 					preloadSessionView();
 					setSidebar((prev) => openSessionPane(prev, mode));
 					void store.openSession(sessionId);
@@ -262,6 +270,11 @@ export function App() {
 			if (notification) openNotificationsRef.current.set(alert.sessionId, notification);
 		}
 	}, [state.sessions, state.activeSessionId, state.questionBySession, notifyEnabled, notifyPermission, mode, store]);
+
+	// 解除配对后关掉桌面视图，重新配对不自动接管画面。
+	useEffect(() => {
+		if (!state.device) setDesktopOpen(false);
+	}, [state.device]);
 
 	// 会话被打开（点通知或侧栏）后收回它的通知，不留过期提醒。
 	useEffect(() => {
@@ -327,6 +340,7 @@ export function App() {
 				lang={lang}
 				state={state}
 				onSelect={(sessionId) => {
+					setDesktopOpen(false);
 					// 与 session.open RPC 并行拉分包，不等历史回来才开始。
 					preloadSessionView();
 					setSidebar((prev) => openSessionPane(prev, mode));
@@ -347,6 +361,11 @@ export function App() {
 				onToggleLang={() => setLang(lang === "zh" ? "en" : "zh")}
 				notifyState={notificationToggleState(notifyEnabled, notifyPermission)}
 				onToggleNotify={() => void toggleNotifications()}
+				desktopOpen={desktopOpen}
+				onOpenDesktop={() => {
+					setDesktopOpen(true);
+					setSidebar((prev) => openSessionPane(prev, mode));
+				}}
 			/>
 			{visibility === "drawer-open" ? (
 				<button
@@ -361,7 +380,10 @@ export function App() {
 					type="button"
 					className="floating-toggle back"
 					aria-label={t.backToSessions}
-					onClick={() => setSidebar((prev) => backToList(prev))}
+					onClick={() => {
+						setDesktopOpen(false);
+						setSidebar((prev) => backToList(prev));
+					}}
 				>
 					<ArrowLeft size={17} aria-hidden />
 					<span>{t.sessions}</span>
@@ -378,7 +400,17 @@ export function App() {
 					<PanelLeftOpen size={17} aria-hidden />
 				</button>
 			) : null}
-			{state.activeSessionId ? (
+			{desktopOpen ? (
+				<Suspense
+					fallback={
+						<section className="session-view empty" aria-busy="true">
+							<p className="muted">{t.desktopConnecting}</p>
+						</section>
+					}
+				>
+					<DesktopView t={t} state={state} store={store} onClose={() => setDesktopOpen(false)} />
+				</Suspense>
+			) : state.activeSessionId ? (
 				<Suspense
 					fallback={
 						<section className="session-view empty" aria-busy="true">

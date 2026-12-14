@@ -77,7 +77,9 @@ export function createRelayConnection(device: PairedDevice, resumeFrom: number, 
 		deviceId: device.deviceId,
 		deviceName: webDeviceName(userAgent),
 		clientKind: "web",
-		capabilities: { chat: true, sessionRead: true },
+		// screen: true 让桌面按需捕获（只在 screen.subscribe 期间录屏）；
+		// 不声明的话桌面会为这个配对全程推流，隐私与电量都吃亏。
+		capabilities: { chat: true, sessionRead: true, screen: true },
 		identity: identityKeyPairFromSecret(fromBase64Url(device.identitySecretKey)),
 		expectedPeerIdentityKey: decodePublicKey(device.desktopIdentityKey, "desktopIdentityKey"),
 		resumeFrom,

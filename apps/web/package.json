@@ -2,6 +2,7 @@
 	"dependencies": {
 		"@centfox/markdown": "workspace:*",
 		"@centfox/remote-control": "workspace:*",
+		"@centfox/remote-desktop": "workspace:*",
 		"lucide-react": "^1.27.0",
 		"react": "^19.1.1",
 		"react-dom": "^19.1.1"

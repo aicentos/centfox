@@ -1302,3 +1302,139 @@ select:focus {
 	border-color: var(--signal);
 	z-index: 45;
 }
+
+/* ---------- 远程桌面 ---------- */
+
+.desktop-entry {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0.2rem 0.9rem 0.6rem;
+	padding: 0.55rem 0.7rem;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	color: var(--fg);
+	text-align: left;
+}
+
+.desktop-entry:hover:not(:disabled) {
+	background: var(--surface-2);
+}
+
+.desktop-entry.active {
+	border-color: var(--signal);
+	background: rgba(255, 90, 42, 0.12);
+}
+
+.notify-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	white-space: nowrap;
+}
+
+.desktop-view .session-head-title strong {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.desktop-tool {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 40px;
+	min-height: 40px;
+	flex: none;
+}
+
+.desktop-banner {
+	margin: 0;
+	padding: 0.55rem 1.2rem;
+	background: rgba(210, 153, 34, 0.14);
+	color: var(--fg);
+	font-size: 0.9em;
+}
+
+.desktop-frame {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	background: #000;
+	overflow: hidden;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.desktop-frame:focus-within {
+	outline: 2px solid var(--signal);
+	outline-offset: -2px;
+}
+
+.desktop-video {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	display: block;
+	pointer-events: none;
+}
+
+/* 键盘/IME 入口：透明且不挡指针，聚焦后接收按键与组字。 */
+.desktop-key-input {
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 2px;
+	height: 2px;
+	padding: 0;
+	border: none;
+	opacity: 0;
+	pointer-events: none;
+	resize: none;
+}
+
+.desktop-overlay {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-content: center;
+	justify-items: center;
+	gap: 1rem;
+	padding: 1.5rem;
+	text-align: center;
+	color: #ececec;
+	background: rgba(0, 0, 0, 0.55);
+}
+
+.desktop-overlay p {
+	margin: 0;
+	max-width: 520px;
+	line-height: 1.6;
+}
+
+.desktop-foot {
+	padding: 0.6rem 1.2rem calc(0.8rem + env(safe-area-inset-bottom));
+	border-top: 1px solid var(--line-soft);
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+}
+
+.desktop-foot p {
+	margin: 0;
+}
+
+@media (max-width: 767px) {
+	.desktop-entry {
+		min-height: 44px;
+	}
+
+	.desktop-foot {
+		padding: 0.5rem 0.9rem calc(0.6rem + env(safe-area-inset-bottom));
+	}
+
+	.desktop-banner {
+		padding: 0.5rem 0.9rem;
+	}
+}
