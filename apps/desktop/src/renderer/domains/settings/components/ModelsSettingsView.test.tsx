@@ -19,6 +19,9 @@ vi.mock("./PresetProvidersSection", () => ({
 vi.mock("./ModelsProvidersSection", () => ({
 	ModelsProvidersSection: () => <section data-testid="model-settings-section">providers</section>,
 }));
+vi.mock("./ProviderConfigTransferSection", () => ({
+	ProviderConfigTransferSection: () => <section data-testid="model-settings-section">provider-transfer</section>,
+}));
 vi.mock("./ModelTransportSettingsSection", () => ({
 	ModelTransportSettingsSection: () => <section data-testid="model-settings-section">transport</section>,
 }));
@@ -37,6 +40,7 @@ describe("ModelsSettingsView", () => {
 			"default-model",
 			"preset-providers",
 			"providers",
+			"provider-transfer",
 			"transport",
 		]);
 	});
