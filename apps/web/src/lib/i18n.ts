@@ -55,6 +55,13 @@ const zh = {
 	unpairConfirm: "解除后这个浏览器将无法再操控桌面，需要重新配对。桌面端设备列表里的记录需在桌面设置里删除。",
 	linkPairTitle: "用授权链接重新配对？",
 	linkPairConfirm: "这个浏览器已配对一台桌面。继续将解除现有配对，并用链接里的连接码配对新的桌面。",
+	migrateTitle: "新地址已启用",
+	migrateHint:
+		"Web 版已搬到 app.centfox.aicentos.com。点「迁移配对」把这台浏览器的配对带过去，无需重新配对；链接含凭据，不要分享。",
+	migrateAction: "迁移配对",
+	migrateDismiss: "稍后再说",
+	migrateConfirmTitle: "导入迁移的配对？",
+	migrateConfirm: "这个浏览器已配对一台桌面。继续将用迁移过来的配对替换现有配对。",
 	cancel: "取消",
 	confirm: "确定",
 	sessions: "会话",
@@ -186,6 +193,13 @@ const en: Record<MessageKey, string> = {
 	linkPairTitle: "Re-pair with this link?",
 	linkPairConfirm:
 		"This browser is already paired with a desktop. Continuing unpairs it and pairs with the desktop from the link.",
+	migrateTitle: "New address is live",
+	migrateHint:
+		'The web app moved to app.centfox.aicentos.com. Choose "Migrate pairing" to carry this browser\'s pairing over without re-pairing. The link contains credentials — do not share it.',
+	migrateAction: "Migrate pairing",
+	migrateDismiss: "Later",
+	migrateConfirmTitle: "Import the migrated pairing?",
+	migrateConfirm: "This browser is already paired with a desktop. Continuing replaces it with the migrated pairing.",
 	cancel: "Cancel",
 	confirm: "Confirm",
 	sessions: "Sessions",

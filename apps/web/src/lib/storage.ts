@@ -2,7 +2,7 @@
  * 配对凭据的浏览器存储。
  *
  * 安全前提（方案文档「凭据存储是最大安全面」）：本应用部署在独立 origin
- * app.aicentos.com、严格 CSP、零第三方脚本。identity 私钥与 mobileSecret
+ * app.centfox.aicentos.com（旧 app.aicentos.com 兼容期双绑）、严格 CSP、零第三方脚本。identity 私钥与 mobileSecret
  * 是长期凭据，XSS 即等于完整冒充这台设备，直到桌面端解除配对——所以
  * 「记住」走 localStorage 的同时必须提供「不记住」走 sessionStorage
  * （关页即弃）。凭据永不进 URL 与日志。
@@ -44,7 +44,7 @@ function browserStores(): PairingStores {
 	return { persistent: window.localStorage, session: window.sessionStorage };
 }
 
-function parsePairedDevice(raw: string | null): PairedDevice | undefined {
+export function parsePairedDevice(raw: string | null): PairedDevice | undefined {
 	if (!raw) return undefined;
 	try {
 		const value: unknown = JSON.parse(raw);
