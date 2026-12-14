@@ -5,6 +5,7 @@ import {
 	filterVisibleSettingsTabs,
 	groupVisibleSettingsTabs,
 	SETTINGS_SECTIONS,
+	SETTINGS_TAB_GROUPS,
 	SETTINGS_TABS,
 	type SettingsTabVisibilityContext,
 } from "./registry";
@@ -98,5 +99,20 @@ describe("设置标题文案", () => {
 			expect(lookup(enSettings, tab.labelKey), `en/settings.json 缺少 ${tab.labelKey}`).toBeTypeOf("string");
 			expect(lookup(zhSettings, tab.labelKey), `zh/settings.json 缺少 ${tab.labelKey}`).toBeTypeOf("string");
 		}
+	});
+
+	it("每个侧栏分组标题的 labelKey 在中英文案里都有译文", () => {
+		for (const group of SETTINGS_TAB_GROUPS) {
+			expect(lookup(enSettings, group.labelKey), `en/settings.json 缺少 ${group.labelKey}`).toBeTypeOf("string");
+			expect(lookup(zhSettings, group.labelKey), `zh/settings.json 缺少 ${group.labelKey}`).toBeTypeOf("string");
+		}
+	});
+
+	// 注册表 label 会被插件导航目录与审批兜底直接展示；account 的侧栏文案中英
+	// 都是品牌名 Aicentos Key，注册表若写成通用词（如「账户」）两处叫法就会漂移。
+	it("account 的注册表 label 与侧栏文案一致", () => {
+		const account = SETTINGS_TABS.find((tab) => tab.key === "account");
+		expect(account?.label).toBe(lookup(zhSettings, "tabAccount"));
+		expect(account?.label).toBe(lookup(enSettings, "tabAccount"));
 	});
 });
