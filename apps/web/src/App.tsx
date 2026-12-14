@@ -192,6 +192,7 @@ export function App() {
 		<div className={`layout sidebar-${visibility}${showFloatingToggle ? " has-floating-toggle" : ""}`}>
 			<Sidebar
 				t={t}
+				lang={lang}
 				state={state}
 				onSelect={(sessionId) => {
 					// 与 session.open RPC 并行拉分包，不等历史回来才开始。
@@ -199,9 +200,9 @@ export function App() {
 					setSidebar((prev) => openSessionPane(prev, mode));
 					void store.openSession(sessionId);
 				}}
-				onCreate={() => {
+				onCreate={(projectCwd) => {
 					preloadSessionView();
-					void store.createSession().catch(() => undefined);
+					void store.createSession(projectCwd).catch(() => undefined);
 				}}
 				onReconnect={() => store.reconnectNow()}
 				onTakeoverTab={() => store.takeoverTab()}
