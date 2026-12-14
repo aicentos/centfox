@@ -317,7 +317,7 @@ The documentation site also publishes [`llms.txt`](https://centfox.aicentos.com/
 
 Centfox also builds on work from the wider open-source ecosystem, including pi, Codex CLI, MCP, Electron, React, Bun, models.dev, and the projects listed in [`NOTICE`](NOTICE). The complete third-party inventory and original notices live there.
 
-Open Astravia is licensed under [Apache-2.0](LICENSE). The Centfox repository is private.
+Centfox is licensed under [Apache-2.0](LICENSE) (upstream attribution in [`NOTICE`](NOTICE)), and its repository is public at [github.com/aicentos/centfox](https://github.com/aicentos/centfox).
 
 - **Friends & Links:** [LINUX DO](https://linux.do/) — a Chinese community for technology enthusiasts.
 

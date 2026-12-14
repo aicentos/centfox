@@ -37,9 +37,9 @@
 查看与撤销（需要仓库管理员权限，`gh` 需要 `repo` scope）：
 
 ```bash
-gh api repos/maomaochong-ai/open-astravia/branches/dev/protection
-gh api repos/maomaochong-ai/open-astravia/branches/main/protection
-gh api -X DELETE repos/maomaochong-ai/open-astravia/branches/main/protection
+gh api repos/aicentos/centfox/branches/dev/protection
+gh api repos/aicentos/centfox/branches/main/protection
+gh api -X DELETE repos/aicentos/centfox/branches/main/protection
 ```
 
 ## PR 约定检查（`PR conventions`）

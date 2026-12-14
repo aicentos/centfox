@@ -98,7 +98,7 @@ export const messages = {
 		optional: "可选入口",
 		websiteDescription: "产品介绍与下载",
 		downloadDescription: "Windows / macOS / Linux 安装包",
-		githubDescription: "上游项目 Open Astravia",
+		githubDescription: "Centfox 开源仓库（基于上游 Open Astravia）",
 		markdownDescription: "将文档路径末尾的斜杠换成 `.md`，或发送 `Accept: text/markdown` 请求。",
 	},
 	en: {
@@ -123,7 +123,7 @@ export const messages = {
 		optional: "Optional",
 		websiteDescription: "Product information and downloads",
 		downloadDescription: "Windows / macOS / Linux installers",
-		githubDescription: "Upstream project Open Astravia",
+		githubDescription: "Centfox open-source repository (based on upstream Open Astravia)",
 		markdownDescription: "Replace the trailing slash with `.md` or request `Accept: text/markdown`.",
 	},
 } satisfies Record<DocsLanguage, DocsMessages>;
