@@ -20,7 +20,8 @@ function walk(dir: string): string[] {
 
 /** 页面是组件，所以引用来源是 src 下的 tsx/ts 与样式表。 */
 function readSources(): { files: string[]; text: string } {
-	const files = [join(ROOT, "index.html"), ...walk(join(ROOT, "src")).filter((path) => /\.(tsx?|css)$/.test(path))];
+	// discovery.ts 在构建时生成 OG 等 meta，og.png 只在那里被引用，也算引用来源。
+	const files = [join(ROOT, "index.html"), join(ROOT, "discovery.ts"), ...walk(join(ROOT, "src")).filter((path) => /\.(tsx?|css)$/.test(path))];
 	return { files, text: files.map((path) => readFileSync(path, "utf8")).join("\n") };
 }
 

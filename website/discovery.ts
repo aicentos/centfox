@@ -36,7 +36,8 @@ export function renderPage(template: string, path: RoutePath) {
 	const page = pageInfo(path, "zh");
 	const title = escape(page.title);
 	const description = escape(page.description);
-	const image = SITE_URL + "/mascot/hero.webp";
+	// OG/Twitter 分享图用 1200×630 PNG（webp 部分平台不认）；hero.webp 仍作站内展示图。
+	const image = SITE_URL + "/og.png";
 	const metadata = [
 		'<title>' + title + '</title>',
 		'<meta name="description" content="' + description + '">',
@@ -50,6 +51,10 @@ export function renderPage(template: string, path: RoutePath) {
 		'<meta property="og:type" content="website">',
 		'<meta property="og:site_name" content="Centfox">',
 		'<meta name="twitter:card" content="summary_large_image">',
+		'<meta property="og:image:width" content="1200">',
+		'<meta property="og:image:height" content="630">',
+		'<meta property="og:image:type" content="image/png">',
+		'<meta property="og:image:alt" content="Centfox — 一把 Key，跑遍所有大模型">',
 		...Object.entries({ title, description, image }).flatMap(([key, value]) => [
 			'<meta property="og:' + key + '" content="' + value + '">',
 			'<meta name="twitter:' + key + '" content="' + value + '">',
