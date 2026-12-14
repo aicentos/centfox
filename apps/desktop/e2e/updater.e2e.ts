@@ -46,8 +46,9 @@ describe("Centfox Desktop packaged updater", () => {
 		expect(currentVersion).toMatch(/^\d+\.\d+\.\d+(-\d+)?$/);
 
 		await focusMainRenderer();
+		// 检查更新入口在「关于」页（AboutSettings），不在通用页。
 		await browser.execute(() => {
-			window.location.hash = "/settings/general";
+			window.location.hash = "/settings/about";
 		});
 		const checkButton = await $('[data-testid="updater-check"]');
 		await checkButton.waitForDisplayed({ timeout: UPDATE_TIMEOUT_MS });
