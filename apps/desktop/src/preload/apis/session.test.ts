@@ -19,13 +19,7 @@ describe("createSessionApi trace propagation", () => {
 			"conversation",
 			traceContext,
 		);
-		expect(invoke).toHaveBeenNthCalledWith(
-			2,
-			"centfox:session:prompt",
-			"session-1",
-			{ text: "hello" },
-			traceContext,
-		);
+		expect(invoke).toHaveBeenNthCalledWith(2, "centfox:session:prompt", "session-1", { text: "hello" }, traceContext);
 	});
 
 	it("exposes MCP Task snapshot, cancellation and cleanup channels", async () => {

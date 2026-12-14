@@ -53,12 +53,7 @@ describe("createPluginsApi settings events", () => {
 			"target",
 			"C:/plugin-project",
 		);
-		expect(harness.invoke).toHaveBeenNthCalledWith(
-			6,
-			"centfox:plugins:dev-watch-stop",
-			"official-session",
-			"target",
-		);
+		expect(harness.invoke).toHaveBeenNthCalledWith(6, "centfox:plugins:dev-watch-stop", "official-session", "target");
 	});
 
 	it("multiplexes more than ten subscribers through one IPC listener", () => {

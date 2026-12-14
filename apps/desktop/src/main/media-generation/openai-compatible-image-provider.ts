@@ -1,10 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type {
-	MediaDimensions,
-	MediaFailure,
-	MediaGenerationMode,
-	MediaProviderJob,
-} from "@centfox-org/capability-sdk";
+import type { MediaDimensions, MediaFailure, MediaGenerationMode, MediaProviderJob } from "@centfox-org/capability-sdk";
 import { MEDIA_PROTOCOL_VERSION } from "@centfox-org/capability-sdk";
 import type { MediaArtifactStore } from "./media-artifact-store.js";
 import type { MediaHostProviderSubmitInput, MediaProviderRegistration } from "./media-provider-registry.js";

@@ -57,9 +57,7 @@ describe("file explorer plugin contributions", () => {
 			size: 0,
 			modifiedAt: 1,
 		};
-		expect(matchesFileExplorerWhen(bundle, { resourceType: "directory", extensions: ["centfox-design"] })).toBe(
-			true,
-		);
+		expect(matchesFileExplorerWhen(bundle, { resourceType: "directory", extensions: ["centfox-design"] })).toBe(true);
 		expect(matchesFileExplorerWhen(bundle, { extensions: ["centfox-design"] })).toBe(true);
 		expect(matchesFileExplorerWhen(bundle, { extensions: ["centfox-designz"] })).toBe(false);
 		// 显式要文件的匹配器不受影响。

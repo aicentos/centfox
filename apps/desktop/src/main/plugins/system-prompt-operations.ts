@@ -1,7 +1,4 @@
-import type {
-	AgentPluginRuntimeEffect,
-	AgentPluginSystemPromptInvocation,
-} from "@centfox/coding-agent/plugin-runtime";
+import type { AgentPluginRuntimeEffect, AgentPluginSystemPromptInvocation } from "@centfox/coding-agent/plugin-runtime";
 import type {
 	InstalledPlugin,
 	PluginDynamicSystemPromptOperation,

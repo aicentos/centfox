@@ -29,9 +29,7 @@ export function createPluginServiceApi(
 		getStatus: (serviceId) =>
 			invoke(() => window.centfox.plugins.getServiceStatus(capabilitySessionId, assertDeclared(serviceId))),
 		install: (serviceId, artifacts) =>
-			invoke(() =>
-				window.centfox.plugins.installService(capabilitySessionId, assertDeclared(serviceId), artifacts),
-			),
+			invoke(() => window.centfox.plugins.installService(capabilitySessionId, assertDeclared(serviceId), artifacts)),
 		start: (serviceId) =>
 			invoke(() => window.centfox.plugins.startService(capabilitySessionId, assertDeclared(serviceId))),
 		stop: (serviceId) =>
@@ -59,9 +57,7 @@ export function createPluginServiceApi(
 				),
 			),
 		reportReady: (serviceId, ready) =>
-			invoke(() =>
-				window.centfox.plugins.reportServiceReady(capabilitySessionId, assertDeclared(serviceId), ready),
-			),
+			invoke(() => window.centfox.plugins.reportServiceReady(capabilitySessionId, assertDeclared(serviceId), ready)),
 		onStatusChange: (listener): Disposable => {
 			assertActive();
 			const unsubscribe = window.centfox.plugins.onServiceStatusChanged((event) => {

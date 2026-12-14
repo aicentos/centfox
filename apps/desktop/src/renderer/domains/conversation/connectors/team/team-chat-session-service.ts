@@ -123,8 +123,7 @@ async function createTeamChatSessionInternal(
 	if (document && !document.teams.some((team) => team.id === teamId)) {
 		throw new Error(`Agent team not found: ${teamId}`);
 	}
-	const createSessionRecord =
-		window.centfox.agentTeams.createSessionRecord ?? window.centfox.agentTeams.createSession;
+	const createSessionRecord = window.centfox.agentTeams.createSessionRecord ?? window.centfox.agentTeams.createSession;
 	const snapshot = await createSessionRecord(teamId);
 	const storageKey = `${SESSION_STORAGE_PREFIX}${teamId}`;
 	window.localStorage.setItem(storageKey, JSON.stringify(toReference(snapshot)));

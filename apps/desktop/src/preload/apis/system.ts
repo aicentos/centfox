@@ -230,8 +230,7 @@ export function createSystemApi(
 			hasAuth: (serverName) => ipc.invoke("centfox:mcp:has-auth", serverName),
 			authStatus: (serverNames) => ipc.invoke("centfox:mcp:auth-status", serverNames),
 			getSetupLoginStatus: (serverName) => ipc.invoke("centfox:mcp:get-setup-login-status", serverName),
-			startSetupLogin: (serverName, requestId) =>
-				ipc.invoke("centfox:mcp:start-setup-login", serverName, requestId),
+			startSetupLogin: (serverName, requestId) => ipc.invoke("centfox:mcp:start-setup-login", serverName, requestId),
 			cancelSetupLogin: (requestId) => ipc.invoke("centfox:mcp:cancel-setup-login", requestId),
 			clearSetupLogin: (serverName) => ipc.invoke("centfox:mcp:clear-setup-login", serverName),
 		},

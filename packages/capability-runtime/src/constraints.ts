@@ -1,8 +1,4 @@
-import {
-	CAPABILITY_CONSTRAINT_KINDS,
-	type CapabilityConstraint,
-	type CapabilityId,
-} from "@centfox-org/capability-sdk";
+import { CAPABILITY_CONSTRAINT_KINDS, type CapabilityConstraint, type CapabilityId } from "@centfox-org/capability-sdk";
 
 export interface CapabilityConstraintEvaluation {
 	readonly capabilityId: CapabilityId;

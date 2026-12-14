@@ -284,9 +284,9 @@ describe("离屏截图的 pixelRatio", () => {
 		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey, pixelRatio: 4 });
 		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey });
 		hooks.loadFails = true;
-		await expect(
-			capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey, pixelRatio: 4 }),
-		).rejects.toThrow("ERR_CONNECTION_REFUSED");
+		await expect(capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey, pixelRatio: 4 })).rejects.toThrow(
+			"ERR_CONNECTION_REFUSED",
+		);
 		hooks.loadFails = false;
 		await capturePluginOffscreen("centfox-ui-design", { ...base, sessionKey });
 		const [first, second] = hooks.created;

@@ -77,11 +77,9 @@ export function useRuntimeConfigurationModel(): RuntimeConfigurationModel {
 
 	const update = (configurationId: string, path: readonly string[], value: RuntimeConfigurationJsonValue): void => {
 		setCatalog((current) => (current ? patchCatalog(current, configurationId, path, value) : current));
-		void window.centfox.runtimeConfiguration
-			.set(configurationId, setAtPath({}, path, value))
-			.then(setCatalog, () => {
-				void window.centfox.runtimeConfiguration.list().then(setCatalog);
-			});
+		void window.centfox.runtimeConfiguration.set(configurationId, setAtPath({}, path, value)).then(setCatalog, () => {
+			void window.centfox.runtimeConfiguration.list().then(setCatalog);
+		});
 		recordSettingsUsage({
 			tab: "agent",
 			action: "changed",
