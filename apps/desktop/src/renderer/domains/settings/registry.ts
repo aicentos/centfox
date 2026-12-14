@@ -78,7 +78,9 @@ export interface SettingsSectionRegistration {
 export const SETTINGS_TABS: readonly SettingsTabRegistration[] = [
 	{
 		key: "account",
-		label: "账户",
+		// 与侧栏文案 tabAccount（中英均为 Aicentos Key）保持一致：
+		// 注册表 label 会被插件导航目录与审批兜底直接展示，不能和侧栏叫法两样。
+		label: "Aicentos Key",
 		labelKey: "tabAccount",
 		icon: "icon-[mdi--account-outline]",
 		iconBackgroundClass: "bg-settings-icon-1",
@@ -144,7 +146,7 @@ export const SETTINGS_TABS: readonly SettingsTabRegistration[] = [
 	},
 	{
 		key: "context",
-		label: "Agent配置",
+		label: "Agent 配置",
 		labelKey: "tabContext",
 		icon: "icon-[mdi--robot-outline]",
 		iconBackgroundClass: "bg-settings-icon-1",
