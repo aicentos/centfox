@@ -296,7 +296,7 @@ bun run test:changed             # tests affected by the current diff
 
 Pull requests target the **`centfox`** branch (`main` is a clean upstream mirror). The contribution map, test expectations, and review bar are in [`CONTRIBUTING.md`](CONTRIBUTING.md). Architecture and Agent collaboration rules are in [`AGENTS.md`](AGENTS.md).
 
-For feedback, [contact Aicentos](mailto:hello@centfox.aicentos.com).
+For feedback, [contact Aicentos](mailto:aicentos.ai@gmail.com).
 
 ## Documentation
 

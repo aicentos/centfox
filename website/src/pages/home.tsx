@@ -18,16 +18,28 @@ import { Journey } from "./home-journey";
 
 /* ---------- 数据 ---------- */
 
+/** 服务商图标黑底/白底各备一份，随主题换图，避免深浅主题下出现突兀的黑块或白块。
+ *  src 用于深色主题，lightSrc 用于浅色主题；本身是彩色底的只有一份。 */
 const PROVIDERS = [
-	{ src: "/download/openai.webp", alt: "OpenAI" },
-	{ src: "/download/ollama.webp", alt: "Ollama" },
-	{ src: "/download/kimi.webp", alt: "Kimi" },
-	{ src: "/download/grok.webp", alt: "Grok" },
+	{ src: "/download/openai.webp", lightSrc: "/download/openai-light.webp", alt: "OpenAI" },
+	{ src: "/download/ollama-dark.webp", lightSrc: "/download/ollama.webp", alt: "Ollama" },
+	{ src: "/download/kimi.webp", lightSrc: "/download/kimi-light.webp", alt: "Kimi" },
+	{ src: "/download/grok.webp", lightSrc: "/download/grok-light.webp", alt: "Grok" },
 	{ src: "/download/mistral.webp", alt: "Mistral" },
-	{ src: "/download/doubao.webp", alt: "豆包" },
+	{ src: "/download/doubao-dark.webp", lightSrc: "/download/doubao.webp", alt: "豆包" },
 	{ src: "/download/minimax.webp", alt: "MiniMax" },
-	{ src: "/download/zai.webp", alt: "Z.ai" },
+	{ src: "/download/zai.webp", lightSrc: "/download/zai-light.webp", alt: "Z.ai" },
 ];
+
+function ProviderLogo({ src, lightSrc, alt }: { src: string; lightSrc?: string; alt: string }) {
+	if (!lightSrc) return <img src={src} width="26" height="26" alt={alt} loading="lazy" />;
+	return (
+		<>
+			<img className="provider-img provider-img--dark" src={src} width="26" height="26" alt={alt} loading="lazy" />
+			<img className="provider-img provider-img--light" src={lightSrc} width="26" height="26" alt={alt} loading="lazy" />
+		</>
+	);
+}
 
 const PROMISES = [
 	{
@@ -220,14 +232,14 @@ function Hero() {
 								<ul className="provider-strip">
 									{PROVIDERS.map((p) => (
 										<li key={p.alt}>
-											<img src={p.src} width="26" height="26" alt={p.alt} loading="lazy" />
+											<ProviderLogo {...p} />
 										</li>
 									))}
 								</ul>
 								<ul className="provider-strip" aria-hidden="true">
 									{PROVIDERS.map((p) => (
 										<li key={`${p.alt}-dup`}>
-											<img src={p.src} width="26" height="26" alt="" loading="lazy" />
+											<ProviderLogo {...p} alt="" />
 										</li>
 									))}
 								</ul>

@@ -15,7 +15,7 @@ export const site = {
 	githubUrl: "https://github.com/maomaochong-ai/open-astravia",
 	// Feedback address shared by the sidebar and the homepage footer. Content
 	// files read it through `CommunityInvite` instead of hardcoding the link.
-	communityUrl: "mailto:hello@centfox.aicentos.com",
+	communityUrl: "mailto:aicentos.ai@gmail.com",
 	logoPath: "/images/centfox-app-icon.webp",
 	ogImagePath: "/opengraph-image/",
 	applicationCategory: "DeveloperApplication",

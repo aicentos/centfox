@@ -142,7 +142,7 @@ describe("设置页「关于」", () => {
 		expect(openExternal).toHaveBeenCalledTimes(3);
 		expect(openExternal.mock.calls.map(([url]) => url)).toEqual([
 			"https://centfox.aicentos.com/docs",
-			"mailto:hello@centfox.aicentos.com",
+			"mailto:aicentos.ai@gmail.com",
 			"https://centfox.aicentos.com/download",
 		]);
 	});

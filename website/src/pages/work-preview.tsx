@@ -16,7 +16,8 @@ export function WorkPreview() {
 			result: <>
 				<h3>{zh ? "自然搜索" : "Organic search"} <strong>+32%</strong></h3>
 				<p>{zh ? "季度订单从 1,250 单增至 1,650 单，增幅居首。" : "Orders rose from 1,250 to 1,650, the fastest growth across channels."}</p>
-				<img className="appshot__img" src="/app/app-dark.webp" width="920" height="360" alt={zh ? "自然搜索订单走势" : "Organic search order trend"} />
+				<img className="appshot__img appshot__img--dark" src="/app/app-dark.webp" width="920" height="360" alt={zh ? "自然搜索订单走势" : "Organic search order trend"} />
+				<img className="appshot__img appshot__img--light" src="/app/app-light.webp" width="920" height="360" alt={zh ? "自然搜索订单走势" : "Organic search order trend"} />
 				<div className="chart-labels">
 					{["Jan", "Feb", "Mar", "Apr", "May", "Jun"].map((month, index) => (
 						<span key={month}>{zh ? `${index + 1}月` : month}</span>

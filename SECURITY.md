@@ -8,7 +8,7 @@ This repository is the Centfox client. Security fixes land on the `centfox` bran
 
 **Do not open a public GitHub issue** for a security report.
 
-[Contact Aicentos privately](mailto:hello@centfox.aicentos.com) to coordinate a secure way to share details.
+[Contact Aicentos privately](mailto:aicentos.ai@gmail.com) to coordinate a secure way to share details.
 
 Please include:
 

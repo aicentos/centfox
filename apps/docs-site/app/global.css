@@ -454,3 +454,20 @@
 		transition-duration: 0.01ms !important;
 	}
 }
+
+/*
+ * 双主题配图（figures.tsx 的 ThemeImage）。
+ * 默认显示浅色图、隐藏深色图；文档站进入 .dark 后反转。
+ * 用 !important 是因为 MediaFrame 的 `[&_img]:block` 会把 display 固定成 block。
+ */
+.centfox-theme-dark {
+	display: none !important;
+}
+
+.dark .centfox-theme-light {
+	display: none !important;
+}
+
+.dark .centfox-theme-dark {
+	display: block !important;
+}

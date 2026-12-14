@@ -101,7 +101,7 @@ If you are unsure, open a Discussion before writing the code.
 
 ## Security
 
-Report vulnerabilities privately via [email](mailto:hello@centfox.aicentos.com). Do not file a public issue. Details in [`SECURITY.md`](SECURITY.md).
+Report vulnerabilities privately via [email](mailto:aicentos.ai@gmail.com). Do not file a public issue. Details in [`SECURITY.md`](SECURITY.md).
 
 ---
 

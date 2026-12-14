@@ -101,7 +101,7 @@ PR 请发到 **`centfox`**，不要发到 `main`。`centfox` 是承载全部 Cen
 
 ## 安全
 
-漏洞请通过 [邮件](mailto:hello@centfox.aicentos.com) 私下报告，不要开公开 Issue。详见 [`SECURITY.md`](SECURITY.md)。
+漏洞请通过 [邮件](mailto:aicentos.ai@gmail.com) 私下报告，不要开公开 Issue。详见 [`SECURITY.md`](SECURITY.md)。
 
 ---
 

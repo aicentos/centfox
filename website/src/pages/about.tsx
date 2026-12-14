@@ -131,7 +131,7 @@ export function AboutPage() {
 						<Link to="/download" className="btn btn--solid btn--lg">
 							{zh ? "下载客户端" : "Download"}
 						</Link>
-						<ExternalLink href="mailto:hello@centfox.aicentos.com" className="link-arrow">
+						<ExternalLink href="mailto:aicentos.ai@gmail.com" className="link-arrow">
 							{zh ? "联系我们" : "Contact us"}
 							<span>
 								<Icon.Arrow />
