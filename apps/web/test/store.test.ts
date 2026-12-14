@@ -317,3 +317,18 @@ describe("AppStore 发送队列与断线体验", () => {
 		expect(store.getState().notice).toMatchObject({ kind: "transport-closed" });
 	});
 });
+
+describe("AppStore 文件预览门控", () => {
+	it("无 fileRead 标志或无活动会话时不发 file.* 请求", async () => {
+		const connection = new FakeConnection();
+		const store = new AppStore({ createConnection: () => connection });
+		store.pair(device);
+		connection.listener?.({ type: "state", state: "online" });
+		await vi.waitFor(() => expect(store.getState().sessionsLoaded).toBe(true));
+		expect(store.canReadFiles).toBe(false);
+		expect(await store.listFiles()).toBeUndefined();
+		expect(await store.statFile("a.txt")).toBeUndefined();
+		expect(await store.readFile("a.txt")).toBeUndefined();
+		expect(connection.calls.some((c) => c.method.startsWith("file."))).toBe(false);
+	});
+});

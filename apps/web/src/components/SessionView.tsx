@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { ChevronDown, RotateCcw, Send, Square, Wrench, X } from "lucide-react";
+import { ChevronDown, FolderOpen, RotateCcw, Send, Square, Wrench, X } from "lucide-react";
 import { LazyMarkdown } from "./LazyMarkdown";
+import { FileDrawer } from "./FileDrawer";
+import { extractFilePaths } from "../lib/files";
 import type {
 	RemoteQuestionAnswer,
 	RemoteToolCallSummary,
@@ -19,6 +21,8 @@ interface SessionViewProps {
 
 export function SessionView({ t, state, store }: SessionViewProps) {
 	const scrollRef = useRef<HTMLDivElement>(null);
+	// 文件抽屉：undefined=关闭，{path:undefined}=浏览根目录，{path}=直达预览。
+	const [fileTarget, setFileTarget] = useState<{ path?: string } | undefined>();
 	const { transcript, sessionState, activeSessionId } = state;
 	const running = sessionState?.status === "running" || sessionState?.status === "thinking";
 
@@ -54,6 +58,15 @@ export function SessionView({ t, state, store }: SessionViewProps) {
 							: ""}
 					</span>
 				</div>
+				<button
+					type="button"
+					className="ghost files-btn"
+					disabled={!store.canReadFiles}
+					title={store.canReadFiles ? t.files : t.filesUnavailable}
+					onClick={() => setFileTarget({})}
+				>
+					<FolderOpen size={15} aria-hidden /> {t.files}
+				</button>
 				<ModelPicker t={t} state={state} store={store} />
 			</header>
 
@@ -78,6 +91,7 @@ export function SessionView({ t, state, store }: SessionViewProps) {
 						t={t}
 						store={store}
 						canFetchFull={state.deviceStatus?.toolResult === true}
+						onOpenFile={store.canReadFiles ? (path) => setFileTarget({ path }) : undefined}
 						queued={state.outbox.find((item) => `local-${item.id}` === entry.id)}
 					/>
 				))}
@@ -114,6 +128,15 @@ export function SessionView({ t, state, store }: SessionViewProps) {
 				{sessionState?.error ? <SessionError t={t} message={sessionState.error.message} /> : null}
 			</div>
 
+			{fileTarget ? (
+				<FileDrawer
+					key={fileTarget.path ?? "browse"}
+					t={t}
+					store={store}
+					initialPath={fileTarget.path}
+					onClose={() => setFileTarget(undefined)}
+				/>
+			) : null}
 			{state.question ? <QuestionPanel t={t} state={state} store={store} /> : null}
 			<Composer t={t} state={state} store={store} running={running} />
 		</section>
@@ -185,12 +208,14 @@ function EntryView({
 	t,
 	store,
 	canFetchFull,
+	onOpenFile,
 	queued,
 }: {
 	readonly entry: RemoteTranscriptEntry;
 	readonly t: Record<MessageKey, string>;
 	readonly store: AppStore;
 	readonly canFetchFull: boolean;
+	readonly onOpenFile?: (path: string) => void;
 	readonly queued?: QueuedPrompt;
 }) {
 	if (entry.kind === "user") {
@@ -218,6 +243,7 @@ function EntryView({
 				<ToolBlock key={call.toolCallId} call={call} t={t} store={store} canFetchFull={canFetchFull} />
 			))}
 			{entry.text ? <LazyMarkdown content={entry.text} className="md" /> : null}
+			{onOpenFile && entry.text ? <FilePathChips text={entry.text} onOpenFile={onOpenFile} /> : null}
 			{entry.error ? (
 				<p className="error" role="alert">
 					{entry.error}
@@ -456,5 +482,20 @@ function Composer({
 				</button>
 			</div>
 		</form>
+	);
+}
+
+/** 转写里疑似文件路径做成可点击 chip，点击 stat 探活后预览。 */
+function FilePathChips({ text, onOpenFile }: { readonly text: string; readonly onOpenFile: (path: string) => void }) {
+	const paths = extractFilePaths(text);
+	if (paths.length === 0) return null;
+	return (
+		<div className="file-chips">
+			{paths.map((path) => (
+				<button key={path} type="button" className="file-chip" onClick={() => onOpenFile(path)}>
+					<FolderOpen size={12} aria-hidden /> {path}
+				</button>
+			))}
+		</div>
 	);
 }
