@@ -26,6 +26,7 @@ export function PresetProviderRow({
 	onBatchTestModels,
 	onCancelBatchTest,
 	batchTesting,
+	batchBusy,
 	onEnableAvailableModels,
 }: {
 	row: PresetProviderRowModel;
@@ -43,10 +44,11 @@ export function PresetProviderRow({
 	testStates: Readonly<Record<string, PresetProviderModelTestState>>;
 	onRefreshModels: (row: PresetProviderRowModel) => Promise<void>;
 	onCopyApiKey: (row: PresetProviderRowModel) => Promise<void>;
-	onBatchTestModels: (row: PresetProviderRowModel) => Promise<void>;
+	onBatchTestModels: (row: PresetProviderRowModel, ids: readonly string[]) => Promise<void>;
 	onCancelBatchTest: () => void;
 	batchTesting: boolean;
-	onEnableAvailableModels: (row: PresetProviderRowModel) => Promise<void>;
+	batchBusy?: boolean;
+	onEnableAvailableModels: (row: PresetProviderRowModel, ids?: readonly string[]) => Promise<void>;
 }): JSX.Element {
 	const hasTestResults = Object.entries(testStates).some(
 		([key, state]) => key.startsWith(`${row.id}/`) && (state.status === "ok" || state.status === "fail"),
@@ -77,19 +79,26 @@ export function PresetProviderRow({
 									batchTesting,
 									canEnableAvailable: hasTestResults,
 									syncing: row.refreshing,
-									onBatchTest: () => void onBatchTestModels(row),
+									batchBusy: batchBusy ?? batchTesting,
+									onBatchTest: (ids) => void onBatchTestModels(row, ids),
 									onCancelBatchTest,
-									onEnableAvailable: () => void onEnableAvailableModels(row),
+									onEnableAvailable: (ids) => void onEnableAvailableModels(row, ids),
 									onSyncModels: () => void onRefreshModels(row),
 								},
 							}
 						: {})}
-					{...(onTestModel ? { onTestModel: (model: string) => void onTestModel(row.id, model) } : {})}
-					{...(testStates ? { testStates: Object.fromEntries(
-						Object.entries(testStates)
-							.filter(([key]) => key.startsWith(`${row.id}/`))
-							.map(([key, value]) => [key.slice(row.id.length + 1), value]),
-					) } : {})}
+					{...(row.adopted && row.hasApiKey
+						? { onTestModel: (model: string) => void onTestModel(row.id, model) }
+						: {})}
+					{...(testStates
+						? {
+								testStates: Object.fromEntries(
+									Object.entries(testStates)
+										.filter(([key]) => key.startsWith(`${row.id}/`))
+										.map(([key, value]) => [key.slice(row.id.length + 1), value]),
+								),
+							}
+						: {})}
 				/>
 			}
 		/>

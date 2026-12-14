@@ -1,4 +1,4 @@
-import { Input, cn } from "@centfox-org/ui";
+import { Button, Input, cn } from "@centfox-org/ui";
 import type { JSX } from "react";
 
 export interface PresetProviderModelRowView {
@@ -26,9 +26,10 @@ export interface PresetProviderModelsToolbar {
 	readonly batchTesting: boolean;
 	readonly canEnableAvailable: boolean;
 	readonly syncing: boolean;
-	readonly onBatchTest: () => void;
+	readonly batchBusy?: boolean;
+	readonly onBatchTest: (ids: readonly string[]) => void;
 	readonly onCancelBatchTest: () => void;
-	readonly onEnableAvailable: () => void;
+	readonly onEnableAvailable: (ids?: readonly string[]) => void;
 	readonly onSyncModels: () => void;
 }
 
@@ -44,6 +45,9 @@ export interface PresetProviderModelsListViewLabels {
 	readonly searchPlaceholder: string;
 	readonly thinking: string;
 	readonly batchTest: string;
+	readonly selectVisible: string;
+	readonly clearSelection: string;
+	readonly selectModel: (id: string) => string;
 	readonly cancelTest: string;
 	readonly enableAvailable: string;
 	readonly syncModels: string;
@@ -60,6 +64,13 @@ export interface PresetProviderModelsListViewProps {
 	readonly searchQuery: string;
 	readonly totalModelCount: number;
 	readonly toolbar?: PresetProviderModelsToolbar;
+	readonly selection?: {
+		readonly selected: ReadonlySet<string>;
+		readonly targets: readonly string[];
+		readonly testing: boolean;
+		readonly select: (ids: readonly string[], checked: boolean) => void;
+		readonly clear: () => void;
+	};
 }
 
 export function PresetProviderModelsListView({
@@ -70,7 +81,10 @@ export function PresetProviderModelsListView({
 	searchQuery,
 	totalModelCount,
 	toolbar,
+	selection,
 }: PresetProviderModelsListViewProps): JSX.Element {
+	const visibleIds = modelRows.map(({ id }) => id);
+	const allChecked = visibleIds.length > 0 && visibleIds.every((id) => selection?.selected.has(id));
 	return (
 		<div className="border-t border-border bg-secondary/30">
 			{toolbar && totalModelCount > 0 && (
@@ -87,8 +101,9 @@ export function PresetProviderModelsListView({
 					) : (
 						<button
 							type="button"
-							onClick={toolbar.onBatchTest}
-							className="inline-flex h-6 items-center gap-1 rounded-md border border-border bg-background/60 px-2 text-[11px] text-foreground transition-colors hover:bg-accent"
+							onClick={() => selection && toolbar.onBatchTest(selection.targets)}
+							disabled={toolbar.batchBusy || selection?.testing || !selection?.targets.length}
+							className="inline-flex h-6 items-center gap-1 rounded-md border border-border bg-background/60 px-2 text-[11px] text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
 						>
 							<span aria-hidden="true" className="icon-[mdi--access-point] size-3.5" />
 							{labels.batchTest}
@@ -96,8 +111,8 @@ export function PresetProviderModelsListView({
 					)}
 					<button
 						type="button"
-						onClick={toolbar.onEnableAvailable}
-						disabled={!toolbar.canEnableAvailable || toolbar.batchTesting}
+						onClick={() => toolbar.onEnableAvailable(selection?.targets)}
+						disabled={!toolbar.canEnableAvailable || toolbar.batchTesting || selection?.testing}
 						className="inline-flex h-6 items-center gap-1 rounded-md border border-border bg-background/60 px-2 text-[11px] text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
 					>
 						<span aria-hidden="true" className="icon-[mdi--check-circle-outline] size-3.5" />
@@ -145,6 +160,31 @@ export function PresetProviderModelsListView({
 					</div>
 				</div>
 			)}
+			{selection && totalModelCount > 0 && (
+				<div className="flex items-center gap-3 px-5 pb-1 pl-12 text-[11px] text-muted-foreground">
+					<label className="flex cursor-pointer items-center gap-2">
+						<input
+							type="checkbox"
+							className="accent-primary"
+							checked={allChecked}
+							disabled={!visibleIds.length || toolbar?.batchTesting}
+							onChange={(event) => selection.select(visibleIds, event.currentTarget.checked)}
+						/>
+						{labels.selectVisible}
+					</label>
+					{selection.targets.length > 0 && (
+						<Button
+							variant="ghost"
+							size="sm"
+							className="h-6 px-2 text-[11px]"
+							disabled={toolbar?.batchTesting}
+							onClick={selection.clear}
+						>
+							{labels.clearSelection}
+						</Button>
+					)}
+				</div>
+			)}
 			<div
 				role="region"
 				aria-label={labels.listLabel}
@@ -161,54 +201,65 @@ export function PresetProviderModelsListView({
 						key={model.id}
 						className="flex items-start gap-2 border-b border-border/50 px-5 py-2 pl-12 last:border-b-0"
 					>
+						{selection && (
+							<input
+								type="checkbox"
+								className="mt-0.5 shrink-0 accent-primary"
+								aria-label={labels.selectModel(model.id)}
+								checked={selection.selected.has(model.id)}
+								disabled={toolbar?.batchTesting}
+								onChange={(event) => selection.select([model.id], event.currentTarget.checked)}
+							/>
+						)}
 						<div className="min-w-0 flex-1">
-						<div className="truncate text-[12px] text-foreground">{model.name}</div>
-						{model.name !== model.id && (
-							<div className="truncate text-[10px] text-muted-foreground/70">{model.id}</div>
-						)}
-						<div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-muted-foreground">
-							{model.contextWindow != null && <span>{(model.contextWindow / 1024).toFixed(0)}K ctx</span>}
-							{model.disabled && (
-								<span className="rounded bg-destructive/10 px-1 py-0.5 text-[9px] text-destructive">
-									{labels.modelDisabled}
-								</span>
+							<div className="truncate text-[12px] text-foreground">{model.name}</div>
+							{model.name !== model.id && (
+								<div className="truncate text-[10px] text-muted-foreground/70">{model.id}</div>
 							)}
-							{model.test?.status === "ok" && model.test.durationMs != null && (
-								<span className="text-emerald-600">{model.test.durationMs}ms</span>
-							)}
-							{model.test?.status === "fail" && model.test.message && (
-								<span className="max-w-[16rem] truncate text-amber-600" title={model.test.message}>
-									{model.test.message}
-								</span>
-							)}
-							{model.hasVision && (
-								<span className="rounded bg-primary/10 px-1 py-0.5 text-[9px] text-primary">vision</span>
-							)}
-							{model.hasReasoning && (
-								<span className="rounded bg-accent px-1 py-0.5 text-[9px] text-muted-foreground">
-									{labels.thinking}
-								</span>
-							)}
-						</div>
-						{model.reasoningLevels && model.reasoningLevels.length > 0 && (
-							<div className="mt-0.5 truncate text-[10px] text-muted-foreground/70">
-								{labels.thinking} · {model.reasoningLevels.join(" / ")}
+							<div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-muted-foreground">
+								{model.contextWindow != null && <span>{(model.contextWindow / 1024).toFixed(0)}K ctx</span>}
+								{model.disabled && (
+									<span className="rounded bg-destructive/10 px-1 py-0.5 text-[9px] text-destructive">
+										{labels.modelDisabled}
+									</span>
+								)}
+								{model.test?.status === "ok" && model.test.durationMs != null && (
+									<span className="text-emerald-600">{model.test.durationMs}ms</span>
+								)}
+								{model.test?.status === "fail" && model.test.message && (
+									<span className="max-w-[16rem] truncate text-amber-600" title={model.test.message}>
+										{model.test.message}
+									</span>
+								)}
+								{model.hasVision && (
+									<span className="rounded bg-primary/10 px-1 py-0.5 text-[9px] text-primary">vision</span>
+								)}
+								{model.hasReasoning && (
+									<span className="rounded bg-accent px-1 py-0.5 text-[9px] text-muted-foreground">
+										{labels.thinking}
+									</span>
+								)}
 							</div>
-						)}
-						{model.price && (
-							<div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground/80">
-								<span>{model.price}</span>
-								<span className="rounded bg-accent px-1 py-0.5 text-[9px] text-muted-foreground">
-									{labels.perMillionTokens}
-								</span>
-							</div>
-						)}
+							{model.reasoningLevels && model.reasoningLevels.length > 0 && (
+								<div className="mt-0.5 truncate text-[10px] text-muted-foreground/70">
+									{labels.thinking} · {model.reasoningLevels.join(" / ")}
+								</div>
+							)}
+							{model.price && (
+								<div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground/80">
+									<span>{model.price}</span>
+									<span className="rounded bg-accent px-1 py-0.5 text-[9px] text-muted-foreground">
+										{labels.perMillionTokens}
+									</span>
+								</div>
+							)}
 						</div>
 						{onTestModel && (
 							<ModelTestButton
 								labels={labels}
 								model={model}
 								onTest={onTestModel}
+								busy={Boolean(toolbar?.batchTesting)}
 							/>
 						)}
 					</div>
@@ -223,7 +274,9 @@ function ModelTestButton({
 	labels,
 	model,
 	onTest,
+	busy,
 }: {
+	readonly busy: boolean;
 	readonly labels: PresetProviderModelsListViewLabels;
 	readonly model: PresetProviderModelRowView;
 	readonly onTest: (model: string) => void;
@@ -240,7 +293,7 @@ function ModelTestButton({
 		<button
 			type="button"
 			onClick={() => onTest(model.id)}
-			disabled={testing}
+			disabled={testing || busy}
 			title={title}
 			aria-label={title}
 			aria-busy={testing}
@@ -251,10 +304,7 @@ function ModelTestButton({
 			) : state?.status === "fail" ? (
 				<span aria-hidden="true" className="icon-[solar--danger-triangle-linear] size-3.5 text-amber-500" />
 			) : (
-				<span
-					aria-hidden="true"
-					className={cn("icon-[mdi--access-point] size-3.5", testing && "animate-pulse")}
-				/>
+				<span aria-hidden="true" className={cn("icon-[mdi--access-point] size-3.5", testing && "animate-pulse")} />
 			)}
 		</button>
 	);
