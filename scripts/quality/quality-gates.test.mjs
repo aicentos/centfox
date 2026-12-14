@@ -763,23 +763,29 @@ describe("CI unit test coverage", () => {
 		expect(precommit).toContain('"--staged"');
 	});
 
-	it("builds the Android app and runs host tests when Kotlin changes", () => {
-		expect(kotlinWorkflow).toContain('      - "apps/mobile/client-android/**"');
+	// Centfox 一期停用移动端/im-gateway 的自动触发，仅保留手动 workflow_dispatch。
+	it("builds the Android app and runs host tests on manual dispatch", () => {
+		expect(kotlinWorkflow).toContain("  workflow_dispatch:");
+		expect(kotlinWorkflow).not.toContain("  push:");
+		expect(kotlinWorkflow).not.toContain("  pull_request:");
 		expect(kotlinWorkflow).toContain(":shared:testAndroidHostTest");
 		expect(kotlinWorkflow).toContain(":androidApp:assembleDebug");
 	});
 
-	it("tests CentfoxKit, the desktop interop and the iOS build when the Apple client or the protocol changes", () => {
-		expect(appleWorkflow).toContain('      - "apps/mobile/client-apple/**"');
-		expect(appleWorkflow).toContain('      - "packages/remote-control/**"');
+	it("tests CentfoxKit, the desktop interop and the iOS build on manual dispatch", () => {
+		expect(appleWorkflow).toContain("  workflow_dispatch:");
+		expect(appleWorkflow).not.toContain("  push:");
+		expect(appleWorkflow).not.toContain("  pull_request:");
 		expect(appleWorkflow).toContain("swift test --no-parallel");
 		expect(appleWorkflow).toContain("scripts/interop.sh");
 		expect(appleWorkflow).toContain("xcodebuild build");
 	});
 
-	it("limits path-filtered app checks to branch pushes", () => {
+	it("keeps path-filtered app checks manual-only", () => {
 		for (const appWorkflow of [imGatewayWorkflow, kotlinWorkflow, appleWorkflow]) {
-			expect(appWorkflow).toMatch(/push:\r?\n {4}branches:\r?\n {6}- "\*\*"\r?\n {4}paths:/);
+			expect(appWorkflow).toContain("  workflow_dispatch:");
+			expect(appWorkflow).not.toMatch(/push:\r?\n {4}branches:/);
+			expect(appWorkflow).not.toContain("  pull_request:");
 		}
 	});
 });
