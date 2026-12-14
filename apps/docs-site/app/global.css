@@ -17,92 +17,6 @@
 }
 
 @layer base {
-	:root {
-		--centfox-paper: #fffdf9;
-		--centfox-ink: #252321;
-		--centfox-coral: #b64512;
-		/* binding 是双主题都保持深色的「书脊」面（Plate / MediaFrame / 品牌圆标），
-		   面上的文字/强调/描边必须用 binding-* token，不能跟随页面主题翻转。 */
-		--centfox-binding: #292421;
-		--centfox-binding-fg: #fffdf9;
-		--centfox-binding-muted: #c9beb2;
-		--centfox-binding-accent: #ffab72;
-		--centfox-binding-border: color-mix(in srgb, var(--centfox-binding-fg) 14%, transparent);
-		--color-fd-background: var(--centfox-paper);
-		--color-fd-foreground: var(--centfox-ink);
-		--color-fd-muted: #f5f2eb;
-		--color-fd-muted-foreground: #67615b;
-		--color-fd-popover: #fffdf9;
-		--color-fd-popover-foreground: var(--centfox-ink);
-		--color-fd-card: #f8f5ef;
-		--color-fd-card-foreground: var(--centfox-ink);
-		--color-fd-border: color-mix(in srgb, var(--centfox-ink) 14%, transparent);
-		--color-fd-primary: var(--centfox-coral);
-		--color-fd-primary-foreground: #fff7f3;
-		--color-fd-secondary: #f3ece4;
-		--color-fd-secondary-foreground: var(--centfox-ink);
-		--color-fd-accent: #f7eadd;
-		--color-fd-accent-foreground: var(--centfox-ink);
-		--color-fd-ring: var(--centfox-coral);
-		--color-fd-overlay: color-mix(in srgb, var(--centfox-ink) 28%, transparent);
-		/* fumadocs 语义色只有单值定义，浅色下压暗保证对比度（Callout/Tabs/diff 共用） */
-		--color-fd-info: oklch(52% 0.19 259.815);
-		--color-fd-warning: oklch(55% 0.15 70.08);
-		--color-fd-error: oklch(52% 0.21 25.331);
-		--color-fd-success: oklch(50% 0.16 149.579);
-		--color-fd-idea: oklch(55% 0.15 60.849);
-		--color-fd-diff-remove: rgba(200, 10, 100, 0.1);
-		--color-fd-diff-remove-symbol: rgb(190, 18, 80);
-		--color-fd-diff-add: rgba(14, 150, 90, 0.12);
-		--color-fd-diff-add-symbol: rgb(8, 130, 70);
-		color-scheme: light;
-	}
-
-	.dark {
-		--centfox-paper: #191817;
-		--centfox-ink: #faf3eb;
-		--centfox-coral: #ffab72;
-		/* 深色下 binding 略提亮，与页面底色拉开层次，仍是深色面 */
-		--centfox-binding: #2b2521;
-		--centfox-binding-fg: #faf3eb;
-		--centfox-binding-muted: #c0b6aa;
-		--centfox-binding-accent: #ffab72;
-		--centfox-binding-border: color-mix(in srgb, var(--centfox-binding-fg) 14%, transparent);
-		--color-fd-background: var(--centfox-paper);
-		--color-fd-foreground: var(--centfox-ink);
-		--color-fd-muted: #272422;
-		--color-fd-muted-foreground: #c0b6aa;
-		--color-fd-popover: #211f1e;
-		--color-fd-popover-foreground: var(--centfox-ink);
-		--color-fd-card: #24211f;
-		--color-fd-card-foreground: var(--centfox-ink);
-		--color-fd-border: color-mix(in srgb, var(--centfox-ink) 12%, transparent);
-		--color-fd-primary: var(--centfox-coral);
-		--color-fd-primary-foreground: #1a1210;
-		--color-fd-secondary: #272422;
-		--color-fd-secondary-foreground: var(--centfox-ink);
-		--color-fd-accent: #3c2d24;
-		--color-fd-accent-foreground: var(--centfox-ink);
-		--color-fd-ring: var(--centfox-coral);
-		--color-fd-overlay: color-mix(in srgb, #000 48%, transparent);
-		--color-fd-info: oklch(72% 0.16 259.815);
-		--color-fd-warning: oklch(80% 0.15 70.08);
-		--color-fd-error: oklch(72% 0.18 25.331);
-		--color-fd-success: oklch(76% 0.17 149.579);
-		--color-fd-idea: oklch(76% 0.15 60.849);
-		--color-fd-diff-remove: rgba(230, 60, 120, 0.16);
-		--color-fd-diff-remove-symbol: rgb(255, 110, 150);
-		--color-fd-diff-add: rgba(40, 200, 120, 0.14);
-		--color-fd-diff-add-symbol: rgb(80, 220, 150);
-		color-scheme: dark;
-	}
-
-	/* neutral.css 在 .dark #nd-sidebar 里写了中性灰，盖掉暖色 token，这里同选择器夺回 */
-	.dark #nd-sidebar {
-		--color-fd-muted: #2b2724;
-		--color-fd-secondary: #2b2724;
-		--color-fd-muted-foreground: #c0b6aa;
-	}
 
 	html {
 		scrollbar-color: color-mix(in srgb, var(--centfox-ink) 32%, transparent) transparent;
@@ -120,391 +34,6 @@
 	:focus-visible {
 		outline: 2px solid var(--color-fd-ring);
 		outline-offset: 3px;
-	}
-}
-
-@layer components {
-	#nd-docs-layout {
-		--fd-layout-width: 104rem;
-	}
-
-	#nd-sidebar {
-		background: color-mix(in srgb, var(--color-fd-background) 70%, var(--color-fd-card));
-		border-color: var(--color-fd-border);
-	}
-
-	#nd-sidebar a,
-	#nd-sidebar button,
-	#nd-sidebar [data-search-full] {
-		border-radius: 6px;
-	}
-
-	#nd-sidebar a[data-active="true"] {
-		background: color-mix(in srgb, var(--centfox-coral) 12%, transparent);
-		box-shadow: inset 2px 0 0 var(--centfox-coral);
-		font-weight: 650;
-	}
-
-	#nd-sidebar [data-search-full] {
-		border: 1px solid var(--color-fd-border);
-		background: color-mix(in srgb, var(--color-fd-background) 80%, transparent);
-		box-shadow: none;
-	}
-
-	#nd-subnav {
-		border-color: var(--color-fd-border);
-		background: color-mix(in srgb, var(--color-fd-background) 88%, transparent);
-		backdrop-filter: blur(14px);
-	}
-
-	[data-sidebar-panel] {
-		border-radius: 8px;
-		box-shadow: none;
-	}
-
-	[grid-area="toc"] {
-		font-size: 0.78rem;
-	}
-
-	[grid-area="toc"] a {
-		border-radius: 3px;
-	}
-
-	#nd-page.docs-home-page {
-		max-width: none;
-		padding: 0;
-		gap: 0;
-	}
-
-	.docs-home-body.prose {
-		width: 100%;
-		max-width: none;
-		margin: 0;
-	}
-
-	.docs-home-body.prose > * {
-		margin-block: 0;
-	}
-
-	.docs-article-body {
-		overflow-wrap: anywhere;
-	}
-
-	.docs-article-body > p,
-	.docs-article-body > ul,
-	.docs-article-body > ol,
-	.docs-article-body > blockquote {
-		max-width: 46rem;
-	}
-
-	.docs-article-body > p:first-child {
-		max-width: 46rem;
-		margin-bottom: 1.8rem;
-		font-size: 1.08rem;
-		line-height: 1.75;
-		color: var(--color-fd-foreground);
-	}
-
-	.docs-article-body > h2 {
-		margin-block: 2.8rem 1rem;
-		padding-top: 1.4rem;
-		border-top: 1px solid var(--color-fd-border);
-		font-size: clamp(1.28rem, 2vw, 1.55rem);
-		font-weight: 650;
-		line-height: 1.4;
-		letter-spacing: -0.02em;
-	}
-
-	.docs-article-body > h2 > a[data-card] {
-		flex: 1 1 0;
-		min-width: 0;
-		color: inherit;
-		text-decoration: none;
-	}
-
-	.docs-article-body > h2 > button {
-		flex: 0 0 auto;
-		align-self: center;
-	}
-
-	.docs-article-body > h3 {
-		margin-top: 2.4rem;
-		font-family: var(--font-display);
-		font-size: 1.12rem;
-		font-weight: 650;
-	}
-
-	.docs-article-body p,
-	.docs-article-body li {
-		line-height: 1.85;
-	}
-
-	.docs-article-body > ul {
-		list-style: none;
-		padding-left: 0;
-	}
-
-	.docs-article-body > ul > li {
-		position: relative;
-		padding: 0.55rem 0 0.55rem 1.2rem;
-		border-bottom: 1px solid color-mix(in srgb, var(--color-fd-border) 85%, transparent);
-	}
-
-	.docs-article-body > ul > li::before {
-		content: "";
-		position: absolute;
-		left: 0;
-		top: 1.15em;
-		width: 0.5rem;
-		height: 1px;
-		background: var(--centfox-coral);
-	}
-
-	.docs-article-body > ol:not(.docs-beats):not(.docs-takeaways):not(.docs-checks) {
-		list-style: none;
-		padding-left: 0;
-		counter-reset: docs-item;
-	}
-
-	.docs-article-body > ol:not(.docs-beats):not(.docs-takeaways):not(.docs-checks) > li {
-		position: relative;
-		padding: 0.55rem 0 0.55rem 2.2rem;
-		border-bottom: 1px solid color-mix(in srgb, var(--color-fd-border) 85%, transparent);
-		counter-increment: docs-item;
-	}
-
-	.docs-article-body > ol:not(.docs-beats):not(.docs-takeaways):not(.docs-checks) > li::before {
-		content: counter(docs-item, decimal-leading-zero);
-		position: absolute;
-		left: 0;
-		top: 0.7em;
-		color: var(--centfox-coral);
-		font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-		font-size: 0.64rem;
-		letter-spacing: 0.08em;
-	}
-
-	.docs-article-body a:not([data-card]) {
-		text-decoration-line: underline;
-		text-decoration-color: color-mix(in srgb, var(--centfox-coral) 55%, transparent);
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.22em;
-	}
-
-	.docs-article-body a:not([data-card]):hover {
-		text-decoration-color: var(--centfox-coral);
-	}
-
-	.docs-article-body :not(pre) > code {
-		border: 1px solid var(--color-fd-border);
-		border-radius: 3px;
-		background: var(--color-fd-card);
-		font-size: 0.87em;
-		font-weight: 500;
-	}
-
-	.docs-article-body pre,
-	.docs-article-body figure {
-		border-radius: 8px;
-		box-shadow: none;
-	}
-
-	/* Plate 是双主题深色面：里面的代码必须始终用 shiki 深色 token，
-	   否则浅色模式下 github-light 的深色字压在深色底上几乎看不见。 */
-	.docs-plate .shiki code span {
-		color: var(--shiki-dark);
-		font-style: var(--shiki-dark-font-style);
-	}
-
-	.docs-plate .shiki {
-		--fd-counter-color: var(--centfox-binding-muted);
-	}
-
-	.docs-plate button {
-		color: var(--centfox-binding-muted);
-	}
-
-	.docs-plate button:hover {
-		color: var(--centfox-binding-fg);
-	}
-
-	.docs-plate :not(pre) > code {
-		border-color: var(--centfox-binding-border);
-		background: color-mix(in srgb, var(--centfox-binding-fg) 10%, transparent);
-		color: var(--centfox-binding-fg);
-	}
-
-	/* 正文配图加描边，深色下浅色截图不至于和底色糊成一片/刺眼 */
-	.docs-article-body img {
-		border: 1px solid var(--color-fd-border);
-	}
-
-	.docs-media-frame img {
-		border: 0;
-	}
-
-	.docs-article-body blockquote {
-		margin-inline: 0;
-		padding: 0.35rem 0 0.35rem 1.25rem;
-		border-inline-start: 2px solid var(--centfox-coral);
-		color: var(--color-fd-muted-foreground);
-		font-style: normal;
-	}
-
-	.docs-article-body table {
-		width: 100%;
-		max-width: none;
-		font-size: 0.88rem;
-		border-collapse: collapse;
-	}
-
-	.docs-article-body thead {
-		border-bottom: 2px solid var(--centfox-ink);
-	}
-
-	.docs-article-body th {
-		padding: 0.45rem 1rem 0.7rem 0;
-		font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-		font-size: 0.64rem;
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-align: left;
-		text-transform: uppercase;
-	}
-
-	.docs-article-body td {
-		padding: 0.85rem 1rem 0.85rem 0;
-		border-bottom: 1px dashed var(--color-fd-border);
-		vertical-align: top;
-		line-height: 1.55;
-	}
-
-	.docs-article-body tbody tr:last-child td {
-		border-bottom: 1px solid var(--color-fd-border);
-	}
-
-	.docs-article-body [data-card] {
-		border-radius: 0;
-		box-shadow: none;
-	}
-
-	.docs-article-body .shadow-md {
-		box-shadow: none;
-	}
-
-	.docs-article-body .fd-steps {
-		margin-block: 1.7rem;
-		margin-inline-start: 0.35rem;
-		padding-inline-start: 1.55rem;
-		border-inline-start: 1px solid var(--color-fd-border);
-	}
-
-	.docs-article-body .fd-step {
-		padding-bottom: 1.4rem;
-	}
-
-	.docs-article-body .fd-step:last-child {
-		padding-bottom: 0;
-	}
-
-	.docs-article-body .fd-step::before {
-		color: var(--centfox-coral);
-		border-color: color-mix(in srgb, var(--centfox-coral) 45%, var(--color-fd-border));
-		background: color-mix(in srgb, var(--centfox-coral) 10%, var(--color-fd-background));
-	}
-
-	.docs-article-body .fd-step :is(h2, h3, h4) {
-		font-family: var(--font-display);
-		letter-spacing: -0.02em;
-	}
-
-	.docs-takeaways {
-		counter-reset: docs-take;
-	}
-
-	.docs-takeaways > li {
-		position: relative;
-		padding: 0.85rem 0 0.85rem 2rem;
-		border-top: 1px solid var(--color-fd-border);
-		font-size: 0.88rem;
-		line-height: 1.55;
-		counter-increment: docs-take;
-	}
-
-	.docs-takeaways > li::before {
-		content: counter(docs-take, decimal-leading-zero);
-		position: absolute;
-		left: 0;
-		top: 0.95rem;
-		color: var(--centfox-coral);
-		font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-		font-size: 0.64rem;
-		letter-spacing: 0.08em;
-	}
-
-	@media (min-width: 640px) {
-		.docs-takeaways > li {
-			padding: 0 1.25rem 0 2.6rem;
-			border-top: 0;
-			border-inline-start: 1px solid var(--color-fd-border);
-		}
-
-		.docs-takeaways > li::before {
-			left: 1.25rem;
-			top: 0.15rem;
-		}
-	}
-
-	.docs-beats {
-		counter-reset: docs-beat;
-	}
-
-	.docs-beats > li {
-		position: relative;
-		min-width: 0;
-		padding: 0.85rem 0 0.85rem 2.4rem;
-		border-bottom: 1px solid var(--color-fd-border);
-		font-size: 0.92rem;
-		line-height: 1.7;
-		counter-increment: docs-beat;
-	}
-
-	.docs-beats > li::before {
-		content: counter(docs-beat, decimal-leading-zero);
-		position: absolute;
-		left: 0;
-		top: 1.05rem;
-		color: var(--centfox-coral);
-		font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-		font-size: 0.64rem;
-		letter-spacing: 0.08em;
-	}
-
-	.docs-beats > li p {
-		margin: 0;
-		max-width: none;
-	}
-
-	.docs-checks > li {
-		position: relative;
-		padding: 0.85rem 1.25rem 0.85rem 2.85rem;
-		border-bottom: 1px solid var(--color-fd-border);
-		font-size: 0.9rem;
-		line-height: 1.65;
-	}
-
-	.docs-checks > li:last-child {
-		border-bottom: 0;
-	}
-
-	.docs-checks > li::before {
-		content: "";
-		position: absolute;
-		left: 1.25rem;
-		top: 1.15rem;
-		width: 0.72rem;
-		height: 0.72rem;
-		border: 1px solid var(--centfox-coral);
 	}
 }
 
@@ -548,4 +77,482 @@
 
 .dark .centfox-theme-dark {
 	display: block !important;
+}
+
+/*
+ * 以下规则故意不放进 @layer：fumadocs 的 neutral.css / preset.css（.dark 变量、
+ * .dark #nd-sidebar、.shiki span 等）是无 layer 样式，Tailwind 的 utilities/prose
+ * 又在 components layer 之后。无 layer 声明在级联中压过所有 layered 声明，所以
+ * 放在 @layer base/components 里的覆盖会静默失效（深色变量、侧栏/顶栏、正文排版、
+ * fd-steps 等都中过招）。移到文件末尾无 layer 区，靠顺序压过 fumadocs 同名规则。
+ */
+:root {
+	--centfox-paper: #fffdf9;
+	--centfox-ink: #252321;
+	--centfox-coral: #b64512;
+	/* binding 是双主题都保持深色的「书脊」面（Plate / MediaFrame / 品牌圆标），
+	   面上的文字/强调/描边必须用 binding-* token，不能跟随页面主题翻转。 */
+	--centfox-binding: #292421;
+	--centfox-binding-fg: #fffdf9;
+	--centfox-binding-muted: #c9beb2;
+	--centfox-binding-accent: #ffab72;
+	--centfox-binding-border: color-mix(in srgb, var(--centfox-binding-fg) 14%, transparent);
+	--color-fd-background: var(--centfox-paper);
+	--color-fd-foreground: var(--centfox-ink);
+	--color-fd-muted: #f5f2eb;
+	--color-fd-muted-foreground: #67615b;
+	--color-fd-popover: #fffdf9;
+	--color-fd-popover-foreground: var(--centfox-ink);
+	--color-fd-card: #f8f5ef;
+	--color-fd-card-foreground: var(--centfox-ink);
+	--color-fd-border: color-mix(in srgb, var(--centfox-ink) 14%, transparent);
+	--color-fd-primary: var(--centfox-coral);
+	--color-fd-primary-foreground: #fff7f3;
+	--color-fd-secondary: #f3ece4;
+	--color-fd-secondary-foreground: var(--centfox-ink);
+	--color-fd-accent: #f7eadd;
+	--color-fd-accent-foreground: var(--centfox-ink);
+	--color-fd-ring: var(--centfox-coral);
+	--color-fd-overlay: color-mix(in srgb, var(--centfox-ink) 28%, transparent);
+	/* fumadocs 语义色只有单值定义，浅色下压暗保证对比度（Callout/Tabs/diff 共用） */
+	--color-fd-info: oklch(52% 0.19 259.815);
+	--color-fd-warning: oklch(55% 0.15 70.08);
+	--color-fd-error: oklch(52% 0.21 25.331);
+	--color-fd-success: oklch(50% 0.16 149.579);
+	--color-fd-idea: oklch(55% 0.15 60.849);
+	--color-fd-diff-remove: rgba(200, 10, 100, 0.1);
+	--color-fd-diff-remove-symbol: rgb(190, 18, 80);
+	--color-fd-diff-add: rgba(14, 150, 90, 0.12);
+	--color-fd-diff-add-symbol: rgb(8, 130, 70);
+	color-scheme: light;
+}
+
+.dark {
+	--centfox-paper: #191817;
+	--centfox-ink: #faf3eb;
+	--centfox-coral: #ffab72;
+	/* 深色下 binding 略提亮，与页面底色拉开层次，仍是深色面 */
+	--centfox-binding: #2b2521;
+	--centfox-binding-fg: #faf3eb;
+	--centfox-binding-muted: #c0b6aa;
+	--centfox-binding-accent: #ffab72;
+	--centfox-binding-border: color-mix(in srgb, var(--centfox-binding-fg) 14%, transparent);
+	--color-fd-background: var(--centfox-paper);
+	--color-fd-foreground: var(--centfox-ink);
+	--color-fd-muted: #272422;
+	--color-fd-muted-foreground: #c0b6aa;
+	--color-fd-popover: #211f1e;
+	--color-fd-popover-foreground: var(--centfox-ink);
+	--color-fd-card: #24211f;
+	--color-fd-card-foreground: var(--centfox-ink);
+	--color-fd-border: color-mix(in srgb, var(--centfox-ink) 12%, transparent);
+	--color-fd-primary: var(--centfox-coral);
+	--color-fd-primary-foreground: #1a1210;
+	--color-fd-secondary: #272422;
+	--color-fd-secondary-foreground: var(--centfox-ink);
+	--color-fd-accent: #3c2d24;
+	--color-fd-accent-foreground: var(--centfox-ink);
+	--color-fd-ring: var(--centfox-coral);
+	--color-fd-overlay: color-mix(in srgb, #000 48%, transparent);
+	--color-fd-info: oklch(72% 0.16 259.815);
+	--color-fd-warning: oklch(80% 0.15 70.08);
+	--color-fd-error: oklch(72% 0.18 25.331);
+	--color-fd-success: oklch(76% 0.17 149.579);
+	--color-fd-idea: oklch(76% 0.15 60.849);
+	--color-fd-diff-remove: rgba(230, 60, 120, 0.16);
+	--color-fd-diff-remove-symbol: rgb(255, 110, 150);
+	--color-fd-diff-add: rgba(40, 200, 120, 0.14);
+	--color-fd-diff-add-symbol: rgb(80, 220, 150);
+	color-scheme: dark;
+}
+
+/* neutral.css 在 .dark #nd-sidebar 里写了中性灰，盖掉暖色 token，这里同选择器夺回 */
+.dark #nd-sidebar {
+	--color-fd-muted: #2b2724;
+	--color-fd-secondary: #2b2724;
+	--color-fd-muted-foreground: #c0b6aa;
+}
+
+#nd-docs-layout {
+	--fd-layout-width: 104rem;
+}
+
+#nd-sidebar {
+	background: color-mix(in srgb, var(--color-fd-background) 70%, var(--color-fd-card));
+	border-color: var(--color-fd-border);
+}
+
+#nd-sidebar a,
+#nd-sidebar button,
+#nd-sidebar [data-search-full] {
+	border-radius: 6px;
+}
+
+#nd-sidebar a[data-active="true"] {
+	background: color-mix(in srgb, var(--centfox-coral) 12%, transparent);
+	box-shadow: inset 2px 0 0 var(--centfox-coral);
+	font-weight: 650;
+}
+
+#nd-sidebar [data-search-full] {
+	border: 1px solid var(--color-fd-border);
+	background: color-mix(in srgb, var(--color-fd-background) 80%, transparent);
+	box-shadow: none;
+}
+
+#nd-subnav {
+	border-color: var(--color-fd-border);
+	background: color-mix(in srgb, var(--color-fd-background) 88%, transparent);
+	backdrop-filter: blur(14px);
+}
+
+[data-sidebar-panel] {
+	border-radius: 8px;
+	box-shadow: none;
+}
+
+[grid-area="toc"] {
+	font-size: 0.78rem;
+}
+
+[grid-area="toc"] a {
+	border-radius: 3px;
+}
+
+#nd-page.docs-home-page {
+	max-width: none;
+	padding: 0;
+	gap: 0;
+}
+
+.docs-home-body.prose {
+	width: 100%;
+	max-width: none;
+	margin: 0;
+}
+
+.docs-home-body.prose > * {
+	margin-block: 0;
+}
+
+.docs-article-body {
+	overflow-wrap: anywhere;
+}
+
+.docs-article-body > p,
+.docs-article-body > ul,
+.docs-article-body > ol,
+.docs-article-body > blockquote {
+	max-width: 46rem;
+}
+
+.docs-article-body > p:first-child {
+	max-width: 46rem;
+	margin-bottom: 1.8rem;
+	font-size: 1.08rem;
+	line-height: 1.75;
+	color: var(--color-fd-foreground);
+}
+
+.docs-article-body > h2 {
+	margin-block: 2.8rem 1rem;
+	padding-top: 1.4rem;
+	border-top: 1px solid var(--color-fd-border);
+	font-size: clamp(1.28rem, 2vw, 1.55rem);
+	font-weight: 650;
+	line-height: 1.4;
+	letter-spacing: -0.02em;
+}
+
+.docs-article-body > h2 > a[data-card] {
+	flex: 1 1 0;
+	min-width: 0;
+	color: inherit;
+	text-decoration: none;
+}
+
+.docs-article-body > h2 > button {
+	flex: 0 0 auto;
+	align-self: center;
+}
+
+.docs-article-body > h3 {
+	margin-top: 2.4rem;
+	font-family: var(--font-display);
+	font-size: 1.12rem;
+	font-weight: 650;
+}
+
+.docs-article-body p,
+.docs-article-body li {
+	line-height: 1.85;
+}
+
+.docs-article-body > ul {
+	list-style: none;
+	padding-left: 0;
+}
+
+.docs-article-body > ul > li {
+	position: relative;
+	padding: 0.55rem 0 0.55rem 1.2rem;
+	border-bottom: 1px solid color-mix(in srgb, var(--color-fd-border) 85%, transparent);
+}
+
+.docs-article-body > ul > li::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 1.15em;
+	width: 0.5rem;
+	height: 1px;
+	background: var(--centfox-coral);
+}
+
+.docs-article-body > ol:not(.docs-beats):not(.docs-takeaways):not(.docs-checks) {
+	list-style: none;
+	padding-left: 0;
+	counter-reset: docs-item;
+}
+
+.docs-article-body > ol:not(.docs-beats):not(.docs-takeaways):not(.docs-checks) > li {
+	position: relative;
+	padding: 0.55rem 0 0.55rem 2.2rem;
+	border-bottom: 1px solid color-mix(in srgb, var(--color-fd-border) 85%, transparent);
+	counter-increment: docs-item;
+}
+
+.docs-article-body > ol:not(.docs-beats):not(.docs-takeaways):not(.docs-checks) > li::before {
+	content: counter(docs-item, decimal-leading-zero);
+	position: absolute;
+	left: 0;
+	top: 0.7em;
+	color: var(--centfox-coral);
+	font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+	font-size: 0.64rem;
+	letter-spacing: 0.08em;
+}
+
+.docs-article-body a:not([data-card]) {
+	text-decoration-line: underline;
+	text-decoration-color: color-mix(in srgb, var(--centfox-coral) 55%, transparent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.22em;
+}
+
+.docs-article-body a:not([data-card]):hover {
+	text-decoration-color: var(--centfox-coral);
+}
+
+.docs-article-body :not(pre) > code {
+	border: 1px solid var(--color-fd-border);
+	border-radius: 3px;
+	background: var(--color-fd-card);
+	font-size: 0.87em;
+	font-weight: 500;
+}
+
+.docs-article-body pre,
+.docs-article-body figure {
+	border-radius: 8px;
+	box-shadow: none;
+}
+
+/* Plate 是双主题深色面：里面的代码必须始终用 shiki 深色 token，
+   否则浅色模式下 github-light 的深色字压在深色底上几乎看不见。 */
+.docs-plate .shiki code span {
+	/* fumadocs 的 .shiki span 规则无 layer，components layer 内的普通声明压不过它 */
+	color: var(--shiki-dark) !important;
+	font-style: var(--shiki-dark-font-style) !important;
+}
+
+.docs-plate .shiki {
+	--fd-counter-color: var(--centfox-binding-muted);
+}
+
+.docs-plate button {
+	color: var(--centfox-binding-muted);
+}
+
+.docs-plate button:hover {
+	color: var(--centfox-binding-fg);
+}
+
+.docs-plate :not(pre) > code {
+	border-color: var(--centfox-binding-border);
+	background: color-mix(in srgb, var(--centfox-binding-fg) 10%, transparent);
+	color: var(--centfox-binding-fg);
+}
+
+/* 正文配图加描边，深色下浅色截图不至于和底色糊成一片/刺眼 */
+.docs-article-body img {
+	border: 1px solid var(--color-fd-border);
+}
+
+.docs-media-frame img {
+	border: 0;
+}
+
+.docs-article-body blockquote {
+	margin-inline: 0;
+	padding: 0.35rem 0 0.35rem 1.25rem;
+	border-inline-start: 2px solid var(--centfox-coral);
+	color: var(--color-fd-muted-foreground);
+	font-style: normal;
+}
+
+.docs-article-body table {
+	width: 100%;
+	max-width: none;
+	font-size: 0.88rem;
+	border-collapse: collapse;
+}
+
+.docs-article-body thead {
+	border-bottom: 2px solid var(--centfox-ink);
+}
+
+.docs-article-body th {
+	padding: 0.45rem 1rem 0.7rem 0;
+	font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+	font-size: 0.64rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-align: left;
+	text-transform: uppercase;
+}
+
+.docs-article-body td {
+	padding: 0.85rem 1rem 0.85rem 0;
+	border-bottom: 1px dashed var(--color-fd-border);
+	vertical-align: top;
+	line-height: 1.55;
+}
+
+.docs-article-body tbody tr:last-child td {
+	border-bottom: 1px solid var(--color-fd-border);
+}
+
+.docs-article-body [data-card] {
+	border-radius: 0;
+	box-shadow: none;
+}
+
+.docs-article-body .shadow-md {
+	box-shadow: none;
+}
+
+.docs-article-body .fd-steps {
+	margin-block: 1.7rem;
+	margin-inline-start: 0.35rem;
+	padding-inline-start: 1.55rem;
+	border-inline-start: 1px solid var(--color-fd-border);
+}
+
+.docs-article-body .fd-step {
+	padding-bottom: 1.4rem;
+}
+
+.docs-article-body .fd-step:last-child {
+	padding-bottom: 0;
+}
+
+.docs-article-body .fd-step::before {
+	color: var(--centfox-coral);
+	border-color: color-mix(in srgb, var(--centfox-coral) 45%, var(--color-fd-border));
+	background: color-mix(in srgb, var(--centfox-coral) 10%, var(--color-fd-background));
+}
+
+.docs-article-body .fd-step :is(h2, h3, h4) {
+	font-family: var(--font-display);
+	letter-spacing: -0.02em;
+}
+
+.docs-takeaways {
+	counter-reset: docs-take;
+}
+
+.docs-takeaways > li {
+	position: relative;
+	padding: 0.85rem 0 0.85rem 2rem;
+	border-top: 1px solid var(--color-fd-border);
+	font-size: 0.88rem;
+	line-height: 1.55;
+	counter-increment: docs-take;
+}
+
+.docs-takeaways > li::before {
+	content: counter(docs-take, decimal-leading-zero);
+	position: absolute;
+	left: 0;
+	top: 0.95rem;
+	color: var(--centfox-coral);
+	font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+	font-size: 0.64rem;
+	letter-spacing: 0.08em;
+}
+
+@media (min-width: 640px) {
+	.docs-takeaways > li {
+		padding: 0 1.25rem 0 2.6rem;
+		border-top: 0;
+		border-inline-start: 1px solid var(--color-fd-border);
+	}
+
+	.docs-takeaways > li::before {
+		left: 1.25rem;
+		top: 0.15rem;
+	}
+}
+
+.docs-beats {
+	counter-reset: docs-beat;
+}
+
+.docs-beats > li {
+	position: relative;
+	min-width: 0;
+	padding: 0.85rem 0 0.85rem 2.4rem;
+	border-bottom: 1px solid var(--color-fd-border);
+	font-size: 0.92rem;
+	line-height: 1.7;
+	counter-increment: docs-beat;
+}
+
+.docs-beats > li::before {
+	content: counter(docs-beat, decimal-leading-zero);
+	position: absolute;
+	left: 0;
+	top: 1.05rem;
+	color: var(--centfox-coral);
+	font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+	font-size: 0.64rem;
+	letter-spacing: 0.08em;
+}
+
+.docs-beats > li p {
+	margin: 0;
+	max-width: none;
+}
+
+.docs-checks > li {
+	position: relative;
+	padding: 0.85rem 1.25rem 0.85rem 2.85rem;
+	border-bottom: 1px solid var(--color-fd-border);
+	font-size: 0.9rem;
+	line-height: 1.65;
+}
+
+.docs-checks > li:last-child {
+	border-bottom: 0;
+}
+
+.docs-checks > li::before {
+	content: "";
+	position: absolute;
+	left: 1.25rem;
+	top: 1.15rem;
+	width: 0.72rem;
+	height: 0.72rem;
+	border: 1px solid var(--centfox-coral);
 }
