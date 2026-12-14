@@ -43,6 +43,11 @@ describe("remote relay Worker (protocol v2)", () => {
 		expect(allowed.status).toBe(200);
 		expect(allowed.headers.get("Access-Control-Allow-Origin")).toBe("https://app.aicentos.com");
 
+		const migrated = await SELF.fetch("https://relay.test/health", {
+			headers: { Origin: "https://app.centfox.aicentos.com" },
+		});
+		expect(migrated.headers.get("Access-Control-Allow-Origin")).toBe("https://app.centfox.aicentos.com");
+
 		const preflight = await SELF.fetch("https://relay.test/health", {
 			method: "OPTIONS",
 			headers: { Origin: "http://127.0.0.1:5173", "Access-Control-Request-Method": "GET" },

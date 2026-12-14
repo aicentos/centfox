@@ -28,11 +28,15 @@ const securityHeaders = {
 } as const;
 
 /**
- * Web 远程控制客户端（app.aicentos.com）要跨域读 invite 信箱与 /health；
+ * Web 远程控制客户端（app.centfox.aicentos.com，旧 app.aicentos.com 兼容期保留）要跨域读 invite 信箱与 /health；
  * 信箱内容是密文、凭连接码寻址，放行这两个 origin 不扩大信任面。
  * localhost 任意端口供本地开发。WebSocket 路由不受 CORS 约束，不加。
  */
-const CORS_ALLOWED_ORIGINS = new Set(["https://app.aicentos.com", "https://centfox-web.pages.dev"]);
+const CORS_ALLOWED_ORIGINS = new Set([
+	"https://app.centfox.aicentos.com",
+	"https://app.aicentos.com",
+	"https://centfox-web.pages.dev",
+]);
 const CORS_LOCAL_ORIGIN = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/;
 
 function corsHeaders(request: Request): Record<string, string> {
