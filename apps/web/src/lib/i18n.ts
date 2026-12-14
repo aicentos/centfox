@@ -176,6 +176,15 @@ const zh = {
 	desktopKeyboard: "键盘",
 	desktopHint:
 		"点击画面后可用鼠标和键盘操作，滚轮滚动、右键打开菜单。浏览器保留组合键（Ctrl/⌘+W、T、N，⌘+Q、Alt+Tab 等）无法转发到桌面。",
+	attach: "添加附件",
+	attachTitle: "添加附件（也可粘贴或拖入图片/文件，单个不超过 700 KB，最多 6 个）",
+	attachRemove: "移除附件",
+	attachDrop: "松开添加附件",
+	attachTooLarge: "{name} 太大了，单个附件不能超过 700 KB。",
+	attachTooMany: "最多带 6 个附件。",
+	attachEmpty: "{name} 是空文件。",
+	attachNeedText: "写一句话再发送，附件会一起发过去。",
+	attachModelNoImage: "当前模型可能不支持看图，图片仍会发给桌面处理。",
 } as const;
 
 export type MessageKey = keyof typeof zh;
@@ -372,6 +381,15 @@ const en: Record<MessageKey, string> = {
 	desktopKeyboard: "Keyboard",
 	desktopHint:
 		"Click the picture to use mouse and keyboard; scroll with the wheel, right-click for menus. Browser-reserved shortcuts (Ctrl/⌘+W, T, N, ⌘+Q, Alt+Tab, …) can't be forwarded to the desktop.",
+	attach: "Attach",
+	attachTitle: "Add attachments (or paste / drop images and files; 700 KB each, up to 6)",
+	attachRemove: "Remove attachment",
+	attachDrop: "Drop to attach",
+	attachTooLarge: "{name} is too large; each attachment must be under 700 KB.",
+	attachTooMany: "Up to 6 attachments.",
+	attachEmpty: "{name} is empty.",
+	attachNeedText: "Write a line first; attachments go with it.",
+	attachModelNoImage: "The current model may not support images; they'll still be sent to the desktop.",
 };
 
 export function messages(lang: Lang): Record<MessageKey, string> {

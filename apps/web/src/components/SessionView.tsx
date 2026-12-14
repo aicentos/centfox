@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { ChevronDown, FolderOpen, RotateCcw, Send, Square, Wrench, X } from "lucide-react";
+import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from "react";
+import { ChevronDown, File as FileIcon, FolderOpen, Paperclip, RotateCcw, Send, Square, Wrench, X } from "lucide-react";
 import { LazyMarkdown } from "./LazyMarkdown";
 import { FileDrawer } from "./FileDrawer";
 import { extractFilePaths } from "../lib/files";
@@ -8,6 +8,7 @@ import type {
 	RemoteToolCallSummary,
 	RemoteTranscriptEntry,
 } from "@centfox/remote-control";
+import { prepareAttachment, type PromptAttachmentInput } from "../lib/attachments";
 import { classifyError } from "../lib/errors";
 import type { MessageKey } from "../lib/i18n";
 import type { AppState, AppStore, QueuedPrompt } from "../lib/store";
@@ -203,6 +204,44 @@ function QueuedBadge({
 	);
 }
 
+/** 已发送队列条目的附件缩略（历史条目不带附件信息，送达后只剩文字）。 */
+function AttachmentChips({
+	t,
+	attachments,
+	onRemove,
+}: {
+	readonly t: Record<MessageKey, string>;
+	readonly attachments: readonly PromptAttachmentInput[];
+	readonly onRemove?: (id: string) => void;
+}) {
+	if (attachments.length === 0) return null;
+	return (
+		<div className="attachment-chips">
+			{attachments.map((attachment) => (
+				<span key={attachment.id} className="attachment-chip" title={attachment.name}>
+					{attachment.previewDataUrl ? (
+						<img src={attachment.previewDataUrl} alt={attachment.name} />
+					) : (
+						<FileIcon size={14} aria-hidden />
+					)}
+					<span className="attachment-name">{attachment.name}</span>
+					<span className="muted small">{Math.max(1, Math.round(attachment.size / 1024))} KB</span>
+					{onRemove ? (
+						<button
+							type="button"
+							className="attachment-remove"
+							aria-label={`${t.attachRemove}: ${attachment.name}`}
+							onClick={() => onRemove(attachment.id)}
+						>
+							<X size={13} aria-hidden />
+						</button>
+					) : null}
+				</span>
+			))}
+		</div>
+	);
+}
+
 function EntryView({
 	entry,
 	t,
@@ -223,6 +262,7 @@ function EntryView({
 			<div className="entry user">
 				<div className="bubble-wrap">
 					<div className="bubble">{entry.text}</div>
+					{queued ? <AttachmentChips t={t} attachments={queued.attachments} /> : null}
 					{queued ? <QueuedBadge t={t} store={store} item={queued} /> : null}
 				</div>
 			</div>
@@ -427,6 +467,11 @@ function Composer({
 	running,
 }: SessionViewProps & { readonly running: boolean }) {
 	const [text, setText] = useState("");
+	const [attachments, setAttachments] = useState<readonly PromptAttachmentInput[]>([]);
+	const [attachError, setAttachError] = useState<string | undefined>();
+	const [preparing, setPreparing] = useState(false);
+	const [dragOver, setDragOver] = useState(false);
+	const fileInputRef = useRef<HTMLInputElement>(null);
 	const online = state.link.status === "online";
 	// 离线/重连中可输入发送（排队等上线）；次标签/被顶替/已撤销时队列
 	// 永远发不出去，禁用并靠侧栏状态说明，不假装排队。
@@ -436,13 +481,47 @@ function Composer({
 		state.link.status !== "replaced" &&
 		state.link.status !== "revoked" &&
 		state.link.status !== "failed";
+	const currentModel = state.models.find((model) => model.key === state.sessionState?.modelKey);
+	const modelNoImage =
+		attachments.some((attachment) => attachment.kind === "image") &&
+		currentModel !== undefined &&
+		!currentModel.supportsImage;
+
+	async function addFiles(files: readonly File[]): Promise<void> {
+		if (files.length === 0 || !queueable) return;
+		setPreparing(true);
+		setAttachError(undefined);
+		try {
+			let next = attachments;
+			for (const file of files) {
+				const result = await prepareAttachment(file, next.length);
+				if ("reject" in result) {
+					setAttachError(
+						result.reject === "too-many"
+							? t.attachTooMany
+							: result.reject === "empty"
+								? t.attachEmpty.replace("{name}", result.name)
+								: t.attachTooLarge.replace("{name}", result.name),
+					);
+					continue;
+				}
+				next = [...next, result.attachment];
+			}
+			setAttachments(next);
+		} finally {
+			setPreparing(false);
+		}
+	}
 
 	function submit(event?: FormEvent) {
 		event?.preventDefault();
 		const value = text.trim();
-		if (!value || !queueable) return;
-		store.sendPrompt(value);
+		// 桌面要求 text 非空：纯附件先写一句话（与移动端一致）。
+		if (!value || !queueable || preparing) return;
+		store.sendPrompt(value, attachments);
 		setText("");
+		setAttachments([]);
+		setAttachError(undefined);
 	}
 
 	function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -452,18 +531,88 @@ function Composer({
 		}
 	}
 
+	function onPaste(event: ClipboardEvent<HTMLTextAreaElement>) {
+		const files = [...event.clipboardData.files];
+		if (files.length === 0) return;
+		event.preventDefault();
+		void addFiles(files);
+	}
+
+	function onDrop(event: DragEvent<HTMLFormElement>) {
+		event.preventDefault();
+		setDragOver(false);
+		void addFiles([...event.dataTransfer.files]);
+	}
+
 	return (
-		<form className="composer" onSubmit={submit}>
+		<form
+			className={`composer${dragOver ? " drag-over" : ""}`}
+			onSubmit={submit}
+			onDragOver={(event) => {
+				event.preventDefault();
+				setDragOver(true);
+			}}
+			onDragLeave={() => setDragOver(false)}
+			onDrop={onDrop}
+		>
 			{!online && queueable ? (
 				<p className="muted small composer-hint" role="status">
 					{t.composerOfflineHint}
 				</p>
 			) : null}
+			{attachError ? (
+				<p className="error small composer-hint" role="alert">
+					{attachError}
+				</p>
+			) : null}
+			{attachments.length > 0 && !text.trim() ? (
+				<p className="muted small composer-hint" role="status">
+					{t.attachNeedText}
+				</p>
+			) : null}
+			{modelNoImage ? (
+				<p className="muted small composer-hint" role="status">
+					{t.attachModelNoImage}
+				</p>
+			) : null}
+			{dragOver ? (
+				<p className="muted small composer-hint" role="status">
+					{t.attachDrop}
+				</p>
+			) : null}
+			<div className="composer-attachments">
+				<AttachmentChips
+					t={t}
+					attachments={attachments}
+					onRemove={(id) => setAttachments((prev) => prev.filter((entry) => entry.id !== id))}
+				/>
+			</div>
 			<div className="composer-row">
+				<button
+					type="button"
+					className="ghost attach-btn"
+					disabled={!queueable || preparing}
+					title={t.attachTitle}
+					aria-label={t.attach}
+					onClick={() => fileInputRef.current?.click()}
+				>
+					<Paperclip size={16} aria-hidden />
+				</button>
+				<input
+					ref={fileInputRef}
+					type="file"
+					multiple
+					hidden
+					onChange={(event) => {
+						void addFiles([...(event.target.files ?? [])]);
+						event.target.value = "";
+					}}
+				/>
 				<textarea
 					value={text}
 					onChange={(event) => setText(event.target.value)}
 					onKeyDown={onKeyDown}
+					onPaste={onPaste}
 					placeholder={t.composerPlaceholder}
 					rows={2}
 					disabled={!queueable}
@@ -477,7 +626,7 @@ function Composer({
 						<Square size={15} aria-hidden /> {t.abort}
 					</button>
 				) : null}
-				<button type="submit" className="primary send" disabled={!queueable || !text.trim()}>
+				<button type="submit" className="primary send" disabled={!queueable || preparing || !text.trim()}>
 					<Send size={15} aria-hidden /> {t.send}
 				</button>
 			</div>

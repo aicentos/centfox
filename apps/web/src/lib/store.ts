@@ -25,6 +25,7 @@ import {
 	readToolEvent,
 	readTranscriptEntries,
 } from "@centfox/remote-control";
+import type { PromptAttachmentInput } from "./attachments";
 import { type ClassifiedError, classifyError } from "./errors";
 import { type DownloadedFile, type FileReadProgress, readFileInChunks } from "./files";
 import { clearPairedDevice, loadPairedDevice, type PairedDevice, savePairedDevice } from "./storage";
@@ -51,6 +52,11 @@ export interface QueuedPrompt {
 	readonly id: string;
 	readonly sessionId: string;
 	readonly text: string;
+	/**
+	 * 附件字节随队列保留：uploadId 一次性，发送失败重试必须重新
+	 * upload 拿新 id，不能复用上次的。
+	 */
+	readonly attachments: readonly PromptAttachmentInput[];
 	readonly status: "queued" | "sending" | "failed";
 	readonly error?: ClassifiedError;
 }
@@ -321,14 +327,15 @@ export class AppStore {
 	 * 发送一律入队：在线立即发，离线/重连中排队等上线自动发。
 	 * 乐观条目立即上屏并带排队状态；不再抛错，失败落在条目本身。
 	 */
-	sendPrompt(text: string): void {
+	sendPrompt(text: string, attachments: readonly PromptAttachmentInput[] = []): void {
 		const sessionId = this.state.activeSessionId;
 		const trimmed = text.trim();
+		// 桌面 session.prompt 要求 text 非空（与移动端一致）：纯附件不发。
 		if (!sessionId || !trimmed) return;
 		const id = `${Date.now()}-${this.queueCounter++}`;
 		this.setState({
 			transcript: appendLocalUserMessage(this.state.transcript, trimmed, Date.now(), `local-${id}`),
-			outbox: [...this.state.outbox, { id, sessionId, text: trimmed, status: "queued" }],
+			outbox: [...this.state.outbox, { id, sessionId, text: trimmed, attachments, status: "queued" }],
 		});
 		void this.flushOutbox();
 	}
@@ -370,7 +377,31 @@ export class AppStore {
 				if (!next || this.state.link.status !== "online") return;
 				this.patchOutbox(next.id, { status: "sending", error: undefined });
 				try {
-					await this.supervisor.request("session.prompt", { text: next.text }, next.sessionId);
+					// 附件逐个 upload 拿一次性 id，再随 prompt 引用。中途失败
+					// 已传的 id 作废（桌面 TTL 清理），重试整批重传。
+					const uploadIds: string[] = [];
+					for (const attachment of next.attachments) {
+						const payload = await this.supervisor.request(
+							"session.upload",
+							{
+								kind: attachment.kind,
+								name: attachment.name,
+								mimeType: attachment.mimeType,
+								data: attachment.dataBase64,
+							},
+							next.sessionId,
+						);
+						const uploadId = (payload as { uploadId?: unknown } | undefined)?.uploadId;
+						if (typeof uploadId !== "string" || !uploadId) {
+							throw new Error("session.upload did not return an uploadId");
+						}
+						uploadIds.push(uploadId);
+					}
+					await this.supervisor.request(
+						"session.prompt",
+						uploadIds.length > 0 ? { text: next.text, attachments: uploadIds } : { text: next.text },
+						next.sessionId,
+					);
 					this.setState({ outbox: this.state.outbox.filter((entry) => entry.id !== next.id) });
 				} catch (error) {
 					const classified = classifyError(error);
