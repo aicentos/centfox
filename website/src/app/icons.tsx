@@ -59,7 +59,7 @@ export function Glyph({
 
 /** 首屏四条卖点。 */
 export const HERO_META_ICONS: Record<string, LucideIcon> = {
-	开源: GitBranch,
+	可扩展: GitBranch,
 	隐私优先: ShieldCheck,
 	私有化部署: ServerCog,
 	跨平台: MonitorSmartphone,

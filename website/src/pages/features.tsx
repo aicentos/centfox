@@ -531,14 +531,14 @@ export function FeaturesPage() {
 
 							<div className="marketplace__copy reveal">
 								<p className="eyebrow">{t("能力广场")}</p>
-								<h2 className="display display--sm">{t("官方插件、Skill 与 MCP，都在一个广场里")}</h2>
+								<h2 className="display display--sm">{t("内置插件、Skill 与 MCP，都在一个广场里")}</h2>
 								<p className="lede">
 									{t("能力广场汇集了各式各样的 Skill 与 MCP：写作、表格、演示文稿、网页检索、语音合成……按需一键启用。它同时兼容你电脑里已有的通用 Agent Skill。")}
 								</p>
 								<ul className="bullet-list">
 									{[
 										["一个入口，按需启用", "按你想完成的事挑选能力，不必关心背后用的是什么技术"],
-										["Skill 与 MCP 都能装", "官方能力、第三方 MCP 服务、自定义能力，统一在同一个列表里管理"],
+										["Skill 与 MCP 都能装", "内置能力、第三方 MCP 服务、自定义能力，统一在同一个列表里管理"],
 										["兼容本机通用 Skill", "自动识别你电脑中已有的通用 Agent Skill，无需改写即可直接使用"],
 										["零成本迁移", "沿用你已经习惯的工作方式，把工作偏好平滑迁到 Centfox"],
 									].map(([title, desc]) => (

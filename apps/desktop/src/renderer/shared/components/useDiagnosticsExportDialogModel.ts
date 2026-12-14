@@ -1,12 +1,10 @@
 import type { DiagnosticsExportDialogPhase, DiagnosticsExportDialogViewLabels } from "@centfox-org/theme-ui/overlays";
+import { CENTFOX_FEEDBACK_URL } from "@shared/centfox-links";
 import { diagnosticsExportDialogOpenAtom } from "@shared/store/diagnostics-export-atoms";
 import { useAtom } from "jotai";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { isMac, isWindows } from "../lib/platform";
-
-/** 反馈页：渠道之一，用户也可以私下把诊断包发给开发者。 */
-export const DIAGNOSTICS_ISSUE_URL = "https://github.com/aicentos/centfox/issues/new";
 
 export interface DiagnosticsExportDialogModel {
 	readonly visible: boolean;
@@ -69,7 +67,7 @@ export function useDiagnosticsExportDialogModel(): DiagnosticsExportDialogModel 
 	}, [savedPath]);
 
 	const onOpenIssue = useCallback(() => {
-		void window.centfox.shell.openExternal(DIAGNOSTICS_ISSUE_URL);
+		void window.centfox.shell.openExternal(CENTFOX_FEEDBACK_URL);
 	}, []);
 
 	const onClose = useCallback(() => setOpen(false), [setOpen]);

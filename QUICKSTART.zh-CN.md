@@ -10,18 +10,18 @@ macOS、Windows、Linux 安装包：
 
 **→ [centfox.aicentos.com](https://centfox.aicentos.com)**
 
-官方安装包发布在官网 CDN。本仓库提供源码。安装后引导会带你配置模型（BYOK）和权限。产品文档：[centfox.aicentos.com/docs](https://centfox.aicentos.com/docs)。
+官方安装包发布在官网 CDN。安装后引导会带你配置模型（BYOK）和权限。产品文档：[centfox.aicentos.com/docs](https://centfox.aicentos.com/docs)。
 
-从源码检出得到的是 **lite** 构建：无 Centfox 登录、无订阅，密钥留在本机。官方安装包可能是 **full** 构建。两种形态见[构建模式](docs/desktop/build-modes.md)。
+Centfox 使用 **lite** 形态，在模型配置中填入 Aicentos Key 即可使用，无需注册 Centfox 账户。
 
-## 从源码开发
+## 从源码开发（需私有仓库访问权限）
 
 需要 **Bun 1.3+** 和 **Node 20+**。支持 macOS、Windows、Linux。
 
 ```bash
-git clone https://github.com/maomaochong-ai/open-astravia.git
-cd open-centfox
-git checkout dev
+git clone https://github.com/aicentos/centfox.git
+cd centfox
+git switch centfox
 bun install
 ```
 

@@ -1,6 +1,6 @@
 {
 	"settings": {
-		"pageTitle": "Centfox MaoMao",
+		"pageTitle": "Centfox Desktop Pet",
 		"showPet": "Show Pet",
 		"showPetDesc": "When off, the pet window is hidden and stays hidden on next launch.",
 		"alwaysOnTop": "Always on Top",
@@ -9,7 +9,7 @@
 		"debugFrame": "Debug Frame",
 		"debugFrameDesc": "Show the window bounds and video area bounds, and display the live window and video sizes inside the pet window.",
 		"decoration": {
-			"sectionDescription": "Currently only shows available decoration materials; actual decoration logic can be connected later.",
+			"sectionDescription": "Preview the decorations for your fox.",
 			"materialMissing": "Material missing",
 			"available": "Available",
 			"missing": "Missing",
@@ -23,11 +23,11 @@
 			}
 		},
 		"size": "Size",
-		"sizeDesc": "Change how big MaoMao appears on your desktop. You can also scroll over MaoMao to fine-tune.",
+		"sizeDesc": "Change how big your fox appears on your desktop. You can also scroll over your fox to fine-tune.",
 		"autoMode": "Switch actions automatically",
-		"autoModeDesc": "MaoMao picks actions based on the time and your sessions. Turn off to keep the action you chose.",
+		"autoModeDesc": "Your fox picks actions based on the time and your sessions. Turn off to keep the action you chose.",
 		"actions": {
-			"sectionDescription": "Hover an action to preview it, then click Play to have MaoMao perform it on your desktop.",
+			"sectionDescription": "Hover an action to preview it, then click Play to have your fox perform it on your desktop.",
 			"play": "Play",
 			"played": "Playing",
 			"previewHint": "Hover an action to preview",

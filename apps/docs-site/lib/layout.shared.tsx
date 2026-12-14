@@ -13,7 +13,6 @@ export function baseOptions(language: DocsLanguage): BaseLayoutProps {
 			url: "/",
 			transparentMode: "none",
 		},
-		githubUrl: site.githubUrl,
 		links: [
 			{
 				type: "icon",

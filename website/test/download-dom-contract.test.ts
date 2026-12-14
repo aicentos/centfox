@@ -32,9 +32,12 @@ describe("下载入口的 DOM 契约", () => {
 	});
 
 	it("页面里所有产物链接与 DOWNLOAD_VERSION 一致", () => {
-		const versioned = [...download.matchAll(/https:\/\/dl\.aicentos\.com\/app\/v([^/]+)\//g)].map((m) => m[1]);
-		expect(versioned.length).toBeGreaterThan(0);
-		expect(new Set(versioned)).toEqual(new Set([DOWNLOAD_VERSION]));
+		const files = [...download.matchAll(/href="https:\/\/dl\.aicentos\.com\/app\/([^"]+)"/g)].map((match) => match[1]);
+		expect(files.length).toBeGreaterThan(0);
+		for (const file of files) {
+			expect(file).not.toContain("/");
+			expect(file.match(/^centfox[-_](\d+\.\d+\.\d+)(?=[-_.])/i)?.[1]).toBe(DOWNLOAD_VERSION);
+		}
 	});
 
 	it("版本号只出现在下载页", () => {

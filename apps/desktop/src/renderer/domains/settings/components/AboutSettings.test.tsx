@@ -5,7 +5,7 @@
  * 这条路径断在**适配层**——`UpdateCheckerAction` 要求文案与回调同时给才出按钮，
  * 宿主少转发一个回调，按钮就静默消失，看起来就像「这一版没有版本介绍」。
  * 用例从宿主适配层进入，断言「查看版本介绍 / 检查更新」都在、点了真的打开当前版本说明，
- * 以及关于页顶部的应用图标与三条外链入口（GitHub / 反馈 / 版本历史）。
+ * 以及关于页顶部的应用图标与三条外链入口（文档 / 反馈 / 下载）。
  */
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { getDefaultStore, useAtomValue } from "jotai";
@@ -140,29 +140,21 @@ describe("设置页「关于」", () => {
 			});
 		}
 		expect(openExternal).toHaveBeenCalledTimes(3);
-		for (const call of openExternal.mock.calls) {
-			expect(String(call[0])).toMatch(/^https:\/\/github\.com\/maomaochong-ai\/open-centfox/);
-		}
+		expect(openExternal.mock.calls.map(([url]) => url)).toEqual([
+			"https://centfox.aicentos.com/docs",
+			"mailto:hello@centfox.aicentos.com",
+			"https://centfox.aicentos.com/download",
+		]);
 	});
 
-	it("社区与链接包含官网、X、邮件与 QQ 频道，QQ 频道号复制到剪贴板", async () => {
+	it("官网入口指向 Centfox，移除上游社群与个人联系方式", async () => {
 		render(<AboutSettings />);
 
-		for (const key of ["aboutWebsiteAction", "aboutTwitterAction", "aboutEmailAction"]) {
-			await act(async () => {
-				fireEvent.click(screen.getByText(key));
-			});
+		fireEvent.click(screen.getByText("aboutWebsiteAction"));
+		expect(openExternal).toHaveBeenCalledWith("https://centfox.aicentos.com");
+		for (const key of ["aboutTwitterAction", "aboutEmailAction", "aboutQqAction"]) {
+			expect(screen.queryByText(key)).toBeNull();
 		}
-		expect(openExternal.mock.calls.map((call) => String(call[0]))).toEqual([
-			"https://centfox.aicentos.com",
-			"https://x.com/perfectyork",
-			"mailto:perfectyork@163.com",
-		]);
-
-		await act(async () => {
-			fireEvent.click(screen.getByText("aboutQqAction"));
-		});
-		expect(writeText).toHaveBeenCalledWith("pd44314803");
-		expect(openExternal).toHaveBeenCalledTimes(3);
+		expect(writeText).not.toHaveBeenCalled();
 	});
 });

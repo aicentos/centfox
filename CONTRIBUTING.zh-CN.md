@@ -2,7 +2,7 @@
 
 <p align="center"><a href="CONTRIBUTING.md">English</a> · <b>简体中文</b></p>
 
-感谢你考虑贡献。本仓库是开源客户端：桌面应用、CLI、文档站、插件 SDK、主题和 Agent 内核。商业服务端不在这里。
+感谢你考虑贡献。本私有仓库包含 Centfox 客户端：桌面应用、CLI、文档站、插件 SDK、主题和 Agent 内核。商业服务端不在这里。
 
 最有杠杆的贡献通常是一个目录——插件、Skill、主题、市场条目或文档页——而不是框架重写。本文说明每类改动该放哪里，以及 PR 要过的门槛。
 
@@ -17,7 +17,7 @@
 | 给桌面加一个插件 | 插件包 | [`packages/plugins/`](packages/plugins/) · 手册 [`docs/plugin/`](docs/plugin/) · 公开指南 [centfox.aicentos.com/docs/plugins](https://centfox.aicentos.com/docs/plugins/getting-started/) | 一个包 + `plugin.json` |
 | 沉淀一种可复用的工作方式 | Skill | [`packages/skill-presets/`](packages/skill-presets/) 或 GitHub 市场源，见 [`docs/open-marketplace.md`](docs/open-marketplace.md) | 一个带 `SKILL.md` 的目录 |
 | 换一套外观 | 主题 | [`packages/themes/`](packages/themes/) · [`docs/theme/`](docs/theme/) · [主题指南](https://centfox.aicentos.com/docs/themes/getting-started/) | 一个主题包 |
-| 发布可安装能力 | 市场条目 | [`maomaochong-ai/centfox-official-marketplace`](https://github.com/maomaochong-ai/centfox-official-marketplace)，格式见 [开放市场文档](docs/open-marketplace.md) | 一个目录 + 清单行 |
+| 发布可安装能力 | 市场条目 | 社区插件市场 [`maomaochong-ai/centfox-official-marketplace`](https://github.com/maomaochong-ai/centfox-official-marketplace)，格式见 [开放市场文档](docs/open-marketplace.md) | 一个目录 + 清单行 |
 | 改进产品或开发者文档 | 文档页 | [`apps/docs-site/content/docs/`](apps/docs-site/content/docs/) | 一篇 MDX |
 | 翻译界面文案 | i18n 词条 | 桌面端语言包；用户可见文案不得硬编码 | 一个 PR |
 | 修 bug 或加产品功能 | 代码 | 已经拥有该行为的 `apps/` 或 `packages/` | 正常 PR |
@@ -101,7 +101,7 @@ PR 请发到 **`centfox`**，不要发到 `main`。`centfox` 是承载全部 Cen
 
 ## 安全
 
-漏洞请通过 [GitHub Security Advisories](https://github.com/aicentos/centfox/security/advisories/new) 私下报告，不要开公开 Issue。详见 [`SECURITY.md`](SECURITY.md)。
+漏洞请通过 [邮件](mailto:hello@centfox.aicentos.com) 私下报告，不要开公开 Issue。详见 [`SECURITY.md`](SECURITY.md)。
 
 ---
 

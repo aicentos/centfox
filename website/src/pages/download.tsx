@@ -1,28 +1,25 @@
 import { useEffect, useState } from "react";
 
-import { resolveDownloadTarget, type DownloadTarget } from "../lib/download-target";
+import { DESKTOP_DOWNLOAD_BASE, resolveDownloadTarget, type DownloadTarget } from "../lib/download-target";
 import { resolveMobileInstall, resolveMobilePlatform } from "../lib/mobile-install";
 import { Icon } from "../app/ui";
 import { type LocalizedText, useLang } from "../app/lang";
 
-// 必须与 R2 上真实存在的 app/v<版本>/ 目录一致：先上传产物、再改这里；顺序反了
-// 用户点下载就是 404。
+// R2 上的安装包以文件名区分版本，上传完成后再更新这里。
 export const DOWNLOAD_VERSION = "0.1.0";
-
-const BASE = `https://dl.aicentos.com/app/v${DOWNLOAD_VERSION}`;
 
 /** 产物标签里只有「平台 / 架构 / 格式」这类专有名词，中英一致，只有少数带说明的才需要译。 */
 const OTHERS: { label: LocalizedText; href: string; rec?: boolean }[] = [
-	{ label: { zh: "macOS Apple Silicon · DMG", en: "macOS Apple Silicon · DMG" }, href: `${BASE}/Centfox-${DOWNLOAD_VERSION}-arm64.dmg`, rec: true },
-	{ label: { zh: "macOS Apple Silicon · ZIP", en: "macOS Apple Silicon · ZIP" }, href: `${BASE}/Centfox-${DOWNLOAD_VERSION}-arm64-mac.zip` },
-	{ label: { zh: "macOS Intel · DMG", en: "macOS Intel · DMG" }, href: `${BASE}/Centfox-${DOWNLOAD_VERSION}.dmg` },
-	{ label: { zh: "macOS Intel · ZIP", en: "macOS Intel · ZIP" }, href: `${BASE}/Centfox-${DOWNLOAD_VERSION}-mac.zip` },
-	{ label: { zh: "Windows x64 · Inno Setup", en: "Windows x64 · Inno Setup" }, href: `${BASE}/Centfox-${DOWNLOAD_VERSION}-win-x64.exe`, rec: true },
-	{ label: { zh: "Windows x64 · MSI", en: "Windows x64 · MSI" }, href: `${BASE}/Centfox-${DOWNLOAD_VERSION}-win-x64.msi` },
-	{ label: { zh: "Windows x64 · ZIP", en: "Windows x64 · ZIP" }, href: `${BASE}/Centfox-${DOWNLOAD_VERSION}-win-x64.zip` },
-	{ label: { zh: "Linux x64 · AppImage", en: "Linux x64 · AppImage" }, href: `${BASE}/Centfox-${DOWNLOAD_VERSION}.AppImage`, rec: true },
-	{ label: { zh: "Linux x64 · DEB", en: "Linux x64 · DEB" }, href: `${BASE}/centfox_${DOWNLOAD_VERSION}_amd64.deb` },
-	{ label: { zh: "Linux x64 · RPM", en: "Linux x64 · RPM" }, href: `${BASE}/centfox-${DOWNLOAD_VERSION}.x86_64.rpm` },
+	{ label: { zh: "macOS Apple Silicon · DMG", en: "macOS Apple Silicon · DMG" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${DOWNLOAD_VERSION}-arm64.dmg`, rec: true },
+	{ label: { zh: "macOS Apple Silicon · ZIP", en: "macOS Apple Silicon · ZIP" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${DOWNLOAD_VERSION}-arm64-mac.zip` },
+	{ label: { zh: "macOS Intel · DMG", en: "macOS Intel · DMG" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${DOWNLOAD_VERSION}.dmg` },
+	{ label: { zh: "macOS Intel · ZIP", en: "macOS Intel · ZIP" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${DOWNLOAD_VERSION}-mac.zip` },
+	{ label: { zh: "Windows x64 · Inno Setup", en: "Windows x64 · Inno Setup" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${DOWNLOAD_VERSION}-win-x64.exe`, rec: true },
+	{ label: { zh: "Windows x64 · MSI", en: "Windows x64 · MSI" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${DOWNLOAD_VERSION}-win-x64.msi` },
+	{ label: { zh: "Windows x64 · ZIP", en: "Windows x64 · ZIP" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${DOWNLOAD_VERSION}-win-x64.zip` },
+	{ label: { zh: "Linux x64 · AppImage", en: "Linux x64 · AppImage" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${DOWNLOAD_VERSION}.AppImage`, rec: true },
+	{ label: { zh: "Linux x64 · DEB", en: "Linux x64 · DEB" }, href: `${DESKTOP_DOWNLOAD_BASE}/centfox_${DOWNLOAD_VERSION}_amd64.deb` },
+	{ label: { zh: "Linux x64 · RPM", en: "Linux x64 · RPM" }, href: `${DESKTOP_DOWNLOAD_BASE}/centfox-${DOWNLOAD_VERSION}.x86_64.rpm` },
 ];
 
 type UserAgentData = { getHighEntropyValues?: (hints: readonly string[]) => Promise<{ architecture?: string }> };
@@ -255,8 +252,8 @@ export function DownloadPage() {
 						</h2>
 						<p className="lede">
 							{zh
-								? "没有付费签名的包会被系统拦一下，这是正常现象；源码一直公开，版本号跟着每次发版走。"
-								: "Builds without a paid signature get flagged once — that's expected. The source stays public, and the version number tracks every release."}
+								? "系统可能会提示安装包未经签名。请核对下载来源与版本号。"
+								: "Your system may flag unsigned installers. Check the download source and version before proceeding."}
 						</p>
 					</header>
 
@@ -272,8 +269,8 @@ export function DownloadPage() {
 									<dt>{zh ? "Windows SmartScreen 弹窗" : "Windows SmartScreen warning"}</dt>
 									<dd>
 										{zh
-											? "点「更多信息 → 仍要运行」。包未做付费签名，源码可自行核对。"
-											: "Click “More info → Run anyway”. The builds are not code-signed with a paid certificate; the source is public."}
+											? "请确认安装包来自 Centfox 官网，来源不明时请取消安装。"
+											: "Check that the installer came from the Centfox website. Cancel installation if you are unsure."}
 									</dd>
 								</div>
 							</dl>
@@ -283,21 +280,7 @@ export function DownloadPage() {
 							<dl className="dl-faq__list">
 								<div>
 									<dt>{zh ? `当前 v${DOWNLOAD_VERSION}` : `Current v${DOWNLOAD_VERSION}`}</dt>
-									<dd>{zh ? "每次发版同步更新本页与 GitHub Releases。" : "Every release updates this page and GitHub Releases together."}</dd>
-								</div>
-								<div>
-									<dt>{zh ? "想找旧版本" : "Looking for older versions"}</dt>
-									<dd>
-										{zh ? (
-											<>
-												在 <a href="https://github.com/aicentos/centfox/releases" target="_blank" rel="noopener noreferrer">Releases</a> 查看变更与历史产物。
-											</>
-										) : (
-											<>
-												See <a href="https://github.com/aicentos/centfox/releases" target="_blank" rel="noopener noreferrer">Releases</a> for changelogs and past builds.
-											</>
-										)}
-									</dd>
+									<dd>{zh ? "请从本页下载适合你系统的安装包。" : "Choose the installer for your system on this page."}</dd>
 								</div>
 							</dl>
 						</div>

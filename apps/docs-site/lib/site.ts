@@ -10,11 +10,11 @@ export const site = {
 	locale: localeConfig.zh.intlLocale,
 	openGraphLocale: localeConfig.zh.openGraphLocale,
 	marketingUrl: "https://centfox.aicentos.com",
-	downloadUrl: "https://centfox.aicentos.com",
+	downloadUrl: "https://centfox.aicentos.com/download",
 	githubUrl: "https://github.com/maomaochong-ai/open-astravia",
-	// Community invite shared by the sidebar and the homepage footer. Content
+	// Feedback address shared by the sidebar and the homepage footer. Content
 	// files read it through `CommunityInvite` instead of hardcoding the link.
-	communityUrl: "https://pd.qq.com/s/e131nprec?b=9",
+	communityUrl: "mailto:hello@centfox.aicentos.com",
 	logoPath: "/images/centfox-app-icon.webp",
 	ogImagePath: "/opengraph-image/",
 	applicationCategory: "DeveloperApplication",
@@ -136,7 +136,8 @@ export function toCanonicalPath(path: string): string {
 }
 
 export function toAbsoluteUrl(path: string, origin = getSiteOrigin()): string {
-	return new URL(toCanonicalPath(path), `${origin}/`).href;
+	// 站点可部署在 /docs 下，根相对路径会丢掉这个前缀。
+	return new URL(`.${toCanonicalPath(path)}`, `${getSiteOrigin(origin)}/`).href;
 }
 
 export function toMarkdownPath(path: string): string {

@@ -46,7 +46,7 @@ describe("产品首页", () => {
 		const html = section(home, "ecosystem");
 		expect(html).toContain('class="eco__hub reveal"');
 		expect(html).toContain("/mascot/icon.webp");
-		for (const name of ["研究", "数据智能", "自动化", "官方插件", "社区插件", "自定义插件"]) {
+		for (const name of ["研究", "数据智能", "自动化", "内置插件", "社区插件", "自定义插件"]) {
 			expect(html).toContain(name);
 		}
 	});
@@ -66,7 +66,7 @@ describe("产品首页", () => {
 		}
 		expect(html).toContain("你好，我叫小狐狸");
 		expect(html).toContain('href="/download"');
-		expect(html).toContain("github.com/aicentos/centfox");
+		expect(html).toContain("centfox.aicentos.com/docs");
 		expect(html).not.toContain("maomaochong-ai/open-astravia");
 	});
 
@@ -194,11 +194,11 @@ describe("下载页", () => {
 describe("关于页", () => {
 	it("是独立页面，四个编号段落都在", () => {
 		expect(about).toContain("大家好，我叫小狐狸");
-		expect(about).toContain("为真实工作而生的开源 AI Agent");
+		expect(about).toContain("为真实工作而生的桌面 AI Agent");
 		for (const num of ["01", "02", "03", "04"]) {
 			expect(about).toContain(`>${num}</span>`);
 		}
-		expect(about).toContain("为什么选择开源");
+		expect(about).toContain("如何扩展工作台");
 	});
 
 	it("不插图：关于页只讲文字，深浅主题的截图留在首页", () => {
@@ -210,12 +210,13 @@ describe("关于页", () => {
 describe("品牌口径", () => {
 	it("任何页面都不出现竞品名称或衍生表述", () => {
 		for (const page of [home, features, download, about]) {
-			expect(page).not.toMatch(/Vetta|Vivi|openvetta/i);
+			expect(page).not.toMatch(/Vetta|Vivi|openvetta|源码一直公开|源码可自行核对|github\.com\/aicentos\/centfox/i);
 		}
 	});
 
-	it("保留开源与本地优先的事实表述", () => {
-		expect(home).toContain("Apache-2.0");
+	it("介绍密钥用法和本地优先，不宣称仓库公开", () => {
+		expect(home).toContain("Aicentos Key");
+		expect(home).not.toMatch(/开源|Apache-2.0|github\.com\/aicentos/);
 		expect(home).toContain("一切跑在你自己的机器上。");
 	});
 
@@ -229,6 +230,6 @@ describe("品牌口径", () => {
 		expect(about).toContain("基于开源项目");
 		expect(about).toContain("Open Astravia");
 		expect([...about.matchAll(/maomaochong-ai\/open-astravia/g)]).toHaveLength(1);
-		expect(about).toContain("github.com/aicentos/centfox");
+		expect(about).toContain("centfox.aicentos.com/docs");
 	});
 });

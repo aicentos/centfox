@@ -5,7 +5,7 @@
  * 一个分组一个目录，png 源图与 Windows 的 `.ico` 产物同组存放：
  * - 经典：`build/icons/classic/`，出厂图标（`default`）与配色变体；
  * - 动物：`build/icons/animals/`，黑底毛绒动物头像；
- * - 像素：`build/icons/pixel/`，按工作内容挑的像素白鼬。
+ * - 像素：`build/icons/pixel/`，按工作内容挑的像素小狐狸。
  *
  * 每个分组目录里放 `<id>{,-mac,-round}.png` 与 `<id>.ico`；出厂图标是 `monogram-m`，
  * 它的 `.ico` 与 `build/icon.ico` 是同一张图。
@@ -35,7 +35,7 @@ export const ANIMALS_APP_ICON_IDS = [
 	"translator",
 ] as const;
 
-/** 像素组：按工作内容挑的像素白鼬。 */
+/** 像素组：按工作内容挑的像素小狐狸。 */
 export const PIXEL_APP_ICON_IDS = [
 	"coding",
 	"design",

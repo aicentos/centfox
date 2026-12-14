@@ -134,7 +134,7 @@ function model(
 		cursorStyle: "default",
 		cursorOptions: [
 			{ active: true, hint: "cursorDefaultHint", id: "default", label: "默认指针" },
-			{ active: false, hint: "cursorStoatHint", id: "stoat", label: "白鼬", preview: "stoat.png" },
+			{ active: false, hint: "cursorStoatHint", id: "stoat", label: "小狐狸", preview: "stoat.png" },
 		],
 		chatBackgroundId: "none",
 		chatBackgroundOptions: [{ active: true, hint: "chatBackgroundNoneHint", id: "none", label: "无" }],
@@ -234,7 +234,7 @@ describe("AppearanceSettingsView 的新会话页装饰区域", () => {
 		expect(none.querySelector('[class*="mdi--check"]')).toBeNull();
 	}, RENDER_TIMEOUT);
 
-	it("鼠标指针排在纹理下方，选「白鼬」把样式交回模型", async () => {
+	it("鼠标指针排在纹理下方，选「小狐狸」把样式交回模型", async () => {
 		const setCursor = vi.fn();
 		const view = render(<AppearanceSettingsView model={model({ actions: { setCursor } })} />);
 

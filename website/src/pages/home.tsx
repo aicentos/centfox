@@ -135,20 +135,20 @@ const FAQ = [
 	},
 	{
 		key: "open",
-		q: "Centfox 是开源的吗？",
-		hint: "可查看、可自用、可参与",
-		a: "是。Apache-2.0 许可，客户端与服务端的可开源部分都在 GitHub 上，可查看、可自托管、可二次开发。",
+		q: "如何使用 Aicentos 模型？",
+		hint: "一个密钥，两种协议",
+		a: "在模型配置中选择 Aicentos 的 Claude 或 OpenAI 预设，填入 Aicentos Key，再选择默认模型。",
 	},
 	{
 		key: "extend",
 		q: "Centfox 能扩展哪些能力？",
-		hint: "官方与社区，都能装、也能自己写",
-		a: "插件与技能能给应用加面板、加工具，MCP 能接外部服务；三者都能自己写，也能从能力市场装。官方与社区并行，装不装由你决定。",
+		hint: "内置与社区，都能装、也能自己写",
+		a: "插件与技能能给应用加面板、加工具，MCP 能接外部服务；三者都能自己写，也能从能力市场装。内置与社区并行，装不装由你决定。",
 	},
 	{
 		key: "privacy",
 		q: "我的数据安全吗？",
-		hint: "开源可查，数据在本地",
+		hint: "会话保存在本机",
 		a: "会话、工作区、知识库与数据库连接默认都在本机 ~/.centfox，密钥存系统钥匙串；没有遥测、没有崩溃上报，出站请求只发生在你配置的服务商与插件上。",
 	},
 	{
@@ -195,24 +195,24 @@ function Hero() {
 						<span className="hero__line">{t("顺手到不想关。")}</span>
 					</h1>
 					<p className="hero__sub">
-						{t("开源，跑在你自己的电脑上。指给它一个文件夹，说你想要什么，然后去泡杯咖啡。")}
+						{t("跑在你自己的电脑上。指给它一个文件夹，说你想要什么，然后去泡杯咖啡。")}
 					</p>
 					<div className="hero__actions">
 						<Link to="/download" className="btn btn--solid btn--lg">
 							<Icon.Download />
 							<span>{t("下载客户端")}</span>
 						</Link>
-						<ExternalLink href="https://github.com/aicentos/centfox" className="link-arrow">
-							{t("在 GitHub 上探索")}
+						<ExternalLink href="https://centfox.aicentos.com/docs" className="link-arrow">
+							{t("阅读使用指南")}
 							<span>
-								<Icon.GitHub size={14} />
+								<Icon.Arrow size={14} />
 							</span>
 						</ExternalLink>
 					</div>
 					{/* 卖点行与图标条是 Centfox 自己的内容（参考站首屏只有标题 + 副标题 + 两个按钮），
 					    贴着「下载客户端」下方这一条，落在插图的地平线过渡带上 */}
 					<ul className="hero__meta">
-						{["开源", "隐私优先", "私有化部署", "跨平台"].map((label) => (
+						{["可扩展", "隐私优先", "私有化部署", "跨平台"].map((label) => (
 							<li key={label}>
 								<Glyph icon={HERO_META_ICONS[label]} size={13} />
 								{t(label)}
@@ -389,8 +389,8 @@ const SKILL_NODES = [
 ];
 
 const PLUGIN_NODES = [
-	["official", "官方插件", "由 Centfox 构建并维护"],
-	["community", "社区插件", "来自社区的开源扩展"],
+	["official", "内置插件", "随应用提供"],
+	["community", "社区插件", "由社区开发者提供"],
 	["custom", "自定义插件", "用 SDK 构建你自己的扩展"],
 ];
 
@@ -600,7 +600,7 @@ export function Ecosystem() {
 							<span className="rail-panel__num">02</span>
 						</div>
 						<h3 className="rail-panel__title">{t("用插件扩展")}</h3>
-						<p className="rail-panel__desc">{t("即刻安装生态中的开源插件。")}</p>
+						<p className="rail-panel__desc">{t("从社区插件市场选择扩展。")}</p>
 						<div className="rail-scene">
 							<ul className="rail-install" aria-hidden="true">
 								{["Git", "浏览器", "图表"].map((label, index) => (
@@ -944,7 +944,7 @@ export function Faq() {
 				<header className="section-head section-head--center reveal">
 					<p className="eyebrow">{t("问问 Centfox")}</p>
 					<h2 className="display display--md">{t("开始使用前，人们最关心什么？")}</h2>
-					<p className="lede">{t("关于开源、隐私、能力与插件的真实问题，用产品本身来回答。")}</p>
+					<p className="lede">{t("关于模型、隐私、能力与插件的真实问题，用产品本身来回答。")}</p>
 				</header>
 
 				<div className="faq-layout">
@@ -1053,10 +1053,10 @@ function Closing() {
 							<Icon.Download />
 							<span>{t("下载客户端")}</span>
 						</Link>
-						<ExternalLink href="https://github.com/aicentos/centfox" className="link-arrow">
-							{t("在 GitHub 上探索")}
+						<ExternalLink href="https://centfox.aicentos.com/docs" className="link-arrow">
+							{t("阅读使用指南")}
 							<span>
-								<Icon.GitHub size={14} />
+								<Icon.Arrow size={14} />
 							</span>
 						</ExternalLink>
 					</div>
@@ -1077,7 +1077,7 @@ function Closing() {
 }
 
 /* ---------- 应用截图（一等公民） ----------
-   真实界面在首屏之后立刻出场：深浅主题共用同一张。 */
+   桌面工作区在首屏之后立刻出场：深浅主题共用同一张。 */
 function AppShot() {
 	const t = useTr();
 	// 深浅主题共用一张截图
@@ -1088,10 +1088,10 @@ function AppShot() {
 			<div className="appshot__glow" aria-hidden="true" />
 			<div className="wrap">
 				<header className="appshot__head reveal">
-					<p className="eyebrow">{t("真实界面")}</p>
-					<h2 className="display display--md">{t("左边是会话，右边是你正在做的事")}</h2>
+					<p className="eyebrow">{t("桌面工作区")}</p>
+					<h2 className="display display--md">{t("在同一个工作区里对话和处理文件")}</h2>
 					<p className="lede">
-						{t("不是渲染图：下载客户端看到的就是这个样子。会话、任务、文件与工具面板在同一个窗口里，深浅两套主题都自带。")}
+						{t("会话、任务、文件与工具面板在同一个窗口里，深浅两套主题都自带。")}
 					</p>
 				</header>
 
@@ -1101,7 +1101,7 @@ function AppShot() {
 						src={shot}
 						width="2400"
 						height="1502"
-						alt={t("Centfox 桌面应用真实界面：左侧会话与项目导航，右侧工作区与工具面板")}
+						alt={t("Centfox 品牌插图")}
 						decoding="async"
 					/>
 				</figure>

@@ -16,14 +16,14 @@ describe("community entry", () => {
 	it("sends the sidebar link to the invite with per-language copy", () => {
 		expect(communityEntry("zh")).toMatchObject({
 			url: site.communityUrl,
-			text: "QQ 频道",
-			label: "QQ 频道",
+			text: "邮件反馈",
+			label: "邮件反馈",
 			external: true,
 		});
 		expect(communityEntry("en")).toMatchObject({
 			url: site.communityUrl,
-			text: "QQ Channel",
-			label: "QQ Channel",
+			text: "Email feedback",
+			label: "Email feedback",
 			external: true,
 		});
 	});
@@ -36,7 +36,7 @@ describe("community entry", () => {
 	});
 
 	it("wraps the homepage copy in an external link to the invite", () => {
-		for (const copy of ["QQ 频道", "QQ Channel"]) {
+		for (const copy of ["邮件反馈", "Email feedback"]) {
 			const html = renderToStaticMarkup(createElement(CommunityInvite, null, copy));
 
 			expect(html).toContain(`href="${site.communityUrl}"`);

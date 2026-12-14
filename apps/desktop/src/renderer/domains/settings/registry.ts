@@ -136,7 +136,7 @@ export const SETTINGS_TABS: readonly SettingsTabRegistration[] = [
 	},
 	{
 		key: "pet",
-		label: "maomao",
+		label: "Centfox 桌宠",
 		labelKey: "tabPet",
 		icon: "icon-[mdi--paw-outline]",
 		iconBackgroundClass: "bg-settings-icon-6",

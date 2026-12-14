@@ -15,16 +15,8 @@ const SECTIONS: Section[] = [
 		title: { zh: "Centfox 从哪里开始", en: "Where Centfox started" },
 		paras: [
 			{
-				zh: "Centfox 的第一个可用版本诞生于 2026 年初，起点是一线团队的真实需求：在企业私有化环境里，模型和算力都在本地，任务却复杂、连续、难以标准化。",
-				en: "The first usable version of Centfox shipped in early 2026, starting from a real need inside product teams: models and compute already lived on-premise, but the work itself was complex, continuous and hard to standardise.",
-			},
-			{
-				zh: "只靠一次问答或一段脚本解决不了这类问题。团队把注意力放在 Agent Loop 上——工具调用、上下文管理、长任务持续运行、过程可观测、失败可回滚，这些才是让智能体真正干完活的部件。",
-				en: "A single prompt or a one-off script could not carry that. So we focused on the agent loop itself — tool calls, context management, long-running tasks, observable progress, reversible failures. Those are the parts that let an agent actually finish the work.",
-			},
-			{
-				zh: "这些能力后来被整理成一套桌面工作台，也就是你现在看到的 Centfox。",
-				en: "Those pieces were later assembled into a desktop workbench: the Centfox you see today.",
+				zh: "Aicentos 推出 Centfox，希望让你在自己的电脑上直接处理项目里的文件。选定一个文件夹，填入 Aicentos Key，就可以开始工作。",
+				en: "Aicentos created Centfox to help you work directly with project files on your computer. Choose a folder and enter your Aicentos key to get started.",
 			},
 		],
 		quote: {
@@ -37,35 +29,23 @@ const SECTIONS: Section[] = [
 		title: { zh: "Centfox 是什么", en: "What Centfox is" },
 		paras: [
 			{
-				zh: "Centfox 是一个为真实工作而生的开源 AI Agent。它面向工作与编程场景，帮助个人与企业构建可定制、可扩展、可掌控的智能体。",
-				en: "Centfox is an open-source AI agent built for real work. It targets everyday tasks and programming, and helps individuals and companies build agents they can customise, extend and control.",
-			},
-			{
-				zh: "处理文档、分析数据、写代码、搭工作流，或者连接企业内部的模型、工具与知识——这些事都发生在同一个窗口里，会话、文件与产出留在同一份工作区记录中。",
-				en: "Working through documents, analysing data, writing code, building workflows, or connecting internal models, tools and knowledge — all of it happens in one window, with sessions, files and outputs kept in a single workspace record.",
-			},
-			{
-				zh: "它可以跑在你指定的环境：连接自己的模型与端点，也可以离线运行。数据默认留在本机，没有遥测，也没有账号体系。",
-				en: "It runs where you point it: your own models and endpoints, or fully offline. Data stays on your machine by default — no telemetry, no account system.",
+				zh: "Centfox 是一个为真实工作而生的桌面 AI Agent。你可以在同一个工作区里整理资料、分析数据和编写代码，也可以把重复的任务设为定时执行。",
+				en: "Centfox is a desktop AI agent for everyday work. Organize documents, analyze data and write code in one workspace, or schedule recurring tasks.",
 			},
 		],
 		quote: { zh: "你的数据，属于你。你的隐私，由你掌控。", en: "Your data belongs to you. Your privacy stays in your hands." },
 	},
 	{
 		num: "03",
-		title: { zh: "为什么选择开源", en: "Why open source" },
+		title: { zh: "如何扩展工作台", en: "How to extend your workspace" },
 		paras: [
 			{
-				zh: "我们选择开源，因为 AI 的工作方式不该由少数人单独定义。",
-				en: "We chose open source because the way AI does work should not be defined by a handful of vendors.",
+				zh: "用 Skill 保存常用步骤，用插件添加面板和工具，或通过 MCP 连接已有服务。",
+				en: "Save a workflow as a skill, add panels and tools with plugins, or connect services through MCP.",
 			},
 			{
-				zh: "Centfox 希望成为一个由开发者、创作者与真实用户共同建设的平台：贡献代码、编写技能、接入新的模型与工具、改进产品体验，或者只是把你在真实场景里的用法讲出来。",
-				en: "Centfox is meant to be built together by developers, makers and everyday users: contribute code, write skills, wire up new models and tools, improve the experience — or simply tell us how you use it in a real setting.",
-			},
-			{
-				zh: "真正有生命力的 AI 产品应当是开放的、可扩展的，并且能随着社区与真实需求持续成长。Apache-2.0 许可是这个承诺的一部分。",
-				en: "AI products that last are open, extensible, and grow with their community and with real needs. The Apache-2.0 licence is part of that promise.",
+				zh: "可以从社区插件市场安装扩展，也可以添加自己的仓库。安装前，请先核对来源和所需权限。",
+				en: "Install extensions from the community plugin marketplace or add your own repository. Check the source and permissions before installing.",
 			},
 		],
 	},
@@ -104,16 +84,16 @@ export function AboutPage() {
 					<h1 className="display about-hero__title reveal">{zh ? "大家好，我叫小狐狸。" : "Hi, I'm the little fox."}</h1>
 					<p className="about-hero__sub reveal">
 						{zh
-							? "我是住在你电脑里的 AI 伙伴。Centfox 是一个为真实工作而生的开源 AI Agent——我陪你完成各类真实任务，把想法、资料与目标，一步步变成真正可交付的结果。"
-							: "I'm the AI companion living on your computer. Centfox is an open-source AI agent built for real work — I help you turn ideas, material and goals into results you can actually hand over."}
+							? "我是住在你电脑里的 AI 伙伴。Centfox 是一个为真实工作而生的桌面 AI Agent——我陪你完成各类真实任务，把想法、资料与目标，一步步变成真正可交付的结果。"
+							: "I'm the AI companion living on your computer. Centfox is a desktop AI agent built for real work — I help you turn ideas, material and goals into results you can actually hand over."}
 					</p>
 					<div className="about-hero__actions reveal">
 						<Link to="/download" className="btn btn--solid btn--lg">
 							<Icon.Download />
 							<span>{zh ? "下载客户端" : "Download"}</span>
 						</Link>
-						<ExternalLink href="https://github.com/aicentos/centfox" className="link-arrow">
-							{zh ? "在 GitHub 上探索" : "Explore on GitHub"}
+						<ExternalLink href="https://centfox.aicentos.com/docs" className="link-arrow">
+							{zh ? "阅读使用指南" : "Read the guide"}
 							<span>
 								<Icon.Arrow />
 							</span>
@@ -152,7 +132,7 @@ export function AboutPage() {
 					<p className="lede reveal">
 						{zh ? "Centfox 基于开源项目 " : "Centfox is based on the open-source project "}
 						<ExternalLink href="https://github.com/maomaochong-ai/open-astravia">Open Astravia</ExternalLink>
-						{zh ? " 二次开发，遵循 Apache-2.0 许可。" : ", under the Apache-2.0 licence."}
+						{zh ? " 二次开发。上游项目采用 Apache-2.0 许可。" : ". The upstream project is licensed under Apache-2.0."}
 					</p>
 				</div>
 			</section>
@@ -170,7 +150,7 @@ export function AboutPage() {
 						<Link to="/download" className="btn btn--solid btn--lg">
 							{zh ? "下载客户端" : "Download"}
 						</Link>
-						<ExternalLink href="https://github.com/aicentos/centfox/issues/new" className="link-arrow">
+						<ExternalLink href="mailto:hello@centfox.aicentos.com" className="link-arrow">
 							{zh ? "联系我们" : "Contact us"}
 							<span>
 								<Icon.Arrow />

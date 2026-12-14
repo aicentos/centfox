@@ -10,7 +10,7 @@ export interface GithubStarLinkProps {
 }
 
 /**
- * 「去 GitHub 给 Centfox 点 Star」的文字链接：GitHub 图标 + 虚线下划线文字，主题高亮色，无背景。
+ * Centfox 文档入口：书本图标 + 虚线下划线文字，主题高亮色，无背景。
  * 字号跟随所在的文字行，可以直接接在一句话末尾。
  * 新会话页问候语、更新弹窗与版本介绍弹窗共用这一份，样式保持一致。
  */
@@ -30,7 +30,7 @@ export function GithubStarLink({ label, onClick, title, className }: GithubStarL
 				className,
 			)}
 		>
-			<span aria-hidden className="icon-[mdi--github] mr-1 inline-block size-[1.1em] align-[-0.2em]" />
+			<span aria-hidden className="icon-[mdi--book-open-outline] mr-1 inline-block size-[1.1em] align-[-0.2em]" />
 			<span className="underline decoration-current/50 decoration-dashed decoration-1 underline-offset-[3px]">
 				{label}
 			</span>

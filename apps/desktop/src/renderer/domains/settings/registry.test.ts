@@ -58,7 +58,7 @@ describe("更多选项入口", () => {
 });
 
 describe("侧栏分组", () => {
-	it("maomao 归在宠物分组，且该分组紧跟在数据分组之后", () => {
+	it("Centfox 桌宠归在宠物分组，且该分组紧跟在数据分组之后", () => {
 		const visible = filterVisibleSettingsTabs(SETTINGS_TABS, BASE);
 		const groups = groupVisibleSettingsTabs(visible);
 		const keys = groups.map((group) => group.key);

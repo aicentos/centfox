@@ -43,7 +43,7 @@
 		"currentEmpty": "No notes for this version.",
 		"earlierTitle": "Earlier versions",
 		"versionHeading": "Centfox {{version}}",
-		"viewAll": "View all release notes",
+		"viewAll": "Download the latest version",
 		"updateNow": "Update Now",
 		"viewMore": "View more"
 	},
@@ -1163,7 +1163,7 @@
 		"eyebrow": "Connection updated",
 		"title": "Magpie's models now connect from Magpie",
 		"description": "The Magpie provider you enabled in Centfox's settings has been removed. Magpie manages it from now on: switch Centfox on in Magpie and its models appear here; switch it off and they're removed.",
-		"stepInstall": "Search for and install the official Centfox plugin on Magpie's Plugins page",
+		"stepInstall": "Search for and install the Centfox plugin on Magpie's Plugins page",
 		"stepConnect": "Switch Centfox on in Magpie's Agents page",
 		"stepUse": "Back in Centfox, pick a Magpie model in the model picker. No restart needed",
 		"pluginPublisher": "Published by maomaochong-ai",
@@ -1254,7 +1254,7 @@
 		"stepsTitle": "How to report",
 		"stepExport": "Click the button below and choose where to save the package",
 		"stepDescribe": "Write down what went wrong and how to reproduce it",
-		"stepAttach": "Send the package along with your description to the developers: attach it to a GitHub issue, or share it through a direct message or however you usually reach them",
+		"stepAttach": "Check the diagnostics package for sensitive information before attaching it to your feedback email.",
 		"export": "Export diagnostics…",
 		"exporting": "Exporting…",
 		"saved": "Saved to ",
@@ -1262,12 +1262,12 @@
 		"showInExplorer": "Show in File Explorer",
 		"showInFolder": "Show in folder",
 		"failed": "Export failed",
-		"openIssue": "Report on GitHub",
+		"openIssue": "Email feedback",
 		"close": "Close",
 		"saveDialogTitle": "Save diagnostics package"
 	},
 	"githubStar": {
-		"label": "Star Centfox",
-		"title": "Star Centfox on GitHub"
+		"label": "Centfox Docs",
+		"title": "Open Centfox documentation"
 	}
 }
