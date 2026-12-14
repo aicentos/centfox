@@ -253,6 +253,7 @@ export function createSystemApi(
 			redetect: () => ipc.invoke("centfox:runtimes:redetect"),
 			installGit: () => ipc.invoke("centfox:runtimes:install-git"),
 			listShellCandidates: () => ipc.invoke("centfox:runtimes:list-shell-candidates"),
+			probeShellVersions: (paths) => ipc.invoke("centfox:runtimes:probe-shell-versions", paths),
 			getShellPath: () => ipc.invoke("centfox:runtimes:get-shell-path"),
 			setShellPath: (path) => ipc.invoke("centfox:runtimes:set-shell-path", path),
 		},

@@ -6,6 +6,8 @@ export interface EnvironmentShellCandidateView {
 	readonly path: string;
 	readonly name: string;
 	readonly kind: "powershell" | "posix" | "cmd" | "wsl-launcher" | "unknown";
+	/** 同种壳的区分名，例如 `PowerShell 7` 与 `Windows PowerShell 5.1`；界面优先显示它。 */
+	readonly qualifier?: string;
 	readonly version?: string;
 }
 
@@ -51,7 +53,7 @@ export function EnvironmentShellRowView({
 	onChange,
 	onClear,
 }: EnvironmentShellRowViewProps): JSX.Element {
-	const stateText = loading ? "…" : current ? current.name : labels.auto;
+	const stateText = loading ? "…" : current ? (current.qualifier ?? current.name) : labels.auto;
 	const detail = current ? [current.version, current.path].filter(Boolean).join(" · ") : labels.autoHint;
 	const isPosix = current?.kind === "posix";
 
