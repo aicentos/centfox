@@ -148,7 +148,7 @@ export function SiteFooter() {
 						</p>
 						<ul className="footer__social" aria-label={zh ? "项目入口" : "Project links"}>
 							<li>
-								<a href="mailto:hello@centfox.aicentos.com" aria-label={zh ? "邮件联系" : "Email us"}>
+								<a href="mailto:aicentos.ai@gmail.com" aria-label={zh ? "邮件联系" : "Email us"}>
 									<Icon.Mail />
 								</a>
 							</li>

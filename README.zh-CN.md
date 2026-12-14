@@ -295,7 +295,7 @@ bun run test:changed             # 运行当前 diff 影响的测试
 
 Pull Request 发往 **`centfox`** 分支（`main` 是干净的上游镜像）。贡献地图、测试要求与评审门槛见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md)。架构与 Agent 协作规则见 [`AGENTS.md`](AGENTS.md)。
 
-如需反馈，请[联系 Aicentos](mailto:hello@centfox.aicentos.com)。
+如需反馈，请[联系 Aicentos](mailto:aicentos.ai@gmail.com)。
 
 ## 文档
 

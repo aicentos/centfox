@@ -10,6 +10,7 @@ import {
 	Relationship,
 	RelationshipChildren,
 	RelationshipRoot,
+	ThemeImage,
 } from "@/components/figures";
 import {
 	HomeExamples,
@@ -109,6 +110,7 @@ export function getMDXComponents(language: DocsLanguage = "zh", components?: MDX
 		HomeExamples,
 		HomeFooter,
 		MediaFrame,
+		ThemeImage,
 		ConceptMap,
 		EvidenceGrid,
 		Relationship,

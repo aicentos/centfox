@@ -820,6 +820,12 @@ code {
 	filter: saturate(0.92);
 }
 
+/* 黑底/白底两份图标随主题切换；display:none 的那张不占 grid 单元格 */
+.provider-strip .provider-img--dark { display: block; }
+.provider-strip .provider-img--light { display: none; }
+[data-theme="light"] .provider-strip .provider-img--dark { display: none; }
+[data-theme="light"] .provider-strip .provider-img--light { display: block; }
+
 
 /* ---------- 隐私承诺 ---------- */
 .privacy {
@@ -7896,6 +7902,10 @@ code {
 .preview-output del { color: #dd5555; }
 .preview-output ins { color: #159964; text-decoration: none; }
 .appshot__img { display: block; width: 100%; height: auto; background: repeating-linear-gradient(var(--line-soft) 0 1px, transparent 1px 24%); }
+/* 图表截图随主题换图：深色为默认，浅色主题改用同一条曲线的浅色版（与 scene 背景同一套思路） */
+.appshot__img.appshot__img--light { display: none; }
+[data-theme="light"] .appshot__img.appshot__img--dark { display: none; }
+[data-theme="light"] .appshot__img.appshot__img--light { display: block; }
 .chart-labels { display: flex; justify-content: space-between; font: 11px var(--mono); margin-top: 8px; }
 .appshot__facts { margin-top: 44px; color: var(--fg-muted); }
 .hero__marquee { max-width: 600px; }

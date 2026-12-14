@@ -21,6 +21,33 @@ export function MediaFrame({
 	);
 }
 
+/**
+ * 双主题配图：浅色模式用 `src`，深色模式用同名加 `-dark` 后缀的图。
+ * 两张都进 DOM，靠 Tailwind `dark:` 变体按文档站的 `.dark` 类切换显隐。
+ * 图不大，用叠放换实现简单可靠；`darkSrc` 可显式指定不规则命名。
+ */
+export function ThemeImage({
+	src,
+	darkSrc,
+	alt,
+	...props
+}: ComponentProps<"img"> & { darkSrc?: string }) {
+	const dark = darkSrc ?? (typeof src === "string" ? src.replace(/\.(webp|png|jpg|jpeg)$/i, "-dark.$1") : undefined);
+	if (!dark || !src) {
+		// eslint-disable-next-line @next/next/no-img-element
+		return <img src={src} alt={alt} {...props} />;
+	}
+	return (
+		<span className="block">
+			{/* 用内联 style 控制显隐：MediaFrame 的 [&_img]:block 会压过 Tailwind 的 hidden 类 */}
+			{/* eslint-disable-next-line @next/next/no-img-element */}
+			<img src={src} alt={alt} style={{ display: "block" }} className="centfox-theme-light" {...props} />
+			{/* eslint-disable-next-line @next/next/no-img-element */}
+			<img src={dark} alt={alt} style={{ display: "none" }} className="centfox-theme-dark" {...props} />
+		</span>
+	);
+}
+
 export function ConceptMap({ className, children, ...props }: ComponentProps<"div">) {
 	return (
 		<div
