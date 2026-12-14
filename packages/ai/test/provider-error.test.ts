@@ -91,6 +91,21 @@ describe("normalizeProviderError", () => {
 		expect(result.cause).toBe(source);
 	});
 
+	it("does not retry parameter errors a relay wrapped as 429", () => {
+		const source = Object.assign(
+			new Error(
+				'"thinking.type.disabled" is not supported for this model. Use "thinking.type.adaptive" and "output_config.effort" to control thinking behavior.',
+			),
+			{ status: 429 },
+		);
+
+		expect(normalizeProviderError(source, model)).toMatchObject({
+			code: "AI_INVALID_REQUEST",
+			retryable: false,
+			statusCode: 429,
+		});
+	});
+
 	it("recognizes context overflow before generic invalid requests", () => {
 		const source = Object.assign(new Error("context_length_exceeded"), { status: 400 });
 

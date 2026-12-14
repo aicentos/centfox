@@ -67,6 +67,11 @@ export function normalizeProviderError<TApi extends Api>(error: unknown, model: 
 	if (statusCode === 404 && /model|deployment|engine/i.test(`${message} ${providerCode ?? ""}`)) {
 		return new AIError(AI_ERROR_CODES.MODEL_NOT_FOUND, message, { ...options, retryable: false });
 	}
+	// Some relays wrap upstream 400 parameter errors as 429; retrying those can
+	// never succeed, so a clear invalid-parameter message wins over the status.
+	if (/is not supported for this model|invalid[_ ]request|unsupported (?:parameter|value)/i.test(message)) {
+		return new AIError(AI_ERROR_CODES.INVALID_REQUEST, message, { ...options, retryable: false });
+	}
 	if (statusCode === 429) {
 		return new AIError(AI_ERROR_CODES.RATE_LIMITED, message, {
 			...options,

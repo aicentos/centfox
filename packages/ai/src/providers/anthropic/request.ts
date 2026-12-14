@@ -98,7 +98,12 @@ function applyThinkingOptions(
 		} else if (!isOfficialAnthropic) {
 			params.thinking = { type: "enabled", budget_tokens: options.thinkingBudgetTokens || 1024 };
 		}
-	} else if (supportsAdaptiveThinking(model.id) || !isOfficialAnthropic) {
+	} else if (supportsAdaptiveThinking(model.id)) {
+		// Adaptive-generation Claude models reject thinking.type.disabled outright;
+		// the cheapest legal form of "thinking off" is adaptive at low effort.
+		params.thinking = { type: "adaptive" };
+		params.output_config = { effort: "low" };
+	} else if (!isOfficialAnthropic) {
 		params.thinking = { type: "disabled" };
 	}
 }
