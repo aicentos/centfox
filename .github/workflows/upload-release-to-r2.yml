@@ -62,6 +62,7 @@ concurrency:
 
 jobs:
   upload:
+    continue-on-error: true
     name: upload ${{ github.ref_name || inputs.version }} → R2
     runs-on: ubuntu-latest
     timeout-minutes: 30

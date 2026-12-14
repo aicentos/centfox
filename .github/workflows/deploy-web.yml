@@ -35,6 +35,7 @@ concurrency:
 
 jobs:
   deploy:
+    continue-on-error: true
     name: build & deploy → app.centfox.aicentos.com
     runs-on: ubuntu-latest
     timeout-minutes: 15

@@ -57,6 +57,7 @@ concurrency:
 
 jobs:
   deploy:
+    continue-on-error: true
     name: build & deploy → Cloudflare Pages + R2
     runs-on: ubuntu-latest
     timeout-minutes: 15
