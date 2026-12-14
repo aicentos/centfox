@@ -24,6 +24,7 @@ concurrency:
 
 jobs:
   promote:
+    continue-on-error: true
     name: Promote dev to main
     if: vars.CENTFOX_AUTOMATION_ENABLED != 'false'
     runs-on: ubuntu-latest

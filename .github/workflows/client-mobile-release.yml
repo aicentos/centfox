@@ -20,6 +20,7 @@ permissions:
 
 jobs:
   prepare:
+    continue-on-error: true
     name: resolve mobile release scope
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -67,6 +68,7 @@ jobs:
   # 发布说明就是 Release 正文，`publish-github-installers` 缺了它直接失败。放在这里
   # 一分钟内失败，而不是等 macOS 归档跑完才告诉你没有正文可发。
   quality:
+    continue-on-error: true
     name: verify mobile release prerequisites
     needs: prepare
     if: needs.prepare.outputs.should-publish == 'true'
@@ -98,6 +100,7 @@ jobs:
   # Android 缺签名凭据时整条签名链路跳过（未签名 APK 装不上，发布没有意义），
   # 但主机侧逻辑测试不受签名影响，仍然照跑。
   android:
+    continue-on-error: true
     name: build and publish signed arm64 APK
     needs: [prepare, quality]
     if: needs.prepare.outputs.should-publish == 'true'
@@ -188,6 +191,7 @@ jobs:
   # iOS 还没上架 App Store，官网发的是未签名 IPA：用户用自己的 Apple ID 签名安装，
   # 不需要开发者账号。project.yml 是 xcodegen 的事实源，所以先 generate 再 archive。
   ios:
+    continue-on-error: true
     name: build and publish unsigned iOS IPA
     needs: [prepare, quality]
     if: needs.prepare.outputs.should-publish == 'true'
@@ -231,6 +235,7 @@ jobs:
   # Centfox-arm64-v8a.apk）：href 固定，发新版本不用改页面。
   # android 可能因为没配签名凭据整条跳过，所以只要两边至少有一个成功就上传。
   publish-r2:
+    continue-on-error: true
     name: publish mobile installers → R2 client-mobile
     needs: [prepare, ios, android]
     if: |

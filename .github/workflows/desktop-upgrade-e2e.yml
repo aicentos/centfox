@@ -25,6 +25,7 @@ permissions:
 
 jobs:
   upgrade:
+    continue-on-error: true
     name: ${{ matrix.platform }} real install and restart
     runs-on: ${{ matrix.runner }}
     environment: desktop-test

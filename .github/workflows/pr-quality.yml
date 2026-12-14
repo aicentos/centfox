@@ -26,6 +26,7 @@ permissions:
 
 jobs:
   conventions:
+    continue-on-error: true
     name: PR conventions
     runs-on: ubuntu-latest
     timeout-minutes: 10

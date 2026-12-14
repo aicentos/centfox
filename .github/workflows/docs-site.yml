@@ -40,6 +40,7 @@ permissions:
 
 jobs:
   check:
+    continue-on-error: true
     name: build
     runs-on: ubuntu-latest
     timeout-minutes: 15

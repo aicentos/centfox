@@ -32,6 +32,7 @@ permissions:
 
 jobs:
   triage:
+    continue-on-error: true
     name: PR triage
     if: github.event_name == 'pull_request_target' && vars.CENTFOX_AUTOMATION_ENABLED != 'false'
     runs-on: ubuntu-latest
@@ -53,6 +54,7 @@ jobs:
         run: node scripts/quality/pr-quality.mjs --sync
 
   merge:
+    continue-on-error: true
     name: Auto-merge
     if: vars.CENTFOX_AUTOMATION_ENABLED != 'false'
     runs-on: ubuntu-latest

@@ -38,6 +38,7 @@ permissions:
 
 jobs:
   publish:
+    continue-on-error: true
     name: publish ${{ inputs.version }} metadata
     runs-on: ubuntu-latest
     timeout-minutes: 15

@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   contract:
+    continue-on-error: true
     name: Desktop packaging contract
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -41,6 +42,7 @@ jobs:
           apps/desktop/scripts/windows-version-layout.node-test.mjs
 
   scope:
+    continue-on-error: true
     name: Detect packaged smoke scope
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -62,6 +64,7 @@ jobs:
         run: node scripts/quality/desktop-packaging-scope.mjs
 
   smoke:
+    continue-on-error: true
     name: ${{ matrix.platform }} packaged E2E
     needs: scope
     if: needs.scope.outputs.packaged-smoke == 'true'

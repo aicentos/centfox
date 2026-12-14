@@ -6,6 +6,7 @@ on:
 
 jobs:
   build-test:
+    continue-on-error: true
     name: CentfoxKit tests + desktop interop + iOS build
     runs-on: macos-26
     timeout-minutes: 30

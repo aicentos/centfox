@@ -44,6 +44,7 @@ permissions:
 
 jobs:
   promote:
+    continue-on-error: true
     name: promote ${{ inputs.version }} (${{ inputs.channel }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
