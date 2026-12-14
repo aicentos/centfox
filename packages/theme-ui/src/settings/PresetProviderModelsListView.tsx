@@ -12,12 +12,25 @@ export interface PresetProviderModelRowView {
 	readonly reasoningLevels?: readonly string[];
 	/** 连通测试状态；宿主不提供测试时留空，整颗按钮不渲染。 */
 	readonly test?: PresetProviderModelTestState;
+	/** 模型级停用：行内显示已禁用徽标。 */
+	readonly disabled?: boolean;
 }
 
 export type PresetProviderModelTestState =
 	| { readonly status: "testing" }
-	| { readonly status: "ok"; readonly message?: string }
-	| { readonly status: "fail"; readonly message?: string };
+	| { readonly status: "ok"; readonly message?: string; readonly durationMs?: number }
+	| { readonly status: "fail"; readonly message?: string; readonly durationMs?: number };
+
+/** 模型列表上方工具栏：批量测试 / 一键启用可用 / 同步渠道模型。宿主不提供时不渲染。 */
+export interface PresetProviderModelsToolbar {
+	readonly batchTesting: boolean;
+	readonly canEnableAvailable: boolean;
+	readonly syncing: boolean;
+	readonly onBatchTest: () => void;
+	readonly onCancelBatchTest: () => void;
+	readonly onEnableAvailable: () => void;
+	readonly onSyncModels: () => void;
+}
 
 export interface PresetProviderModelsListViewLabels {
 	readonly clearSearch: string;
@@ -30,6 +43,12 @@ export interface PresetProviderModelsListViewLabels {
 	readonly perMillionTokens: string;
 	readonly searchPlaceholder: string;
 	readonly thinking: string;
+	readonly batchTest: string;
+	readonly cancelTest: string;
+	readonly enableAvailable: string;
+	readonly syncModels: string;
+	readonly syncingModels: string;
+	readonly modelDisabled: string;
 }
 
 export interface PresetProviderModelsListViewProps {
@@ -40,6 +59,7 @@ export interface PresetProviderModelsListViewProps {
 	readonly onTestModel?: (model: string) => void;
 	readonly searchQuery: string;
 	readonly totalModelCount: number;
+	readonly toolbar?: PresetProviderModelsToolbar;
 }
 
 export function PresetProviderModelsListView({
@@ -49,9 +69,54 @@ export function PresetProviderModelsListView({
 	onTestModel,
 	searchQuery,
 	totalModelCount,
+	toolbar,
 }: PresetProviderModelsListViewProps): JSX.Element {
 	return (
 		<div className="border-t border-border bg-secondary/30">
+			{toolbar && totalModelCount > 0 && (
+				<div className="flex flex-wrap items-center gap-1.5 px-5 pt-2 pl-12">
+					{toolbar.batchTesting ? (
+						<button
+							type="button"
+							onClick={toolbar.onCancelBatchTest}
+							className="inline-flex h-6 items-center gap-1 rounded-md border border-border bg-background/60 px-2 text-[11px] text-foreground transition-colors hover:bg-accent"
+						>
+							<span aria-hidden="true" className="icon-[solar--stop-circle-linear] size-3.5" />
+							{labels.cancelTest}
+						</button>
+					) : (
+						<button
+							type="button"
+							onClick={toolbar.onBatchTest}
+							className="inline-flex h-6 items-center gap-1 rounded-md border border-border bg-background/60 px-2 text-[11px] text-foreground transition-colors hover:bg-accent"
+						>
+							<span aria-hidden="true" className="icon-[mdi--access-point] size-3.5" />
+							{labels.batchTest}
+						</button>
+					)}
+					<button
+						type="button"
+						onClick={toolbar.onEnableAvailable}
+						disabled={!toolbar.canEnableAvailable || toolbar.batchTesting}
+						className="inline-flex h-6 items-center gap-1 rounded-md border border-border bg-background/60 px-2 text-[11px] text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
+					>
+						<span aria-hidden="true" className="icon-[mdi--check-circle-outline] size-3.5" />
+						{labels.enableAvailable}
+					</button>
+					<button
+						type="button"
+						onClick={toolbar.onSyncModels}
+						disabled={toolbar.syncing}
+						className="inline-flex h-6 items-center gap-1 rounded-md border border-border bg-background/60 px-2 text-[11px] text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
+					>
+						<span
+							aria-hidden="true"
+							className={cn("icon-[solar--refresh-linear] size-3.5", toolbar.syncing && "animate-spin")}
+						/>
+						{toolbar.syncing ? labels.syncingModels : labels.syncModels}
+					</button>
+				</div>
+			)}
 			{totalModelCount > 0 && (
 				<div className="px-5 py-2 pl-12">
 					<div className="relative">
@@ -103,6 +168,19 @@ export function PresetProviderModelsListView({
 						)}
 						<div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-muted-foreground">
 							{model.contextWindow != null && <span>{(model.contextWindow / 1024).toFixed(0)}K ctx</span>}
+							{model.disabled && (
+								<span className="rounded bg-destructive/10 px-1 py-0.5 text-[9px] text-destructive">
+									{labels.modelDisabled}
+								</span>
+							)}
+							{model.test?.status === "ok" && model.test.durationMs != null && (
+								<span className="text-emerald-600">{model.test.durationMs}ms</span>
+							)}
+							{model.test?.status === "fail" && model.test.message && (
+								<span className="max-w-[16rem] truncate text-amber-600" title={model.test.message}>
+									{model.test.message}
+								</span>
+							)}
 							{model.hasVision && (
 								<span className="rounded bg-primary/10 px-1 py-0.5 text-[9px] text-primary">vision</span>
 							)}

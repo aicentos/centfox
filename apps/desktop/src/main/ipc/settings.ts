@@ -10,6 +10,7 @@ import {
 	refreshPresetModels,
 	startPresetModelsAutoSync,
 } from "../models/presets/sync.js";
+import { testProviderModel } from "../models/test-model.js";
 
 export function readSettings(): Record<string, unknown> {
 	return readAgentSettingsDocument();
@@ -59,7 +60,7 @@ export function registerSettingsIpc(): () => void {
 	// 手动刷新某预设服务商的模型列表:只拉不写,由渲染层连同 key 一起落盘。
 	ipcMain.handle(
 		"centfox:models:refresh-preset-models",
-		async (_event, providerId: unknown, apiKey: unknown, baseUrl: unknown) => {
+		async (_event, providerId: unknown, apiKey: unknown, baseUrl: unknown, savedProviderId: unknown) => {
 			if (typeof providerId !== "string" || !providerId.trim()) {
 				return { models: [], error: { code: "unknown-provider", params: { provider: String(providerId) } } };
 			}
@@ -67,9 +68,18 @@ export function registerSettingsIpc(): () => void {
 				providerId.trim(),
 				typeof apiKey === "string" ? apiKey : undefined,
 				typeof baseUrl === "string" ? baseUrl : undefined,
+				typeof savedProviderId === "string" && savedProviderId.trim() ? savedProviderId.trim() : undefined,
 			);
 		},
 	);
+
+	// 单模型真实可用性测试:最小补全请求,key 只在主进程使用。
+	ipcMain.handle("centfox:models:test-model", async (_event, providerId: unknown, modelId: unknown) => {
+		if (typeof providerId !== "string" || !providerId.trim() || typeof modelId !== "string" || !modelId.trim()) {
+			return { ok: false, durationMs: 0, error: "invalid provider/model" };
+		}
+		return testProviderModel(providerId.trim(), modelId.trim());
+	});
 
 	// 手动刷新公共目录:清掉失败冷却强制重拉,错误原样回给渲染层。
 	ipcMain.handle("centfox:models:refresh-preset-catalog", async () => {
@@ -94,6 +104,7 @@ export function registerSettingsIpc(): () => void {
 		ipcMain.removeHandler("centfox:models:take-magpie-handover-notice");
 		ipcMain.removeHandler("centfox:models:refresh-preset-catalog");
 		ipcMain.removeHandler("centfox:models:refresh-preset-models");
+		ipcMain.removeHandler("centfox:models:test-model");
 		ipcMain.removeHandler("centfox:settings:get-model-transport");
 		ipcMain.removeHandler("centfox:settings:set-model-transport");
 	};

@@ -141,6 +141,7 @@ function parseModels(
 		if (definitions.length === 0) continue;
 		providerNames.add(providerName);
 		for (const definition of definitions) {
+			if (definition.disabled === true) continue;
 			const rawApi = definition.api || provider.api;
 			if (!rawApi) continue;
 			const providerHeaders = configurationValueResolver.resolveHeaders(provider.headers);

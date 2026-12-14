@@ -2931,5 +2931,13 @@
 	"linkOpenTargetDescription": "Where links in the conversation open by default. Hold ⌘/Ctrl or right-click to use the other one for a single link.",
 	"linkOpenTargetBuiltin": "Built-in browser",
 	"linkOpenTargetSystem": "System browser",
-	"section_pet-actions": "Actions"
+	"section_pet-actions": "Actions",
+	"batchTestModels": "Test all",
+	"cancelBatchTest": "Cancel test",
+	"enableAvailableModels": "Enable available",
+	"syncChannelModels": "Sync models",
+	"syncingChannelModels": "Syncing…",
+	"modelDisabled": "Disabled",
+	"modelsSynced": "{{provider}} synced: {{added}} added, {{removed}} removed, {{total}} models total",
+	"enableAvailableDone": "{{provider}} updated from test results: {{enabled}}/{{total}} models enabled"
 }

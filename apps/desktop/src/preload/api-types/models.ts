@@ -43,6 +43,8 @@ export interface ModelsConfigData {
 				maxTokens?: number;
 				/** 价格($/百万 tokens):input=输入未命中, cacheRead=输入命中, output=输出, cacheWrite=缓存写入。 */
 				cost?: { input: number; output: number; cacheRead: number; cacheWrite: number };
+				/** 模型级停用：保留在列表里但不进运行时注册表。缺省视为启用。 */
+				disabled?: boolean;
 			}>;
 			modelOverrides?: Record<string, Record<string, unknown>>;
 		}
@@ -159,9 +161,17 @@ export interface DesktopModelsApi {
 	/** 读取客户端内置的[[预设服务商]]目录(无网络请求)。 */
 	listPresets(): Promise<PresetProvidersResult>;
 	/** 按 key 拉取某预设服务商上游 `/models` 的模型列表。只拉不写,由调用方落盘。 */
-	refreshPresetModels(providerId: string, apiKey?: string, baseUrl?: string): Promise<PresetModelsResult>;
+	refreshPresetModels(
+		providerId: string,
+		apiKey?: string,
+		baseUrl?: string,
+		/** 本地条目 id 与预置 id 不同（如导入新增的 aicentos-42）时，key/baseUrl 从该条目读。 */
+		savedProviderId?: string,
+	): Promise<PresetModelsResult>;
 	/** 手动刷新 models.dev 公共目录(清掉失败冷却强制重拉),失败时返回可读的错误原文。 */
 	refreshPresetCatalog(): Promise<{ ok: boolean; error?: PresetError; elapsedMs: number; modelCount: number }>;
+	/** 对某服务商的单个模型发最小补全请求测真实可用性；key 只在主进程使用。 */
+	testModel(providerId: string, modelId: string): Promise<{ ok: boolean; durationMs: number; error?: string }>;
 	/**
 	 * 领取「Magpie 改由 Magpie 接入」的提示:本次启动删过旧版在 Centfox 里启用的 Magpie 才返回,
 	 * 且只返回一次;defaultModelCleared 表示默认模型原本是 Magpie 的、随之被清掉了;

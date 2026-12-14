@@ -255,6 +255,20 @@ describe("CodingAgentModelRuntime", () => {
 			expect(registry.find("custom-provider", "future-model")?.maxTokens).toBeUndefined();
 		});
 
+		test("model-level disabled keeps the model out of the registry", () => {
+			writeRawModelsJson({
+				"custom-provider": {
+					baseUrl: "https://custom.example.com/v1",
+					api: "openai-completions",
+					models: [{ id: "enabled-model" }, { id: "disabled-model", disabled: true }],
+				},
+			});
+
+			const registry = createCodingAgentModelRuntime(authStorage, { modelsJsonPath });
+			expect(registry.find("custom-provider", "enabled-model")).toBeDefined();
+			expect(registry.find("custom-provider", "disabled-model")).toBeUndefined();
+		});
+
 		test("custom provider with same name as built-in merges with built-in models", () => {
 			writeModelsJson({
 				anthropic: providerConfig("https://my-proxy.example.com/v1", [{ id: "claude-custom" }]),

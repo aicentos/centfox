@@ -2924,5 +2924,13 @@
 	"linkOpenTargetDescription": "对话里的网址默认在哪里打开。按住 ⌘/Ctrl 点击或右键可以临时换另一种。",
 	"linkOpenTargetBuiltin": "应用内浏览器",
 	"linkOpenTargetSystem": "系统默认浏览器",
-	"section_pet-actions": "动作"
+	"section_pet-actions": "动作",
+	"batchTestModels": "批量测试",
+	"cancelBatchTest": "取消测试",
+	"enableAvailableModels": "一键启用可用",
+	"syncChannelModels": "同步渠道模型",
+	"syncingChannelModels": "同步中…",
+	"modelDisabled": "已禁用",
+	"modelsSynced": "{{provider}} 已同步：新增 {{added}}、移除 {{removed}}，共 {{total}} 个模型",
+	"enableAvailableDone": "{{provider}} 已按测试结果启停：启用 {{enabled}}/{{total}} 个模型"
 }

@@ -44,6 +44,8 @@ export const ModelDefinitionSchema = Type.Object({
 	maxTokens: Type.Optional(Type.Number()),
 	headers: Type.Optional(Type.Record(Type.String(), Type.String())),
 	compat: Type.Optional(OpenAICompatSchema),
+	/** 模型级停用：保留配置但不进注册表。 */
+	disabled: Type.Optional(Type.Boolean()),
 });
 
 export const ModelOverrideSchema = Type.Object({

@@ -60,6 +60,8 @@ export interface ModelDefinition {
 	contextWindow?: number;
 	maxTokens?: number;
 	cost?: { input: number; output: number; cacheRead: number; cacheWrite: number };
+	/** 模型级停用：保留在列表里但不进运行时注册表。缺省视为启用。 */
+	disabled?: boolean;
 }
 
 export interface ModelSettingsServiceOptions {
@@ -159,6 +161,7 @@ function copyModel(model: ModelDefinition): ModelDefinitionDetail {
 		...(model.contextWindow === undefined ? {} : { contextWindow: model.contextWindow }),
 		...(model.maxTokens === undefined ? {} : { maxTokens: model.maxTokens }),
 		...(model.cost === undefined ? {} : { cost: { ...model.cost } }),
+		...(model.disabled === undefined ? {} : { disabled: model.disabled }),
 	};
 }
 
