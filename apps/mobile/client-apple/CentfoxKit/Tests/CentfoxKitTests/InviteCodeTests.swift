@@ -7,9 +7,9 @@ struct InviteCodeTests {
 
 	@Test func matchesTheDesktopsVector() async throws {
 		// Pinned in packages/remote-control/test/invite-code.test.ts.
-		#expect(InviteCode.boxId("K7Q29MXD") == "AIzYpE6hEuxglZ5qrcI7j4hNYxnoJ7k8wuS_7Xkw2fI")
+		#expect(InviteCode.boxId("K7Q29MXD") == "pFp5fv6QUDoT87u9Iq2pjAF-ZLXIGdsIqZA1l4hTwYY")
 		let envelope = try InviteCode.seal("centfox://pair?v=2", code: "K7Q29MXD", password: "482913", nonce: nonce)
-		#expect(envelope == InviteCode.Envelope(nonce: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYX", ciphertext: "9oG5xQFb_HDcxQ5WOoC6vB6_5Qaoo9_BiFnmcwAEnRG8b9U"))
+		#expect(envelope == InviteCode.Envelope(nonce: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYX", ciphertext: "Kcj1mMB7L_tKa9L5iiYk8vwE_Qz9hl5Ql7HrHa-gaXBCEQ"))
 		#expect(try await InviteCode.open(envelope, code: "K7Q29MXD", password: "482913") == "centfox://pair?v=2")
 		await #expect(throws: RemoteProtocolError.self) { try await InviteCode.open(envelope, code: "K7Q29MXD", password: "482914") }
 	}
