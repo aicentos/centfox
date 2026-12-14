@@ -90,6 +90,16 @@ export class SshConnectionManager {
 		return this.getStatus(hostId);
 	}
 
+	/**
+	 * 调用方已经用一次真实往返证明了可达性，直接记状态。
+	 *
+	 * 与 {@link probe} 的区别是不再额外发一条探测命令：Windows 上关掉了 ControlMaster，
+	 * 多一条命令就是多一次完整握手（密码认证还会二次弹口令）。
+	 */
+	markProbed(hostId: string, status: Extract<SshConnectionStatus, "connected" | "unverifiable">): void {
+		this.setStatus(hostId, status);
+	}
+
 	/** 主机配置变更或被删除时调用，丢弃缓存的连接与平台信息。 */
 	invalidate(hostId: string): void {
 		this.connections.delete(hostId);
