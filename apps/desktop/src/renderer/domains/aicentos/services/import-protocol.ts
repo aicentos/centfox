@@ -1,4 +1,4 @@
-import type { ModelsConfigData } from "@preload/api.js";
+import type { ModelsConfigData, PresetError, PresetModelsResult } from "@preload/api.js";
 
 /**
  * 内嵌 aicentos.com 与宿主之间的导入协议（纯逻辑，无 DOM / IPC 依赖）。
@@ -55,28 +55,6 @@ export function maskKey(key: string): string {
 
 type ProviderEntry = ModelsConfigData["providers"][string];
 
-/** 某个预置是否已采纳（有本地条目且带 key）。renderer 拿到的 apiKey 是脱敏占位，无法比对明文。 */
-export function isPresetAdopted(config: ModelsConfigData, presetId: AicentosPresetId): boolean {
-	const provider = config.providers[presetId];
-	return Boolean(provider && (provider.apiKey || provider.credentialRef));
-}
-
-export type ImportPlan =
-	| { kind: "create" }
-	| { kind: "complete"; missing: AicentosPresetId[] }
-	| { kind: "already-configured" };
-
-/**
- * 去重决策：双预置都已配置时不重复建（确认框会明说将更新为这把 key）；
- * 只缺一个时只补缺的那个；都没配置时两个一起建。
- */
-export function planImport(config: ModelsConfigData): ImportPlan {
-	const missing = AICENTOS_PRESET_IDS.filter((id) => !isPresetAdopted(config, id));
-	if (missing.length === 0) return { kind: "already-configured" };
-	if (missing.length === AICENTOS_PRESET_IDS.length) return { kind: "create" };
-	return { kind: "complete", missing };
-}
-
 export interface PresetImportEntry {
 	id: AicentosPresetId;
 	displayName: string;
@@ -86,30 +64,142 @@ export interface PresetImportEntry {
 	models: NonNullable<ProviderEntry["models"]>;
 }
 
+/** 单个预置的一次拉取尝试：预置元信息 + refreshPresetModels 的结果。 */
+export interface PresetImportAttempt {
+	id: AicentosPresetId;
+	displayName: string;
+	icon: string;
+	api: string;
+	baseUrl: string;
+	fetched: PresetModelsResult;
+}
+
+/** 没拉到模型的预置：保留结构化错误，toast 里带出来便于诊断。 */
+export interface PresetImportFailure {
+	id: AicentosPresetId;
+	displayName: string;
+	error?: PresetError;
+}
+
+export interface ImportOutcome {
+	entries: PresetImportEntry[];
+	failures: PresetImportFailure[];
+}
+
 /**
- * 把双预置条目合并进现有配置：保留用户手加的请求头，其余字段按预置重写并启用。
+ * 双预置是同一把 key 的两种协议，key 所在分组决定哪边有模型
+ * （如 codex 分组只有 OpenAI 模型、Claude 分组只有 Claude 模型），
+ * 所以不能要求两边都成功：成功的收集落盘，失败的记录下来明示跳过；
+ * 两个都失败时 entries 为空，调用方据此报导入失败、不保存。
+ */
+export function collectImportOutcome(attempts: readonly PresetImportAttempt[]): ImportOutcome {
+	const entries: PresetImportEntry[] = [];
+	const failures: PresetImportFailure[] = [];
+	for (const attempt of attempts) {
+		const { fetched } = attempt;
+		if (fetched.error || fetched.models.length === 0) {
+			failures.push({
+				id: attempt.id,
+				displayName: attempt.displayName,
+				...(fetched.error ? { error: fetched.error } : {}),
+			});
+			continue;
+		}
+		entries.push({
+			id: attempt.id,
+			displayName: attempt.displayName,
+			icon: attempt.icon,
+			api: attempt.api,
+			baseUrl: attempt.baseUrl,
+			models: fetched.models,
+		});
+	}
+	return { entries, failures };
+}
+
+/** 把失败原因压成一行给 toast：服务商名 + 错误码/状态码/原始 detail，不翻译、不含 key。 */
+export function describePresetFailure(failure: PresetImportFailure): string {
+	const { error } = failure;
+	if (!error) return `${failure.displayName}: empty-models`;
+	const status = error.params?.status;
+	const parts = [
+		error.code,
+		...(status !== undefined ? [String(status)] : []),
+		...(error.detail ? [error.detail] : []),
+	];
+	return `${failure.displayName}: ${parts.join(" ")}`;
+}
+
+/** 协议选择：确认框两个复选框，默认都选。 */
+export interface ProtocolSelection {
+	claude: boolean;
+	openai: boolean;
+}
+
+/** 按选择决定要拉取/新增的预置；都没选返回空，调用方应禁止确认。 */
+export function selectPresetIds(selection: ProtocolSelection): AicentosPresetId[] {
+	const ids: AicentosPresetId[] = [];
+	if (selection.claude) ids.push("aicentos-claude");
+	if (selection.openai) ids.push("aicentos");
+	return ids;
+}
+
+/**
+ * 新增条目的唯一 id：`<presetId>-<tokenId>`，同 token 重复导入时追加序号。
+ * 已有配置（包括同名预置条目）一律不覆盖。
+ */
+export function uniqueProviderId(
+	providers: ModelsConfigData["providers"],
+	presetId: AicentosPresetId,
+	tokenId: number,
+): string {
+	const base = `${presetId}-${tokenId}`;
+	if (!providers[base]) return base;
+	for (let n = 2; ; n++) {
+		const candidate = `${base}-${n}`;
+		if (!providers[candidate]) return candidate;
+	}
+}
+
+/** 新增条目的显示名：带 token 备注名区分多把 key，无备注名用 token id。 */
+export function importedDisplayName(displayName: string, tokenName: string, tokenId: number): string {
+	const suffix = tokenName.trim() || `#${tokenId}`;
+	return `${displayName} · ${suffix}`;
+}
+
+export interface CreatedProvider {
+	id: string;
+	displayName: string;
+}
+
+/**
+ * 把导入条目作为**新增**配置合并进现有配置：每条生成唯一 id
+ * （templateId 指向预置，后台模型同步照常），已有条目原样保留、永不覆盖。
  * 纯函数，落盘由调用方走既有 `window.centfox.models.set`。
  */
 export function mergeImportedProviders(
 	config: ModelsConfigData,
 	key: string,
 	entries: readonly PresetImportEntry[],
-): ModelsConfigData {
+	token: { name: string; tokenId: number },
+): { config: ModelsConfigData; created: CreatedProvider[] } {
 	const providers = { ...config.providers };
+	const created: CreatedProvider[] = [];
 	for (const entry of entries) {
-		const headers = providers[entry.id]?.headers;
-		providers[entry.id] = {
+		const id = uniqueProviderId(providers, entry.id, token.tokenId);
+		const displayName = importedDisplayName(entry.displayName, token.name, token.tokenId);
+		providers[id] = {
 			source: "template",
 			templateId: entry.id,
-			displayName: entry.displayName,
+			displayName,
 			icon: entry.icon,
 			api: entry.api,
 			baseUrl: entry.baseUrl,
 			apiKey: key,
-			...(headers ? { headers } : {}),
 			models: entry.models,
 			modelsSyncedAt: new Date().toISOString(),
 		};
+		created.push({ id, displayName });
 	}
-	return { ...config, providers };
+	return { config: { ...config, providers }, created };
 }

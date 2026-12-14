@@ -1,6 +1,17 @@
 import type { ModelsConfigData } from "@preload/api.js";
 import { describe, expect, it } from "vitest";
-import { isAicentosOrigin, maskKey, mergeImportedProviders, parseImportRequest, planImport } from "./import-protocol";
+import {
+	collectImportOutcome,
+	describePresetFailure,
+	importedDisplayName,
+	isAicentosOrigin,
+	maskKey,
+	mergeImportedProviders,
+	type PresetImportAttempt,
+	parseImportRequest,
+	selectPresetIds,
+	uniqueProviderId,
+} from "./import-protocol";
 
 describe("isAicentosOrigin", () => {
 	it("只认 aicentos.com 一个 origin", () => {
@@ -60,75 +71,177 @@ function configWith(providers: ModelsConfigData["providers"]): ModelsConfigData 
 	return { providers };
 }
 
-describe("planImport", () => {
-	it("都没配置时两个一起建", () => {
-		expect(planImport(configWith({}))).toEqual({ kind: "create" });
-	});
-
-	it("只缺一个时只补缺的", () => {
-		const config = configWith({ aicentos: { source: "template", apiKey: "***" } });
-		expect(planImport(config)).toEqual({ kind: "complete", missing: ["aicentos-claude"] });
-	});
-
-	it("双预置都已配置时不重复建", () => {
-		const config = configWith({
-			aicentos: { source: "template", credentialRef: "ref-1" },
-			"aicentos-claude": { source: "template", apiKey: "***" },
-		});
-		expect(planImport(config)).toEqual({ kind: "already-configured" });
-	});
-
-	it("有条目但没 key 不算已配置", () => {
-		const config = configWith({ aicentos: { source: "template" }, "aicentos-claude": { source: "template" } });
-		expect(planImport(config)).toEqual({ kind: "create" });
-	});
-});
-
-describe("mergeImportedProviders", () => {
-	it("写入双预置并保留用户手加的请求头与无关配置", () => {
+describe("mergeImportedProviders（新增模式）", () => {
+	it("已有配置时导入新增条目，旧条目原样保留", () => {
 		const config: ModelsConfigData = {
-			defaultModel: "deepseek/deepseek-chat",
+			defaultModel: "aicentos/gpt-5",
 			providers: {
+				aicentos: { source: "template", templateId: "aicentos", apiKey: "***", displayName: "Aicentos" },
+				"aicentos-claude": { source: "template", templateId: "aicentos-claude", apiKey: "***" },
 				deepseek: { apiKey: "***" },
-				aicentos: { source: "template", apiKey: "***", headers: { "x-custom": "1" }, disabled: true },
 			},
 		};
-		const merged = mergeImportedProviders(config, "sk-newkey123456", [
-			{
-				id: "aicentos-claude",
-				displayName: "Aicentos Claude",
-				icon: "aicentos",
-				api: "anthropic-messages",
-				baseUrl: "https://aicentos.com",
-				models: [{ id: "claude-sonnet-5" }],
-			},
-			{
-				id: "aicentos",
-				displayName: "Aicentos",
-				icon: "aicentos",
-				api: "openai-completions",
-				baseUrl: "https://aicentos.com/v1",
-				models: [{ id: "gpt-5" }],
-			},
-		]);
-		expect(merged.defaultModel).toBe("deepseek/deepseek-chat");
+		const { config: merged, created } = mergeImportedProviders(
+			config,
+			"sk-newkey123456",
+			[
+				{
+					id: "aicentos-claude",
+					displayName: "Aicentos Claude",
+					icon: "aicentos",
+					api: "anthropic-messages",
+					baseUrl: "https://aicentos.com",
+					models: [{ id: "claude-sonnet-5" }],
+				},
+				{
+					id: "aicentos",
+					displayName: "Aicentos",
+					icon: "aicentos",
+					api: "openai-completions",
+					baseUrl: "https://aicentos.com/v1",
+					models: [{ id: "gpt-5" }],
+				},
+			],
+			{ name: "enterprise-codex-fishxcode", tokenId: 42 },
+		);
+		// 旧条目不变，新条目 id 唯一化、displayName 带备注名。
+		expect(merged.providers.aicentos).toEqual(config.providers.aicentos);
+		expect(merged.providers["aicentos-claude"]).toEqual(config.providers["aicentos-claude"]);
 		expect(merged.providers.deepseek).toEqual({ apiKey: "***" });
-		expect(merged.providers.aicentos).toMatchObject({
+		expect(created).toEqual([
+			{ id: "aicentos-claude-42", displayName: "Aicentos Claude · enterprise-codex-fishxcode" },
+			{ id: "aicentos-42", displayName: "Aicentos · enterprise-codex-fishxcode" },
+		]);
+		expect(merged.providers["aicentos-42"]).toMatchObject({
 			source: "template",
 			templateId: "aicentos",
 			apiKey: "sk-newkey123456",
 			baseUrl: "https://aicentos.com/v1",
-			headers: { "x-custom": "1" },
 			models: [{ id: "gpt-5" }],
 		});
-		expect(merged.providers.aicentos.disabled).toBeUndefined();
-		expect(merged.providers["aicentos-claude"]).toMatchObject({
+		expect(merged.providers["aicentos-claude-42"]).toMatchObject({
 			templateId: "aicentos-claude",
-			apiKey: "sk-newkey123456",
 			baseUrl: "https://aicentos.com",
-			models: [{ id: "claude-sonnet-5" }],
 		});
 		// 纯函数：原配置不被改动。
-		expect(config.providers.aicentos.apiKey).toBe("***");
+		expect(Object.keys(config.providers)).toHaveLength(3);
+	});
+
+	it("同一 token 重复导入再新增一份，id 追加序号", () => {
+		const entry = {
+			id: "aicentos" as const,
+			displayName: "Aicentos",
+			icon: "aicentos",
+			api: "openai-completions",
+			baseUrl: "https://aicentos.com/v1",
+			models: [{ id: "gpt-5" }],
+		};
+		const first = mergeImportedProviders(configWith({}), "sk-key12345678", [entry], { name: "主力", tokenId: 7 });
+		const second = mergeImportedProviders(first.config, "sk-key12345678", [entry], { name: "主力", tokenId: 7 });
+		expect(first.created[0].id).toBe("aicentos-7");
+		expect(second.created[0].id).toBe("aicentos-7-2");
+		expect(Object.keys(second.config.providers)).toEqual(["aicentos-7", "aicentos-7-2"]);
+	});
+});
+
+describe("selectPresetIds / uniqueProviderId / importedDisplayName", () => {
+	it("协议选择决定导入哪些预置", () => {
+		expect(selectPresetIds({ claude: true, openai: true })).toEqual(["aicentos-claude", "aicentos"]);
+		expect(selectPresetIds({ claude: false, openai: true })).toEqual(["aicentos"]);
+		expect(selectPresetIds({ claude: true, openai: false })).toEqual(["aicentos-claude"]);
+		expect(selectPresetIds({ claude: false, openai: false })).toEqual([]);
+	});
+
+	it("只选 OpenAI 时只建 OpenAI 条目", () => {
+		const ids = selectPresetIds({ claude: false, openai: true });
+		const outcome = collectImportOutcome(ids.map((id) => attempt(id, "Aicentos", { models: [{ id: "gpt-5" }] })));
+		const { config, created } = mergeImportedProviders(configWith({}), "sk-key12345678", outcome.entries, {
+			name: "codex",
+			tokenId: 9,
+		});
+		expect(created).toEqual([{ id: "aicentos-9", displayName: "Aicentos · codex" }]);
+		expect(Object.keys(config.providers)).toEqual(["aicentos-9"]);
+	});
+
+	it("id 与显示名规则", () => {
+		expect(uniqueProviderId({}, "aicentos", 3)).toBe("aicentos-3");
+		expect(uniqueProviderId({ "aicentos-3": {}, "aicentos-3-2": {} }, "aicentos", 3)).toBe("aicentos-3-3");
+		expect(importedDisplayName("Aicentos", "主力", 3)).toBe("Aicentos · 主力");
+		expect(importedDisplayName("Aicentos", "  ", 3)).toBe("Aicentos · #3");
+	});
+});
+
+function attempt(
+	id: PresetImportAttempt["id"],
+	displayName: string,
+	fetched: PresetImportAttempt["fetched"],
+): PresetImportAttempt {
+	return {
+		id,
+		displayName,
+		icon: "aicentos",
+		api: id === "aicentos-claude" ? "anthropic-messages" : "openai-completions",
+		baseUrl: id === "aicentos-claude" ? "https://aicentos.com" : "https://aicentos.com/v1",
+		fetched,
+	};
+}
+
+describe("collectImportOutcome", () => {
+	it("Claude 失败、OpenAI 成功时只保存 OpenAI（codex 分组 key）", () => {
+		const outcome = collectImportOutcome([
+			attempt("aicentos-claude", "Aicentos Claude", {
+				models: [],
+				error: { code: "http-status", params: { host: "aicentos.com", status: 403 } },
+			}),
+			attempt("aicentos", "Aicentos", { models: [{ id: "gpt-5" }, { id: "gpt-5-mini" }] }),
+		]);
+		expect(outcome.entries).toHaveLength(1);
+		expect(outcome.entries[0]).toMatchObject({ id: "aicentos", models: [{ id: "gpt-5" }, { id: "gpt-5-mini" }] });
+		expect(outcome.failures).toEqual([
+			{
+				id: "aicentos-claude",
+				displayName: "Aicentos Claude",
+				error: { code: "http-status", params: { host: "aicentos.com", status: 403 } },
+			},
+		]);
+		// 合并后只落 OpenAI 一条，不写 Claude。
+		const { config: merged } = mergeImportedProviders(configWith({}), "sk-codexkey123456", outcome.entries, {
+			name: "enterprise-codex-fishxcode",
+			tokenId: 42,
+		});
+		expect(Object.keys(merged.providers)).toEqual(["aicentos-42"]);
+	});
+
+	it("双成功时两个都保存、无失败", () => {
+		const outcome = collectImportOutcome([
+			attempt("aicentos-claude", "Aicentos Claude", { models: [{ id: "claude-sonnet-5" }] }),
+			attempt("aicentos", "Aicentos", { models: [{ id: "gpt-5" }] }),
+		]);
+		expect(outcome.entries.map((entry) => entry.id)).toEqual(["aicentos-claude", "aicentos"]);
+		expect(outcome.failures).toEqual([]);
+	});
+
+	it("双失败（含空模型）时不保存任何条目，失败原因齐全", () => {
+		const outcome = collectImportOutcome([
+			attempt("aicentos-claude", "Aicentos Claude", { models: [], error: { code: "empty-models" } }),
+			attempt("aicentos", "Aicentos", { models: [] }),
+		]);
+		expect(outcome.entries).toEqual([]);
+		expect(outcome.failures.map((failure) => failure.id)).toEqual(["aicentos-claude", "aicentos"]);
+		expect(outcome.failures[0].error).toEqual({ code: "empty-models" });
+		expect(outcome.failures[1].error).toBeUndefined();
+	});
+});
+
+describe("describePresetFailure", () => {
+	it("带服务商名、错误码、状态码与 detail", () => {
+		expect(
+			describePresetFailure({
+				id: "aicentos-claude",
+				displayName: "Aicentos Claude",
+				error: { code: "http-status", params: { status: 403 }, detail: "Forbidden" },
+			}),
+		).toBe("Aicentos Claude: http-status 403 Forbidden");
+		expect(describePresetFailure({ id: "aicentos", displayName: "Aicentos" })).toBe("Aicentos: empty-models");
 	});
 });

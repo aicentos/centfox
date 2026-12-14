@@ -78,7 +78,13 @@ describe("aicentos 注入脚本", () => {
 		inject();
 		await flush();
 		expect(document.querySelectorAll("[data-centfox-import-id]")).toHaveLength(2);
-		expect(document.querySelector('[data-centfox-import-id="1"]')?.textContent).toBe("导入到 Centfox");
+		const first = document.querySelector('[data-centfox-import-id="1"]');
+		expect(first?.textContent).toBe("导入到 Centfox");
+		// 品牌蓝小按钮：类名 + 一次性样式表（含深色适配）+ 内联图标。
+		expect(first?.classList.contains("centfox-import-btn")).toBe(true);
+		expect(first?.querySelector("svg")).not.toBeNull();
+		expect(document.querySelectorAll("style[data-centfox-import-style]")).toHaveLength(1);
+		expect(document.querySelector("style[data-centfox-import-style]")?.textContent).toContain("html.dark");
 
 		// 重复注入（宿主在导航事件里会多次调用）不产生重复按钮。
 		inject();
