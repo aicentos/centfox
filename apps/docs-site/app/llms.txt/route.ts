@@ -5,7 +5,7 @@ import { site, toAbsoluteUrl } from "@/lib/site";
 export const revalidate = false;
 
 export async function GET(request: Request): Promise<Response> {
-	const language = markdownLanguage(request);
+	const language = process.env.DOCS_STATIC_EXPORT === "1" ? "zh" : markdownLanguage(request);
 	const text = getDocsMessages(language);
 	const index = await getLLMIndex(language);
 	const extras = [

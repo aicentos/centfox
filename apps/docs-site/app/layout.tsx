@@ -11,8 +11,13 @@ import "./global.css";
 export const metadata: Metadata = buildRootMetadata();
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-	const requestHeaders = await headers();
-	const language = getRequestLanguage(new Request("https://centfox.aicentos.com/docs/", { headers: requestHeaders }));
+	// 静态导出没有请求头：默认中文，英文页由 DocsProvider 在客户端修正 html lang。
+	const language =
+		process.env.DOCS_STATIC_EXPORT === "1"
+			? "zh"
+			: getRequestLanguage(
+					new Request("https://centfox.aicentos.com/docs/", { headers: await headers() }),
+				);
 
 	return (
 		<html

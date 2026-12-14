@@ -10,7 +10,7 @@ import { i18nProvider, uiTranslations as fumadocsUiTranslations } from "fumadocs
 export const docsI18n = defineI18n({
 	languages: ["zh", "en"],
 	defaultLanguage: "zh",
-	hideLocale: "always",
+	hideLocale: process.env.DOCS_STATIC_EXPORT === "1" ? "default-locale" : "always",
 	parser: "dir",
 	// Every registered language must ship a complete content tree. Missing
 	// translations should fail visibly instead of mixing languages at runtime.

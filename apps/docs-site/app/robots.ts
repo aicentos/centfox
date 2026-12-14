@@ -1,3 +1,5 @@
+export const dynamic = "force-static";
+
 import { buildRobotsConfig } from "@/lib/seo/robots";
 import type { MetadataRoute } from "next";
 

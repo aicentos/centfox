@@ -1,3 +1,5 @@
+export const dynamic = "force-static";
+
 import {
 	createSocialImage,
 	socialImageAlt,

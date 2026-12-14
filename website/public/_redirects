@@ -1,0 +1,5 @@
+# 文档 markdown alternate：/docs/<path>.md 由静态导出的 llms.mdx 产物提供。
+/docs/*.md /docs/llms.mdx/:splat.md 200
+# /docs 下不存在的路径真 404，不再被官网 SPA fallback 吞成 200。
+# 已存在的静态文件优先于本规则（Cloudflare Pages 语义）。
+/docs/* /docs/404.html 404
