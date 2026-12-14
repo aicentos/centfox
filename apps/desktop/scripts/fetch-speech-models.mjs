@@ -92,11 +92,27 @@ async function downloadModelFile(file, destination, fetchImpl, log) {
 	const partial = `${destination}.${process.pid}.part`;
 	await rm(partial, { force: true });
 	try {
-		log(`[speech-models] fetching: ${file.url}`);
-		const response = await fetchImpl(file.url, { redirect: "follow" });
-		if (!response.ok || !response.body) {
-			throw new Error(`HTTP ${response.status} while downloading ${file.name}`);
+		// huggingface.co is unreachable from some networks; fall back to the
+		// hf-mirror.com mirror (override with CENTFOX_HF_MIRROR, "" disables).
+		const mirror = process.env.CENTFOX_HF_MIRROR ?? "https://hf-mirror.com";
+		const candidates = [file.url];
+		if (mirror && file.url.startsWith("https://huggingface.co/")) {
+			candidates.push(mirror.replace(/\/$/, "") + file.url.slice("https://huggingface.co".length));
 		}
+		let response;
+		let lastError;
+		for (const url of candidates) {
+			try {
+				log(`[speech-models] fetching: ${url}`);
+				response = await fetchImpl(url, { redirect: "follow" });
+				if (response.ok && response.body) break;
+				lastError = new Error(`HTTP ${response.status} while downloading ${file.name}`);
+				response = undefined;
+			} catch (error) {
+				lastError = error;
+			}
+		}
+		if (!response) throw lastError ?? new Error(`Failed to download ${file.name}`);
 		await pipeline(Readable.fromWeb(response.body), createWriteStream(partial, { flags: "wx" }));
 		if (!(await verifySpeechModelFile(partial, file))) {
 			throw new Error(`Integrity check failed for ${file.name}`);

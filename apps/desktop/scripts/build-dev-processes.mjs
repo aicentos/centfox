@@ -225,15 +225,23 @@ async function main() {
 		{ command: "prepare:ocr-models", label: "OCR 模型" },
 		{ command: "prepare:speech-models", label: "语音模型" },
 	]) {
-		await new Promise((resolve, reject) => {
+		// Model downloads are optional in dev: a network failure (e.g.
+		// huggingface.co unreachable) must not block starting the app.
+		await new Promise((resolve) => {
 			const child = spawn("bun", ["run", task.command], {
 				cwd: desktopRoot,
 				stdio: "inherit",
 			});
-			child.once("error", reject);
-			child.once("exit", (code) =>
-				code === 0 ? resolve() : reject(new Error(`${task.label}准备失败（code=${code}）`)),
-			);
+			child.once("error", (error) => {
+				console.warn(`[build-dev-processes] ${task.label}准备失败，跳过（相关功能不可用）：${error.message}`);
+				resolve();
+			});
+			child.once("exit", (code) => {
+				if (code !== 0) {
+					console.warn(`[build-dev-processes] ${task.label}准备失败（code=${code}），跳过，相关功能不可用`);
+				}
+				resolve();
+			});
 		});
 	}
 
