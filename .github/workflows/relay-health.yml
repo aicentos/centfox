@@ -1,0 +1,17 @@
+name: Relay Health Check
+# 定时检查 relay 健康与额度。失败即 workflow 红（GitHub 邮件通知仓库维护者）。
+# 频率：每 6 小时一次（每次 2 个请求，对额度影响可忽略）。
+# 启用：本文件随 centfox 分支推送后自动生效；手动跑用 workflow_dispatch。
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check relay health
+        run: node scripts/ops/relay-health-check.mjs
