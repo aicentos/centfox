@@ -23,8 +23,18 @@ export function isInvalidKey(error: PresetError | undefined): error is PresetErr
  * `detail` 是不翻译的原始信息(如 `net::ERR_CONNECTION_CLOSED`),附在括号里方便排查与上报。
  */
 export function translatePresetError(error: PresetError, t: TFunction<"settings">): string {
-	const message = t(ERROR_KEYS[error.code], { ...error.params, defaultValue: t("presetErrorNetwork") });
-	return error.detail ? `${message}（${error.detail}）` : message;
+	const message = t(errorKey(error), { ...error.params, defaultValue: t("presetErrorNetwork") });
+	return error.detail ? `${message} ${t("presetErrorDetail", { detail: error.detail })}` : message;
+}
+
+/** http-status 按状态码分流到人话：401/403 密钥、429 限流、5xx 上游故障。 */
+function errorKey(error: PresetError): string {
+	if (error.code !== "http-status") return ERROR_KEYS[error.code];
+	const status = Number(error.params?.status);
+	if (status === 401 || status === 403) return "presetErrorInvalidKey";
+	if (status === 429) return "presetErrorRateLimited";
+	if (status >= 500) return "presetErrorServerError";
+	return ERROR_KEYS[error.code];
 }
 
 const ERROR_KEYS: Record<PresetError["code"], string> = {

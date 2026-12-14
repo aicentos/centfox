@@ -2,7 +2,9 @@ import type { ModelsConfigData } from "@preload/api.js";
 import { describe, expect, it } from "vitest";
 import {
 	collectImportOutcome,
-	describePresetFailure,
+	presetFailureErrorKey,
+	presetFailureTechnicalDetail,
+	redactTechnicalDetail,
 	importedDisplayName,
 	isAicentosOrigin,
 	maskKey,
@@ -233,15 +235,43 @@ describe("collectImportOutcome", () => {
 	});
 });
 
-describe("describePresetFailure", () => {
-	it("带服务商名、错误码、状态码与 detail", () => {
+describe("presetFailureErrorKey", () => {
+	const failure = (error?: PresetImportAttempt["fetched"]["error"]) => ({
+		id: "aicentos" as const,
+		displayName: "Aicentos",
+		...(error ? { error } : {}),
+	});
+	it("按错误码与状态码分流到人话 key", () => {
+		expect(presetFailureErrorKey(failure({ code: "invalid-key", params: { status: 401 } }))).toBe(
+			"import.error.invalidKey",
+		);
+		expect(presetFailureErrorKey(failure({ code: "http-status", params: { status: 403 } }))).toBe(
+			"import.error.invalidKey",
+		);
+		expect(presetFailureErrorKey(failure({ code: "http-status", params: { status: 429 } }))).toBe(
+			"import.error.rateLimited",
+		);
+		expect(presetFailureErrorKey(failure({ code: "http-status", params: { status: 502 } }))).toBe(
+			"import.error.serverError",
+		);
+		expect(presetFailureErrorKey(failure({ code: "http-status", params: { status: 400 } }))).toBe(
+			"import.error.httpStatus",
+		);
+		expect(presetFailureErrorKey(failure({ code: "timeout" }))).toBe("import.error.timeout");
+		expect(presetFailureErrorKey(failure({ code: "network", detail: "TypeError: fetch failed" }))).toBe(
+			"import.error.network",
+		);
+		expect(presetFailureErrorKey(failure())).toBe("import.error.emptyModels");
+	});
+
+	it("技术细节保留错误码且脱敏", () => {
 		expect(
-			describePresetFailure({
+			presetFailureTechnicalDetail({
 				id: "aicentos-claude",
 				displayName: "Aicentos Claude",
-				error: { code: "http-status", params: { status: 403 }, detail: "Forbidden" },
+				error: { code: "http-status", params: { status: 403 }, detail: "Forbidden sk-abcdefgh1234" },
 			}),
-		).toBe("Aicentos Claude: http-status 403 Forbidden");
-		expect(describePresetFailure({ id: "aicentos", displayName: "Aicentos" })).toBe("Aicentos: empty-models");
+		).toBe("Aicentos Claude: http-status 403 Forbidden sk-****");
+		expect(redactTechnicalDetail("x".repeat(300))).toHaveLength(200);
 	});
 });

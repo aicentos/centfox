@@ -19,7 +19,7 @@ export interface PresetProviderModelRowView {
 export type PresetProviderModelTestState =
 	| { readonly status: "testing" }
 	| { readonly status: "ok"; readonly message?: string; readonly durationMs?: number }
-	| { readonly status: "fail"; readonly message?: string; readonly durationMs?: number };
+	| { readonly status: "fail"; readonly message?: string; readonly detail?: string; readonly durationMs?: number };
 
 /** 模型列表上方工具栏：批量测试 / 一键启用可用 / 同步渠道模型。宿主不提供时不渲染。 */
 export interface PresetProviderModelsToolbar {
@@ -227,7 +227,7 @@ export function PresetProviderModelsListView({
 									<span className="text-emerald-600">{model.test.durationMs}ms</span>
 								)}
 								{model.test?.status === "fail" && model.test.message && (
-									<span className="max-w-[16rem] truncate text-amber-600" title={model.test.message}>
+									<span className="max-w-[16rem] truncate text-amber-600" title={model.test.detail ?? model.test.message}>
 										{model.test.message}
 									</span>
 								)}
@@ -285,7 +285,7 @@ function ModelTestButton({
 	const testing = state?.status === "testing";
 	const title =
 		state?.status === "fail"
-			? (state.message ?? labels.testFailed)
+			? (state.detail ?? state.message ?? labels.testFailed)
 			: state?.status === "ok"
 				? (state.message ?? labels.testOk)
 				: labels.testModel(model.name);

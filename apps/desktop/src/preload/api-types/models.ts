@@ -163,6 +163,22 @@ export interface ModelsDiagnosticsSnapshot {
 	readonly issues: readonly ModelConfigIssue[];
 }
 
+/** 单模型连通测试结果：errorCode 供渲染层出人话，error 只是技术细节。 */
+export interface ModelTestResult {
+	ok: boolean;
+	durationMs: number;
+	errorCode?:
+		| "provider-not-found"
+		| "missing-base-url"
+		| "missing-api-key"
+		| "unsupported-api"
+		| "http-status"
+		| "timeout"
+		| "network";
+	status?: number;
+	error?: string;
+}
+
 export interface DesktopModelsApi {
 	get(): Promise<ModelsConfigData>;
 	set(config: ModelsConfigData): Promise<void>;
@@ -184,7 +200,7 @@ export interface DesktopModelsApi {
 	/** 手动刷新 models.dev 公共目录(清掉失败冷却强制重拉),失败时返回可读的错误原文。 */
 	refreshPresetCatalog(): Promise<{ ok: boolean; error?: PresetError; elapsedMs: number; modelCount: number }>;
 	/** 对某服务商的单个模型发最小补全请求测真实可用性；key 只在主进程使用。 */
-	testModel(providerId: string, modelId: string): Promise<{ ok: boolean; durationMs: number; error?: string }>;
+	testModel(providerId: string, modelId: string): Promise<ModelTestResult>;
 	/**
 	 * 领取「Magpie 改由 Magpie 接入」的提示:本次启动删过旧版在 Centfox 里启用的 Magpie 才返回,
 	 * 且只返回一次;defaultModelCleared 表示默认模型原本是 Magpie 的、随之被清掉了;

@@ -117,8 +117,48 @@ export function collectImportOutcome(attempts: readonly PresetImportAttempt[]): 
 	return { entries, failures };
 }
 
-/** 把失败原因压成一行给 toast：服务商名 + 错误码/状态码/原始 detail，不翻译、不含 key。 */
-export function describePresetFailure(failure: PresetImportFailure): string {
+/**
+ * 失败原因的人话 i18n key（aicentos ns 的 import.error.*）。
+ * 裸错误码/状态码只进技术细节，不直接上 toast 主文案。
+ */
+export type PresetFailureErrorKey =
+	| "import.error.invalidKey"
+	| "import.error.rateLimited"
+	| "import.error.serverError"
+	| "import.error.httpStatus"
+	| "import.error.emptyModels"
+	| "import.error.timeout"
+	| "import.error.network"
+	| "import.error.missingKey"
+	| "import.error.unknownProvider";
+
+export function presetFailureErrorKey(failure: PresetImportFailure): PresetFailureErrorKey {
+	const { error } = failure;
+	if (!error) return "import.error.emptyModels";
+	const status = Number(error.params?.status);
+	switch (error.code) {
+		case "invalid-key":
+			return "import.error.invalidKey";
+		case "http-status":
+			if (status === 401 || status === 403) return "import.error.invalidKey";
+			if (status === 429) return "import.error.rateLimited";
+			if (status >= 500) return "import.error.serverError";
+			return "import.error.httpStatus";
+		case "empty-models":
+			return "import.error.emptyModels";
+		case "timeout":
+			return "import.error.timeout";
+		case "missing-key":
+			return "import.error.missingKey";
+		case "unknown-provider":
+			return "import.error.unknownProvider";
+		default:
+			return "import.error.network";
+	}
+}
+
+/** 技术细节：错误码 + 状态码 + 原始 detail，脱敏截断后降级展示。 */
+export function presetFailureTechnicalDetail(failure: PresetImportFailure): string {
 	const { error } = failure;
 	if (!error) return `${failure.displayName}: empty-models`;
 	const status = error.params?.status;
@@ -127,7 +167,12 @@ export function describePresetFailure(failure: PresetImportFailure): string {
 		...(status !== undefined ? [String(status)] : []),
 		...(error.detail ? [error.detail] : []),
 	];
-	return `${failure.displayName}: ${parts.join(" ")}`;
+	return `${failure.displayName}: ${redactTechnicalDetail(parts.join(" "))}`;
+}
+
+/** 技术细节脱敏：key 形状一律打码，长度截断，避免 toast 被原文淹没。 */
+export function redactTechnicalDetail(text: string): string {
+	return text.replace(/sk-[A-Za-z0-9_-]{8,}/g, "sk-****").slice(0, 200);
 }
 
 /** 协议选择：确认框两个复选框，默认都选。 */

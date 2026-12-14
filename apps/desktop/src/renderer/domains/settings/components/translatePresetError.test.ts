@@ -32,13 +32,20 @@ describe("translatePresetError", () => {
 		}
 	});
 
-	it("参数被插进文案", () => {
-		const message = translatePresetError(
-			{ code: "http-status", params: { host: "api.deepseek.com", status: 401, statusText: "Unauthorized" } },
-			t,
+	it("http-status 按状态码分流到人话并给下一步", () => {
+		expect(
+			translatePresetError(
+				{ code: "http-status", params: { host: "api.deepseek.com", status: 401, statusText: "Unauthorized" } },
+				t,
+			),
+		).toContain("API Key 无效");
+		expect(translatePresetError({ code: "http-status", params: { host: "h", status: 429 } }, t)).toContain("限流");
+		expect(translatePresetError({ code: "http-status", params: { host: "h", status: 503 } }, t)).toContain(
+			"上游服务暂时不可用",
 		);
-
-		expect(message).toBe("api.deepseek.com 返回 401 Unauthorized");
+		expect(
+			translatePresetError({ code: "http-status", params: { host: "h", status: 400, statusText: "Bad" } }, t),
+		).toBe("h 返回 400 Bad，请稍后重试");
 	});
 
 	it("识别密钥被拒:含旧主进程回的 http-status + 认证状态码", () => {
@@ -52,9 +59,9 @@ describe("translatePresetError", () => {
 		expect(isInvalidKey(undefined)).toBe(false);
 	});
 
-	it("detail 附在括号里给排查用,不参与翻译", () => {
+	it("detail 降级为技术细节,不参与翻译", () => {
 		const message = translatePresetError({ code: "network", detail: "net::ERR_CONNECTION_CLOSED" }, t);
 
-		expect(message).toBe("网络请求失败（net::ERR_CONNECTION_CLOSED）");
+		expect(message).toBe("网络请求失败，请检查网络或代理后重试 （技术细节：net::ERR_CONNECTION_CLOSED）");
 	});
 });
