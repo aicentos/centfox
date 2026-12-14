@@ -23,9 +23,7 @@ function actionSteps(name) {
 
 describe("Desktop release workflow contracts", () => {
 	it("caches Bun and Electron downloads keyed by the lockfile", () => {
-		expect(actionSteps("install-bun-dependencies").some((step) => step.uses?.startsWith("actions/cache"))).toBe(
-			true,
-		);
+		expect(actionSteps("install-bun-dependencies").some((step) => step.uses?.startsWith("actions/cache"))).toBe(true);
 		expect(workflow).not.toContain("actions/cache");
 		expect(workflow).not.toContain("desktop-download-cache");
 		expect(workflow).not.toContain("prepare-desktop-resources");
