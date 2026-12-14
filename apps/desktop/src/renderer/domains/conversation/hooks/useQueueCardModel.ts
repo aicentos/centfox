@@ -1,4 +1,4 @@
-import type { QueueCardItem, QueueCardPausedBanner, QueueCardViewLabels } from "@astravia-org/theme-ui/chat";
+import type { QueueCardItem, QueueCardPausedBanner, QueueCardViewLabels } from "@centfox-org/theme-ui/chat";
 import { activeInputDraftKeyAtom, activeSessionAtom, confirmDialogAtom, isCompactingAtom } from "@shared/store/atoms";
 import {
 	getQueueForSession,
@@ -137,7 +137,7 @@ export function useQueueCardModel(runtimeId: string, recallTarget?: QueueRecallT
 			if (kernelOrderedIds.length > 0 || fullItems.length > 0) {
 				const next = kernelOrderedIds.map((id) => kernelById.get(id)).filter((item) => item !== undefined);
 				setQueue({ runtimeId, items: next });
-				void window.astravia.session.reorderQueuedMessages(runtimeId, kernelOrderedIds).catch((err) => {
+				void window.centfox.session.reorderQueuedMessages(runtimeId, kernelOrderedIds).catch((err) => {
 					console.warn("[useQueueCardModel] reorder failed", err);
 				});
 			}
@@ -157,7 +157,7 @@ export function useQueueCardModel(runtimeId: string, recallTarget?: QueueRecallT
 				return;
 			}
 			setQueue({ runtimeId, items: fullItems.filter((item) => item.id !== id) });
-			void window.astravia.session.removeQueuedMessage(runtimeId, id).catch((err) => {
+			void window.centfox.session.removeQueuedMessage(runtimeId, id).catch((err) => {
 				console.warn("[useQueueCardModel] remove failed", err);
 			});
 		},
@@ -169,7 +169,7 @@ export function useQueueCardModel(runtimeId: string, recallTarget?: QueueRecallT
 			// 压缩屏障不是用户写的话，没有可引导的内容（按钮也不渲染，这是模型层的防御）。
 			const target = fullItems.find((item) => item.id === id);
 			if (!target || target.kind === "context_compaction") return;
-			void window.astravia.session.guideQueuedMessage(runtimeId, id).then(
+			void window.centfox.session.guideQueuedMessage(runtimeId, id).then(
 				(status) => {
 					// 条目原样进 steering（空闲时直接开回合），没有出队再重发，附图与上下文不会丢。
 					// missing 表示条目已被本回合消费或正在取消：不做乐观移除，等 queue.changed 回流校正。
@@ -207,7 +207,7 @@ export function useQueueCardModel(runtimeId: string, recallTarget?: QueueRecallT
 			const beforeSnapshot = composerDraftSnapshot(store);
 			recallingRef.current = true;
 			try {
-				const recalled = await window.astravia.session.recallQueuedMessage(runtimeId, id);
+				const recalled = await window.centfox.session.recallQueuedMessage(runtimeId, id);
 				if (!recalled) return;
 				const latestQueue = getQueueForSession(store.get(messageQueueBySessionAtom), runtimeId);
 				setQueue({ runtimeId, items: latestQueue.filter((item) => item.id !== id) });
@@ -351,7 +351,7 @@ export function useQueueCardModel(runtimeId: string, recallTarget?: QueueRecallT
 						label: t("inputBar.drawer.queuePaused"),
 						resumeLabel: t("inputBar.drawer.queueResume"),
 						onResume: () => {
-							void window.astravia.session.resumeQueue(runtimeId).catch((err) => {
+							void window.centfox.session.resumeQueue(runtimeId).catch((err) => {
 								console.warn("[useQueueCardModel] resumeQueue failed", err);
 							});
 						},

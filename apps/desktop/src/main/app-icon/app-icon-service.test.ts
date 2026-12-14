@@ -123,7 +123,7 @@ describe("Windows 任务栏图标绑定", () => {
 				expect.objectContaining({
 					// 开发壳用独立身份：与已安装的正式版同 id 时，Windows 会把两个应用并成
 					// 一个任务栏按钮，图标取系统给那个 id 记住的那张，也就永远不变。
-					appId: "com.astravia.desktop.dev",
+					appId: "com.aicentos.centfox.dev",
 					appIconPath: "/user-data/app-icon-coding.ico",
 					appIconIndex: 0,
 				}),
@@ -143,7 +143,7 @@ describe("Windows 任务栏图标绑定", () => {
 				const { applyAppIcon } = await load();
 				applyAppIcon();
 
-				expect(setAppDetails).toHaveBeenCalledWith(expect.objectContaining({ appId: "com.astravia.desktop" }));
+				expect(setAppDetails).toHaveBeenCalledWith(expect.objectContaining({ appId: "com.aicentos.centfox" }));
 			});
 		} finally {
 			Object.defineProperty(process, "resourcesPath", { value: originalResources, configurable: true });

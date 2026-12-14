@@ -238,7 +238,7 @@ export function useBatchTasksProjectApprovalModel(): BatchTasksProjectApprovalMo
 			return;
 		}
 		let cancelled = false;
-		void window.astravia.batchTasks
+		void window.centfox.batchTasks
 			.getProjects()
 			.then((listed) => {
 				if (cancelled) return;

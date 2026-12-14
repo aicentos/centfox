@@ -59,7 +59,7 @@ export function UsageTicketDialog({
 			link.download = ticket.fileName;
 			link.click();
 		}, labels.saved);
-	const copy = () => exportImage((dataUrl) => window.astravia.clipboard.writeImage(dataUrl), labels.copied);
+	const copy = () => exportImage((dataUrl) => window.centfox.clipboard.writeImage(dataUrl), labels.copied);
 
 	return (
 		<DialogPrimitive.Root>

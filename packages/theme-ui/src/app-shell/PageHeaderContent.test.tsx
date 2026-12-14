@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import type { PageHeaderModel } from "@astravia-org/theme-sdk/app-shell";
+import type { PageHeaderModel } from "@centfox-org/theme-sdk/app-shell";
 import { PageHeaderContent } from "./PageHeaderContent";
 
 function createModel(overrides: Partial<PageHeaderModel> = {}): PageHeaderModel {
@@ -9,7 +9,7 @@ function createModel(overrides: Partial<PageHeaderModel> = {}): PageHeaderModel 
 		path: "/",
 		rightSlot: null,
 		sidebarTriggerTitle: "Expand sidebar",
-		title: "Astravia",
+		title: "Centfox",
 		titleBadge: null,
 		titleHidden: false,
 		triggerVisible: false,

@@ -1,7 +1,7 @@
 import "../registry";
 import type { AppBackground } from "./AppBackground";
 
-declare module "@astravia-org/theme-sdk" {
+declare module "@centfox-org/theme-sdk" {
 	interface ThemeComponentRegistry {
 		readonly "app.background"?: typeof AppBackground;
 	}

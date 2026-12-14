@@ -9,11 +9,11 @@ import {
 	DialogTitle,
 	DialogTrigger,
 	cn,
-} from "@astravia-org/ui";
+} from "@centfox-org/ui";
 import { useMemo, useState } from "react";
 import { SettingsAiAssist } from "../ai-assist";
 import { SETTINGS_SECTION } from "../registry";
-import { MotionSelect, SettingRow, SettingSection } from "@astravia-org/theme-ui/settings";
+import { MotionSelect, SettingRow, SettingSection } from "@centfox-org/theme-ui/settings";
 import type { AgentSettingsModel } from "./useAgentSettingsModel";
 import { RuntimeConfigurationSections } from "./RuntimeConfigurationSections";
 import type { RuntimeConfigurationModel } from "./useRuntimeConfigurationModel";
@@ -151,7 +151,7 @@ export function AgentSettingsView({
 						title={model.labels.appOp}
 						description={model.labels.appOpDescription}
 					>
-						<Switch checked={model.astraviaCliEnabled} onCheckedChange={model.actions.toggleAstraviaCli} />
+						<Switch checked={model.centfoxCliEnabled} onCheckedChange={model.actions.toggleCentfoxCli} />
 					</SettingRow>
 					<SettingRow
 						title={model.labels.agentSkill}

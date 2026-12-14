@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "@astravia/ai";
+import type { AssistantMessage } from "@centfox/ai";
 import type { MemoryTextStorage } from "./memory-storage.js";
 
 const MAX_LINE_TEXT = 200;

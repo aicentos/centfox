@@ -1,4 +1,4 @@
-import type { BatchTaskCardLabels, BatchTaskGridLabels, BatchTaskViewItem } from "@astravia-org/theme-ui/batch-tasks";
+import type { BatchTaskCardLabels, BatchTaskGridLabels, BatchTaskViewItem } from "@centfox-org/theme-ui/batch-tasks";
 import type { BatchTask } from "@shared/store/atoms";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";

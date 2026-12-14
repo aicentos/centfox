@@ -1,4 +1,4 @@
-import { defineRuntimeObservation } from "@astravia/runtime-core/observation";
+import { defineRuntimeObservation } from "@centfox/runtime-core/observation";
 import type { AgentConfigurationFailureCode } from "./configuration-schema.js";
 
 export interface AgentConfigurationObservation {

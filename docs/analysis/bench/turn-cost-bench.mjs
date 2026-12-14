@@ -57,7 +57,7 @@ const grepBatchNarrow = await measureGrepBatch(join(REPO, "packages/agent/src"))
 
 // B. shell 启动：轻 rc vs 重 rc vs 快照预载。
 // zsh -lc 是登录 shell，读 .zprofile；用 sleep 模拟 nvm/conda 级别的 rc 成本。
-const scratch = mkdtempSync(join(tmpdir(), "astravia-bench-"));
+const scratch = mkdtempSync(join(tmpdir(), "centfox-bench-"));
 const heavyRcDir = join(scratch, "heavy");
 const snapshotPath = join(scratch, "snapshot.zsh");
 mkdirSync(heavyRcDir, { recursive: true });

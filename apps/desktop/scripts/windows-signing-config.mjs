@@ -10,7 +10,7 @@
  * - 凭据齐全 → 签名全部 exe 与安装包；
  * - 一个都不设 → 维持未签名产物（本地开发 / 未配置的 fork）；
  * - 只设一半 → 直接报错，不让「看起来签过其实没签」的产物发出去；
- * - `ASTRAVIA_REQUIRE_WINDOWS_SIGNATURE=1` 时，缺凭据就失败（发布流水线用）。
+ * - `CENTFOX_REQUIRE_WINDOWS_SIGNATURE=1` 时，缺凭据就失败（发布流水线用）。
  */
 
 /** 只属于 Windows 的变量。CSC_LINK / CSC_KEY_PASSWORD 与 macOS 共用格式（base64 PFX）。 */
@@ -19,9 +19,9 @@ export const WINDOWS_SIGNING_ENV_KEYS = [
 	"WIN_CSC_KEY_PASSWORD",
 	"CSC_LINK",
 	"CSC_KEY_PASSWORD",
-	"ASTRAVIA_WINDOWS_SIGN_CERT",
-	"ASTRAVIA_WINDOWS_SIGN_PASSWORD",
-	"ASTRAVIA_WINDOWS_SIGN_SHA1",
+	"CENTFOX_WINDOWS_SIGN_CERT",
+	"CENTFOX_WINDOWS_SIGN_PASSWORD",
+	"CENTFOX_WINDOWS_SIGN_SHA1",
 ];
 
 export const DEFAULT_WINDOWS_TIMESTAMP_URL = "http://timestamp.digicert.com";
@@ -46,20 +46,20 @@ export function hasWindowsSigningEnvironment(env = process.env) {
  *
  * 两种凭据形态：
  * - PFX 文件：`WIN_CSC_LINK` / `CSC_LINK`（路径或 base64）+ 密码；
- * - 证书存储：`ASTRAVIA_WINDOWS_SIGN_SHA1`（指纹），用 `signtool /sha1` 选证书。
+ * - 证书存储：`CENTFOX_WINDOWS_SIGN_SHA1`（指纹），用 `signtool /sha1` 选证书。
  */
 export function resolveWindowsSigningConfig(env = process.env) {
-	const required = env.ASTRAVIA_REQUIRE_WINDOWS_SIGNATURE?.trim();
+	const required = env.CENTFOX_REQUIRE_WINDOWS_SIGNATURE?.trim();
 	if (required !== undefined && required !== "" && required !== "0" && required !== "1") {
-		throw new Error('ASTRAVIA_REQUIRE_WINDOWS_SIGNATURE must be "0" or "1"');
+		throw new Error('CENTFOX_REQUIRE_WINDOWS_SIGNATURE must be "0" or "1"');
 	}
 	const requireSignature = required === "1";
 
 	const certificateFile = firstValue(env, ["WIN_CSC_LINK", "CSC_LINK"]);
 	const certificatePassword = firstValue(env, ["WIN_CSC_KEY_PASSWORD", "CSC_KEY_PASSWORD"]);
-	const storeCert = firstValue(env, ["ASTRAVIA_WINDOWS_SIGN_SHA1"]);
-	const namedCertificate = firstValue(env, ["ASTRAVIA_WINDOWS_SIGN_CERT"]);
-	const timestampUrl = env.ASTRAVIA_WINDOWS_TIMESTAMP_URL?.trim() || DEFAULT_WINDOWS_TIMESTAMP_URL;
+	const storeCert = firstValue(env, ["CENTFOX_WINDOWS_SIGN_SHA1"]);
+	const namedCertificate = firstValue(env, ["CENTFOX_WINDOWS_SIGN_CERT"]);
+	const timestampUrl = env.CENTFOX_WINDOWS_TIMESTAMP_URL?.trim() || DEFAULT_WINDOWS_TIMESTAMP_URL;
 
 	// 只给密码不给证书是最常见的误配（CI secret 只导了一半）：先拦住，别落到「禁用」分支。
 	if (certificatePassword && !certificateFile) {
@@ -72,8 +72,8 @@ export function resolveWindowsSigningConfig(env = process.env) {
 	if (!certificateFile && !storeCert && !namedCertificate) {
 		if (requireSignature) {
 			throw new Error(
-				"ASTRAVIA_REQUIRE_WINDOWS_SIGNATURE=1 但没有 Windows 签名凭据；" +
-					"设置 WIN_CSC_LINK + WIN_CSC_KEY_PASSWORD，或 ASTRAVIA_WINDOWS_SIGN_SHA1，" +
+				"CENTFOX_REQUIRE_WINDOWS_SIGNATURE=1 但没有 Windows 签名凭据；" +
+					"设置 WIN_CSC_LINK + WIN_CSC_KEY_PASSWORD，或 CENTFOX_WINDOWS_SIGN_SHA1，" +
 					"见 docs/deploy/windows-code-signing.md",
 			);
 		}

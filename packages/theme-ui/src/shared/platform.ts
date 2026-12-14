@@ -1,4 +1,4 @@
-import type { ButtonGroupVariant } from "@astravia-org/ui/button-group";
+import type { ButtonGroupVariant } from "@centfox-org/ui/button-group";
 
 /**
  * 侧栏底部与标题栏右侧这两处常驻按钮组的外观。

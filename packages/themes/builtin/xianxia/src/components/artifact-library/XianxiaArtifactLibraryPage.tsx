@@ -1,6 +1,6 @@
-import type { ThemePageProps } from "@astravia-org/theme-sdk";
-import { HorizontalSliceImageFrame, NineSliceImageDecoration, NineSliceImageFrame } from "@astravia-org/theme-ui";
-import { cn } from "@astravia-org/ui";
+import type { ThemePageProps } from "@centfox-org/theme-sdk";
+import { HorizontalSliceImageFrame, NineSliceImageDecoration, NineSliceImageFrame } from "@centfox-org/theme-ui";
+import { cn } from "@centfox-org/ui";
 import { motion } from "motion/react";
 import type { JSX } from "react";
 import {

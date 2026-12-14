@@ -1,4 +1,4 @@
-import { type Disposable, type HostedRouteRef, isValidHostedRouteSegment } from "@astravia-org/capability-sdk";
+import { type Disposable, type HostedRouteRef, isValidHostedRouteSegment } from "@centfox-org/capability-sdk";
 
 export interface HostedRouteNamespaceAdapter {
 	path(route: HostedRouteRef): string;

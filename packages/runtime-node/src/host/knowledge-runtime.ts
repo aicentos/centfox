@@ -9,7 +9,7 @@ import {
 	type WritePageResult,
 	wikiDir,
 	writeKnowledgePage,
-} from "@astravia/runtime-knowledge";
+} from "@centfox/runtime-knowledge";
 
 export interface NodeKnowledgePage extends FilteredPage {
 	readonly absolutePath: string;

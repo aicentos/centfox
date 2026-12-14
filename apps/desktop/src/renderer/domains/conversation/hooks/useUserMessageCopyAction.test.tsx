@@ -25,7 +25,7 @@ describe("useUserMessageCopyAction", () => {
 
 	it("copies user-message text and images through the rich clipboard contract", async () => {
 		const writeUserMessage = vi.fn(async () => undefined);
-		Object.defineProperty(window, "astravia", {
+		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: { clipboard: { writeUserMessage } },
 		});

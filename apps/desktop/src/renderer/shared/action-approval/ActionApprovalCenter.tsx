@@ -7,10 +7,10 @@ export function ActionApprovalCenter(): null {
 	const autoReject = useSetAtom(autoRejectActionApprovalAtom);
 
 	useEffect(() => {
-		const disposeRequest = window.astravia.actionApproval.onRequest((request) => {
+		const disposeRequest = window.centfox.actionApproval.onRequest((request) => {
 			enqueue(request);
 		});
-		const disposeTimeout = window.astravia.actionApproval.onTimeout((event) => {
+		const disposeTimeout = window.centfox.actionApproval.onTimeout((event) => {
 			autoReject(event.approvalId);
 		});
 		return () => {

@@ -25,17 +25,17 @@ export function usePetWindowInteractions({
 		isPointOverElement(videoRef.current, clientX, clientY);
 	const updateMousePassthrough = (clientX: number, clientY: number) => {
 		if (isDraggingRef.current) {
-			void window.astraviaPet?.setMousePassthrough(false);
+			void window.centfoxPet?.setMousePassthrough(false);
 			return;
 		}
-		void window.astraviaPet?.setMousePassthrough(!isPointOverVideo(clientX, clientY));
+		void window.centfoxPet?.setMousePassthrough(!isPointOverVideo(clientX, clientY));
 	};
 
 	const handleWheel = (event: WheelEvent<HTMLDivElement>) => {
 		event.preventDefault();
 		event.stopPropagation();
 		if (actionId) {
-			void window.astraviaPet?.resizeVideoByWheel(actionId, event.deltaY);
+			void window.centfoxPet?.resizeVideoByWheel(actionId, event.deltaY);
 		}
 	};
 
@@ -45,13 +45,13 @@ export function usePetWindowInteractions({
 		const dragTarget = event.currentTarget;
 		dragTarget.setPointerCapture(event.pointerId);
 		isDraggingRef.current = true;
-		void window.astraviaPet?.setMousePassthrough(false);
-		const moveSessionReady = window.astraviaPet?.beginWindowMove() ?? Promise.resolve();
+		void window.centfoxPet?.setMousePassthrough(false);
+		const moveSessionReady = window.centfoxPet?.beginWindowMove() ?? Promise.resolve();
 		let dragFinished = false;
 
 		const handlePointerMove = (moveEvent: PointerEvent) => {
 			moveEvent.preventDefault();
-			void moveSessionReady.then(() => window.astraviaPet?.moveWindow());
+			void moveSessionReady.then(() => window.centfoxPet?.moveWindow());
 		};
 		const handlePointerUp = () => {
 			if (dragFinished) return;
@@ -61,7 +61,7 @@ export function usePetWindowInteractions({
 			window.removeEventListener("pointercancel", handlePointerUp);
 			dragTarget.removeEventListener("lostpointercapture", handleLostPointerCapture);
 			isDraggingRef.current = false;
-			void moveSessionReady.then(() => window.astraviaPet?.endWindowMove());
+			void moveSessionReady.then(() => window.centfoxPet?.endWindowMove());
 		};
 		const handleLostPointerCapture = (captureEvent: PointerEvent) => {
 			if ((captureEvent.buttons & 1) !== 0) return;
@@ -78,7 +78,7 @@ export function usePetWindowInteractions({
 		handlePointerDown,
 		handlePointerLeave: () => {
 			if (isDraggingRef.current) return;
-			void window.astraviaPet?.setMousePassthrough(true);
+			void window.centfoxPet?.setMousePassthrough(true);
 		},
 		handlePointerMove: (event) => updateMousePassthrough(event.clientX, event.clientY),
 		handleWheel,

@@ -2,8 +2,8 @@ import {
 	InMemoryRuntimeSessionMarkerIndex,
 	InMemoryRuntimeSessionValueIndex,
 	type RuntimeResourceContext,
-} from "@astravia/runtime-core";
-import type { McpDeferredToolController } from "@astravia/runtime-mcp";
+} from "@centfox/runtime-core";
+import type { McpDeferredToolController } from "@centfox/runtime-mcp";
 import type { CodingAgentSessionExecutionRuntime } from "../../execution/session/runtime.js";
 import type { CodingAgentExtensionRunBridge } from "../../extensions/runtime/extension-run-bridge.js";
 import type { CodingAgentSessionConfigurationState } from "../../host/session-configuration/configuration-state.js";

@@ -1,4 +1,4 @@
-import type { PluginOfficialApi } from "@astravia-org/plugin-sdk";
+import type { PluginOfficialApi } from "@centfox-org/plugin-sdk";
 import { prefillNewSessionInputDraft } from "@shared/store/session-input-draft";
 import { isAppearanceUiThemeEnabled } from "../../../../shared/feature-flags";
 import {

@@ -1,4 +1,4 @@
-import type { BottomPanelTabViewModel } from "@astravia-org/theme-ui/bottom-panel";
+import type { BottomPanelTabViewModel } from "@centfox-org/theme-ui/bottom-panel";
 import {
 	type BottomPanelSessionState,
 	type BottomPanelTabState,

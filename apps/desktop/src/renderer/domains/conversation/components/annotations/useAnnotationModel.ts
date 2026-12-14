@@ -40,7 +40,7 @@ export function useAnnotationModel(session: AnnotationSessionRef) {
 		try {
 			await waitForCommittedPaint();
 			if (!alive.current) return;
-			const loaded = await window.astravia.messageAnnotations.list(session.runtimeId);
+			const loaded = await window.centfox.messageAnnotations.list(session.runtimeId);
 			if (alive.current)
 				setNotes((current) =>
 					revision.current === startRevision
@@ -55,7 +55,7 @@ export function useAnnotationModel(session: AnnotationSessionRef) {
 	}, [session.runtimeId]);
 	useEffect(() => {
 		alive.current = true;
-		const unsubscribe = window.astravia.messageAnnotations.onChanged((event) => {
+		const unsubscribe = window.centfox.messageAnnotations.onChanged((event) => {
 			if (event.sessionPath === session.sessionPath) upsert(event.annotation);
 		});
 		void reload();
@@ -82,7 +82,7 @@ export function useAnnotationModel(session: AnnotationSessionRef) {
 			await waitForCommittedPaint();
 			if (!alive.current || operation.cancelled) return;
 			operation.started = true;
-			const result = await window.astravia.messageAnnotations.ask(session.runtimeId, {
+			const result = await window.centfox.messageAnnotations.ask(session.runtimeId, {
 				id: captured.id,
 				entryId: captured.entryId,
 				quote: captured.quote,
@@ -109,7 +109,7 @@ export function useAnnotationModel(session: AnnotationSessionRef) {
 			return;
 		}
 		try {
-			await window.astravia.messageAnnotations.cancel(session.runtimeId, target.id);
+			await window.centfox.messageAnnotations.cancel(session.runtimeId, target.id);
 		} catch {
 			if (alive.current) setError(true);
 		}

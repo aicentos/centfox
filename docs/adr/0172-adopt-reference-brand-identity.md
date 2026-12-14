@@ -86,13 +86,13 @@ ADR-0157 最初把三类条目从「功能对齐」里摘出来：本机代理�
 - 面板去掉外阴影、去头部分隔线、底栏保留分隔线并换底色、标题头部加大加粗
   （`hl6i` / `8afc059a4` / `709750d8b`）。这些只在 `theme-ui` 的 Splash 组件里改一次。
 
-### 4. 品牌边界（本轮收紧）：出厂图标是 Astravia 自己的
+### 4. 品牌边界（本轮收紧）：出厂图标是 Centfox 自己的
 
 品牌采纳原来写成「整套图标资源与身份一并继承」。实际执行时要把两类素材分开：
 
 | 类别 | 内容 | 归属 |
 | --- | --- | --- |
-| 出厂身份 | `default` 应用图标、Dock 默认图标、安装包图标 | **本仓自己的 Astravia 图标**，不继承参照实现 |
+| 出厂身份 | `default` 应用图标、Dock 默认图标、安装包图标 | **本仓自己的 Centfox 图标**，不继承参照实现 |
 | 场景图标 | `coding` / `design` / `work` / `study` / `read` / `game` / `sport` / `cook` / `travel` / `sleep` 十款 | 沿用参照实现的素材 |
 | 规范 | 超椭圆遮罩、824 本体、标准边距 | 沿用参照实现的做法（形状与边距，不是图案） |
 
@@ -102,7 +102,7 @@ Dock、任务栏、安装包、设置页四个位置同时出现第二种答案�
 
 落地方式：`settings/assets/app-icons/default.png` 由本仓 `build/icon.png`（1024 画布、
 824 本体）裁到图形本体后缩放到 256 生成；`appIcon_default` 文案由「默认 / Default」改为
-「Astravia」；打包侧仍走 `icon.icns` 与 `icon-dock.png`，与场景图标不是同一条路径。
+「Centfox」；打包侧仍走 `icon.icns` 与 `icon-dock.png`，与场景图标不是同一条路径。
 
 ## 备选方案
 
@@ -147,7 +147,7 @@ Dock、任务栏、安装包、设置页四个位置同时出现第二种答案�
 | 共享 id | `apps/desktop/src/shared/app-icon.ts` | 11 个 id 的单一事实源，未知值回落默认 |
 | 持久化 | `desktop-config.appIconId` | 与界面缩放同级；缺省即出厂图标 |
 | 主进程 | `main/app-icon/app-icon-service.ts` | macOS 换 `app.dock.setIcon`（`-mac` 变体），Windows/Linux 换窗口图标；启动时套用一次 |
-| 通道 | `main/ipc/app-icon.ts`、`preload/apis/app-icon.ts` | `astravia:app-icon:get/set/changed` |
+| 通道 | `main/ipc/app-icon.ts`、`preload/apis/app-icon.ts` | `centfox:app-icon:get/set/changed` |
 | 渲染 | `renderer/shared/hooks/useAppIcon.ts`、`AppearanceSettingsView` | 单个入口 + popover，超椭圆裁切 |
 | 打包 | `scripts/build-resource-filters.mjs` | `app-icons/**/*` 随 `build/` 进 resources |
 
@@ -159,7 +159,7 @@ Dock、任务栏、安装包、设置页四个位置同时出现第二种答案�
 
 | 项 | 改动 |
 | --- | --- |
-| 出厂图标 | `settings/assets/app-icons/default.png` 改为由本仓 `build/icon.png` 的 824 本体生成；`appIcon_default` 文案改为「Astravia」；打包侧的 `icon.icns` / `icon-dock.png` 不变 |
+| 出厂图标 | `settings/assets/app-icons/default.png` 改为由本仓 `build/icon.png` 的 824 本体生成；`appIcon_default` 文案改为「Centfox」；打包侧的 `icon.icns` / `icon-dock.png` 不变 |
 | 图标形状 | `SquircleIcon` 的 `clip-path` 从极坐标扰动换成 n=5 超椭圆参数方程，11 个图标同形 |
 | 打包守卫 | `build-resource-filters.node-test.mjs` 三条断言锁住三平台 filters 都含 `app-icons/**/*`（缺了它打包后切换图标静默失效） |
 | 预置服务商行 | 启用开关改为常驻（未采纳时是「关」，拨开即启用）；「换密钥」与「改端口」从行内输入改为 `Dialog`；`shouldCloseEmptyApiKeyEditor` 与其 10 条用例随行内编辑一起删除 |

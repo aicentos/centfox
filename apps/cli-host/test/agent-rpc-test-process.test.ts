@@ -18,7 +18,7 @@ describe("Agent RPC process test fixture", () => {
 					HOME: "C:\\contaminated-home",
 					PATH: "C:\\tools",
 					SECRET_FROM_PARENT: "must-not-pass-through",
-					ASTRAVIA_HOME: "C:\\contaminated-astravia-home",
+					CENTFOX_HOME: "C:\\contaminated-centfox-home",
 				},
 				overrides: { TEST_OVERRIDE: "enabled" },
 			});
@@ -33,8 +33,8 @@ describe("Agent RPC process test fixture", () => {
 				PATH: "C:\\tools",
 				TEST_OVERRIDE: "enabled",
 				USERPROFILE: fixture.root,
-				ASTRAVIA_CODING_AGENT_DIR: fixture.agentDir,
-				ASTRAVIA_HOME: join(fixture.root, "home"),
+				CENTFOX_CODING_AGENT_DIR: fixture.agentDir,
+				CENTFOX_HOME: join(fixture.root, "home"),
 			});
 			expect(env.SECRET_FROM_PARENT).toBeUndefined();
 		} finally {

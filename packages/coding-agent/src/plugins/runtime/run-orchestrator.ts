@@ -1,11 +1,11 @@
-import type { Message, UserMessage } from "@astravia/ai";
+import type { Message, UserMessage } from "@centfox/ai";
 import type {
 	ContinuationPolicy,
 	ContinuationPolicyContext,
 	ModelCallFrameCompositionContext,
 	RuntimeSnapshotAcquireContext,
 	RuntimeToolDefinition,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import type {
 	AgentPluginContinuationContribution,
 	AgentPluginContinuationResult,

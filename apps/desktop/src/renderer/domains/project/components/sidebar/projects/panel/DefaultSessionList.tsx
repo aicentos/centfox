@@ -1,6 +1,6 @@
 import type { DefaultConversationFilter } from "@shared/store/atoms";
-import { DefaultSessionListView } from "@astravia-org/theme-ui/project/DefaultSessionListView";
-import { DefaultSessionRowView } from "@astravia-org/theme-ui/project/DefaultSessionRowView";
+import { DefaultSessionListView } from "@centfox-org/theme-ui/project/DefaultSessionListView";
+import { DefaultSessionRowView } from "@centfox-org/theme-ui/project/DefaultSessionRowView";
 import { memo, useCallback } from "react";
 import {
 	type DefaultSessionListItemView,

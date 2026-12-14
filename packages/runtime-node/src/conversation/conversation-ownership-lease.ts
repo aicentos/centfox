@@ -8,7 +8,7 @@ import {
 	type ConversationOwnershipHolder,
 	type ConversationOwnershipLease,
 	type ConversationOwnershipManager,
-} from "@astravia/runtime-storage/conversation";
+} from "@centfox/runtime-storage/conversation";
 import { Type } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 import { nodeErrorCode } from "./node-error-code.js";

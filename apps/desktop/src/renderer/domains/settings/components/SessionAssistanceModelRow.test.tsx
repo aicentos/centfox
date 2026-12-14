@@ -78,7 +78,7 @@ function installConfig(initial: DesktopSessionAssistancePreferences = {}) {
 		const promptPrediction = applyGroup(state.promptPrediction, groups.promptPrediction);
 		state = { ...(title ? { title } : {}), ...(promptPrediction ? { promptPrediction } : {}) };
 	});
-	(window as unknown as { astravia: unknown }).astravia = {
+	(window as unknown as { centfox: unknown }).centfox = {
 		config: { get, set },
 		appMonitor: { recordEvent: vi.fn() },
 	};

@@ -3,7 +3,7 @@ import {
 	createEmptyConversationDocument,
 	selectConversationDocumentEntries,
 	selectConversationDocumentModelMessages,
-} from "@astravia/runtime-core/conversation";
+} from "@centfox/runtime-core/conversation";
 import { describe, expect, it } from "vitest";
 import { projectPinnedConversationDocument } from "../../../src/compaction/runtime/pinned-conversation-projection.js";
 import { requireCodingAgentPinnedModelContext } from "../../../src/compaction/runtime/pinned-model-context-projection.js";

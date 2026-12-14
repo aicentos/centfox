@@ -225,7 +225,7 @@ describe("buildSkillAbilities", () => {
 		expect(items.map((item) => [item.slug, item.skillProvenance])).toEqual([
 			["explicit-sdk", { kind: "provided", providerType: "sdk", providerId: "dynamic" }],
 			["plugin-legacy", { kind: "provided", providerType: "plugin", providerId: "design" }],
-			["builtin", { kind: "builtin", providerId: "astravia" }],
+			["builtin", { kind: "builtin", providerId: "centfox" }],
 			["user", { kind: "native", scope: "user" }],
 		]);
 	});

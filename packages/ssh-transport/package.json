@@ -1,7 +1,7 @@
 {
-	"name": "@astravia/ssh-transport",
+	"name": "@centfox/ssh-transport",
 	"version": "0.0.1",
-	"description": "SSH transport for remote Astravia projects: host model, connection reuse, remote exec and file operations.",
+	"description": "SSH transport for remote Centfox projects: host model, connection reuse, remote exec and file operations.",
 	"type": "module",
 	"main": "./dist/index.js",
 	"types": "./dist/index.d.ts",

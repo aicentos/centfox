@@ -1,5 +1,5 @@
-import { RuntimeHost } from "@astravia/runtime-core";
-import { resolveModelCallFrame } from "@astravia/runtime-core/kernel";
+import { RuntimeHost } from "@centfox/runtime-core";
+import { resolveModelCallFrame } from "@centfox/runtime-core/kernel";
 import { createPromptAgent } from "./prompt-agent.js";
 
 export interface PeerAgentsExampleResult {

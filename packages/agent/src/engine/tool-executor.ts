@@ -1,4 +1,4 @@
-import type { Message, ToolCall, ToolResultMessage } from "@astravia/ai";
+import type { Message, ToolCall, ToolResultMessage } from "@centfox/ai";
 import { Value } from "@sinclair/typebox/value";
 import { AgentToolExecutionError } from "../tool-execution-error.js";
 import type {

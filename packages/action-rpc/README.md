@@ -1,6 +1,6 @@
-# @astravia/action-rpc
+# @centfox/action-rpc
 
-Localhost HTTP JSON RPC transport for Astravia Desktop capabilities.
+Localhost HTTP JSON RPC transport for Centfox Desktop capabilities.
 
 This package owns transport, protocol, server, and client helpers only. It does
 not define desktop business capabilities.

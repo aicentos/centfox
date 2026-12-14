@@ -7,7 +7,7 @@
  * Usage: /bookmark [label] - bookmark the last assistant message
  */
 
-import type { ExtensionAPI } from "@astravia/coding-agent";
+import type { ExtensionAPI } from "@centfox/coding-agent";
 
 export default function (api: ExtensionAPI) {
 	api.registerCommand("bookmark", {

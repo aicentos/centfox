@@ -2,10 +2,10 @@ import type {
 	RuntimeHostPathServices,
 	RuntimeQueueSidecarStore,
 	RuntimeSandboxGrantStore,
-} from "@astravia/runtime-core";
-import { nodeRuntimeHostPathServices, nodeRuntimeQueueSidecarStore } from "@astravia/runtime-node/host";
-import { nodeSandboxGrantStore } from "@astravia/runtime-node/sandbox";
-import { isSshProjectUri } from "@astravia/ssh-transport";
+} from "@centfox/runtime-core";
+import { nodeRuntimeHostPathServices, nodeRuntimeQueueSidecarStore } from "@centfox/runtime-node/host";
+import { nodeSandboxGrantStore } from "@centfox/runtime-node/sandbox";
+import { isSshProjectUri } from "@centfox/ssh-transport";
 
 /**
  * 在本机建目录之前先挡掉远程项目的 cwd。

@@ -32,7 +32,7 @@ describe("InputEditor controlled token mode", () => {
 	});
 
 	it("opens a file token in the preview when clicked, like file badges in sent messages", async () => {
-		const path = "/Users/me/.astravia/image-cache/draft/pasted-1.txt";
+		const path = "/Users/me/.centfox/image-cache/draft/pasted-1.txt";
 		render(
 			<InputEditor
 				ariaLabel="Prompt"

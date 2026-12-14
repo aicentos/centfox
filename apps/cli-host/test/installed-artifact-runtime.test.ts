@@ -663,7 +663,7 @@ describe("installed standalone CLI artifact", () => {
 		expect(initialRequest?.rawBody).not.toContain(DYNAMIC_SKILL_V1);
 		expect(readToolDescription(initialRequest?.body.tools, MCP_TOOL_NAME)).toBe("");
 
-		const skillDirectory = join(fixture.workspace, ".astravia", "skills", "installed-dynamic");
+		const skillDirectory = join(fixture.workspace, ".centfox", "skills", "installed-dynamic");
 		const skillPath = join(skillDirectory, "SKILL.md");
 		await mkdir(skillDirectory, { recursive: true });
 		await writeFile(skillPath, dynamicSkillDocument(DYNAMIC_SKILL_V1), "utf8");
@@ -761,7 +761,7 @@ describe("installed standalone CLI artifact", () => {
 			(await readdir(fixture.conversationDir)).filter((name) => name.endsWith(".conversation.jsonl")),
 		).toHaveLength(1);
 		const migratedContent = await readFile(migratedSessionPath, "utf8");
-		expect(migratedContent).toContain("astravia.legacy_agent_message");
+		expect(migratedContent).toContain("centfox.legacy_agent_message");
 		expect(migratedContent).toContain('"role":"bashExecution"');
 		expect(migratedContent).toContain("installed-migrated-first");
 		expect(migratedContent).toContain("installed-migrated-second");
@@ -836,8 +836,8 @@ describe("installed standalone CLI artifact", () => {
 			fixture,
 			"combined-extension.ts",
 			`import { appendFileSync } from "node:fs";
-			import { createEventBus as createRootEventBus } from "@astravia/coding-agent";
-			import { createEventBus as createExtensionEventBus } from "@astravia/coding-agent/extensions";
+			import { createEventBus as createRootEventBus } from "@centfox/coding-agent";
+			import { createEventBus as createExtensionEventBus } from "@centfox/coding-agent/extensions";
 			export default function(pi) {
 				createRootEventBus().clear();
 				createExtensionEventBus().clear();
@@ -999,10 +999,10 @@ describe("installed standalone CLI artifact", () => {
 });
 
 async function buildInstalledCliArtifact(): Promise<InstalledCliArtifact> {
-	const root = await mkdtemp(join(tmpdir(), "astravia-installed-cli-artifact-"));
+	const root = await mkdtemp(join(tmpdir(), "centfox-installed-cli-artifact-"));
 	const buildDir = join(root, "build");
 	const installDir = join(root, "install");
-	const binaryName = process.platform === "win32" ? "astravia.exe" : "astravia";
+	const binaryName = process.platform === "win32" ? "centfox.exe" : "centfox";
 	const buildBinaryPath = join(buildDir, binaryName);
 	const binaryPath = join(installDir, binaryName);
 	const buildMetafilePath = join(buildDir, "metafile.json");
@@ -1036,7 +1036,7 @@ async function buildInstalledCliArtifact(): Promise<InstalledCliArtifact> {
 }
 
 async function expectStandaloneArtifact(installed: InstalledCliArtifact): Promise<void> {
-	expect(await readdir(installed.installDir)).toEqual([process.platform === "win32" ? "astravia.exe" : "astravia"]);
+	expect(await readdir(installed.installDir)).toEqual([process.platform === "win32" ? "centfox.exe" : "centfox"]);
 	expect((await stat(installed.binaryPath)).size).toBeGreaterThan(0);
 	const metafile = MetafileSchema.parse(JSON.parse(await readFile(installed.buildMetafilePath, "utf8")));
 	const externalImports = Object.values(metafile.outputs)
@@ -1169,8 +1169,8 @@ function createIsolatedArtifactEnv(currentFixture: AgentRpcFixture): NodeJS.Proc
 	env.HOME = currentFixture.root;
 	env.NO_COLOR = "1";
 	env.USERPROFILE = currentFixture.root;
-	env.ASTRAVIA_CODING_AGENT_DIR = currentFixture.agentDir;
-	env.ASTRAVIA_HOME = join(currentFixture.root, "home");
+	env.CENTFOX_CODING_AGENT_DIR = currentFixture.agentDir;
+	env.CENTFOX_HOME = join(currentFixture.root, "home");
 	return env;
 }
 

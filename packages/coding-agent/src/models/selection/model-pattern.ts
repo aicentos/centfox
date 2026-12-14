@@ -1,5 +1,5 @@
-import type { ThinkingLevel } from "@astravia/agent-core";
-import type { Api, Model } from "@astravia/ai";
+import type { ThinkingLevel } from "@centfox/agent-core";
+import type { Api, Model } from "@centfox/ai";
 import { isValidThinkingLevel } from "./model-selection-defaults.js";
 
 export interface ParsedModelResult {

@@ -1,4 +1,4 @@
-import type { BrowserPanelLabels } from "@astravia-org/theme-ui/activity";
+import type { BrowserPanelLabels } from "@centfox-org/theme-ui/activity";
 import {
 	browserUrlByWorkspaceAtom,
 	getBrowserUrlForWorkspace,
@@ -12,7 +12,7 @@ import { useActivityWorkspace } from "../registry/context";
 import { browserThemeCss } from "../services/browser-theme-css";
 
 /** 所有会话的内置浏览器共享一份持久 cookie/会话，登录一次到处复用。 */
-const BROWSER_PARTITION = "persist:astravia-browser";
+const BROWSER_PARTITION = "persist:centfox-browser";
 
 /** Electron <webview> 标签运行时方法的最小接口（仅声明本面板用到的）。 */
 interface WebviewElement extends HTMLElement {
@@ -206,7 +206,7 @@ export function useBrowserPanelModel(): BrowserPanelModel {
 	}, []);
 
 	const openExternal = useCallback(() => {
-		if (currentUrl) void window.astravia.auth.openExternal(currentUrl);
+		if (currentUrl) void window.centfox.auth.openExternal(currentUrl);
 	}, [currentUrl]);
 
 	const labels = useMemo(

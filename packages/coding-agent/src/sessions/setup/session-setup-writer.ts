@@ -1,5 +1,5 @@
-import type { AgentMessage, ToolPhase } from "@astravia/agent-core";
-import type { ImageContent, TextContent } from "@astravia/ai";
+import type { AgentMessage, ToolPhase } from "@centfox/agent-core";
+import type { ImageContent, TextContent } from "@centfox/ai";
 import type { ExtensionSessionWriter } from "../../extensions/index.js";
 import {
 	CODING_AGENT_SESSION_VIEW_VERSION,

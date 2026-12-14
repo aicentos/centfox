@@ -8,19 +8,19 @@ import {
 	EventStream,
 	type Message,
 	type Model,
-} from "@astravia/ai";
+} from "@centfox/ai";
 import {
 	CodingAgentActiveSessionHost,
 	type CodingAgentRuntimeComposition,
 	type CodingAgentSessionTransitionLifecycle,
-} from "@astravia/coding-agent/composition";
+} from "@centfox/coding-agent/composition";
 import {
 	type EcosystemHookEvent,
 	emptyHookDispatchOutcome,
 	type HookDispatchOutcome,
-} from "@astravia/coding-agent/hooks";
-import type { CodingAgentRuntimeModelSource } from "@astravia/coding-agent/host-services";
-import type { RuntimeHostSession, RuntimeSessionCatalog } from "@astravia/runtime-core";
+} from "@centfox/coding-agent/hooks";
+import type { CodingAgentRuntimeModelSource } from "@centfox/coding-agent/host-services";
+import type { RuntimeHostSession, RuntimeSessionCatalog } from "@centfox/runtime-core";
 import { afterEach, describe, expect, it } from "vitest";
 import {
 	createCodingAgentRuntimeComposition,

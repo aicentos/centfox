@@ -52,15 +52,15 @@ export interface OcrBridge {
 }
 
 const bridge: OcrBridge = {
-	notifyReady: (sessionId) => ipcRenderer.send("astravia:ocr:ready", { sessionId }),
+	notifyReady: (sessionId) => ipcRenderer.send("centfox:ocr:ready", { sessionId }),
 	onStart: (handler) => {
-		ipcRenderer.on("astravia:ocr:start", (_event, payload: OcrStartPayload) => {
+		ipcRenderer.on("centfox:ocr:start", (_event, payload: OcrStartPayload) => {
 			handler(payload);
 		});
 	},
-	reportProgress: (sessionId, event) => ipcRenderer.send("astravia:ocr:progress", { sessionId, event }),
-	reportDone: (sessionId, result) => ipcRenderer.send("astravia:ocr:done", { sessionId, result }),
-	reportError: (sessionId, code, message) => ipcRenderer.send("astravia:ocr:error", { sessionId, code, message }),
+	reportProgress: (sessionId, event) => ipcRenderer.send("centfox:ocr:progress", { sessionId, event }),
+	reportDone: (sessionId, result) => ipcRenderer.send("centfox:ocr:done", { sessionId, result }),
+	reportError: (sessionId, code, message) => ipcRenderer.send("centfox:ocr:error", { sessionId, code, message }),
 };
 
-contextBridge.exposeInMainWorld("__astraviaOcr", bridge);
+contextBridge.exposeInMainWorld("__centfoxOcr", bridge);

@@ -1,4 +1,4 @@
-import { BashTerminal } from "@astravia-org/theme-ui/chat/BashTerminalCard";
+import { BashTerminal } from "@centfox-org/theme-ui/chat/BashTerminalCard";
 import { useTranslation } from "react-i18next";
 import { formatPhases, formatStartedAt, formatDurationPrecise } from "./shared/format";
 import { bashHeaderLabel } from "./shared/parse-tool";

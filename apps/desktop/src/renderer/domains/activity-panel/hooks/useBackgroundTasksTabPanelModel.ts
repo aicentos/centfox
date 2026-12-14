@@ -1,4 +1,4 @@
-import type { BackgroundWorkViewItem } from "@astravia-org/theme-ui/activity";
+import type { BackgroundWorkViewItem } from "@centfox-org/theme-ui/activity";
 import type { DesktopMcpTask } from "@preload/api";
 import { subagentErrorPresentation, subagentObjective, subagentUsageLabel } from "@shared/lib/subagent-presentation";
 import {
@@ -270,23 +270,23 @@ export function useBackgroundTasksTabPanelModel(): BackgroundTasksTabPanelModel 
 		// Host clears both bash finished tasks and terminal subagents, then emits
 		// Background-task + Subagent extension observations (or empty snapshots).
 		for (const runtimeId of runtimeIds) {
-			void window.astravia.session.clearFinishedBackgroundTasks(runtimeId);
-			void window.astravia.session.clearFinishedMcpTasks(runtimeId);
+			void window.centfox.session.clearFinishedBackgroundTasks(runtimeId);
+			void window.centfox.session.clearFinishedMcpTasks(runtimeId);
 		}
 	}, [runtimeIds]);
 
 	const handleStop = useCallback(
 		(id: string, kind: "bash" | "subagent" | "mcp") => {
 			if (kind === "mcp") {
-				void window.astravia.session.cancelMcpTask(id);
+				void window.centfox.session.cancelMcpTask(id);
 				return;
 			}
 			const runtimeId = runtimeIdByItemId.get(`${kind}:${id}`);
 			if (!runtimeId) return;
 			if (kind === "bash") {
-				void window.astravia.session.killBackgroundTask(runtimeId, id);
+				void window.centfox.session.killBackgroundTask(runtimeId, id);
 			} else {
-				void window.astravia.session.interruptSubagent?.(runtimeId, id);
+				void window.centfox.session.interruptSubagent?.(runtimeId, id);
 			}
 		},
 		[runtimeIdByItemId],

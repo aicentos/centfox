@@ -9,7 +9,7 @@ import type { AppearanceSettingsModel } from "./useAppearanceSettingsModel";
 
 const setUiZoom = vi.fn();
 
-vi.mock("@astravia-org/ui/step-slider", () => ({
+vi.mock("@centfox-org/ui/step-slider", () => ({
 	StepSlider: ({
 		labels,
 		index,

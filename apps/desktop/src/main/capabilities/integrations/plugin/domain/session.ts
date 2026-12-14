@@ -2,7 +2,7 @@ import {
 	DOMAIN_SESSION_CAPABILITIES,
 	type SessionHistoryEntry,
 	type SessionRuntimeProject,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 import type { PluginCapabilitySessionAccess } from "../types.js";
 
 export const pluginSessionMethods = {

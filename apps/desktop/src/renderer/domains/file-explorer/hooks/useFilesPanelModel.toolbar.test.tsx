@@ -40,14 +40,14 @@ function treeCreatingEntry(tree: unknown): { kind: string; parentPath: string } 
 describe("目录树工具栏的新建下拉", () => {
 	beforeEach(() => {
 		getDefaultStore().set(fileTreeCacheAtom, new Map());
-		window.astravia = {
+		window.centfox = {
 			fs: {
 				readDir: vi.fn(async (path: string) => DIRECTORIES[path] ?? []),
 				watchDir: vi.fn(async () => {}),
 				unwatchDir: vi.fn(async () => {}),
 				onDirChanged: vi.fn(() => () => {}),
 			},
-		} as unknown as typeof window.astravia;
+		} as unknown as typeof window.centfox;
 	});
 
 	it("工具栏只有一个新建按钮，展开后给出文件与文件夹两项", async () => {

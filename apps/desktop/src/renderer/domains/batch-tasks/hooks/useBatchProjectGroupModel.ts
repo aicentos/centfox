@@ -1,4 +1,4 @@
-import type { BatchProjectGroupLabels, BatchProjectGroupTaskItem } from "@astravia-org/theme-ui/batch-tasks";
+import type { BatchProjectGroupLabels, BatchProjectGroupTaskItem } from "@centfox-org/theme-ui/batch-tasks";
 import type { BatchProject, BatchTask, SessionExecutionMode } from "@shared/store/atoms";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";

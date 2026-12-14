@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 /** 主题只有两档，存 localStorage；首帧由 index.html 的内联脚本先定住。 */
 export type Theme = "light" | "dark";
 
-const THEME_KEY = "astravia-theme";
+const THEME_KEY = "centfox-theme";
 
 function readTheme(): Theme {
 	const stored = document.documentElement.dataset.theme;

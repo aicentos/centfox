@@ -6,18 +6,18 @@ import {
 	type Message,
 	type Model,
 	type UserMessage,
-} from "@astravia/ai";
-import type { HookDispatchOutcome } from "@astravia/ecosystem-adapter/hooks";
+} from "@centfox/ai";
+import type { HookDispatchOutcome } from "@centfox/ecosystem-adapter/hooks";
 import {
 	applyStoredEventToConversationDocument,
 	type ConversationDocument,
 	createEmptyConversationDocument,
-} from "@astravia/runtime-core/conversation";
+} from "@centfox/runtime-core/conversation";
 import type {
 	ContextPreparationInput,
 	RuntimeSessionObservationEvent,
 	StoredSessionEvent,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import { describe, expect, it, vi } from "vitest";
 import {
 	type CompactionPreparation,

@@ -68,7 +68,7 @@ const PROMISES = [
 ];
 
 const PLUGINS = [
-	{ src: "/plugins/astravia-ui-design.png", alt: "Astravia UI Design" },
+	{ src: "/plugins/centfox-ui-design.png", alt: "Centfox UI Design" },
 	{ src: "/plugins/content-creation.png", alt: "内容创作" },
 	{ src: "/plugins/browser.png", alt: "浏览器操作" },
 	{ src: "/plugins/chart-renderer.png", alt: "图表渲染" },
@@ -78,7 +78,7 @@ const PLUGINS = [
 	{ src: "/plugins/svg-viewer.png", alt: "SVG Viewer" },
 	{ src: "/plugins/git.png", alt: "Git" },
 	{ src: "/plugins/plugin-workbench.png", alt: "制作插件" },
-	{ src: "/plugins/astravia-actions.png", alt: "Astravia Actions" },
+	{ src: "/plugins/centfox-actions.png", alt: "Centfox Actions" },
 ];
 
 const SKILL_LINES = [
@@ -129,7 +129,7 @@ const TRACE_TIME = ["0.4s", "0.3s", "1.1s"];
 const FAQ = [
 	{
 		key: "what",
-		q: "什么是星轨 Astravia？",
+		q: "什么是星轨 Centfox？",
 		hint: "产品与品牌形象",
 		a: "一套开源、本地优先的 AI Agent 桌面应用：对话、编码、文档、数据库、批量任务、定时任务与设计画布都在同一个工作区里，模型与密钥由你自己配置。",
 	},
@@ -149,7 +149,7 @@ const FAQ = [
 		key: "privacy",
 		q: "我的数据安全吗？",
 		hint: "开源可查，数据在本地",
-		a: "会话、工作区、知识库与数据库连接默认都在本机 ~/.astravia，密钥存系统钥匙串；没有遥测、没有崩溃上报，出站请求只发生在你配置的服务商与插件上。",
+		a: "会话、工作区、知识库与数据库连接默认都在本机 ~/.centfox，密钥存系统钥匙串；没有遥测、没有崩溃上报，出站请求只发生在你配置的服务商与插件上。",
 	},
 	{
 		key: "plugin",
@@ -209,7 +209,7 @@ function Hero() {
 							</span>
 						</ExternalLink>
 					</div>
-					{/* 卖点行与图标条是 Astravia 自己的内容（参考站首屏只有标题 + 副标题 + 两个按钮），
+					{/* 卖点行与图标条是 Centfox 自己的内容（参考站首屏只有标题 + 副标题 + 两个按钮），
 					    贴着「下载客户端」下方这一条，落在插图的地平线过渡带上 */}
 					<ul className="hero__meta">
 						{["开源", "隐私优先", "私有化部署", "跨平台"].map((label) => (
@@ -248,7 +248,7 @@ function Hero() {
 					src="/mascot/hero.webp"
 					width="560"
 					height="560"
-					alt={t("Astravia 的伙伴毛毛虫：红色绒毛、米白围领、奶油色球鞋，双手交叠站在你面前")}
+					alt={t("Centfox 的伙伴毛毛虫：红色绒毛、米白围领、奶油色球鞋，双手交叠站在你面前")}
 					decoding="async"
 				/>
 			</figure>
@@ -274,7 +274,7 @@ function Privacy() {
 							<br />
 							{t("你的隐私。")}
 						</h2>
-						<p className="lede">{t("Astravia 跑在你指定的环境。连接自己的模型、工具与数据——始终由你掌控。")}</p>
+						<p className="lede">{t("Centfox 跑在你指定的环境。连接自己的模型、工具与数据——始终由你掌控。")}</p>
 					</div>
 					<ul className="promises">
 						{PROMISES.map((item, index) => (
@@ -313,7 +313,7 @@ const SKILL_NODES = [
 ];
 
 const PLUGIN_NODES = [
-	["official", "官方插件", "由 Astravia 构建并维护"],
+	["official", "官方插件", "由 Centfox 构建并维护"],
 	["community", "社区插件", "来自社区的开源扩展"],
 	["custom", "自定义插件", "用 SDK 构建你自己的扩展"],
 ];
@@ -402,7 +402,7 @@ export function Ecosystem() {
 							<br />
 							{t("边界由你定义。")}
 						</h2>
-						<p className="lede">{t("Astravia 与你一起成长。构建自定义技能，用插件扩展能力，并连接你依赖的工具。")}</p>
+						<p className="lede">{t("Centfox 与你一起成长。构建自定义技能，用插件扩展能力，并连接你依赖的工具。")}</p>
 					</div>
 
 					<div className="eco__hub reveal" ref={hubRef} aria-hidden="true" {...pauseHandlers(hub)}>
@@ -662,7 +662,7 @@ function KnowledgePanel({ id }: { id: string }) {
 				<div className="kb-panel__head">
 					<span className="kb-panel__num">02</span>
 					<span className="kb-panel__title">{t("整理")}</span>
-					<p className="kb-panel__desc">{t("Astravia 读懂每一份材料，写成一篇篇好读的笔记——有标题、有主题，以后随时能打开。")}</p>
+					<p className="kb-panel__desc">{t("Centfox 读懂每一份材料，写成一篇篇好读的笔记——有标题、有主题，以后随时能打开。")}</p>
 				</div>
 				<div className="note-list">
 					{[
@@ -711,7 +711,7 @@ function KnowledgePanel({ id }: { id: string }) {
 			<div className="answer-mock">
 				<div className="answer-mock__who">
 					<img src="/mascot/icon.webp" width="18" height="18" alt="" />
-					<span>Astravia</span>
+					<span>Centfox</span>
 				</div>
 				<p className="answer-mock__text">
 					{t("根据你的知识库：数据默认保留 30 天，生产日志有更严格的规则。访问遵循安全常见问题中的约定——不会超出你设定的策略边界。")}
@@ -747,7 +747,7 @@ export function Knowledge() {
 			<div className="wrap">
 				<div className="kb__head">
 					<div className="reveal">
-						<p className="eyebrow">{t("Astravia 知识库")}</p>
+						<p className="eyebrow">{t("Centfox 知识库")}</p>
 						<h2 className="display display--md kb__title">
 							{t("你已有的资料，")}
 							<br />
@@ -756,7 +756,7 @@ export function Knowledge() {
 							{t("使用的知识。")}
 						</h2>
 						<p className="lede">
-							{t("把文档原样放进来即可。Astravia 会整理成条理清楚、互相关联的知识库，智能体真正用得上——你加得越多，它越得力。")}
+							{t("把文档原样放进来即可。Centfox 会整理成条理清楚、互相关联的知识库，智能体真正用得上——你加得越多，它越得力。")}
 						</p>
 						<ul className="kb__chips">
 							{["资料在你这边", "来源可追溯", "越用越厚"].map((label) => (
@@ -866,7 +866,7 @@ export function Faq() {
 		<section className="band" data-section="faq">
 			<div className="wrap">
 				<header className="section-head section-head--center reveal">
-					<p className="eyebrow">{t("问问 Astravia")}</p>
+					<p className="eyebrow">{t("问问 Centfox")}</p>
 					<h2 className="display display--md">{t("开始使用前，人们最关心什么？")}</h2>
 					<p className="lede">{t("关于开源、隐私、能力与插件的真实问题，用产品本身来回答。")}</p>
 				</header>
@@ -914,8 +914,8 @@ export function Faq() {
 								<i />
 								<i />
 							</span>
-							<span className="chat__title">{t("认识 Astravia")}</span>
-							<em className="chat__sub">{t("Astravia · 问答会话")}</em>
+							<span className="chat__title">{t("认识 Centfox")}</span>
+							<em className="chat__sub">{t("Centfox · 问答会话")}</em>
 						</div>
 						{/* key 换成问题就重挂一次，CSS 才能把「提问 → 思考 → 回答」重放一遍 */}
 						<div className="chat__body" key={current.key}>
@@ -928,7 +928,7 @@ export function Faq() {
 							<div className="chat__answer">
 								<div className="chat__who">
 									<img src="/mascot/icon.webp" width="20" height="20" alt="" />
-									<span>ASTRAVIA</span>
+									<span>CENTFOX</span>
 								</div>
 								<ol className="chat__trace" aria-hidden="true">
 									{TRACE.map((name, index) => (
@@ -947,7 +947,7 @@ export function Faq() {
 							</div>
 						</div>
 						<div className="chat__input">
-							<span>{t("问 Astravia…")}</span>
+							<span>{t("问 Centfox…")}</span>
 							<span className="chat__send" aria-hidden="true">
 								<Glyph icon={ArrowUp} size={12} />
 							</span>
@@ -1025,7 +1025,7 @@ function AppShot() {
 						src={shot}
 						width="2400"
 						height="1502"
-						alt={t("Astravia 桌面应用真实界面：左侧会话与项目导航，右侧工作区与工具面板")}
+						alt={t("Centfox 桌面应用真实界面：左侧会话与项目导航，右侧工作区与工具面板")}
 						decoding="async"
 					/>
 				</figure>

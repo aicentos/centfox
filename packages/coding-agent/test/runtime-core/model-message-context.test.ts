@@ -1,9 +1,9 @@
-import type { AssistantMessage, Message, UserMessage } from "@astravia/ai";
+import type { AssistantMessage, Message, UserMessage } from "@centfox/ai";
 import {
 	applyStoredEventToConversationDocument,
 	createEmptyConversationDocument,
-} from "@astravia/runtime-core/conversation";
-import type { ModelCallMessageFinalizationInput } from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/conversation";
+import type { ModelCallMessageFinalizationInput } from "@centfox/runtime-core/kernel";
 import { describe, expect, it } from "vitest";
 import { CodingAgentModelCallMessageFinalizer } from "../../src/model-context/model-call-message-finalizer.js";
 import { CodingAgentConversationContextProjector } from "../../src/sessions/projection/conversation-context-projector.js";

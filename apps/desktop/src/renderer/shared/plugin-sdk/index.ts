@@ -1,1 +1,1 @@
-export * from "@astravia-org/plugin-sdk";
+export * from "@centfox-org/plugin-sdk";

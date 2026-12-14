@@ -11,7 +11,7 @@ import type {
 	TextContent,
 	Tool,
 	ToolResultMessage,
-} from "@astravia/ai";
+} from "@centfox/ai";
 import type { Static, TSchema } from "@sinclair/typebox";
 import type { AgentTracer } from "./telemetry.js";
 

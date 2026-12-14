@@ -3,8 +3,8 @@ import {
 	createTeamSharedContextGeneration,
 	type TeamContextProjectionReceipt,
 	type TeamPublicationOperationRecord,
-} from "@astravia/agent-team";
-import { type ConversationDocument, createEmptyConversationDocument } from "@astravia/runtime-core/conversation";
+} from "@centfox/agent-team";
+import { type ConversationDocument, createEmptyConversationDocument } from "@centfox/runtime-core/conversation";
 import { describe, expect, it } from "vitest";
 import { buildTeamMemberPinnedContext, restoreTeamMemberPinnedContext } from "./team-member-context.js";
 

@@ -27,7 +27,7 @@ function stubHostSessionApi(): {
 	};
 	Object.defineProperty(globalThis, "window", {
 		configurable: true,
-		value: { astravia: { session: api } },
+		value: { centfox: { session: api } },
 	});
 	return api;
 }
@@ -82,7 +82,7 @@ describe("official.sessions.list 的可用性透传", () => {
 	function stubListSessions(sessions: unknown[]): void {
 		Object.defineProperty(globalThis, "window", {
 			configurable: true,
-			value: { astravia: { session: { listSessions: vi.fn(async () => sessions) } } },
+			value: { centfox: { session: { listSessions: vi.fn(async () => sessions) } } },
 		});
 	}
 

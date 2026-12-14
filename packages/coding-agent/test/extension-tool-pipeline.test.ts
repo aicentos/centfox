@@ -1,4 +1,4 @@
-import type { AgentTool } from "@astravia/agent-core";
+import type { AgentTool } from "@centfox/agent-core";
 import { Type } from "@sinclair/typebox";
 import { describe, expect, it } from "vitest";
 import type {

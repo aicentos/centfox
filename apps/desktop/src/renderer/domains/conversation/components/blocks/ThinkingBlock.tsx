@@ -1,4 +1,4 @@
-import { ThinkingBlock } from "@astravia-org/theme-ui/chat/ThinkingBlockView";
+import { ThinkingBlock } from "@centfox-org/theme-ui/chat/ThinkingBlockView";
 import { useTranslation } from "react-i18next";
 
 interface ThinkingBlockProps {

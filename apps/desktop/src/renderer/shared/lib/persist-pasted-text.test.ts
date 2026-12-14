@@ -29,14 +29,14 @@ describe("persistPastedText", () => {
 			path: "C:/cache/draft/pasted-1.txt",
 			sizeBytes: 12,
 		}));
-		(window as unknown as { astravia: unknown }).astravia = { dialog: { persistPastedText: persist } };
+		(window as unknown as { centfox: unknown }).centfox = { dialog: { persistPastedText: persist } };
 
 		await expect(persistPastedText("hello", null)).resolves.toBe("C:/cache/draft/pasted-1.txt");
 		expect(persist.mock.calls[0]?.[0]).toBe("draft");
 	});
 
 	it("returns null when the main process refuses", async () => {
-		(window as unknown as { astravia: unknown }).astravia = {
+		(window as unknown as { centfox: unknown }).centfox = {
 			dialog: { persistPastedText: vi.fn(async () => null) },
 		};
 

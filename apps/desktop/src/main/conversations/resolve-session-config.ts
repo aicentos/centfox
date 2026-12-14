@@ -1,11 +1,11 @@
-import { ASTRAVIA_CLI_GUIDANCE } from "@astravia/coding-agent/cli-guidance";
-import { createCodingAgentRuntimeSessionSelection } from "@astravia/coding-agent/composition";
-import type { AgentConfigurationSelection, ConversationScenario } from "@astravia/coding-agent/profile";
+import { CENTFOX_CLI_GUIDANCE } from "@centfox/coding-agent/cli-guidance";
+import { createCodingAgentRuntimeSessionSelection } from "@centfox/coding-agent/composition";
+import type { AgentConfigurationSelection, ConversationScenario } from "@centfox/coding-agent/profile";
 import type {
 	CodingAgentPinnedModelContextBinder,
 	CodingAgentRuntimeToolRegistration,
-} from "@astravia/coding-agent/runtime";
-import type { SessionConfig } from "@astravia/runtime-core";
+} from "@centfox/coding-agent/runtime";
+import type { SessionConfig } from "@centfox/runtime-core";
 import type { DesktopConfig } from "../config/desktop-config-store.js";
 import { allowProjectRoot, readDesktopConfig } from "../ipc/fs.js";
 import { type DesktopAgentMode, LEGACY_SESSION_AGENT_MODE, readSessionAgentMode } from "./session-agent-mode-store.js";
@@ -95,10 +95,10 @@ export async function resolveDesktopSessionConfig(
 	// 按需加载默认开（与产品对齐）：非核心工具只留索引，用到再加载；用户可在设置里关掉退回全量下发。
 	const deferredTools = desktopConfig.experimental?.deferredTools !== false;
 	const appendSystemPrompt =
-		isConversation && desktopConfig.experimental?.astraviaCli === true
+		isConversation && desktopConfig.experimental?.centfoxCli === true
 			? config?.appendSystemPrompt
-				? `${config.appendSystemPrompt}\n\n${ASTRAVIA_CLI_GUIDANCE}`
-				: ASTRAVIA_CLI_GUIDANCE
+				? `${config.appendSystemPrompt}\n\n${CENTFOX_CLI_GUIDANCE}`
+				: CENTFOX_CLI_GUIDANCE
 			: config?.appendSystemPrompt;
 	const agentMode = await resolveSessionAgentMode(
 		config?.sessionPath,

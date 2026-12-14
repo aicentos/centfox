@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { mkdir, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import type { McpCatalogCachePort, McpCatalogSnapshot } from "@astravia/runtime-mcp";
+import type { McpCatalogCachePort, McpCatalogSnapshot } from "@centfox/runtime-mcp";
 
 /**
  * MCP 目录缓存的落盘实现（ADR-0210 第二段）。

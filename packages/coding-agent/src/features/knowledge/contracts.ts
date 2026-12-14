@@ -1,4 +1,4 @@
-import type { FilteredPage, TagCount, TagQuery, WritePageRequest, WritePageResult } from "@astravia/runtime-knowledge";
+import type { FilteredPage, TagCount, TagQuery, WritePageRequest, WritePageResult } from "@centfox/runtime-knowledge";
 
 export interface CodingAgentKnowledgePage extends FilteredPage {
 	readonly absolutePath: string;

@@ -1,6 +1,6 @@
-import { SELECT_TRIGGER_CLASS } from "@astravia-org/ui";
-import { MotionSelect } from "@astravia-org/theme-ui/settings";
-import { cn } from "@astravia-org/ui/utils";
+import { SELECT_TRIGGER_CLASS } from "@centfox-org/ui";
+import { MotionSelect } from "@centfox-org/theme-ui/settings";
+import { cn } from "@centfox-org/ui/utils";
 import type { ReactNode } from "react";
 
 /** 分组卡片：与设置页 SettingSection 同款——组标题 + 圆角卡片，卡片内的行以细线分隔。 */

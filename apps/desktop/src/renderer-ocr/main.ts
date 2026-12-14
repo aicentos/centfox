@@ -53,7 +53,7 @@ interface OcrBridge {
 
 declare global {
 	interface Window {
-		__astraviaOcr: OcrBridge;
+		__centfoxOcr: OcrBridge;
 	}
 }
 
@@ -215,7 +215,7 @@ async function recognizeCanvas(
 
 async function runImagePipeline(payload: OcrImageStartPayload): Promise<void> {
 	const { sessionId, images } = payload;
-	const bridge = window.__astraviaOcr;
+	const bridge = window.__centfoxOcr;
 	try {
 		const pages: OcrPageResult[] = [];
 		for (let index = 0; index < images.length; index += 1) {
@@ -268,7 +268,7 @@ async function runImagePipeline(payload: OcrImageStartPayload): Promise<void> {
 
 async function runPdfPipeline(payload: OcrPdfStartPayload): Promise<void> {
 	const { sessionId, pdfBytes, pages, dpi, preferTextLayer, textLayerMinChars } = payload;
-	const bridge = window.__astraviaOcr;
+	const bridge = window.__centfoxOcr;
 	try {
 		log(`loading PDF (${pdfBytes.byteLength} bytes)`);
 		// pdfjs takes ownership of the buffer when transfer is true; we cannot
@@ -367,9 +367,9 @@ function main(): void {
 		log("missing sessionId");
 		return;
 	}
-	const bridge = window.__astraviaOcr;
+	const bridge = window.__centfoxOcr;
 	if (!bridge) {
-		log("__astraviaOcr bridge not exposed by preload");
+		log("__centfoxOcr bridge not exposed by preload");
 		return;
 	}
 	bridge.onStart((payload) => {

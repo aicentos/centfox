@@ -1,12 +1,12 @@
-import type { Message } from "@astravia/ai";
-import type { SessionConfig } from "@astravia/runtime-core";
-import type { McpRuntimeToolView } from "@astravia/runtime-mcp";
+import type { Message } from "@centfox/ai";
+import type { SessionConfig } from "@centfox/runtime-core";
+import type { McpRuntimeToolView } from "@centfox/runtime-mcp";
 import type {
 	SubagentChildHandle,
 	SubagentSnapshot,
 	SubagentSpawnRequest,
 	SubagentTypeDefinition,
-} from "@astravia/runtime-subagents";
+} from "@centfox/runtime-subagents";
 import type { ConversationScenario } from "../../profiles/index.js";
 import type { CodingAgentRuntimeToolRegistration, CodingAgentToolActivation } from "../../runtime-contracts/index.js";
 

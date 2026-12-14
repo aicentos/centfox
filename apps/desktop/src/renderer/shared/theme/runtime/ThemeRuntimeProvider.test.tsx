@@ -64,7 +64,7 @@ describe("theme startup", () => {
 			styleUrls: [],
 			moduleFederation: { remoteName: "test_theme", expose: "./theme" },
 		};
-		vi.stubGlobal("astravia", { themes: { list: vi.fn().mockResolvedValue([themePackage]) } });
+		vi.stubGlobal("centfox", { themes: { list: vi.fn().mockResolvedValue([themePackage]) } });
 		render(
 			<ThemeRuntimeProvider>
 				<ThemeControls />
@@ -81,12 +81,12 @@ describe("theme startup", () => {
 		await screen.findByText("test-theme:ready");
 		await act(async () => fireEvent.click(screen.getByRole("button", { name: "Use default" })));
 		await screen.findByText("default:ready");
-		expect(localStorage.getItem("astravia-ui-theme")).toBe("default");
+		expect(localStorage.getItem("centfox-ui-theme")).toBe("default");
 	}, 30_000);
 
 	it("recovers a missing saved theme without importing a remote runtime", async () => {
-		localStorage.setItem("astravia-ui-theme", "missing");
-		vi.stubGlobal("astravia", { themes: { list: vi.fn().mockResolvedValue([]) } });
+		localStorage.setItem("centfox-ui-theme", "missing");
+		vi.stubGlobal("centfox", { themes: { list: vi.fn().mockResolvedValue([]) } });
 		render(
 			<ThemeRuntimeProvider>
 				<ThemeControls />
@@ -94,6 +94,6 @@ describe("theme startup", () => {
 		);
 		await waitFor(() => expect(screen.getByText("default:error")).toBeTruthy());
 		expect(federation.createInstance).not.toHaveBeenCalled();
-		expect(localStorage.getItem("astravia-ui-theme")).toBe("default");
+		expect(localStorage.getItem("centfox-ui-theme")).toBe("default");
 	});
 });

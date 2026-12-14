@@ -4,69 +4,69 @@ import { coverageConfigDefaults, defineConfig } from "vitest/config";
 export default defineConfig({
 	resolve: {
 		alias: {
-			"@astravia/coding-agent/resources": fileURLToPath(
+			"@centfox/coding-agent/resources": fileURLToPath(
 				new URL("./src/public-api/resources.ts", import.meta.url),
 			),
-			"@astravia/agent-core": fileURLToPath(new URL("../agent/src/index.ts", import.meta.url)),
-			"@astravia/ai": fileURLToPath(new URL("../ai/src/index.ts", import.meta.url)),
-			"@astravia/ecosystem-adapter/hooks": fileURLToPath(
+			"@centfox/agent-core": fileURLToPath(new URL("../agent/src/index.ts", import.meta.url)),
+			"@centfox/ai": fileURLToPath(new URL("../ai/src/index.ts", import.meta.url)),
+			"@centfox/ecosystem-adapter/hooks": fileURLToPath(
 				new URL("../ecosystem-adapter/src/hooks/index.ts", import.meta.url),
 			),
-			"@astravia/ecosystem-adapter": fileURLToPath(new URL("../ecosystem-adapter/src/index.ts", import.meta.url)),
-			"@astravia/runtime-knowledge": fileURLToPath(new URL("../runtime-knowledge/src/index.ts", import.meta.url)),
-			"@astravia/runtime-subagents": fileURLToPath(new URL("../runtime-subagents/src/index.ts", import.meta.url)),
-			"@astravia/runtime-storage/conversation": fileURLToPath(
+			"@centfox/ecosystem-adapter": fileURLToPath(new URL("../ecosystem-adapter/src/index.ts", import.meta.url)),
+			"@centfox/runtime-knowledge": fileURLToPath(new URL("../runtime-knowledge/src/index.ts", import.meta.url)),
+			"@centfox/runtime-subagents": fileURLToPath(new URL("../runtime-subagents/src/index.ts", import.meta.url)),
+			"@centfox/runtime-storage/conversation": fileURLToPath(
 				new URL("../runtime-storage/src/conversation/index.ts", import.meta.url),
 			),
-			"@astravia/runtime-node/sandbox": fileURLToPath(
+			"@centfox/runtime-node/sandbox": fileURLToPath(
 				new URL("../runtime-node/src/sandbox/index.ts", import.meta.url),
 			),
-			"@astravia/runtime-node/conversation/legacy": fileURLToPath(
+			"@centfox/runtime-node/conversation/legacy": fileURLToPath(
 				new URL("../runtime-node/src/conversation/legacy.ts", import.meta.url),
 			),
-			"@astravia/runtime-node/conversation": fileURLToPath(
+			"@centfox/runtime-node/conversation": fileURLToPath(
 				new URL("../runtime-node/src/conversation/index.ts", import.meta.url),
 			),
-			"@astravia/runtime-node/coding": fileURLToPath(
+			"@centfox/runtime-node/coding": fileURLToPath(
 				new URL("../runtime-node/src/coding/index.ts", import.meta.url),
 			),
-			"@astravia/runtime-node/host": fileURLToPath(new URL("../runtime-node/src/host/index.ts", import.meta.url)),
-			"@astravia/runtime-node/mcp": fileURLToPath(new URL("../runtime-node/src/mcp/index.ts", import.meta.url)),
-			"@astravia/runtime-tools/coding": fileURLToPath(
+			"@centfox/runtime-node/host": fileURLToPath(new URL("../runtime-node/src/host/index.ts", import.meta.url)),
+			"@centfox/runtime-node/mcp": fileURLToPath(new URL("../runtime-node/src/mcp/index.ts", import.meta.url)),
+			"@centfox/runtime-tools/coding": fileURLToPath(
 				new URL("../runtime-tools/src/coding/index.ts", import.meta.url),
 			),
-			"@astravia/runtime-tools": fileURLToPath(new URL("../runtime-tools/src/index.ts", import.meta.url)),
-			"@astravia/runtime-mcp/auth": fileURLToPath(new URL("../runtime-mcp/src/auth/index.ts", import.meta.url)),
-			"@astravia/runtime-mcp/client": fileURLToPath(
+			"@centfox/runtime-tools": fileURLToPath(new URL("../runtime-tools/src/index.ts", import.meta.url)),
+			"@centfox/runtime-mcp/auth": fileURLToPath(new URL("../runtime-mcp/src/auth/index.ts", import.meta.url)),
+			"@centfox/runtime-mcp/client": fileURLToPath(
 				new URL("../runtime-mcp/src/client/index.ts", import.meta.url),
 			),
-			"@astravia/runtime-mcp/config": fileURLToPath(
+			"@centfox/runtime-mcp/config": fileURLToPath(
 				new URL("../runtime-mcp/src/config/index.ts", import.meta.url),
 			),
-			"@astravia/runtime-mcp/protocol": fileURLToPath(
+			"@centfox/runtime-mcp/protocol": fileURLToPath(
 				new URL("../runtime-mcp/src/protocol/index.ts", import.meta.url),
 			),
-			"@astravia/runtime-mcp": fileURLToPath(new URL("../runtime-mcp/src/index.ts", import.meta.url)),
-			"@astravia/runtime-core/configuration": fileURLToPath(
+			"@centfox/runtime-mcp": fileURLToPath(new URL("../runtime-mcp/src/index.ts", import.meta.url)),
+			"@centfox/runtime-core/configuration": fileURLToPath(
 				new URL("../runtime-core/src/configuration/index.ts", import.meta.url),
 			),
-			"@astravia/runtime-core/observation": fileURLToPath(
+			"@centfox/runtime-core/observation": fileURLToPath(
 				new URL("../runtime-core/src/observation/index.ts", import.meta.url),
 			),
-			"@astravia/runtime-core/kernel": fileURLToPath(
+			"@centfox/runtime-core/kernel": fileURLToPath(
 				new URL("../runtime-core/src/kernel/index.ts", import.meta.url),
 			),
-			"@astravia/runtime-core/conversation": fileURLToPath(
+			"@centfox/runtime-core/conversation": fileURLToPath(
 				new URL("../runtime-core/src/conversation/index.ts", import.meta.url),
 			),
-			"@astravia/runtime-core/failures": fileURLToPath(new URL("../runtime-core/src/failures.ts", import.meta.url)),
-			"@astravia/runtime-core/sandbox": fileURLToPath(
+			"@centfox/runtime-core/failures": fileURLToPath(new URL("../runtime-core/src/failures.ts", import.meta.url)),
+			"@centfox/runtime-core/sandbox": fileURLToPath(
 				new URL("../runtime-core/src/sandbox/index.ts", import.meta.url),
 			),
-			"@astravia/runtime-core/session-extensions": fileURLToPath(
+			"@centfox/runtime-core/session-extensions": fileURLToPath(
 				new URL("../runtime-core/src/session-extensions/index.ts", import.meta.url),
 			),
-			"@astravia/runtime-core": fileURLToPath(new URL("../runtime-core/src/index.ts", import.meta.url)),
+			"@centfox/runtime-core": fileURLToPath(new URL("../runtime-core/src/index.ts", import.meta.url)),
 		},
 	},
 	test: {

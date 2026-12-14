@@ -37,4 +37,4 @@ class PcmCaptureProcessor extends AudioWorkletProcessor {
 	}
 }
 
-registerProcessor("astravia-pcm-capture", PcmCaptureProcessor);
+registerProcessor("centfox-pcm-capture", PcmCaptureProcessor);

@@ -28,7 +28,7 @@ vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn(), useLocati
 // preload 在模块加载时就会被读（快捷键订阅、编辑器保存读配置）；
 // 必须在 import 之前装好 stub，所以放在 hoisted 里。
 vi.hoisted(() => {
-	Object.defineProperty(window, "astravia", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: { config: { onShortcutsChanged: () => () => {}, get: async () => ({ projects: [] }) } },
 	});

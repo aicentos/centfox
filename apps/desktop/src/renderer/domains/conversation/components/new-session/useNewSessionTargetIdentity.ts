@@ -1,4 +1,4 @@
-import type { NewSessionHeroIdentity } from "@astravia-org/theme-ui";
+import type { NewSessionHeroIdentity } from "@centfox-org/theme-ui";
 import { useAgentAvatarResolver } from "@shared/agent-teams/agent-avatar";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";

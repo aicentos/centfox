@@ -150,7 +150,7 @@ export interface AppearanceSettingsModel {
 		setUiZoom: (factor: number) => void;
 		resetUiZoom: () => void;
 		setChatBackground: (id: ChatBackgroundId) => void;
-		/** 新会话页问候语末尾的「给 Astravia 点 Star」是否显示。 */
+		/** 新会话页问候语末尾的「给 Centfox 点 Star」是否显示。 */
 		setGithubStarVisible: (visible: boolean) => void;
 	};
 	activeUiThemeId: string;
@@ -192,7 +192,7 @@ export interface AppearanceSettingsModel {
 	ornamentOptions: AppearanceOrnamentOption[];
 	fontOptions: AppearanceFontOption[];
 	font: UiFontFamily;
-	/** 是否展示「界面主题」区段（`ASTRAVIA_SHOW_UI_THEME=true`） */
+	/** 是否展示「界面主题」区段（`CENTFOX_SHOW_UI_THEME=true`） */
 	showUiTheme: boolean;
 	textureId: NewSessionTextureId;
 	textureOptions: AppearanceTextureOption[];
@@ -200,7 +200,7 @@ export interface AppearanceSettingsModel {
 	cursorOptions: AppearanceCursorOption[];
 	chatBackgroundId: ChatBackgroundId;
 	chatBackgroundOptions: AppearanceChatBackgroundOption[];
-	/** 新会话页右上角是否显示「给 Astravia 点 Star」。 */
+	/** 新会话页右上角是否显示「给 Centfox 点 Star」。 */
 	githubStarVisible: boolean;
 	themeName: string;
 	themes: ThemeDef[];

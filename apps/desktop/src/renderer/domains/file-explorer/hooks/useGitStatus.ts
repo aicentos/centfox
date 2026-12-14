@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
  * 订阅工作区的 git 状态。
  *
  * - 初始加载一次；
- * - 监听 `astravia:fs:dir-changed` 事件，收到任意目录变更后延迟刷新（节流 500ms），
+ * - 监听 `centfox:fs:dir-changed` 事件，收到任意目录变更后延迟刷新（节流 500ms），
  *   避免短时间内大量文件变动引发重复 IPC；
  * - `watchKey` 变化时也刷新。Agent 改文件时不一定会触发 dir-changed：只有被 watch 的
  *   目录（根目录与已展开目录）才会广播，改到未展开的目录、或走远端/编辑器的写入路径时
@@ -30,7 +30,7 @@ export function useGitStatus(rootDir: string | null, watchKey?: number): Map<str
 
 		const refresh = async (): Promise<void> => {
 			try {
-				const result = await window.astravia.fs.gitStatus(rootDir);
+				const result = await window.centfox.fs.gitStatus(rootDir);
 				if (cancelled) return;
 				const next = new Map<string, string>();
 				for (const [path, code] of Object.entries(result)) next.set(path, code);
@@ -50,7 +50,7 @@ export function useGitStatus(rootDir: string | null, watchKey?: number): Map<str
 			}, 500);
 		};
 
-		const unsub = window.astravia.fs.onDirChanged(() => {
+		const unsub = window.centfox.fs.onDirChanged(() => {
 			scheduleRefresh();
 		});
 

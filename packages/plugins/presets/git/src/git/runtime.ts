@@ -6,7 +6,7 @@ import type {
 	PluginOfficialApi,
 	PluginStorageApi,
 	PluginUiApi,
-} from "@astravia-org/plugin-sdk";
+} from "@centfox-org/plugin-sdk";
 
 /**
  * Module Federation may duplicate this module across remote/host boundaries, so
@@ -79,7 +79,7 @@ interface GitRuntime {
 	i18n: { t: (key: string, params?: Record<string, string | number>) => string } | null;
 }
 
-const KEY = "__astraviaGitPluginRuntime__";
+const KEY = "__centfoxGitPluginRuntime__";
 
 function runtime(): GitRuntime {
 	const g = globalThis as Record<string, unknown>;

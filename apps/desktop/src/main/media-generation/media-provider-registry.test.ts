@@ -1,8 +1,8 @@
-import { DOMAIN_MEDIA_CAPABILITIES, MEDIA_PROTOCOL_VERSION, type MediaProviderJob } from "@astravia-org/capability-sdk";
+import { DOMAIN_MEDIA_CAPABILITIES, MEDIA_PROTOCOL_VERSION, type MediaProviderJob } from "@centfox-org/capability-sdk";
 import { describe, expect, it, vi } from "vitest";
-import type { AstraviaGatewayRequest, AstraviaGatewayResponse } from "../cloud-bridge.js";
+import type { CentfoxGatewayRequest, CentfoxGatewayResponse } from "../cloud-bridge.js";
 import { JobManager } from "../jobs/job-manager.js";
-import { createAstraviaImageProvider } from "./astravia-image-provider.js";
+import { createCentfoxImageProvider } from "./centfox-image-provider.js";
 import { MediaArtifactStore } from "./media-artifact-store.js";
 import { MediaProviderRegistry } from "./media-provider-registry.js";
 
@@ -482,9 +482,9 @@ describe("MediaProviderRegistry", () => {
 	});
 });
 
-describe("Astravia image provider", () => {
+describe("Centfox image provider", () => {
 	it("maps gateway authentication failures to unauthenticated media jobs", async () => {
-		const provider = createAstraviaImageProvider(new MediaArtifactStore(), async () => ({
+		const provider = createCentfoxImageProvider(new MediaArtifactStore(), async () => ({
 			ok: false,
 			status: 401,
 			code: -1,
@@ -503,8 +503,8 @@ describe("Astravia image provider", () => {
 	});
 
 	it("owns the gateway route and never accepts one from the caller", async () => {
-		const requests: AstraviaGatewayRequest[] = [];
-		const requestGateway = async <T>(request: AstraviaGatewayRequest): Promise<AstraviaGatewayResponse<T>> => {
+		const requests: CentfoxGatewayRequest[] = [];
+		const requestGateway = async <T>(request: CentfoxGatewayRequest): Promise<CentfoxGatewayResponse<T>> => {
 			requests.push(request);
 			return {
 				ok: true,
@@ -515,7 +515,7 @@ describe("Astravia image provider", () => {
 			};
 		};
 		const artifacts = new MediaArtifactStore();
-		const provider = createAstraviaImageProvider(artifacts, requestGateway);
+		const provider = createCentfoxImageProvider(artifacts, requestGateway);
 
 		const job = await provider.submit(
 			{

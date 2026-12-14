@@ -1,4 +1,4 @@
-import type { RuntimeToolDefinition } from "@astravia/runtime-core/kernel";
+import type { RuntimeToolDefinition } from "@centfox/runtime-core/kernel";
 
 /**
  * 本会话的「已加载工具」账本（ADR-0208 第三段）。

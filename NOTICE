@@ -9,6 +9,13 @@ License in the LICENSE file distributed with this work, or at:
 
     http://www.apache.org/licenses/LICENSE-2.0
 
+Centfox
+--------------------------------------------------------------------------------
+Centfox is a derivative work of Open Astravia, modified by Aicentos
+(https://aicentos.com). Changes include Aicentos provider presets, surface
+rebranding, telemetry disabled by default, and CI adjustments. Open Astravia
+and Open Vetta copyright and Apache-2.0 license terms are retained as required.
+
 ================================================================================
 THIRD-PARTY SOFTWARE
 ================================================================================

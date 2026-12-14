@@ -59,7 +59,7 @@ describe("CustomImageProviderManager", () => {
 	}
 
 	beforeEach(() => {
-		directory = mkdtempSync(join(tmpdir(), "astravia-custom-image-"));
+		directory = mkdtempSync(join(tmpdir(), "centfox-custom-image-"));
 		vaultDirectory = join(directory, "credentials");
 		artifacts = new MediaArtifactStore();
 		jobs = new JobManager();

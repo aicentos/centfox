@@ -47,9 +47,9 @@ function openAbility(slug: string, sourceId = "official"): OpenMarketplaceAbilit
 		origin: {
 			kind: "github-marketplace",
 			sourceId,
-			marketplace: "astravia-open-abilities",
+			marketplace: "centfox-open-abilities",
 			marketplaceVersion: "2026.07.1",
-			repository: "https://github.com/example/astravia-abilities",
+			repository: "https://github.com/example/centfox-abilities",
 		},
 	};
 }

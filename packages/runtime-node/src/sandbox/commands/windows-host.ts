@@ -4,7 +4,7 @@ import { copyFile, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join, resolve as resolvePath } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { ForegroundCommandOperations } from "@astravia/runtime-tools";
+import type { ForegroundCommandOperations } from "@centfox/runtime-tools";
 import { classifyNodeShell, getNodeShellCommandPrefix, prependCommandPrefixes } from "../../coding/host/node-shell.js";
 import { getSandboxShellGrant } from "../sandbox-permissions.js";
 import type { NodeSandboxEnvironment, NodeSandboxShell } from "./contracts.js";
@@ -36,12 +36,12 @@ const ENV_WHITELIST = [
 	"PIP_TRUSTED_HOST",
 	"PIP_CONFIG_FILE",
 	"PIP_CACHE_DIR",
-	"ASTRAVIA_MANAGED_PYTHON_SITE_PACKAGES",
-	"ASTRAVIA_MANAGED_PYTHON_SCRIPTS",
-	"ASTRAVIA_HOME",
-	"ASTRAVIA_ACTION_RPC_ENDPOINT_FILE",
-	"ASTRAVIA_DESKTOP_EXE",
-	"ASTRAVIA_CLI_APP_PATH",
+	"CENTFOX_MANAGED_PYTHON_SITE_PACKAGES",
+	"CENTFOX_MANAGED_PYTHON_SCRIPTS",
+	"CENTFOX_HOME",
+	"CENTFOX_ACTION_RPC_ENDPOINT_FILE",
+	"CENTFOX_DESKTOP_EXE",
+	"CENTFOX_CLI_APP_PATH",
 ] as const;
 
 type WindowsSandboxBackend = "auto" | "elevated" | "unelevated";
@@ -62,7 +62,7 @@ export function resolveWindowsSandboxHostPath(explicitPath?: string): string {
 			resolvePath(rootDir, relativeDir, WINDOWS_SANDBOX_HOST_FILENAME),
 		),
 	);
-	const candidates = [explicitPath, process.env.ASTRAVIA_WINDOWS_SANDBOX_HOST_PATH, ...autoDetectedCandidates].filter(
+	const candidates = [explicitPath, process.env.CENTFOX_WINDOWS_SANDBOX_HOST_PATH, ...autoDetectedCandidates].filter(
 		(value): value is string => typeof value === "string" && value.trim().length > 0,
 	);
 
@@ -72,50 +72,50 @@ export function resolveWindowsSandboxHostPath(explicitPath?: string): string {
 
 	const searched = candidates.map((item) => `  - ${item}`).join("\n");
 	throw new Error(
-		`Windows sandbox host not found. Set ASTRAVIA_WINDOWS_SANDBOX_HOST_PATH or place ${WINDOWS_SANDBOX_HOST_FILENAME} in packages/runtime-core/sandbox/bin.` +
+		`Windows sandbox host not found. Set CENTFOX_WINDOWS_SANDBOX_HOST_PATH or place ${WINDOWS_SANDBOX_HOST_FILENAME} in packages/runtime-core/sandbox/bin.` +
 			`\nSearched:\n${searched}`,
 	);
 }
 
-function resolveAstraviaCliAppPath(env: NodeSandboxEnvironment | undefined): string | undefined {
-	const value = env?.ASTRAVIA_CLI_APP_PATH ?? process.env.ASTRAVIA_CLI_APP_PATH;
+function resolveCentfoxCliAppPath(env: NodeSandboxEnvironment | undefined): string | undefined {
+	const value = env?.CENTFOX_CLI_APP_PATH ?? process.env.CENTFOX_CLI_APP_PATH;
 	return typeof value === "string" && value.length > 0 && existsSync(value) ? value : undefined;
 }
 
-async function createAstraviaCliShim(
+async function createCentfoxCliShim(
 	tempRoot: string,
 	env: NodeSandboxEnvironment | undefined,
 ): Promise<string | undefined> {
-	const astraviaCliAppPath = resolveAstraviaCliAppPath(env);
-	if (!astraviaCliAppPath) return undefined;
+	const centfoxCliAppPath = resolveCentfoxCliAppPath(env);
+	if (!centfoxCliAppPath) return undefined;
 	const shimDir = join(tempRoot, "bin");
 	await mkdir(shimDir, { recursive: true });
-	await copyFile(astraviaCliAppPath, join(shimDir, "astravia.exe"));
+	await copyFile(centfoxCliAppPath, join(shimDir, "centfox.exe"));
 	return shimDir;
 }
 
 function buildSandboxEnv(
 	sourceEnv: NodeSandboxEnvironment | undefined,
 	tempRoot: string,
-	astraviaShimDir: string | undefined,
+	centfoxShimDir: string | undefined,
 ): string[] {
 	const baseEnv = sourceEnv ?? process.env;
 	const args: string[] = ["--clear-env"];
 	for (const key of ENV_WHITELIST) {
 		const value =
-			key === "PATH" && astraviaShimDir
-				? [astraviaShimDir, baseEnv.PATH].filter((item): item is string => Boolean(item)).join(delimiter)
-				: key === "ASTRAVIA_CLI_APP_PATH"
-					? resolveAstraviaCliAppPath(sourceEnv)
+			key === "PATH" && centfoxShimDir
+				? [centfoxShimDir, baseEnv.PATH].filter((item): item is string => Boolean(item)).join(delimiter)
+				: key === "CENTFOX_CLI_APP_PATH"
+					? resolveCentfoxCliAppPath(sourceEnv)
 					: baseEnv[key];
 		if (typeof value === "string" && value.length > 0) args.push("--env", `${key}=${value}`);
 	}
-	args.push("--env", `TEMP=${tempRoot}`, "--env", `TMP=${tempRoot}`, "--env", "ASTRAVIA_WINDOWS_SANDBOX=1");
+	args.push("--env", `TEMP=${tempRoot}`, "--env", `TMP=${tempRoot}`, "--env", "CENTFOX_WINDOWS_SANDBOX=1");
 	return args;
 }
 
 function resolveWindowsSandboxBackend(): WindowsSandboxBackend {
-	const raw = process.env.ASTRAVIA_WINDOWS_SANDBOX_BACKEND?.trim().toLowerCase();
+	const raw = process.env.CENTFOX_WINDOWS_SANDBOX_BACKEND?.trim().toLowerCase();
 	return raw === "auto" || raw === "elevated" || raw === "unelevated" ? raw : "auto";
 }
 
@@ -169,9 +169,9 @@ export function createWindowsSandboxCommandOperations(
 		exec: (command, cwd, { onData, signal, timeout, env }) =>
 			new Promise<{ exitCode: number | null }>((resolve, reject) => {
 				void (async () => {
-					const tempRoot = await mkdtemp(join(tmpdir(), "astravia-windows-sandbox-"));
+					const tempRoot = await mkdtemp(join(tmpdir(), "centfox-windows-sandbox-"));
 					await mkdir(join(tempRoot, "home"), { recursive: true });
-					const astraviaShimDir = await createAstraviaCliShim(tempRoot, env);
+					const centfoxShimDir = await createCentfoxCliShim(tempRoot, env);
 					const shellCommand = resolveWindowsShellCommand(resolveShell);
 					const policy = buildWindowsSandboxPolicy({
 						cwd,
@@ -194,7 +194,7 @@ export function createWindowsSandboxCommandOperations(
 						policy.tempRoot,
 						"--network",
 						policy.allowNetwork ? "default" : "none",
-						...buildSandboxEnv(env, policy.tempRoot, astraviaShimDir),
+						...buildSandboxEnv(env, policy.tempRoot, centfoxShimDir),
 					];
 					for (const root of policy.allowReadRoots) args.push("--read-root", root);
 					for (const root of policy.allowWriteRoots) args.push("--write-root", root);

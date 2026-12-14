@@ -1,4 +1,4 @@
-import { INVITE_TOKEN_HEADERS, parseOfferedProtocols, REMOTE_WEBSOCKET_PROTOCOL } from "@astravia/remote-control";
+import { INVITE_TOKEN_HEADERS, parseOfferedProtocols, REMOTE_WEBSOCKET_PROTOCOL } from "@centfox/remote-control";
 
 export { REMOTE_WEBSOCKET_PROTOCOL };
 

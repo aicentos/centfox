@@ -52,7 +52,7 @@
 		"diagram": "Diagram",
 		"imageFailed": "Could not load image.",
 		"actionFailed": "Action failed. Please retry.",
-		"openLinkInAstravia": "Open in the built-in browser",
+		"openLinkInCentfox": "Open in the built-in browser",
 		"openLinkInSystemBrowser": "Open in the system browser",
 		"copyLink": "Copy link"
 	},
@@ -75,7 +75,7 @@
 			"statusKilled": "Killed",
 			"statusExited": "Exited",
 			"detachedBadge": "Detached",
-			"detachedHint": "Processes still running after their command finished (process group {{processGroupId}}). They keep running when Astravia quits; come back to this conversation to stop them.",
+			"detachedHint": "Processes still running after their command finished (process group {{processGroupId}}). They keep running when Centfox quits; come back to this conversation to stop them.",
 			"subagentStatusPending": "Pending",
 			"subagentStatusInterrupted": "Interrupted",
 			"durationSec": "{{sec}}s",
@@ -334,7 +334,7 @@
 		"locate": "Reveal in file tree"
 	},
 	"appshot": {
-		"errorSelfCapture": "Appshot skipped: the frontmost window is Astravia itself",
+		"errorSelfCapture": "Appshot skipped: the frontmost window is Centfox itself",
 		"errorNoPermission": "Appshot capture failed: Screen Recording and Accessibility permissions are missing. Grant them in Settings › Permissions",
 		"errorHelperFailed": "Appshot capture failed, please try again"
 	},
@@ -345,7 +345,7 @@
 	"mcpElicitation": {
 		"title": "MCP information request",
 		"source": "From {{server}}",
-		"urlNotice": "Astravia opens this address in your system browser only after you confirm.",
+		"urlNotice": "Centfox opens this address in your system browser only after you confirm.",
 		"decline": "Decline",
 		"openAndContinue": "Open and continue",
 		"submit": "Submit",
@@ -438,7 +438,7 @@
 		"write": "Write"
 	},
 	"chatExport": {
-		"defaultSessionName": "Astravia Session"
+		"defaultSessionName": "Centfox Session"
 	},
 	"chatView": {
 		"headerActions": {
@@ -450,7 +450,7 @@
 			"done": "Done",
 			"more": "More actions"
 		},
-		"defaultSessionTitle": "Astravia Session",
+		"defaultSessionTitle": "Centfox Session",
 		"bottomPanelButton": {
 			"closed": "Open bottom panel",
 			"open": "Close bottom panel"
@@ -589,7 +589,7 @@
 	"guideBadgeSwiper": {
 		"dismissTooltip": "Don't show again",
 		"petFeatureText": "New desktop pet feature — click to enable in settings",
-		"quickPanelText": "Astravia now has a Quick Panel — click to set it up"
+		"quickPanelText": "Centfox now has a Quick Panel — click to set it up"
 	},
 	"imagePreview": {
 		"altText": "Loaded image",
@@ -650,13 +650,13 @@
 		},
 		"placeholder": {
 			"defaults": [
-				"Ask Astravia, use / for skills, @ to reference files",
+				"Ask Centfox, use / for skills, @ to reference files",
 				"Describe the task, press ⏎ to send",
 				"Paste a screenshot or @ a file to get started"
 			],
 			"noSession": "Select or create a session to start",
 			"suggestion": "Tab ⇥  {{suggestion}}",
-			"thinking": "Astravia is thinking…"
+			"thinking": "Centfox is thinking…"
 		},
 		"mention": {
 			"trigger": "Mention members",
@@ -686,7 +686,7 @@
 				"missing": "The speech model is missing from this installation. Reinstall the app",
 				"integrity": "The bundled speech model is incomplete. Reinstall the app",
 				"recognizer": "Speech recognition failed to start. Click to retry",
-				"microphone": "Microphone access is not granted. Allow Astravia in your system privacy settings, then try again",
+				"microphone": "Microphone access is not granted. Allow Centfox in your system privacy settings, then try again",
 				"title": "Voice input is unavailable",
 				"silent": "No sound is reaching the microphone. Check system microphone permission, the selected input device, and whether another app is using it"
 			}
@@ -759,7 +759,7 @@
 			}
 		},
 		"assistantMessage": {
-			"predicting": "Astravia is predicting…",
+			"predicting": "Centfox is predicting…",
 			"processing": "Processing…",
 			"waiting": "Waiting for model response",
 			"preparing": "Preparing request",
@@ -887,9 +887,9 @@
 		"retryIndicator": "Reconnecting ({{attempt}}/{{maxAttempts}})",
 		"retryReason": "Last request failed: {{reason}}",
 		"streamingPhrases": [
-			"Astravia is replying…",
+			"Centfox is replying…",
 			"Please hold on…",
-			"Astravia is working hard…"
+			"Centfox is working hard…"
 		],
 		"copyButton": {
 			"copied": "Copied",
@@ -1089,7 +1089,7 @@
 			"sendFeedback": "Send feedback",
 			"sendFeedbackWithComments": "Send feedback ({{count}})",
 			"stepCommentPlaceholder": "How should this step change…",
-			"subtitle": "Astravia starts working from this plan once you approve it. Nothing is changed before that.",
+			"subtitle": "Centfox starts working from this plan once you approve it. Nothing is changed before that.",
 			"title": "A plan is waiting for your approval"
 		},
 		"switchFailed": "Couldn't switch plan mode",
@@ -1135,7 +1135,7 @@
 		"nextButton": "Next",
 		"questionTabLabel": "Question {{number}}",
 		"submitButton": "Submit",
-		"title": "Astravia needs your choice"
+		"title": "Centfox needs your choice"
 	},
 	"sandboxGrantsBadge": {
 		"revoke": "Revoke",
@@ -1155,7 +1155,7 @@
 	"sessionOpenFailed": {
 		"allProvidersDisabled": "All configured model providers are currently disabled. Enable one in Settings or add a new provider.",
 		"invalidModelConfig": "Configured model providers have invalid settings, so no model is available: {{reason}}",
-		"noModel": "No model is available. Add a model provider in Settings, or connect Astravia in Magpie.",
+		"noModel": "No model is available. Add a model provider in Settings, or connect Centfox in Magpie.",
 		"openModelSettings": "Set up models",
 		"title": "Couldn't open the conversation"
 	},
@@ -1185,7 +1185,7 @@
 			"loadPrefix": "Failed to load: "
 		},
 		"export": {
-			"defaultTitle": "Astravia Session"
+			"defaultTitle": "Centfox Session"
 		},
 		"exportButton": {
 			"title": "Export full session as HTML"
@@ -1319,7 +1319,7 @@
 			"dir_tree": "Directory tree",
 			"dispatch_workflows": "Dispatch workflows",
 			"doc_to_pdf": "To PDF",
-			"easy_use_astraviaApp": "Use app",
+			"easy_use_centfoxApp": "Use app",
 			"edit": "Edit",
 			"extract_text_from_img": "Extract text (image)",
 			"extract_text_from_pdf": "Extract text (PDF)",
@@ -1355,7 +1355,7 @@
 	},
 	"mcpApp": {
 		"externalAccess": "This MCP App declares access to {{count}} external domain(s)",
-		"permissionsDenied": "This MCP App requested device permissions; Astravia has not granted them",
+		"permissionsDenied": "This MCP App requested device permissions; Centfox has not granted them",
 		"title": "MCP App"
 	},
 	"usageBar": {

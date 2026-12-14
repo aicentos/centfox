@@ -21,15 +21,15 @@ export type UiFontFamily =
 	| "mono"
 	| "mono-code";
 
-export const FONT_STORAGE_KEY = "astravia-font";
+export const FONT_STORAGE_KEY = "centfox-font";
 /** 上一版允许手填自定义字体栈，这个键只剩清理用途。 */
-const LEGACY_CUSTOM_FONT_STORAGE_KEY = "astravia-custom-font";
+const LEGACY_CUSTOM_FONT_STORAGE_KEY = "centfox-custom-font";
 
 /** 上一版把字体拆成「界面 / 代码」两档，只为迁移旧数据保留，不再读写。 */
-const LEGACY_UI_FONT_STORAGE_KEY = "astravia-ui-font";
-const LEGACY_CODE_FONT_STORAGE_KEY = "astravia-code-font";
+const LEGACY_UI_FONT_STORAGE_KEY = "centfox-ui-font";
+const LEGACY_CODE_FONT_STORAGE_KEY = "centfox-code-font";
 /** 更早还有独立的「消息正文」档位。 */
-const LEGACY_CONTENT_FONT_STORAGE_KEY = "astravia-content-font";
+const LEGACY_CONTENT_FONT_STORAGE_KEY = "centfox-content-font";
 const LEGACY_CONTENT_FONT_TOKEN = "--font-content";
 
 export const DEFAULT_FONT: UiFontFamily = "system";

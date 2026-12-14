@@ -12,65 +12,65 @@ import {
 
 const home = "/Users/tester";
 
-test("pins the dev data home under the dev config dir even when the host exports ASTRAVIA_HOME", () => {
-	// 宿主导出的 ASTRAVIA_HOME 优先级高于 ASTRAVIA_CONFIG_DIR：透进来就会和宿主共用 sessions。
-	const env = resolveDevLaunchEnvironment({ ASTRAVIA_HOME: "/Users/tester/.astravia" }, home);
+test("pins the dev data home under the dev config dir even when the host exports CENTFOX_HOME", () => {
+	// 宿主导出的 CENTFOX_HOME 优先级高于 CENTFOX_CONFIG_DIR：透进来就会和宿主共用 sessions。
+	const env = resolveDevLaunchEnvironment({ CENTFOX_HOME: "/Users/tester/.centfox" }, home);
 
-	assert.equal(env.configDir, ".astravia-dev");
-	assert.equal(env.homePath, "/Users/tester/.astravia-dev");
-	assert.equal(env.userDataDir, "/Users/tester/.astravia-dev/electron-user-data");
+	assert.equal(env.configDir, ".centfox-dev");
+	assert.equal(env.homePath, "/Users/tester/.centfox-dev");
+	assert.equal(env.userDataDir, "/Users/tester/.centfox-dev/electron-user-data");
 });
 
-test("keeps the data home aligned when ASTRAVIA_CONFIG_DIR is overridden", () => {
+test("keeps the data home aligned when CENTFOX_CONFIG_DIR is overridden", () => {
 	const env = resolveDevLaunchEnvironment(
-		{ ASTRAVIA_HOME: "/Users/tester/.astravia", ASTRAVIA_CONFIG_DIR: ".astravia-smoke" },
+		{ CENTFOX_HOME: "/Users/tester/.centfox", CENTFOX_CONFIG_DIR: ".centfox-smoke" },
 		home,
 	);
 
-	assert.equal(env.configDir, ".astravia-smoke");
-	assert.equal(env.homePath, "/Users/tester/.astravia-smoke");
+	assert.equal(env.configDir, ".centfox-smoke");
+	assert.equal(env.homePath, "/Users/tester/.centfox-smoke");
 });
 
 test("pins the data home to the verification config dir during ui verification", () => {
-	const env = resolveDevLaunchEnvironment({ ASTRAVIA_UI_VERIFICATION: "1", ASTRAVIA_HOME: "/Users/tester/.astravia" }, home);
+	const env = resolveDevLaunchEnvironment({ CENTFOX_UI_VERIFICATION: "1", CENTFOX_HOME: "/Users/tester/.centfox" }, home);
 
-	assert.equal(env.configDir, ".astravia-ui-verify");
-	assert.equal(env.homePath, "/Users/tester/.astravia-ui-verify");
+	assert.equal(env.configDir, ".centfox-ui-verify");
+	assert.equal(env.homePath, "/Users/tester/.centfox-ui-verify");
 });
 
-test("honours an explicit ASTRAVIA_DEV_HOME escape hatch", () => {
+test("honours an explicit CENTFOX_DEV_HOME escape hatch", () => {
 	const env = resolveDevLaunchEnvironment(
-		{ ASTRAVIA_HOME: "/Users/tester/.astravia", ASTRAVIA_DEV_HOME: "/Volumes/scratch/dev-home" },
+		{ CENTFOX_HOME: "/Users/tester/.centfox", CENTFOX_DEV_HOME: "/Volumes/scratch/dev-home" },
 		home,
 	);
 
 	assert.equal(env.homePath, "/Volumes/scratch/dev-home");
-	assert.equal(env.configDir, ".astravia-dev");
+	assert.equal(env.configDir, ".centfox-dev");
 });
 
 test("resolves an explicit desktop user data dir independently of the data home", () => {
 	const env = resolveDevLaunchEnvironment(
-		{ ASTRAVIA_DESKTOP_USER_DATA_DIR: "/Volumes/scratch/user-data" },
+		{ CENTFOX_DESKTOP_USER_DATA_DIR: "/Volumes/scratch/user-data" },
 		home,
 	);
 
 	assert.equal(env.userDataDir, "/Volumes/scratch/user-data");
-	assert.equal(env.homePath, "/Users/tester/.astravia-dev");
+	assert.equal(env.homePath, "/Users/tester/.centfox-dev");
 });
 
-test("treats an inherited absolute ASTRAVIA_CONFIG_DIR as the config root, not a child of home", () => {
+test("treats an inherited absolute CENTFOX_CONFIG_DIR as the config root, not a child of home", () => {
 	// 已安装的桌面应用导出的就是绝对路径；直接 join 会拼出 ~/Users/<name>/... 这种重复前缀。
 	const env = resolveDevLaunchEnvironment(
-		{ ASTRAVIA_HOME: "/Users/tester/.astravia", ASTRAVIA_CONFIG_DIR: "/Users/tester/.astravia-dev" },
+		{ CENTFOX_HOME: "/Users/tester/.centfox", CENTFOX_CONFIG_DIR: "/Users/tester/.centfox-dev" },
 		home,
 	);
 
-	assert.equal(env.homePath, "/Users/tester/.astravia-dev");
-	assert.equal(env.userDataDir, "/Users/tester/.astravia-dev/electron-user-data");
+	assert.equal(env.homePath, "/Users/tester/.centfox-dev");
+	assert.equal(env.userDataDir, "/Users/tester/.centfox-dev/electron-user-data");
 });
 
 test("expands a tilde-prefixed dev home against the passed home directory", () => {
-	const env = resolveDevLaunchEnvironment({ ASTRAVIA_DEV_HOME: "~/scratch/dev-home" }, home);
+	const env = resolveDevLaunchEnvironment({ CENTFOX_DEV_HOME: "~/scratch/dev-home" }, home);
 
 	assert.equal(env.homePath, "/Users/tester/scratch/dev-home");
 });
@@ -78,8 +78,8 @@ test("expands a tilde-prefixed dev home against the passed home directory", () =
 // explorer 给任务栏按钮/固定项/Alt+Tab 取的是目标 exe 的内嵌图标，而 dev 跑的 electron.exe
 // 每次启动都会被重写一次图标。写死出厂图标时，设置里换成红/动物/像素后任务栏仍是出厂水滴。
 test("dev 壳把当前选中的图标嵌入 electron.exe", () => {
-	const projectRoot = mkdtempSync(join(tmpdir(), "astravia-dev-icon-"));
-	const homePath = mkdtempSync(join(tmpdir(), "astravia-dev-home-"));
+	const projectRoot = mkdtempSync(join(tmpdir(), "centfox-dev-icon-"));
+	const homePath = mkdtempSync(join(tmpdir(), "centfox-dev-home-"));
 	try {
 		mkdirSync(join(projectRoot, "build", "icons", "pixel"), { recursive: true });
 		writeFileSync(join(projectRoot, "build", "icons", "pixel", "coding.ico"), "x");
@@ -97,8 +97,8 @@ test("dev 壳把当前选中的图标嵌入 electron.exe", () => {
 });
 
 test("配置缺失、损坏或 id 没有产物时回退出厂图标", () => {
-	const projectRoot = mkdtempSync(join(tmpdir(), "astravia-dev-icon-"));
-	const homePath = mkdtempSync(join(tmpdir(), "astravia-dev-home-"));
+	const projectRoot = mkdtempSync(join(tmpdir(), "centfox-dev-icon-"));
+	const homePath = mkdtempSync(join(tmpdir(), "centfox-dev-home-"));
 	try {
 		mkdirSync(join(projectRoot, "build", "icons", "pixel"), { recursive: true });
 		writeFileSync(join(projectRoot, "build", "icons", "pixel", "coding.ico"), "x");
@@ -123,7 +123,7 @@ test("配置缺失、损坏或 id 没有产物时回退出厂图标", () => {
 // Electron 安装被截断时只会在启动几十秒后报一个 render-process-gone 退出码，
 // 所以启动前自己查 dist，把「缺文件」变成一句能看懂的错误。
 test("reports the runtime files a truncated Electron install is missing", () => {
-	const dist = mkdtempSync(join(tmpdir(), "astravia-electron-dist-"));
+	const dist = mkdtempSync(join(tmpdir(), "centfox-electron-dist-"));
 	const runtimeFiles = ["resources.pak", "chrome_100_percent.pak", "snapshot_blob.bin", "v8_context_snapshot.bin"];
 	try {
 		for (const name of runtimeFiles) writeFileSync(join(dist, name), "x");

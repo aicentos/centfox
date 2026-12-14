@@ -1,5 +1,5 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
-import { SettingSection } from "@astravia-org/theme-ui/plugin-ui";
+import { useTranslation } from "@centfox-org/plugin-sdk";
+import { SettingSection } from "@centfox-org/theme-ui/plugin-ui";
 import { Children, Fragment, isValidElement, type JSX, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 /**

@@ -1,5 +1,5 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
-import { Button } from "@astravia-org/ui";
+import { useTranslation } from "@centfox-org/plugin-sdk";
+import { Button } from "@centfox-org/ui";
 import { useEffect, useMemo, useState } from "react";
 import { workingFileVersions } from "../git/fileVersions";
 import { basename } from "../git/paths";
@@ -13,7 +13,7 @@ import { StatusBadge } from "./StatusBadge";
 
 /** Right-hand diff view for the selected change. Loads the patch and renders it. */
 /** 记住上次选择的 diff 版式，跨文件与跨会话保持一致。 */
-const DIFF_STYLE_KEY = "astravia-git-diff-style";
+const DIFF_STYLE_KEY = "centfox-git-diff-style";
 
 export function DiffPane({
 	root,

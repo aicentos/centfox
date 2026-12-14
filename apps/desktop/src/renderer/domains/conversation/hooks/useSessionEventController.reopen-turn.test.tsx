@@ -2,8 +2,8 @@
 
 import { act, renderHook } from "@testing-library/react";
 import { activeSessionStreamingAtom, chatMessagesAtom, conversationFeedAtom, createConversationFeedState } from "@shared/store/atoms";
-import type { AssistantMessage } from "@astravia/ai";
-import type { HistoryEntry, SessionEvent } from "@astravia/runtime-core";
+import type { AssistantMessage } from "@centfox/ai";
+import type { HistoryEntry, SessionEvent } from "@centfox/runtime-core";
 import { getDefaultStore } from "jotai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fullHistoryToChat, setChatStreamOwner } from "../services/chat-service";
@@ -36,7 +36,7 @@ describe("reopening a session while its Turn is still running", () => {
 		setChatStreamOwner("session-1");
 		store.set(conversationFeedAtom, createConversationFeedState("session-1"));
 		store.set(activeSessionStreamingAtom, false);
-		vi.stubGlobal("astravia", {
+		vi.stubGlobal("centfox", {
 			session: { getFullHistory: () => new Promise(() => undefined) },
 			config: { get: async () => ({ experimental: { promptPrediction: false } }) },
 		});

@@ -1,4 +1,4 @@
-import type { Disposable } from "@astravia-org/plugin-sdk";
+import type { Disposable } from "@centfox-org/plugin-sdk";
 import type { InstalledPlugin } from "@preload/api";
 
 function stylesheetIdentity(href: string): string {
@@ -13,11 +13,11 @@ function stylesheetIdentity(href: string): string {
 }
 
 export function loadPluginStyles(plugin: InstalledPlugin): Disposable {
-	const pluginLayer = `astravia-plugins.${CSS.escape(plugin.id)}`;
+	const pluginLayer = `centfox-plugins.${CSS.escape(plugin.id)}`;
 	const ownedStylesheets = new Set(plugin.styleUrls.map(stylesheetIdentity));
 	const styles = plugin.styleUrls.map((href) => {
 		const style = document.createElement("style");
-		style.dataset.astraviaPluginId = plugin.id;
+		style.dataset.centfoxPluginId = plugin.id;
 		style.textContent = `@import ${JSON.stringify(href)} layer(${pluginLayer});`;
 		document.head.append(style);
 		return style;

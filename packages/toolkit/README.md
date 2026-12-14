@@ -1,4 +1,4 @@
-# @astravia/toolkit
+# @centfox/toolkit
 
 Monorepo-wide **Node utilities** — not product business logic.
 
@@ -8,22 +8,22 @@ Start with versioned JSON config + atomic file writes. More shared tools can lan
 
 ```ts
 // workspace
-"@astravia/toolkit": "workspace:*"
+"@centfox/toolkit": "workspace:*"
 ```
 
 ## Modules
 
 | Import | Purpose |
 |--------|---------|
-| `@astravia/toolkit` | All public APIs |
-| `@astravia/toolkit/versioned-config` | Pure `schemaVersion` migration runner (no fs) |
-| `@astravia/toolkit/config-store` | Versioned JSON file store (Node) |
-| `@astravia/toolkit/atomic-write` | Atomic write file/JSON (Node) |
+| `@centfox/toolkit` | All public APIs |
+| `@centfox/toolkit/versioned-config` | Pure `schemaVersion` migration runner (no fs) |
+| `@centfox/toolkit/config-store` | Versioned JSON file store (Node) |
+| `@centfox/toolkit/atomic-write` | Atomic write file/JSON (Node) |
 
 ## Versioned config (any package)
 
 ```ts
-import { migrateVersionedConfig } from "@astravia/toolkit/versioned-config";
+import { migrateVersionedConfig } from "@centfox/toolkit/versioned-config";
 
 const { config, migrated } = migrateVersionedConfig(raw, {
   currentVersion: 4,
@@ -37,7 +37,7 @@ const { config, migrated } = migrateVersionedConfig(raw, {
 ## JSON store (Node only)
 
 ```ts
-import { createVersionedJsonConfigStore } from "@astravia/toolkit/config-store";
+import { createVersionedJsonConfigStore } from "@centfox/toolkit/config-store";
 
 const store = createVersionedJsonConfigStore<MyConfig>({
   path: "/path/to/config.json",

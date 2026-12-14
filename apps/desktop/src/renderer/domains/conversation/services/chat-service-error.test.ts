@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { AssistantMessage } from "@astravia/ai";
+import type { AssistantMessage } from "@centfox/ai";
 import { createConversationUserMessage } from "@shared/conversation";
 import type { ChatConversationItem, ErrorBlock } from "@shared/store/chat-atoms";
 import { type ConversationFeedState, createConversationFeedState } from "@shared/store/chat-atoms";

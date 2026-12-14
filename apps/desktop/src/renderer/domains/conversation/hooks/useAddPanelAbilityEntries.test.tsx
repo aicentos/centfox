@@ -53,7 +53,7 @@ function setupIpc(skills: MarketSkillFixture[], options: SetupOptions = {}): voi
 			},
 		]),
 	);
-	Object.defineProperty(window, "astravia", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: {
 			abilities: {
@@ -142,10 +142,10 @@ describe("useAddPanelAbilityEntries", () => {
 			mcpServers: { notion: { type: "http", url: "https://mcp.notion.example/api" } },
 			ledger: {
 				"mcp:notion": {
-					catalogId: "github:astravia-official:mcp:notion",
+					catalogId: "github:centfox-official:mcp:notion",
 					version: "1.0.0",
 					installedAt: "2026-11-15T00:00:00.000Z",
-					origin: { kind: "github-marketplace", sourceId: "astravia-official" },
+					origin: { kind: "github-marketplace", sourceId: "centfox-official" },
 				},
 			},
 			marketplace: {
@@ -154,15 +154,15 @@ describe("useAddPanelAbilityEntries", () => {
 				abilities: [],
 				snapshots: [
 					{
-						sourceId: "astravia-official",
-						repository: "maomaochong-ai/astravia-design-templates",
+						sourceId: "centfox-official",
+						repository: "maomaochong-ai/centfox-design-templates",
 						marketplaceVersion: "2026.11.15-18",
 						syncedAt: "2026-11-15T00:00:00.000Z",
 						stale: false,
 						source: {
-							id: "astravia-official",
-							name: "Astravia 官方市场",
-							repository: "maomaochong-ai/astravia-design-templates",
+							id: "centfox-official",
+							name: "Centfox 官方市场",
+							repository: "maomaochong-ai/centfox-design-templates",
 							ref: "main",
 							enabled: true,
 							autoUpdate: true,
@@ -176,7 +176,7 @@ describe("useAddPanelAbilityEntries", () => {
 								description: "Notion MCP",
 								version: "1.0.0",
 								license: "MIT",
-								author: "Astravia",
+								author: "Centfox",
 								icon: "",
 								category: "Productivity",
 								categoryI18n: { zh: "效率" },
@@ -184,7 +184,7 @@ describe("useAddPanelAbilityEntries", () => {
 								sha256: "",
 								configVersion: 1,
 								detail: { i18n: { zh: { name: "Notion 连接器" } } },
-								origin: { kind: "github-marketplace", sourceId: "astravia-official" },
+								origin: { kind: "github-marketplace", sourceId: "centfox-official" },
 								listed: true,
 								config: { mcp: { type: "http", url: "https://mcp.notion.example/api" } },
 							},
@@ -209,8 +209,8 @@ describe("useAddPanelAbilityEntries", () => {
 		setupIpc([], {
 			listedSkills: [
 				{
-					name: "astravia-testing",
-					alias: "Astravia Testing",
+					name: "centfox-testing",
+					alias: "Centfox Testing",
 					description: "builtin",
 					source: "builtin",
 					type: "skill",
@@ -220,7 +220,7 @@ describe("useAddPanelAbilityEntries", () => {
 
 		const { result } = renderHook(() => useAddPanelAbilityEntries(true));
 		await waitFor(() => {
-			const entry = result.current.find((candidate) => candidate.label === "Astravia Testing");
+			const entry = result.current.find((candidate) => candidate.label === "Centfox Testing");
 			expect(entry?.groupId).toBe("builtin");
 		}, { timeout: 5000 });
 	});
@@ -318,15 +318,15 @@ describe("useAddPanelAbilityEntries", () => {
 				abilities: [],
 				snapshots: [
 					{
-						sourceId: "astravia-official",
-						repository: "maomaochong-ai/astravia-design-templates",
+						sourceId: "centfox-official",
+						repository: "maomaochong-ai/centfox-design-templates",
 						marketplaceVersion: "2026.11.15-18",
 						syncedAt: "2026-11-15T00:00:00.000Z",
 						stale: false,
 						source: {
-							id: "astravia-official",
-							name: "Astravia 官方市场",
-							repository: "maomaochong-ai/astravia-design-templates",
+							id: "centfox-official",
+							name: "Centfox 官方市场",
+							repository: "maomaochong-ai/centfox-design-templates",
 							ref: "main",
 							enabled: true,
 							autoUpdate: true,
@@ -340,13 +340,13 @@ describe("useAddPanelAbilityEntries", () => {
 								description: "",
 								version: "1.0.0",
 								license: "MIT",
-								author: "Astravia",
+								author: "Centfox",
 								icon: "",
 								category: "",
 								tags: [],
 								sha256: "",
 								configVersion: 1,
-								origin: { kind: "github-marketplace", sourceId: "astravia-official" },
+								origin: { kind: "github-marketplace", sourceId: "centfox-official" },
 								listed: true,
 								config: {},
 							},
@@ -383,10 +383,10 @@ describe("useAddPanelAbilityEntries", () => {
 			],
 			ledger: {
 				"plugin:market-plugin": {
-					catalogId: "github:astravia-official:plugin:market-plugin",
+					catalogId: "github:centfox-official:plugin:market-plugin",
 					version: "1.0.0",
 					installedAt: "2026-11-15T00:00:00.000Z",
-					origin: { kind: "github-marketplace", sourceId: "astravia-official" },
+					origin: { kind: "github-marketplace", sourceId: "centfox-official" },
 				},
 			},
 		});
@@ -404,10 +404,10 @@ describe("useAddPanelAbilityEntries", () => {
 		setupIpc([marketSkill("mattpocock-skills", "Matt Pocock Engineering Workflows")], {
 			ledger: {
 				"skill:mattpocock-skills": {
-					catalogId: "github:astravia-official:skill:mattpocock-skills",
+					catalogId: "github:centfox-official:skill:mattpocock-skills",
 					version: "1.0.9",
 					installedAt: "2026-11-15T00:00:00.000Z",
-					origin: { kind: "github-marketplace", sourceId: "astravia-official" },
+					origin: { kind: "github-marketplace", sourceId: "centfox-official" },
 				},
 			},
 			marketplace: {
@@ -416,12 +416,12 @@ describe("useAddPanelAbilityEntries", () => {
 				abilities: [],
 				snapshots: [
 					{
-						sourceId: "astravia-official",
-						repository: "maomaochong-ai/astravia-design-templates",
+						sourceId: "centfox-official",
+						repository: "maomaochong-ai/centfox-design-templates",
 						source: {
-							id: "astravia-official",
-							name: "Astravia 官方市场",
-							repository: "maomaochong-ai/astravia-design-templates",
+							id: "centfox-official",
+							name: "Centfox 官方市场",
+							repository: "maomaochong-ai/centfox-design-templates",
 							ref: "main",
 							enabled: true,
 							autoUpdate: true,
@@ -445,7 +445,7 @@ describe("useAddPanelAbilityEntries", () => {
 								sha256: "",
 								configVersion: 1,
 								detail: { i18n: { zh: { name: "Pocock 工程流", description: "中文简介" } } },
-								origin: { kind: "github-marketplace", sourceId: "astravia-official" },
+								origin: { kind: "github-marketplace", sourceId: "centfox-official" },
 								listed: true,
 							},
 						],

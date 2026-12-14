@@ -1,10 +1,10 @@
-import type { PluginOfficialApi } from "@astravia-org/plugin-sdk";
+import type { PluginOfficialApi } from "@centfox-org/plugin-sdk";
 
 export function createOfficialKnowledgeApi(
 	assertOfficial: () => void,
 	capabilitySessionId: string,
 ): PluginOfficialApi["knowledge"] {
-	const knowledge = window.astravia.plugins.internalCapabilities.knowledge;
+	const knowledge = window.centfox.plugins.internalCapabilities.knowledge;
 	return {
 		list: async () => {
 			assertOfficial();

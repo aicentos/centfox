@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import type {
 	CodingAgentQuestionFunctionRequest,
 	CodingAgentQuestionResult,
-} from "@astravia/coding-agent/function-extensions";
-import type { PromptRequest } from "@astravia/runtime-core";
+} from "@centfox/coding-agent/function-extensions";
+import type { PromptRequest } from "@centfox/runtime-core";
 import {
 	DesktopConversationError,
 	type DesktopConversationService,

@@ -46,12 +46,12 @@ export function usePromptPrediction(activeSessionRef: MutableRefObject<ActiveSes
 			const token = tokensRef.current.get(runtimeId) ?? 0;
 			void (async () => {
 				try {
-					const config = await window.astravia.config.get();
+					const config = await window.centfox.config.get();
 					if (config.experimental?.promptPrediction !== true) return;
 					if (!conversation) return;
 					// 进入「生成中」：末条 assistant 操作栏显示闪光提示。
 					markPredicting(runtimeId, true);
-					const suggestions = await window.astravia.session.nextPromptSuggestions(runtimeId, conversation);
+					const suggestions = await window.centfox.session.nextPromptSuggestions(runtimeId, conversation);
 					// 过期判定：该会话期间已开新轮 / 发新 prompt 则丢弃。
 					if ((tokensRef.current.get(runtimeId) ?? 0) !== token) return;
 					setPromptSuggestions((previous) => {

@@ -18,7 +18,7 @@ beforeEach(() => {
 	vi.useFakeTimers();
 	actual = 1.1;
 	applyZoom.mockClear();
-	Object.defineProperty(window, "astravia", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: { uiZoom: { getActualZoom: () => actual, applyZoom } },
 	});

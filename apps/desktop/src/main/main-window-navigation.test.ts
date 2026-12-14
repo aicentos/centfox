@@ -3,7 +3,7 @@ import { isAppSelfNavigation } from "./main-window-navigation";
 
 describe("isAppSelfNavigation", () => {
 	it("allows reloads of the packaged renderer page", () => {
-		const page = "file:///Applications/Astravia.app/Contents/Resources/renderer/index.html";
+		const page = "file:///Applications/Centfox.app/Contents/Resources/renderer/index.html";
 		expect(isAppSelfNavigation(`${page}#/settings`, page)).toBe(true);
 	});
 
@@ -12,13 +12,13 @@ describe("isAppSelfNavigation", () => {
 	});
 
 	it("rejects web pages so they cannot replace the app window", () => {
-		expect(isAppSelfNavigation("https://github.com/openastravia/open-astravia", "http://localhost:5173/")).toBe(
+		expect(isAppSelfNavigation("https://github.com/opencentfox/open-centfox", "http://localhost:5173/")).toBe(
 			false,
 		);
 		expect(
 			isAppSelfNavigation(
-				"https://github.com/openastravia/open-astravia",
-				"file:///Applications/Astravia.app/Contents/Resources/renderer/index.html",
+				"https://github.com/opencentfox/open-centfox",
+				"file:///Applications/Centfox.app/Contents/Resources/renderer/index.html",
 			),
 		).toBe(false);
 	});
@@ -27,7 +27,7 @@ describe("isAppSelfNavigation", () => {
 		expect(
 			isAppSelfNavigation(
 				"file:///Users/me/notes.md",
-				"file:///Applications/Astravia.app/Contents/Resources/renderer/index.html",
+				"file:///Applications/Centfox.app/Contents/Resources/renderer/index.html",
 			),
 		).toBe(false);
 	});

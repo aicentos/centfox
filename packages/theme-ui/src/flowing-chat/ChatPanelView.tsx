@@ -1,4 +1,4 @@
-import { cn } from "@astravia-org/ui";
+import { cn } from "@centfox-org/ui";
 import type { JSX, ReactNode, Ref, UIEventHandler } from "react";
 
 export interface ChatPanelViewLabels {

@@ -14,7 +14,7 @@
 
 推荐使用围栏传递 HTML 页面和 SVG，这样可以完整保留源码，包括空行和 Markdown 标记。公式不在普通代码、行内代码中识别；不是所有 LaTeX 宏都受 KaTeX 支持，不合法或过大的公式显示源码。
 
-HTML 可以使用内联样式、脚本、Canvas 和 DOM 事件；可以嵌入 data 图片与字体。它不能访问 Astravia 的文件、账号、会话或宿主 API，也不能加载 CDN、外部图片、网络 API、其他网页或提交表单。需要外部依赖的页面应通过原有浏览器/项目预览功能打开。
+HTML 可以使用内联样式、脚本、Canvas 和 DOM 事件；可以嵌入 data 图片与字体。它不能访问 Centfox 的文件、账号、会话或宿主 API，也不能加载 CDN、外部图片、网络 API、其他网页或提交表单。需要外部依赖的页面应通过原有浏览器/项目预览功能打开。
 
 预览过程中可以随时切换「源码」或复制原文。HTML 的「停止」会销毁运行页面并恢复静态预览；重新运行从头开始，页面输入与脚本状态不会保留。生成中先显示源码，生成完成后再预览。切换源码、滚出可见区域、窗口进入后台、内容被改写或连续运行达到 30 秒时，脚本会停止；返回后需再次点击运行。
 
@@ -44,7 +44,7 @@ node apps/desktop/scripts/markdown-render.bench.mjs
 node apps/desktop/scripts/markdown-isolation.test.mjs
 ```
 
-第二条命令使用 Playwright 的独立无头 Chromium 与临时构建，验证隔离页面的策略，不连接真实 Astravia 实例。需已安装该版本的 Playwright Chromium；可用 `ASTRAVIA_TEST_BROWSER` 选择已安装的浏览器通道。
+第二条命令使用 Playwright 的独立无头 Chromium 与临时构建，验证隔离页面的策略，不连接真实 Centfox 实例。需已安装该版本的 Playwright Chromium；可用 `CENTFOX_TEST_BROWSER` 选择已安装的浏览器通道。
 
 第三条用同样的临时构建检查链接徽标排版：取到站点图标与退回通用地球图标时，图标都必须与文字垂直居中。
 

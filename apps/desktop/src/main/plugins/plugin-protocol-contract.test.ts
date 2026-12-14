@@ -2,11 +2,11 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import * as pluginSdk from "../../../../../packages/plugins/plugin-sdk/src/index.js";
 import * as themeUiPlugin from "../../../../../packages/theme-ui/src/plugin-ui/index.js";
-import * as astraviaUi from "../../../../../packages/ui/src/index.js";
+import * as centfoxUi from "../../../../../packages/ui/src/index.js";
 
 const protocolSource = readFileSync(new URL("./plugin-protocol.ts", import.meta.url), "utf8");
 
-describe("astravia-host plugin-sdk protocol", () => {
+describe("centfox-host plugin-sdk protocol", () => {
 	it("forwards every public runtime export", () => {
 		const forwardedExports = protocolSource
 			.split(/\r?\n/u)
@@ -18,7 +18,7 @@ describe("astravia-host plugin-sdk protocol", () => {
 	});
 });
 
-describe("astravia-host ui protocol", () => {
+describe("centfox-host ui protocol", () => {
 	it("forwards every public runtime export", () => {
 		const forwardedExports = protocolSource
 			.split(/\r?\n/u)
@@ -26,11 +26,11 @@ describe("astravia-host ui protocol", () => {
 			.filter((name): name is string => name !== undefined)
 			.sort();
 
-		expect(forwardedExports).toEqual(Object.keys(astraviaUi).sort());
+		expect(forwardedExports).toEqual(Object.keys(centfoxUi).sort());
 	});
 });
 
-describe("astravia-host theme-ui plugin protocol", () => {
+describe("centfox-host theme-ui plugin protocol", () => {
 	it("forwards every public runtime export", () => {
 		const forwardedExports = protocolSource
 			.split(/\r?\n/u)

@@ -1,4 +1,4 @@
-import type { ModelSelectorViewProps } from "@astravia-org/theme-ui/chat";
+import type { ModelSelectorViewProps } from "@centfox-org/theme-ui/chat";
 import {
 	isValidReasoningLevel,
 	type ModelOption,
@@ -65,7 +65,7 @@ export function useModelSelectorModel({
 			setSelectedModel(key);
 			persistSelectedModel(key);
 			if (!scope && updateActiveSession && activeSession?.runtimeId) {
-				void window.astravia.session.updateSettings(activeSession.runtimeId, { modelKey: key });
+				void window.centfox.session.updateSettings(activeSession.runtimeId, { modelKey: key });
 			}
 		},
 		[setSelectedModel, activeSession, updateActiveSession, scope],

@@ -1,7 +1,7 @@
 import { mkdtempSync, readdirSync, realpathSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PluginCommandApi, PluginFsEntry } from "@astravia-org/plugin-sdk";
+import type { PluginCommandApi, PluginFsEntry } from "@centfox-org/plugin-sdk";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { setFsApi, setGitCommand, setStorageApi } from "../src/git/runtime";
 import { DEFAULT_SETTINGS, loadSettings, parseTurnReviewScope, saveSettings } from "../src/git/settings";
@@ -15,7 +15,7 @@ import { getTurnReview, handleConversationEvent, hydrateTurnReviews, resetTurnRe
  * 由 shadowSnapshots.test.ts 覆盖，这里只钉住设置本身的合同。
  */
 
-const PREFIX = join(tmpdir(), "astravia-review-scope-");
+const PREFIX = join(tmpdir(), "centfox-review-scope-");
 const SETTINGS_PATH = "settings.json";
 let root: string;
 const storageFiles = new Map<string, string>();

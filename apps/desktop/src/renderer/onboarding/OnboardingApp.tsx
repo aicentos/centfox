@@ -8,7 +8,7 @@ import { PermissionRow } from "./PermissionRow";
 
 declare global {
 	interface Window {
-		astraviaOnboarding?: OnboardingBridge;
+		centfoxOnboarding?: OnboardingBridge;
 	}
 }
 
@@ -27,7 +27,7 @@ export function OnboardingApp(): JSX.Element {
 	const autoCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	const refresh = useCallback(async () => {
-		const bridge = window.astraviaOnboarding;
+		const bridge = window.centfoxOnboarding;
 		if (!bridge) return;
 		try {
 			const perms = await bridge.checkPermissions();
@@ -54,7 +54,7 @@ export function OnboardingApp(): JSX.Element {
 
 	// 主进程推送的权限更新（check/request-permissions 调用后）。
 	useEffect(() => {
-		const bridge = window.astraviaOnboarding;
+		const bridge = window.centfoxOnboarding;
 		if (!bridge) return;
 		return bridge.onPermissionsUpdated((perms) => {
 			setPermissions(perms);
@@ -64,7 +64,7 @@ export function OnboardingApp(): JSX.Element {
 
 	// helper.app 缺失/startDrag 抛异常时主进程会推送该事件，用于给用户可见反馈（否则拖拽悄无声息失败）。
 	useEffect(() => {
-		const bridge = window.astraviaOnboarding;
+		const bridge = window.centfoxOnboarding;
 		if (!bridge) return;
 		return bridge.onDragError(() => setDragError(true));
 	}, []);
@@ -77,7 +77,7 @@ export function OnboardingApp(): JSX.Element {
 	useEffect(() => {
 		if (!allGranted) return;
 		autoCloseTimer.current = setTimeout(() => {
-			void window.astraviaOnboarding?.close();
+			void window.centfoxOnboarding?.close();
 		}, AUTO_CLOSE_DELAY_MS);
 		return () => {
 			if (autoCloseTimer.current !== null) clearTimeout(autoCloseTimer.current);
@@ -85,7 +85,7 @@ export function OnboardingApp(): JSX.Element {
 	}, [allGranted]);
 
 	const handleOpenPane = useCallback((kind: "accessibility" | "screen-recording") => {
-		void window.astraviaOnboarding?.openPane(kind);
+		void window.centfoxOnboarding?.openPane(kind);
 	}, []);
 
 	// requestPermissions 走 helper 自己的 --request-permissions：只有 helper 这个独立 TCC
@@ -94,7 +94,7 @@ export function OnboardingApp(): JSX.Element {
 	// 一次只请求一个尚未授权的服务：两项一起请求时 macOS 会同时弹出两个授权框，
 	// 用户看到的「多次弹窗」往往就是这一次请求的结果。
 	const handleRequest = useCallback(async () => {
-		const bridge = window.astraviaOnboarding;
+		const bridge = window.centfoxOnboarding;
 		if (!bridge) return;
 		setDragError(false);
 		setRequesting(true);
@@ -115,7 +115,7 @@ export function OnboardingApp(): JSX.Element {
 	// helper 用 ad-hoc 签名时 TCC 以 cdhash 记身份，重建后就对不上旧勾选，界面上表现为
 	// 「系统设置里已勾选但仍是未授权」。清空记录后重新拖入才能建立有效条目。
 	const handleReset = useCallback(async () => {
-		const bridge = window.astraviaOnboarding;
+		const bridge = window.centfoxOnboarding;
 		if (!bridge) return;
 		setDragError(false);
 		setRequesting(true);
@@ -131,11 +131,11 @@ export function OnboardingApp(): JSX.Element {
 
 	const handleDragStart = useCallback(() => {
 		setDragError(false);
-		window.astraviaOnboarding?.startDrag();
+		window.centfoxOnboarding?.startDrag();
 	}, []);
 
 	const handleClose = useCallback(() => {
-		void window.astraviaOnboarding?.close();
+		void window.centfoxOnboarding?.close();
 	}, []);
 
 	return (

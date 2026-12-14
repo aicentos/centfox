@@ -1,4 +1,4 @@
-import { defineRuntimeObservation, type RuntimeObservationFailure } from "@astravia/runtime-core";
+import { defineRuntimeObservation, type RuntimeObservationFailure } from "@centfox/runtime-core";
 
 export interface CodingAgentCompactionPrefireObservation {
 	readonly phase: "cached" | "failed" | "cancelled";

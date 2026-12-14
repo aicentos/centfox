@@ -2,7 +2,7 @@ import {
 	CAPABILITY_CONSTRAINT_KINDS,
 	type CapabilityConstraint,
 	type CapabilityId,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 
 export interface CapabilityConstraintEvaluation {
 	readonly capabilityId: CapabilityId;

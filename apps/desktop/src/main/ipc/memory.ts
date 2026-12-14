@@ -1,4 +1,4 @@
-import { getUserMemoryPath } from "@astravia/coding-agent/config";
+import { getUserMemoryPath } from "@centfox/coding-agent/config";
 import { ipcMain } from "electron";
 import type { MemoryFilesSnapshot, MemoryScope } from "../../preload/api-types/memory.js";
 import {
@@ -9,8 +9,8 @@ import {
 } from "../memory/memory-files.js";
 
 export const MEMORY_CHANNELS = {
-	READ: "astravia:memory:read",
-	WRITE: "astravia:memory:write",
+	READ: "centfox:memory:read",
+	WRITE: "centfox:memory:write",
 } as const;
 
 function requireCwd(value: unknown): string {

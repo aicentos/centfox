@@ -1,4 +1,4 @@
-import { cn } from "@astravia-org/ui";
+import { cn } from "@centfox-org/ui";
 import type { JSX, ReactNode } from "react";
 
 export type AutomationDetailStatusTone = "active" | "running" | "paused" | "suspended" | "done" | "draft";

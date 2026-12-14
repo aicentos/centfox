@@ -1,4 +1,4 @@
-import type { DebugSubTab } from "@astravia-org/theme-ui/activity";
+import type { DebugSubTab } from "@centfox-org/theme-ui/activity";
 import { debugSubTabAtom } from "@shared/store/atoms";
 import { useAtom } from "jotai";
 import { useTranslation } from "react-i18next";

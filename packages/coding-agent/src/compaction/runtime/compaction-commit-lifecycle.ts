@@ -1,10 +1,10 @@
-import type { ConversationDocument } from "@astravia/runtime-core/conversation";
+import type { ConversationDocument } from "@centfox/runtime-core/conversation";
 import type {
 	ConsecutiveFailureCircuitBreaker,
 	ContextCompactionCommitResult,
 	ContextCompactionFinalizationResult,
 	ContextCompactionRecord,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import type {
 	CodingAgentCompactionExtensionRuntime,
 	CodingAgentContextRuntimeOptions,

@@ -91,7 +91,7 @@ function McpUpsertApprovalContent({ approval }: { approval: ActiveActionApproval
 	useEffect(() => {
 		if (!input?.name) return;
 		let cancelled = false;
-		void window.astravia.mcp
+		void window.centfox.mcp
 			.get()
 			.then((config) => {
 				if (cancelled) return;

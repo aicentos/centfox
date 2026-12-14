@@ -1,2 +1,2 @@
-export type { DrawerCardProps, DrawerTab } from "@astravia-org/theme-ui/chat";
-export { DrawerCard } from "@astravia-org/theme-ui/chat/DrawerCard";
+export type { DrawerCardProps, DrawerTab } from "@centfox-org/theme-ui/chat";
+export { DrawerCard } from "@centfox-org/theme-ui/chat/DrawerCard";

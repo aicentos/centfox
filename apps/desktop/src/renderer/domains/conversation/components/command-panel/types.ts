@@ -1,4 +1,4 @@
-import type { ContextRingViewProps } from "@astravia-org/theme-ui/chat";
+import type { ContextRingViewProps } from "@centfox-org/theme-ui/chat";
 import type { SkillInfo } from "@preload/api";
 import type { AddPanelEntry, AddPanelSection, AddPanelTab } from "./add-panel-catalog";
 

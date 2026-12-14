@@ -1,23 +1,23 @@
 import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { RuntimeToolDefinition } from "@astravia/runtime-core/kernel";
+import type { RuntimeToolDefinition } from "@centfox/runtime-core/kernel";
 import type {
 	SandboxPermissionDecision,
 	SandboxPermissionRequest,
 	SandboxShellGrant,
-} from "@astravia/runtime-core/sandbox";
+} from "@centfox/runtime-core/sandbox";
 import {
 	type CodingToolRegistration,
 	createNodeSandboxCodingToolEnvironment,
 	type ForegroundCommandOperations,
-} from "@astravia/runtime-node/coding";
+} from "@centfox/runtime-node/coding";
 import {
 	clearSessionGrants,
 	getSandboxShellGrant,
 	type NodeSandboxPlatform,
 	setSandboxSessionReadRootResolver,
-} from "@astravia/runtime-node/sandbox";
+} from "@centfox/runtime-node/sandbox";
 import { afterEach, describe, expect, it } from "vitest";
 import type { CodingAgentSandboxAuthorizationPort } from "../../src/execution/sandbox/authorization-contract.js";
 import { createCodingAgentSandboxToolRegistrations } from "../../src/execution/sandbox/tool-registrations.js";
@@ -42,7 +42,7 @@ describe("Coding Agent sandbox tool registrations", () => {
 		{ platform: "darwin" as const, commandToolName: "bash" },
 		{ platform: "win32" as const, commandToolName: "shell" },
 	])("assembles native tool registrations for $platform", async ({ platform, commandToolName }) => {
-		const cwd = await mkdtemp(join(tmpdir(), "astravia-sandbox-tools-"));
+		const cwd = await mkdtemp(join(tmpdir(), "centfox-sandbox-tools-"));
 		try {
 			const registrations = createRegistrations({ cwd, platform, decision: "deny" });
 			const declarations = declareCodingAgentPlatformTools(registrations);
@@ -69,8 +69,8 @@ describe("Coding Agent sandbox tool registrations", () => {
 	});
 
 	it("routes outside-workspace read grants through the product authorization port and caches session grants", async () => {
-		const cwd = await mkdtemp(join(tmpdir(), "astravia-sandbox-workspace-"));
-		const outsideRoot = await mkdtemp(join(tmpdir(), "astravia-sandbox-outside-"));
+		const cwd = await mkdtemp(join(tmpdir(), "centfox-sandbox-workspace-"));
+		const outsideRoot = await mkdtemp(join(tmpdir(), "centfox-sandbox-outside-"));
 		const outsidePath = join(outsideRoot, "outside.txt");
 		await writeFile(outsidePath, "outside content", "utf8");
 		const prompts: RecordedAuthorizationRequest[] = [];
@@ -103,8 +103,8 @@ describe("Coding Agent sandbox tool registrations", () => {
 	});
 
 	it("preserves the existing outside-workspace denial error", async () => {
-		const cwd = await mkdtemp(join(tmpdir(), "astravia-sandbox-deny-workspace-"));
-		const outsideRoot = await mkdtemp(join(tmpdir(), "astravia-sandbox-deny-outside-"));
+		const cwd = await mkdtemp(join(tmpdir(), "centfox-sandbox-deny-workspace-"));
+		const outsideRoot = await mkdtemp(join(tmpdir(), "centfox-sandbox-deny-outside-"));
 		try {
 			const readTool = requireTool(
 				createRegistrations({
@@ -126,8 +126,8 @@ describe("Coding Agent sandbox tool registrations", () => {
 	});
 
 	it("applies an outside-write grant while forwarding command timeout, signal and output", async () => {
-		const cwd = await mkdtemp(join(tmpdir(), "astravia-sandbox-shell-"));
-		const outsidePath = join(dirname(tmpdir()), `astravia-sandbox-contract-${Date.now()}`, "result.txt").replaceAll(
+		const cwd = await mkdtemp(join(tmpdir(), "centfox-sandbox-shell-"));
+		const outsidePath = join(dirname(tmpdir()), `centfox-sandbox-contract-${Date.now()}`, "result.txt").replaceAll(
 			"\\",
 			"/",
 		);
@@ -184,9 +184,9 @@ describe("Coding Agent sandbox tool registrations", () => {
 
 describe("session read roots  (sibling projects)", () => {
 	async function setup() {
-		const cwd = await mkdtemp(join(tmpdir(), "astravia-sibling-cwd-"));
-		const sibling = await mkdtemp(join(tmpdir(), "astravia-sibling-project-"));
-		const outside = await mkdtemp(join(tmpdir(), "astravia-sibling-outside-"));
+		const cwd = await mkdtemp(join(tmpdir(), "centfox-sibling-cwd-"));
+		const sibling = await mkdtemp(join(tmpdir(), "centfox-sibling-project-"));
+		const outside = await mkdtemp(join(tmpdir(), "centfox-sibling-outside-"));
 		await mkdir(join(sibling, "docs"), { recursive: true });
 		await writeFile(join(sibling, "docs", "guide.md"), "sibling guide", "utf8");
 		await writeFile(join(outside, "secret.txt"), "outside secret", "utf8");

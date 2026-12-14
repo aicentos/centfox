@@ -1,4 +1,4 @@
-import type { NewSessionHeroIdentity } from "@astravia-org/theme-ui";
+import type { NewSessionHeroIdentity } from "@centfox-org/theme-ui";
 import { useProjectActions } from "@domains/project/hooks/useProjects";
 import { decodeNewSessionCwd } from "@shared/app-shell/new-session-route";
 import { i18n } from "@shared/i18n";
@@ -299,11 +299,11 @@ export function useNewSessionPageModel(): NewSessionPageModel {
 	}, [contextLabel, setHeaderTitle, setHeaderTitleBadge, setHeaderTitleHidden, t]);
 
 	useEffect(() => {
-		void window.astravia.window.isAlwaysOnTop().then(setPinned);
+		void window.centfox.window.isAlwaysOnTop().then(setPinned);
 	}, []);
 
 	const handleTogglePin = useCallback(async () => {
-		const next = await window.astravia.window.toggleAlwaysOnTop();
+		const next = await window.centfox.window.toggleAlwaysOnTop();
 		setPinned(next);
 	}, []);
 

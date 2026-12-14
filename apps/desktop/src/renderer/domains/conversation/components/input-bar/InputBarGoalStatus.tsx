@@ -6,7 +6,7 @@ import {
 	PopoverTrigger,
 } from "@shared/components/ui/popover";
 import { cn } from "@shared/lib/utils";
-import type { CodingAgentGoalStatus } from "@astravia/coding-agent/session-extensions";
+import type { CodingAgentGoalStatus } from "@centfox/coding-agent/session-extensions";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { goalStatusDetailKey } from "../../services/goal-status-detail";

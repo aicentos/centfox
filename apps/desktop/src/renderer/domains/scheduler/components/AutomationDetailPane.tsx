@@ -1,12 +1,12 @@
-import { ButtonGroup, ButtonGroupItem } from "@astravia-org/ui/button-group";
-import { AutomationDetailPaneView } from "@astravia-org/theme-ui/scheduler";
+import { ButtonGroup, ButtonGroupItem } from "@centfox-org/ui/button-group";
+import { AutomationDetailPaneView } from "@centfox-org/theme-ui/scheduler";
 import {
 	Button,
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from "@astravia-org/ui";
+} from "@centfox-org/ui";
 import { useTranslation } from "react-i18next";
 import type { ScheduledTask } from "../../../../shared/automation";
 import { type AutomationPane } from "../hooks/useAutomationPageModel";

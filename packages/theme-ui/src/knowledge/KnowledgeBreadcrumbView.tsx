@@ -1,6 +1,6 @@
 import { useState, type JSX } from "react";
-import { Popover, PopoverContent, PopoverTrigger } from "@astravia-org/ui";
-import { cn } from "@astravia-org/ui";
+import { Popover, PopoverContent, PopoverTrigger } from "@centfox-org/ui";
+import { cn } from "@centfox-org/ui";
 
 export interface KnowledgeBreadcrumbViewProps {
 	readonly baseName: string;

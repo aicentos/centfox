@@ -1,5 +1,5 @@
 import type { JSX, ReactNode } from "react";
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Switch, cn } from "@astravia-org/ui";
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Switch, cn } from "@centfox-org/ui";
 import { InputField } from "./SettingsFormFields";
 
 export interface PresetProviderRowModelView {

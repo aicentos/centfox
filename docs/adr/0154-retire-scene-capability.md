@@ -10,7 +10,7 @@
 
 | 面向 | 技能（skill） | 场景（scene） |
 | --- | --- | --- |
-| 落盘目录 | `~/.astravia/skills/<name>` | `~/.astravia/scene/<name>` |
+| 落盘目录 | `~/.centfox/skills/<name>` | `~/.centfox/scene/<name>` |
 | 清单字段 | `type: "skill"` | `type: "scene"` |
 | Prompt 引用 | `promptRef.kind = "skill"` | `promptRef.kind = "scene"` |
 | 会话展开标记 | `customType = "skill_expansion"` | `customType = "scene_expansion"` |
@@ -33,7 +33,7 @@
 - 资源运行时、`PromptOptions.promptRef`、`SkillType`、市场安装/卸载 API 的 `type` 参数都只剩 `"skill"`。
 - 删除场景专属 UI：`packages/theme-ui/src/chat/{SceneCard,DefaultSceneCarousel}.tsx`、`packages/theme-ui/src/skills/{SceneCardView,SkillCardView,SkillTagGroupView,SkillToggleSwitch,SkillDetailDialogView}.tsx`，以及桌面端已无引用的 `apps/desktop/src/renderer/domains/skills/` 目录。
 - i18n 的 `skills` 命名空间只保留仍在使用的键（引导游标 `tour` 与内置能力说明 `builtin`）。
-- 文档与配置路径参考里去掉 `~/.astravia/scene/` 一行。
+- 文档与配置路径参考里去掉 `~/.centfox/scene/` 一行。
 
 ### 2. 保留旧数据的读取兼容（不删）
 

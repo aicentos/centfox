@@ -2,7 +2,7 @@ import type {
 	ModelCallFrameCompositionContext,
 	RuntimeSnapshotAcquireContext,
 	RuntimeToolDefinition,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import { Type } from "@sinclair/typebox";
 import { describe, expect, it } from "vitest";
 import type {

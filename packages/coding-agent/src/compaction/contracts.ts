@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@astravia/agent-core";
-import type { ImageContent, TextContent } from "@astravia/ai";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { ImageContent, TextContent } from "@centfox/ai";
 
 export interface CompactionHistoryEntryBase {
 	readonly type: string;

@@ -1,6 +1,6 @@
-import type { ThemeSurfaceConfig } from "@astravia-org/theme-sdk";
+import type { ThemeSurfaceConfig } from "@centfox-org/theme-sdk";
 
-declare module "@astravia-org/theme-sdk" {
+declare module "@centfox-org/theme-sdk" {
 	interface ThemeSurfaceRegistry {
 		readonly "bottomPanel.panel"?: ThemeSurfaceConfig;
 	}

@@ -9,20 +9,20 @@ import { type LocalizedText, useLang } from "../app/lang";
 // 用户点下载就是 404。
 export const DOWNLOAD_VERSION = "0.6.49";
 
-const BASE = `https://dl.astravia.dev/app/v${DOWNLOAD_VERSION}`;
+const BASE = `https://dl.centfox.dev/app/v${DOWNLOAD_VERSION}`;
 
 /** 产物标签里只有「平台 / 架构 / 格式」这类专有名词，中英一致，只有少数带说明的才需要译。 */
 const OTHERS: { label: LocalizedText; href: string; rec?: boolean }[] = [
-	{ label: { zh: "macOS Apple Silicon · DMG", en: "macOS Apple Silicon · DMG" }, href: `${BASE}/Astravia-${DOWNLOAD_VERSION}-arm64.dmg`, rec: true },
-	{ label: { zh: "macOS Apple Silicon · ZIP", en: "macOS Apple Silicon · ZIP" }, href: `${BASE}/Astravia-${DOWNLOAD_VERSION}-arm64-mac.zip` },
-	{ label: { zh: "macOS Intel · DMG", en: "macOS Intel · DMG" }, href: `${BASE}/Astravia-${DOWNLOAD_VERSION}.dmg` },
-	{ label: { zh: "macOS Intel · ZIP", en: "macOS Intel · ZIP" }, href: `${BASE}/Astravia-${DOWNLOAD_VERSION}-mac.zip` },
-	{ label: { zh: "Windows x64 · Inno Setup", en: "Windows x64 · Inno Setup" }, href: `${BASE}/Astravia-${DOWNLOAD_VERSION}-win-x64.exe`, rec: true },
-	{ label: { zh: "Windows x64 · MSI", en: "Windows x64 · MSI" }, href: `${BASE}/Astravia-${DOWNLOAD_VERSION}-win-x64.msi` },
-	{ label: { zh: "Windows x64 · ZIP", en: "Windows x64 · ZIP" }, href: `${BASE}/Astravia-${DOWNLOAD_VERSION}-win-x64.zip` },
-	{ label: { zh: "Linux x64 · AppImage", en: "Linux x64 · AppImage" }, href: `${BASE}/Astravia-${DOWNLOAD_VERSION}.AppImage`, rec: true },
-	{ label: { zh: "Linux x64 · DEB", en: "Linux x64 · DEB" }, href: `${BASE}/astravia_${DOWNLOAD_VERSION}_amd64.deb` },
-	{ label: { zh: "Linux x64 · RPM", en: "Linux x64 · RPM" }, href: `${BASE}/astravia-${DOWNLOAD_VERSION}.x86_64.rpm` },
+	{ label: { zh: "macOS Apple Silicon · DMG", en: "macOS Apple Silicon · DMG" }, href: `${BASE}/Centfox-${DOWNLOAD_VERSION}-arm64.dmg`, rec: true },
+	{ label: { zh: "macOS Apple Silicon · ZIP", en: "macOS Apple Silicon · ZIP" }, href: `${BASE}/Centfox-${DOWNLOAD_VERSION}-arm64-mac.zip` },
+	{ label: { zh: "macOS Intel · DMG", en: "macOS Intel · DMG" }, href: `${BASE}/Centfox-${DOWNLOAD_VERSION}.dmg` },
+	{ label: { zh: "macOS Intel · ZIP", en: "macOS Intel · ZIP" }, href: `${BASE}/Centfox-${DOWNLOAD_VERSION}-mac.zip` },
+	{ label: { zh: "Windows x64 · Inno Setup", en: "Windows x64 · Inno Setup" }, href: `${BASE}/Centfox-${DOWNLOAD_VERSION}-win-x64.exe`, rec: true },
+	{ label: { zh: "Windows x64 · MSI", en: "Windows x64 · MSI" }, href: `${BASE}/Centfox-${DOWNLOAD_VERSION}-win-x64.msi` },
+	{ label: { zh: "Windows x64 · ZIP", en: "Windows x64 · ZIP" }, href: `${BASE}/Centfox-${DOWNLOAD_VERSION}-win-x64.zip` },
+	{ label: { zh: "Linux x64 · AppImage", en: "Linux x64 · AppImage" }, href: `${BASE}/Centfox-${DOWNLOAD_VERSION}.AppImage`, rec: true },
+	{ label: { zh: "Linux x64 · DEB", en: "Linux x64 · DEB" }, href: `${BASE}/centfox_${DOWNLOAD_VERSION}_amd64.deb` },
+	{ label: { zh: "Linux x64 · RPM", en: "Linux x64 · RPM" }, href: `${BASE}/centfox-${DOWNLOAD_VERSION}.x86_64.rpm` },
 ];
 
 type UserAgentData = { getHighEntropyValues?: (hints: readonly string[]) => Promise<{ architecture?: string }> };
@@ -290,11 +290,11 @@ export function DownloadPage() {
 									<dd>
 										{zh ? (
 											<>
-												在 <a href="https://github.com/maomaochong-ai/astravia/releases" target="_blank" rel="noopener noreferrer">Releases</a> 查看变更与历史产物。
+												在 <a href="https://github.com/maomaochong-ai/centfox/releases" target="_blank" rel="noopener noreferrer">Releases</a> 查看变更与历史产物。
 											</>
 										) : (
 											<>
-												See <a href="https://github.com/maomaochong-ai/astravia/releases" target="_blank" rel="noopener noreferrer">Releases</a> for changelogs and past builds.
+												See <a href="https://github.com/maomaochong-ai/centfox/releases" target="_blank" rel="noopener noreferrer">Releases</a> for changelogs and past builds.
 											</>
 										)}
 									</dd>

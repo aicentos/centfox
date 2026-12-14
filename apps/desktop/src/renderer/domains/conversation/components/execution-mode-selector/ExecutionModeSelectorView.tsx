@@ -1,5 +1,5 @@
 export type {
 	ExecutionModeOptionView as ExecutionModeOptionModel,
 	ExecutionModeSelectorViewProps,
-} from "@astravia-org/theme-ui/chat";
-export { ExecutionModeSelectorView } from "@astravia-org/theme-ui/chat/ExecutionModeSelectorView";
+} from "@centfox-org/theme-ui/chat";
+export { ExecutionModeSelectorView } from "@centfox-org/theme-ui/chat/ExecutionModeSelectorView";

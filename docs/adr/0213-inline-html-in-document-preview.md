@@ -10,9 +10,9 @@ README 一类文档习惯把横幅、标题和徽章包成 HTML：
 
 ```html
 <p align="center">
-  <img src="docs/assets/banner-zh.webp" alt="Astravia 星轨">
+  <img src="docs/assets/banner-zh.webp" alt="Centfox 星轨">
 </p>
-<h1 align="center">Astravia · 星轨</h1>
+<h1 align="center">Centfox · 星轨</h1>
 ```
 
 预览链路（`TextPreviewRenderer` → `MarkdownPreview` → `MarkdownPreviewView`）没有启用

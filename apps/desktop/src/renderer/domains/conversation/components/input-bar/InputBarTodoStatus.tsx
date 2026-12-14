@@ -1,5 +1,5 @@
-import { useThemeComponent } from "@astravia-org/theme-sdk";
-import { TodoStatusBarView } from "@astravia-org/theme-ui/chat/TodoStatusBarView";
+import { useThemeComponent } from "@centfox-org/theme-sdk";
+import { TodoStatusBarView } from "@centfox-org/theme-ui/chat/TodoStatusBarView";
 import { useTranslation } from "react-i18next";
 import type { InputBarTodoModel } from "./types";
 

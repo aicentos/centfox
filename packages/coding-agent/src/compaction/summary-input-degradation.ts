@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@astravia/agent-core";
-import type { AssistantMessage, ToolResultMessage } from "@astravia/ai";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { AssistantMessage, ToolResultMessage } from "@centfox/ai";
 import type { BashExecutionMessage } from "../model-context/index.js";
 import { estimateTokens } from "./token-policy.js";
 import { findRecentUserTurnBoundary } from "./user-turn-boundary.js";

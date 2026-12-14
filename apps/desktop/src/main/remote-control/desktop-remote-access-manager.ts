@@ -1,4 +1,4 @@
-import type { RemoteRequest, RemoteScreenCursor } from "@astravia/remote-control";
+import type { RemoteRequest, RemoteScreenCursor } from "@centfox/remote-control";
 import {
 	buildInviteQr,
 	buildPairingUri,
@@ -20,7 +20,7 @@ import {
 	sealInvite,
 	sha256Hex,
 	toBase64Url,
-} from "@astravia/remote-control";
+} from "@centfox/remote-control";
 import type { RemoteControlConfig, RemoteControlDeviceRecord } from "../config/desktop-config-store.js";
 import { getAppLogger } from "../logger.js";
 import { DESKTOP_REMOTE_CAPABILITIES } from "./desktop-capabilities.js";

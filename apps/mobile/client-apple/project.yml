@@ -1,6 +1,6 @@
-name: Astravia
+name: Centfox
 options:
-  bundleIdPrefix: com.astravia
+  bundleIdPrefix: com.centfox
   deploymentTarget:
     iOS: "26.0"
   createIntermediateGroups: true
@@ -17,42 +17,42 @@ settings:
     CURRENT_PROJECT_VERSION: "3"
     CODE_SIGN_STYLE: Automatic
   configs:
-    # Debug simulator builds must stay single-architecture: AstraviaKit only
+    # Debug simulator builds must stay single-architecture: CentfoxKit only
     # produces the host slice, so an x86_64 widget slice cannot import it.
     Debug:
       ONLY_ACTIVE_ARCH: YES
 packages:
-  AstraviaKit:
-    path: AstraviaKit
-  AstraviaRTC:
-    path: AstraviaRTC
+  CentfoxKit:
+    path: CentfoxKit
+  CentfoxRTC:
+    path: CentfoxRTC
 targets:
-  Astravia:
+  Centfox:
     type: application
     platform: iOS
     sources:
-      - path: Astravia
+      - path: Centfox
       - path: Shared
     dependencies:
-      - package: AstraviaKit
-      - package: AstraviaRTC
-      - target: AstraviaWidgets
+      - package: CentfoxKit
+      - package: CentfoxRTC
+      - target: CentfoxWidgets
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.astravia.mobile
-        PRODUCT_NAME: Astravia
+        PRODUCT_BUNDLE_IDENTIFIER: com.centfox.mobile
+        PRODUCT_NAME: Centfox
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        INFOPLIST_FILE: Astravia/Resources/Info.plist
+        INFOPLIST_FILE: Centfox/Resources/Info.plist
         ENABLE_PREVIEWS: YES
         # The SPM WebRTC binary target is linked through @rpath and embedded into
-        # Astravia.app/Frameworks, so the executable needs that search path.
+        # Centfox.app/Frameworks, so the executable needs that search path.
         LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/Frameworks
     info:
-      path: Astravia/Resources/Info.plist
+      path: Centfox/Resources/Info.plist
       properties:
-        CFBundleDisplayName: Astravia
+        CFBundleDisplayName: Centfox
         CFBundleDevelopmentRegion: en
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -68,83 +68,83 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         CFBundleURLTypes:
-          - CFBundleURLName: com.astravia.mobile.pair
+          - CFBundleURLName: com.centfox.mobile.pair
             CFBundleURLSchemes:
-              - astravia
-        NSCameraUsageDescription: Astravia uses the camera to scan the pairing code on your computer and to take photos you send.
-        NSPhotoLibraryUsageDescription: Astravia shows your latest photos in the attach sheet so you can send one with a tap.
-        NSMicrophoneUsageDescription: Astravia uses the microphone while you hold the message field to dictate.
-        NSSpeechRecognitionUsageDescription: Astravia turns what you say into text for your message.
-        NSLocalNetworkUsageDescription: Astravia needs local network access to connect directly to your computer on the same Wi-Fi.
+              - centfox
+        NSCameraUsageDescription: Centfox uses the camera to scan the pairing code on your computer and to take photos you send.
+        NSPhotoLibraryUsageDescription: Centfox shows your latest photos in the attach sheet so you can send one with a tap.
+        NSMicrophoneUsageDescription: Centfox uses the microphone while you hold the message field to dictate.
+        NSSpeechRecognitionUsageDescription: Centfox turns what you say into text for your message.
+        NSLocalNetworkUsageDescription: Centfox needs local network access to connect directly to your computer on the same Wi-Fi.
         NSBonjourServices:
-          - _astravia._tcp
+          - _centfox._tcp
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         NSSupportsLiveActivities: true
         UIBackgroundModes:
           - fetch
         BGTaskSchedulerPermittedIdentifiers:
-          - com.astravia.mobile.refresh
-  AstraviaWidgets:
+          - com.centfox.mobile.refresh
+  CentfoxWidgets:
     type: app-extension
     platform: iOS
     sources:
-      - path: AstraviaWidgets
+      - path: CentfoxWidgets
       - path: Shared
     dependencies:
-      - package: AstraviaKit
+      - package: CentfoxKit
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.astravia.mobile.widgets
-        PRODUCT_NAME: AstraviaWidgets
+        PRODUCT_BUNDLE_IDENTIFIER: com.centfox.mobile.widgets
+        PRODUCT_NAME: CentfoxWidgets
         TARGETED_DEVICE_FAMILY: "1"
-        INFOPLIST_FILE: AstraviaWidgets/Info.plist
+        INFOPLIST_FILE: CentfoxWidgets/Info.plist
     info:
-      path: AstraviaWidgets/Info.plist
+      path: CentfoxWidgets/Info.plist
       properties:
-        CFBundleDisplayName: Astravia
+        CFBundleDisplayName: Centfox
         CFBundleDevelopmentRegion: en
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
-  AstraviaRTCTests:
+  CentfoxRTCTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - path: AstraviaRTC/Tests/AstraviaRTCTests
+      - path: CentfoxRTC/Tests/CentfoxRTCTests
     dependencies:
-      - package: AstraviaRTC
-      - package: AstraviaKit
+      - package: CentfoxRTC
+      - package: CentfoxKit
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.astravia.mobile.rtctests
-        PRODUCT_NAME: AstraviaRTCTests
+        PRODUCT_BUNDLE_IDENTIFIER: com.centfox.mobile.rtctests
+        PRODUCT_NAME: CentfoxRTCTests
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
-  AstraviaUITests:
+  CentfoxUITests:
     type: bundle.ui-testing
     platform: iOS
     sources:
-      - path: AstraviaUITests
+      - path: CentfoxUITests
     dependencies:
-      - target: Astravia
+      - target: Centfox
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.astravia.mobile.uitests
-        PRODUCT_NAME: AstraviaUITests
-        TEST_TARGET_NAME: Astravia
+        PRODUCT_BUNDLE_IDENTIFIER: com.centfox.mobile.uitests
+        PRODUCT_NAME: CentfoxUITests
+        TEST_TARGET_NAME: Centfox
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
 schemes:
-  Astravia:
+  Centfox:
     build:
       targets:
-        Astravia: all
-        AstraviaUITests: [test]
-        AstraviaRTCTests: [test]
+        Centfox: all
+        CentfoxUITests: [test]
+        CentfoxRTCTests: [test]
     test:
       targets:
-        - AstraviaUITests
-        - AstraviaRTCTests
+        - CentfoxUITests
+        - CentfoxRTCTests
       gatherCoverageData: false

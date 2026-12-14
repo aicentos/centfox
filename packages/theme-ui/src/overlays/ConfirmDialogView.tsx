@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import { type JSX, type RefObject, useId } from "react";
-import { cn, OVERLAY_BACKDROP_CLASS, PANEL_SHADOW_CLASS } from "@astravia-org/ui/utils";
+import { cn, OVERLAY_BACKDROP_CLASS, PANEL_SHADOW_CLASS } from "@centfox-org/ui/utils";
 import { ThemeSurface } from "../appearance/ThemeSurface";
 
 export interface ConfirmDialogViewState {

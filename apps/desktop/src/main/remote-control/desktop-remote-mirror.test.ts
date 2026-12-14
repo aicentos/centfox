@@ -1,5 +1,5 @@
-import type { Message } from "@astravia/ai";
-import type { RemoteEventName, RemoteRequest } from "@astravia/remote-control";
+import type { Message } from "@centfox/ai";
+import type { RemoteEventName, RemoteRequest } from "@centfox/remote-control";
 import type {
 	HistoryEntry,
 	PromptAttachmentRef,
@@ -7,7 +7,7 @@ import type {
 	SessionEvent,
 	SessionStateSnapshot,
 	SettingsPatch,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 import { describe, expect, it } from "vitest";
 import type { DesktopSessionHistoryInfo } from "../../shared/session-access.js";
 import type { DesktopConversationSession } from "../conversations/desktop-conversation-service.js";
@@ -22,10 +22,10 @@ interface Emitted {
 	readonly sessionId?: string;
 }
 
-const CONVERSATION_CWD = "/home/me/.astravia/conversation";
+const CONVERSATION_CWD = "/home/me/.centfox/conversation";
 const PROJECT_CWD = "/home/me/project";
-const CONVERSATION_PATH = `${CONVERSATION_CWD}/.astravia/sessions/chat.jsonl`;
-const PROJECT_PATH = `${PROJECT_CWD}/.astravia/sessions/work.jsonl`;
+const CONVERSATION_PATH = `${CONVERSATION_CWD}/.centfox/sessions/chat.jsonl`;
+const PROJECT_PATH = `${PROJECT_CWD}/.centfox/sessions/work.jsonl`;
 
 class FakeRuntime implements RemoteMirrorRuntime {
 	readonly handlers = new Map<string, Set<(event: SessionEvent) => void>>();
@@ -186,7 +186,7 @@ function harness() {
 			listSessions: async (cwd) => entries(cwd),
 			openSession: open,
 			createSession: async (config) => {
-				const path = `${config?.cwd ?? CONVERSATION_CWD}/.astravia/sessions/new.jsonl`;
+				const path = `${config?.cwd ?? CONVERSATION_CWD}/.centfox/sessions/new.jsonl`;
 				runtime.paths.set("rt-new", path);
 				return open(path);
 			},

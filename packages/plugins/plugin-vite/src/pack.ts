@@ -1,32 +1,32 @@
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
-import { listPluginManifestResources, parsePluginManifest, type PluginManifest } from "@astravia-org/plugin-sdk/manifest";
-import { parseAstraviaNpmPluginPackage } from "@astravia-org/plugin-sdk/npm-package";
+import { listPluginManifestResources, parsePluginManifest, type PluginManifest } from "@centfox-org/plugin-sdk/manifest";
+import { parseCentfoxNpmPluginPackage } from "@centfox-org/plugin-sdk/npm-package";
 import { assertPluginPermissionContract } from "./permission-contract.js";
 
-export interface AstraviaPluginPackageFile {
+export interface CentfoxPluginPackageFile {
 	fullPath: string;
 	archivePath: string;
 }
 
-export interface AstraviaPluginPackageResult {
+export interface CentfoxPluginPackageResult {
 	outputPath: string;
 	npmOutputPath?: string;
-	files: AstraviaPluginPackageFile[];
+	files: CentfoxPluginPackageFile[];
 }
 
-export interface CreateAstraviaPluginPackageOptions {
+export interface CreateCentfoxPluginPackageOptions {
 	rootDir?: string;
 	manifestPath?: string;
 	releaseDir?: string;
 	distDir?: string;
-	/** Also write the stable npm distribution artifact `release/astravia-plugin.astraviapkg`. */
+	/** Also write the stable npm distribution artifact `release/centfox-plugin.centfoxpkg`. */
 	npmArchive?: boolean;
 }
 
-export const ASTRAVIA_PLUGIN_PACKAGE_EXTENSION = ".astraviapkg";
-export const ASTRAVIA_NPM_PLUGIN_ARCHIVE_PATH = `release/astravia-plugin${ASTRAVIA_PLUGIN_PACKAGE_EXTENSION}`;
+export const CENTFOX_PLUGIN_PACKAGE_EXTENSION = ".centfoxpkg";
+export const CENTFOX_NPM_PLUGIN_ARCHIVE_PATH = `release/centfox-plugin${CENTFOX_PLUGIN_PACKAGE_EXTENSION}`;
 
 const crcTable = new Uint32Array(256);
 for (let i = 0; i < 256; i += 1) {
@@ -94,9 +94,9 @@ function archivePathFromRoot(rootDir: string, fullPath: string): string {
 	return archivePath;
 }
 
-async function collectFiles(dir: string): Promise<AstraviaPluginPackageFile[]> {
+async function collectFiles(dir: string): Promise<CentfoxPluginPackageFile[]> {
 	const entries = await readdir(dir, { withFileTypes: true });
-	const files: AstraviaPluginPackageFile[] = [];
+	const files: CentfoxPluginPackageFile[] = [];
 	for (const entry of entries) {
 		const fullPath = join(dir, entry.name);
 		if (entry.isDirectory()) {
@@ -108,7 +108,7 @@ async function collectFiles(dir: string): Promise<AstraviaPluginPackageFile[]> {
 	return files;
 }
 
-async function collectPath(path: string): Promise<AstraviaPluginPackageFile[]> {
+async function collectPath(path: string): Promise<CentfoxPluginPackageFile[]> {
 	const info = await stat(path);
 	if (info.isDirectory()) {
 		return collectFiles(path);
@@ -119,7 +119,7 @@ async function collectPath(path: string): Promise<AstraviaPluginPackageFile[]> {
 	return [];
 }
 
-async function createZip(files: AstraviaPluginPackageFile[]): Promise<Buffer> {
+async function createZip(files: CentfoxPluginPackageFile[]): Promise<Buffer> {
 	const localParts: Buffer[] = [];
 	const centralParts: Buffer[] = [];
 	let offset = 0;
@@ -205,9 +205,9 @@ async function collectRuntimeFiles(
 	rootDir: string,
 	manifestPath: string,
 	distDir: string,
-): Promise<AstraviaPluginPackageFile[]> {
+): Promise<CentfoxPluginPackageFile[]> {
 	const pluginManifest = parsePluginManifest(parseJsonObject(await readFile(manifestPath), basename(manifestPath)));
-	const packageFiles = new Map<string, AstraviaPluginPackageFile>();
+	const packageFiles = new Map<string, CentfoxPluginPackageFile>();
 	const addFile = (fullPath: string) => {
 		const resolved = resolve(fullPath);
 		const archivePath = archivePathFromRoot(rootDir, resolved);
@@ -319,9 +319,9 @@ async function collectRuntimeFiles(
 	return [...packageFiles.values()].sort((a, b) => a.archivePath.localeCompare(b.archivePath));
 }
 
-export async function createAstraviaPluginPackage(
-	options: CreateAstraviaPluginPackageOptions = {},
-): Promise<AstraviaPluginPackageResult> {
+export async function createCentfoxPluginPackage(
+	options: CreateCentfoxPluginPackageOptions = {},
+): Promise<CentfoxPluginPackageResult> {
 	const rootDir = resolve(options.rootDir ?? process.cwd());
 	const manifestPath = resolve(rootDir, options.manifestPath ?? "plugin.json");
 	const releaseDir = resolve(rootDir, options.releaseDir ?? "release");
@@ -329,7 +329,7 @@ export async function createAstraviaPluginPackage(
 	const pluginManifest = parsePluginManifest(parseJsonObject(await readFile(manifestPath), basename(manifestPath)));
 	const outputPath = join(
 		releaseDir,
-		`${pluginManifest.id}-${pluginManifest.version}${ASTRAVIA_PLUGIN_PACKAGE_EXTENSION}`,
+		`${pluginManifest.id}-${pluginManifest.version}${CENTFOX_PLUGIN_PACKAGE_EXTENSION}`,
 	);
 	const files = await collectRuntimeFiles(rootDir, manifestPath, distDir);
 	assertPluginPermissionContract(
@@ -342,7 +342,7 @@ export async function createAstraviaPluginPackage(
 	);
 	let npmOutputPath: string | undefined;
 	if (options.npmArchive === true) {
-		const packageManifest = parseAstraviaNpmPluginPackage(
+		const packageManifest = parseCentfoxNpmPluginPackage(
 			parseJsonObject(await readFile(resolve(rootDir, "package.json")), "package.json"),
 		);
 		if (packageManifest.version !== pluginManifest.version) {
@@ -350,15 +350,15 @@ export async function createAstraviaPluginPackage(
 				`npm package version ${packageManifest.version} must match plugin version ${pluginManifest.version}.`,
 			);
 		}
-		if (packageManifest.astravia.pluginId !== pluginManifest.id) {
+		if (packageManifest.centfox.pluginId !== pluginManifest.id) {
 			throw new Error(
-				`npm package plugin id ${packageManifest.astravia.pluginId} must match plugin id ${pluginManifest.id}.`,
+				`npm package plugin id ${packageManifest.centfox.pluginId} must match plugin id ${pluginManifest.id}.`,
 			);
 		}
-		if (packageManifest.astravia.archive !== ASTRAVIA_NPM_PLUGIN_ARCHIVE_PATH) {
-			throw new Error(`npm package archive must be ${ASTRAVIA_NPM_PLUGIN_ARCHIVE_PATH}.`);
+		if (packageManifest.centfox.archive !== CENTFOX_NPM_PLUGIN_ARCHIVE_PATH) {
+			throw new Error(`npm package archive must be ${CENTFOX_NPM_PLUGIN_ARCHIVE_PATH}.`);
 		}
-		npmOutputPath = resolve(rootDir, ASTRAVIA_NPM_PLUGIN_ARCHIVE_PATH);
+		npmOutputPath = resolve(rootDir, CENTFOX_NPM_PLUGIN_ARCHIVE_PATH);
 	}
 
 	await mkdir(releaseDir, { recursive: true });

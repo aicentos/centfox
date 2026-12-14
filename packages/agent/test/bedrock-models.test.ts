@@ -21,8 +21,8 @@
  * 5. **Invalid Signature Format**: Model validates signature format (Anthropic newer models).
  */
 
-import type { AssistantMessage } from "@astravia/ai";
-import { getModels } from "@astravia/ai";
+import type { AssistantMessage } from "@centfox/ai";
+import { getModels } from "@centfox/ai";
 import { describe, expect, it } from "vitest";
 import { Agent } from "../src/index.js";
 import { hasBedrockCredentials } from "./bedrock-utils.js";

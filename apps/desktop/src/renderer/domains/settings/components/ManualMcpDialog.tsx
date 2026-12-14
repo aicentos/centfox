@@ -5,9 +5,9 @@ import {
 	DialogDescription,
 	DialogHeader,
 	DialogTitle,
-} from "@astravia-org/ui";
-import { SegmentedControl } from "@astravia-org/theme-ui/shared";
-import { JsonConfigInputView } from "@astravia-org/theme-ui/settings";
+} from "@centfox-org/ui";
+import { SegmentedControl } from "@centfox-org/theme-ui/shared";
+import { JsonConfigInputView } from "@centfox-org/theme-ui/settings";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { SETTINGS_SECTION } from "../registry";

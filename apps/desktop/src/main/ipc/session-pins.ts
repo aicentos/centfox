@@ -14,10 +14,10 @@ import {
 } from "../conversations/session-pins-store.js";
 
 const CHANNELS = {
-	LIST: "astravia:session-pins:list",
-	SET: "astravia:session-pins:set",
-	FORGET: "astravia:session-pins:forget",
-	IMPORT: "astravia:session-pins:import",
+	LIST: "centfox:session-pins:list",
+	SET: "centfox:session-pins:set",
+	FORGET: "centfox:session-pins:forget",
+	IMPORT: "centfox:session-pins:import",
 } as const;
 
 function asPaths(value: unknown): string[] {

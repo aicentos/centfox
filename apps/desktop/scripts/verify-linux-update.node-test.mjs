@@ -17,25 +17,25 @@ function createAppImage() {
 }
 
 test("verifyLinuxUpdates verifies AppImage size, hash, and embedded block map metadata", async () => {
-	const releaseDir = await mkdtemp(join(tmpdir(), "astravia-linux-update-"));
+	const releaseDir = await mkdtemp(join(tmpdir(), "centfox-linux-update-"));
 	try {
 		const { artifact, blockMap } = createAppImage();
 		const sha512 = createHash("sha512").update(artifact).digest("base64");
 		await Promise.all([
-			writeFile(join(releaseDir, "Astravia-1.2.3.AppImage"), artifact),
+			writeFile(join(releaseDir, "Centfox-1.2.3.AppImage"), artifact),
 			writeFile(
 				join(releaseDir, "latest-linux.yml"),
 				stringify({
 					version: "1.2.3",
 					files: [
 						{
-							url: "Astravia-1.2.3.AppImage",
+							url: "Centfox-1.2.3.AppImage",
 							sha512,
 							size: artifact.length,
 							blockMapSize: blockMap.length,
 						},
 					],
-					path: "Astravia-1.2.3.AppImage",
+					path: "Centfox-1.2.3.AppImage",
 					sha512,
 				}),
 			),
@@ -51,25 +51,25 @@ test("verifyLinuxUpdates verifies AppImage size, hash, and embedded block map me
 });
 
 test("verifyLinuxUpdates accepts a pre-release version like the updater metadata publishes", async () => {
-	const releaseDir = await mkdtemp(join(tmpdir(), "astravia-linux-update-"));
+	const releaseDir = await mkdtemp(join(tmpdir(), "centfox-linux-update-"));
 	try {
 		const { artifact, blockMap } = createAppImage();
 		const sha512 = createHash("sha512").update(artifact).digest("base64");
 		await Promise.all([
-			writeFile(join(releaseDir, "Astravia-1.2.3-4.AppImage"), artifact),
+			writeFile(join(releaseDir, "Centfox-1.2.3-4.AppImage"), artifact),
 			writeFile(
 				join(releaseDir, "latest-linux.yml"),
 				stringify({
 					version: "1.2.3-4",
 					files: [
 						{
-							url: "Astravia-1.2.3-4.AppImage",
+							url: "Centfox-1.2.3-4.AppImage",
 							sha512,
 							size: artifact.length,
 							blockMapSize: blockMap.length,
 						},
 					],
-					path: "Astravia-1.2.3-4.AppImage",
+					path: "Centfox-1.2.3-4.AppImage",
 					sha512,
 				}),
 			),
@@ -85,25 +85,25 @@ test("verifyLinuxUpdates accepts a pre-release version like the updater metadata
 });
 
 test("verifyLinuxUpdates requires every Linux release format from one update manifest", async () => {
-	const releaseDir = await mkdtemp(join(tmpdir(), "astravia-linux-update-"));
+	const releaseDir = await mkdtemp(join(tmpdir(), "centfox-linux-update-"));
 	try {
 		const { artifact: appImage, blockMap } = createAppImage();
 		const deb = Buffer.from("deb-package");
 		const rpm = Buffer.from("rpm-package");
 		const files = [
 			{
-				url: "Astravia-1.2.3.AppImage",
+				url: "Centfox-1.2.3.AppImage",
 				sha512: createHash("sha512").update(appImage).digest("base64"),
 				size: appImage.length,
 				blockMapSize: blockMap.length,
 			},
 			{
-				url: "astravia_1.2.3_amd64.deb",
+				url: "centfox_1.2.3_amd64.deb",
 				sha512: createHash("sha512").update(deb).digest("base64"),
 				size: deb.length,
 			},
 			{
-				url: "astravia-1.2.3.x86_64.rpm",
+				url: "centfox-1.2.3.x86_64.rpm",
 				sha512: createHash("sha512").update(rpm).digest("base64"),
 				size: rpm.length,
 			},
@@ -136,25 +136,25 @@ test("verifyLinuxUpdates requires every Linux release format from one update man
 });
 
 test("verifyLinuxUpdates rejects a release manifest that omits a native Linux format", async () => {
-	const releaseDir = await mkdtemp(join(tmpdir(), "astravia-linux-update-"));
+	const releaseDir = await mkdtemp(join(tmpdir(), "centfox-linux-update-"));
 	try {
 		const { artifact, blockMap } = createAppImage();
 		const sha512 = createHash("sha512").update(artifact).digest("base64");
 		await Promise.all([
-			writeFile(join(releaseDir, "Astravia-1.2.3.AppImage"), artifact),
+			writeFile(join(releaseDir, "Centfox-1.2.3.AppImage"), artifact),
 			writeFile(
 				join(releaseDir, "latest-linux.yml"),
 				stringify({
 					version: "1.2.3",
 					files: [
 						{
-							url: "Astravia-1.2.3.AppImage",
+							url: "Centfox-1.2.3.AppImage",
 							sha512,
 							size: artifact.length,
 							blockMapSize: blockMap.length,
 						},
 					],
-					path: "Astravia-1.2.3.AppImage",
+					path: "Centfox-1.2.3.AppImage",
 					sha512,
 				}),
 			),
@@ -170,18 +170,18 @@ test("verifyLinuxUpdates rejects a release manifest that omits a native Linux fo
 });
 
 test("verifyLinuxUpdates rejects metadata whose hash does not match the AppImage", async () => {
-	const releaseDir = await mkdtemp(join(tmpdir(), "astravia-linux-update-"));
+	const releaseDir = await mkdtemp(join(tmpdir(), "centfox-linux-update-"));
 	try {
 		const { artifact, blockMap } = createAppImage();
 		await Promise.all([
-			writeFile(join(releaseDir, "Astravia-1.2.3.AppImage"), artifact),
+			writeFile(join(releaseDir, "Centfox-1.2.3.AppImage"), artifact),
 			writeFile(
 				join(releaseDir, "latest-linux.yml"),
 				stringify({
 					version: "1.2.3",
 					files: [
 						{
-							url: "Astravia-1.2.3.AppImage",
+							url: "Centfox-1.2.3.AppImage",
 							sha512: "invalid",
 							size: artifact.length,
 							blockMapSize: blockMap.length,

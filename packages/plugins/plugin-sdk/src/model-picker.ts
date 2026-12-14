@@ -62,7 +62,7 @@ export function ModelPicker(props: PluginModelPickerProps): ReactElement {
 	// 插件侧只看到一片空白。这里给出能定位问题的错误（需要哪个宿主版本）。
 	if (!host) {
 		throw new Error(
-			"Astravia plugin host does not provide a model picker; a newer Desktop is required (Plugin API ^2.10.0)",
+			"Centfox plugin host does not provide a model picker; a newer Desktop is required (Plugin API ^2.10.0)",
 		);
 	}
 	return createElement(host, props);

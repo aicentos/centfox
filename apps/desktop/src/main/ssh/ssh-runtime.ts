@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { getAstraviaHomePath } from "@astravia/action-rpc";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
 import {
 	buildControlPath,
 	createNodeSshProcessRunner,
@@ -9,7 +9,7 @@ import {
 	SshConnectionManager,
 	type SshConnectionStatus,
 	type SshHost,
-} from "@astravia/ssh-transport";
+} from "@centfox/ssh-transport";
 import { readConfigSync } from "../config/desktop-config-store.js";
 import { getAppLogger } from "../logger.js";
 import { resolveAskpassEnvironment } from "./askpass-runtime.js";
@@ -24,7 +24,7 @@ let manager: SshConnectionManager | undefined;
  * ControlMaster socket 的存放目录。
  *
  * 这是个 Unix domain socket 路径，`sun_path` 在 macOS 上只有 104 字节。优先放在
- * Astravia 主目录下（通常很短），但用户的家目录可能很长——例如域账号或中文用户名——
+ * Centfox 主目录下（通常很短），但用户的家目录可能很长——例如域账号或中文用户名——
  * 那时退回 `/tmp`。两者都超长时 buildControlPath 会抛，让失败在连接前就暴露出来，
  * 而不是变成一次原因完全看不出的连接超时。
  *
@@ -34,7 +34,7 @@ let manager: SshConnectionManager | undefined;
  */
 function resolveControlDirectory(): string | undefined {
 	if (process.platform === "win32") return undefined;
-	const candidates = [join(getAstraviaHomePath(), "ssh"), join(tmpdir(), "astravia-ssh")];
+	const candidates = [join(getCentfoxHomePath(), "ssh"), join(tmpdir(), "centfox-ssh")];
 	for (const candidate of candidates) {
 		try {
 			mkdirSync(candidate, { recursive: true, mode: 0o700 });

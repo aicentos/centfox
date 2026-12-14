@@ -8,19 +8,9 @@
 
 name: im-gateway
 
+# Centfox: 一期停用自动触发（仅保留手动 workflow_dispatch），避免改动 main / 烧 Actions 分钟数。
 on:
-  push:
-    branches:
-      - "**"
-    paths:
-      - "apps/im-gateway/**"
-      - "openspec/changes/add-im-gateway-feishu/**"
-      - ".github/workflows/im-gateway.yml"
-  pull_request:
-    paths:
-      - "apps/im-gateway/**"
-      - "openspec/changes/add-im-gateway-feishu/**"
-      - ".github/workflows/im-gateway.yml"
+  workflow_dispatch:
 
 jobs:
   build-test:

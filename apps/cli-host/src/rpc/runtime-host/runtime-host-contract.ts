@@ -1,16 +1,16 @@
 import type {
 	CodingAgentBootstrap,
 	CodingAgentExtensionCompatibilityAssessment,
-} from "@astravia/coding-agent/bootstrap";
+} from "@centfox/coding-agent/bootstrap";
 import type {
 	CodingAgentRuntimeComposition,
 	CodingAgentRuntimeCompositionOptions,
-} from "@astravia/coding-agent/composition";
-import type { CodingAgentHtmlExportRuntime } from "@astravia/coding-agent/export-html";
-import type { CodingAgentHistoricalSessionMigrationIncompatible } from "@astravia/coding-agent/historical-sessions";
-import type { RpcSessionCapabilities } from "@astravia/coding-agent/rpc";
-import type { RuntimeHostSession, RuntimeSessionCatalog } from "@astravia/runtime-core";
-import type { FileConversationOwnershipManagerOptions } from "@astravia/runtime-node/conversation";
+} from "@centfox/coding-agent/composition";
+import type { CodingAgentHtmlExportRuntime } from "@centfox/coding-agent/export-html";
+import type { CodingAgentHistoricalSessionMigrationIncompatible } from "@centfox/coding-agent/historical-sessions";
+import type { RpcSessionCapabilities } from "@centfox/coding-agent/rpc";
+import type { RuntimeHostSession, RuntimeSessionCatalog } from "@centfox/runtime-core";
+import type { FileConversationOwnershipManagerOptions } from "@centfox/runtime-node/conversation";
 import type { CreateCliCodingAgentBootstrapOptions } from "../../coding-agent-bootstrap.js";
 import type { CliPrintSessionAdapter } from "../../print-session-adapter.js";
 

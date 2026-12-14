@@ -1,4 +1,4 @@
-import { ScheduleExecutionTabPanelView } from "@astravia-org/theme-ui/activity";
+import { ScheduleExecutionTabPanelView } from "@centfox-org/theme-ui/activity";
 import { useScheduleExecutionTabPanelModel } from "../hooks/useScheduleExecutionTabPanelModel";
 
 interface ScheduleExecutionTabPanelProps {

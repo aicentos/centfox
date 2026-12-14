@@ -20,7 +20,7 @@ const listSessions = vi.fn<(cwd: string) => Promise<SessionInfo[]>>();
 vi.stubGlobal(
 	"window",
 	Object.assign(globalThis.window, {
-		astravia: {
+		centfox: {
 			config: {
 				get: async () => ({ projects: [], archivedProjects: [], defaultConversationCwd: "" }),
 				onProjectsChanged: () => () => {},

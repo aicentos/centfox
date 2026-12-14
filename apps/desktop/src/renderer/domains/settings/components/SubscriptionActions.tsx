@@ -1,4 +1,4 @@
-import { SubscriptionActionsView } from "@astravia-org/theme-ui/settings";
+import { SubscriptionActionsView } from "@centfox-org/theme-ui/settings";
 import { useSubscriptionCardsModel } from "./useSubscriptionCardsModel";
 
 export function SubscriptionActions(): JSX.Element {

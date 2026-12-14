@@ -1,7 +1,7 @@
-import type { AgentMessage } from "@astravia/agent-core";
-import type { Message } from "@astravia/ai";
-import type { RuntimeMessageEnvelope } from "@astravia/runtime-core";
-import type { ModelCallContextTransformationInput } from "@astravia/runtime-core/kernel";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { Message } from "@centfox/ai";
+import type { RuntimeMessageEnvelope } from "@centfox/runtime-core";
+import type { ModelCallContextTransformationInput } from "@centfox/runtime-core/kernel";
 import { convertToLlm, createCustomMessage } from "../../model-context/index.js";
 import type { CodingAgentContextRuntimeOptions, CodingAgentPinnedModelContext } from "../../runtime-contracts/index.js";
 import { estimateContextTokens, microcompact, reduceContextByPressure, resolveContextPressure } from "../index.js";

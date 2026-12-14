@@ -66,7 +66,7 @@ const emptyInputSchema = defineCapabilityInputSchema(Type.Object({}, { additiona
 
 export const DOMAIN_STORAGE_USAGE_CAPABILITIES = {
 	SCAN: defineCapability<Record<string, never>, StorageUsageScan>({
-		id: "cap.domain.astravia.storage-usage.scan",
+		id: "cap.domain.centfox.storage-usage.scan",
 		kind: "query",
 		layer: CAPABILITY_LAYERS.DOMAIN,
 		version: 1,
@@ -74,7 +74,7 @@ export const DOMAIN_STORAGE_USAGE_CAPABILITIES = {
 		output: defineCapabilityOutputSchema(scanType, { clean: true }),
 	}),
 	GET_LAST_SCAN: defineCapability<Record<string, never>, StorageUsageScan | null>({
-		id: "cap.domain.astravia.storage-usage.last-scan.get",
+		id: "cap.domain.centfox.storage-usage.last-scan.get",
 		kind: "query",
 		layer: CAPABILITY_LAYERS.DOMAIN,
 		version: 1,
@@ -83,7 +83,7 @@ export const DOMAIN_STORAGE_USAGE_CAPABILITIES = {
 	}),
 	/** 只接受最近一次扫描给出的条目 id，不接受路径。 */
 	CLEAN: defineCapability<StorageUsageCleanInput, StorageUsageCleanResult>({
-		id: "cap.domain.astravia.storage-usage.clean",
+		id: "cap.domain.centfox.storage-usage.clean",
 		kind: "command",
 		layer: CAPABILITY_LAYERS.DOMAIN,
 		version: 1,

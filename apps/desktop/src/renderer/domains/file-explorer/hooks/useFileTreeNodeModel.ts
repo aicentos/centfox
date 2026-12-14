@@ -2,7 +2,7 @@ import type {
 	FileExplorerDragEntry,
 	FileExplorerSelectOptions,
 	FileTreeNodeViewProps,
-} from "@astravia-org/theme-ui/file-explorer";
+} from "@centfox-org/theme-ui/file-explorer";
 import { type FsEntry, fileContextMenuAtom, renamingPathAtom } from "@shared/store/atoms";
 import { useAtom } from "jotai";
 import { useCallback } from "react";

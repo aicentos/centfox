@@ -1,5 +1,5 @@
-import type { ThinkingLevel } from "@astravia/agent-core";
-import { modelsAreEqual } from "@astravia/ai";
+import type { ThinkingLevel } from "@centfox/agent-core";
+import { modelsAreEqual } from "@centfox/ai";
 import chalk from "chalk";
 import { minimatch } from "minimatch";
 import type { CodingAgentModelCatalogView } from "../model-contracts.js";

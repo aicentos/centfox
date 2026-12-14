@@ -16,7 +16,7 @@ import type {
 	TreeToolInput as NodeTreeToolInput,
 	TruncationResult as NodeTruncationResult,
 	WriteToolInput as NodeWriteToolInput,
-} from "@astravia/runtime-node/coding";
+} from "@centfox/runtime-node/coding";
 import { describe, expectTypeOf, it } from "vitest";
 import type {
 	BashToolDetails as ExtensionBashToolDetails,

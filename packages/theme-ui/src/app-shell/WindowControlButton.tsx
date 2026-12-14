@@ -1,7 +1,7 @@
 import { forwardRef, type JSX } from "react";
-import type { WindowControlButtonProps, WindowControlKind } from "@astravia-org/theme-sdk/app-shell";
-import { ButtonGroupItem } from "@astravia-org/ui/button-group";
-import { cn } from "@astravia-org/ui/utils";
+import type { WindowControlButtonProps, WindowControlKind } from "@centfox-org/theme-sdk/app-shell";
+import { ButtonGroupItem } from "@centfox-org/ui/button-group";
+import { cn } from "@centfox-org/ui/utils";
 
 /** 与界面其余图标同为 Solar 线性；形状沿用 Windows 的约定：横线、方框、叠放的两个方框、叉。 */
 const WINDOW_CONTROL_ICONS: Record<WindowControlKind, string> = {

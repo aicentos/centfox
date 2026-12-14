@@ -1,1 +1,1 @@
-export * from "@astravia/runtime-mcp/config";
+export * from "@centfox/runtime-mcp/config";

@@ -38,8 +38,8 @@ export function useOpenMarketplaceData() {
 		(force: boolean) =>
 			run(() =>
 				force
-					? window.astravia.abilities.refreshOpenMarketplaces()
-					: window.astravia.abilities.listOpenMarketplaces(),
+					? window.centfox.abilities.refreshOpenMarketplaces()
+					: window.centfox.abilities.listOpenMarketplaces(),
 			),
 		[run],
 	);
@@ -47,8 +47,8 @@ export function useOpenMarketplaceData() {
 	const refreshSource = useCallback(
 		async (id: string): Promise<void> => {
 			await run(async () => {
-				await window.astravia.abilities.refreshMarketplaceSource(id);
-				return window.astravia.abilities.listOpenMarketplaces();
+				await window.centfox.abilities.refreshMarketplaceSource(id);
+				return window.centfox.abilities.listOpenMarketplaces();
 			});
 		},
 		[run],
@@ -57,10 +57,10 @@ export function useOpenMarketplaceData() {
 	const addSource = useCallback(
 		async (input: AddMarketplaceSourceInput): Promise<void> => {
 			await run(async () => {
-				const source = await window.astravia.abilities.addMarketplaceSource(input);
+				const source = await window.centfox.abilities.addMarketplaceSource(input);
 				// A valid source remains configured when syncing fails, so the user can retry it.
-				await window.astravia.abilities.refreshMarketplaceSource(source.id);
-				return window.astravia.abilities.listOpenMarketplaces();
+				await window.centfox.abilities.refreshMarketplaceSource(source.id);
+				return window.centfox.abilities.listOpenMarketplaces();
 			});
 		},
 		[run],
@@ -69,10 +69,10 @@ export function useOpenMarketplaceData() {
 	const updateSource = useCallback(
 		async (id: string, input: UpdateMarketplaceSourceInput): Promise<void> => {
 			await run(async () => {
-				await window.astravia.abilities.updateMarketplaceSource(id, input);
+				await window.centfox.abilities.updateMarketplaceSource(id, input);
 				if (input.ref !== undefined || input.enabled === true)
-					await window.astravia.abilities.refreshMarketplaceSource(id);
-				return window.astravia.abilities.listOpenMarketplaces();
+					await window.centfox.abilities.refreshMarketplaceSource(id);
+				return window.centfox.abilities.listOpenMarketplaces();
 			});
 		},
 		[run],
@@ -81,8 +81,8 @@ export function useOpenMarketplaceData() {
 	const removeSource = useCallback(
 		async (id: string): Promise<void> => {
 			await run(async () => {
-				await window.astravia.abilities.removeMarketplaceSource(id);
-				return window.astravia.abilities.listOpenMarketplaces();
+				await window.centfox.abilities.removeMarketplaceSource(id);
+				return window.centfox.abilities.listOpenMarketplaces();
 			});
 		},
 		[run],
@@ -91,8 +91,8 @@ export function useOpenMarketplaceData() {
 	const clearCredential = useCallback(
 		async (id: string): Promise<void> => {
 			await run(async () => {
-				await window.astravia.abilities.clearMarketplaceSourceCredential(id);
-				return window.astravia.abilities.listOpenMarketplaces();
+				await window.centfox.abilities.clearMarketplaceSourceCredential(id);
+				return window.centfox.abilities.listOpenMarketplaces();
 			});
 		},
 		[run],
@@ -100,7 +100,7 @@ export function useOpenMarketplaceData() {
 
 	useEffect(() => {
 		mounted.current = true;
-		const unsubscribe = window.astravia.abilities.onOpenMarketplacesUpdated(() => {
+		const unsubscribe = window.centfox.abilities.onOpenMarketplacesUpdated(() => {
 			if (active.current > 0) pendingUpdate.current = true;
 			else void load(false).catch(() => undefined);
 		});

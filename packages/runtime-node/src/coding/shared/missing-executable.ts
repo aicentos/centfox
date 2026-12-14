@@ -1,4 +1,4 @@
-import type { CodingToolExecutable } from "@astravia/runtime-tools/coding";
+import type { CodingToolExecutable } from "@centfox/runtime-tools/coding";
 
 interface MissingExecutableGuidance {
 	readonly displayName: string;
@@ -31,6 +31,6 @@ export function formatMissingCodingToolError(tool: CodingToolExecutable): string
 	return (
 		`${displayName} is not available and could not be downloaded ` +
 		`(automatic download from GitHub Releases failed, which usually means github.com is not reachable from this machine). ` +
-		`Install it manually and restart Astravia — ${installCommands}.`
+		`Install it manually and restart Centfox — ${installCommands}.`
 	);
 }

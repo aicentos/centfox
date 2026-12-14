@@ -14,10 +14,15 @@ let context: TelemetryContext | null = null;
 let initialized = false;
 let posthogClient: PostHog | null = null;
 
+// Centfox 默认完全关闭遥测：不依赖构建期是否注入 PostHog/Sentry key，
+// 即使环境里存在 CENTFOX_POSTHOG_KEY / CENTFOX_SENTRY_DSN 也不启用。
+// 重新开启需改这里并补用户开关，不要只靠注入 key。
+const CENTFOX_TELEMETRY_ENABLED = false;
+
 export function initializeMainTelemetry(options: { enabled: boolean }): void {
-	if (initialized || !options.enabled) return;
-	const posthogKey = readEnv("ASTRAVIA_POSTHOG_KEY");
-	const sentryEnabled = readEnv("ASTRAVIA_SENTRY_DSN") !== undefined;
+	if (!CENTFOX_TELEMETRY_ENABLED || initialized || !options.enabled) return;
+	const posthogKey = readEnv("CENTFOX_POSTHOG_KEY");
+	const sentryEnabled = readEnv("CENTFOX_SENTRY_DSN") !== undefined;
 	if (!posthogKey && !sentryEnabled) return;
 	initialized = true;
 	initializeMainErrorMonitoring();
@@ -25,7 +30,7 @@ export function initializeMainTelemetry(options: { enabled: boolean }): void {
 	if (posthogKey) {
 		try {
 			posthogClient = new PostHog(posthogKey, {
-				host: readEnv("ASTRAVIA_POSTHOG_HOST") ?? DEFAULT_POSTHOG_HOST,
+				host: readEnv("CENTFOX_POSTHOG_HOST") ?? DEFAULT_POSTHOG_HOST,
 				enableExceptionAutocapture: false,
 				flushInterval: 10_000,
 				privacyMode: true,

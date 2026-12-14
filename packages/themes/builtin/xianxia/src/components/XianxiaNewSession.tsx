@@ -1,10 +1,10 @@
-import { cn } from "@astravia-org/ui";
-import { useThemeSurface } from "@astravia-org/theme-sdk";
+import { cn } from "@centfox-org/ui";
+import { useThemeSurface } from "@centfox-org/theme-sdk";
 import type {
 	NewSessionSkillBadgeRowProps,
 	NewSessionSkillItem,
-} from "@astravia-org/theme-ui";
-import { ThemeSurface, useHorizontalDragScroll } from "@astravia-org/theme-ui";
+} from "@centfox-org/theme-ui";
+import { ThemeSurface, useHorizontalDragScroll } from "@centfox-org/theme-ui";
 import type { JSX } from "react";
 import { xianxiaAssets } from "../assets";
 

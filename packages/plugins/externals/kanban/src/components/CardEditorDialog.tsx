@@ -1,4 +1,4 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
+import { useTranslation } from "@centfox-org/plugin-sdk";
 import {
 	Button,
 	cn,
@@ -8,7 +8,7 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@astravia-org/ui";
+} from "@centfox-org/ui";
 import { useEffect, useRef, useState, type JSX } from "react";
 import { BoardModelPicker } from "./BoardModelPicker";
 import { ProjectPicker } from "./ProjectPicker";
@@ -108,7 +108,7 @@ export function CardEditorDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent data-astravia-plugin-root="kanban" className="max-w-xl">
+			<DialogContent data-centfox-plugin-root="kanban" className="max-w-xl">
 				<DialogHeader>
 					<DialogTitle>{t(card ? "editor.editTitle" : "editor.newTitle")}</DialogTitle>
 					<DialogDescription>{t("editor.description")}</DialogDescription>

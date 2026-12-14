@@ -5,13 +5,13 @@ import {
 	type CodingAgentSessionExecutionEnvironmentFactory,
 	createIsolatedCodingAgentRuntimeHostSession,
 	createCodingAgentRuntimeComposition as createRuntimeComposition,
-} from "@astravia/coding-agent/composition";
-import { getAgentDir } from "@astravia/coding-agent/config";
-import { detectWorkspaceFacts, probeWorkspaceSignals } from "@astravia/coding-agent/model-context";
-import { SettingsRuntime } from "@astravia/coding-agent/settings";
-import type { RuntimeHostSession } from "@astravia/runtime-core";
-import { nodeWorkspaceFactsFileSource } from "@astravia/runtime-node/coding";
-import { createFileConversationPersistence } from "@astravia/runtime-node/conversation";
+} from "@centfox/coding-agent/composition";
+import { getAgentDir } from "@centfox/coding-agent/config";
+import { detectWorkspaceFacts, probeWorkspaceSignals } from "@centfox/coding-agent/model-context";
+import { SettingsRuntime } from "@centfox/coding-agent/settings";
+import type { RuntimeHostSession } from "@centfox/runtime-core";
+import { nodeWorkspaceFactsFileSource } from "@centfox/runtime-node/coding";
+import { createFileConversationPersistence } from "@centfox/runtime-node/conversation";
 import {
 	createCliCodingAgentSessionExecutionEnvironmentFactory,
 	createCliCodingAgentToolEnvironmentFactory,

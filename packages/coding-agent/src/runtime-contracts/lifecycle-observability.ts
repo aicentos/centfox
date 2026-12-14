@@ -1,5 +1,5 @@
-import type { SessionEndCause } from "@astravia/ecosystem-adapter";
-import { defineRuntimeObservation, type RuntimeObservationFailure } from "@astravia/runtime-core";
+import type { SessionEndCause } from "@centfox/ecosystem-adapter";
+import { defineRuntimeObservation, type RuntimeObservationFailure } from "@centfox/runtime-core";
 
 export interface CodingAgentLifecycleIssueObservation {
 	readonly operation: "session-end-hook";

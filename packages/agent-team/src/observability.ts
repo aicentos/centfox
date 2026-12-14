@@ -1,9 +1,9 @@
-import type { RuntimeSessionExecutionObservation } from "@astravia/runtime-core";
+import type { RuntimeSessionExecutionObservation } from "@centfox/runtime-core";
 import {
 	defineRuntimeObservation,
 	type RuntimeObservationFailure,
 	type RuntimeObservationPublisher,
-} from "@astravia/runtime-core/observation";
+} from "@centfox/runtime-core/observation";
 
 export interface TeamObservationCorrelation {
 	readonly teamId: string;

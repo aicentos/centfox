@@ -162,7 +162,7 @@ describe("useActivityTabMaximize", () => {
 	// 结果整个应用进全屏、侧边栏和标题栏全没，窗口尺寸也不受自己控。
 	it("铺满不去动宿主窗口的全屏状态", () => {
 		const toggleFullScreen = vi.fn(async () => true);
-		(window as unknown as { astravia?: unknown }).astravia = {
+		(window as unknown as { centfox?: unknown }).centfox = {
 			window: {
 				isFullScreen: async () => false,
 				toggleFullScreen,
@@ -181,7 +181,7 @@ describe("useActivityTabMaximize", () => {
 			});
 			expect(toggleFullScreen).not.toHaveBeenCalled();
 		} finally {
-			delete (window as unknown as { astravia?: unknown }).astravia;
+			delete (window as unknown as { centfox?: unknown }).centfox;
 		}
 	});
 });

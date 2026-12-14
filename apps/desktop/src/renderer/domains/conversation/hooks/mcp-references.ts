@@ -83,7 +83,7 @@ export function loadMcpTools(
 	const cached = toolCache.get(key);
 	if (cached) return cached.promise;
 	const entry: { promise: Promise<readonly McpAvailableTool[]>; tools?: readonly McpAvailableTool[] } = {
-		promise: window.astravia.mcp.listTools(server.name, cwd).then(
+		promise: window.centfox.mcp.listTools(server.name, cwd).then(
 			(tools) => {
 				entry.tools = tools;
 				return tools;

@@ -6,7 +6,7 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 	cn,
-} from "@astravia-org/ui";
+} from "@centfox-org/ui";
 import { SettingsAiAssistButtonView } from "./SettingsAiAssistButtonView";
 import { useWindowActive } from "../shared/useWindowActive";
 

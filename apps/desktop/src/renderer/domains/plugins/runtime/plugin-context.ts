@@ -1,4 +1,4 @@
-import type { PluginContext, PluginSecretsApi } from "@astravia-org/plugin-sdk";
+import type { PluginContext, PluginSecretsApi } from "@centfox-org/plugin-sdk";
 import type { InstalledPlugin } from "@preload/api";
 import { defaultAgentModeAtom } from "@shared/store/atoms";
 import { getDefaultStore } from "jotai";

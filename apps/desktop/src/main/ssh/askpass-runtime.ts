@@ -1,4 +1,4 @@
-import { buildAskpassEnvironment } from "@astravia/ssh-transport";
+import { buildAskpassEnvironment } from "@centfox/ssh-transport";
 import { app } from "electron";
 import { getDesktopCredentialVault } from "../credentials/desktop-credential-vault.js";
 import { getAppLogger } from "../logger.js";
@@ -90,9 +90,9 @@ export async function resolveAskpassEnvironment(
 		if (!askpass) return undefined;
 		return {
 			...buildAskpassEnvironment(askpass, process.env.DISPLAY),
-			ASTRAVIA_ASKPASS_SOCKET: channel.socketPath,
-			ASTRAVIA_ASKPASS_TOKEN: channel.token,
-			ASTRAVIA_ASKPASS_HOST: hostId,
+			CENTFOX_ASKPASS_SOCKET: channel.socketPath,
+			CENTFOX_ASKPASS_TOKEN: channel.token,
+			CENTFOX_ASKPASS_HOST: hostId,
 		};
 	} catch (error) {
 		// 准备失败就退回「没有 askpass」的状态：免密主机照常能连，需要交互的会失败并

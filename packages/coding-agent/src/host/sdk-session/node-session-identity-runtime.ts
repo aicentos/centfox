@@ -3,7 +3,7 @@ import {
 	FileConversationRuntimeSessionCatalog,
 	resolveConversationFilePath,
 	resolveSessionIdFromPath,
-} from "@astravia/runtime-node/conversation";
+} from "@centfox/runtime-node/conversation";
 import type {
 	CodingAgentSdkSessionCatalogContext,
 	CodingAgentSdkSessionIdentityRuntime,

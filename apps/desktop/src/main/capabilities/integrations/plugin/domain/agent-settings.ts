@@ -4,7 +4,7 @@ import {
 	DOMAIN_AGENT_SETTINGS_CAPABILITIES,
 	type ImageGenerationSettings,
 	type ImageGenerationSettingsUpdate,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 import type { PluginCapabilitySessionAccess } from "../types.js";
 
 export const pluginAgentSettingsMethods = {

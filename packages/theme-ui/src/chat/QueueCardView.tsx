@@ -1,4 +1,4 @@
-import { ButtonGroup, ButtonGroupItem } from "@astravia-org/ui/button-group";
+import { ButtonGroup, ButtonGroupItem } from "@centfox-org/ui/button-group";
 import { Reorder, useDragControls } from "motion/react";
 import type { JSX } from "react";
 

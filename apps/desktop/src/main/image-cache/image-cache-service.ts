@@ -1,6 +1,6 @@
 import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { getAstraviaHomePath } from "@astravia/action-rpc";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
 import type {
 	PersistedImageResult,
 	PersistedTextResult,
@@ -31,7 +31,7 @@ export interface ImageCacheDependencies {
 }
 
 const DEFAULT_DEPENDENCIES: ImageCacheDependencies = {
-	cacheRoot: join(getAstraviaHomePath(), "image-cache"),
+	cacheRoot: join(getCentfoxHomePath(), "image-cache"),
 	mkdir,
 	readFile,
 	readdir,

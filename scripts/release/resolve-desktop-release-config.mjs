@@ -1,6 +1,5 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { OPEN_SOURCE_UPDATE_CHANNEL_URL } from "../../apps/desktop/scripts/resolve-update-publish-config.mjs";
 
 /**
  * Resolve desktop-release configuration.
@@ -98,12 +97,12 @@ export function resolveDesktopReleaseConfig(request = {}) {
 		return firstExplicit(inputValue, ...varValues) || fallback;
 	};
 
-	const releaseTarget = pick("release_target", "ASTRAVIA_RELEASE_TARGET", "github");
+	const releaseTarget = pick("release_target", "CENTFOX_RELEASE_TARGET", "github");
 	if (!RELEASE_TARGETS.has(releaseTarget)) {
 		throw new Error(`release_target must be github or r2 (received ${JSON.stringify(releaseTarget)})`);
 	}
 	const configuredCloudEnabled = parseFlag(
-		pick("cloud_enabled", "ASTRAVIA_CLOUD_ENABLED"),
+		pick("cloud_enabled", "CENTFOX_CLOUD_ENABLED"),
 		"cloud_enabled",
 	);
 	const cloudEnabled = configuredCloudEnabled || (releaseTarget === "github" ? "false" : "true");
@@ -113,9 +112,9 @@ export function resolveDesktopReleaseConfig(request = {}) {
 	if (releaseTarget === "r2" && cloudEnabled !== "true") {
 		throw new Error("R2 can only publish the commercial build (cloud_enabled=true)");
 	}
-	const speechInput = parseFlag(pick("speech_input", "ASTRAVIA_SPEECH_INPUT_ENABLED"), "speech_input");
+	const speechInput = parseFlag(pick("speech_input", "CENTFOX_SPEECH_INPUT_ENABLED"), "speech_input");
 
-	const channel = pick("channel", "ASTRAVIA_RELEASE_CHANNEL", "default");
+	const channel = pick("channel", "CENTFOX_RELEASE_CHANNEL", "default");
 	if (!CHANNELS.has(channel)) {
 		throw new Error(`channel must be default, stable, or test (received ${JSON.stringify(channel)})`);
 	}
@@ -125,7 +124,7 @@ export function resolveDesktopReleaseConfig(request = {}) {
 	if (eventName !== "workflow_dispatch" && channel === "test") {
 		throw new Error("the test channel is only available through workflow_dispatch");
 	}
-	const buildVersion = pick("build_version", "ASTRAVIA_TEST_BUILD_VERSION");
+	const buildVersion = pick("build_version", "CENTFOX_TEST_BUILD_VERSION");
 	if (buildVersion && channel !== "test") {
 		throw new Error("build_version is only allowed for the test channel");
 	}
@@ -136,32 +135,32 @@ export function resolveDesktopReleaseConfig(request = {}) {
 		(eventName === "push" && refType === "tag") ||
 		(eventName === "workflow_dispatch" && (channel === "test" || channel === "stable"));
 
-	const serverUrl = cloudEnabled === "true" ? pick("server_url", "ASTRAVIA_SERVER_URL") : "";
-	const siteUrl = cloudEnabled === "true" ? pick("site_url", "ASTRAVIA_SITE_URL") : "";
-	const marketplaceRepository = pick("marketplace_repository", "ASTRAVIA_OPEN_MARKETPLACE_REPOSITORY");
-	const marketplaceRef = pick("marketplace_ref", "ASTRAVIA_OPEN_MARKETPLACE_REF");
-	const tenant = pick("tenant", "ASTRAVIA_TENANT");
+	const serverUrl = cloudEnabled === "true" ? pick("server_url", "CENTFOX_SERVER_URL") : "";
+	const siteUrl = cloudEnabled === "true" ? pick("site_url", "CENTFOX_SITE_URL") : "";
+	const marketplaceRepository = pick("marketplace_repository", "CENTFOX_OPEN_MARKETPLACE_REPOSITORY");
+	const marketplaceRef = pick("marketplace_ref", "CENTFOX_OPEN_MARKETPLACE_REF");
+	const tenant = pick("tenant", "CENTFOX_TENANT");
 	const notes = acceptInputs ? normalizeToken(inputs.notes).replaceAll(/\s+/g, " ") : "";
 
-	let updateUrl = pick("update_url", "ASTRAVIA_UPDATE_URL");
-	let r2Bucket = pick("r2_bucket", "ASTRAVIA_R2_BUCKET");
-	let r2Prefix = pick("r2_prefix", "ASTRAVIA_R2_PREFIX");
+	let updateUrl = pick("update_url", "CENTFOX_UPDATE_URL");
+	let r2Bucket = pick("r2_bucket", "CENTFOX_R2_BUCKET");
+	let r2Prefix = pick("r2_prefix", "CENTFOX_R2_PREFIX");
 
 	if (channel === "test") {
-		updateUrl = firstExplicit(acceptInputs ? inputs.update_url : "", vars.ASTRAVIA_UPDATE_URL_TEST, replaceLastPathSegment(updateUrl, "test"), updateUrl);
-		r2Prefix = firstExplicit(acceptInputs ? inputs.r2_prefix : "", vars.ASTRAVIA_R2_PREFIX_TEST, replaceLastPathSegment(r2Prefix, "test"), r2Prefix);
+		updateUrl = firstExplicit(acceptInputs ? inputs.update_url : "", vars.CENTFOX_UPDATE_URL_TEST, replaceLastPathSegment(updateUrl, "test"), updateUrl);
+		r2Prefix = firstExplicit(acceptInputs ? inputs.r2_prefix : "", vars.CENTFOX_R2_PREFIX_TEST, replaceLastPathSegment(r2Prefix, "test"), r2Prefix);
 	} else if (channel === "stable") {
-		updateUrl = firstExplicit(acceptInputs ? inputs.update_url : "", vars.ASTRAVIA_UPDATE_URL_STABLE, updateUrl);
-		r2Prefix = firstExplicit(acceptInputs ? inputs.r2_prefix : "", vars.ASTRAVIA_R2_PREFIX_STABLE, r2Prefix);
+		updateUrl = firstExplicit(acceptInputs ? inputs.update_url : "", vars.CENTFOX_UPDATE_URL_STABLE, updateUrl);
+		r2Prefix = firstExplicit(acceptInputs ? inputs.r2_prefix : "", vars.CENTFOX_R2_PREFIX_STABLE, r2Prefix);
 	}
 	if (releaseTarget === "github") {
-		// 开源版把安装包发到 R2 的 `app/v<version>/`、清单发到 `app/`，
-		// 客户端据此从稳定的 generic 源更新，不再读 GitHub Release。
-		updateUrl = OPEN_SOURCE_UPDATE_CHANNEL_URL;
+		// Centfox：更新源走 aicentos/centfox 的 GitHub Release（构建环境默认值），
+		// 不再把客户端指向 上游 Centfox 的 R2 更新清单；updateUrl 留空即用构建默认值。
+		updateUrl = "";
 	}
 
 	if (cloudEnabled === "true" && !serverUrl) {
-		throw new Error("ASTRAVIA_SERVER_URL is required when ASTRAVIA_CLOUD_ENABLED=true");
+		throw new Error("CENTFOX_SERVER_URL is required when CENTFOX_CLOUD_ENABLED=true");
 	}
 
 	return {
@@ -179,7 +178,7 @@ export function resolveDesktopReleaseConfig(request = {}) {
 		siteUrl,
 		speechInput,
 		tenant,
-		updateProvider: "generic",
+		updateProvider: releaseTarget === "github" ? "github" : "generic",
 		updateUrl,
 	};
 }
@@ -213,19 +212,19 @@ export function toGithubOutput(config) {
  */
 export function toGithubEnv(config) {
 	const entries = [
-		["ASTRAVIA_DESKTOP_BUILD_VERSION", config.buildVersion],
-		["ASTRAVIA_RELEASE_PUBLISH", config.shouldPublish ? "true" : "false"],
-		["ASTRAVIA_CLOUD_ENABLED", config.cloudEnabled],
-		["ASTRAVIA_SERVER_URL", config.serverUrl],
-		["ASTRAVIA_SITE_URL", config.siteUrl],
-		["ASTRAVIA_OPEN_MARKETPLACE_REPOSITORY", config.marketplaceRepository],
-		["ASTRAVIA_OPEN_MARKETPLACE_REF", config.marketplaceRef],
-		["ASTRAVIA_TENANT", config.tenant],
-		["ASTRAVIA_SPEECH_INPUT_ENABLED", config.speechInput],
-		["ASTRAVIA_UPDATE_PROVIDER", config.updateProvider],
-		["ASTRAVIA_UPDATE_URL", config.updateUrl],
-		["ASTRAVIA_R2_BUCKET", config.r2Bucket],
-		["ASTRAVIA_R2_PREFIX", config.r2Prefix],
+		["CENTFOX_DESKTOP_BUILD_VERSION", config.buildVersion],
+		["CENTFOX_RELEASE_PUBLISH", config.shouldPublish ? "true" : "false"],
+		["CENTFOX_CLOUD_ENABLED", config.cloudEnabled],
+		["CENTFOX_SERVER_URL", config.serverUrl],
+		["CENTFOX_SITE_URL", config.siteUrl],
+		["CENTFOX_OPEN_MARKETPLACE_REPOSITORY", config.marketplaceRepository],
+		["CENTFOX_OPEN_MARKETPLACE_REF", config.marketplaceRef],
+		["CENTFOX_TENANT", config.tenant],
+		["CENTFOX_SPEECH_INPUT_ENABLED", config.speechInput],
+		["CENTFOX_UPDATE_PROVIDER", config.updateProvider],
+		["CENTFOX_UPDATE_URL", config.updateUrl],
+		["CENTFOX_R2_BUCKET", config.r2Bucket],
+		["CENTFOX_R2_PREFIX", config.r2Prefix],
 	];
 	return entries
 		.filter(([, value]) => value !== "")
@@ -280,23 +279,23 @@ function readRequestFromEnv(env = process.env) {
 			update_url: env.INPUT_UPDATE_URL,
 		},
 		vars: {
-			ASTRAVIA_TEST_BUILD_VERSION: env.VAR_TEST_BUILD_VERSION,
-			ASTRAVIA_CLOUD_ENABLED: env.VAR_CLOUD_ENABLED,
-			ASTRAVIA_OPEN_MARKETPLACE_REPOSITORY: env.VAR_MARKETPLACE_REPOSITORY,
-			ASTRAVIA_OPEN_MARKETPLACE_REF: env.VAR_MARKETPLACE_REF,
-			ASTRAVIA_R2_BUCKET: env.VAR_R2_BUCKET,
-			ASTRAVIA_R2_PREFIX: env.VAR_R2_PREFIX,
-			ASTRAVIA_R2_PREFIX_STABLE: env.VAR_R2_PREFIX_STABLE,
-			ASTRAVIA_R2_PREFIX_TEST: env.VAR_R2_PREFIX_TEST,
-			ASTRAVIA_RELEASE_CHANNEL: env.VAR_RELEASE_CHANNEL,
-			ASTRAVIA_RELEASE_TARGET: env.VAR_RELEASE_TARGET,
-			ASTRAVIA_SERVER_URL: env.VAR_SERVER_URL,
-			ASTRAVIA_SITE_URL: env.VAR_SITE_URL,
-			ASTRAVIA_SPEECH_INPUT_ENABLED: env.VAR_SPEECH_INPUT,
-			ASTRAVIA_TENANT: env.VAR_TENANT,
-			ASTRAVIA_UPDATE_URL: env.VAR_UPDATE_URL,
-			ASTRAVIA_UPDATE_URL_STABLE: env.VAR_UPDATE_URL_STABLE,
-			ASTRAVIA_UPDATE_URL_TEST: env.VAR_UPDATE_URL_TEST,
+			CENTFOX_TEST_BUILD_VERSION: env.VAR_TEST_BUILD_VERSION,
+			CENTFOX_CLOUD_ENABLED: env.VAR_CLOUD_ENABLED,
+			CENTFOX_OPEN_MARKETPLACE_REPOSITORY: env.VAR_MARKETPLACE_REPOSITORY,
+			CENTFOX_OPEN_MARKETPLACE_REF: env.VAR_MARKETPLACE_REF,
+			CENTFOX_R2_BUCKET: env.VAR_R2_BUCKET,
+			CENTFOX_R2_PREFIX: env.VAR_R2_PREFIX,
+			CENTFOX_R2_PREFIX_STABLE: env.VAR_R2_PREFIX_STABLE,
+			CENTFOX_R2_PREFIX_TEST: env.VAR_R2_PREFIX_TEST,
+			CENTFOX_RELEASE_CHANNEL: env.VAR_RELEASE_CHANNEL,
+			CENTFOX_RELEASE_TARGET: env.VAR_RELEASE_TARGET,
+			CENTFOX_SERVER_URL: env.VAR_SERVER_URL,
+			CENTFOX_SITE_URL: env.VAR_SITE_URL,
+			CENTFOX_SPEECH_INPUT_ENABLED: env.VAR_SPEECH_INPUT,
+			CENTFOX_TENANT: env.VAR_TENANT,
+			CENTFOX_UPDATE_URL: env.VAR_UPDATE_URL,
+			CENTFOX_UPDATE_URL_STABLE: env.VAR_UPDATE_URL_STABLE,
+			CENTFOX_UPDATE_URL_TEST: env.VAR_UPDATE_URL_TEST,
 		},
 	};
 }

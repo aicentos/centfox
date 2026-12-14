@@ -1,4 +1,4 @@
-import { cn } from "@astravia-org/ui/utils";
+import { cn } from "@centfox-org/ui/utils";
 import { memo, useMemo } from "react";
 import {
 	type AddPanelEntry,
@@ -7,7 +7,7 @@ import {
 	buildAddPanelRows,
 } from "./add-panel-catalog";
 import { AddPanelIcon } from "./AddPanelIcon";
-import { ContextRingView } from "@astravia-org/theme-ui/chat/ContextRingView";
+import { ContextRingView } from "@centfox-org/theme-ui/chat/ContextRingView";
 import type { CommandPanelLabels, CommandPanelOperationItem } from "./types";
 
 /**

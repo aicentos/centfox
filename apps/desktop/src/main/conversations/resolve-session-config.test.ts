@@ -14,16 +14,16 @@ vi.mock("./session-paths.js", () => ({
 	ensureConversationSubCwd: async () => undefined,
 	ensureSessionWorkingCwd: async () => undefined,
 	readSessionCwdFromHeader: async () => undefined,
-	resolveSessionDirForCwd: () => "/ws/.astravia/sessions",
+	resolveSessionDirForCwd: () => "/ws/.centfox/sessions",
 }));
 vi.mock("./session-agent-mode-store.js", () => ({
 	LEGACY_SESSION_AGENT_MODE: "work",
 	readSessionAgentMode: async () => undefined,
 }));
-vi.mock("@astravia/coding-agent/composition", () => ({
+vi.mock("@centfox/coding-agent/composition", () => ({
 	createCodingAgentRuntimeSessionSelection: () => ({ selection: true }),
 }));
-vi.mock("@astravia/coding-agent/cli-guidance", () => ({ ASTRAVIA_CLI_GUIDANCE: "guidance" }));
+vi.mock("@centfox/coding-agent/cli-guidance", () => ({ CENTFOX_CLI_GUIDANCE: "guidance" }));
 
 const { readDesktopConfig } = await import("../ipc/fs.js");
 const { resolveDesktopSessionConfig } = await import("./resolve-session-config");

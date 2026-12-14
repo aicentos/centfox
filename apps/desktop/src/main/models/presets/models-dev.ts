@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { getAstraviaHomePath } from "@astravia/action-rpc";
-import { atomicWriteJSON } from "@astravia/toolkit/atomic-write";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
+import { atomicWriteJSON } from "@centfox/toolkit/atomic-write";
 import type { ModelDefinition } from "../model-settings-service.js";
 import { getPresetProvider } from "./catalog.js";
 import type { FetchImpl } from "./fetch.js";
@@ -17,7 +17,7 @@ import { MODELS_DEV_SNAPSHOT } from "./models-dev-snapshot.generated.js";
  */
 
 const CATALOG_URL = "https://models.dev/api.json";
-const CATALOG_PATH = join(getAstraviaHomePath(), "agent", "models-dev-cache.json");
+const CATALOG_PATH = join(getCentfoxHomePath(), "agent", "models-dev-cache.json");
 
 /**
  * 缓存结构版本。**改动 CatalogEntry / providers / lookup 的形状、目录过滤口径、或往

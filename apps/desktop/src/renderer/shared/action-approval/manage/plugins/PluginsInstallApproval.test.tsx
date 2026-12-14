@@ -27,7 +27,7 @@ vi.mock("../useManageApprovalShell", () => ({
 	}),
 }));
 
-vi.mock("@astravia-org/theme-ui/shared", () => ({
+vi.mock("@centfox-org/theme-ui/shared", () => ({
 	StageDialogContent: ({ artwork, children }: { artwork?: unknown; children?: unknown }) => (
 		<div role="dialog">
 			<div>{artwork as never}</div>
@@ -67,7 +67,7 @@ describe("plugin install approval card", () => {
 	it("installs the edited URL and keeps the host verification fields", async () => {
 		const approval = approvalFor("plugins.install-from-url", {
 			operation: "install-from-url",
-			url: "https://plugins.example.com/acme-tools-1.2.3.astraviapkg",
+			url: "https://plugins.example.com/acme-tools-1.2.3.centfoxpkg",
 			expectedId: "acme.tools",
 			expectedSha256: "a".repeat(64),
 			grantedPermissions: ["files.read"],
@@ -85,12 +85,12 @@ describe("plugin install approval card", () => {
 		await user.click(screen.getByRole("button", { name: "manageApproval.plugins.install.edit" }));
 		const address = screen.getByRole("textbox", { name: "manageApproval.fields.url" });
 		await user.clear(address);
-		await user.type(address, "  https://mirror.example.com/acme-tools-1.2.3.astraviapkg  ");
+		await user.type(address, "  https://mirror.example.com/acme-tools-1.2.3.centfoxpkg  ");
 		await user.click(screen.getByRole("button", { name: "manageApproval.plugins.ops.install-from-url.confirm" }));
 
 		expect(approval.approve).toHaveBeenCalledWith({
 			operation: "install-from-url",
-			url: "https://mirror.example.com/acme-tools-1.2.3.astraviapkg",
+			url: "https://mirror.example.com/acme-tools-1.2.3.centfoxpkg",
 			expectedId: "acme.tools",
 			expectedSha256: "a".repeat(64),
 			grantedPermissions: ["files.read"],
@@ -101,7 +101,7 @@ describe("plugin install approval card", () => {
 	it("flags a plain-HTTP address", async () => {
 		state.approval = approvalFor("plugins.install-from-url", {
 			operation: "install-from-url",
-			url: "http://plugins.example.com/acme-tools-1.2.3.astraviapkg",
+			url: "http://plugins.example.com/acme-tools-1.2.3.centfoxpkg",
 		});
 		render(<PluginsInstallFromUrlApproval />);
 
@@ -111,7 +111,7 @@ describe("plugin install approval card", () => {
 	it("does not warn about a plain-HTTP address that was edited to HTTPS", async () => {
 		state.approval = approvalFor("plugins.install-from-url", {
 			operation: "install-from-url",
-			url: "http://plugins.example.com/acme-tools-1.2.3.astraviapkg",
+			url: "http://plugins.example.com/acme-tools-1.2.3.centfoxpkg",
 		});
 		render(<PluginsInstallFromUrlApproval />);
 
@@ -119,7 +119,7 @@ describe("plugin install approval card", () => {
 		await user.click(screen.getByRole("button", { name: "manageApproval.plugins.install.edit" }));
 		const address = screen.getByRole("textbox", { name: "manageApproval.fields.url" });
 		await user.clear(address);
-		await user.type(address, "https://plugins.example.com/acme-tools-1.2.3.astraviapkg");
+		await user.type(address, "https://plugins.example.com/acme-tools-1.2.3.centfoxpkg");
 
 		expect(screen.queryByText("manageApproval.plugins.install.insecure.value")).toBeNull();
 	});
@@ -127,7 +127,7 @@ describe("plugin install approval card", () => {
 	it("installs the edited local path and keeps the expected digest", async () => {
 		const approval = approvalFor("plugins.install-from-path", {
 			operation: "install-from-path",
-			path: "D:/plugins/acme-tools-2.0.0.astraviapkg",
+			path: "D:/plugins/acme-tools-2.0.0.centfoxpkg",
 			expectedSha256: "b".repeat(64),
 			enable: false,
 		});
@@ -141,12 +141,12 @@ describe("plugin install approval card", () => {
 		await user.click(screen.getByRole("button", { name: "manageApproval.plugins.install.edit" }));
 		const address = screen.getByRole("textbox", { name: "manageApproval.fields.path" });
 		await user.clear(address);
-		await user.type(address, "D:/mirror/acme-tools-2.0.0.astraviapkg");
+		await user.type(address, "D:/mirror/acme-tools-2.0.0.centfoxpkg");
 		await user.click(screen.getByRole("button", { name: "manageApproval.plugins.ops.install-from-path.confirm" }));
 
 		expect(approval.approve).toHaveBeenCalledWith({
 			operation: "install-from-path",
-			path: "D:/mirror/acme-tools-2.0.0.astraviapkg",
+			path: "D:/mirror/acme-tools-2.0.0.centfoxpkg",
 			expectedSha256: "b".repeat(64),
 			enable: false,
 			approvalUi: "plugins.install-from-path",

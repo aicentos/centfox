@@ -37,7 +37,7 @@ export function useAppInit(): void {
 				.then((info) => setDeployMode(info.deploy_mode))
 				.catch(console.error);
 		}
-		void window.astravia.config.get().then((config) => {
+		void window.centfox.config.get().then((config) => {
 			// 工作区路径只认主进程配置：不再往 localStorage 写镜像，
 			// 否则写盘失败时会出现「本次显示新路径、重启回默认」的分叉。
 			if (config.workspacePath) setWorkspacePath(config.workspacePath);
@@ -49,7 +49,7 @@ export function useAppInit(): void {
 			}
 			const executionMode = config.defaultExecutionMode ?? "full-access";
 			setSessionExecutionMode(executionMode);
-			localStorage.setItem("astravia-session-execution-mode", executionMode);
+			localStorage.setItem("centfox-session-execution-mode", executionMode);
 			setKnowledgeBaseEnabled(config.knowledgeBase?.enabled === true);
 			setLinkOpenTarget(config.linkOpenTarget === "system" ? "system" : "builtin");
 			if (config.knowledgeProcessingCwd) {
@@ -58,7 +58,7 @@ export function useAppInit(): void {
 		});
 		// 恢复新会话全局模型偏好；无偏好时才回落到配置的 defaultModel。
 		// （atom 已从 localStorage 初始化；此处再同步一次，并补写缺失的默认。）
-		void window.astravia.models.get().then((modelsConfig) => {
+		void window.centfox.models.get().then((modelsConfig) => {
 			const saved = localStorage.getItem(SELECTED_MODEL_STORAGE_KEY);
 			if (saved) {
 				setSelectedModel(saved);

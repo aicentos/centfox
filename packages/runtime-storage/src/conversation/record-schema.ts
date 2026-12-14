@@ -1,4 +1,4 @@
-import type { StoredSessionEvent } from "@astravia/runtime-core/kernel";
+import type { StoredSessionEvent } from "@centfox/runtime-core/kernel";
 import { type Static, type TSchema, Type } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 

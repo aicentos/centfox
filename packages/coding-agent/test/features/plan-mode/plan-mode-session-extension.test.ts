@@ -2,12 +2,12 @@ import {
 	applyConversationDocumentCommand,
 	type ConversationDocument,
 	createEmptyConversationDocument,
-} from "@astravia/runtime-core";
-import type { ModelCallContribution, ModelCallContributionContext } from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core";
+import type { ModelCallContribution, ModelCallContributionContext } from "@centfox/runtime-core/kernel";
 import {
 	SessionExtensionComposition,
 	SessionExtensionFunctionRegistry,
-} from "@astravia/runtime-core/session-extensions";
+} from "@centfox/runtime-core/session-extensions";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	CODING_AGENT_PERMISSION_MODE_SET,

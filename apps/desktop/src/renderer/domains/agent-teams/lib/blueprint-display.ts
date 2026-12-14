@@ -1,6 +1,6 @@
-import type { AgentBlueprint, AgentProfile, AgentResourceSource } from "@astravia/agent-team";
-import { parsePluginBlueprintId } from "@astravia/agent-team";
-import { resolvePluginText } from "@astravia-org/plugin-sdk";
+import type { AgentBlueprint, AgentProfile, AgentResourceSource } from "@centfox/agent-team";
+import { parsePluginBlueprintId } from "@centfox/agent-team";
+import { resolvePluginText } from "@centfox-org/plugin-sdk";
 
 export interface BlueprintDisplayPlugin {
 	readonly id: string;

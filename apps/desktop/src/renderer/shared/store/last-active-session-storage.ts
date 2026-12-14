@@ -3,7 +3,7 @@ export interface LastActiveSession {
 	sessionPath: string;
 }
 
-export const LAST_ACTIVE_SESSION_STORAGE_KEY = "astravia-last-active-session";
+export const LAST_ACTIVE_SESSION_STORAGE_KEY = "centfox-last-active-session";
 
 /**
  * localStorage 只在 renderer 里存在。

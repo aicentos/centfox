@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@astravia/agent-core";
-import type { Api, Model } from "@astravia/ai";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { Api, Model } from "@centfox/ai";
 import type { CodingAgentMemoryRolloverRuntime } from "./memory-runtime-contract.js";
 
 export interface CodingAgentMemoryController {

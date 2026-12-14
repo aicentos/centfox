@@ -1,12 +1,12 @@
-import { type AssistantMessage, type AssistantMessageEvent, createAssistantMessage } from "@astravia/ai";
-import type { SessionEvent } from "@astravia/runtime-core";
+import { type AssistantMessage, type AssistantMessageEvent, createAssistantMessage } from "@centfox/ai";
+import type { SessionEvent } from "@centfox/runtime-core";
 
 /**
  * Shared stub for renderer IPC. `text_delta` / `thinking_delta` consumers only
  * read `delta`; structured-clone of the growing `partial` is the hot-path cost.
  */
 export const SLIM_ASSISTANT_PARTIAL: AssistantMessage = Object.freeze(
-	createAssistantMessage({ api: "openai-completions", provider: "astravia-ipc", model: "slim" }, { timestamp: 0 }),
+	createAssistantMessage({ api: "openai-completions", provider: "centfox-ipc", model: "slim" }, { timestamp: 0 }),
 );
 
 type ToolCallStreamEvent = Extract<

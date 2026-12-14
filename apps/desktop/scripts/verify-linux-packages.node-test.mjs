@@ -12,15 +12,15 @@ import {
 } from "./verify-linux-packages.mjs";
 
 const paths = [
-	"/opt/Astravia/Astravia",
-	"/opt/Astravia/resources/package-type",
-	"/usr/share/applications/astravia.desktop",
-	"/usr/share/icons/hicolor/512x512/apps/Astravia.png",
-	"/usr/share/mime/packages/Astravia.xml",
+	"/opt/Centfox/Centfox",
+	"/opt/Centfox/resources/package-type",
+	"/usr/share/applications/centfox.desktop",
+	"/usr/share/icons/hicolor/512x512/apps/Centfox.png",
+	"/usr/share/mime/packages/Centfox.xml",
 ];
 const expectedVersion = "1.2.3";
-const deb = { name: "astravia", version: expectedVersion, arch: "amd64", paths };
-const rpm = { name: "astravia", version: expectedVersion, arch: "x86_64", paths };
+const deb = { name: "centfox", version: expectedVersion, arch: "amd64", paths };
+const rpm = { name: "centfox", version: expectedVersion, arch: "x86_64", paths };
 
 test("Linux package inspection accepts matching Debian and RPM packages", () => {
 	assert.doesNotThrow(() => verifyLinuxPackageInspection({ expectedVersion, deb, rpm }));
@@ -34,7 +34,7 @@ test("Linux package inspection rejects a wrong Debian version", () => {
 });
 
 test("Linux package inspection rejects a Debian package without its MIME definition", () => {
-	const mimePath = "/usr/share/mime/packages/Astravia.xml";
+	const mimePath = "/usr/share/mime/packages/Centfox.xml";
 	const incompleteDeb = { ...deb, paths: paths.filter((path) => path !== mimePath) };
 	assert.throws(() => verifyLinuxPackageInspection({ expectedVersion, deb: incompleteDeb, rpm }), {
 		message: `[verify-linux-packages] Debian package is missing ${mimePath}`,
@@ -42,8 +42,8 @@ test("Linux package inspection rejects a Debian package without its MIME definit
 });
 
 for (const [requiredName, wrongCase, expectedError] of [
-	["astravia.desktop", "Astravia.desktop", /RPM package is missing \/usr\/share\/applications\/astravia\.desktop/],
-	["Astravia.png", "astravia.png", /RPM package has no Astravia hicolor icon/],
+	["centfox.desktop", "Centfox.desktop", /RPM package is missing \/usr\/share\/applications\/centfox\.desktop/],
+	["Centfox.png", "centfox.png", /RPM package has no Centfox hicolor icon/],
 ]) {
 	test(`Linux package inspection rejects an RPM with ${wrongCase} instead of ${requiredName}`, () => {
 		const renamedRpm = { ...rpm, paths: paths.map((path) => path.replace(requiredName, wrongCase)) };
@@ -53,25 +53,25 @@ for (const [requiredName, wrongCase, expectedError] of [
 
 test("package command output parsers normalize Debian and RPM metadata", () => {
 	assert.deepEqual(
-		parseDebFields("Package: astravia\nVersion: 1.2.3\nArchitecture: amd64\nDescription: Astravia\n"),
-		{ name: "astravia", version: "1.2.3", arch: "amd64" },
+		parseDebFields("Package: centfox\nVersion: 1.2.3\nArchitecture: amd64\nDescription: Centfox\n"),
+		{ name: "centfox", version: "1.2.3", arch: "amd64" },
 	);
-	assert.deepEqual(parseRpmFields("astravia\n1.2.3\nx86_64\n"), {
-		name: "astravia",
+	assert.deepEqual(parseRpmFields("centfox\n1.2.3\nx86_64\n"), {
+		name: "centfox",
 		version: "1.2.3",
 		arch: "x86_64",
 	});
 	assert.deepEqual(
 		parseDebContents(
-			"-rwxr-xr-x root/root 123 2026-01-01 00:00 ./opt/Astravia/Astravia\n" +
-				"lrwxrwxrwx root/root 0 2026-01-01 00:00 ./usr/bin/astravia -> /opt/Astravia/Astravia\n",
+			"-rwxr-xr-x root/root 123 2026-01-01 00:00 ./opt/Centfox/Centfox\n" +
+				"lrwxrwxrwx root/root 0 2026-01-01 00:00 ./usr/bin/centfox -> /opt/Centfox/Centfox\n",
 		),
-		["/opt/Astravia/Astravia", "/usr/bin/astravia"],
+		["/opt/Centfox/Centfox", "/usr/bin/centfox"],
 	);
 });
 
 test("native package verification uses the release manifest version", async () => {
-	const releaseDir = await mkdtemp(join(tmpdir(), "astravia-linux-packages-"));
+	const releaseDir = await mkdtemp(join(tmpdir(), "centfox-linux-packages-"));
 	try {
 		await writeFile(join(releaseDir, "latest-linux.yml"), "version: 9.8.7\n");
 		assert.equal(await readExpectedVersion(releaseDir), "9.8.7");
@@ -81,7 +81,7 @@ test("native package verification uses the release manifest version", async () =
 });
 
 test("native package verification accepts a pre-release manifest version", async () => {
-	const releaseDir = await mkdtemp(join(tmpdir(), "astravia-linux-packages-"));
+	const releaseDir = await mkdtemp(join(tmpdir(), "centfox-linux-packages-"));
 	try {
 		await writeFile(join(releaseDir, "latest-linux.yml"), "version: 0.5.64-3\n");
 		assert.equal(await readExpectedVersion(releaseDir), "0.5.64-3");

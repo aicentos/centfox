@@ -8,13 +8,13 @@ import {
 	EventStream,
 	type Message,
 	type Model,
-} from "@astravia/ai";
-import type { CodingAgentRuntimeComposition } from "@astravia/coding-agent/composition";
-import { type EcosystemHookEvent, emptyHookDispatchOutcome } from "@astravia/coding-agent/hooks";
+} from "@centfox/ai";
+import type { CodingAgentRuntimeComposition } from "@centfox/coding-agent/composition";
+import { type EcosystemHookEvent, emptyHookDispatchOutcome } from "@centfox/coding-agent/hooks";
 import type {
 	CodingAgentPluginRuntimeSource,
 	CodingAgentRuntimeModelSource,
-} from "@astravia/coding-agent/host-services";
+} from "@centfox/coding-agent/host-services";
 import { afterEach, describe, expect, it } from "vitest";
 import { createCodingAgentRuntimeComposition } from "./fixtures/runtime-composition.js";
 

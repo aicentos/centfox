@@ -1,4 +1,4 @@
-export type { CapabilityAccessHandle, CapabilityAccessSessionFactory } from "@astravia-org/capability-sdk";
+export type { CapabilityAccessHandle, CapabilityAccessSessionFactory } from "@centfox-org/capability-sdk";
 export {
 	CAPABILITY_ACCESS_DECISIONS,
 	CAPABILITY_ACCESS_REASONS,

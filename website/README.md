@@ -1,4 +1,4 @@
-# 星轨 Astravia 官网
+# 星轨 Centfox 官网
 
 官网源码。产品与下载信息以仓库根 [README.zh-CN.md](../README.zh-CN.md) 为准。
 
@@ -17,7 +17,7 @@
 | `/features` | `pages/features.tsx` | Work / Coding 两档切换（默认 Work）：工作场景 tab + 邮件 mock；Work 下有丰富回答/批量队列/能力广场；Coding 下有内置 Git/插件生态 + SDK；两档共用并行工作流、主动澄清、工具箱 |
 | `/download` | `pages/download.tsx` | 居中首屏：服务商图标弧 + 大字「下载」+ 描边胶囊 + 版本 + 其他版本；其下平台矩阵、手机端、安装说明 |
 | `/about` | `pages/about.tsx` | 「大家好，我叫毛毛虫」开场 + 四个编号长文段（含行内引语）+ 千人千个 Agent + 收尾 CTA |
-| 文档 | 外链 | `https://docs.astravia.dev` |
+| 文档 | 外链 | `https://docs.centfox.dev` |
 
 路由表、标题与描述集中在 `src/app/router.ts`；新增页面要同时登记 `ROUTES`（运行时校验）与
 `vite.config.ts` 的 `ROUTES`（开发与预览服务器回落）。
@@ -71,7 +71,7 @@ website/
 ## 内容维护
 
 - **文案**：改对应页面里的数据常量（如 `pages/home.tsx` 的 `JOURNEY` / `FAQ` / `PROMISES`），不要散落在 JSX 里
-- **角色素材**：全部来自 `Desktop/maomaochong-pet/maomao_covers/…/astravia_replica`（白底照片，非透明），产物在 `public/mascot/`：`hero.webp`（700×1470，**保留石台**，首屏用）、`laptop / headphones / tea / dumbbell / sleep` 各 560px（收尾拼贴）、`icon.webp` 256（轨道中心与头像）。
+- **角色素材**：全部来自 `Desktop/maomaochong-pet/maomao_covers/…/centfox_replica`（白底照片，非透明），产物在 `public/mascot/`：`hero.webp`（700×1470，**保留石台**，首屏用）、`laptop / headphones / tea / dumbbell / sleep` 各 560px（收尾拼贴）、`icon.webp` 256（轨道中心与头像）。
   抠图流程（已在 1024 原尺寸上验证，不要再自己写颜色阀值）：
   ① 上传到免登录的 [iloveimg 抠图](https://www.iloveimg.com/remove-background)（无登录、无水印、免费），拿回 1024 宽透明 PNG；
   ② 本地用页内 canvas 找 alpha bbox → 加 2% 边距 → 按目标宽度缩成 webp。
@@ -84,7 +84,7 @@ website/
 - **升级版本号**（发版后）：由 `desktop-release` 自动跑 `scripts/release/bump-website-version.mjs`，改齐 4 个文件
   （`src/pages/download.tsx` 的 `DOWNLOAD_VERSION` 与产物链接、`package.json` 的 `version`、
   `test/download-target.test.ts` 的 `VERSION`）。只有手工补发时才需要自己跑（`--check` 可校对）
-- **下载链接**：指向 R2 直链 `https://dl.astravia.dev/app/v<版本>/<产物名>`，必须在产物上传完成后再改版本号，
+- **下载链接**：指向 R2 直链 `https://dl.centfox.dev/app/v<版本>/<产物名>`，必须在产物上传完成后再改版本号，
   否则链接 404。顺序见 [docs/release/desktop-release-runbook.md](../docs/release/desktop-release-runbook.md) 的「顺序不能换」
 
 ## 部署
@@ -96,12 +96,12 @@ website/
 - **Cloudflare Pages**（当前对外域名）：构建命令 `cd website && bun install && bun run build`，输出目录 `website/dist`；
   在 Pages 里配置 `/*  /index.html  200` 的重写规则，或直接在 `dist` 里放 `_redirects`（当前构建脚本尚未生成）。
 - **R2 镜像**（桶名默认为下载桶）：把构建产物 `rclone copy` 到桶根目录。桶名按 `r2_bucket` 输入 →
-  仓库变量 `ASTRAVIA_WEBSITE_R2_BUCKET` → secret `ASTRAVIA_R2_BUCKET` 依次取值，都没有时这一步整体跳过。
+  仓库变量 `CENTFOX_WEBSITE_R2_BUCKET` → secret `CENTFOX_R2_BUCKET` 依次取值，都没有时这一步整体跳过。
   `assets/**` 缓存一年且不可变，`*.html` 不缓存，其余资源一小时；上一版遗留的哈希资源按清单差集删除。
-  凭据优先用官网镜像专用的 `ASTRAVIA_WEBSITE_R2_ACCESS_KEY_ID` / `ASTRAVIA_WEBSITE_R2_SECRET_ACCESS_KEY`；
-  没配时回落到下载桶的 `ASTRAVIA_R2_*`（账号 ID 复用 `ASTRAVIA_R2_ACCOUNT_ID`）。本仓库拿到的这套令牌是
+  凭据优先用官网镜像专用的 `CENTFOX_WEBSITE_R2_ACCESS_KEY_ID` / `CENTFOX_WEBSITE_R2_SECRET_ACCESS_KEY`；
+  没配时回落到下载桶的 `CENTFOX_R2_*`（账号 ID 复用 `CENTFOX_R2_ACCOUNT_ID`）。本仓库拿到的这套令牌是
   **单桶授权**的（`rclone lsd r2:` 会 403），所以回落到它时只能写它自己那个桶——想把镜像放到别的桶，
-  必须给那个桶单独发一套令牌并填上 `ASTRAVIA_WEBSITE_R2_*`。
+  必须给那个桶单独发一套令牌并填上 `CENTFOX_WEBSITE_R2_*`。
   下载桶根目录同时存着安装包与插件，所以清理只在站点独占的目录（根目录文件、`assets/`、`community/`、
   `download/`、`fonts/`、`mascot/`、`scene/`）里算差集，`app/`、`client-mobile/`、`plugins/` 永不进候选；
   差集里万一流进这三个前缀会直接中止。上传不过滤前缀（`app/app-dark.webp`、`plugins/*.png` 是页面插图）。

@@ -1,5 +1,5 @@
-import type { ModelCallContributionContext } from "@astravia/runtime-core/kernel";
-import { createCodingToolsFeature, InMemoryCodingToolRegistry } from "@astravia/runtime-tools";
+import type { ModelCallContributionContext } from "@centfox/runtime-core/kernel";
+import { createCodingToolsFeature, InMemoryCodingToolRegistry } from "@centfox/runtime-tools";
 import { describe, expect, it, vi } from "vitest";
 import { createCurrentTimeToolRegistration } from "../../src/features/current-time/index.js";
 import {

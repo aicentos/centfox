@@ -1,14 +1,14 @@
-import { bindCapability, type CapabilityRegistry } from "@astravia/capability-runtime";
+import { bindCapability, type CapabilityRegistry } from "@centfox/capability-runtime";
 import {
 	CAPABILITY_ERROR_CODES,
 	CapabilityError,
 	type Disposable,
 	FOUNDATION_BROWSER_CAPABILITIES,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 import type { BrowserAutomationService } from "../browser-automation/browser-automation-service.js";
 import { BrowserAutomationError } from "../browser-automation/contracts.js";
 
-const BROWSER_PROVIDER_OWNER = "astravia.foundation.browser";
+const BROWSER_PROVIDER_OWNER = "centfox.foundation.browser";
 
 export type BrowserCapabilityService = Pick<
 	BrowserAutomationService,

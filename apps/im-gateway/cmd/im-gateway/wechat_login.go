@@ -23,10 +23,10 @@ import (
 
 	"go.uber.org/zap"
 
-	"astravia-im-gateway/internal/config"
-	"astravia-im-gateway/internal/logger"
-	"astravia-im-gateway/internal/transport/wechat"
-	"astravia-im-gateway/internal/transport/wechat/ilink"
+	"centfox-im-gateway/internal/config"
+	"centfox-im-gateway/internal/logger"
+	"centfox-im-gateway/internal/transport/wechat"
+	"centfox-im-gateway/internal/transport/wechat/ilink"
 )
 
 // runWechat is the entry point dispatched from main.go for the `wechat`
@@ -70,7 +70,7 @@ func printWechatUsage(w *os.File) {
 
 func runWechatLogin(args []string) int {
 	fs := flag.NewFlagSet("wechat login", flag.ContinueOnError)
-	configPath := fs.String("config", "", "path to config.yaml (default: ~/.astravia/im-gateway/config.yaml)")
+	configPath := fs.String("config", "", "path to config.yaml (default: ~/.centfox/im-gateway/config.yaml)")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}

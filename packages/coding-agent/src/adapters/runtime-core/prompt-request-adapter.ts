@@ -1,11 +1,11 @@
-import type { PromptRequest, RuntimePromptAdapter } from "@astravia/runtime-core";
+import type { PromptRequest, RuntimePromptAdapter } from "@centfox/runtime-core";
 import type {
 	RuntimeInputRequestPreparationContext,
 	RuntimeInputRequestPreparationResult,
 	RuntimeInputRequestPreparer,
 	RuntimeSnapshotAcquireContext,
 	SessionInputRequest,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import {
 	DefaultCodingAgentPromptRequestRuntime,
 	type DefaultCodingAgentPromptRequestRuntimeOptions,

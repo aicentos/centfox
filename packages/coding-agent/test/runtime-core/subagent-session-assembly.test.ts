@@ -1,16 +1,16 @@
 import { win32 } from "node:path";
-import type { Api, Message, Model } from "@astravia/ai";
-import type { EcosystemHookRuntime } from "@astravia/ecosystem-adapter";
-import { emptyHookDispatchOutcome } from "@astravia/ecosystem-adapter";
+import type { Api, Message, Model } from "@centfox/ai";
+import type { EcosystemHookRuntime } from "@centfox/ecosystem-adapter";
+import { emptyHookDispatchOutcome } from "@centfox/ecosystem-adapter";
 import {
 	createRuntimeObservationPublisher,
 	type RuntimeObservationRecord,
 	type RuntimeResourceContext,
 	type RuntimeSession,
-} from "@astravia/runtime-core";
-import type { SessionContextRecord } from "@astravia/runtime-core/kernel";
-import type { McpRuntimeToolView } from "@astravia/runtime-mcp";
-import { SubagentTypeRegistry } from "@astravia/runtime-subagents";
+} from "@centfox/runtime-core";
+import type { SessionContextRecord } from "@centfox/runtime-core/kernel";
+import type { McpRuntimeToolView } from "@centfox/runtime-mcp";
+import { SubagentTypeRegistry } from "@centfox/runtime-subagents";
 import { Type } from "@sinclair/typebox";
 import { describe, expect, it, vi } from "vitest";
 import type { CodingAgentSubagentProfile } from "../../src/composition/subagent/runtime.js";

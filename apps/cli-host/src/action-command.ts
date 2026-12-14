@@ -1,6 +1,6 @@
 import { writeSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { ActionRpcError, createActionRpcClient, readActionRpcEndpoint } from "@astravia/action-rpc";
+import { ActionRpcError, createActionRpcClient, readActionRpcEndpoint } from "@centfox/action-rpc";
 import { z } from "zod";
 
 const actionErrorCommandSchema = z.object({
@@ -48,17 +48,17 @@ type ActionSubcommandDefinition = {
 	run: (client: ActionRpcClient, command: ActionCommand) => Promise<unknown> | unknown;
 };
 
-const HELP_TEXT = `Astravia action command line interface
+const HELP_TEXT = `Centfox action command line interface
 
 Usage:
-  astravia action search [query] [--domain <domain>]
-  astravia action describe <action-id>
-  astravia action run <action-id> [json-input]
-  astravia action -h
-  astravia action --help
+  centfox action search [query] [--domain <domain>]
+  centfox action describe <action-id>
+  centfox action run <action-id> [json-input]
+  centfox action -h
+  centfox action --help
 
 Description:
-  Operate the running Astravia Desktop app through its local action RPC.
+  Operate the running Centfox Desktop app through its local action RPC.
   The GUI must already be running. Do not guess action ids or parameters
   from memory; discover them at runtime.
 
@@ -76,12 +76,12 @@ Capability areas (high-level only; live catalog comes from search):
   batch-tasks, scheduler, knowledge, plugins, im, webhook, downloads, updater
 
 Examples:
-  astravia action search ""
-  astravia action search "model"
-  astravia action search "定时" --domain scheduler
-  astravia action describe models.query
-  astravia action run models.query '{"operation":"help"}'
-  astravia action run models.query '{"operation":"list"}'
+  centfox action search ""
+  centfox action search "model"
+  centfox action search "定时" --domain scheduler
+  centfox action describe models.query
+  centfox action run models.query '{"operation":"help"}'
+  centfox action run models.query '{"operation":"list"}'
 
 JSON input:
   In PowerShell and POSIX shells, wrap the JSON argument in single quotes.

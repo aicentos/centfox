@@ -208,9 +208,9 @@ describe("remote desktop host negotiation", () => {
 		);
 
 		await host.start(fakeStream(), { waitForPeerReady: true });
-		expect(peer.createDataChannel).toHaveBeenNthCalledWith(1, "astravia-input-v1", { ordered: true });
-		expect(peer.createDataChannel).toHaveBeenNthCalledWith(2, "astravia-control-v2", { ordered: true });
-		expect(peer.createDataChannel).toHaveBeenNthCalledWith(3, "astravia-view-v1", { ordered: true });
+		expect(peer.createDataChannel).toHaveBeenNthCalledWith(1, "centfox-input-v1", { ordered: true });
+		expect(peer.createDataChannel).toHaveBeenNthCalledWith(2, "centfox-control-v2", { ordered: true });
+		expect(peer.createDataChannel).toHaveBeenNthCalledWith(3, "centfox-view-v1", { ordered: true });
 		const control = peer.channels[1];
 		control.onopen?.(new Event("open"));
 		expect(opened).toHaveBeenCalledOnce();

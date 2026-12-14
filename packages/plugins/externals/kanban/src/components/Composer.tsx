@@ -1,5 +1,5 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
-import { cn } from "@astravia-org/ui";
+import { useTranslation } from "@centfox-org/plugin-sdk";
+import { cn } from "@centfox-org/ui";
 import { BoardModelPicker } from "./BoardModelPicker";
 import { ProjectPicker } from "./ProjectPicker";
 import { PromptTextarea, type PromptTextareaHandle } from "./PromptTextarea";

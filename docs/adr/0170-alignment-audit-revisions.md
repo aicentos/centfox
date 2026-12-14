@@ -73,7 +73,7 @@
 
 ### 6. 「清空默认模型」同时清掉新会话读的那份记忆
 
-`desktop-config.defaultModel` 与 `localStorage["astravia-selected-model"]` 是两个事实源，
+`desktop-config.defaultModel` 与 `localStorage["centfox-selected-model"]` 是两个事实源，
 清空语义此前只覆盖前者：设置页显示「未设置」，新会话却仍按记忆里的模型发消息。
 决策：**清空默认模型时一并删除该键**。之后用户在新会话里手动选过的模型仍会写回该键
 （那是「上次选择」，不是「默认」），两个语义不混。
@@ -118,7 +118,7 @@
 | 缺陷 | 决策 | 落实位置 |
 | --- | --- | --- |
 | D1 | §3 | `ModelSelectorMenuPanel` 新增 `revealModelKey`，按行高与行下标算 `scrollTop` 并在打开时设置一次；对外暴露 `focusFirstModel` / `focusLastModel` 供搜索框方向键使用。`ModelSelectorView` 删除从未挂到 DOM 的 `modelListRef` 与 DOM 查询，`↓` 只有在真的移动到某一行时才 `preventDefault`。 |
-| D2 | §1 | `packages/theme-ui/src/project/ManageSessionsSplashView.test.tsx` 删除，迁移为 `apps/desktop/src/renderer/domains/project/components/ManageSessionsSplashView.test.tsx`，经 `@astravia-org/theme-ui/project` 公开入口渲染同一组件。 |
+| D2 | §1 | `packages/theme-ui/src/project/ManageSessionsSplashView.test.tsx` 删除，迁移为 `apps/desktop/src/renderer/domains/project/components/ManageSessionsSplashView.test.tsx`，经 `@centfox-org/theme-ui/project` 公开入口渲染同一组件。 |
 | D3 | §2 | `useManageSessionsModel.test.tsx` 的桩件改为就地缩短会话列表（删除真的生效）；标签页用例改用「对话」档项目，并补「普通项目不提供标签页」的反向断言。 |
 | D4 | §4 | `useAbilitiesModel` 的 `bannerIcons` 改为按 `id/type/icon/title/description` 签名缓存：安装进度 tick 让 `allItems` 换引用时，横幅池子保持同一数组。 |
 | D5 | §5 | `ManageSessionsSplashView` 用 `ResizeObserver` 实测列表容器高度，窗口区间与滚动跟随都用实测值；`MANAGE_SESSIONS_LIST_HEIGHT` 退回纯上限角色。 |
@@ -130,7 +130,7 @@
 - `apps/desktop/src/renderer/domains/project/components/ManageSessionsSplashView.test.tsx`：窗口化只挂可见区间、80 行以内全量、**矮窗口（实测 200px）按真实视口算窗口**、空态、行尾「更多」不误开行。
 - `apps/desktop/src/renderer/domains/project/hooks/useManageSessionsModel.test.tsx`：删除后列表真的变短且选中项落到相邻一行；「对话」档有标签页、普通项目没有。
 - `apps/desktop/src/renderer/domains/abilities/hooks/useAbilitiesModel.stability.test.tsx`：安装进度 tick 后 `allItems` 换引用、`bannerIcons` 保持同一数组。
-- `apps/desktop/src/renderer/domains/settings/components/useModelsSettingsModel.test.tsx`：清空默认模型同时删掉 `astravia-selected-model`。
+- `apps/desktop/src/renderer/domains/settings/components/useModelsSettingsModel.test.tsx`：清空默认模型同时删掉 `centfox-selected-model`。
 
 审计报告的 D7–D9 不属本 ADR 的代码范围，但已在文档侧处理完毕：
 

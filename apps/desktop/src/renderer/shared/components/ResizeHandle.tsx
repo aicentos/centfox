@@ -1,2 +1,2 @@
-export type { ResizeHandleProps } from "@astravia-org/theme-ui/layout";
-export { ResizeHandle } from "@astravia-org/theme-ui/layout";
+export type { ResizeHandleProps } from "@centfox-org/theme-ui/layout";
+export { ResizeHandle } from "@centfox-org/theme-ui/layout";

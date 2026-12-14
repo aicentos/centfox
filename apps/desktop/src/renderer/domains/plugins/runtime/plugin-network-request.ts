@@ -1,4 +1,4 @@
-import type { PluginNetworkRequest } from "@astravia-org/plugin-sdk";
+import type { PluginNetworkRequest } from "@centfox-org/plugin-sdk";
 
 /** Keep the renderer-to-Capability payload JSON-compatible across Electron IPC. */
 export function normalizePluginNetworkRequest(request: PluginNetworkRequest): PluginNetworkRequest {

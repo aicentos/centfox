@@ -14,7 +14,7 @@ vi.mock("react-i18next", () => ({
 
 beforeEach(() => {
 	Object.assign(window, {
-		astravia: {
+		centfox: {
 			config: { get: async () => ({ defaultAgentMode: "work", projects: [] }), onProjectsChanged: () => () => {} },
 			im: { onSessionChanged: () => () => {} },
 			session: {

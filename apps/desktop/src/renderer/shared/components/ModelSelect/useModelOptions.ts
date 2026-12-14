@@ -125,7 +125,7 @@ export function useModelOptions(): UseModelOptionsResult {
 			const remote = (remoteProviders as Record<string, { displayName?: string }>)[provider];
 			if (local?.displayName) return local.displayName;
 			if (remote?.displayName) return remote.displayName;
-			if (provider === "astravia-go") return "Astravia Go";
+			if (provider === "centfox-go") return "Centfox Go";
 			return provider;
 		},
 		[config, remoteProviders],

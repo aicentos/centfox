@@ -1,4 +1,4 @@
-import { Button, cn } from "@astravia-org/ui";
+import { Button, cn } from "@centfox-org/ui";
 import type { JSX, ReactNode } from "react";
 import { SegmentedControl } from "../shared/SegmentedControl";
 

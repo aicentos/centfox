@@ -25,7 +25,7 @@ describe("McpSetupPrompt", () => {
 				}),
 		);
 		const cancelSetupLogin = vi.fn(async () => undefined);
-		(window as unknown as { astravia: unknown }).astravia = {
+		(window as unknown as { centfox: unknown }).centfox = {
 			mcp: {
 				startSetupLogin,
 				getSetupLoginStatus: vi.fn(async () => ({ state: "unauthenticated" })),

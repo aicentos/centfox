@@ -1,4 +1,4 @@
-import { MessageCenterDialogView } from "@astravia-org/theme-ui/sidebar/MessageCenterDialogView";
+import { MessageCenterDialogView } from "@centfox-org/theme-ui/sidebar/MessageCenterDialogView";
 import { useTranslation } from "react-i18next";
 import { useNotificationCenter } from "../../hooks/useNotificationCenter";
 import { NotificationMessageList } from "./NotificationMessageList";

@@ -1,2 +1,2 @@
-export type { TabBarDragEvent, TabBarItem, TabBarProps } from "@astravia-org/theme-ui/shared";
-export { TabBar } from "@astravia-org/theme-ui/shared/TabBar";
+export type { TabBarDragEvent, TabBarItem, TabBarProps } from "@centfox-org/theme-ui/shared";
+export { TabBar } from "@centfox-org/theme-ui/shared/TabBar";

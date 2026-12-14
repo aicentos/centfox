@@ -1,16 +1,8 @@
 name: kotlin
 
+# Centfox: 一期停用自动触发（仅保留手动 workflow_dispatch），避免改动 main / 烧 Actions 分钟数。
 on:
-  push:
-    branches:
-      - "**"
-    paths:
-      - "apps/mobile/client-android/**"
-      - ".github/workflows/kotlin.yml"
-  pull_request:
-    paths:
-      - "apps/mobile/client-android/**"
-      - ".github/workflows/kotlin.yml"
+  workflow_dispatch:
 
 jobs:
   build-test:

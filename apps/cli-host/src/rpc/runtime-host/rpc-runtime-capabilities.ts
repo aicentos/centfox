@@ -1,12 +1,12 @@
-import type { CodingAgentBootstrap } from "@astravia/coding-agent/bootstrap";
-import type { CodingAgentHtmlExportRuntime } from "@astravia/coding-agent/export-html";
-import { createHostBashExecutor } from "@astravia/coding-agent/host-services";
+import type { CodingAgentBootstrap } from "@centfox/coding-agent/bootstrap";
+import type { CodingAgentHtmlExportRuntime } from "@centfox/coding-agent/export-html";
+import { createHostBashExecutor } from "@centfox/coding-agent/host-services";
 import {
 	CodingAgentRpcBashCapability,
 	RPC_FULL_SESSION_PROFILE,
 	type RpcSessionCapabilities,
-} from "@astravia/coding-agent/rpc";
-import { InitializationRollbackScope, RetryableCleanup } from "@astravia/runtime-core";
+} from "@centfox/coding-agent/rpc";
+import { InitializationRollbackScope, RetryableCleanup } from "@centfox/runtime-core";
 import { CliRpcSessionAdapter, createImRpcSessionAdapter } from "../rpc-session-adapter.js";
 import { CLI_RUNTIME_HOST_STARTUP_FAILURE, type CliSessionAssembly } from "./cli-session-assembly.js";
 

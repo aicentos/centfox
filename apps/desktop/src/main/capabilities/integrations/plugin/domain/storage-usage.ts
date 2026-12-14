@@ -2,7 +2,7 @@ import {
 	DOMAIN_STORAGE_USAGE_CAPABILITIES,
 	type StorageUsageCleanResult,
 	type StorageUsageScan,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 import type { PluginCapabilitySessionAccess } from "../types.js";
 
 export const pluginStorageUsageMethods = {

@@ -1,10 +1,10 @@
-import type { RuntimeToolResult } from "@astravia/runtime-core/kernel";
+import type { RuntimeToolResult } from "@centfox/runtime-core/kernel";
 import type {
 	CodingToolResultContext,
 	CodingToolResultPolicy,
 	RuntimeToolResultArtifact,
 	RuntimeToolResultArtifactStore,
-} from "@astravia/runtime-tools";
+} from "@centfox/runtime-tools";
 
 export const DEFAULT_CODING_AGENT_MAX_INLINE_TOOL_RESULT_BYTES = 50 * 1024;
 const utf8Encoder = new TextEncoder();

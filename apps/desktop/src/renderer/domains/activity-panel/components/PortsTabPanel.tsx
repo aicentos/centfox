@@ -1,4 +1,4 @@
-import { PortsTabPanelView } from "@astravia-org/theme-ui/activity/PortsTabPanelView";
+import { PortsTabPanelView } from "@centfox-org/theme-ui/activity/PortsTabPanelView";
 import { usePortsTabPanelModel } from "../hooks/usePortsTabPanelModel";
 
 /**

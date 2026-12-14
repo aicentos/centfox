@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - dev
+      - centfox
   pull_request:
 
 concurrency:

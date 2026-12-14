@@ -23,7 +23,7 @@ import { isDirectRun } from "./lib.mjs";
 
 export const PROMOTION_SOURCE_BRANCH = "dev";
 export const PROMOTION_TARGET_BRANCH = "main";
-export const PROMOTION_COMMENT_MARKER = "<!-- astravia-dev-promotion -->";
+export const PROMOTION_COMMENT_MARKER = "<!-- centfox-dev-promotion -->";
 export const PROMOTION_PR_TITLE_PREFIX = "chore(branch): 将 dev 推进到 main";
 export const PROMOTION_TITLES_IN_BODY = 20;
 

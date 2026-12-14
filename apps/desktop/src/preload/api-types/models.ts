@@ -16,7 +16,7 @@ export interface ModelsConfigData {
 			displayName?: string;
 			/**
 			 * 来源标记。"template" = 由[[预设服务商]]填 key 采纳而来,模型列表会被定时同步覆写;
-			 * "magpie" = 由 Magpie 在其 Agents 页写入并负责还原,Astravia 只读不改;无标记 = 手搓自定义,任何同步逻辑都不得触碰。
+			 * "magpie" = 由 Magpie 在其 Agents 页写入并负责还原,Centfox 只读不改;无标记 = 手搓自定义,任何同步逻辑都不得触碰。
 			 */
 			source?: "template" | "magpie";
 			/** 对应服务端模板的 provider 标识(= 模板 provider key),仅 source==="template" 时存在。 */
@@ -97,7 +97,7 @@ export interface PresetProviderInfo {
 	baseUrl: string;
 	/** 供应商图标 symbol。 */
 	icon: string;
-	/** 由外部程序接入并管理(如 Magpie 在其 Agents 页写入),Astravia 里只展示状态,不能启用、改 key 或删除。 */
+	/** 由外部程序接入并管理(如 Magpie 在其 Agents 页写入),Centfox 里只展示状态,不能启用、改 key 或删除。 */
 	managedBy?: "magpie";
 	/** 公共目录(models.dev)里该家的模型,免 key 可见;填 key 后由账号实际可用的列表取代。 */
 	catalogModels: NonNullable<ModelsConfigData["providers"][string]["models"]>;
@@ -163,7 +163,7 @@ export interface DesktopModelsApi {
 	/** 手动刷新 models.dev 公共目录(清掉失败冷却强制重拉),失败时返回可读的错误原文。 */
 	refreshPresetCatalog(): Promise<{ ok: boolean; error?: PresetError; elapsedMs: number; modelCount: number }>;
 	/**
-	 * 领取「Magpie 改由 Magpie 接入」的提示:本次启动删过旧版在 Astravia 里启用的 Magpie 才返回,
+	 * 领取「Magpie 改由 Magpie 接入」的提示:本次启动删过旧版在 Centfox 里启用的 Magpie 才返回,
 	 * 且只返回一次;defaultModelCleared 表示默认模型原本是 Magpie 的、随之被清掉了;
 	 * noProvidersLeft 表示删完后没有别的启用中的服务商,接入前发不了消息。
 	 */

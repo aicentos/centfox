@@ -5,14 +5,14 @@ import {
 	type MediaArtifact,
 	type MediaInput,
 	type MediaProviderJob,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 import type {
 	PluginMediaInputUploadRequest,
 	PluginMediaProviderJob,
 	PluginMediaProviderSubmitRequest,
 	PluginMediaTransferResponse,
 	PluginPermission,
-} from "@astravia-org/plugin-sdk";
+} from "@centfox-org/plugin-sdk";
 import type { WebContents } from "electron";
 import type {
 	InstalledPlugin,

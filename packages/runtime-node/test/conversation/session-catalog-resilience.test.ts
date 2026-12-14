@@ -1,8 +1,8 @@
 import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CompositeRuntimeSessionCatalog } from "@astravia/runtime-core";
-import type { MessageAppendedEvent, TurnStartedEvent } from "@astravia/runtime-core/kernel";
+import { CompositeRuntimeSessionCatalog } from "@centfox/runtime-core";
+import type { MessageAppendedEvent, TurnStartedEvent } from "@centfox/runtime-core/kernel";
 import { afterEach, describe, expect, it } from "vitest";
 import { FileConversationRepository, FileConversationRuntimeSessionCatalog } from "../../src/conversation/index.js";
 
@@ -88,7 +88,7 @@ async function seedSession(sessionId: string): Promise<{
 	readonly repository: FileConversationRepository;
 	readonly sessionPath: string;
 }> {
-	const rootDir = await mkdtemp(join(tmpdir(), "astravia-session-catalog-"));
+	const rootDir = await mkdtemp(join(tmpdir(), "centfox-session-catalog-"));
 	temporaryRoots.push(rootDir);
 	const cwd = join(rootDir, "workspace");
 	const repository = new FileConversationRepository({ rootDir });

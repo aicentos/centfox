@@ -1,8 +1,8 @@
-import { cn } from "@astravia-org/ui/utils";
-import { ButtonGroup, ButtonGroupItem } from "@astravia-org/ui/button-group";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@astravia-org/ui";
-import { ThemeSurface } from "@astravia-org/theme-ui/appearance/ThemeSurface";
-import { ContextRingView } from "@astravia-org/theme-ui/chat/ContextRingView";
+import { cn } from "@centfox-org/ui/utils";
+import { ButtonGroup, ButtonGroupItem } from "@centfox-org/ui/button-group";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@centfox-org/ui";
+import { ThemeSurface } from "@centfox-org/theme-ui/appearance/ThemeSurface";
+import { ContextRingView } from "@centfox-org/theme-ui/chat/ContextRingView";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { splitActionRow } from "./action-row-layout";

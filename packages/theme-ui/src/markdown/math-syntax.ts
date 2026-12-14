@@ -4,8 +4,8 @@ import type { Processor } from "unified";
 
 declare module "micromark-util-types" {
 	interface TokenTypeMap {
-		astraviaMath: "astraviaMath";
-		astraviaMathData: "astraviaMathData";
+		centfoxMath: "centfoxMath";
+		centfoxMathData: "centfoxMathData";
 	}
 }
 
@@ -26,7 +26,7 @@ const tokenize: Tokenizer = (effects, ok, nok) => {
 	let count = 0;
 	return start;
 	function start(code: number | null) {
-		effects.enter("astraviaMath");
+		effects.enter("centfoxMath");
 		effects.consume(code);
 		return delimiter;
 	}
@@ -40,7 +40,7 @@ const tokenize: Tokenizer = (effects, ok, nok) => {
 		// 输入到头时外层 token 还开着：先关掉再失败，否则 micromark 会报
 		// "expected exit token to match current token"。
 		if (code === null) {
-			effects.exit("astraviaMath");
+			effects.exit("centfoxMath");
 			return nok(code);
 		}
 		if (isLineEnding(code)) {
@@ -49,12 +49,12 @@ const tokenize: Tokenizer = (effects, ok, nok) => {
 			effects.exit("lineEnding");
 			return between;
 		}
-		effects.enter("astraviaMathData");
+		effects.enter("centfoxMathData");
 		return data(code);
 	}
 	function data(code: number | null): State {
 		if (code === null || isLineEnding(code)) {
-			effects.exit("astraviaMathData");
+			effects.exit("centfoxMathData");
 			return between(code);
 		}
 		if (++count > 16_000) return nok(code);
@@ -64,8 +64,8 @@ const tokenize: Tokenizer = (effects, ok, nok) => {
 	function afterBackslash(code: number | null): State {
 		if (code === closing) {
 			effects.consume(code);
-			effects.exit("astraviaMathData");
-			effects.exit("astraviaMath");
+			effects.exit("centfoxMathData");
+			effects.exit("centfoxMath");
 			return ok;
 		}
 		if (code === 40 || code === 91) return nok(code);
@@ -82,10 +82,10 @@ const tokenize: Tokenizer = (effects, ok, nok) => {
 export function remarkMathAliases(this: Processor) {
 	const data = this.data();
 	data.micromarkExtensions ??= [];
-	data.micromarkExtensions.push({ text: { 92: { name: "astraviaMath", tokenize } } });
+	data.micromarkExtensions.push({ text: { 92: { name: "centfoxMath", tokenize } } });
 	const extension: Extension = {
 		enter: {
-			astraviaMath(token) {
+			centfoxMath(token) {
 				const raw = this.sliceSerialize(token);
 				this.enter(
 					{
@@ -102,7 +102,7 @@ export function remarkMathAliases(this: Processor) {
 			},
 		},
 		exit: {
-			astraviaMath(token) {
+			centfoxMath(token) {
 				this.exit(token);
 			},
 		},

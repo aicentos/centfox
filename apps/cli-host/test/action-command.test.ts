@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ACTION_RPC_ENDPOINT_FILE_ENV } from "@astravia/action-rpc";
+import { ACTION_RPC_ENDPOINT_FILE_ENV } from "@centfox/action-rpc";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseActionCommand, runActionCommand } from "../src/action-command.js";
 
@@ -25,11 +25,11 @@ async function exitCodeOf(args: string[]): Promise<number> {
  * 退出码是对脚本的合同：「没开 GUI」与「动作本身报错」必须可区分，且命令行与桌面端一致。
  * 本地此前把「动作服务连不上」也算成 4，脚本会把「去打开应用」误判成动作失败。
  */
-describe("astravia action exit codes", () => {
+describe("centfox action exit codes", () => {
 	let directory: string;
 
 	beforeEach(async () => {
-		directory = await mkdtemp(join(tmpdir(), "astravia-action-cli-"));
+		directory = await mkdtemp(join(tmpdir(), "centfox-action-cli-"));
 		vi.stubEnv(ACTION_RPC_ENDPOINT_FILE_ENV, join(directory, "action-server.json"));
 	});
 

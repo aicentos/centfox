@@ -3,4 +3,4 @@ export {
 	InputField,
 	SelectField,
 	TextareaField,
-} from "@astravia-org/theme-ui/settings";
+} from "@centfox-org/theme-ui/settings";

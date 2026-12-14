@@ -63,17 +63,17 @@ export function useKnowledgeBasePageModel() {
 
 	const enableKnowledgeBase = useCallback(() => {
 		void (async () => {
-			await window.astravia.config.set({ knowledgeBase: { enabled: true } });
-			await window.astravia.knowledge.reload();
+			await window.centfox.config.set({ knowledgeBase: { enabled: true } });
+			await window.centfox.knowledge.reload();
 			setKnowledgeBaseEnabled(true);
 		})();
 	}, [setKnowledgeBaseEnabled]);
 
 	const openProcessingRecords = useCallback(() => {
 		void (async () => {
-			const config = await window.astravia.config.get();
+			const config = await window.centfox.config.get();
 			const cwd = config.knowledgeProcessingCwd;
-			const list = cwd ? ((await window.astravia.session.listSessions(cwd)) as SessionInfo[]) : [];
+			const list = cwd ? ((await window.centfox.session.listSessions(cwd)) as SessionInfo[]) : [];
 			if (list.length === 0) {
 				confirm({
 					title: t("settings:kbPageRecordsEmptyTitle"),
@@ -122,11 +122,11 @@ export function useKnowledgeBasePageModel() {
 			try {
 				let kbId = targetId;
 				if (!kbId) {
-					await window.astravia.knowledge.create(name);
+					await window.centfox.knowledge.create(name);
 					kbId = name;
 				}
 				if (sourcePaths.length > 0) {
-					await window.astravia.knowledge.addFiles(kbId, sourcePaths, false);
+					await window.centfox.knowledge.addFiles(kbId, sourcePaths, false);
 				}
 				await refresh();
 				setActiveId(kbId);
@@ -141,7 +141,7 @@ export function useKnowledgeBasePageModel() {
 		async (newName: string) => {
 			if (!activeBase) return;
 			try {
-				await window.astravia.knowledge.rename(activeBase.id, newName);
+				await window.centfox.knowledge.rename(activeBase.id, newName);
 				await refresh();
 				setActiveId(newName);
 			} catch (err) {
@@ -155,7 +155,7 @@ export function useKnowledgeBasePageModel() {
 		if (!activeBase) return;
 		const remaining = knowledgeBases.filter((base) => base.id !== activeBase.id);
 		try {
-			await window.astravia.knowledge.delete(activeBase.id);
+			await window.centfox.knowledge.delete(activeBase.id);
 			setActiveId(remaining[0]?.id ?? null);
 			await refresh();
 		} catch (err) {

@@ -1,6 +1,6 @@
-import type { ThinkingLevel } from "@astravia/agent-core";
-import { type Api, getModelReasoningPreset, type Model, modelsAreEqual } from "@astravia/ai";
-import type { RuntimeHostSession } from "@astravia/runtime-core";
+import type { ThinkingLevel } from "@centfox/agent-core";
+import { type Api, getModelReasoningPreset, type Model, modelsAreEqual } from "@centfox/ai";
+import type { RuntimeHostSession } from "@centfox/runtime-core";
 import type { CodingAgentModelCycleResult, CodingAgentScopedModel } from "../../public-api/sdk/sdk-session-contract.js";
 import type { CodingAgentSdkSessionCapabilitySettings } from "./session-capability-options.js";
 

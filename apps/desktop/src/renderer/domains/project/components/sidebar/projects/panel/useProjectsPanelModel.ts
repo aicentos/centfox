@@ -305,7 +305,7 @@ export function useProjectsPanelModel({
 		(session: SidebarConversationInfo) => {
 			if (session.kind === "agent-team") {
 				const wasActive = activeTeamSessionId === session.teamSessionId;
-				void window.astravia.agentTeams
+				void window.centfox.agentTeams
 					.deleteSession({ id: session.teamSessionId, coordinationSessionPath: session.path })
 					.then(() => {
 						notifyTeamSessionsChanged(session.teamId);
@@ -450,12 +450,12 @@ export function useProjectsPanelModel({
 					const current = store.get(spacesAtom);
 					const paths = sessionsInSelectedSpace(allSessions, current);
 					// 运行中的会话正在往自己的历史里追加，先删文件只会让 runtime 继续往已删除的路径写。
-					const running = new Set(await window.astravia.session.listRunning());
+					const running = new Set(await window.centfox.session.listRunning());
 					if (paths.some((session) => running.has(session.path))) return;
 					if (current.selected === MAIN_SPACE && Object.keys(current.conversations).length === 0) {
-						await window.astravia.session.clearDefaultConversation("conversation");
+						await window.centfox.session.clearDefaultConversation("conversation");
 					} else {
-						for (const session of paths) await window.astravia.session.delete(session.path);
+						for (const session of paths) await window.centfox.session.delete(session.path);
 					}
 					const removedPaths = new Set(paths.map((session) => session.path));
 					removePinnedSessions(removedPaths);
@@ -491,7 +491,7 @@ export function useProjectsPanelModel({
 				confirmLabel: t("sidebar.dialogs.clearConfirm"),
 				variant: "danger",
 				onConfirm: async () => {
-					await window.astravia.session.clearDefaultConversation("claw");
+					await window.centfox.session.clearDefaultConversation("claw");
 					const removedPaths = new Set(imSessions.map((session) => session.path));
 					removePinnedSessions(removedPaths);
 					if (removedPaths.has(activeSessionPathValue)) {

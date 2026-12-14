@@ -29,7 +29,7 @@ export function useGlobalShortcuts(handler: ShortcutHandler): {
 
 	useEffect(() => {
 		void loadShortcutBindings().then(setCustomShortcuts);
-		const unsubscribe = window.astravia.config.onShortcutsChanged((event) => {
+		const unsubscribe = window.centfox.config.onShortcutsChanged((event) => {
 			setCustomShortcuts(event.bindings ?? {});
 		});
 		return unsubscribe;
@@ -100,7 +100,7 @@ export function useShortcutBindings(): ShortcutBindings {
 		void loadShortcutBindings().then((bindings) => {
 			if (mounted) setCustomShortcuts(bindings);
 		});
-		const unsubscribe = window.astravia.config.onShortcutsChanged?.((event) => {
+		const unsubscribe = window.centfox.config.onShortcutsChanged?.((event) => {
 			setCustomShortcuts(event.bindings ?? {});
 		});
 		return () => {

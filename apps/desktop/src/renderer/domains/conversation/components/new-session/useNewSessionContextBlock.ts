@@ -1,4 +1,4 @@
-import type { PluginNewSessionContext } from "@astravia-org/plugin-sdk";
+import type { PluginNewSessionContext } from "@centfox-org/plugin-sdk";
 import { deriveSkillNames, parseInputSegments } from "@shared/lib/input-tokens";
 import { inputValueAtom, promptAttachmentAtom } from "@shared/store/atoms";
 import { pluginNewSessionContextsAtom } from "@shared/store/plugin-atoms";

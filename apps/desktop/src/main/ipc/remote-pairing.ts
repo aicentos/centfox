@@ -2,20 +2,20 @@ import { BrowserWindow, ipcMain } from "electron";
 import type { DesktopRemoteAccessManager } from "../remote-control/desktop-remote-access-manager.js";
 
 const CHANNELS = {
-	GET_STATE: "astravia:remote-pairing:get-state",
-	CREATE_INVITE: "astravia:remote-pairing:create-invite",
-	CANCEL_INVITE: "astravia:remote-pairing:cancel-invite",
-	SET_CLOUD_ENABLED: "astravia:remote-pairing:set-cloud-enabled",
-	APPROVE: "astravia:remote-pairing:approve",
-	REVOKE_DEVICE: "astravia:remote-pairing:revoke-device",
-	RENAME_DEVICE: "astravia:remote-pairing:rename-device",
-	SET_DESKTOP_CONTROL: "astravia:remote-pairing:set-desktop-control",
-	SET_RELAY: "astravia:remote-pairing:set-relay",
-	TEST_RELAY: "astravia:remote-pairing:test-relay",
+	GET_STATE: "centfox:remote-pairing:get-state",
+	CREATE_INVITE: "centfox:remote-pairing:create-invite",
+	CANCEL_INVITE: "centfox:remote-pairing:cancel-invite",
+	SET_CLOUD_ENABLED: "centfox:remote-pairing:set-cloud-enabled",
+	APPROVE: "centfox:remote-pairing:approve",
+	REVOKE_DEVICE: "centfox:remote-pairing:revoke-device",
+	RENAME_DEVICE: "centfox:remote-pairing:rename-device",
+	SET_DESKTOP_CONTROL: "centfox:remote-pairing:set-desktop-control",
+	SET_RELAY: "centfox:remote-pairing:set-relay",
+	TEST_RELAY: "centfox:remote-pairing:test-relay",
 } as const;
 
 /** Pushed to every window whenever the pairing state changes. */
-const STATE_CHANGED = "astravia:remote-pairing:state-changed";
+const STATE_CHANGED = "centfox:remote-pairing:state-changed";
 
 function asString(value: unknown): string {
 	return typeof value === "string" ? value : "";

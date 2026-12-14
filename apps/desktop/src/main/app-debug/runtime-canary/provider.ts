@@ -38,18 +38,18 @@ export interface RuntimeCanaryProvider {
 }
 
 export async function startRuntimeCanaryProvider(rootDir: string): Promise<RuntimeCanaryProvider> {
-	const astraviaHome = join(rootDir, "home");
-	const agentDir = join(astraviaHome, "agent");
+	const centfoxHome = join(rootDir, "home");
+	const agentDir = join(centfoxHome, "agent");
 	const workspace = join(rootDir, "workspace");
 	const batchSourceDirectories: [string, string] = [
 		join(rootDir, "batch-source-one"),
 		join(rootDir, "batch-source-two"),
 	];
 	const requestLogPath = join(rootDir, "provider-requests.ndjson");
-	const knowledgeRoot = join(astraviaHome, "knowledges");
+	const knowledgeRoot = join(centfoxHome, "knowledges");
 	const knowledgeSourceContent = "Runtime Canary Knowledge Source";
 	const knowledgeSourceHash = createHash("sha256").update(knowledgeSourceContent).digest("hex");
-	const installedCliPath = join(agentDir, "bin", process.platform === "win32" ? "astravia.exe" : "astravia");
+	const installedCliPath = join(agentDir, "bin", process.platform === "win32" ? "centfox.exe" : "centfox");
 	await Promise.all([
 		mkdir(agentDir, { recursive: true }),
 		mkdir(workspace, { recursive: true }),
@@ -146,7 +146,7 @@ export async function startRuntimeCanaryProvider(rootDir: string): Promise<Runti
 		throw new Error("Expected Runtime Canary Provider TCP address");
 	}
 	const fixture: RuntimeCanaryFixture = {
-		astraviaHome,
+		centfoxHome,
 		agentDir,
 		workspace,
 		providerBaseUrl: `http://127.0.0.1:${address.port}`,
@@ -174,7 +174,7 @@ export async function startRuntimeCanaryProvider(rootDir: string): Promise<Runti
 }
 
 async function writeRuntimeCapabilities(fixture: RuntimeCanaryFixture): Promise<void> {
-	const rootDir = dirname(fixture.astraviaHome);
+	const rootDir = dirname(fixture.centfoxHome);
 	const skillDir = join(fixture.agentDir, "skills", "runtime-canary");
 	const mcpServerPath = join(rootDir, "runtime-canary-mcp.mjs");
 	await mkdir(skillDir, { recursive: true });
@@ -284,7 +284,7 @@ async function writeFixtureConfiguration(fixture: RuntimeCanaryFixture): Promise
 			}),
 		),
 		writeFile(
-			join(fixture.astraviaHome, "desktop-config.json"),
+			join(fixture.centfoxHome, "desktop-config.json"),
 			JSON.stringify(
 				{
 					projects: [{ path: fixture.workspace, name: "Runtime Canary" }],
@@ -292,7 +292,7 @@ async function writeFixtureConfiguration(fixture: RuntimeCanaryFixture): Promise
 					workspacePath: fixture.workspace,
 					defaultExecutionMode: "full-access",
 					defaultAgentMode: "coding",
-					experimental: { astraviaCli: false, promptPrediction: false, agentSkills: false },
+					experimental: { centfoxCli: false, promptPrediction: false, agentSkills: false },
 					knowledgeBase: {
 						enabled: true,
 						pollIntervalMinutes: 0,

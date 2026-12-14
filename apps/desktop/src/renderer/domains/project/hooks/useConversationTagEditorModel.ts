@@ -1,4 +1,4 @@
-import type { ConversationTagEditorDialogViewProps } from "@astravia-org/theme-ui/project";
+import type { ConversationTagEditorDialogViewProps } from "@centfox-org/theme-ui/project";
 import { conversationTagEditorAtom, conversationTagsAtom } from "@shared/store/atoms";
 import { useAtom, useAtomValue } from "jotai";
 import { useCallback, useMemo } from "react";
@@ -25,7 +25,7 @@ export function useConversationTagEditorModel(): ConversationTagEditorDialogView
 
 	const create = useCallback(
 		(input: { name: string; color: string }) => {
-			void window.astravia.conversationTags.create({
+			void window.centfox.conversationTags.create({
 				...input,
 				sessionPath: editor?.mode === "create" ? editor.sessionPath : undefined,
 			});
@@ -34,15 +34,15 @@ export function useConversationTagEditorModel(): ConversationTagEditorDialogView
 	);
 
 	const rename = useCallback((input: { id: string; name: string }) => {
-		void window.astravia.conversationTags.update(input);
+		void window.centfox.conversationTags.update(input);
 	}, []);
 
 	const recolor = useCallback((input: { id: string; color: string }) => {
-		void window.astravia.conversationTags.update(input);
+		void window.centfox.conversationTags.update(input);
 	}, []);
 
 	const remove = useCallback((tagId: string) => {
-		void window.astravia.conversationTags.remove(tagId);
+		void window.centfox.conversationTags.remove(tagId);
 	}, []);
 
 	if (!editor) return null;

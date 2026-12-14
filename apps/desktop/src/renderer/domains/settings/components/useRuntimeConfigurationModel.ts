@@ -1,7 +1,7 @@
 import type {
 	RuntimeConfigurationJsonObject,
 	RuntimeConfigurationJsonValue,
-} from "@astravia/runtime-core/configuration";
+} from "@centfox/runtime-core/configuration";
 import type { DesktopRuntimeConfigurationCatalog } from "@preload/api";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -62,12 +62,12 @@ export function useRuntimeConfigurationModel(): RuntimeConfigurationModel {
 	useEffect(() => {
 		let cancelled = false;
 		const load = async (): Promise<void> => {
-			const next = await window.astravia.runtimeConfiguration.list();
+			const next = await window.centfox.runtimeConfiguration.list();
 			if (!cancelled) setCatalog(next);
 		};
 		void load();
-		const unsubscribe = window.astravia.runtimeConfiguration.onChanged(() => void load());
-		const unsubscribeProviders = window.astravia.plugins.onOcrProvidersChanged(() => void load());
+		const unsubscribe = window.centfox.runtimeConfiguration.onChanged(() => void load());
+		const unsubscribeProviders = window.centfox.plugins.onOcrProvidersChanged(() => void load());
 		return () => {
 			cancelled = true;
 			unsubscribe();
@@ -77,10 +77,10 @@ export function useRuntimeConfigurationModel(): RuntimeConfigurationModel {
 
 	const update = (configurationId: string, path: readonly string[], value: RuntimeConfigurationJsonValue): void => {
 		setCatalog((current) => (current ? patchCatalog(current, configurationId, path, value) : current));
-		void window.astravia.runtimeConfiguration
+		void window.centfox.runtimeConfiguration
 			.set(configurationId, setAtPath({}, path, value))
 			.then(setCatalog, () => {
-				void window.astravia.runtimeConfiguration.list().then(setCatalog);
+				void window.centfox.runtimeConfiguration.list().then(setCatalog);
 			});
 		recordSettingsUsage({
 			tab: "agent",
@@ -102,7 +102,7 @@ export function useRuntimeConfigurationModel(): RuntimeConfigurationModel {
 				});
 				const fields = schemaFields(entry.descriptor.schema, entry.value).map((field) => ({
 					...field,
-					...(entry.configurationId === "astravia.ocr" && field.schema.type === "enum" && field.schema.enum
+					...(entry.configurationId === "centfox.ocr" && field.schema.type === "enum" && field.schema.enum
 						? {
 								options: field.schema.enum.map((option) => ({
 									value: option,

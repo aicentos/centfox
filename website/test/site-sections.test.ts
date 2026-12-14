@@ -76,7 +76,7 @@ describe("产品首页", () => {
 		// 品牌名不在标题里重复，框选只框住 Harness 这个词。
 		expect(text).toContain("硬核");
 		expect(text).toContain("Harness 平台");
-		expect(text).not.toContain("Astravia");
+		expect(text).not.toContain("Centfox");
 		expect(text).toContain("顺手到不想关");
 		expect(home.slice(0, home.indexOf("你的数据。"))).toContain('href="/download"');
 	});
@@ -88,7 +88,7 @@ describe("产品首页", () => {
 		expect(html).toContain("知识沉淀");
 		// 默认停在第 1 步：面板是产品里真实存在的新会话页，而不是自造的模板卡片。
 		expect(html).toContain('class="appwin"');
-		expect(html).toContain("向 Astravia 提问，使用 / 唤出技能，@ 引用文件");
+		expect(html).toContain("向 Centfox 提问，使用 / 唤出技能，@ 引用文件");
 		expect(html).toContain("沙盒受限");
 		// 自动演示默认开启，服务端就该输出播放态；开启「减少动态效果」时由客户端改为暂停。
 		expect(html).toContain("自动演示中");
@@ -118,7 +118,7 @@ describe("产品首页", () => {
 	it("FAQ 是五个问题，默认回答第一个", () => {
 		const html = section(home, "faq");
 		expect([...html.matchAll(/class="faq-q(?=[ "])/g)]).toHaveLength(5);
-		expect(html).toContain("什么是星轨 Astravia？");
+		expect(html).toContain("什么是星轨 Centfox？");
 		// 默认展开第一条：会话区里应当已经带着它的回答。
 		expect(html).toContain("本地优先的 AI Agent 桌面应用");
 	});
@@ -126,7 +126,7 @@ describe("产品首页", () => {
 
 describe("功能页", () => {
 	it("Work / Coding 两档切换，默认 Work", () => {
-		expect(features).toContain("让 Astravia 协助你的日常工作");
+		expect(features).toContain("让 Centfox 协助你的日常工作");
 		// 两档按钮始终渲染，默认选中 Work。
 		expect(features).toContain(">Work</span>");
 		expect(features).toContain(">Coding</span>");
@@ -142,7 +142,7 @@ describe("功能页", () => {
 
 	it("Work 侧包含多形态回答、批量任务与能力广场", () => {
 		expect(features).toContain("丰富的回答");
-		expect(features).toContain("上百个任务一次交给 Astravia");
+		expect(features).toContain("上百个任务一次交给 Centfox");
 		expect(features).toContain("能力广场");
 	});
 

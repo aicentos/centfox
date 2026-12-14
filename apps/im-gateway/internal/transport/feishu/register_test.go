@@ -249,11 +249,11 @@ func TestRegister_RequiresQRCallback(t *testing.T) {
 func TestBuildRegisterQRURL_CarriesPresetAndAddons(t *testing.T) {
 	minimal := false
 	raw, err := buildRegisterQRURL("https://example.test/app?code=ABCD", RegisterOptions{
-		Source:     "astravia-im-gateway",
+		Source:     "centfox-im-gateway",
 		CreateOnly: true,
 		// createOnly wins on the landing page, but both may travel.
 		AppID:     "cli_existing",
-		AppPreset: &RegisterAppPreset{Name: "Astravia", Desc: "desc", Avatar: []string{"https://example.test/a.png"}},
+		AppPreset: &RegisterAppPreset{Name: "Centfox", Desc: "desc", Avatar: []string{"https://example.test/a.png"}},
 		Addons: &RegisterAddons{
 			Preset: &minimal,
 			Scopes: &RegisterScopes{Tenant: []string{"im:message:send_as_bot"}},
@@ -272,8 +272,8 @@ func TestBuildRegisterQRURL_CarriesPresetAndAddons(t *testing.T) {
 		"code":       "ABCD",
 		"from":       "sdk",
 		"tp":         "sdk",
-		"source":     "astravia-im-gateway",
-		"name":       "Astravia",
+		"source":     "centfox-im-gateway",
+		"name":       "Centfox",
 		"desc":       "desc",
 		"avatar":     "https://example.test/a.png",
 		"createOnly": "true",

@@ -2,7 +2,7 @@ import {
 	PresetProviderModelsListView,
 	type PresetProviderModelTestState,
 	type PresetProviderModelsListViewLabels,
-} from "@astravia-org/theme-ui/settings";
+} from "@centfox-org/theme-ui/settings";
 import { useMemo, useState } from "react";
 import type {
 	PresetProviderRow,

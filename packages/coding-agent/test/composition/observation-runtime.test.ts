@@ -3,7 +3,7 @@ import {
 	defineRuntimeObservation,
 	RuntimeObservationHub,
 	type RuntimeObservationRecord,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 import { describe, expect, it } from "vitest";
 import {
 	createChildCodingAgentObservationOptions,

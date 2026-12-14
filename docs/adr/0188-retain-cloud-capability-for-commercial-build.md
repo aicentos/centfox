@@ -6,7 +6,7 @@
 
 ## 背景
 
-桌面端当前按「单一形态」构建：`ASTRAVIA_CLOUD_ENABLED` 默认关闭，登录、订阅与积分、
+桌面端当前按「单一形态」构建：`CENTFOX_CLOUD_ENABLED` 默认关闭，登录、订阅与积分、
 团队、消息中心、云端能力市场、远程模型目录与云网关渠道都不进入默认产物。这条链路已经从
 用户视角下线，但实现仍在仓库里：`apps/desktop/src/main/cloud/**`、
 `apps/desktop/src/renderer/cloud/**`、`preload` 的 `auth` / `subscription` 合同、
@@ -23,7 +23,7 @@
 
 - 保留 `main/cloud/**`、`renderer/cloud/**`、`preload` 的鉴权与订阅合同、
   云端能力市场下载实现，以及与之配套的账户 / 订阅 / 团队 / 消息中心页面。
-- 保留 `ASTRAVIA_CLOUD_ENABLED`、`release_target` 与相关构建变量；缺省仍是关闭，
+- 保留 `CENTFOX_CLOUD_ENABLED`、`release_target` 与相关构建变量；缺省仍是关闭，
   开源构建的产物行为不变。
 - **不接受**「为了少一条分支而删掉实现」的收益论证：删除会让商业化版本从零重建
   OAuth 回环、令牌刷新、网关中转与市场验签，这些是本项目最难独立重建的部分。
@@ -33,7 +33,7 @@
 1. **每次桌面端重构都要为这条链路留分支**。改设置页骨架、IPC 收口、主题改造时，需要
    同步维护 cloud 页面与合同，否则会在启用形态下编译失败或行为缺失。
 2. **产物里存在永远打不开的入口**（默认形态）。这是已知代价，用一条守卫兜底：
-   `ASTRAVIA_CLOUD_ENABLED` 关闭时，cloud 相关的设置标签页必须在加载器层面不注册，
+   `CENTFOX_CLOUD_ENABLED` 关闭时，cloud 相关的设置标签页必须在加载器层面不注册，
    避免出现可点但空白的页面。
 3. 阅读代码的人无法从产物判断客户端会连什么——由本 ADR 与 `docs/deploy/` 的构建说明
    承担解释责任。

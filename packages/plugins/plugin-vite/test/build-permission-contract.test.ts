@@ -2,10 +2,10 @@ import { existsSync } from "node:fs";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { PluginPermission } from "@astravia-org/plugin-sdk/manifest";
+import type { PluginPermission } from "@centfox-org/plugin-sdk/manifest";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { build } from "vite";
-import { astraviaPluginFederation } from "../src/index.js";
+import { centfoxPluginFederation } from "../src/index.js";
 
 const temporaryDirectories: string[] = [];
 const originalFederationTestOverride = process.env.MFE_VITE_NO_TEST_ENV_CHECK;
@@ -20,7 +20,7 @@ afterEach(async () => {
 	else process.env.MFE_VITE_NO_TEST_ENV_CHECK = originalFederationTestOverride;
 });
 
-describe("astraviaPluginFederation permission contract", () => {
+describe("centfoxPluginFederation permission contract", () => {
 	it("fails the build before writing an invalid plugin bundle", async () => {
 		const rootDir = await createFixture([]);
 		await expect(buildFixture(rootDir)).rejects.toThrow('requires "agent.tools.control"');
@@ -42,7 +42,7 @@ async function buildFixture(rootDir: string) {
 			root: rootDir,
 			configFile: false,
 			logLevel: "silent",
-			plugins: astraviaPluginFederation({
+			plugins: centfoxPluginFederation({
 				name: "permission_contract_fixture",
 				entry: "./src/index.js",
 				package: false,

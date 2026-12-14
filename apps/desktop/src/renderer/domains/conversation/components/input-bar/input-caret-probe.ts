@@ -9,12 +9,12 @@
  * 探针只回答一件事：用户点下去的那一下，点击实际落在哪个元素上，以及随后编辑器有没有拿到焦点。
  * 它不修改任何行为，默认关闭。
  *
- * 开启：DevTools 执行 `localStorage.setItem("astravia-input-caret-probe", "1")` 后刷新。
- * 关闭：`localStorage.removeItem("astravia-input-caret-probe")`。
+ * 开启：DevTools 执行 `localStorage.setItem("centfox-input-caret-probe", "1")` 后刷新。
+ * 关闭：`localStorage.removeItem("centfox-input-caret-probe")`。
  * 报告以 `[input-caret-probe]` 前缀写入 Renderer 日志。
  */
 
-const ENABLED_KEY = "astravia-input-caret-probe";
+const ENABLED_KEY = "centfox-input-caret-probe";
 
 export interface CaretProbeReport {
 	/** 点击命中的元素（`elementFromPoint` 的结果，按视觉层级）。 */

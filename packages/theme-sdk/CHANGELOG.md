@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to `@astravia-org/theme-sdk` are documented in this file.
+All notable changes to `@centfox-org/theme-sdk` are documented in this file.
 
 ## [0.1.0] — 2026-09-14
 
@@ -11,5 +11,5 @@ All notable changes to `@astravia-org/theme-sdk` are documented in this file.
 
 ### Changed
 
-- 包名由 `@astravia/theme-sdk` 改为 `@astravia-org/theme-sdk`：`@astravia` scope 不属于本账号，公开包统一
-  发在 `@astravia-org` 下（与 plugin-sdk / plugin-vite / plugin-cli / ui 一致）。
+- 包名由 `@centfox/theme-sdk` 改为 `@centfox-org/theme-sdk`：`@centfox` scope 不属于本账号，公开包统一
+  发在 `@centfox-org` 下（与 plugin-sdk / plugin-vite / plugin-cli / ui 一致）。

@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@astravia/agent-core";
-import type { Api, AssistantMessage, Context, Model } from "@astravia/ai";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { Api, AssistantMessage, Context, Model } from "@centfox/ai";
 import { describe, expect, it } from "vitest";
 import { type CompactionPreparation, compact, generateSummary } from "../src/compaction/compaction.js";
 import { DEFAULT_COMPACTION_SETTINGS, type SummaryLanguage } from "../src/compaction/contracts.js";
@@ -23,7 +23,7 @@ function userMessage(text: string): AgentMessage {
 	} as AgentMessage;
 }
 
-function captureContexts(captured: Context[]): typeof import("@astravia/ai").completeSimple {
+function captureContexts(captured: Context[]): typeof import("@centfox/ai").completeSimple {
 	return async (_model: Model<Api>, context: Context) => {
 		captured.push(context);
 		return {

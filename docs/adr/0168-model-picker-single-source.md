@@ -19,7 +19,7 @@
 | 会话输入栏 | `ModelSelectorView`（三栏、收藏、虚拟滚动，ADR-0159） |
 | 设置页 / 定时任务 / 知识库 / 批量任务 / IM 桥 | `ModelSelect`（385 行自绘 `DropdownMenu` + 分组子菜单 + 自带搜索） |
 | 团队面板 | `InlineModelPicker` + `ModelConfigurationPopover`，自己拼 props |
-| 外置插件（看板、象棋、提示词优化） | 看板直接用 `theme-ui/plugin-ui` 的 `ModelSelectorView`；象棋是原生 `<select>`；提示词优化用 `@astravia-org/ui` 的 `Select` + `Popover` |
+| 外置插件（看板、象棋、提示词优化） | 看板直接用 `theme-ui/plugin-ui` 的 `ModelSelectorView`；象棋是原生 `<select>`；提示词优化用 `@centfox-org/ui` 的 `Select` + `Popover` |
 
 数据层已经统一（同一份模型目录、同一份默认模型解析），**行为层没有**：搜索、推理档位
 子菜单、空值项、触发器形态各写一遍。ADR-0159 把输入栏改成三栏时，`ModelSelect` 就成
@@ -115,7 +115,7 @@ API 不匹配」在插件构建期就失败。
 | `129g` 宿主同源 | §1 | 新增 `ModelSelect/useModelPickerModel.ts`（目录、默认模型、推理档位、触发器文案与倍率口径）；`ModelSelect` 从 385 行自绘下拉重写为「装配 → 渲染 `ModelSelectorView`」；`ModelSelectorTrigger` 增加 `inline` / `field` 两套形态并贯穿 `ModelSelectorView.triggerVariant`；`useModelSelectorModel` 收敛为「值写到哪」；`TeamMemberModelSelector` 改走 `ModelSelect`；`useModelOptions.iconFor` 记忆化 | `ModelSelect.test.tsx`：断言打开后是输入栏那套三栏面板（服务商栏 + 推理档位列）。旧实现是 `DropdownMenu`，没有这两个 `group`，三条全红 |
 | `pan7` SDK `ModelPicker` | §2 | 新增 `plugin-sdk/src/model-picker.ts`（宿主渲染，不读清单、不需要权限）；`PluginHostBridge` 增 `ModelPicker` 字段；SDK 导出；宿主 `PluginModelPicker` 做合同到 `ModelSelect` 的映射并装进 `pluginHostBridge`；主进程 `plugin-protocol.ts` 透传，插件运行时才拿得到 | `plugin-sdk/test/model-picker.test.ts`：props 原样透传、`menuClassName` 随合同透传、旧宿主明确报错。旧实现无此文件，套件加载即失败 |
 | `r81i` `menuClassName` | §2 与 §3.7 | 合同字段 → `ModelSelect.menuClassName` → `classNames.content`（Popover 内容），`className` 落 `classNames.trigger` | `PluginModelPicker.test.tsx`：`menuClassName` 必须出现在弹出面板上。把映射写成「className 当菜单类名」时红 |
-| `v01k` content-creation | §4 | 删 `usePromptOptimizationModels`（自带清单拉取与过滤）与自绘 `Select`；新增 `usePromptOptimization` 只记选中的 key；`PromptOptimizationControl` 改用 `ModelPicker`（`autoSelectDefault` + `menuClassName="z-[110]"`）；`plugin.json` 去掉 `ai.models.list`；删两条随之作废的文案键 | `test/prompt-optimization-model-picker.dom.test.tsx`：面板里出现宿主选择器、选中回调带 key、`autoSelectDefault` 与浮层层级。旧实现渲染 `@astravia-org/ui` 的 `Select`，无 `ModelPicker` 可断言 |
+| `v01k` content-creation | §4 | 删 `usePromptOptimizationModels`（自带清单拉取与过滤）与自绘 `Select`；新增 `usePromptOptimization` 只记选中的 key；`PromptOptimizationControl` 改用 `ModelPicker`（`autoSelectDefault` + `menuClassName="z-[110]"`）；`plugin.json` 去掉 `ai.models.list`；删两条随之作废的文案键 | `test/prompt-optimization-model-picker.dom.test.tsx`：面板里出现宿主选择器、选中回调带 key、`autoSelectDefault` 与浮层层级。旧实现渲染 `@centfox-org/ui` 的 `Select`，无 `ModelPicker` 可断言 |
 | `qzkn` chinese-chess | §4 | 删原生 `<select>` 版 `ModelPicker.tsx`；两处调用改用 SDK 组件，「默认」映射成 `emptyOption`；`ChessRuntime` 与 `createChessRuntime` 去掉 `listModels`；`plugin.json` 去掉 `ai.models.list`；测试桩同步 | `test/model-picker.dom.test.tsx`：`emptyOption` / `placeholder` / `ariaLabel` 必须传到宿主选择器，选默认回调 `null`。旧组件不接受这些字段，断言必红 |
 
 SDK 版本：`0.3.11 → 0.3.13`，`CHANGELOG.md` 把累积的 `[Unreleased]` 一次定版（含

@@ -1,8 +1,8 @@
-import { useThemeComponent } from "@astravia-org/theme-sdk";
+import { useThemeComponent } from "@centfox-org/theme-sdk";
 import { useEffectiveShortcut } from "@shared/hooks/useShortcuts";
 import { shortcutParts } from "@shared/lib/platform";
 import { useShortcutScope } from "@shared/shortcuts";
-import { ModelSelectorView } from "@astravia-org/theme-ui/chat/ModelSelectorView";
+import { ModelSelectorView } from "@centfox-org/theme-ui/chat/ModelSelectorView";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type ModelSelectorScope, useModelSelectorModel } from "../hooks/useModelSelectorModel";

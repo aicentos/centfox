@@ -1,4 +1,4 @@
-import type { UpdateCheckerViewProps } from "@astravia-org/theme-ui/overlays";
+import type { UpdateCheckerViewProps } from "@centfox-org/theme-ui/overlays";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -56,12 +56,12 @@ export function useUpdateCheckerModel(): UpdateCheckerViewProps {
 				// 结果（检查中 / 已是最新 / 新版本 / 出错）都在更新对话框里展示。
 				openRestartDialog(true);
 				setBusy(true);
-				void window.astravia.updater.check().finally(() => setBusy(false));
+				void window.centfox.updater.check().finally(() => setBusy(false));
 			},
 			onViewCurrent: () => openCurrentNotes(true),
 			onPrimary: () => {
 				if (state.phase === "available") {
-					void window.astravia.updater.download();
+					void window.centfox.updater.download();
 					return;
 				}
 				if (state.phase === "ready") {

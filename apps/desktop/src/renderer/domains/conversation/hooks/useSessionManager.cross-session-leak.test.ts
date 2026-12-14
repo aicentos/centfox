@@ -159,7 +159,7 @@ it("会话 A 仍在流式输出时新建会话 B，A 的事件不得写进 B 的
 		}),
 		updateSettings: vi.fn(async () => undefined),
 	};
-	Object.defineProperty(window, "astravia", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: {
 			batchTasks: { resumeTaskWithText: vi.fn() },

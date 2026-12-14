@@ -72,7 +72,7 @@ describe("useSpeechInput", () => {
 				return () => undefined;
 			}),
 		};
-		Object.defineProperty(window, "astravia", {
+		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: { speechInput } as unknown as DesktopApi,
 		});

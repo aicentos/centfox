@@ -53,7 +53,7 @@ formatters:
   settings:
     goimports:
       local-prefixes:
-        - astravia-ssh-helper
+        - centfox-ssh-helper
   exclusions:
     generated: lax
     paths:

@@ -3,7 +3,7 @@ import type {
 	RuntimeConfigurationDescriptor,
 	RuntimeConfigurationDiagnostic,
 	RuntimeConfigurationJsonObject,
-} from "@astravia/runtime-core/configuration";
+} from "@centfox/runtime-core/configuration";
 
 export interface DesktopRuntimeConfigurationConsumer {
 	readonly kind: "tool" | "runtime";

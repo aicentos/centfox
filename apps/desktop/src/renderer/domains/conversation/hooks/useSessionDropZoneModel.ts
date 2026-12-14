@@ -1,4 +1,4 @@
-import type { SessionDropZoneViewProps } from "@astravia-org/theme-ui/chat";
+import type { SessionDropZoneViewProps } from "@centfox-org/theme-ui/chat";
 import { recordInputFilesAdded } from "@shared/lib/app-monitor-events";
 import { isImagePath } from "@shared/lib/input-tokens";
 import { isSubPath, pathBasename } from "@shared/lib/utils";
@@ -9,14 +9,14 @@ import { useTranslation } from "react-i18next";
 import { insertFileTokens, insertImageToken } from "../components/input-bar/editor/inputEditorHandle";
 import { persistImageFiles } from "../components/input-bar/editor/persistImages";
 import {
-	ASTRAVIA_PATH_MIME,
+	CENTFOX_PATH_MIME,
 	type DropDragKind,
 	detectDropKind,
 	parseFileUriList,
 	readDropSnapshot,
 } from "../drop-payload";
 
-const ASTRAVIA_PATH_META_MIME = "application/astravia-path-meta";
+const CENTFOX_PATH_META_MIME = "application/centfox-path-meta";
 
 export interface SessionDropZoneModel extends Omit<SessionDropZoneViewProps, "children"> {}
 
@@ -108,11 +108,11 @@ export function useSessionDropZoneModel(cwdOverride?: string): SessionDropZoneMo
 			if (!kind || !enabled) return;
 
 			if (kind === "internal") {
-				const path = e.dataTransfer.getData(ASTRAVIA_PATH_MIME);
+				const path = e.dataTransfer.getData(CENTFOX_PATH_MIME);
 				if (!path) return;
 				let isDirectory = false;
 				let name = pathBasename(path);
-				const metaRaw = e.dataTransfer.getData(ASTRAVIA_PATH_META_MIME);
+				const metaRaw = e.dataTransfer.getData(CENTFOX_PATH_META_MIME);
 				if (metaRaw) {
 					try {
 						const meta = JSON.parse(metaRaw) as { isDirectory?: boolean; name?: string };
@@ -152,7 +152,7 @@ export function useSessionDropZoneModel(cwdOverride?: string): SessionDropZoneMo
 				}
 				if (!isDirectory && file.type === "" && file.size === 0) isDirectory = true;
 
-				const path = window.astravia.fs.pathForFile(file);
+				const path = window.centfox.fs.pathForFile(file);
 				if (path && rootDirectory && isSubPath(path, rootDirectory)) {
 					otherEntries.push({ path, name: file.name || pathBasename(path), isDirectory, sizeBytes: file.size });
 					continue;

@@ -1,7 +1,7 @@
 {
-	"name": "@astravia/runtime-desktop",
+	"name": "@centfox/runtime-desktop",
 	"version": "0.0.1",
-	"description": "Desktop platform runtime composition and host adapters for Astravia agents",
+	"description": "Desktop platform runtime composition and host adapters for Centfox agents",
 	"type": "module",
 	"main": "./dist/index.js",
 	"types": "./dist/index.d.ts",
@@ -19,15 +19,15 @@
 		"prepublishOnly": "bun run clean && bun run build"
 	},
 	"dependencies": {
-		"@astravia/runtime-ssh": "workspace:*",
-		"@astravia/ssh-transport": "workspace:*",
-		"@astravia/ai": "workspace:*",
-		"@astravia/coding-agent": "workspace:*",
-		"@astravia/runtime-core": "workspace:*",
-		"@astravia/runtime-mcp": "workspace:*",
-		"@astravia/runtime-node": "workspace:*",
-		"@astravia/runtime-storage": "workspace:*",
-		"@astravia/runtime-tools": "workspace:*"
+		"@centfox/runtime-ssh": "workspace:*",
+		"@centfox/ssh-transport": "workspace:*",
+		"@centfox/ai": "workspace:*",
+		"@centfox/coding-agent": "workspace:*",
+		"@centfox/runtime-core": "workspace:*",
+		"@centfox/runtime-mcp": "workspace:*",
+		"@centfox/runtime-node": "workspace:*",
+		"@centfox/runtime-storage": "workspace:*",
+		"@centfox/runtime-tools": "workspace:*"
 	},
 	"devDependencies": {
 		"@types/node": "^22.10.5",

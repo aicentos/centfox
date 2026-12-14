@@ -1,4 +1,4 @@
-import type { BackgroundWorkViewItem } from "@astravia-org/theme-ui/activity";
+import type { BackgroundWorkViewItem } from "@centfox-org/theme-ui/activity";
 import type { BackgroundTask } from "@shared/store/background-tasks-atoms";
 import type { TFunction } from "i18next";
 

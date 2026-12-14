@@ -1,11 +1,11 @@
 import tailwindcss from "@tailwindcss/vite";
-import { astraviaPluginFederation } from "@astravia-org/plugin-vite";
+import { centfoxPluginFederation } from "@centfox-org/plugin-vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
 	plugins: [
 		tailwindcss(),
-		astraviaPluginFederation({
+		centfoxPluginFederation({
 			name: "global_slot_demo",
 			entry: "./src/index.tsx",
 		}),

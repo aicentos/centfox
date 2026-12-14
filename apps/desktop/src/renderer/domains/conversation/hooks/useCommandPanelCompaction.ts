@@ -49,7 +49,7 @@ export function useCommandPanelCompaction({
 		removeInputTrigger();
 		onClose();
 		focusInputEditor();
-		void window.astravia.session
+		void window.centfox.session
 			.queueContextCompaction(activeSession.runtimeId)
 			.catch((error) => {
 				console.warn("[useCommandPanelCompaction] queue context compaction failed", error);

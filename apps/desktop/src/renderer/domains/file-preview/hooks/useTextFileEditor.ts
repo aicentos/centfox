@@ -41,7 +41,7 @@ export function useTextFileEditor(path: string, refreshNonce: number): TextFileE
 			const requestId = ++loadRequestIdRef.current;
 			setLoadStatus((current) => (hasDocumentRef.current ? current : "loading"));
 			try {
-				const snapshot = await window.astravia.fs.readEditableTextFile(path);
+				const snapshot = await window.centfox.fs.readEditableTextFile(path);
 				if (requestId !== loadRequestIdRef.current) return;
 				setDocuments((current) => {
 					const next = new Map(current);
@@ -75,15 +75,15 @@ export function useTextFileEditor(path: string, refreshNonce: number): TextFileE
 	useEffect(() => {
 		const slash = Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\"));
 		const directory = slash > 0 ? path.slice(0, slash) : path;
-		void window.astravia.fs.watchDir(directory);
-		const unsubscribe = window.astravia.fs.onDirChanged((changedDirectory) => {
+		void window.centfox.fs.watchDir(directory);
+		const unsubscribe = window.centfox.fs.onDirChanged((changedDirectory) => {
 			if (changedDirectory === directory && !savingRef.current) {
 				void loadFromDisk(false);
 			}
 		});
 		return () => {
 			unsubscribe();
-			void window.astravia.fs.unwatchDir(directory);
+			void window.centfox.fs.unwatchDir(directory);
 		};
 	}, [loadFromDisk, path]);
 
@@ -112,7 +112,7 @@ export function useTextFileEditor(path: string, refreshNonce: number): TextFileE
 			setSaving(true);
 			setSaveError(null);
 			try {
-				const result = await window.astravia.fs.saveEditableTextFile(path, contentToSave, {
+				const result = await window.centfox.fs.saveEditableTextFile(path, contentToSave, {
 					expectedRevision: document.revision,
 					force,
 					hasBom: document.hasBom,

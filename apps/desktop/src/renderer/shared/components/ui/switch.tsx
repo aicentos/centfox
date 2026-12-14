@@ -1,1 +1,1 @@
-export { Switch } from "@astravia-org/ui/switch";
+export { Switch } from "@centfox-org/ui/switch";

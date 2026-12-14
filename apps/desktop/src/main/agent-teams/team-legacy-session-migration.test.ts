@@ -5,12 +5,12 @@ import {
 	isTeamLegacyEventsMigrationRecord,
 	isTeamWorkItem,
 	type TeamSessionDocument,
-} from "@astravia/agent-team";
+} from "@centfox/agent-team";
 import {
 	applyConversationDocumentCommand,
 	type ConversationDocument,
 	createEmptyConversationDocument,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 import { describe, expect, it } from "vitest";
 import {
 	ensureTeamConversationBinding,

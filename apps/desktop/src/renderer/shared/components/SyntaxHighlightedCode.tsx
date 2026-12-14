@@ -1,2 +1,2 @@
-export type { SyntaxHighlightedCodeProps } from "@astravia-org/theme-ui/shared";
-export { SyntaxHighlightedCode } from "@astravia-org/theme-ui/shared";
+export type { SyntaxHighlightedCodeProps } from "@centfox-org/theme-ui/shared";
+export { SyntaxHighlightedCode } from "@centfox-org/theme-ui/shared";

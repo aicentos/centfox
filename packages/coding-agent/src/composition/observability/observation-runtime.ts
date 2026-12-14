@@ -3,7 +3,7 @@ import {
 	RuntimeObservationHub,
 	type RuntimeObservationPort,
 	type RuntimeObservationPublisher,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 import type { CodingAgentObservationHubOptions } from "../contracts/index.js";
 
 export interface CodingAgentObservationRuntime {

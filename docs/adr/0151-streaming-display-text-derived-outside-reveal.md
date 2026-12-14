@@ -62,7 +62,7 @@ if (!streamedRef.current || !text.startsWith(shown)) {
 `1f55ac977` 合入之后仍有用户报同一条崩溃（Minified React error #185，Maximum update depth exceeded），栈为
 `MarkdownContent-CAmaJ5En.js:5:1738` ← `RendererMarkdownContent` ← `useOpenActivityTab` ← `UserMessageView` ← `WriteContentView` ← `ChatPage` ← `renderApp`。
 
-**归属结论：该崩溃来自不包含本项修复的构建。** 上报者本机安装的是 `0.5.78`（`/Applications/Astravia.app`，构建于 2026-10-25 17:22），而 `03aadecb2`（删掉非节流路径上那次多余提交）与 `1f55ac977`（本项）都在 2026-10-27，`git merge-base --is-ancestor` 对三者均返回「不在 v0.5.78 里」。所以这一轮不缺修复，缺的是发版：只有在 `latest*.yml` 一并附到 Release 之后，停在旧版的客户端才拿得到它。
+**归属结论：该崩溃来自不包含本项修复的构建。** 上报者本机安装的是 `0.5.78`（`/Applications/Centfox.app`，构建于 2026-10-25 17:22），而 `03aadecb2`（删掉非节流路径上那次多余提交）与 `1f55ac977`（本项）都在 2026-10-27，`git merge-base --is-ancestor` 对三者均返回「不在 v0.5.78 里」。所以这一轮不缺修复，缺的是发版：只有在 `latest*.yml` 一并附到 Release 之后，停在旧版的客户端才拿得到它。
 
 栈本身不能用来定位触发点。`use-render-snapshot.ts` 的注释已经写明「抛出点落在下一次任意状态更新上」，而这里最内层的 markdown 实例挂在计划/工具卡片下（不是压缩摘要卡），说明可达路径至少还有一条不经过 `CompactionBlock` 的纯文本兜底。这一点记为已知边界，不作为本项结论。
 

@@ -1,5 +1,5 @@
-import { RuntimeAgentRuntime } from "@astravia/runtime-core";
-import { PassthroughContextStrategy } from "@astravia/runtime-core/kernel";
+import { RuntimeAgentRuntime } from "@centfox/runtime-core";
+import { PassthroughContextStrategy } from "@centfox/runtime-core/kernel";
 import { describe, expect, it, vi } from "vitest";
 import { createCodingAgentExecutionRuntimeDefinition } from "../../src/composition/index.js";
 

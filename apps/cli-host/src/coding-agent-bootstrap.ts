@@ -3,14 +3,14 @@ import {
 	type CodingAgentBootstrap,
 	type CodingAgentBootstrapDiagnostics,
 	createCodingAgentBootstrap,
-} from "@astravia/coding-agent/bootstrap";
-import { ENV_SERVER_URL, getAgentDir } from "@astravia/coding-agent/config";
-import { createCodingAgentAuthRuntime, createCodingAgentModelRuntime } from "@astravia/coding-agent/host-services";
+} from "@centfox/coding-agent/bootstrap";
+import { ENV_SERVER_URL, getAgentDir } from "@centfox/coding-agent/config";
+import { createCodingAgentAuthRuntime, createCodingAgentModelRuntime } from "@centfox/coding-agent/host-services";
 import {
 	NodeTransactionalTextStorage,
 	nodeConfigurationValueResolver,
 	nodeSyncTextFileSource,
-} from "@astravia/runtime-node/host";
+} from "@centfox/runtime-node/host";
 import chalk from "chalk";
 import { createCliSessionResourceRuntime, createCliSettingsRuntime } from "./coding-agent-resource-runtime.js";
 import { runMigrations as runCodingAgentStartupMigrations } from "./startup-migrations.js";

@@ -1,4 +1,4 @@
-import type { PluginCommandRunResult } from "@astravia-org/plugin-sdk";
+import type { PluginCommandRunResult } from "@centfox-org/plugin-sdk";
 import { resolveRepoRoot } from "./run";
 import { getGitCommand, notifyInfo, shadowRepoCache, translate } from "./runtime";
 
@@ -24,7 +24,7 @@ export const SHADOW_MAX_STORE_BYTES = 500 * 1024 * 1024;
 /** 除审阅仍在引用的树之外保留的快照数：最近一份，加上期间开始的一轮。 */
 const SHADOW_KEEP_RECENT = 3;
 
-const KEEP_REF_PREFIX = "refs/astravia/keep/";
+const KEEP_REF_PREFIX = "refs/centfox/keep/";
 
 /** 替身大文件的空 blob（`git hash-object -w /dev/null` 的 SHA-1）。 */
 export const SKIPPED_BLOB = "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391";
@@ -120,17 +120,17 @@ function comparablePath(path: string): string {
 async function openShadow(root: string): Promise<ShadowEntry | null> {
 	const git = getGitCommand();
 	// git 在跑项目的那台机器上展开 `~`：这是唯一能给远程项目指出其 home 的写法。
-	const home = await git.run("git", ["-c", "astravia.home=~/.astravia", "config", "--type=path", "--get", "astravia.home"], {
+	const home = await git.run("git", ["-c", "centfox.home=~/.centfox", "config", "--type=path", "--get", "centfox.home"], {
 		cwd: root,
 	});
-	const astraviaHome = home.stdout.trim();
-	if (home.exitCode !== 0 || !astraviaHome || astraviaHome.startsWith("~")) return null;
-	// Astravia 自己的目录（每个纯对话在 conversation/ 下有一个）不是给人审阅的项目。
+	const centfoxHome = home.stdout.trim();
+	if (home.exitCode !== 0 || !centfoxHome || centfoxHome.startsWith("~")) return null;
+	// Centfox 自己的目录（每个纯对话在 conversation/ 下有一个）不是给人审阅的项目。
 	// workspace/ 是例外：新建项目默认落在这里。
-	const astraviaRoot = `${comparablePath(astraviaHome)}/`;
+	const centfoxRoot = `${comparablePath(centfoxHome)}/`;
 	const dir = `${comparablePath(root)}/`;
-	if (dir.startsWith(astraviaRoot) && !dir.startsWith(`${astraviaRoot}workspace/`)) return null;
-	const gitDir = `${astraviaHome}/turn-snapshots/${shadowRepoName(root)}`;
+	if (dir.startsWith(centfoxRoot) && !dir.startsWith(`${centfoxRoot}workspace/`)) return null;
+	const gitDir = `${centfoxHome}/turn-snapshots/${shadowRepoName(root)}`;
 	// 对已存在的仓库再 init 不会动内容；空模板免得 git 把示例钩子复制进去。
 	// 即便用户默认 SHA-256 也用 SHA-1：替身大文件用的是 SHA-1 的空 blob。
 	const init = await git.run(
@@ -139,7 +139,7 @@ async function openShadow(root: string): Promise<ShadowEntry | null> {
 		{ cwd: root },
 	);
 	if (init.exitCode !== 0) return null;
-	const flag = await git.run("git", [`--git-dir=${gitDir}`, "config", "--get", "astravia.disabled"], { cwd: root });
+	const flag = await git.run("git", [`--git-dir=${gitDir}`, "config", "--get", "centfox.disabled"], { cwd: root });
 	return { gitDir, disabled: flag.stdout.trim() === "true" };
 }
 
@@ -190,7 +190,7 @@ export async function assertShadowEnabled(repo: SnapshotRepo & { kind: "shadow" 
  * 停止给一个目录取影子快照并释放已占的空间。记在影子仓库自己的配置里，重启与换机器都生效。
  */
 export async function disableShadowRepo(repo: SnapshotRepo & { kind: "shadow" }): Promise<ShadowRepoDisabled> {
-	await snapshotGit(repo, ["config", "astravia.disabled", "true"]);
+	await snapshotGit(repo, ["config", "centfox.disabled", "true"]);
 	const entry = await shadowRepoCache<Promise<ShadowEntry | null>>().get(repo.root);
 	if (entry) entry.disabled = true;
 	const refs = await snapshotGit(repo, ["for-each-ref", "--format=%(refname)", KEEP_REF_PREFIX]);

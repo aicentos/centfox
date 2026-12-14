@@ -1,5 +1,5 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
-import { cn, Popover, PopoverAnchor, PopoverContent } from "@astravia-org/ui";
+import { useTranslation } from "@centfox-org/plugin-sdk";
+import { cn, Popover, PopoverAnchor, PopoverContent } from "@centfox-org/ui";
 import {
 	forwardRef,
 	useCallback,
@@ -225,7 +225,7 @@ export const PromptTextarea = forwardRef<PromptTextareaHandle, PromptTextareaPro
 				</div>
 			</PopoverAnchor>
 			<PopoverContent
-				data-astravia-plugin-root="kanban"
+				data-centfox-plugin-root="kanban"
 				align="start"
 				side="top"
 				sideOffset={6}

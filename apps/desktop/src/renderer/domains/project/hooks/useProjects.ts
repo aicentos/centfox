@@ -137,7 +137,7 @@ export function useProjectActions() {
 					// 循环而不是递归：同一轮在途期间的多次请求合并成一次补拉。
 					do {
 						pendingSessionReloadCwds.delete(cwd);
-						const sessions = await window.astravia.session.listSessions(cwd);
+						const sessions = await window.centfox.session.listSessions(cwd);
 						setSessionsMap((prev) => {
 							// 定时 / 新建 session 的 name、以及发送瞬间写入的乐观 firstMessage，在 assistant
 							// 首条落盘前磁盘可能仍是空 name + "(no messages)"。若直接覆盖会让侧栏/标题
@@ -186,7 +186,7 @@ export function useProjectActions() {
 	useEffect(() => {
 		if (!imSubscribed) {
 			imSubscribed = true;
-			window.astravia.im.onSessionChanged(() => {
+			window.centfox.im.onSessionChanged(() => {
 				// Claw 会话写在独立的 IM cwd 下，fs watcher 监听的也是它；
 				// 桌面「对话」cwd 不会被 sidecar 写，但保留刷新以兼容历史路径。
 				const imCwd = store.get(defaultImConversationCwdAtom);
@@ -197,7 +197,7 @@ export function useProjectActions() {
 		}
 		if (!sessionListSubscribed) {
 			sessionListSubscribed = true;
-			window.astravia.session.onSessionsChanged(({ cwd, sessionPath, session }) => {
+			window.centfox.session.onSessionsChanged(({ cwd, sessionPath, session }) => {
 				if (session && isUsableFirstMessage(session.firstMessage)) {
 					setSessionsMap((prev) => {
 						const sessions = prev.get(cwd) ?? [];
@@ -236,13 +236,13 @@ export function useProjectActions() {
 	const refreshProjects = useCallback(async () => {
 		try {
 			// Read project list from app-specific config file (not shared with CLI)
-			const config = await window.astravia.config.get();
+			const config = await window.centfox.config.get();
 			const entries = config.projects.map((entry) => ({ cwd: entry.path, name: entry.name, sessionCount: 0 }));
 
 			// Read meta.json for each project in parallel to determine type
 			const metaResults = await Promise.all(
 				entries.map(async (entry) => {
-					const meta = await window.astravia.project.readMeta(entry.cwd);
+					const meta = await window.centfox.project.readMeta(entry.cwd);
 					const rawType = meta?.type as string | undefined;
 					const type: ProjectType = rawType === "batch" ? rawType : "normal";
 					return { ...entry, type };
@@ -288,7 +288,7 @@ export function useProjectActions() {
 	useEffect(() => {
 		if (projectsChangedSubscribed) return;
 		projectsChangedSubscribed = true;
-		window.astravia.config.onProjectsChanged(() => {
+		window.centfox.config.onProjectsChanged(() => {
 			void refreshProjectsRef.current();
 		});
 		// 同上：刻意不退订，订阅与 renderer 同寿命。
@@ -297,7 +297,7 @@ export function useProjectActions() {
 	/** Create a new project directory in workspace and register it; returns resolved cwd. */
 	const createProject = useCallback(
 		async (name: string): Promise<string> => {
-			const entry = await window.astravia.project.create({ name });
+			const entry = await window.centfox.project.create({ name });
 			await refreshProjects();
 			setExpandedProjects((prev) => new Set([...prev, entry.path]));
 			placeInCurrentWorkspace([entry.path]);
@@ -318,9 +318,9 @@ export function useProjectActions() {
 	const openProjectPath = useCallback(
 		async (path: string, { name }: { name?: string } = {}): Promise<string> => {
 			// 先取快照再登记：open 之后新项目必然在列表里，就分不出「刚登记的」与「早就有的」了。
-			const before = await window.astravia.project.list();
+			const before = await window.centfox.project.list();
 			const known = new Set([...before.projects, ...before.archivedProjects].map((project) => project.path));
-			const entry = await window.astravia.project.open({ path, name });
+			const entry = await window.centfox.project.open({ path, name });
 			const resolvedPath = entry.path;
 			await refreshProjects();
 			const state = store.get(spacesAtom);
@@ -340,7 +340,7 @@ export function useProjectActions() {
 
 	/** Open an existing directory and register it */
 	const openProject = useCallback(async () => {
-		const cwd = await window.astravia.dialog.selectFolder();
+		const cwd = await window.centfox.dialog.selectFolder();
 		if (!cwd) return null;
 		return openProjectPath(cwd);
 	}, [openProjectPath]);
@@ -391,7 +391,7 @@ export function useProjectActions() {
 		async (cwd: string) => {
 			// 默认「对话」项目不允许从列表中移除。
 			if (cwd === store.get(defaultConversationCwdAtom)) return;
-			await window.astravia.project.remove(cwd);
+			await window.centfox.project.remove(cwd);
 			// 项目已不存在：把这条归属写回主分组（即删掉记录），不留悬空项。
 			assignWorkspace({ groupId: PRIMARY_WORKSPACE_ID, items: [{ id: cwd, kind: "project" }] });
 			await refreshProjects();
@@ -402,7 +402,7 @@ export function useProjectActions() {
 	const archiveProject = useCallback(
 		async (cwd: string) => {
 			if (cwd === store.get(defaultConversationCwdAtom)) return;
-			await window.astravia.project.archive(cwd);
+			await window.centfox.project.archive(cwd);
 			await refreshProjects();
 		},
 		[refreshProjects, store],
@@ -410,19 +410,19 @@ export function useProjectActions() {
 
 	const unarchiveProject = useCallback(
 		async (cwd: string) => {
-			await window.astravia.project.unarchive(cwd);
+			await window.centfox.project.unarchive(cwd);
 			await refreshProjects();
 		},
 		[refreshProjects],
 	);
 
 	const deleteArchivedProject = useCallback(async (cwd: string) => {
-		await window.astravia.project.remove(cwd);
+		await window.centfox.project.remove(cwd);
 	}, []);
 
 	const deleteSession = useCallback(
 		async (_cwd: string, sessionPath: string) => {
-			await window.astravia.session.delete(sessionPath);
+			await window.centfox.session.delete(sessionPath);
 			removePinnedSessions([sessionPath]);
 			// 自动化的执行记录与绑定关系由主进程在删除会话时一并处理；这里只驱动
 			// 正在展示的执行历史重新拉取。
@@ -513,7 +513,7 @@ export function useProjectActions() {
 
 	const renameSession = useCallback(
 		async (cwd: string, sessionPath: string, name: string) => {
-			await window.astravia.session.rename(sessionPath, name);
+			await window.centfox.session.rename(sessionPath, name);
 			applyLocalRename(cwd, sessionPath, name);
 		},
 		[applyLocalRename],

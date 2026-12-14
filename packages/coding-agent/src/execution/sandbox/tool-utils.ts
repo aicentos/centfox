@@ -1,6 +1,6 @@
-import type { RuntimeToolDefinition } from "@astravia/runtime-core/kernel";
-import type { SandboxPermissionRequest } from "@astravia/runtime-core/sandbox";
-import type { CodingToolRegistration } from "@astravia/runtime-tools";
+import type { RuntimeToolDefinition } from "@centfox/runtime-core/kernel";
+import type { SandboxPermissionRequest } from "@centfox/runtime-core/sandbox";
+import type { CodingToolRegistration } from "@centfox/runtime-tools";
 import type { CodingAgentSandboxToolSet } from "../../composition/contracts/session-execution-environment.js";
 import type { CodingAgentSandboxAuthorizationPort } from "./authorization-contract.js";
 import {

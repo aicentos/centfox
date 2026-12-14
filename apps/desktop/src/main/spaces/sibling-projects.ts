@@ -5,8 +5,8 @@
  * 项目注册表为准。这里不碰 IO，便于穷举测试。
  */
 import { resolve } from "node:path";
-import type { ConversationDocument } from "@astravia/runtime-core";
-import { parseProjectLocation } from "@astravia/ssh-transport";
+import type { ConversationDocument } from "@centfox/runtime-core";
+import { parseProjectLocation } from "@centfox/ssh-transport";
 
 /** 写进会话的上下文记录类型；读回「上次告知过什么」也靠它。 */
 export const SIBLING_PROJECTS_CONTEXT_TYPE = "space_sibling_projects";
@@ -221,7 +221,7 @@ export function renderSiblingProjectsContext(projects: readonly SiblingProject[]
 	if (projects.length === 0) {
 		return [
 			"<workspace_sibling_projects>",
-			"The sibling projects listed earlier are no longer part of this conversation's Astravia workspace. Do not assume access to them; reading them now requires the user's approval again.",
+			"The sibling projects listed earlier are no longer part of this conversation's Centfox workspace. Do not assume access to them; reading them now requires the user's approval again.",
 			"</workspace_sibling_projects>",
 		].join("\n");
 	}
@@ -229,7 +229,7 @@ export function renderSiblingProjectsContext(projects: readonly SiblingProject[]
 	const hidden = projects.length - listed.length;
 	return [
 		"<workspace_sibling_projects>",
-		"These projects share this conversation's Astravia workspace (current as of this message; it replaces any earlier list). You may read files in them with the read tool without asking; writing to them still needs the user's approval. Use them when the task relates to them, and do not explore them otherwise.",
+		"These projects share this conversation's Centfox workspace (current as of this message; it replaces any earlier list). You may read files in them with the read tool without asking; writing to them still needs the user's approval. Use them when the task relates to them, and do not explore them otherwise.",
 		...listed.map((project) => `- ${project.name}: ${project.path}`),
 		...(hidden > 0
 			? [`- …and ${hidden} more project${hidden === 1 ? "" : "s"} in this workspace, not listed here.`]

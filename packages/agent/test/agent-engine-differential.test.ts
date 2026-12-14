@@ -1,6 +1,6 @@
-import type { AssistantMessage, Message, ModelStreamResponse, ToolCall } from "@astravia/ai";
-import { LanguageModelStream } from "@astravia/ai";
-import { canonicalizeAssistantMessage, canonicalizeJsonValue } from "@astravia/ai/testkit";
+import type { AssistantMessage, Message, ModelStreamResponse, ToolCall } from "@centfox/ai";
+import { LanguageModelStream } from "@centfox/ai";
+import { canonicalizeAssistantMessage, canonicalizeJsonValue } from "@centfox/ai/testkit";
 import { Type } from "@sinclair/typebox";
 import { describe, expect, it } from "vitest";
 import { agentLoopContinue } from "../src/agent-loop.js";

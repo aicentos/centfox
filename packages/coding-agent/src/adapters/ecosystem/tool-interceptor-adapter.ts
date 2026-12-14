@@ -1,5 +1,5 @@
-import type { EcosystemHookRuntime, EcosystemToolDescriptor } from "@astravia/ecosystem-adapter/hooks";
-import type { RuntimeToolDefinition } from "@astravia/runtime-core/kernel";
+import type { EcosystemHookRuntime, EcosystemToolDescriptor } from "@centfox/ecosystem-adapter/hooks";
+import type { RuntimeToolDefinition } from "@centfox/runtime-core/kernel";
 import type { EcosystemHookAwareRuntimeTool } from "../../extensions/runtime/ecosystem-hook-tool-wrapper.js";
 import { DynamicContributionCatalog } from "../../interception/contribution-catalog.js";
 import {

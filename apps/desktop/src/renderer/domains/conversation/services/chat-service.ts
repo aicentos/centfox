@@ -1,7 +1,7 @@
-import type { Usage } from "@astravia/ai";
-import type { HistoryEntry, PromptAttachmentRef, PromptResourceRef } from "@astravia/runtime-core";
-import { readMcpAppAttachment, selectMcpMediaCandidates } from "@astravia/runtime-mcp/browser";
-import type { CardDescriptor } from "@astravia-org/plugin-sdk";
+import type { Usage } from "@centfox/ai";
+import type { HistoryEntry, PromptAttachmentRef, PromptResourceRef } from "@centfox/runtime-core";
+import { readMcpAppAttachment, selectMcpMediaCandidates } from "@centfox/runtime-mcp/browser";
+import type { CardDescriptor } from "@centfox-org/plugin-sdk";
 import {
 	type ConversationAgentMessageViewModel,
 	createConversationAgentMessage,

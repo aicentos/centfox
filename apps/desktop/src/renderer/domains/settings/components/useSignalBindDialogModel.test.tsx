@@ -36,7 +36,7 @@ function installSignalStub(): SignalStub {
 			for (const handler of handlers) handler(event);
 		},
 	};
-	Object.defineProperty(window, "astravia", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: {
 			im: {

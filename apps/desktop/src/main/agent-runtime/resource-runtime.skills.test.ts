@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import * as os from "node:os";
 import { join } from "node:path";
-import { ENV_AGENT_DIR } from "@astravia/coding-agent/config";
+import { ENV_AGENT_DIR } from "@centfox/coding-agent/config";
 import { afterEach, expect, it, vi } from "vitest";
 
 const home = vi.hoisted(() => ({ directory: "" }));
@@ -39,7 +39,7 @@ function writeSkill(root: string, name: string): void {
 
 // 环境变量要在 skill-service 加载前设好，只能动态 import；首次转译整条依赖链在 CI 上会超过默认的 5 秒。
 it("分别列出全局和项目技能，并让通用技能独立于同名安装项的启停状态", async () => {
-	fixtureRoot = mkdtempSync(join(os.tmpdir(), "astravia-desktop-skills-"));
+	fixtureRoot = mkdtempSync(join(os.tmpdir(), "centfox-desktop-skills-"));
 	home.directory = join(fixtureRoot, "home");
 	const launchDirectory = join(fixtureRoot, "project");
 	const genericDir = join(home.directory, ".agents", "skills");
@@ -47,12 +47,12 @@ it("分别列出全局和项目技能，并让通用技能独立于同名安装�
 	writeSkill(linkedDir, "shared-skill");
 	mkdirSync(join(home.directory, ".agents"), { recursive: true });
 	symlinkSync(linkedDir, genericDir, "junction");
-	writeSkill(join(launchDirectory, ".astravia", "skills"), "shared-skill");
-	const settingsDir = join(fixtureRoot, "astravia-data");
-	writeSkill(join(home.directory, ".astravia", "skills"), "shared-skill");
+	writeSkill(join(launchDirectory, ".centfox", "skills"), "shared-skill");
+	const settingsDir = join(fixtureRoot, "centfox-data");
+	writeSkill(join(home.directory, ".centfox", "skills"), "shared-skill");
 	writeSkill(join(fixtureRoot, ".agents", "skills"), "ancestor-skill");
 	writeSkill(join(settingsDir, "skills"), "shared-skill");
-	vi.stubEnv("ASTRAVIA_HOME", settingsDir);
+	vi.stubEnv("CENTFOX_HOME", settingsDir);
 	vi.stubEnv(ENV_AGENT_DIR, join(settingsDir, "agent"));
 	vi.spyOn(process, "cwd").mockReturnValue(launchDirectory);
 

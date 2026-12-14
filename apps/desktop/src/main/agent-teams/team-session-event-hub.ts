@@ -2,10 +2,10 @@ import {
 	correlateTeamMemberToolExecution,
 	type TeamObservationPublisher,
 	type TeamSessionDocument,
-} from "@astravia/agent-team";
-import { type AssistantMessage, type AssistantMessageEvent, createAssistantMessage } from "@astravia/ai";
-import type { RuntimeHost, RuntimeSessionExecutionObservation, SessionEvent } from "@astravia/runtime-core";
-import type { ConversationMessageStreamEvent } from "@astravia/runtime-core/conversation";
+} from "@centfox/agent-team";
+import { type AssistantMessage, type AssistantMessageEvent, createAssistantMessage } from "@centfox/ai";
+import type { RuntimeHost, RuntimeSessionExecutionObservation, SessionEvent } from "@centfox/runtime-core";
+import type { ConversationMessageStreamEvent } from "@centfox/runtime-core/conversation";
 import type {
 	DesktopTeamActiveStreamEvent,
 	DesktopTeamContextUsageEvent,

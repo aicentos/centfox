@@ -1,8 +1,8 @@
-import type { ModelCallContributionContext, RuntimeToolDefinition } from "@astravia/runtime-core/kernel";
+import type { ModelCallContributionContext, RuntimeToolDefinition } from "@centfox/runtime-core/kernel";
 import {
 	SessionExtensionComposition,
 	SessionExtensionFunctionRegistry,
-} from "@astravia/runtime-core/session-extensions";
+} from "@centfox/runtime-core/session-extensions";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	CODING_AGENT_ASK_USER_QUESTION_FUNCTION,

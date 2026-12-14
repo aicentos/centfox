@@ -256,7 +256,7 @@ const modelOwnedProviderListOutputSchema = defineCapabilityOutputSchema(modelOwn
 
 export const DOMAIN_MODEL_CAPABILITIES = {
 	LIST: defineCapability<Record<string, never>, ModelListResult>({
-		id: "cap.domain.astravia.model.list",
+		id: "cap.domain.centfox.model.list",
 		kind: "query",
 		layer: CAPABILITY_LAYERS.DOMAIN,
 		version: 1,
@@ -264,7 +264,7 @@ export const DOMAIN_MODEL_CAPABILITIES = {
 		output: modelListOutputSchema,
 	}),
 	GET_CONFIG: defineCapability<Record<string, never>, ModelConfigSnapshot>({
-		id: "cap.domain.astravia.model.config.get",
+		id: "cap.domain.centfox.model.config.get",
 		kind: "query",
 		layer: CAPABILITY_LAYERS.DOMAIN,
 		version: 1,
@@ -272,7 +272,7 @@ export const DOMAIN_MODEL_CAPABILITIES = {
 		output: modelConfigOutputSchema,
 	}),
 	GET_PROVIDER: defineCapability<ModelProviderInput, ModelProviderDetail>({
-		id: "cap.domain.astravia.model.provider.get",
+		id: "cap.domain.centfox.model.provider.get",
 		kind: "query",
 		layer: CAPABILITY_LAYERS.DOMAIN,
 		version: 1,
@@ -280,7 +280,7 @@ export const DOMAIN_MODEL_CAPABILITIES = {
 		output: modelProviderDetailOutputSchema,
 	}),
 	PROBE: defineCapability<ModelProbeInput, ModelProbeResult>({
-		id: "cap.domain.astravia.model.probe",
+		id: "cap.domain.centfox.model.probe",
 		kind: "query",
 		layer: CAPABILITY_LAYERS.DOMAIN,
 		version: 1,
@@ -288,7 +288,7 @@ export const DOMAIN_MODEL_CAPABILITIES = {
 		output: modelProbeOutputSchema,
 	}),
 	VALIDATE_KEY: defineCapability<ModelKeyValidationInput, undefined>({
-		id: "cap.domain.astravia.model.key.validate",
+		id: "cap.domain.centfox.model.key.validate",
 		kind: "query",
 		layer: CAPABILITY_LAYERS.DOMAIN,
 		version: 1,
@@ -296,7 +296,7 @@ export const DOMAIN_MODEL_CAPABILITIES = {
 		output: modelNoOutputSchema,
 	}),
 	SET_DEFAULT: defineCapability<ModelDefaultInput, ModelDefaultResult>({
-		id: "cap.domain.astravia.model.default.set",
+		id: "cap.domain.centfox.model.default.set",
 		kind: "command",
 		layer: CAPABILITY_LAYERS.DOMAIN,
 		version: 1,
@@ -304,7 +304,7 @@ export const DOMAIN_MODEL_CAPABILITIES = {
 		output: modelDefaultOutputSchema,
 	}),
 	UPSERT_PROVIDER: defineCapability<ModelProviderUpsertInput, ModelProviderConfigSnapshot>({
-		id: "cap.domain.astravia.model.provider.upsert",
+		id: "cap.domain.centfox.model.provider.upsert",
 		kind: "command",
 		layer: CAPABILITY_LAYERS.DOMAIN,
 		version: 1,
@@ -312,7 +312,7 @@ export const DOMAIN_MODEL_CAPABILITIES = {
 		output: modelProviderConfigOutputSchema,
 	}),
 	REMOVE_PROVIDER: defineCapability<ModelProviderInput, undefined>({
-		id: "cap.domain.astravia.model.provider.remove",
+		id: "cap.domain.centfox.model.provider.remove",
 		kind: "command",
 		layer: CAPABILITY_LAYERS.DOMAIN,
 		version: 1,
@@ -320,7 +320,7 @@ export const DOMAIN_MODEL_CAPABILITIES = {
 		output: modelNoOutputSchema,
 	}),
 	REPLACE_OWNED_PROVIDERS: defineCapability<ModelOwnedProviderReplaceInput, undefined>({
-		id: "cap.domain.astravia.model.owned-providers.replace",
+		id: "cap.domain.centfox.model.owned-providers.replace",
 		kind: "command",
 		layer: CAPABILITY_LAYERS.DOMAIN,
 		version: 1,
@@ -328,7 +328,7 @@ export const DOMAIN_MODEL_CAPABILITIES = {
 		output: modelNoOutputSchema,
 	}),
 	LIST_OWNED_PROVIDERS: defineCapability<ModelOwnedProviderListInput, ModelOwnedProviderListResult>({
-		id: "cap.domain.astravia.model.owned-providers.list",
+		id: "cap.domain.centfox.model.owned-providers.list",
 		kind: "query",
 		layer: CAPABILITY_LAYERS.DOMAIN,
 		version: 1,

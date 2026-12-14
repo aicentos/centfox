@@ -5,7 +5,7 @@ import {
 	ToolArgumentsValidationError,
 	type ToolResultMessage,
 	validateToolArguments,
-} from "@astravia/ai";
+} from "@centfox/ai";
 import type { TSchema } from "@sinclair/typebox";
 import type { AgentObservation } from "../telemetry.js";
 import { AgentToolExecutionError } from "../tool-execution-error.js";

@@ -1,10 +1,10 @@
-import type { Api, Message, Model } from "@astravia/ai";
+import type { Api, Message, Model } from "@centfox/ai";
 import type {
 	ModelCallFrameCompositionContext,
 	RuntimeSnapshotAcquireContext,
 	RuntimeToolDefinition,
 	RuntimeToolExecutionError,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import { describe, expect, it, vi } from "vitest";
 import type {
 	AgentPluginRuntimeConfig,

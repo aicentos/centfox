@@ -1,16 +1,16 @@
-import { createRuntimeObservationPublisher, type RuntimeObservationRecord } from "@astravia/runtime-core";
+import { createRuntimeObservationPublisher, type RuntimeObservationRecord } from "@centfox/runtime-core";
 import {
 	type RuntimeConfigurationDefinition,
 	type RuntimeConfigurationJsonObject,
 	type RuntimeConfigurationLayerSnapshot,
 	RuntimeConfigurationRegistry,
 	RuntimeConfigurationResolver,
-} from "@astravia/runtime-core/configuration";
+} from "@centfox/runtime-core/configuration";
 import type {
 	RuntimeSnapshotAcquireContext,
 	RuntimeToolDefinition,
 	RuntimeToolExecutionRequest,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import { describe, expect, it } from "vitest";
 import {
 	CODING_TOOL_CONFIGURATION_ERROR_CODES,

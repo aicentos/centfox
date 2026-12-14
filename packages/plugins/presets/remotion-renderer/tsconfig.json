@@ -9,8 +9,8 @@
 		"jsx": "react-jsx",
 		"baseUrl": ".",
 		"paths": {
-			"@astravia-org/plugin-sdk": ["../../plugin-sdk/src/index.ts"],
-			"@astravia-org/plugin-sdk/*": ["../../plugin-sdk/src/*"]
+			"@centfox-org/plugin-sdk": ["../../plugin-sdk/src/index.ts"],
+			"@centfox-org/plugin-sdk/*": ["../../plugin-sdk/src/*"]
 		},
 		"isolatedModules": true,
 		"noEmit": true,

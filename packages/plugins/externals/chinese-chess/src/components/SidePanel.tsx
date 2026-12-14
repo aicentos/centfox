@@ -1,11 +1,11 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
+import { useTranslation } from "@centfox-org/plugin-sdk";
 import { type JSX, useEffect, useRef } from "react";
 import type { ChessSnapshot } from "../game/store";
 import { pieceChar } from "../game/notation";
 import type { PieceType, Side } from "../game/types";
 import { opponentOf } from "../game/types";
 import { ConfirmButton } from "./ConfirmButton";
-import { ModelPicker } from "@astravia-org/plugin-sdk";
+import { ModelPicker } from "@centfox-org/plugin-sdk";
 
 interface SidePanelProps {
 	snapshot: ChessSnapshot;

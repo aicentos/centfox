@@ -1,4 +1,4 @@
-import type { SessionContextRecord } from "@astravia/runtime-core/kernel";
+import type { SessionContextRecord } from "@centfox/runtime-core/kernel";
 import { describe, expect, it } from "vitest";
 import { CodingAgentPromptRequestAdapter } from "../../src/adapters/runtime-core/prompt-request-adapter.js";
 import { preparePrompt } from "./prompt-adapter-test-fixture.js";

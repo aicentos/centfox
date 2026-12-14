@@ -7,19 +7,19 @@
 ## 背景
 
 「设置 → 通用 → 工作区」里选好自定义目录后，重启应用又回到默认工作区
-（`~/.astravia/workspace`）。同一份路径同时存在两个写入点、两个存储位置：
+（`~/.centfox/workspace`）。同一份路径同时存在两个写入点、两个存储位置：
 
 | 位置 | 角色 |
 | --- | --- |
 | 主进程 `desktop-config.json` 的 `workspacePath` | 启动期由 `useAppInit` 读回并套用 |
-| 渲染层 `localStorage["astravia-workspace-path"]` | atom 的初始值来源 |
+| 渲染层 `localStorage["centfox-workspace-path"]` | atom 的初始值来源 |
 
 旧实现的选择动作是「先改 atom 与 localStorage，再 `config.set` 写盘」：
 
 ```ts
 setWorkspacePath(selected);
-localStorage.setItem("astravia-workspace-path", selected);
-await window.astravia.config.set({ workspacePath: selected });   // 可能抛错，无人处理
+localStorage.setItem("centfox-workspace-path", selected);
+await window.centfox.config.set({ workspacePath: selected });   // 可能抛错，无人处理
 ```
 
 写盘失败（目录不可写、配置被占用、路径校验拒绝）时用户看到的是新路径，下次启动
@@ -32,7 +32,7 @@ await window.astravia.config.set({ workspacePath: selected });   // 可能抛错
    `config.get()` 取值。
 2. **先写盘，再改界面**：`selectWorkspace` / `resetWorkspace` 抽成 `persistWorkspace`，
    `await config.set(...)` 成功后才更新 atom；失败弹确认框说明原因，界面保持原值。
-3. **不再维护 localStorage 镜像**：删掉 `astravia-workspace-path` 的读写（初始值、启动同步、
+3. **不再维护 localStorage 镜像**：删掉 `centfox-workspace-path` 的读写（初始值、启动同步、
    选择与重置）。两处存储必然分叉，收益只有「少一次 IPC 读取」。
 4. 失败路径必须可见：新增 i18n 文案 `workspaceSaveFailedTitle/Message/Confirm`（中英各一套）。
 

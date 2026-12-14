@@ -1,4 +1,4 @@
-import type { AgentTeamDocument } from "@astravia/agent-team";
+import type { AgentTeamDocument } from "@centfox/agent-team";
 import { describe, expect, it } from "vitest";
 import { dropRetiredHostPresets } from "./retired-host-presets.js";
 

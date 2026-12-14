@@ -1,4 +1,4 @@
-import type { TodoTabPanelViewLabels } from "@astravia-org/theme-ui/activity";
+import type { TodoTabPanelViewLabels } from "@centfox-org/theme-ui/activity";
 import { getTodoItemsForSession, todoItemsBySessionAtom } from "@shared/store/atoms";
 import type { TodoItem } from "@shared/store/todo-atoms";
 import { useAtomValue } from "jotai";
@@ -45,7 +45,7 @@ export function useTodoTabPanelModel(): TodoTabPanelModel {
 	const clearTodos = async (): Promise<void> => {
 		for (const runtimeId of owners) {
 			try {
-				await window.astravia.session.clearTodos(runtimeId);
+				await window.centfox.session.clearTodos(runtimeId);
 			} catch (err) {
 				console.error("[TodoTabPanel] clearTodos failed:", err);
 			}

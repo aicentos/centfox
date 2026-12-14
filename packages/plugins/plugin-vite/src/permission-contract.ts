@@ -1,4 +1,4 @@
-import type { PluginManifest, PluginPermission } from "@astravia-org/plugin-sdk/manifest";
+import type { PluginManifest, PluginPermission } from "@centfox-org/plugin-sdk/manifest";
 
 export interface PluginRuntimeChunk {
 	fileName: string;

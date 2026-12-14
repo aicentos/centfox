@@ -24,7 +24,7 @@ beforeEach(() => {
 	unsubscribed = 0;
 	getQueueState.mockReset();
 	subscribe.mockClear();
-	Object.defineProperty(window, "astravia", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: { session: { getQueueState, subscribe } },
 	});

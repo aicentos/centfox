@@ -6,9 +6,9 @@ import {
 	type TeamContextImportRecord,
 	type TeamPublicationOperationRecord,
 	type TeamSharedContextCheckpoint,
-} from "@astravia/agent-team";
-import type { CodingAgentPinnedModelContext } from "@astravia/coding-agent/runtime";
-import type { ConversationDocument } from "@astravia/runtime-core/conversation";
+} from "@centfox/agent-team";
+import type { CodingAgentPinnedModelContext } from "@centfox/coding-agent/runtime";
+import type { ConversationDocument } from "@centfox/runtime-core/conversation";
 import type { TeamCollaborationState } from "./team-collaboration-store.js";
 
 /** Owns the Team-to-Coding Agent adapter, without changing either Conversation. */

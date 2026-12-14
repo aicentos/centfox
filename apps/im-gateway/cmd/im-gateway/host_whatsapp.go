@@ -4,8 +4,8 @@ import (
 	"context"
 	"sync"
 
-	"astravia-im-gateway/internal/hostproto"
-	"astravia-im-gateway/internal/transport/whatsapp"
+	"centfox-im-gateway/internal/hostproto"
+	"centfox-im-gateway/internal/transport/whatsapp"
 )
 
 // whatsappBindCoordinator drives the WhatsApp QR pairing flow for the host

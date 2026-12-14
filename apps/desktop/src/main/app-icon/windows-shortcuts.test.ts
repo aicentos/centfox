@@ -9,8 +9,8 @@ import {
 
 describe("stableAppIconPath", () => {
 	it("hangs off userData so it survives app upgrades", () => {
-		expect(stableAppIconPath("C:/Users/me/AppData/Roaming/Astravia", "coding")).toBe(
-			join("C:/Users/me/AppData/Roaming/Astravia", "app-icon-coding.ico"),
+		expect(stableAppIconPath("C:/Users/me/AppData/Roaming/Centfox", "coding")).toBe(
+			join("C:/Users/me/AppData/Roaming/Centfox", "app-icon-coding.ico"),
 		);
 	});
 
@@ -18,21 +18,21 @@ describe("stableAppIconPath", () => {
 	// 字符串完全相同，改写脚本会当成已同步而跳过——Windows 继续用缓存里的旧位图，
 	// 用户看到的就是「切了但没变」。
 	it("gives each icon id its own file so the rewrite is actually observable", () => {
-		const dir = "C:/Users/me/AppData/Roaming/Astravia";
+		const dir = "C:/Users/me/AppData/Roaming/Centfox";
 		expect(stableAppIconPath(dir, "coding")).not.toBe(stableAppIconPath(dir, "default"));
 	});
 });
 
 describe("buildShortcutRewriteScript", () => {
 	const script = buildShortcutRewriteScript({
-		iconPath: "C:/Users/me/AppData/Roaming/Astravia/app-icon.ico",
-		appExecutables: ["Astravia.exe"],
+		iconPath: "C:/Users/me/AppData/Roaming/Centfox/app-icon.ico",
+		appExecutables: ["Centfox.exe"],
 		directories: [{ path: "C:/pin" }, { path: "C:/desktop" }],
 	});
 
 	it("only touches shortcuts whose target is this app", () => {
 		// 同一目录下别的应用快捷方式必须原样保留：脚本按 exe 文件名过滤。
-		expect(script).toContain("$targets = @('Astravia.exe')");
+		expect(script).toContain("$targets = @('Centfox.exe')");
 		expect(script).toContain("if ($targets -notcontains $targetName) { continue }");
 	});
 
@@ -44,12 +44,12 @@ describe("buildShortcutRewriteScript", () => {
 		expect(script).toContain("} catch { continue }");
 	});
 
-	// 回归：安装器把开始菜单快捷方式建在 `{group}\\Astravia\\Astravia.lnk`，只扫目录第一层时
+	// 回归：安装器把开始菜单快捷方式建在 `{group}\\Centfox\\Centfox.lnk`，只扫目录第一层时
 	// 它永远碰不到，从开始菜单固定的任务栏按钮就一直停在出厂图标。
 	it("recurses only into directories that ask for it", () => {
 		const mixed = buildShortcutRewriteScript({
-			iconPath: "C:/Users/me/AppData/Roaming/Astravia/app-icon.ico",
-			appExecutables: ["Astravia.exe"],
+			iconPath: "C:/Users/me/AppData/Roaming/Centfox/app-icon.ico",
+			appExecutables: ["Centfox.exe"],
 			directories: [{ path: "C:/pin" }, { path: "C:/start-menu", recursive: true }],
 		});
 		expect(mixed).toContain("$dirs = @('C:/pin')");
@@ -62,7 +62,7 @@ describe("buildShortcutRewriteScript", () => {
 	it("escapes quotes in paths instead of building a broken command", () => {
 		const escaped = buildShortcutRewriteScript({
 			iconPath: "C:/it's here/app-icon.ico",
-			appExecutables: ["Astravia.exe"],
+			appExecutables: ["Centfox.exe"],
 			directories: [],
 		});
 		expect(escaped).toContain("C:/it''s here/app-icon.ico,0");
@@ -116,8 +116,8 @@ describe("syncWindowsShortcutIcons", () => {
 		const result = await syncWindowsShortcutIcons({
 			iconId: "coding",
 			iconSourcePath: "C:/app/resources/build/icons/pixel/coding.ico",
-			userDataDir: "C:/tmp/astravia-user-data",
-			appExecutables: ["Astravia.exe"],
+			userDataDir: "C:/tmp/centfox-user-data",
+			appExecutables: ["Centfox.exe"],
 			directories: [{ path: "C:/pin" }],
 			run: async (script) => {
 				runs.push(script);
@@ -134,10 +134,10 @@ describe("syncWindowsShortcutIcons", () => {
 		// 图标落到稳定路径（不是版本目录），快捷方式才有长期有效的指向；文件名带 id，
 		// 换图标时 IconLocation 真的会变。
 		expect(copied).toEqual([
-			["C:/app/resources/build/icons/pixel/coding.ico", join("C:/tmp/astravia-user-data", "app-icon-coding.ico")],
+			["C:/app/resources/build/icons/pixel/coding.ico", join("C:/tmp/centfox-user-data", "app-icon-coding.ico")],
 		]);
 		expect(runs).toHaveLength(1);
-		expect(runs[0]).toContain(`${join("C:/tmp/astravia-user-data", "app-icon-coding.ico")},0`);
+		expect(runs[0]).toContain(`${join("C:/tmp/centfox-user-data", "app-icon-coding.ico")},0`);
 		expect(refreshed).toBe(1);
 		expect(result.changed).toBe(2);
 	});
@@ -147,8 +147,8 @@ describe("syncWindowsShortcutIcons", () => {
 		const result = await syncWindowsShortcutIcons({
 			iconId: "sleep",
 			iconSourcePath: "C:/app/resources/build/icons/pixel/sleep.ico",
-			userDataDir: "C:/tmp/astravia-user-data",
-			appExecutables: ["Astravia.exe"],
+			userDataDir: "C:/tmp/centfox-user-data",
+			appExecutables: ["Centfox.exe"],
 			directories: [],
 			run: async () => "0\n",
 			// 落盘前后字节一致：没改写快捷方式、图也没变，就不必刷缓存。
@@ -172,7 +172,7 @@ describe("syncWindowsShortcutIcons", () => {
 		await syncWindowsShortcutIcons({
 			iconId: "coding",
 			iconSourcePath: "C:/app/resources/build/icons/pixel/coding.ico",
-			userDataDir: "C:/tmp/astravia-user-data",
+			userDataDir: "C:/tmp/centfox-user-data",
 			appExecutables: ["electron.exe"],
 			directories: [],
 			run: async () => "0\n",

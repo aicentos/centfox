@@ -1,15 +1,15 @@
-import type { AgentMessage } from "@astravia/agent-core";
-import type { Message, TextContent } from "@astravia/ai";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { Message, TextContent } from "@centfox/ai";
 import type {
 	RuntimeConfigurationSnapshotLease,
 	RuntimeConfigurationSnapshotSource,
-} from "@astravia/runtime-core/configuration";
+} from "@centfox/runtime-core/configuration";
 import type {
 	ModelCallMessageFinalizationInput,
 	ModelCallMessageFinalizer,
 	RuntimeSnapshotAcquireContext,
-} from "@astravia/runtime-core/kernel";
-import { CODING_IMAGE_CONFIGURATION, type CodingImageConfiguration } from "@astravia/runtime-tools";
+} from "@centfox/runtime-core/kernel";
+import { CODING_IMAGE_CONFIGURATION, type CodingImageConfiguration } from "@centfox/runtime-tools";
 import { applyImageBudget } from "./image-budget.js";
 import {
 	type ModelInputImageProcessor,

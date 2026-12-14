@@ -9,7 +9,7 @@ import {
 	getSkillDisplayDescription,
 	getSkillDisplayName,
 	isSkillVisibleOnSurface,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 import type {
 	AbilityLedger,
 	AbilityLedgerEntry,
@@ -262,7 +262,7 @@ export function buildSkillAbilities(market: MarketAbility[], state: LocalAbility
 				(skill.source === "plugin" && skill.sourcePluginId
 					? { kind: "provided", providerType: "plugin", providerId: skill.sourcePluginId }
 					: skill.source === "builtin"
-						? { kind: "builtin", providerId: CAPABILITY_PUBLISHERS.ASTRAVIA }
+						? { kind: "builtin", providerId: CAPABILITY_PUBLISHERS.CENTFOX }
 						: { kind: "native", scope: skill.source }),
 			searchTerms: terms(skill.name, getSkillDisplayName(skill), getSkillDisplayDescription(skill)),
 		});

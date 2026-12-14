@@ -20,7 +20,7 @@ function render(overrides: Partial<StorageSettingsViewProps> = {}): HTMLDivEleme
 	const props: StorageSettingsViewProps = {
 		labels: {
 			title: "Storage",
-			description: "What Astravia keeps",
+			description: "What Centfox keeps",
 			total: "Total",
 			scanning: "Calculating",
 			rescan: "Recalculate",
@@ -31,8 +31,8 @@ function render(overrides: Partial<StorageSettingsViewProps> = {}): HTMLDivEleme
 			nothingToClean: "Nothing to clear",
 			afterClean: (size) => `${size} after clearing`,
 			selectHint: "Select items",
-			assistTitle: "Clean up with Astravia",
-			assistDescription: "Astravia lists items",
+			assistTitle: "Clean up with Centfox",
+			assistDescription: "Centfox lists items",
 			assistAction: "Start chat",
 			open: "Open",
 			reveal: "Show location",

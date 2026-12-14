@@ -8,8 +8,8 @@
  * 放在 desktop 侧测：theme-ui 没有渲染测试依赖，而这里的行为由桌面侧这两个输入框直接消费。
  */
 
-import type { ImeCompositionKeyEvent } from "@astravia-org/theme-ui/shared";
-import { useImeCompositionGuard } from "@astravia-org/theme-ui/shared";
+import type { ImeCompositionKeyEvent } from "@centfox-org/theme-ui/shared";
+import { useImeCompositionGuard } from "@centfox-org/theme-ui/shared";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

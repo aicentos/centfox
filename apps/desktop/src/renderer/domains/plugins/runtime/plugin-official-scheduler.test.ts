@@ -26,7 +26,7 @@ describe("createOfficialSchedulerApi", () => {
 		};
 		Object.defineProperty(globalThis, "window", {
 			configurable: true,
-			value: { astravia: { plugins: { internalCapabilities: { scheduler } } } },
+			value: { centfox: { plugins: { internalCapabilities: { scheduler } } } },
 		});
 		const assertOfficial = vi.fn();
 		const api = createOfficialSchedulerApi(assertOfficial, "capability-session");

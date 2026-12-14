@@ -1,5 +1,5 @@
 export const RUNTIME_CONFIGURATION_CHANNELS = {
-	LIST: "astravia:runtime-configuration:list",
-	SET: "astravia:runtime-configuration:set",
-	CHANGED: "astravia:runtime-configuration:changed",
+	LIST: "centfox:runtime-configuration:list",
+	SET: "centfox:runtime-configuration:set",
+	CHANGED: "centfox:runtime-configuration:changed",
 } as const;

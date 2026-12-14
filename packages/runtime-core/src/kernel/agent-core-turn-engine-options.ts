@@ -1,5 +1,5 @@
-import type { AgentLoopConfig, StreamFn } from "@astravia/agent-core";
-import type { Api, Model, SimpleStreamOptions } from "@astravia/ai";
+import type { AgentLoopConfig, StreamFn } from "@centfox/agent-core";
+import type { Api, Model, SimpleStreamOptions } from "@centfox/ai";
 
 export interface AgentCoreTurnEngineOptions {
 	/** Compatibility fallback; production Runtime should bind the model per turn. */

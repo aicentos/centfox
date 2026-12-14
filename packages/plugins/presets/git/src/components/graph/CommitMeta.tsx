@@ -1,5 +1,5 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
-import { Button } from "@astravia-org/ui";
+import { useTranslation } from "@centfox-org/plugin-sdk";
+import { Button } from "@centfox-org/ui";
 import type { CommitNode } from "../../git/types";
 import { CopyIcon } from "../icons";
 import { CommitMessage } from "./CommitMessage";

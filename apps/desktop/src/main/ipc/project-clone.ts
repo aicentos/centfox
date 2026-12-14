@@ -9,8 +9,8 @@ import { getRuntimeManager } from "../runtimes/manager.js";
 const log = getAppLogger("project-clone");
 
 export const PROJECT_CLONE_CHANNELS = {
-	CLONE: "astravia:project:clone",
-	CANCEL: "astravia:project:clone-cancel",
+	CLONE: "centfox:project:clone",
+	CANCEL: "centfox:project:clone-cancel",
 } as const;
 
 export type ProjectCloneErrorCode =

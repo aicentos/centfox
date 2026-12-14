@@ -4,11 +4,11 @@ import { replaceLastUserMessageWithRetry } from "./useSessionMessageSender";
 
 afterEach(() => {
 	// 桩是全局的 window：不还原会污染同一 worker 里后跑的套件。
-	delete (window as unknown as { astravia?: unknown }).astravia;
+	delete (window as unknown as { centfox?: unknown }).centfox;
 });
 
 function stubSession(replace: (id: string, entryId: string) => Promise<void>): void {
-	(window as unknown as { astravia: unknown }).astravia = { session: { replaceLastUserMessage: replace } };
+	(window as unknown as { centfox: unknown }).centfox = { session: { replaceLastUserMessage: replace } };
 }
 
 /**

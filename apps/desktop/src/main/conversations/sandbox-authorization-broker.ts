@@ -1,7 +1,7 @@
 import type {
 	CodingAgentSandboxAuthorizationDecision,
 	CodingAgentSandboxAuthorizationFunctionRequest,
-} from "@astravia/coding-agent/function-extensions";
+} from "@centfox/coding-agent/function-extensions";
 
 export type SandboxAuthorizationHandler = (
 	request: CodingAgentSandboxAuthorizationFunctionRequest,

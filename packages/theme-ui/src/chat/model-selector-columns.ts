@@ -9,7 +9,7 @@ import type { ModelSelectorOptionView, ModelSelectorProviderGroup } from "./Mode
  *
  * 这里只有纯计算：栏目的构成、搜索命中、可见区间。渲染与状态由视图负责。
  */
-export const MODEL_FAVORITES_STORAGE_KEY = "astravia-model-favorites";
+export const MODEL_FAVORITES_STORAGE_KEY = "centfox-model-favorites";
 
 /** 收藏栏的伪服务商标识：它排在服务商栏第一位，但不是真的 provider。 */
 export const FAVORITES_COLUMN_ID = "__favorites";

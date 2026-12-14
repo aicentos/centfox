@@ -1,2 +1,2 @@
-export type { InputBarToolbarButtonProps } from "@astravia-org/theme-ui/chat";
-export { InputBarToolbarButton } from "@astravia-org/theme-ui/chat/InputBarToolbarButton";
+export type { InputBarToolbarButtonProps } from "@centfox-org/theme-ui/chat";
+export { InputBarToolbarButton } from "@centfox-org/theme-ui/chat/InputBarToolbarButton";

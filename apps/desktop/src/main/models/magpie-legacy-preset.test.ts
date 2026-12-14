@@ -15,7 +15,7 @@ function serviceWith(initial: ModelsConfig) {
 }
 
 describe("removeLegacyMagpiePreset", () => {
-	it("删掉旧版在 Astravia 里启用的 Magpie,停用的也删", async () => {
+	it("删掉旧版在 Centfox 里启用的 Magpie,停用的也删", async () => {
 		const service = serviceWith({
 			providers: { magpie: { source: "template", templateId: "magpie", apiKey: "magpie", disabled: true } },
 		});
@@ -65,7 +65,7 @@ describe("removeLegacyMagpiePreset", () => {
 
 	it("Magpie 自己写进来的条目不动", async () => {
 		const service = serviceWith({
-			providers: { magpie: { source: "magpie", baseUrl: "http://127.0.0.1:3425/v1", apiKey: "mk-astravia" } },
+			providers: { magpie: { source: "magpie", baseUrl: "http://127.0.0.1:3425/v1", apiKey: "mk-centfox" } },
 		});
 		await expect(removeLegacyMagpiePreset(service)).resolves.toBeNull();
 		expect(Object.keys(service.config.providers)).toEqual(["magpie"]);

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CodeBlockCopyButtonView } from "@astravia-org/theme-ui/shared";
+import { CodeBlockCopyButtonView } from "@centfox-org/theme-ui/shared";
 import { useCodeClipboard } from "@shared/hooks/useCodeClipboard";
 
 interface CodeBlockCopyButtonProps {

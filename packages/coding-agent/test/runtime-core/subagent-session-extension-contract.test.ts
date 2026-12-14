@@ -1,8 +1,8 @@
-import type { SessionEvent } from "@astravia/runtime-core";
+import type { SessionEvent } from "@centfox/runtime-core";
 import {
 	defineSessionExtensionObservation,
 	sessionExtensionObservation,
-} from "@astravia/runtime-core/session-extensions";
+} from "@centfox/runtime-core/session-extensions";
 import { describe, expect, it } from "vitest";
 import {
 	CODING_AGENT_SUBAGENTS_OBSERVATION,

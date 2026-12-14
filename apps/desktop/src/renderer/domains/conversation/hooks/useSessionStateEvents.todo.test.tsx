@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { SessionEvent } from "@astravia/runtime-core";
+import type { SessionEvent } from "@centfox/runtime-core";
 import { todoItemsBySessionAtom } from "@shared/store/atoms";
 import { getDefaultStore } from "jotai";
 import { renderHook } from "@testing-library/react";

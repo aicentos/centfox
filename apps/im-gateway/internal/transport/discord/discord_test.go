@@ -12,7 +12,7 @@ import (
 
 	"github.com/bwmarrin/discordgo"
 
-	"astravia-im-gateway/internal/transport"
+	"centfox-im-gateway/internal/transport"
 )
 
 func TestNew_RequiresToken(t *testing.T) {

@@ -2,8 +2,8 @@ import type { IpcRenderer } from "electron";
 import type { DesktopApi } from "../api.js";
 
 const MEMORY_CHANNELS = {
-	READ: "astravia:memory:read",
-	WRITE: "astravia:memory:write",
+	READ: "centfox:memory:read",
+	WRITE: "centfox:memory:write",
 } as const;
 
 export function createMemoryApi(ipc: IpcRenderer): Pick<DesktopApi, "memory"> {

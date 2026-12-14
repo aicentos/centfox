@@ -1,5 +1,5 @@
 {
-  "name": "astravia-extension-custom-provider-anthropic",
+  "name": "centfox-extension-custom-provider-anthropic",
   "private": true,
   "version": "1.6.1",
   "type": "module",

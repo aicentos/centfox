@@ -1,2 +1,2 @@
-export type { PageHeaderTitleProps } from "@astravia-org/theme-ui/app-shell";
-export { PageHeaderTitle } from "@astravia-org/theme-ui/app-shell/PageHeaderTitle";
+export type { PageHeaderTitleProps } from "@centfox-org/theme-ui/app-shell";
+export { PageHeaderTitle } from "@centfox-org/theme-ui/app-shell/PageHeaderTitle";

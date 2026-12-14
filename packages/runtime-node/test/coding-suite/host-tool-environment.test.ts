@@ -1,4 +1,4 @@
-import type { RuntimeToolResult } from "@astravia/runtime-core/kernel";
+import type { RuntimeToolResult } from "@centfox/runtime-core/kernel";
 import { describe, expect, it } from "vitest";
 import { type CommandToolExecutor, createNodeHostCodingToolEnvironment } from "../../src/coding/index.js";
 

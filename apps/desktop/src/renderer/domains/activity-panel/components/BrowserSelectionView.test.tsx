@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { BrowserSelectionView } from "@astravia-org/theme-ui/activity";
+import { BrowserSelectionView } from "@centfox-org/theme-ui/activity";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";

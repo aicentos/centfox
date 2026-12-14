@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 const REPO = "maomaochong-ai/open-astravia";
-const CACHE_KEY = "astravia-gh-stars";
+const CACHE_KEY = "centfox-gh-stars";
 const CACHE_TTL = 60 * 60 * 1000; // 1 小时
 
 type Cached = { count: number; at: number };

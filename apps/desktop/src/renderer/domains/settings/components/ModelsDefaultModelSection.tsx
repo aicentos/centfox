@@ -1,6 +1,6 @@
 import { ModelSelect } from "@shared/components/ModelSelect";
 import { reasoningByModelAtom } from "@shared/store/atoms";
-import { SettingRow, SettingSection } from "@astravia-org/theme-ui/settings";
+import { SettingRow, SettingSection } from "@centfox-org/theme-ui/settings";
 import { useAtom } from "jotai";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";

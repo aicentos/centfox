@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"astravia-im-gateway/internal/transport/wechat/ilink"
+	"centfox-im-gateway/internal/transport/wechat/ilink"
 )
 
 func TestStateStore_RoundTrip(t *testing.T) {

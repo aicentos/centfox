@@ -1,5 +1,5 @@
 import type { SessionContextMenuSession } from "@shared/store/atoms";
-import { SessionContextMenuView } from "@astravia-org/theme-ui/project/SessionContextMenuView";
+import { SessionContextMenuView } from "@centfox-org/theme-ui/project/SessionContextMenuView";
 import { useMoveSpaceMenu } from "../hooks/useMoveSpaceMenu";
 import { createPortal } from "react-dom";
 import { useSessionContextMenuModel } from "../hooks/useSessionContextMenuModel";

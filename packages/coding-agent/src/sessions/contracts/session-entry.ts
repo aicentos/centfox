@@ -1,5 +1,5 @@
-import type { AgentMessage, ToolPhase } from "@astravia/agent-core";
-import type { ImageContent, TextContent } from "@astravia/ai";
+import type { AgentMessage, ToolPhase } from "@centfox/agent-core";
+import type { ImageContent, TextContent } from "@centfox/ai";
 
 /** Extension-facing compatibility version; native persistence has its own schema version. */
 export const CODING_AGENT_SESSION_VIEW_VERSION = 3;

@@ -150,7 +150,7 @@ describe("github rest pagination", () => {
 
 describe("github rest environment", () => {
 	it("prefers the automation token over the workflow token", () => {
-		expect(resolveGitHubToken({ ASTRAVIA_AUTOMATION_TOKEN: "pat", GITHUB_TOKEN: "workflow" })).toBe("pat");
+		expect(resolveGitHubToken({ CENTFOX_AUTOMATION_TOKEN: "pat", GITHUB_TOKEN: "workflow" })).toBe("pat");
 	});
 
 	it("falls back to the workflow token", () => {
@@ -158,7 +158,7 @@ describe("github rest environment", () => {
 	});
 
 	it("fails when the token is required and missing but tolerates an optional one", () => {
-		expect(() => resolveGitHubToken({})).toThrow(/ASTRAVIA_AUTOMATION_TOKEN/u);
+		expect(() => resolveGitHubToken({})).toThrow(/CENTFOX_AUTOMATION_TOKEN/u);
 		expect(resolveGitHubToken({}, { required: false })).toBeUndefined();
 	});
 
@@ -180,7 +180,7 @@ describe("github rest environment", () => {
 });
 
 describe("pull request comment upsert", () => {
-	const marker = "<!-- astravia-pr-conventions -->";
+	const marker = "<!-- centfox-pr-conventions -->";
 	const call = { owner: "o", repo: "r", number: 42, marker, body: "## Conventions\n\nAll good." };
 
 	it("creates the comment when the marker is absent", async () => {

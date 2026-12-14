@@ -5,7 +5,7 @@ import {
 	type RuntimeObservationRecord,
 	type RuntimeTurnRetryIssueObservation,
 	type RuntimeTurnRetryLifecycleObservation,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 
 interface RuntimeRetryLogger {
 	info(message: string, fields: Record<string, unknown>): void;

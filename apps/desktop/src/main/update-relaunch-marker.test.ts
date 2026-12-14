@@ -16,7 +16,7 @@ afterEach(async () => {
 });
 
 async function stateDir(): Promise<string> {
-	const dir = await mkdtemp(join(tmpdir(), "astravia-relaunch-marker-"));
+	const dir = await mkdtemp(join(tmpdir(), "centfox-relaunch-marker-"));
 	roots.push(dir);
 	return dir;
 }
@@ -48,7 +48,7 @@ describe("update relaunch marker", () => {
 	});
 
 	it("never throws on an unwritable state dir", async () => {
-		expect(() => markPendingUpdateRelaunch("/nonexistent/astravia-state")).not.toThrow();
-		expect(consumePendingUpdateRelaunch("/nonexistent/astravia-state")).toBe(false);
+		expect(() => markPendingUpdateRelaunch("/nonexistent/centfox-state")).not.toThrow();
+		expect(consumePendingUpdateRelaunch("/nonexistent/centfox-state")).toBe(false);
 	});
 });

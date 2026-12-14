@@ -1,8 +1,8 @@
-import type { RuntimeObservationPublisher, RuntimeSessionValueIndex } from "@astravia/runtime-core";
-import type { RuntimeConfigurationSnapshotSource } from "@astravia/runtime-core/configuration";
-import type { ModelCallContributionContext } from "@astravia/runtime-core/kernel";
-import type { McpRuntimeToolSource, McpRuntimeToolView } from "@astravia/runtime-mcp";
-import type { CodingToolResultPolicy } from "@astravia/runtime-tools";
+import type { RuntimeObservationPublisher, RuntimeSessionValueIndex } from "@centfox/runtime-core";
+import type { RuntimeConfigurationSnapshotSource } from "@centfox/runtime-core/configuration";
+import type { ModelCallContributionContext } from "@centfox/runtime-core/kernel";
+import type { McpRuntimeToolSource, McpRuntimeToolView } from "@centfox/runtime-mcp";
+import type { CodingToolResultPolicy } from "@centfox/runtime-tools";
 import {
 	type CodingAgentSessionExecutionRuntime,
 	isCodingAgentSessionExecutionToolName,

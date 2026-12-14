@@ -1,4 +1,4 @@
-import type { UserMessage } from "@astravia/ai";
+import type { UserMessage } from "@centfox/ai";
 import type { TodoContinuationState } from "./contracts.js";
 
 /**

@@ -1,8 +1,8 @@
 import {
 	createCodingAgentHistoricalSessionCatalog,
 	createCodingAgentHistoricalSessionFileHistoryReader,
-} from "@astravia/coding-agent/historical-sessions";
-import type { RuntimeSessionCatalog, RuntimeSessionFileHistoryReader } from "@astravia/runtime-core";
+} from "@centfox/coding-agent/historical-sessions";
+import type { RuntimeSessionCatalog, RuntimeSessionFileHistoryReader } from "@centfox/runtime-core";
 import { createDesktopHistoricalSessionHost } from "./historical-session-host.js";
 
 export interface DesktopHistoricalSessionFormat {

@@ -82,6 +82,6 @@
   应用列表 + 末尾默认项的顺序、经宿主打开、SSH 与无 cwd 返回 `null`、`releaseHostApis`
   不误清新接口、20 项上限下默认项存活；`bun run test` 实测 15 条通过。
 - 插件清单实校：`parsePluginManifest` 对 `pluginApiVersion ^2.10.0` 与两个权限通过。
-- 打包：`bun run build` 产出 `.astraviapkg`，归档内 `plugin.json` 版本一致；
+- 打包：`bun run build` 产出 `.centfoxpkg`，归档内 `plugin.json` 版本一致；
   `tenants.json` 的 development / production 都含 `open-in-app`，`prepare-pack.js` 按
   profile 解析自动带上（非显式枚举）。

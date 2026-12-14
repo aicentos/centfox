@@ -5,15 +5,15 @@ import {
 	type Message,
 	type Model,
 	type UserMessage,
-} from "@astravia/ai";
+} from "@centfox/ai";
 import {
 	applyStoredEventToConversationDocument,
 	type ConversationDocument,
 	type ConversationDocumentEntry,
 	selectConversationDocumentEntries,
 	selectConversationDocumentModelMessages,
-} from "@astravia/runtime-core/conversation";
-import type { ContextCompactionRecord, ContextPreparationInput } from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/conversation";
+import type { ContextCompactionRecord, ContextPreparationInput } from "@centfox/runtime-core/kernel";
 import type { CodingAgentPinnedModelContext } from "../../runtime-contracts/index.js";
 import type { CodingAgentSessionEntry as SessionEntry } from "../../sessions/index.js";
 import { restoreCodingAgentSessionAgentMessageEntry } from "../../sessions/index.js";

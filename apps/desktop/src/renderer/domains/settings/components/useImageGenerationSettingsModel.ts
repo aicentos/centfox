@@ -1,4 +1,4 @@
-import type { MediaProviderDescriptor } from "@astravia-org/capability-sdk";
+import type { MediaProviderDescriptor } from "@centfox-org/capability-sdk";
 import type { CustomImageProviderSummary } from "@preload/api-types/media.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -183,14 +183,14 @@ export function useImageGenerationSettingsModel(): ImageGenerationSettingsModel 
 		setLoading(true);
 		try {
 			const [nextProviders, config] = await Promise.all([
-				window.astravia.media.listProviders(),
-				window.astravia.config.get(),
+				window.centfox.media.listProviders(),
+				window.centfox.config.get(),
 			]);
 			setProviders(nextProviders);
 			// 自定义服务是后加的能力：旧宿主（或测试替身）没有这组方法时按空列表处理，
 			// 不能让整块图片设置跟着读不出来。
 			try {
-				const nextCustomProviders = await window.astravia.media.customImageProviders?.list();
+				const nextCustomProviders = await window.centfox.media.customImageProviders?.list();
 				setCustomProviders(nextCustomProviders ?? []);
 			} catch {
 				setCustomProviders([]);
@@ -206,7 +206,7 @@ export function useImageGenerationSettingsModel(): ImageGenerationSettingsModel 
 
 	useEffect(() => {
 		void load();
-		return window.astravia.plugins.onMediaProvidersChanged(() => void load());
+		return window.centfox.plugins.onMediaProvidersChanged(() => void load());
 	}, [load]);
 
 	const setRoute = useCallback(
@@ -226,7 +226,7 @@ export function useImageGenerationSettingsModel(): ImageGenerationSettingsModel 
 					? { textToImageProviderId: providerId, textToImageModelId: modelId }
 					: { imageToImageProviderId: providerId, imageToImageModelId: modelId };
 			try {
-				await window.astravia.config.set({ imageGeneration: patch });
+				await window.centfox.config.set({ imageGeneration: patch });
 				recordSettingsUsage({
 					tab: "agent",
 					action: providerId ? "selected" : "reset",
@@ -299,7 +299,7 @@ export function useImageGenerationSettingsModel(): ImageGenerationSettingsModel 
 		setSaving(true);
 		setCustomError(null);
 		try {
-			await window.astravia.media.customImageProviders.save({
+			await window.centfox.media.customImageProviders.save({
 				...(draft.id ? { id: draft.id } : {}),
 				name,
 				baseUrl,
@@ -324,7 +324,7 @@ export function useImageGenerationSettingsModel(): ImageGenerationSettingsModel 
 	const removeCustom = useCallback(
 		async (id: string): Promise<void> => {
 			try {
-				await window.astravia.media.customImageProviders.remove(id);
+				await window.centfox.media.customImageProviders.remove(id);
 				recordSettingsUsage({ tab: "agent", action: "deleted", target: "custom-image-provider" });
 			} finally {
 				await load();

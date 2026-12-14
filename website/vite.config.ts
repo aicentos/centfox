@@ -23,7 +23,7 @@ function spaFallback(): Connect.NextHandleFunction {
 
 function routesPlugin(): Plugin {
 	return {
-		name: "astravia-routes",
+		name: "centfox-routes",
 		configureServer(server) {
 			server.middlewares.use(spaFallback());
 		},
@@ -34,7 +34,7 @@ function routesPlugin(): Plugin {
 }
 
 /** 站点域名：sitemap 与 robots 里的绝对地址都用它。 */
-const SITE_URL = "https://www.astravia.dev";
+const SITE_URL = "https://www.centfox.dev";
 
 /**
  * robots.txt 与 sitemap.xml 在构建时生成，不入库。
@@ -52,7 +52,7 @@ function robotsPlugin(): Plugin {
 	].join("\n");
 
 	return {
-		name: "astravia-robots",
+		name: "centfox-robots",
 		// 开发与预览时也能直接请求到，不依赖 dist
 		configureServer(server) {
 			server.middlewares.use((req, res, next) => {

@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@astravia/agent-core";
-import type { RuntimeMessageEnvelope, RuntimeSessionExecutionObservation } from "@astravia/runtime-core";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { RuntimeMessageEnvelope, RuntimeSessionExecutionObservation } from "@centfox/runtime-core";
 import type {
 	AgentEndEvent,
 	AgentStartEvent,

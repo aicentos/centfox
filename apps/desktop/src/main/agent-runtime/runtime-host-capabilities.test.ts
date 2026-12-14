@@ -1,26 +1,26 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type Api, type AssistantMessage, type AssistantMessageEvent, EventStream, type Model } from "@astravia/ai";
+import { type Api, type AssistantMessage, type AssistantMessageEvent, EventStream, type Model } from "@centfox/ai";
 import {
 	type CodingAgentRuntimeCompositionOptions,
 	createCodingAgentRuntimeSessionSelection,
-} from "@astravia/coding-agent/composition";
+} from "@centfox/coding-agent/composition";
 import type {
 	CodingAgentPluginRuntimeSource,
 	CodingAgentRuntimeModelSource,
-} from "@astravia/coding-agent/host-services";
+} from "@centfox/coding-agent/host-services";
 import type {
 	AgentPluginContinuationInvocation,
 	AgentPluginSystemPromptInvocation,
 	AgentPluginToolInvocation,
-} from "@astravia/coding-agent/plugin-runtime";
+} from "@centfox/coding-agent/plugin-runtime";
 import {
 	CODING_AGENT_NEXT_PROMPT_SUGGESTIONS,
 	CODING_AGENT_SESSION_TITLE_GENERATE,
-} from "@astravia/coding-agent/session-extensions";
-import { RuntimeHost } from "@astravia/runtime-core";
-import { DesktopRuntimeBackendPool } from "@astravia/runtime-desktop";
+} from "@centfox/coding-agent/session-extensions";
+import { RuntimeHost } from "@centfox/runtime-core";
+import { DesktopRuntimeBackendPool } from "@centfox/runtime-desktop";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getDesktopUserQuestionBroker } from "../conversations/user-question-broker.js";
 import { createDesktopCodingAgentFunctionSource } from "./function-extension-source.js";

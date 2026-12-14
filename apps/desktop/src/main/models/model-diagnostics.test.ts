@@ -47,7 +47,7 @@ describe("models diagnostics", () => {
 
 	it("redacts secrets and headers from the diagnostics bundle report", () => {
 		const report = buildModelsDiagnosticsReport({
-			modelsJsonPath: "/Users/me/.astravia/agent/models.json",
+			modelsJsonPath: "/Users/me/.centfox/agent/models.json",
 			availableModelCount: 0,
 			config: {
 				providers: {
@@ -66,7 +66,7 @@ describe("models diagnostics", () => {
 					scope: "provider",
 					provider: "local",
 					message: "models/0/reasoningLevels/1: Expected string length greater or equal to 1",
-					filePath: "/Users/me/.astravia/agent/models.json",
+					filePath: "/Users/me/.centfox/agent/models.json",
 				},
 			],
 		});

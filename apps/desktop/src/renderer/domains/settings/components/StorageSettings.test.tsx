@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-/** 设置 → 存储空间：看到占用构成 → 确认后清理；让 Astravia 清理会跳到新会话页并预填请求。 */
+/** 设置 → 存储空间：看到占用构成 → 确认后清理；让 Centfox 清理会跳到新会话页并预填请求。 */
 import type { StorageScan } from "@preload/api";
 import { confirmDialogAtom, defaultConversationCwdAtom, runningSessionPathsAtom } from "@shared/store/atoms";
 import { activeSessionAtom, openSessionFnRef, sendMessageFnRef } from "@shared/store/chat-atoms";
@@ -47,8 +47,8 @@ const { StorageSettings } = await import("./StorageSettings");
 /** 从 cwd 向上找仓库根：测试可能从仓库根或 apps/desktop 启动。 */
 function findRepoRoot(): string {
 	for (let dir = resolve(process.cwd()); ; dir = dirname(dir)) {
-		if (existsSync(join(dir, "packages/plugins/presets/astravia-actions/plugin.json"))) return dir;
-		if (dirname(dir) === dir) throw new Error("找不到仓库根（packages/plugins/presets/astravia-actions）");
+		if (existsSync(join(dir, "packages/plugins/presets/centfox-actions/plugin.json"))) return dir;
+		if (dirname(dir) === dir) throw new Error("找不到仓库根（packages/plugins/presets/centfox-actions）");
 	}
 }
 
@@ -56,7 +56,7 @@ const GB = 1024 ** 3;
 const base = { lastActiveAt: null, disposal: "delete", restoreCommand: null } as const;
 const scan: StorageScan = {
 	scannedAt: 1,
-	home: "/home/.astravia",
+	home: "/home/.centfox",
 	totalBytes: 17 * GB,
 	groups: [
 		{ id: "knowledge", bytes: 10 * GB },
@@ -115,11 +115,11 @@ beforeEach(() => {
 	deleted.length = 0;
 	store.set(runningSessionPathsAtom, new Set<string>());
 	models.options = [{ key: "a/b" }];
-	store.set(defaultConversationCwdAtom, "/home/.astravia/conversation");
+	store.set(defaultConversationCwdAtom, "/home/.centfox/conversation");
 	store.set(confirmDialogAtom, null);
 	store.set(activeSessionAtom, null);
 	store.set(sessionInputDraftMapAtom, {});
-	(window as unknown as { astravia: unknown }).astravia = {
+	(window as unknown as { centfox: unknown }).centfox = {
 		storage,
 		session: { listSessions: async () => [{ path: "/s/x.jsonl", name: "行业调研", firstMessage: "" }] },
 		conversationTags: { forgetConversations: async () => undefined },
@@ -195,9 +195,9 @@ describe("存储空间设置页", () => {
 		expect(await screen.findByRole("button", { name: "storage.reveal 行业调研" })).toBeTruthy();
 	});
 
-	it("让 Astravia 清理：跳到新会话页并预填请求，不发送；原有草稿保留，重复点击不重复填", async () => {
+	it("让 Centfox 清理：跳到新会话页并预填请求，不发送；原有草稿保留，重复点击不重复填", async () => {
 		const user = userEvent.setup();
-		const cwd = "/home/.astravia/conversation";
+		const cwd = "/home/.centfox/conversation";
 		const draft = () => loadSessionInputDraft(newSessionInputDraftKey(cwd)).text;
 		const sent: unknown[] = [];
 		sendMessageFnRef.current = async (...args) => void sent.push(args);
@@ -223,11 +223,11 @@ describe("存储空间设置页", () => {
 	 */
 	it("预填的清理技能与插件实际声明的 skill 一致", () => {
 		const skillName = zhSettings.storage.assistMessage.match(/^@skill:([a-z0-9-]+)\s/)?.[1];
-		expect(skillName).toBe("astravia-storage-cleanup");
+		expect(skillName).toBe("centfox-storage-cleanup");
 
 		// jsdom 下 import.meta.url 不是 file 协议，从 cwd 向上找仓库根。
 		const repoRoot = findRepoRoot();
-		const pluginDir = join(repoRoot, "packages/plugins/presets/astravia-actions");
+		const pluginDir = join(repoRoot, "packages/plugins/presets/centfox-actions");
 		const manifest = JSON.parse(readFileSync(join(pluginDir, "plugin.json"), "utf-8")) as {
 			agent?: { skillPaths?: string[] };
 		};

@@ -1,13 +1,13 @@
 import { extname } from "node:path";
 import type { InstalledPlugin, PluginManifest } from "../../preload/api-types/plugins.js";
-import { ASTRAVIA_PLUGIN_PACKAGE_EXTENSION } from "./plugin-package.js";
+import { CENTFOX_PLUGIN_PACKAGE_EXTENSION } from "./plugin-package.js";
 
-export function isAstraviaPluginPackagePath(filePath: string): boolean {
-	return extname(filePath).toLowerCase() === ASTRAVIA_PLUGIN_PACKAGE_EXTENSION;
+export function isCentfoxPluginPackagePath(filePath: string): boolean {
+	return extname(filePath).toLowerCase() === CENTFOX_PLUGIN_PACKAGE_EXTENSION;
 }
 
-export function findAstraviaPluginPackagePath(argv: readonly string[]): string | undefined {
-	return argv.find(isAstraviaPluginPackagePath);
+export function findCentfoxPluginPackagePath(argv: readonly string[]): string | undefined {
+	return argv.find(isCentfoxPluginPackagePath);
 }
 
 export interface PluginPackageOpenDependencies {
@@ -28,14 +28,14 @@ export class PluginPackageOpenService {
 	constructor(private readonly dependencies: PluginPackageOpenDependencies) {}
 
 	enqueue(filePath: string): boolean {
-		if (!isAstraviaPluginPackagePath(filePath)) return false;
+		if (!isCentfoxPluginPackagePath(filePath)) return false;
 		this.pending.push(filePath);
 		this.flush();
 		return true;
 	}
 
 	enqueueFromArgv(argv: readonly string[]): boolean {
-		const filePath = findAstraviaPluginPackagePath(argv);
+		const filePath = findCentfoxPluginPackagePath(argv);
 		return filePath ? this.enqueue(filePath) : false;
 	}
 

@@ -1,4 +1,4 @@
-import type { InlineTokenAnnotation } from "@astravia-org/theme-ui/chat";
+import type { InlineTokenAnnotation } from "@centfox-org/theme-ui/chat";
 import { type ConversationUserMessageViewModel, userAuthoredText } from "@shared/conversation";
 import {
 	type InputSegment,
@@ -7,7 +7,7 @@ import {
 	serializeInputSegments,
 	toTokenPath,
 } from "@shared/lib/input-tokens";
-import { pathBasename, toAstraviaFileUrl } from "@shared/lib/utils";
+import { pathBasename, toCentfoxFileUrl } from "@shared/lib/utils";
 import type { FilePreviewItem } from "@shared/store/atoms";
 import { isSystemAttachmentPath, isUserImageFile, parseUserPrefixes } from "../../services/chat-service";
 import type { AppshotCardData } from "../AppshotCard";
@@ -21,7 +21,7 @@ function isAppshotPath(path: string): boolean {
 }
 
 export function userMessagePreviewSource(item: FilePreviewItem): string {
-	if (item.path) return toAstraviaFileUrl(item.path);
+	if (item.path) return toCentfoxFileUrl(item.path);
 	return item.url ?? "";
 }
 
@@ -105,8 +105,8 @@ export function projectUserMessage(message: ConversationUserMessageViewModel): U
 			];
 	const copyImageSources = [
 		...imageItems.map(userMessagePreviewSource).filter((source) => source.length > 0),
-		...(appshot?.imagePath ? [toAstraviaFileUrl(appshot.imagePath)] : []),
-		...(message.browserCaptures ?? []).map((capture) => toAstraviaFileUrl(capture.imagePath)),
+		...(appshot?.imagePath ? [toCentfoxFileUrl(appshot.imagePath)] : []),
+		...(message.browserCaptures ?? []).map((capture) => toCentfoxFileUrl(capture.imagePath)),
 	];
 
 	return {

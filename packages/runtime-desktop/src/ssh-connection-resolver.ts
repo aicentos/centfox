@@ -1,4 +1,4 @@
-import type { SshConnection } from "@astravia/ssh-transport";
+import type { SshConnection } from "@centfox/ssh-transport";
 
 export type DesktopSshConnectionResolver = (hostId: string) => Promise<SshConnection>;
 

@@ -9,8 +9,8 @@ import {
 	type CodingAgentPluginConfigurationObservation,
 	type CodingAgentSessionAssistanceObservation,
 	type CodingAgentSubagentIssueObservation,
-} from "@astravia/coding-agent/composition";
-import type { RuntimeObservationPort, RuntimeObservationRecord } from "@astravia/runtime-core";
+} from "@centfox/coding-agent/composition";
+import type { RuntimeObservationPort, RuntimeObservationRecord } from "@centfox/runtime-core";
 
 interface CodingAgentObservationLogger {
 	info(message: string, fields: Record<string, unknown>): void;

@@ -7,7 +7,7 @@ const DEBOUNCE_MS = 300;
 
 /**
  * 两份配置里哪些服务商不一样（含新增和删除）。按内容比较、不看键的顺序：
- * 外部程序原地改写时键序可能和 Astravia 写出的不同，这不算改动。
+ * 外部程序原地改写时键序可能和 Centfox 写出的不同，这不算改动。
  */
 export function changedProviderIds(before: ModelsConfig | null, after: ModelsConfig): string[] {
 	const previous = before?.providers ?? {};
@@ -26,9 +26,9 @@ function stableStringify(value: unknown): string {
 }
 
 /**
- * 监听 models.json 被应用外的程序改动（如 Magpie 在 Agents 页接入或断开 Astravia）。
+ * 监听 models.json 被应用外的程序改动（如 Magpie 在 Agents 页接入或断开 Centfox）。
  *
- * Astravia 自己写盘后要调用 `noteWritten`，否则自己的保存也会被当成外部改动再通知一遍。
+ * Centfox 自己写盘后要调用 `noteWritten`，否则自己的保存也会被当成外部改动再通知一遍。
  * 监听的是所在目录而不是文件本身：改名式写入会换掉文件，盯着旧文件就再也收不到事件。
  */
 export class ModelsConfigWatcher {
@@ -58,7 +58,7 @@ export class ModelsConfigWatcher {
 				this.schedule();
 			});
 		} catch {
-			// 目录还不存在时没有可监听的对象；Astravia 第一次写配置会建出它，下次启动再监听。
+			// 目录还不存在时没有可监听的对象；Centfox 第一次写配置会建出它，下次启动再监听。
 			this.watcher = null;
 		}
 	}

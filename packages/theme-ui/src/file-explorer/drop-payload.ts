@@ -8,7 +8,7 @@
  * 就是「拖到其他目录失败」。这里与输入框 `drop-payload.ts` 用同一套判定。
  */
 
-export const FILE_TREE_DRAG_MIME = "application/astravia-path";
+export const FILE_TREE_DRAG_MIME = "application/centfox-path";
 
 export type FileTreeDropKind = "internal" | "files";
 

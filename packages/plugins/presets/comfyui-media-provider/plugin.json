@@ -22,7 +22,7 @@
 		]
 	},
 	"description": "%plugin.description%",
-	"author": "Astravia",
+	"author": "Centfox",
 	"defaultLocale": "zh",
 	"styles": [
 		"dist/style.css"

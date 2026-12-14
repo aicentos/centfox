@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"astravia-im-gateway/internal/hostclient"
+	"centfox-im-gateway/internal/hostclient"
 )
 
 type bufferWriteCloser struct {

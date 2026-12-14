@@ -1,42 +1,42 @@
 import { describe, expect, it } from "vitest";
-import { parseAstraviaNpmPluginPackage } from "../src/npm-package.js";
+import { parseCentfoxNpmPluginPackage } from "../src/npm-package.js";
 
 const validPackage = {
-	name: "@example/astravia-plugin-demo",
+	name: "@example/centfox-plugin-demo",
 	version: "1.2.3",
-	astravia: {
+	centfox: {
 		schemaVersion: 1,
 		type: "desktop-plugin",
 		pluginId: "demo",
-		archive: "release/astravia-plugin.astraviapkg",
+		archive: "release/centfox-plugin.centfoxpkg",
 	},
 };
 
-describe("parseAstraviaNpmPluginPackage", () => {
+describe("parseCentfoxNpmPluginPackage", () => {
 	it("parses a valid npm plugin distribution envelope", () => {
-		expect(parseAstraviaNpmPluginPackage(validPackage)).toEqual(validPackage);
+		expect(parseCentfoxNpmPluginPackage(validPackage)).toEqual(validPackage);
 	});
 
 	it("rejects archive paths that escape the npm package", () => {
 		expect(() =>
-			parseAstraviaNpmPluginPackage({
+			parseCentfoxNpmPluginPackage({
 				...validPackage,
-				astravia: { ...validPackage.astravia, archive: "../plugin.zip" },
+				centfox: { ...validPackage.centfox, archive: "../plugin.zip" },
 			}),
 		).toThrow("npm archive");
 	});
 
 	it("rejects unsupported metadata versions and extra fields", () => {
 		expect(() =>
-			parseAstraviaNpmPluginPackage({
+			parseCentfoxNpmPluginPackage({
 				...validPackage,
-				astravia: { ...validPackage.astravia, schemaVersion: 2 },
+				centfox: { ...validPackage.centfox, schemaVersion: 2 },
 			}),
 		).toThrow("schema version 1");
 		expect(() =>
-			parseAstraviaNpmPluginPackage({
+			parseCentfoxNpmPluginPackage({
 				...validPackage,
-				astravia: { ...validPackage.astravia, unexpected: true },
+				centfox: { ...validPackage.centfox, unexpected: true },
 			}),
 		).toThrow("schema version 1");
 	});

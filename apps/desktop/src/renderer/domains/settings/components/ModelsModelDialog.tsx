@@ -5,7 +5,7 @@ import {
 	DialogDescription,
 	DialogHeader,
 	DialogTitle,
-} from "@astravia-org/ui";
+} from "@centfox-org/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@shared/lib/utils";
@@ -44,7 +44,7 @@ export function ModelsModelDialog({ model }: { model: ModelsSettingsModel }): JS
 		if (!modelId || feedback?.status === "testing") return;
 		setFeedback({ status: "testing" });
 		try {
-			const result = await window.astravia.models.probe({ provider: providerName, model: modelId });
+			const result = await window.centfox.models.probe({ provider: providerName, model: modelId });
 			setFeedback(
 				result.ok
 					? { status: "ok", message: result.message ?? t("testOk") }
@@ -59,7 +59,7 @@ export function ModelsModelDialog({ model }: { model: ModelsSettingsModel }): JS
 		if (!modelId || feedback?.status === "syncing") return;
 		setFeedback({ status: "syncing" });
 		try {
-			const meta = await window.astravia.models.lookupModelMetadata(modelId);
+			const meta = await window.centfox.models.lookupModelMetadata(modelId);
 			if (!meta) {
 				setFeedback({ status: "not-found", message: t("syncCatalogNotFound") });
 				return;

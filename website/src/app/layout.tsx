@@ -101,9 +101,9 @@ export function SiteHeader() {
 	return (
 		<header className={open ? "nav open" : "nav"}>
 			<div className="nav__inner">
-				<Link to="/" className="nav__brand" ariaLabel={lang === "zh" ? "Astravia 首页" : "Astravia home"}>
+				<Link to="/" className="nav__brand" ariaLabel={lang === "zh" ? "Centfox 首页" : "Centfox home"}>
 					<img className="nav__mark" src="/banner-rounded.png" width="26" height="26" alt="" />
-					<span className="nav__name">Astravia</span>
+					<span className="nav__name">Centfox</span>
 				</Link>
 
 				<nav className="nav__pill" id="navLinks" aria-label={lang === "zh" ? "主导航" : "Main navigation"}>
@@ -209,7 +209,7 @@ export function SiteFooter() {
 					<div className="footer__brand-col">
 						<Link to="/" className="footer__brand">
 							<img src="/banner-rounded.png" width="26" height="26" alt="" />
-							<span>Astravia</span>
+							<span>Centfox</span>
 						</Link>
 						<p className="footer__brand-desc">
 							{zh
@@ -223,12 +223,12 @@ export function SiteFooter() {
 								</ExternalLink>
 							</li>
 							<li>
-								<ExternalLink href="https://github.com/maomaochong-ai/astravia/issues" ariaLabel="Issues">
+								<ExternalLink href="https://github.com/maomaochong-ai/centfox/issues" ariaLabel="Issues">
 									<Icon.Issue />
 								</ExternalLink>
 							</li>
 							<li>
-								<a href="mailto:hello@astravia.dev" aria-label={zh ? "邮件联系" : "Email us"}>
+								<a href="mailto:hello@centfox.dev" aria-label={zh ? "邮件联系" : "Email us"}>
 									<Icon.Mail />
 								</a>
 							</li>
@@ -254,13 +254,13 @@ export function SiteFooter() {
 							<p className="footer__link-heading">{zh ? "资源" : "Resources"}</p>
 							<ul>
 								<li>
-									<ExternalLink href="https://docs.astravia.dev">{zh ? "文档" : "Docs"}</ExternalLink>
+									<ExternalLink href="https://docs.centfox.dev">{zh ? "文档" : "Docs"}</ExternalLink>
 								</li>
 								<li>
 									<ExternalLink href="https://github.com/maomaochong-ai/open-astravia">{zh ? "开源" : "Source"}</ExternalLink>
 								</li>
 								<li>
-									<ExternalLink href="https://github.com/maomaochong-ai/astravia/releases">{zh ? "更新日志" : "Changelog"}</ExternalLink>
+									<ExternalLink href="https://github.com/maomaochong-ai/centfox/releases">{zh ? "更新日志" : "Changelog"}</ExternalLink>
 								</li>
 							</ul>
 						</div>
@@ -268,13 +268,13 @@ export function SiteFooter() {
 							<p className="footer__link-heading">{zh ? "关于" : "About"}</p>
 							<ul>
 								<li>
-									<Link to="/about">{zh ? "关于 Astravia" : "About Astravia"}</Link>
+									<Link to="/about">{zh ? "关于 Centfox" : "About Centfox"}</Link>
 								</li>
 								<li>
-									<ExternalLink href="https://github.com/maomaochong-ai/astravia/issues/new">{zh ? "联系我们" : "Contact us"}</ExternalLink>
+									<ExternalLink href="https://github.com/maomaochong-ai/centfox/issues/new">{zh ? "联系我们" : "Contact us"}</ExternalLink>
 								</li>
 								<li>
-									<ExternalLink href="https://github.com/maomaochong-ai/astravia/blob/main/LICENSE">Apache-2.0</ExternalLink>
+									<ExternalLink href="https://github.com/maomaochong-ai/centfox/blob/main/LICENSE">Apache-2.0</ExternalLink>
 								</li>
 							</ul>
 						</div>
@@ -318,7 +318,7 @@ export function SiteFooter() {
 				</div>
 
 				<div className="footer__bottom">
-					<p>© {year} Astravia · Apache-2.0</p>
+					<p>© {year} Centfox · Apache-2.0</p>
 					<p>{zh ? "一切跑在你自己的机器上。" : "Everything runs on your own machine."}</p>
 				</div>
 			</div>

@@ -1,4 +1,4 @@
-import type { ThemeNavigationTarget, ThemeRouteArea, ThemeRouteModel } from "@astravia-org/theme-sdk/routing";
+import type { ThemeNavigationTarget, ThemeRouteArea, ThemeRouteModel } from "@centfox-org/theme-sdk/routing";
 import { useMatches, useNavigate } from "@tanstack/react-router";
 
 function resolveRouteArea(pathname: string): ThemeRouteArea {

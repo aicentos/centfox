@@ -31,3 +31,33 @@ describe("Kimi 国际站与国内站", () => {
 		expect(presetCatalogId(global)).toBe("kimi");
 	});
 });
+
+describe("Aicentos 预置（Centfox 默认服务商）", () => {
+	it("排在预置列表最前面，Claude 格式 baseUrl 不带 /v1", () => {
+		expect(PRESET_PROVIDERS[0]?.id).toBe("aicentos-claude");
+		expect(PRESET_PROVIDERS[1]?.id).toBe("aicentos");
+		const claude = getPresetProvider("aicentos-claude");
+		expect(claude).toMatchObject({
+			displayName: "Aicentos Claude",
+			icon: "aicentos",
+			api: "anthropic-messages",
+			baseUrl: "https://aicentos.com",
+			fetcher: "anthropic",
+		});
+		expect(claude?.isChatModel("claude-sonnet-4-5")).toBe(true);
+		expect(claude?.isChatModel("gpt-5")).toBe(false);
+	});
+
+	it("OpenAI 格式 baseUrl 带 /v1，过滤非对话模型", () => {
+		const openai = getPresetProvider("aicentos");
+		expect(openai).toMatchObject({
+			displayName: "Aicentos",
+			icon: "aicentos",
+			api: "openai-completions",
+			baseUrl: "https://aicentos.com/v1",
+			fetcher: "openai-compatible",
+		});
+		expect(openai?.isChatModel("gpt-5")).toBe(true);
+		expect(openai?.isChatModel("text-embedding-3-small")).toBe(false);
+	});
+});

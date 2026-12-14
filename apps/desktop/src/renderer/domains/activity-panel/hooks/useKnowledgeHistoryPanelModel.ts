@@ -1,4 +1,4 @@
-import type { KnowledgeHistoryPanelViewLabels, KnowledgeHistorySessionItem } from "@astravia-org/theme-ui/activity";
+import type { KnowledgeHistoryPanelViewLabels, KnowledgeHistorySessionItem } from "@centfox-org/theme-ui/activity";
 import { confirmDialogAtom, type SessionInfo } from "@shared/store/atoms";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useSetAtom } from "jotai";
@@ -35,7 +35,7 @@ export function useKnowledgeHistoryPanelModel(cwd: string | null): KnowledgeHist
 			setSessions([]);
 			return;
 		}
-		const list = (await window.astravia.session.listSessions(cwd)) as SessionInfo[];
+		const list = (await window.centfox.session.listSessions(cwd)) as SessionInfo[];
 		setSessions(list);
 	}, [cwd]);
 
@@ -48,7 +48,7 @@ export function useKnowledgeHistoryPanelModel(cwd: string | null): KnowledgeHist
 					if (!cancelled) setSessions([]);
 					return;
 				}
-				const list = (await window.astravia.session.listSessions(cwd)) as SessionInfo[];
+				const list = (await window.centfox.session.listSessions(cwd)) as SessionInfo[];
 				if (!cancelled) setSessions(list);
 			} finally {
 				if (!cancelled) setLoading(false);
@@ -76,7 +76,7 @@ export function useKnowledgeHistoryPanelModel(cwd: string | null): KnowledgeHist
 				void (async () => {
 					setClearing(true);
 					try {
-						await window.astravia.knowledge.clearRecords();
+						await window.centfox.knowledge.clearRecords();
 						setExpanded(false);
 						await reload();
 					} finally {

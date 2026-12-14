@@ -564,9 +564,9 @@ async function runAgentCli(
 				cwd: fixture.workspace,
 				env: {
 					...process.env,
-					ASTRAVIA_CODING_AGENT_DIR: fixture.agentDir,
-					ASTRAVIA_HOME: join(fixture.root, "home"),
-					ASTRAVIA_PACKAGE_DIR: undefined,
+					CENTFOX_CODING_AGENT_DIR: fixture.agentDir,
+					CENTFOX_HOME: join(fixture.root, "home"),
+					CENTFOX_PACKAGE_DIR: undefined,
 				},
 				stdio: "pipe",
 				windowsHide: true,
@@ -752,8 +752,8 @@ function readFrameType(frame: unknown): string | undefined {
 }
 
 async function buildAgentCliExecutable(): Promise<AgentCliExecutable> {
-	const directory = await mkdtemp(join(tmpdir(), "astravia-agent-cli-executable-"));
-	const path = join(directory, process.platform === "win32" ? "astravia-agent.exe" : "astravia-agent");
+	const directory = await mkdtemp(join(tmpdir(), "centfox-agent-cli-executable-"));
+	const path = join(directory, process.platform === "win32" ? "centfox-agent.exe" : "centfox-agent");
 	const platformTag = `${process.platform}-${process.arch}` as keyof typeof compileTargetByPlatform;
 	const compileTarget = compileTargetByPlatform[platformTag];
 	if (!compileTarget) throw new Error(`Unsupported Print artifact test platform: ${platformTag}`);

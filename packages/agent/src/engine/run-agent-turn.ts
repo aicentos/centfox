@@ -6,7 +6,7 @@ import {
 	isAIError,
 	type Message,
 	toProtocolAssistantMessage,
-} from "@astravia/ai";
+} from "@centfox/ai";
 import { validateAgentRunLimits } from "./limits.js";
 import { toolsAdvertisedToModel } from "./model-tool-surface.js";
 import { executeRuntimeToolCalls } from "./tool-executor.js";

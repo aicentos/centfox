@@ -10,7 +10,7 @@ beforeEach(() => {
 	listeners.length = 0;
 	gitStatus.mockReset();
 	(globalThis as { window?: unknown }).window = window;
-	(window as unknown as { astravia: unknown }).astravia = {
+	(window as unknown as { centfox: unknown }).centfox = {
 		fs: {
 			gitStatus,
 			onDirChanged: (handler: (dir: string) => void) => {
@@ -28,7 +28,7 @@ afterEach(() => {
 	cleanup();
 	// 这个桩是整套测试共用的一份 window：不还原会污染同一 worker 里的其它用例
 	// （它们会以为已经有一个只实现了 fs 的桥）。
-	delete (window as unknown as { astravia?: unknown }).astravia;
+	delete (window as unknown as { centfox?: unknown }).centfox;
 });
 
 describe("useGitStatus 刷新时机", () => {

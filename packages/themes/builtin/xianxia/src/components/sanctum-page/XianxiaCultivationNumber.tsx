@@ -1,4 +1,4 @@
-import { cn } from "@astravia-org/ui";
+import { cn } from "@centfox-org/ui";
 import { AnimatePresence, motion } from "motion/react";
 import type { JSX } from "react";
 import { sanctumPageAssets } from "./assets";

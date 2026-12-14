@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { cn } from "@astravia-org/ui/utils";
+import { cn } from "@centfox-org/ui/utils";
 
 export interface GithubStarLinkProps {
 	readonly label: string;
@@ -10,7 +10,7 @@ export interface GithubStarLinkProps {
 }
 
 /**
- * 「去 GitHub 给 Astravia 点 Star」的文字链接：GitHub 图标 + 虚线下划线文字，主题高亮色，无背景。
+ * 「去 GitHub 给 Centfox 点 Star」的文字链接：GitHub 图标 + 虚线下划线文字，主题高亮色，无背景。
  * 字号跟随所在的文字行，可以直接接在一句话末尾。
  * 新会话页问候语、更新弹窗与版本介绍弹窗共用这一份，样式保持一致。
  */

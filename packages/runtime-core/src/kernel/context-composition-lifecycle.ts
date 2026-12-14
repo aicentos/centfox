@@ -1,4 +1,4 @@
-import type { AgentModelCallLifecycle, StreamFn } from "@astravia/agent-core";
+import type { AgentModelCallLifecycle, StreamFn } from "@centfox/agent-core";
 import {
 	type Api,
 	type AssistantMessage,
@@ -7,7 +7,7 @@ import {
 	type Message,
 	type Model,
 	streamSimple,
-} from "@astravia/ai";
+} from "@centfox/ai";
 import {
 	buildContextCompositionReport,
 	completeContextCompositionReport,

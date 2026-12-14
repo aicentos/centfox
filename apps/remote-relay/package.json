@@ -1,5 +1,5 @@
 {
-	"name": "@astravia/remote-relay",
+	"name": "@centfox/remote-relay",
 	"version": "0.0.1",
 	"private": true,
 	"type": "module",
@@ -11,8 +11,8 @@
 		"pair": "bun scripts/create-pairing.ts"
 	},
 	"dependencies": {
-		"@astravia/remote-control": "workspace:*",
-		"@astravia/remote-desktop": "workspace:*"
+		"@centfox/remote-control": "workspace:*",
+		"@centfox/remote-desktop": "workspace:*"
 	},
 	"devDependencies": {
 		"@cloudflare/vitest-pool-workers": "0.12.21",

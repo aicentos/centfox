@@ -7,7 +7,7 @@ import {
 	runAgentTurn,
 	type StreamFn,
 	salvageTextToolCalls,
-} from "@astravia/agent-core";
+} from "@centfox/agent-core";
 import {
 	type AIErrorDetails,
 	type Api,
@@ -21,7 +21,7 @@ import {
 	type Tool,
 	Type,
 	validateToolArguments,
-} from "@astravia/ai";
+} from "@centfox/ai";
 import type { RuntimeFailure } from "../failure-contract.js";
 import { runtimeFailureFromAIErrorDetails } from "../failure-projection.js";
 import type { RuntimeMessageEnvelope } from "../runtime-execution-observation.js";

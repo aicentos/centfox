@@ -55,7 +55,7 @@ export const SessionDropZoneView = forwardRef<HTMLDivElement, SessionDropZoneVie
 	return (
 		<div
 			ref={forwardedRef}
-			data-astravia-drop-scope="input"
+			data-centfox-drop-scope="input"
 			className={className}
 			style={style}
 			onDragEnter={onDragEnter}

@@ -24,7 +24,7 @@ import {
 import { ALLOWED_BASE_BRANCHES } from "./pr-quality.mjs";
 
 const OWNER = "maomaochong-ai";
-const REPO = "open-astravia";
+const REPO = "open-centfox";
 const SLUG = `${OWNER}/${REPO}`;
 
 function greenCheckRuns() {
@@ -166,7 +166,7 @@ function createTransport(routes) {
 const eventFiles = [];
 
 function eventFile(name, payload) {
-	const root = mkdtempSync(join(tmpdir(), `astravia-${name}-`));
+	const root = mkdtempSync(join(tmpdir(), `centfox-${name}-`));
 	eventFiles.push(root);
 	const path = join(root, "event.json");
 	writeFileSync(path, JSON.stringify(payload));
@@ -241,7 +241,7 @@ describe("auto-merge actions", () => {
 		});
 		expect(calls).toHaveLength(1);
 
-		const fork = pullRequest({ head: { sha: "h", ref: "fix/reader", repo: { full_name: "someone/open-astravia" } } });
+		const fork = pullRequest({ head: { sha: "h", ref: "fix/reader", repo: { full_name: "someone/open-centfox" } } });
 		expect(await deleteHeadBranch(client, { owner: OWNER, repo: REPO, pullRequest: fork })).toEqual({
 			deleted: false,
 		});
@@ -416,7 +416,7 @@ describe("pr-automation workflow", () => {
 	});
 
 	it("can be switched off with a repository variable", () => {
-		expect(source.match(/vars\.ASTRAVIA_AUTOMATION_ENABLED != 'false'/g)).toHaveLength(2);
+		expect(source.match(/vars\.CENTFOX_AUTOMATION_ENABLED != 'false'/g)).toHaveLength(2);
 	});
 
 	it("keeps the write permissions in the merge job only", () => {
@@ -435,7 +435,7 @@ describe("pr-automation workflow", () => {
 	it("runs the two modes of the automation", () => {
 		expect(source).toContain("node scripts/quality/pr-quality.mjs --sync");
 		expect(source).toContain("node scripts/quality/pr-auto-merge.mjs");
-		expect(source).toContain("${{ secrets.ASTRAVIA_AUTOMATION_TOKEN || secrets.GITHUB_TOKEN }}");
+		expect(source).toContain("${{ secrets.CENTFOX_AUTOMATION_TOKEN || secrets.GITHUB_TOKEN }}");
 	});
 });
 

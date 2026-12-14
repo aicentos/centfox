@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { Button, cn } from "@astravia-org/ui";
+import { Button, cn } from "@centfox-org/ui";
 import { SettingHeading, type SettingSectionMeta } from "./SettingChrome";
 
 export interface ImLogEventView {

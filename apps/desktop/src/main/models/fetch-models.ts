@@ -1,4 +1,4 @@
-import { resolveNodeConfigurationHeaders, resolveNodeConfigurationValue } from "@astravia/runtime-node/host";
+import { resolveNodeConfigurationHeaders, resolveNodeConfigurationValue } from "@centfox/runtime-node/host";
 import { net } from "electron";
 import type { FetchedProviderModel } from "../../preload/api-types/models.js";
 import { enrichFetchedModels } from "./enrich-fetched-models.js";

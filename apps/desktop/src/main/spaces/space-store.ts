@@ -9,7 +9,7 @@ import {
 export { sharedSpaceDataKey };
 
 /**
- * 工作空间存储：`~/.astravia/spaces.v1.json` 的唯一写入方。
+ * 工作空间存储：`~/.centfox/spaces.v1.json` 的唯一写入方。
  *
  * - 所有读写串行进行，内容未变不写盘、不广播；
  * - 启动握手（{@link SpaceStore.sync}）裁决导入 / 合并 / 以本地为准 / 以文件为准；

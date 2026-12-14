@@ -1,5 +1,5 @@
-import type { AssistantMessageEvent } from "@astravia/ai";
-import type { AssistantSessionEvent, SessionEvent } from "@astravia/runtime-core";
+import type { AssistantMessageEvent } from "@centfox/ai";
+import type { AssistantSessionEvent, SessionEvent } from "@centfox/runtime-core";
 
 /**
  * Runtime SessionEvent 到现有 RPC wire event 的窄适配器。

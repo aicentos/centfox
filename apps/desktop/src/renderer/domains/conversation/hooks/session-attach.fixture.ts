@@ -1,4 +1,4 @@
-import type { HistoryEntry } from "@astravia/runtime-core";
+import type { HistoryEntry } from "@centfox/runtime-core";
 import { vi } from "vitest";
 import { fullHistoryDelta } from "./history-delta.fixture";
 
@@ -9,7 +9,7 @@ interface SessionApiMock {
 }
 
 /**
- * Give a mocked `window.astravia.session` the `attach` call built from its own
+ * Give a mocked `window.centfox.session` the `attach` call built from its own
  * `getFullHistory` and `subscribe` mocks. Both are read at call time, so a test
  * that swaps `subscribe` later still captures the handler.
  *

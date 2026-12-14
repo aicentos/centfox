@@ -1,4 +1,4 @@
-import type { PluginAiApi } from "@astravia-org/plugin-sdk";
+import type { PluginAiApi } from "@centfox-org/plugin-sdk";
 import {
 	buildConversationContext,
 	buildPolishPrompt,
@@ -60,7 +60,7 @@ interface FlowStore {
 	listeners: Set<() => void>;
 }
 
-const KEY = "__astraviaPromptOptimizeFlow__";
+const KEY = "__centfoxPromptOptimizeFlow__";
 
 function store(): FlowStore {
 	const g = globalThis as Record<string, unknown>;

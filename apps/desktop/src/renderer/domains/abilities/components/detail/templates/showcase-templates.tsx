@@ -1,5 +1,5 @@
-import { BotAvatar } from "@astravia-org/theme-ui/shared";
-import { Button, cn } from "@astravia-org/ui";
+import { BotAvatar } from "@centfox-org/theme-ui/shared";
+import { Button, cn } from "@centfox-org/ui";
 import type { AbilityShowcase, AbilityShowcaseCanvas, AbilityShowcaseTemplate } from "@shared/lib/api";
 import { motion, useReducedMotion } from "motion/react";
 import { useState, type JSX, type ReactNode } from "react";

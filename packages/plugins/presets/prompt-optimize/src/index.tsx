@@ -1,6 +1,6 @@
-import { definePlugin, useTranslation } from "@astravia-org/plugin-sdk";
-import { ScrollFade, StageChoiceCard, StageDialog } from "@astravia-org/theme-ui/plugin-ui";
-import { Button } from "@astravia-org/ui";
+import { definePlugin, useTranslation } from "@centfox-org/plugin-sdk";
+import { ScrollFade, StageChoiceCard, StageDialog } from "@centfox-org/theme-ui/plugin-ui";
+import { Button } from "@centfox-org/ui";
 import { type JSX, type ReactNode, useEffect, useState } from "react";
 import "./style.css";
 import {
@@ -40,7 +40,7 @@ function OptimizeGlyph(): JSX.Element {
 /**
  * 插件的 CSS 作用域根。
  *
- * 插件样式编译成 `@scope ([data-astravia-plugin-root=<id>])`，宿主只会在**内联**渲染的
+ * 插件样式编译成 `@scope ([data-centfox-plugin-root=<id>])`，宿主只会在**内联**渲染的
  * 贡献点外包一层这样的元素。舞台走的是 Radix Portal，内容挂在 document.body 下，
  * 天然跑出了那层包装——不加这一层，舞台里所有 Tailwind 类与 po-* 动画都会失效：
  * 骨架条没有底色（看着像一块空白卡）、卡宽/内边距全丢、候选卡被拉成整行宽。
@@ -49,7 +49,7 @@ function OptimizeGlyph(): JSX.Element {
 const PLUGIN_ROOT_ID = "prompt-optimize";
 
 function PluginRoot({ children }: { readonly children: ReactNode }): JSX.Element {
-	return <div data-astravia-plugin-root={PLUGIN_ROOT_ID}>{children}</div>;
+	return <div data-centfox-plugin-root={PLUGIN_ROOT_ID}>{children}</div>;
 }
 
 function StageSurface(): JSX.Element | null {

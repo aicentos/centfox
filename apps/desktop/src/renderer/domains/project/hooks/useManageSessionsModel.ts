@@ -1,10 +1,10 @@
-import { isSshProjectUri } from "@astravia/ssh-transport/project-uri";
+import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
 import type {
 	CommandMenuItemView,
 	ManageSessionsMenuItemView,
 	ManageSessionsSplashViewProps,
 	ManageSessionsTabView,
-} from "@astravia-org/theme-ui/project";
+} from "@centfox-org/theme-ui/project";
 import { notifyTeamSessionsChanged } from "@shared/agent-teams/team-session-events";
 import {
 	automationSessionLinksAtom,
@@ -188,7 +188,7 @@ export function useManageSessionsModel(panel: ProjectsPanelModel): ManageSession
 			if (!canDeleteSession(session)) return;
 			const run = (): void => {
 				// 会话没了，它留下的标签就是孤儿；与侧栏删除保持一致。
-				void window.astravia.conversationTags.forgetConversations([session.path]);
+				void window.centfox.conversationTags.forgetConversations([session.path]);
 				panel.actions.deleteSession(session);
 			};
 			const bound = automationLinks.get(session.path);
@@ -332,7 +332,7 @@ export function useManageSessionsModel(panel: ProjectsPanelModel): ManageSession
 				}
 				const tagId = id.slice("tag:".length);
 				const assigned = new Set(conversationTagIds(tags, session.path)).has(tagId);
-				void window.astravia.conversationTags.assign({ sessionPath: session.path, tagId, assigned: !assigned });
+				void window.centfox.conversationTags.assign({ sessionPath: session.path, tagId, assigned: !assigned });
 				backToList();
 				return;
 			}
@@ -350,7 +350,7 @@ export function useManageSessionsModel(panel: ProjectsPanelModel): ManageSession
 					setMenuActiveId(null);
 					return;
 				case "open-in-folder":
-					void window.astravia.shell.showInFolder(session.cwd);
+					void window.centfox.shell.showInFolder(session.cwd);
 					close();
 					return;
 				case "delete":
@@ -380,7 +380,7 @@ export function useManageSessionsModel(panel: ProjectsPanelModel): ManageSession
 		if (session.kind === "conversation") {
 			panel.actions.renameSession(sessionsCwd, session.path, name);
 		} else {
-			void window.astravia.agentTeams
+			void window.centfox.agentTeams
 				.renameSession({ id: session.teamSessionId, coordinationSessionPath: session.path }, name)
 				.then(() => notifyTeamSessionsChanged(session.teamId));
 		}

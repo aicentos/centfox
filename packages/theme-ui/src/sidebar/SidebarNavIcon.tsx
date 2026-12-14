@@ -1,5 +1,5 @@
-import type { SidebarNavItem } from "@astravia-org/theme-sdk/sidebar";
-import { cn } from "@astravia-org/ui/utils";
+import type { SidebarNavItem } from "@centfox-org/theme-sdk/sidebar";
+import { cn } from "@centfox-org/ui/utils";
 import type { JSX } from "react";
 
 export interface SidebarNavIconProps {

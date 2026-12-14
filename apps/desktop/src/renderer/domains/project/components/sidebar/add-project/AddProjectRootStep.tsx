@@ -1,4 +1,4 @@
-import { SplashFooter, SplashOptionRow, SplashTitleHeader } from "@astravia-org/theme-ui/overlays";
+import { SplashFooter, SplashOptionRow, SplashTitleHeader } from "@centfox-org/theme-ui/overlays";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { AddProjectMenuItemModel } from "./types";

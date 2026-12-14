@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"astravia-im-gateway/internal/hostclient"
+	"centfox-im-gateway/internal/hostclient"
 )
 
 func newHostFailure(

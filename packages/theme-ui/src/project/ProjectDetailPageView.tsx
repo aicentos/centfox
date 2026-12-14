@@ -1,5 +1,5 @@
-import { ButtonGroup, ButtonGroupItem } from "@astravia-org/ui/button-group";
-import { Button, cn } from "@astravia-org/ui";
+import { ButtonGroup, ButtonGroupItem } from "@centfox-org/ui/button-group";
+import { Button, cn } from "@centfox-org/ui";
 import { AnimatePresence, motion } from "motion/react";
 import { useState, type JSX, type ReactNode, type RefObject } from "react";
 import { MarkdownPreviewView } from "../activity/MarkdownPreviewView";

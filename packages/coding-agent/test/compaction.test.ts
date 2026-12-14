@@ -1,6 +1,6 @@
-import type { AgentMessage } from "@astravia/agent-core";
-import type { AssistantMessage, Usage } from "@astravia/ai";
-import { getModel } from "@astravia/ai";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { AssistantMessage, Usage } from "@centfox/ai";
+import { getModel } from "@centfox/ai";
 import { readFileSync } from "fs";
 import { join } from "path";
 import { beforeEach, describe, expect, it } from "vitest";

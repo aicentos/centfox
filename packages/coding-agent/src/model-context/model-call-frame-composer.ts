@@ -1,4 +1,4 @@
-import type { ContextCompositionSectionInput } from "@astravia/runtime-core";
+import type { ContextCompositionSectionInput } from "@centfox/runtime-core";
 import type {
 	InstructionBlock,
 	ModelCallFrame,
@@ -6,8 +6,8 @@ import type {
 	ModelCallFrameCompositionContext,
 	RuntimeSnapshotAcquireContext,
 	RuntimeToolDefinition,
-} from "@astravia/runtime-core/kernel";
-import type { RuntimeToolProjectionPipeline } from "@astravia/runtime-tools";
+} from "@centfox/runtime-core/kernel";
+import type { RuntimeToolProjectionPipeline } from "@centfox/runtime-tools";
 import { filterAgentTools } from "../agent-configuration/resource-selection.js";
 import { createUnlistedToolStub } from "../features/tool-disclosure/activation-ledger.js";
 import type {

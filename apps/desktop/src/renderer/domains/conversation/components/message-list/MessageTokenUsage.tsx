@@ -1,8 +1,8 @@
 import { Button } from "@shared/components/ui/button";
 import { formatUsdCost } from "@shared/lib/format-cost";
-import { ScrollFade, StageDialogContent } from "@astravia-org/theme-ui/shared";
-import { cn } from "@astravia-org/ui/utils";
-import { aggregatePromptCacheUsage, type Usage } from "@astravia/ai/protocol";
+import { ScrollFade, StageDialogContent } from "@centfox-org/theme-ui/shared";
+import { cn } from "@centfox-org/ui/utils";
+import { aggregatePromptCacheUsage, type Usage } from "@centfox/ai/protocol";
 import { Dialog } from "radix-ui";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

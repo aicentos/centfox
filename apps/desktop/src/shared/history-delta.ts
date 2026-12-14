@@ -1,4 +1,4 @@
-import type { HistoryEntry } from "@astravia/runtime-core";
+import type { HistoryEntry } from "@centfox/runtime-core";
 
 /**
  * 增量同步会话历史用的游标：客户端已经看到了多少条、最后一条的 id 是什么。

@@ -113,9 +113,9 @@ describe("全局字体偏好", () => {
 	});
 
 	it("旧版本残留的消息字体覆盖值与独立代码字体在启动时被清掉", () => {
-		localStorage.setItem("astravia-content-font", "song");
-		localStorage.setItem("astravia-code-font", "mono");
-		localStorage.setItem("astravia-ui-font", "kai");
+		localStorage.setItem("centfox-content-font", "song");
+		localStorage.setItem("centfox-code-font", "mono");
+		localStorage.setItem("centfox-ui-font", "kai");
 		document.documentElement.style.setProperty("--font-content", "Songti SC, serif");
 		document.documentElement.dataset.contentFont = "song";
 
@@ -123,36 +123,36 @@ describe("全局字体偏好", () => {
 
 		expect(document.documentElement.style.getPropertyValue("--font-content")).toBe("");
 		expect(document.documentElement.dataset.contentFont).toBeUndefined();
-		expect(localStorage.getItem("astravia-content-font")).toBeNull();
+		expect(localStorage.getItem("centfox-content-font")).toBeNull();
 		// 上一版的界面字体成为唯一档位，并被写进新键。
 		expect(document.documentElement.dataset.font).toBe("kai");
 		expect(localStorage.getItem(FONT_STORAGE_KEY)).toBe("kai");
-		expect(localStorage.getItem("astravia-ui-font")).toBeNull();
-		expect(localStorage.getItem("astravia-code-font")).toBeNull();
+		expect(localStorage.getItem("centfox-ui-font")).toBeNull();
+		expect(localStorage.getItem("centfox-code-font")).toBeNull();
 	});
 
 	it("上一版停在自定义字体栈的存档回落为系统默认，残留栈键被清掉", () => {
 		localStorage.setItem(FONT_STORAGE_KEY, "custom");
-		localStorage.setItem("astravia-custom-font", '"Fira Code", monospace');
+		localStorage.setItem("centfox-custom-font", '"Fira Code", monospace');
 
 		applyStoredFont();
 
 		expect(getStoredFont()).toBe("system");
 		expect(localStorage.getItem(FONT_STORAGE_KEY)).toBe("system");
-		expect(localStorage.getItem("astravia-custom-font")).toBeNull();
+		expect(localStorage.getItem("centfox-custom-font")).toBeNull();
 		expect(document.documentElement.style.getPropertyValue("--font-sans")).toBe("");
 		expect(document.documentElement.style.getPropertyValue("--font-mono")).toBe(MONO_FALLBACK_STACK);
 	});
 
 	it("setStoredFont 会清掉上一版的旧键", () => {
-		localStorage.setItem("astravia-ui-font", "serif");
-		localStorage.setItem("astravia-code-font", "mono");
+		localStorage.setItem("centfox-ui-font", "serif");
+		localStorage.setItem("centfox-code-font", "mono");
 
 		setStoredFont("reading");
 
 		expect(localStorage.getItem(FONT_STORAGE_KEY)).toBe("reading");
-		expect(localStorage.getItem("astravia-ui-font")).toBeNull();
-		expect(localStorage.getItem("astravia-code-font")).toBeNull();
+		expect(localStorage.getItem("centfox-ui-font")).toBeNull();
+		expect(localStorage.getItem("centfox-code-font")).toBeNull();
 	});
 
 	/*
@@ -176,7 +176,7 @@ describe("全局字体偏好", () => {
 		applyFont("kai");
 		const stop = watchStoredFont();
 
-		window.dispatchEvent(new StorageEvent("storage", { key: "astravia-theme", newValue: "midnight" }));
+		window.dispatchEvent(new StorageEvent("storage", { key: "centfox-theme", newValue: "midnight" }));
 
 		expect(document.documentElement.dataset.font).toBe("kai");
 		stop();

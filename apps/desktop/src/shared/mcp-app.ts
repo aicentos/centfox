@@ -1,4 +1,4 @@
-import type { McpAppAttachment, McpAppResourceMeta, McpToolCallResult } from "@astravia/runtime-mcp";
+import type { McpAppAttachment, McpAppResourceMeta, McpToolCallResult } from "@centfox/runtime-mcp";
 
 export type DesktopMcpAppAttachment = McpAppAttachment;
 

@@ -5,13 +5,13 @@ import { DOMAIN_PROJECT_CAPABILITIES, DOMAIN_PROJECT_CAPABILITY_CATALOG } from "
 describe("project domain capabilities", () => {
 	it("uses one stable capability id per project operation", () => {
 		expect(Object.values(DOMAIN_PROJECT_CAPABILITIES).map((capability) => capability.id)).toEqual([
-			`${CAPABILITY_PREFIXES.ASTRAVIA_DOMAIN}project.list`,
-			`${CAPABILITY_PREFIXES.ASTRAVIA_DOMAIN}project.create`,
-			`${CAPABILITY_PREFIXES.ASTRAVIA_DOMAIN}project.open`,
-			`${CAPABILITY_PREFIXES.ASTRAVIA_DOMAIN}project.rename`,
-			`${CAPABILITY_PREFIXES.ASTRAVIA_DOMAIN}project.archive`,
-			`${CAPABILITY_PREFIXES.ASTRAVIA_DOMAIN}project.unarchive`,
-			`${CAPABILITY_PREFIXES.ASTRAVIA_DOMAIN}project.remove`,
+			`${CAPABILITY_PREFIXES.CENTFOX_DOMAIN}project.list`,
+			`${CAPABILITY_PREFIXES.CENTFOX_DOMAIN}project.create`,
+			`${CAPABILITY_PREFIXES.CENTFOX_DOMAIN}project.open`,
+			`${CAPABILITY_PREFIXES.CENTFOX_DOMAIN}project.rename`,
+			`${CAPABILITY_PREFIXES.CENTFOX_DOMAIN}project.archive`,
+			`${CAPABILITY_PREFIXES.CENTFOX_DOMAIN}project.unarchive`,
+			`${CAPABILITY_PREFIXES.CENTFOX_DOMAIN}project.remove`,
 		]);
 	});
 

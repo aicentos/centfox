@@ -15,7 +15,7 @@ import {
 	resolveConversationUserTurnTip,
 	selectConversationDocumentEntries,
 	selectConversationDocumentModelMessages,
-} from "@astravia/runtime-core/conversation";
+} from "@centfox/runtime-core/conversation";
 import {
 	type AppendResult,
 	type ContinueConversationInput,
@@ -28,8 +28,8 @@ import {
 	FailInterruptedTurnRecoveryPolicy,
 	type StoredConversation,
 	type StoredSessionEvent,
-} from "@astravia/runtime-core/kernel";
-import { CONVERSATION_STORAGE_ERROR_CODES, ConversationStorageError } from "@astravia/runtime-storage/conversation";
+} from "@centfox/runtime-core/kernel";
+import { CONVERSATION_STORAGE_ERROR_CODES, ConversationStorageError } from "@centfox/runtime-storage/conversation";
 
 /**
  * 进程内 Conversation 仓储。

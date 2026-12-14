@@ -1,4 +1,4 @@
-import type { BackgroundCommandService } from "@astravia/runtime-node/coding";
+import type { BackgroundCommandService } from "@centfox/runtime-node/coding";
 import { describe, expect, it, vi } from "vitest";
 import {
 	CodingAgentBackgroundWorkController,

@@ -1,4 +1,4 @@
-import type { ConversationScenario } from "@astravia-org/plugin-sdk";
+import type { ConversationScenario } from "@centfox-org/plugin-sdk";
 import { useProjectActions } from "@domains/project/hooks/useProjects";
 import { applyActiveTagFilterToNewConversation } from "@domains/project/services/new-conversation-tagging";
 import type { DesktopSessionAttachmentSnapshot } from "@preload/api";
@@ -305,8 +305,8 @@ export function useSessionOpener(): SessionOpenerController {
 				const fullRevision = nextConversationHistoryRevision();
 				previewPresentation = presentSessionPreview({
 					isCurrent: () => myOpenToken === getOpenSessionToken(),
-					readTail: () => window.astravia.session.openViewerTail(sessionPath),
-					readFull: () => window.astravia.session.openViewer(sessionPath),
+					readTail: () => window.centfox.session.openViewerTail(sessionPath),
+					readFull: () => window.centfox.session.openViewer(sessionPath),
 					onTail: async (history) => {
 						markSessionSwitch("session-preview-tail-loaded");
 						dispatchConversationFeed({
@@ -365,7 +365,7 @@ export function useSessionOpener(): SessionOpenerController {
 			const isBatchProject = batchProjectsRef.current.some((project) => project.id === cwd);
 			const projectType = getProjects().find((project) => project.cwd === cwd)?.type;
 			const sessionKind = isBatchSession || isBatchProject || projectType === "batch" ? "other" : "conversation";
-			// 对话场景显式下发（不依赖 sessionKind，避免改 kind 牵动 ASTRAVIA_CLI/子目录等行为）：
+			// 对话场景显式下发（不依赖 sessionKind，避免改 kind 牵动 CENTFOX_CLI/子目录等行为）：
 			// - 批量 → "batch"（与 batch-task-executor 一致，重开不退化成 project，输入栏 badge 不复活）。
 			// - 默认「对话」项目（cwd 归一到 defaultConversationCwd）→ "conversation"。
 			// - 其余交互式项目 → "project"。此前普通项目被 sessionKind="conversation" 误标成
@@ -378,11 +378,11 @@ export function useSessionOpener(): SessionOpenerController {
 					: isDefaultConversation
 						? "conversation"
 						: "project";
-			let createResult: Awaited<ReturnType<typeof window.astravia.session.create>>;
+			let createResult: Awaited<ReturnType<typeof window.centfox.session.create>>;
 			try {
 				perfSendMark("session-create-start", interactionId);
 				markSessionSwitch("session-create-start");
-				createResult = await window.astravia.session.create(
+				createResult = await window.centfox.session.create(
 					{
 						cwd,
 						sessionPath,
@@ -407,7 +407,7 @@ export function useSessionOpener(): SessionOpenerController {
 				setChatStreamOwner(null);
 				clearOwnPendingTransition();
 				const diagnostics = isNoAvailableModelError(message)
-					? await window.astravia?.models?.getDiagnostics?.().catch(() => null)
+					? await window.centfox?.models?.getDiagnostics?.().catch(() => null)
 					: null;
 				const notifyOpenFailure = () =>
 					showToast(
@@ -450,7 +450,7 @@ export function useSessionOpener(): SessionOpenerController {
 					sessionPath: createResult.sessionPath,
 				});
 				if (orphanPath) {
-					void window.astravia.session.delete(orphanPath).catch((error: unknown) => {
+					void window.centfox.session.delete(orphanPath).catch((error: unknown) => {
 						console.warn("[useSessionOpener] delete superseded empty session failed", error);
 					});
 				}
@@ -500,7 +500,7 @@ export function useSessionOpener(): SessionOpenerController {
 			let resolvedSessionPath: string;
 			try {
 				resolvedSessionPath =
-					canonicalSessionPath || (await window.astravia.session.getSessionPath(sessionId)) || sessionPath || "";
+					canonicalSessionPath || (await window.centfox.session.getSessionPath(sessionId)) || sessionPath || "";
 			} catch (error) {
 				failSessionHydration("path", error);
 				return;
@@ -568,7 +568,7 @@ export function useSessionOpener(): SessionOpenerController {
 				markSessionSwitch("session-subscribe-start");
 				let unsubscribeFn: () => void;
 				try {
-					unsubscribeFn = await window.astravia.session.attach(sessionId, {
+					unsubscribeFn = await window.centfox.session.attach(sessionId, {
 						onSnapshot: applyAttachSnapshot,
 						onEvent: createSessionEventHandler(sessionId),
 					});
@@ -622,7 +622,7 @@ export function useSessionOpener(): SessionOpenerController {
 			// session is interactive; the history read from its file already owns the first screen.
 			perfSendMark("session-state-load-start", interactionId);
 			markSessionSwitch("session-hydration-start");
-			const statePromise = window.astravia.session.getState(sessionId);
+			const statePromise = window.centfox.session.getState(sessionId);
 			let state: Awaited<typeof statePromise>;
 			try {
 				state = await statePromise;
@@ -652,7 +652,7 @@ export function useSessionOpener(): SessionOpenerController {
 			if (sessionPath === undefined) {
 				const desired = selectedModelRef.current;
 				if (desired && desired !== backendModelKey) {
-					void window.astravia.session.updateSettings(sessionId, { modelKey: desired });
+					void window.centfox.session.updateSettings(sessionId, { modelKey: desired });
 				}
 			}
 
@@ -702,7 +702,7 @@ export function useSessionOpener(): SessionOpenerController {
 
 			// kernel 队列镜像初始化：整体替换、不做消费差分——后台期间被
 			// 消费的条目由历史重放呈现，这里只要拿到当前真实队列与 paused 状态。
-			void window.astravia.session
+			void window.centfox.session
 				.getQueueState(sessionId)
 				.then((state) => {
 					if (activeSessionRef.current?.runtimeId !== sessionId) return;

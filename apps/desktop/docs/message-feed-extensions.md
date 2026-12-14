@@ -11,7 +11,7 @@
 | 新场景 | 构造数据源（`useSnapshotConversationFeed` 或 `createConversationFeed`），自行组合 `Conversation.*` |
 | 改某类消息的结构 | `Conversation.UserMessage` / `AgentMessage` / `EventMessage` 模板 |
 | 改 thinking、tool_call、text 等内容块 | 注册 `renderBlock` 的会话扩展 |
-| 改 Markdown 语法、节点、代码块 | `@astravia-org/theme-ui/markdown` |
+| 改 Markdown 语法、节点、代码块 | `@centfox-org/theme-ui/markdown` |
 
 这些是局部 React 组合 API，设计见 ADR-0147。没有新增 Plugin SDK manifest 项或全局 renderer 注册服务；Desktop 组件也不是插件可深度导入的公共包入口。组合层从 `@domains/conversation/conversation-view` 导入；纯展示的原语在 theme-ui。
 
@@ -78,8 +78,8 @@
 默认渲染现已包含公式、SVG 与隔离 HTML 预览，语法、运行限制和性能预算见 [Markdown 富内容](markdown-rich-content.md)。自定义 `codeBlock` 仍优先于默认富代码块；需要保留内置预览时，应自行明确组合，不能假设覆盖后仍会自动运行默认代码块。
 
 ```tsx
-import { CodeBlock, defaultMarkdown, extendMarkdown, MarkdownProvider } from "@astravia-org/theme-ui/markdown";
-import type { MarkdownCodeBlockProps } from "@astravia-org/theme-ui/markdown";
+import { CodeBlock, defaultMarkdown, extendMarkdown, MarkdownProvider } from "@centfox-org/theme-ui/markdown";
+import type { MarkdownCodeBlockProps } from "@centfox-org/theme-ui/markdown";
 
 function MyCode(props: MarkdownCodeBlockProps) {
   return (

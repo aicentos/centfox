@@ -6,11 +6,11 @@
 		"moduleResolution": "Bundler",
 		"types": ["@cloudflare/workers-types", "@cloudflare/vitest-pool-workers"],
 		"paths": {
-			"@astravia/remote-control": ["../../packages/remote-control/src/index.ts"],
-			"@astravia/remote-control/*": ["../../packages/remote-control/src/*"],
-			"@astravia/remote-desktop": ["../../packages/remote-desktop/src/index.ts"],
-			"@astravia/remote-desktop/protocol": ["../../packages/remote-desktop/src/protocol-entry.ts"],
-			"@astravia/remote-desktop/*": ["../../packages/remote-desktop/src/*"]
+			"@centfox/remote-control": ["../../packages/remote-control/src/index.ts"],
+			"@centfox/remote-control/*": ["../../packages/remote-control/src/*"],
+			"@centfox/remote-desktop": ["../../packages/remote-desktop/src/index.ts"],
+			"@centfox/remote-desktop/protocol": ["../../packages/remote-desktop/src/protocol-entry.ts"],
+			"@centfox/remote-desktop/*": ["../../packages/remote-desktop/src/*"]
 		}
 	},
 	"include": ["src/**/*.ts", "test/**/*.ts"]

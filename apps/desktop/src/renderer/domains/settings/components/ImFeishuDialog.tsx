@@ -1,6 +1,6 @@
-import { Button } from "@astravia-org/ui";
+import { Button } from "@centfox-org/ui";
 import { useTranslation } from "react-i18next";
-import { ImFeishuDialogView } from "@astravia-org/theme-ui/settings";
+import { ImFeishuDialogView } from "@centfox-org/theme-ui/settings";
 import { ImChannelGuideButton } from "./ImChannelGuideButton";
 import type { ImBridgeSettingsModel } from "./useImBridgeSettingsModel";
 

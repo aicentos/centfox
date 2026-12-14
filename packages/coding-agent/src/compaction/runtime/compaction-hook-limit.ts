@@ -1,4 +1,4 @@
-import type { HookDispatchOutcome } from "@astravia/ecosystem-adapter/hooks";
+import type { HookDispatchOutcome } from "@centfox/ecosystem-adapter/hooks";
 
 /**
  * 自动压缩的钩子在等待模型调用期间执行，生态钩子默认可以跑十分钟，而运行时核对一次上下文检查点

@@ -1,4 +1,4 @@
-import { useThemeRouteModel } from "@astravia-org/theme-sdk";
+import { useThemeRouteModel } from "@centfox-org/theme-sdk";
 import type { JSX } from "react";
 
 const READABLE_BACKGROUND_AREAS = new Set(["automation", "batchTasks", "knowledgeBase", "skills"]);

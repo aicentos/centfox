@@ -1,4 +1,4 @@
-import { cn, GLASS_PANEL_CLASS, OVERLAY_BACKDROP_CLASS } from "@astravia-org/ui/utils";
+import { cn, GLASS_PANEL_CLASS, OVERLAY_BACKDROP_CLASS } from "@centfox-org/ui/utils";
 import { AnimatePresence, motion } from "motion/react";
 import { type JSX, type ReactNode, useRef } from "react";
 import { createPortal } from "react-dom";

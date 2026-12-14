@@ -8,7 +8,7 @@ import type { AbilitiesModel, PluginAbility } from "../types";
 vi.mock("react-i18next", () => ({
 	useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@astravia-org/ui", () => ({
+vi.mock("@centfox-org/ui", () => ({
 	Button: ({ children, onClick }: { children?: ReactNode; onClick?: () => void }) => (
 		<button type="button" onClick={onClick}>
 			{children}

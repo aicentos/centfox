@@ -132,7 +132,7 @@ export function useBuiltinMcpSecretsDialogModel({
 				setValues((current) => ({ ...current, [envKey]: value }));
 			},
 			onOpenHelp: (url: string) => {
-				void window.astravia.auth.openExternal(url);
+				void window.centfox.auth.openExternal(url);
 			},
 			open,
 			primaryHelpUrl: resolvePrimaryHelpUrl(preset),

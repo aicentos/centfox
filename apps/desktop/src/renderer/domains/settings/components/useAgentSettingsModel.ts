@@ -43,7 +43,7 @@ export interface AgentSettingsModel {
 		toggleAgentSkills: (checked: boolean) => void;
 		toggleInputMcpReferences: (checked: boolean) => void;
 		togglePromptPrediction: (checked: boolean) => void;
-		toggleAstraviaCli: (checked: boolean) => void;
+		toggleCentfoxCli: (checked: boolean) => void;
 		toggleDeferredTools: (checked: boolean) => void;
 	};
 	agentSkillsEnabled: boolean;
@@ -58,7 +58,7 @@ export interface AgentSettingsModel {
 	promptPredictionEnabled: boolean;
 	saving: boolean;
 	selectedPersona?: PersonaOption;
-	astraviaCliEnabled: boolean;
+	centfoxCliEnabled: boolean;
 }
 
 interface AgentSettingsLabels {
@@ -98,7 +98,7 @@ export function useAgentSettingsModel(): AgentSettingsModel {
 	const [applied, setApplied] = useState({ personaId: "default", customPrompt: "" });
 	const [saving, setSaving] = useState(false);
 	const [justSaved, setJustSaved] = useState(false);
-	const [astraviaCliEnabled, setAstraviaCliEnabled] = useState(true);
+	const [centfoxCliEnabled, setCentfoxCliEnabled] = useState(true);
 	const [promptPredictionEnabled, setPromptPredictionEnabled] = useState(false);
 	const [agentSkillsEnabled, setAgentSkillsEnabled] = useState(true);
 	// 按需加载默认开：非核心工具收进索引，用到再加载；用户可关掉退回全量下发。
@@ -106,14 +106,14 @@ export function useAgentSettingsModel(): AgentSettingsModel {
 	const [inputMcpReferencesEnabled, setInputMcpReferencesEnabled] = useState(false);
 
 	useEffect(() => {
-		void window.astravia.session.getPersonas().then(setPersonas);
-		void window.astravia.session.getPersonalization().then((config) => {
+		void window.centfox.session.getPersonas().then(setPersonas);
+		void window.centfox.session.getPersonalization().then((config) => {
 			setPersonaId(config.personaId);
 			setCustomPrompt(config.customPrompt);
 			setApplied(config);
 		});
-		void window.astravia.config.get().then((config) => {
-			setAstraviaCliEnabled(config.experimental?.astraviaCli === true);
+		void window.centfox.config.get().then((config) => {
+			setCentfoxCliEnabled(config.experimental?.centfoxCli === true);
 			setPromptPredictionEnabled(config.experimental?.promptPrediction === true);
 			setAgentSkillsEnabled(config.experimental?.agentSkills !== false);
 			setDeferredToolsEnabled(config.experimental?.deferredTools !== false);
@@ -121,33 +121,33 @@ export function useAgentSettingsModel(): AgentSettingsModel {
 		});
 	}, []);
 
-	const toggleAstraviaCli = useCallback((checked: boolean) => {
-		setAstraviaCliEnabled(checked);
-		void window.astravia.config.set({ experimental: { astraviaCli: checked } });
-		recordSettingsUsage({ tab: "agent", action: checked ? "enabled" : "disabled", target: "astravia-cli" });
+	const toggleCentfoxCli = useCallback((checked: boolean) => {
+		setCentfoxCliEnabled(checked);
+		void window.centfox.config.set({ experimental: { centfoxCli: checked } });
+		recordSettingsUsage({ tab: "agent", action: checked ? "enabled" : "disabled", target: "centfox-cli" });
 	}, []);
 
 	const togglePromptPrediction = useCallback((checked: boolean) => {
 		setPromptPredictionEnabled(checked);
-		void window.astravia.config.set({ experimental: { promptPrediction: checked } });
+		void window.centfox.config.set({ experimental: { promptPrediction: checked } });
 		recordSettingsUsage({ tab: "agent", action: checked ? "enabled" : "disabled", target: "prompt-prediction" });
 	}, []);
 
 	const toggleAgentSkills = useCallback((checked: boolean) => {
 		setAgentSkillsEnabled(checked);
-		void window.astravia.config.set({ experimental: { agentSkills: checked } });
+		void window.centfox.config.set({ experimental: { agentSkills: checked } });
 		recordSettingsUsage({ tab: "agent", action: checked ? "enabled" : "disabled", target: "agent-skills" });
 	}, []);
 
 	const toggleDeferredTools = useCallback((checked: boolean) => {
 		setDeferredToolsEnabled(checked);
-		void window.astravia.config.set({ experimental: { deferredTools: checked } });
+		void window.centfox.config.set({ experimental: { deferredTools: checked } });
 		recordSettingsUsage({ tab: "agent", action: checked ? "enabled" : "disabled", target: "deferred-tools" });
 	}, []);
 
 	const toggleInputMcpReferences = useCallback((checked: boolean) => {
 		setInputMcpReferencesEnabled(checked);
-		void window.astravia.config.set({ inputMcpReferences: checked });
+		void window.centfox.config.set({ inputMcpReferences: checked });
 		recordSettingsUsage({ tab: "agent", action: checked ? "enabled" : "disabled", target: "input-mcp-references" });
 	}, []);
 
@@ -160,7 +160,7 @@ export function useAgentSettingsModel(): AgentSettingsModel {
 		setSaving(true);
 		const startedAt = performance.now();
 		try {
-			await window.astravia.session.setPersonalization(next);
+			await window.centfox.session.setPersonalization(next);
 			setApplied(next);
 			recordSettingsUsage({
 				tab: "agent",
@@ -233,7 +233,7 @@ export function useAgentSettingsModel(): AgentSettingsModel {
 			toggleAgentSkills,
 			toggleDeferredTools,
 			togglePromptPrediction,
-			toggleAstraviaCli,
+			toggleCentfoxCli,
 			toggleInputMcpReferences,
 		},
 		agentSkillsEnabled,
@@ -248,6 +248,6 @@ export function useAgentSettingsModel(): AgentSettingsModel {
 		promptPredictionEnabled,
 		saving,
 		selectedPersona,
-		astraviaCliEnabled,
+		centfoxCliEnabled,
 	};
 }

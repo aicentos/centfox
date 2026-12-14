@@ -1,5 +1,5 @@
-import { RuntimeHost, type RuntimeAgentSession } from "@astravia/runtime-core";
-import type { RuntimeSnapshotLease } from "@astravia/runtime-core/kernel";
+import { RuntimeHost, type RuntimeAgentSession } from "@centfox/runtime-core";
+import type { RuntimeSnapshotLease } from "@centfox/runtime-core/kernel";
 import { createPromptAgent } from "./prompt-agent.js";
 
 export interface RevisionRolloutExampleResult {

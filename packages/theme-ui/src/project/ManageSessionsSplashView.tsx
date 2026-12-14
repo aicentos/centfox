@@ -1,4 +1,4 @@
-import { cn } from "@astravia-org/ui/utils";
+import { cn } from "@centfox-org/ui/utils";
 import { type JSX, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { CommandMenuRow } from "../overlays/CommandMenuRow";
 import type { CommandMenuItemView } from "../overlays/command-menu-types";

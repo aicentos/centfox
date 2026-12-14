@@ -1,4 +1,4 @@
-import { normalizeReleaseNote } from "@astravia-org/theme-ui/overlays";
+import { normalizeReleaseNote } from "@centfox-org/theme-ui/overlays";
 
 type OpenFilePreview = (preview: { readonly name: string; readonly url: string }) => void;
 

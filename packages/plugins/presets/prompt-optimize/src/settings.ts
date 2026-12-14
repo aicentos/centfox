@@ -1,4 +1,4 @@
-import { readJsonFile, writeJsonFile } from "@astravia-org/plugin-sdk";
+import { readJsonFile, writeJsonFile } from "@centfox-org/plugin-sdk";
 import { getRuntime } from "./runtime";
 
 const SETTINGS_PATH = "settings.json";

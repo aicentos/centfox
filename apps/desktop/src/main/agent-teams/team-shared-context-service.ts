@@ -14,11 +14,11 @@ import {
 	type TeamSessionDocument,
 	type TeamSharedContextCheckpoint,
 	type TeamSharedHistoryQuery,
-} from "@astravia/agent-team";
-import type { RuntimeHost } from "@astravia/runtime-core";
-import type { ConversationMessageRecord } from "@astravia/runtime-core/conversation";
-import type { SessionContextRecord } from "@astravia/runtime-core/kernel";
-import { runtimeObservationFailure } from "@astravia/runtime-core/observation";
+} from "@centfox/agent-team";
+import type { RuntimeHost } from "@centfox/runtime-core";
+import type { ConversationMessageRecord } from "@centfox/runtime-core/conversation";
+import type { SessionContextRecord } from "@centfox/runtime-core/kernel";
+import { runtimeObservationFailure } from "@centfox/runtime-core/observation";
 import type { TeamCollaborationStore } from "./team-collaboration-store.js";
 import { TeamOperationQueue } from "./team-operation-queue.js";
 import type { TeamSessionStateRepository } from "./team-session-state-repository.js";

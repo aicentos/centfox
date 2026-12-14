@@ -91,8 +91,8 @@ export async function startConfiguredPluginDevWatches(
 ): Promise<PluginDevBootstrapResult> {
 	const projects = await resolveConfiguredPluginDevProjects({
 		desktopAppDir,
-		pluginIds: splitValues(environment.ASTRAVIA_PLUGIN_DEV, ","),
-		pluginRoots: splitValues(environment.ASTRAVIA_PLUGIN_DEV_ROOTS, delimiter),
+		pluginIds: splitValues(environment.CENTFOX_PLUGIN_DEV, ","),
+		pluginRoots: splitValues(environment.CENTFOX_PLUGIN_DEV_ROOTS, delimiter),
 	});
 	const ready: PluginDevProject[] = [];
 	const failures: PluginDevBootstrapFailure[] = [];

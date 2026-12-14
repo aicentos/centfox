@@ -28,7 +28,7 @@ beforeEach(() => {
 	// 状态在模块级：每个用例都从「刚启动、还没探测」开始，否则上一条的结论会漏过来。
 	resetSandboxAvailabilityForTest();
 	vi.clearAllMocks();
-	Object.defineProperty(window, "astravia", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: { config: { get: mocks.configGet } },
 	});

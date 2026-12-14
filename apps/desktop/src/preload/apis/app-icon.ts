@@ -3,9 +3,9 @@ import type { AppIconId } from "../../shared/app-icon.js";
 import type { DesktopApi } from "../api.js";
 import { onIpcEvent } from "./helper.js";
 
-const GET_CHANNEL = "astravia:app-icon:get";
-const SET_CHANNEL = "astravia:app-icon:set";
-const CHANGED_CHANNEL = "astravia:app-icon:changed";
+const GET_CHANNEL = "centfox:app-icon:get";
+const SET_CHANNEL = "centfox:app-icon:set";
+const CHANGED_CHANNEL = "centfox:app-icon:changed";
 
 export function createAppIconApi(ipc: IpcRenderer): Pick<DesktopApi, "appIcon"> {
 	return {

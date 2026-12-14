@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"astravia-im-gateway/internal/hostproto"
-	"astravia-im-gateway/internal/transport"
-	"astravia-im-gateway/internal/transport/wechat"
-	"astravia-im-gateway/internal/transport/wechat/ilink"
+	"centfox-im-gateway/internal/hostproto"
+	"centfox-im-gateway/internal/transport"
+	"centfox-im-gateway/internal/transport/wechat"
+	"centfox-im-gateway/internal/transport/wechat/ilink"
 )
 
 // stubTransport is a no-op transport that just blocks Start() until ctx
@@ -155,7 +155,7 @@ func (p *pipeReader) Read(b []byte) (int, error) {
 
 var errEOF = errors.New("EOF")
 
-const testConversationCwd = "/home/u/.astravia/conversation"
+const testConversationCwd = "/home/u/.centfox/conversation"
 
 // TestHost_InitTimeout asserts the sidecar exits non-zero when the parent
 // fails to send an init frame within the timeout.

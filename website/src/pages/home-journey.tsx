@@ -46,7 +46,7 @@ const JOURNEY: JourneyStep[] = [
 	{
 		id: "需求",
 		num: "01 · 提出需求",
-		title: "交给 Astravia 材料，也告诉它最终目标",
+		title: "交给 Centfox 材料，也告诉它最终目标",
 		desc: "选好项目与工作模式，把已经确认的材料挂上来，再用一句话说明希望拿到什么结果。",
 		chipLabel: "输入已准备",
 		chipText: "已添加 3 个源文件",
@@ -145,7 +145,7 @@ function AppShell({ step, children }: { step: JourneyStep; children: React.React
 					<i />
 					<i />
 				</span>
-				<span className="appwin__brand">Astravia</span>
+				<span className="appwin__brand">Centfox</span>
 				<span className="appwin__crumb">{t("官网改版")}</span>
 				<span className="appwin__tag">{t(step.chipLabel)}</span>
 			</div>
@@ -210,7 +210,7 @@ function AppShell({ step, children }: { step: JourneyStep; children: React.React
 						<span className="appwin__composer-pill">
 							<Glyph icon={Command} size={11} />
 							<span className="appwin__composer-text">
-								{t("向 Astravia 提问，使用 / 唤出技能，@ 引用文件")}
+								{t("向 Centfox 提问，使用 / 唤出技能，@ 引用文件")}
 							</span>
 							<span className="appwin__composer-send" aria-hidden="true">
 								<Glyph icon={ArrowUp} size={10} />
@@ -277,7 +277,7 @@ function NewSessionPanel() {
 			<div className="ns__composer">
 				{/* 演示的第一步：光标在输入框里把这句话打出来，随后材料逐个挂上 */}
 				<p className="ns__placeholder">
-					<span className="ns__typed">{t("向 Astravia 提问，使用 / 唤出技能，@ 引用文件")}</span>
+					<span className="ns__typed">{t("向 Centfox 提问，使用 / 唤出技能，@ 引用文件")}</span>
 				</p>
 				<ul className="ns__files">
 					{ATTACHMENTS.map((name, index) => (
@@ -561,11 +561,11 @@ export function Journey() {
 			<div className="journey-glow" aria-hidden="true" />
 			<div className="wrap journey">
 				<div className="journey__rail">
-					<p className="eyebrow">{t("在 Astravia 中完成一个真实任务")}</p>
+					<p className="eyebrow">{t("在 Centfox 中完成一个真实任务")}</p>
 					<h2 className="display display--md journey__title">
 						{t("看见工作如何在")}
 						<br />
-						{t("Astravia 中向前推进")}
+						{t("Centfox 中向前推进")}
 					</h2>
 
 					<ol className="journey__steps" role="tablist" aria-orientation="vertical" aria-label={t("任务步骤")}>

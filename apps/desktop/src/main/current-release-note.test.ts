@@ -4,10 +4,10 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { readCurrentReleaseNote, stripReleaseNoteHeader } from "./current-release-note";
 
-const SAMPLE = "# Astravia 1.2.3\n<!-- release-status: unreleased -->\n\n## 新增\n\n- 新功能 A\n";
+const SAMPLE = "# Centfox 1.2.3\n<!-- release-status: unreleased -->\n\n## 新增\n\n- 新功能 A\n";
 
 const BILINGUAL = [
-	"# Astravia 1.2.3",
+	"# Centfox 1.2.3",
 	"<!-- release-status: unreleased -->",
 	"",
 	"## English",
@@ -22,7 +22,7 @@ const BILINGUAL = [
 	"",
 	"- 新功能 A。",
 	"",
-	"**Full Changelog**: https://github.com/openastravia/open-astravia/compare/v1.2.2...v1.2.3",
+	"**Full Changelog**: https://github.com/opencentfox/open-centfox/compare/v1.2.2...v1.2.3",
 	"",
 ].join("\n");
 
@@ -36,7 +36,7 @@ describe("stripReleaseNoteHeader", () => {
 	});
 
 	it("只有标题时返回空串", () => {
-		expect(stripReleaseNoteHeader("# Astravia 1.2.3\n<!-- release-status: unreleased -->\n")).toBe("");
+		expect(stripReleaseNoteHeader("# Centfox 1.2.3\n<!-- release-status: unreleased -->\n")).toBe("");
 	});
 });
 
@@ -95,7 +95,7 @@ describe("readCurrentReleaseNote", () => {
 	it("文件不存在或正文为空时返回 undefined", () => {
 		const resources = makeRoot();
 		mkdirSync(join(resources, "release-notes"));
-		writeFileSync(join(resources, "release-notes", "v1.0.0.md"), "# Astravia 1.0.0\n");
+		writeFileSync(join(resources, "release-notes", "v1.0.0.md"), "# Centfox 1.0.0\n");
 		const base = { isPackaged: true, resourcesPath: resources, cwd: "/nope", language: "zh" as const };
 		expect(readCurrentReleaseNote({ ...base, version: "9.9.9" })).toBeUndefined();
 		expect(readCurrentReleaseNote({ ...base, version: "1.0.0" })).toBeUndefined();

@@ -1,5 +1,5 @@
-import { providerAuthenticationError } from "@astravia/ai";
-import type { ContextSummaryInput, ContextSummaryResult } from "@astravia/runtime-core/kernel";
+import { providerAuthenticationError } from "@centfox/ai";
+import type { ContextSummaryInput, ContextSummaryResult } from "@centfox/runtime-core/kernel";
 import { createCustomMessage } from "../../model-context/index.js";
 import type { CodingAgentContextRuntimeOptions } from "../../runtime-contracts/index.js";
 import { type CompactionPreparation, type CompactionSettings, estimateContextTokens } from "../index.js";

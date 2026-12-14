@@ -1,10 +1,10 @@
-import { providerAuthenticationError } from "@astravia/ai";
-import { runtimeFailureFromError } from "@astravia/runtime-core";
+import { providerAuthenticationError } from "@centfox/ai";
+import { runtimeFailureFromError } from "@centfox/runtime-core";
 import type {
 	ConsecutiveFailureCircuitBreaker,
 	ContextPreparationInput,
 	PreparedContext,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import type {
 	CodingAgentCompactionExtensionRuntime,
 	CodingAgentContextRuntimeOptions,

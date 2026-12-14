@@ -2,7 +2,7 @@ import type {
 	ModelCallFrameCompositionContext,
 	RuntimeSnapshotAcquireContext,
 	RuntimeToolDefinition,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import { describe, expect, it, vi } from "vitest";
 import {
 	createModelOnlyToolInputPropertyProjector,

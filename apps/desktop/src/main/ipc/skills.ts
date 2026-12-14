@@ -3,7 +3,7 @@ import { cpSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync 
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join, sep } from "node:path";
-import { getAstraviaHomePath } from "@astravia/action-rpc";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
 import AdmZip from "adm-zip";
 import { ipcMain } from "electron";
 import { recordAbilityInstall } from "../abilities/ability-ledger.js";
@@ -26,7 +26,7 @@ function assertNonEmptyString(value: unknown, fieldName: string): asserts value 
 	}
 }
 
-const tmpBaseDir = join(getAstraviaHomePath(), "tmp");
+const tmpBaseDir = join(getCentfoxHomePath(), "tmp");
 
 function findShallowestSkillMd(rootDir: string): string | null {
 	const holder: { best: { path: string; depth: number } | null } = { best: null };
@@ -66,9 +66,9 @@ export function registerSkillsIpc(): () => void {
 		allowProjectRoot(root);
 	}
 
-	ipcMain.handle("astravia:skills:list", async (_event, cwd: unknown) => {
+	ipcMain.handle("centfox:skills:list", async (_event, cwd: unknown) => {
 		const resolvedCwd = typeof cwd === "string" && cwd.trim().length > 0 ? cwd : undefined;
-		// Plugin skill packages live under system-plugins / ~/.astravia/plugins; allow
+		// Plugin skill packages live under system-plugins / ~/.centfox/plugins; allow
 		// roots so slash/detail previews can read SKILL.md via fs IPC if needed.
 		const pluginSkillPaths =
 			pluginAgentContributionService.buildRuntimeConfig()?.skillPathContributions?.flatMap((c) => c.paths) ?? [];
@@ -83,7 +83,7 @@ export function registerSkillsIpc(): () => void {
 	});
 
 	ipcMain.handle(
-		"astravia:skills:install-from-market",
+		"centfox:skills:install-from-market",
 		async (_event, name: unknown, archiveBuffer: unknown, _type: unknown, meta: unknown) => {
 			assertNonEmptyString(name, "name");
 			if (!(archiveBuffer instanceof ArrayBuffer) && !Buffer.isBuffer(archiveBuffer)) {
@@ -101,26 +101,26 @@ export function registerSkillsIpc(): () => void {
 	);
 
 	/** Action / 官方插件：按市场 slug 下载并安装能力（skill）。 */
-	ipcMain.handle("astravia:skills:install-from-market-slug", async (_event, _type: unknown, slug: unknown) => {
+	ipcMain.handle("centfox:skills:install-from-market-slug", async (_event, _type: unknown, slug: unknown) => {
 		assertNonEmptyString(slug, "slug");
 		return installSkillFromMarketSlug("skill", slug);
 	});
 
-	ipcMain.handle("astravia:skills:uninstall", async (_event, name: unknown) => {
+	ipcMain.handle("centfox:skills:uninstall", async (_event, name: unknown) => {
 		assertNonEmptyString(name, "name");
 		await skills.uninstall(name);
 	});
 
-	ipcMain.handle("astravia:skills:toggle", async (_event, name: unknown) => {
+	ipcMain.handle("centfox:skills:toggle", async (_event, name: unknown) => {
 		assertNonEmptyString(name, "name");
 		return skills.toggle(name);
 	});
 
-	ipcMain.handle("astravia:skills:get-market-manifest", async () => {
+	ipcMain.handle("centfox:skills:get-market-manifest", async () => {
 		return skills.getManifest();
 	});
 
-	ipcMain.handle("astravia:skills:get-skill-md-path", async (_event, name: unknown) => {
+	ipcMain.handle("centfox:skills:get-skill-md-path", async (_event, name: unknown) => {
 		assertNonEmptyString(name, "name");
 		const skillMd = join(getSkillBaseDir(), name, "SKILL.md");
 		if (existsSync(skillMd)) {
@@ -140,7 +140,7 @@ export function registerSkillsIpc(): () => void {
 		throw new Error(`SKILL.md 不存在：${skillMd}`);
 	});
 
-	ipcMain.handle("astravia:skills:import-custom", async (_event, archiveBuffer: unknown) => {
+	ipcMain.handle("centfox:skills:import-custom", async (_event, archiveBuffer: unknown) => {
 		if (!(archiveBuffer instanceof ArrayBuffer) && !Buffer.isBuffer(archiveBuffer)) {
 			throw new Error("Invalid archive buffer");
 		}
@@ -230,13 +230,13 @@ export function registerSkillsIpc(): () => void {
 	});
 
 	return () => {
-		ipcMain.removeHandler("astravia:skills:list");
-		ipcMain.removeHandler("astravia:skills:install-from-market");
-		ipcMain.removeHandler("astravia:skills:install-from-market-slug");
-		ipcMain.removeHandler("astravia:skills:uninstall");
-		ipcMain.removeHandler("astravia:skills:toggle");
-		ipcMain.removeHandler("astravia:skills:get-market-manifest");
-		ipcMain.removeHandler("astravia:skills:get-skill-md-path");
-		ipcMain.removeHandler("astravia:skills:import-custom");
+		ipcMain.removeHandler("centfox:skills:list");
+		ipcMain.removeHandler("centfox:skills:install-from-market");
+		ipcMain.removeHandler("centfox:skills:install-from-market-slug");
+		ipcMain.removeHandler("centfox:skills:uninstall");
+		ipcMain.removeHandler("centfox:skills:toggle");
+		ipcMain.removeHandler("centfox:skills:get-market-manifest");
+		ipcMain.removeHandler("centfox:skills:get-skill-md-path");
+		ipcMain.removeHandler("centfox:skills:import-custom");
 	};
 }

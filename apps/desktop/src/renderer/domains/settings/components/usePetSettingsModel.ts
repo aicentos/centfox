@@ -2,7 +2,7 @@ import type {
 	PetActionGalleryViewLabels,
 	PetActionGroupView,
 	PetSizeControlView,
-} from "@astravia-org/theme-ui/settings";
+} from "@centfox-org/theme-ui/settings";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PetActionVideo, PetDecoration } from "../../../../preload/api-types/pet";
@@ -74,17 +74,17 @@ export function usePetSettingsModel(): PetSettingsModel {
 	useEffect(() => {
 		let disposed = false;
 		let receivedConfigEvent = false;
-		const unsubscribe = window.astravia.pet.onConfigChanged((next) => {
+		const unsubscribe = window.centfox.pet.onConfigChanged((next) => {
 			receivedConfigEvent = true;
 			if (!disposed) setConfig(next);
 		});
-		void window.astravia.pet.getConfig().then((next) => {
+		void window.centfox.pet.getConfig().then((next) => {
 			if (!disposed && !receivedConfigEvent) setConfig(next);
 		});
-		void window.astravia.pet.getDecorations().then((next) => {
+		void window.centfox.pet.getDecorations().then((next) => {
 			if (!disposed) setDecorations(next);
 		});
-		void window.astravia.pet.getActionVideos().then((next) => {
+		void window.centfox.pet.getActionVideos().then((next) => {
 			if (!disposed) setActionVideos(next);
 		});
 		return () => {
@@ -96,13 +96,13 @@ export function usePetSettingsModel(): PetSettingsModel {
 
 	const persist = useCallback(async (patch: Partial<PetConfig>) => {
 		setConfig((current) => ({ ...current, ...patch }));
-		const next = await window.astravia.pet.setConfig(patch);
+		const next = await window.centfox.pet.setConfig(patch);
 		setConfig(next);
 	}, []);
 
 	const handleEnabled = useCallback((checked: boolean) => {
 		setConfig((current) => ({ ...current, enabled: checked }));
-		const request = checked ? window.astravia.pet.show() : window.astravia.pet.hide();
+		const request = checked ? window.centfox.pet.show() : window.centfox.pet.hide();
 		void request.then(setConfig);
 		recordSettingsUsage({ tab: "pet", action: checked ? "enabled" : "disabled", target: "pet-window" });
 	}, []);
@@ -145,7 +145,7 @@ export function usePetSettingsModel(): PetSettingsModel {
 	);
 
 	const handlePlayAction = useCallback((actionId: string) => {
-		void window.astravia.pet.setAction(actionId);
+		void window.centfox.pet.setAction(actionId);
 		recordSettingsUsage({ tab: "pet", action: "selected", target: "action", value: actionId });
 	}, []);
 

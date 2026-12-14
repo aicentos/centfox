@@ -1,4 +1,4 @@
-import type { AgentMessage } from "@astravia/agent-core";
+import type { AgentMessage } from "@centfox/agent-core";
 import type { MechanicalLedger } from "./mechanical-ledger.js";
 import { estimateTokens } from "./token-policy.js";
 

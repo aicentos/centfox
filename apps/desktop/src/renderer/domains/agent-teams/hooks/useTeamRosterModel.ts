@@ -1,4 +1,4 @@
-import type { AgentProfile, TeamDefinition } from "@astravia/agent-team";
+import type { AgentProfile, TeamDefinition } from "@centfox/agent-team";
 import { useCallback, useMemo } from "react";
 import { buildCreateTeamInput, buildUpdateTeamInput, type TeamAssemblyDraft } from "../lib/team-assembly";
 import { type AgentTeamResources, agentTeamErrorMessage } from "./useAgentTeamResources";
@@ -14,11 +14,11 @@ export function useTeamRosterModel(resources: AgentTeamResources, agents: readon
 			const existing = draft.teamId ? teams.find((team) => team.id === draft.teamId) : undefined;
 			try {
 				const saved = existing
-					? await window.astravia.agentTeams.updateTeam(
+					? await window.centfox.agentTeams.updateTeam(
 							existing.id,
 							buildUpdateTeamInput(draft, existing, agentsById),
 						)
-					: await window.astravia.agentTeams.createTeam(buildCreateTeamInput(draft, agentsById));
+					: await window.centfox.agentTeams.createTeam(buildCreateTeamInput(draft, agentsById));
 				setDocument((current) =>
 					current
 						? {
@@ -42,7 +42,7 @@ export function useTeamRosterModel(resources: AgentTeamResources, agents: readon
 	const deleteTeam = useCallback(
 		async (team: TeamDefinition): Promise<boolean> => {
 			try {
-				await window.astravia.agentTeams.deleteTeam(team.id, { expectedRevision: team.revision });
+				await window.centfox.agentTeams.deleteTeam(team.id, { expectedRevision: team.revision });
 				await reload();
 				return true;
 			} catch (cause) {

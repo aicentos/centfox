@@ -5,7 +5,7 @@ import { PatchContent } from "../src/components/PatchContent";
 import { setGitCommand } from "../src/git/runtime";
 import type { ChangeEntry } from "../src/git/types";
 
-vi.mock("@astravia-org/plugin-sdk", () => ({
+vi.mock("@centfox-org/plugin-sdk", () => ({
 	useTranslation: () => ({ t: (key: string) => key, locale: "en" }),
 }));
 

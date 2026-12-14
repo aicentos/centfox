@@ -32,7 +32,7 @@ export const DEFAULT_BRANCH = "main";
 export const INTEGRATION_BRANCH = "dev";
 export const ALLOWED_BASE_BRANCHES = [INTEGRATION_BRANCH, DEFAULT_BRANCH];
 
-export const CONVENTIONS_COMMENT_MARKER = "<!-- astravia-pr-conventions -->";
+export const CONVENTIONS_COMMENT_MARKER = "<!-- centfox-pr-conventions -->";
 
 export const REQUIRED_SECTIONS = ["Why", "Validation"];
 export const USER_VISIBLE_SECTION = "What users will see";

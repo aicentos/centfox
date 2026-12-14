@@ -185,7 +185,7 @@ ADR-0175 把面板定为「固定五类 + 收藏 + 操作」，但只规定了**
 
 ### 4. 插件：已安装且未禁用；应用等读取接口
 
-**插件已接入**（`useAddPanelPlugins` → `window.astravia.plugins.listAll()`）：
+**插件已接入**（`useAddPanelPlugins` → `window.centfox.plugins.listAll()`）：
 在面板里出现的条件是「已安装 + 未禁用」，按名称排序；名称与描述是 manifest 里的
 `%key%` 目录键时按插件自己的 catalog 解析（直接显示原文会出现裸 `%name%`，实测如此）。
 点插件行不插入文本（它没有插入语义），而是打开预览说明它是什么、它提供的技能在哪一类。

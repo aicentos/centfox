@@ -33,7 +33,7 @@ function maxAt(windowWidth: number): number {
 	return windowWidth - 384;
 }
 
-const CANVAS = "plugin:astravia-ui-design:canvas";
+const CANVAS = "plugin:centfox-ui-design:canvas";
 
 /** 准备一个注册了画布（默认拉满）的面板，选中卡由参数决定。 */
 async function panel(initialTab = "todo") {
@@ -247,7 +247,7 @@ describe("窗口尺寸与阈值", () => {
 
 describe("改版前的记录", () => {
 	it("旧版存的像素宽度迁移成普通卡的用户宽度", async () => {
-		installStorage({ "astravia-activity-panel-width": "820" });
+		installStorage({ "centfox-activity-panel-width": "820" });
 		setWindowWidth(1600);
 		const { show, width } = await panel("todo");
 		expect(width()).toBe(820);
@@ -257,7 +257,7 @@ describe("改版前的记录", () => {
 
 	// 旧版的「拉满」几乎都是画布、浏览器替用户设的，带过来正是这次要修的问题。
 	it('旧版的 "max" 不迁移，普通卡回到默认宽度', async () => {
-		installStorage({ "astravia-activity-panel-width": "max" });
+		installStorage({ "centfox-activity-panel-width": "max" });
 		setWindowWidth(1600);
 		const { width } = await panel("todo");
 		expect(width()).toBe(360);
@@ -265,15 +265,15 @@ describe("改版前的记录", () => {
 
 	it("新记录已存在时不再看旧记录", async () => {
 		installStorage({
-			"astravia-activity-panel-width": "820",
-			"astravia-activity-panel-widths.v1": JSON.stringify({ shared: 500 }),
+			"centfox-activity-panel-width": "820",
+			"centfox-activity-panel-widths.v1": JSON.stringify({ shared: 500 }),
 		});
 		const { width } = await panel("todo");
 		expect(width()).toBe(500);
 	});
 
 	it("新记录损坏时按默认宽度开始", async () => {
-		installStorage({ "astravia-activity-panel-widths.v1": "{oops" });
+		installStorage({ "centfox-activity-panel-widths.v1": "{oops" });
 		const { width } = await panel("todo");
 		expect(width()).toBe(360);
 	});

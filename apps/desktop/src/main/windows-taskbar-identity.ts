@@ -1,4 +1,4 @@
-// Windows 任务栏身份：真正运行的是 versions/<版本>/Astravia.exe，默认情况下用户从任务栏「固定」
+// Windows 任务栏身份：真正运行的是 versions/<版本>/Centfox.exe，默认情况下用户从任务栏「固定」
 // 会固定到这个带版本号的 exe，更新后它会打开旧版或失效。这里声明统一的 AppUserModelID，
 // 让窗口告诉系统「固定时请用稳定启动器」，并修正已经固定到版本目录的快捷方式。
 
@@ -9,9 +9,9 @@ import { app, type ShortcutDetails, shell } from "electron";
 import { getAppLogger } from "./logger.js";
 
 /** 与 scripts/prepare-pack.js 的 appId、build/installer.iss 的 AppUserModelId 保持一致。 */
-export const WINDOWS_APP_USER_MODEL_ID = "com.astravia.desktop";
+export const WINDOWS_APP_USER_MODEL_ID = "com.aicentos.centfox";
 
-const EXECUTABLE_NAME = "Astravia.exe";
+const EXECUTABLE_NAME = "Centfox.exe";
 
 export interface WindowsInstallPaths {
 	execPath: string;
@@ -22,7 +22,7 @@ export interface WindowsInstallPaths {
 
 export interface WindowsLauncher {
 	path: string;
-	/** 这些目录下的 <版本>\Astravia.exe 都由该启动器负责打开。 */
+	/** 这些目录下的 <版本>\Centfox.exe 都由该启动器负责打开。 */
 	versionRoots: string[];
 }
 
@@ -44,10 +44,10 @@ export function resolveWindowsLauncher(
 	const runningVersionsRoot = win32.dirname(win32.dirname(paths.execPath));
 	if (win32.basename(runningVersionsRoot).toLowerCase() !== "versions") return undefined;
 
-	const storeVersionsRoot = win32.join(paths.localAppData, "Astravia", "versions");
+	const storeVersionsRoot = win32.join(paths.localAppData, "Centfox", "versions");
 	const installed = [
 		paths.startMenuTarget,
-		win32.join(paths.localAppData, "Programs", "Astravia", EXECUTABLE_NAME),
+		win32.join(paths.localAppData, "Programs", "Centfox", EXECUTABLE_NAME),
 	].find(
 		(candidate): candidate is string =>
 			candidate !== undefined &&
@@ -70,7 +70,7 @@ export function resolveWindowsLauncher(
 	return { path, versionRoots };
 }
 
-/** 需要修正时返回要写回的字段；与 Astravia 无关或已经正确的快捷方式返回 undefined。 */
+/** 需要修正时返回要写回的字段；与 Centfox 无关或已经正确的快捷方式返回 undefined。 */
 export function planShortcutRepair(
 	shortcut: Pick<ShortcutDetails, "target" | "appUserModelId">,
 	launcher: WindowsLauncher,
@@ -123,12 +123,12 @@ export function initWindowsTaskbarIdentity(): { repairShortcuts(): Promise<void>
 		"Windows",
 		"Start Menu",
 		"Programs",
-		"Astravia",
+		"Centfox",
 	);
 	const launcher = resolveWindowsLauncher({
 		execPath: process.execPath,
 		localAppData,
-		startMenuTarget: readShortcutTarget(win32.join(startMenuDir, "Astravia.lnk")),
+		startMenuTarget: readShortcutTarget(win32.join(startMenuDir, "Centfox.lnk")),
 	});
 	app.setAppUserModelId(WINDOWS_APP_USER_MODEL_ID);
 	if (!launcher) return undefined;
@@ -139,7 +139,7 @@ export function initWindowsTaskbarIdentity(): { repairShortcuts(): Promise<void>
 			appIconPath: launcher.path,
 			appIconIndex: 0,
 			relaunchCommand: `"${launcher.path}"`,
-			relaunchDisplayName: "Astravia",
+			relaunchDisplayName: "Centfox",
 		});
 	});
 
@@ -156,7 +156,7 @@ export function initWindowsTaskbarIdentity(): { repairShortcuts(): Promise<void>
 			// 旧版本固定出来的快捷方式可能叫 Electron.lnk，任务栏目录不能按名字筛。
 			await repairShortcutsIn(pinnedDir, /\.lnk$/i, launcher);
 			await repairShortcutsIn(startMenuDir, /\.lnk$/i, launcher);
-			await repairShortcutsIn(app.getPath("desktop"), /astravia.*\.lnk$/i, launcher);
+			await repairShortcutsIn(app.getPath("desktop"), /centfox.*\.lnk$/i, launcher);
 		},
 	};
 }

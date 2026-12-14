@@ -1,5 +1,5 @@
 {
-	"name": "@astravia/runtime-ssh",
+	"name": "@centfox/runtime-ssh",
 	"version": "0.0.1",
 	"description": "Coding Agent tool environment that executes against a remote host over SSH.",
 	"type": "module",
@@ -20,10 +20,10 @@
 		"test": "bun ../../scripts/quality/run-vitest.mjs --run --testTimeout=30000"
 	},
 	"dependencies": {
-		"@astravia/runtime-core": "workspace:*",
-		"@astravia/runtime-node": "workspace:*",
-		"@astravia/runtime-tools": "workspace:*",
-		"@astravia/ssh-transport": "workspace:*"
+		"@centfox/runtime-core": "workspace:*",
+		"@centfox/runtime-node": "workspace:*",
+		"@centfox/runtime-tools": "workspace:*",
+		"@centfox/ssh-transport": "workspace:*"
 	},
 	"devDependencies": {
 		"@types/node": "^22.10.5",

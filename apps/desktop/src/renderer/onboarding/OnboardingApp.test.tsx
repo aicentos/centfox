@@ -26,7 +26,7 @@ function createBridge(initial: Permissions, requested: Permissions): OnboardingB
 
 describe("authorization guide", () => {
 	beforeEach(() => {
-		vi.stubGlobal("astraviaOnboarding", undefined);
+		vi.stubGlobal("centfoxOnboarding", undefined);
 	});
 
 	afterEach(() => {
@@ -39,7 +39,7 @@ describe("authorization guide", () => {
 			{ accessibility: false, screenRecording: false },
 			{ accessibility: true, screenRecording: true },
 		);
-		window.astraviaOnboarding = bridge;
+		window.centfoxOnboarding = bridge;
 
 		const { container } = render(<OnboardingApp />);
 		await waitFor(() => expect(bridge.checkPermissions).toHaveBeenCalledTimes(1));
@@ -62,7 +62,7 @@ describe("authorization guide", () => {
 			{ accessibility: true, screenRecording: true },
 			{ accessibility: true, screenRecording: true },
 		);
-		window.astraviaOnboarding = bridge;
+		window.centfoxOnboarding = bridge;
 
 		render(<OnboardingApp />);
 
@@ -76,7 +76,7 @@ describe("authorization guide", () => {
 			{ accessibility: false, screenRecording: false },
 			{ accessibility: false, screenRecording: false },
 		);
-		window.astraviaOnboarding = bridge;
+		window.centfoxOnboarding = bridge;
 
 		render(<OnboardingApp />);
 		await waitFor(() => expect(bridge.checkPermissions).toHaveBeenCalledTimes(1));

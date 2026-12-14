@@ -1,4 +1,4 @@
-import { Button } from "@astravia-org/ui";
+import { Button } from "@centfox-org/ui";
 import { useTranslation } from "react-i18next";
 import type { PluginAbility } from "../../types";
 import { AbilityOperationStatus } from "../AbilityOperationStatus";

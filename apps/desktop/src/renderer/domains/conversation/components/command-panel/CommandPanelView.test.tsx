@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { QueueCardView } from "@astravia-org/theme-ui/chat";
+import { QueueCardView } from "@centfox-org/theme-ui/chat";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -251,9 +251,9 @@ describe("CommandPanelView 两栏面板", () => {
 					entries: [
 						{
 							category: "skill",
-							id: "builtin:skill:astravia-testing",
-							key: "skills:builtin:skill:astravia-testing",
-							label: "Astravia Testing",
+							id: "builtin:skill:centfox-testing",
+							key: "skills:builtin:skill:centfox-testing",
+							label: "Centfox Testing",
 							groupId: "builtin",
 							searchable: true,
 							fallbackIcon: "icon-[solar--magic-stick-3-linear]",
@@ -264,8 +264,8 @@ describe("CommandPanelView 两栏面板", () => {
 		};
 		const { props } = renderPanel({ sections: [builtinSection] });
 
-		fireEvent.click(screen.getByText("Astravia Testing"));
-		expect(props.onActivateEntry).toHaveBeenCalledWith("skills:builtin:skill:astravia-testing");
+		fireEvent.click(screen.getByText("Centfox Testing"));
+		expect(props.onActivateEntry).toHaveBeenCalledWith("skills:builtin:skill:centfox-testing");
 	});
 
 	it("搜索无结果时显示空态而不是列表", () => {

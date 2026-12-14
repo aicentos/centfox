@@ -1,12 +1,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { getAstraviaHomePath } from "@astravia/action-rpc";
-import { atomicWriteJSON } from "@astravia/toolkit/atomic-write";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
+import { atomicWriteJSON } from "@centfox/toolkit/atomic-write";
 import { WEBHOOK_KINDS, type WebhookEndpointPublic, type WebhookKind } from "./types.js";
 
 /**
  * Non-secret webhook endpoint metadata. Stored in plaintext under
- *   ~/.astravia/desktop-app/webhook-config.json
+ *   ~/.centfox/desktop-app/webhook-config.json
  *
  * Sensitive fields (raw webhook URL, sign secret) live in credential-store.ts;
  * this file only carries identifiers, names, enabled flags, and per-kind
@@ -18,7 +18,7 @@ interface WebhookConfigFile {
 	endpoints: WebhookEndpointPublic[];
 }
 
-const DEFAULT_PATH = join(getAstraviaHomePath(), "desktop-app", "webhook-config.json");
+const DEFAULT_PATH = join(getCentfoxHomePath(), "desktop-app", "webhook-config.json");
 
 export function defaultWebhookConfigPath(): string {
 	return DEFAULT_PATH;

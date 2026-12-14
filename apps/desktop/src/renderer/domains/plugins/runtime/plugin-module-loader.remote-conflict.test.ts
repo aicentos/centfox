@@ -6,13 +6,13 @@ import { createPluginFederationRemote } from "./plugin-module-loader";
 function installedPlugin(id: string, remoteName: string): InstalledPlugin {
 	return {
 		id,
-		entryUrl: `astravia-plugin://${id}/dist/mf-manifest.json`,
+		entryUrl: `centfox-plugin://${id}/dist/mf-manifest.json`,
 		moduleFederation: { remoteName, expose: "./plugin" },
 	} as unknown as InstalledPlugin;
 }
 
 function createHost() {
-	return createInstance({ name: "astravia-plugin-host-test", remotes: [], shared: {} });
+	return createInstance({ name: "centfox-plugin-host-test", remotes: [], shared: {} });
 }
 
 describe("plugin remotes registered with the real federation runtime", () => {

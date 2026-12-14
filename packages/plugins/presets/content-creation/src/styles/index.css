@@ -4,7 +4,7 @@
 @plugin "@iconify/tailwind4";
 @source "../**/*.{ts,tsx}";
 
-/* Host semantic Tailwind colors are injected automatically by @astravia-org/plugin-vite. */
+/* Host semantic Tailwind colors are injected automatically by @centfox-org/plugin-vite. */
 
 /* 宿主深色模式是根元素上的 [data-mode="dark"]，不是系统偏好； Tailwind 默认的 prefers-color-scheme
    会让深色分隔线在深色系统 + 浅色应用时反而脏掉，这里对齐渲染进程的变体定义。 */

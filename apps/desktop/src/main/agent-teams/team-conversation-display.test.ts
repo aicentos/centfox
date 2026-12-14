@@ -1,5 +1,5 @@
-import type { TeamSessionDocument } from "@astravia/agent-team";
-import { createAssistantMessage } from "@astravia/ai";
+import type { TeamSessionDocument } from "@centfox/agent-team";
+import { createAssistantMessage } from "@centfox/ai";
 import { describe, expect, it, vi } from "vitest";
 import { projectTeamConversationDisplay } from "./team-conversation-display.js";
 

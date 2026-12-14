@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { SettingsPageShellView } from "@astravia-org/theme-ui/settings";
+import { SettingsPageShellView } from "@centfox-org/theme-ui/settings";
 import { SettingsAiAssist } from "../ai-assist";
 import { useSettingsPageHeader } from "./useSettingsPageHeader";
 import { ModelTransportSettingsSection } from "./ModelTransportSettingsSection";
@@ -35,7 +35,7 @@ export function ModelsSettingsView({
 			footer={
 				model.config ? (
 					<div className="mt-6 text-center text-[11px] text-muted-foreground/60">
-						{t("configFilePath")}: ~/.astravia/agent/models.json
+						{t("configFilePath")}: ~/.centfox/agent/models.json
 					</div>
 				) : undefined
 			}

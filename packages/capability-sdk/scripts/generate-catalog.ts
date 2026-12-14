@@ -9,7 +9,7 @@ const check = process.argv.includes("--check");
 
 const jsonContent = `${JSON.stringify(
 	{
-		generatedFrom: "@astravia-org/capability-sdk Capability Tokens",
+		generatedFrom: "@centfox-org/capability-sdk Capability Tokens",
 		foundation: FOUNDATION_CAPABILITY_CATALOG,
 		domain: DOMAIN_CAPABILITY_CATALOG,
 	},

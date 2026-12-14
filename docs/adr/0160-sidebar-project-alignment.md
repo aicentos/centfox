@@ -62,8 +62,8 @@ B1（样式与文案）、B2（顶栏按钮组）、B3（模型选择三栏）�
 远程主机步骤保留本仓原有的「去登记主机」出口（`remotePicker.openSettings`）：参照实现
 只写了空态说明，本仓原先可以直接跳到设置页，那是有用的动作，不对齐成更差的形态。
 
-从 Git 导入需要主进程能力：新增 `main/ipc/project-clone.ts`（`astravia:project:clone` /
-`astravia:project:clone-cancel`）与 preload 合同：
+从 Git 导入需要主进程能力：新增 `main/ipc/project-clone.ts`（`centfox:project:clone` /
+`centfox:project:clone-cancel`）与 preload 合同：
 
 - 只放行 `https?://`、`ssh://`、`git://`、`file://`、`user@host:path` 与绝对路径；
   以 `-` 开头的直接拒掉，否则 git 会把它当选项。

@@ -1,4 +1,4 @@
-import type { Transport } from "@astravia/ai";
+import type { Transport } from "@centfox/ai";
 import { showToast } from "@shared/store/atoms";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -28,7 +28,7 @@ export function useModelTransportSettingsModel(): ModelTransportSettingsModel {
 
 	useEffect(() => {
 		let cancelled = false;
-		void window.astravia.settings
+		void window.centfox.settings
 			.getModelTransport()
 			.then((value) => {
 				if (!cancelled) setTransport(value);
@@ -51,7 +51,7 @@ export function useModelTransportSettingsModel(): ModelTransportSettingsModel {
 			setTransport(value);
 			setSaving(true);
 			try {
-				const saved = await window.astravia.settings.setModelTransport(value);
+				const saved = await window.centfox.settings.setModelTransport(value);
 				setTransport(saved);
 				recordSettingsUsage({ tab: "models", action: "changed", target: "transport", value: saved });
 			} catch {

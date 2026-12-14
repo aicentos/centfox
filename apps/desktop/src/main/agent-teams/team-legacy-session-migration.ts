@@ -8,10 +8,10 @@ import {
 	type TeamMessageRoutingRecord,
 	type TeamSessionDocument,
 	type TeamWorkItem,
-} from "@astravia/agent-team";
-import { createAssistantMessage } from "@astravia/ai";
-import type { ConversationDocument } from "@astravia/runtime-core";
-import type { ConversationMessageRecord } from "@astravia/runtime-core/conversation";
+} from "@centfox/agent-team";
+import { createAssistantMessage } from "@centfox/ai";
+import type { ConversationDocument } from "@centfox/runtime-core";
+import type { ConversationMessageRecord } from "@centfox/runtime-core/conversation";
 
 export interface TeamLegacySessionMigrationPort {
 	readDocument(sessionId: string): ConversationDocument;

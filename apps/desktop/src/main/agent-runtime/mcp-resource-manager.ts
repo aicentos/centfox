@@ -4,7 +4,7 @@ import type {
 	McpRuntimeToolBinding,
 	McpRuntimeToolSource,
 	McpRuntimeToolView,
-} from "@astravia/runtime-mcp";
+} from "@centfox/runtime-mcp";
 
 export interface DesktopMcpResourceManagerScope {
 	readonly cwd: string;

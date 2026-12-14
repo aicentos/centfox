@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { PluginPermission } from "@astravia-org/plugin-sdk";
+import type { PluginPermission } from "@centfox-org/plugin-sdk";
 import type { InstalledPlugin } from "@preload/api";
 import { describe, expect, it, vi } from "vitest";
 

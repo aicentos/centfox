@@ -1,5 +1,5 @@
-import type { HookDispatchEffect } from "@astravia/coding-agent/hooks";
-import type { PluginCodingAgentHookEventName } from "@astravia-org/plugin-sdk";
+import type { HookDispatchEffect } from "@centfox/coding-agent/hooks";
+import type { PluginCodingAgentHookEventName } from "@centfox-org/plugin-sdk";
 
 export function parseDesktopPluginHookResult(
 	eventName: PluginCodingAgentHookEventName,

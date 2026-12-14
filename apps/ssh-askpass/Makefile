@@ -2,8 +2,8 @@
 
 BIN_DIR  := bin
 DIST_DIR := dist
-BINARY   := $(BIN_DIR)/astravia-ssh-askpass
-PACKAGE  := ./cmd/astravia-ssh-askpass
+BINARY   := $(BIN_DIR)/centfox-ssh-askpass
+PACKAGE  := ./cmd/centfox-ssh-askpass
 LDFLAGS  := -s -w
 
 build:
@@ -29,7 +29,7 @@ cross-build:
 		esac; \
 		echo "building $$os/$$arch"; \
 		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch \
-			go build -ldflags "$(LDFLAGS)" -o "$(DIST_DIR)/$$target/astravia-ssh-askpass.exe" $(PACKAGE); \
+			go build -ldflags "$(LDFLAGS)" -o "$(DIST_DIR)/$$target/centfox-ssh-askpass.exe" $(PACKAGE); \
 	done
 	@echo "cross-build complete: $(DIST_DIR)/"
 

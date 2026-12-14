@@ -1,8 +1,8 @@
-import { ExportMessageListView } from "@astravia-org/theme-ui/chat/ExportMessageListView";
-import { ModelSwitchBoundaryView } from "@astravia-org/theme-ui/chat/MessageBoundaryViews";
+import { ExportMessageListView } from "@centfox-org/theme-ui/chat/ExportMessageListView";
+import { ModelSwitchBoundaryView } from "@centfox-org/theme-ui/chat/MessageBoundaryViews";
 import { forwardRef, memo } from "react";
 import { useTranslation } from "react-i18next";
-import type { Usage } from "@astravia/ai/protocol";
+import type { Usage } from "@centfox/ai/protocol";
 import type { ChatConversationItem } from "./types";
 import type { ConversationParticipantViewModel } from "@shared/conversation";
 import { AssistantMessage } from "./AssistantMessage";

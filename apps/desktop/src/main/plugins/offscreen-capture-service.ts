@@ -561,7 +561,7 @@ export async function capturePluginOffscreen(
 			return await performCapture(stable, options);
 		} catch (error) {
 			// 超时说明这个隐藏窗口（或它的 renderer）已经不响应了：留着它，串行链上
-			// 后面每一次截图都会先耗满自己的预算再失败，画布位图队列与 astravia_design_screenshot
+			// 后面每一次截图都会先耗满自己的预算再失败，画布位图队列与 centfox_design_screenshot
 			// 会一直卡在同一堵墙上。直接销毁，下一次请求换一个干净窗口重来。
 			if (error instanceof CaptureTimeoutError) {
 				captureLog.warn("offscreen capture timed out, destroying session", {

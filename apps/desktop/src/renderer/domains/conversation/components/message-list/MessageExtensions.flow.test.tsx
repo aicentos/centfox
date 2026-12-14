@@ -79,7 +79,7 @@ beforeEach(() => {
 			disconnect() {}
 		},
 	);
-	Object.defineProperty(window, "astravia", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: {
 			skills: { list: async () => [] },
@@ -114,7 +114,7 @@ describe("message extension workflows", () => {
 	it("confirms a streaming fork against the old runtime without aborting or clearing the new composer", async () => {
 		let onStopped: ((payload: { sessionId: string; running: boolean }) => void) | undefined;
 		const abort = vi.fn(async (runtimeId: string) => onStopped?.({ sessionId: runtimeId, running: false }));
-		Object.assign(window.astravia.session, {
+		Object.assign(window.centfox.session, {
 			abort,
 			onRunningChanged: (listener: typeof onStopped) => {
 				onStopped = listener;
@@ -234,7 +234,7 @@ describe("message extension workflows", () => {
 		openSessionFnRef.current = async (cwd, path) => {
 			opened.push({ cwd, path });
 		};
-		Object.assign(window.astravia.session, {
+		Object.assign(window.centfox.session, {
 			abort,
 			forkSession: async (runtimeId: string, entryId: string) => {
 				timeline.push(`fork:${runtimeId}:${entryId}`);

@@ -5,9 +5,9 @@ import type { ToolCallRecord } from "../../preload/api.js";
 import { clearDebugDir, listRequestFiles } from "../debug-writer.js";
 
 const CHANNELS = {
-	PARSE_TOOL_CALLS: "astravia:debug:parse-tool-calls",
-	LIST_REQUEST_FILES: "astravia:debug:list-request-files",
-	CLEAR_DEBUG_DIR: "astravia:debug:clear-debug-dir",
+	PARSE_TOOL_CALLS: "centfox:debug:parse-tool-calls",
+	LIST_REQUEST_FILES: "centfox:debug:list-request-files",
+	CLEAR_DEBUG_DIR: "centfox:debug:clear-debug-dir",
 } as const;
 
 /** Size threshold (10MB) above which we use streaming instead of readFileSync */

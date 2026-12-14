@@ -1,6 +1,6 @@
-import type { AgentTeamDocument, TeamDefinition } from "@astravia/agent-team";
-import type { HistoryEntry, PromptAttachmentRef, SessionExecutionMode } from "@astravia/runtime-core";
-import type { ConversationScenario } from "@astravia-org/plugin-sdk";
+import type { AgentTeamDocument, TeamDefinition } from "@centfox/agent-team";
+import type { HistoryEntry, PromptAttachmentRef, SessionExecutionMode } from "@centfox/runtime-core";
+import type { ConversationScenario } from "@centfox-org/plugin-sdk";
 import type {
 	DesktopTeamSessionSnapshot,
 	DesktopTeamSessionStreamEvent,

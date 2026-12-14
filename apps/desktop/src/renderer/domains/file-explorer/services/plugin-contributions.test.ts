@@ -51,19 +51,19 @@ describe("file explorer plugin contributions", () => {
 
 	it("matches extensions on directories too, so bundle dirs can be decorated", () => {
 		const bundle = {
-			name: "login-app.astravia-design",
-			path: "/w/login-app.astravia-design",
+			name: "login-app.centfox-design",
+			path: "/w/login-app.centfox-design",
 			isDirectory: true,
 			size: 0,
 			modifiedAt: 1,
 		};
-		expect(matchesFileExplorerWhen(bundle, { resourceType: "directory", extensions: ["astravia-design"] })).toBe(
+		expect(matchesFileExplorerWhen(bundle, { resourceType: "directory", extensions: ["centfox-design"] })).toBe(
 			true,
 		);
-		expect(matchesFileExplorerWhen(bundle, { extensions: ["astravia-design"] })).toBe(true);
-		expect(matchesFileExplorerWhen(bundle, { extensions: ["astravia-designz"] })).toBe(false);
+		expect(matchesFileExplorerWhen(bundle, { extensions: ["centfox-design"] })).toBe(true);
+		expect(matchesFileExplorerWhen(bundle, { extensions: ["centfox-designz"] })).toBe(false);
 		// 显式要文件的匹配器不受影响。
-		expect(matchesFileExplorerWhen(bundle, { resourceType: "file", extensions: ["astravia-design"] })).toBe(false);
+		expect(matchesFileExplorerWhen(bundle, { resourceType: "file", extensions: ["centfox-design"] })).toBe(false);
 	});
 
 	it("sorts actions by ascending order without mutating the registry", () => {

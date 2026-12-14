@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import { type JSX, type RefObject, useEffect, useState } from "react";
-import { cn } from "@astravia-org/ui/utils";
+import { cn } from "@centfox-org/ui/utils";
 import { ThemeSurface } from "../appearance/ThemeSurface";
 import { GithubStarLink } from "../shared/GithubStarLink";
 import { ReleaseNoteMarkdown } from "./ReleaseNoteMarkdown";

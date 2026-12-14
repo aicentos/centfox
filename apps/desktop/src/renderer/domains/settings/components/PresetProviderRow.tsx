@@ -1,6 +1,6 @@
-import { ProviderIcon } from "@astravia-org/theme-ui/shared";
-import { PresetProviderRowView } from "@astravia-org/theme-ui/settings";
-import type { PresetProviderModelTestState } from "@astravia-org/theme-ui/settings";
+import { ProviderIcon } from "@centfox-org/theme-ui/shared";
+import { PresetProviderRowView } from "@centfox-org/theme-ui/settings";
+import type { PresetProviderModelTestState } from "@centfox-org/theme-ui/settings";
 import { PresetProviderModelsList } from "./PresetProviderModelsList";
 import type {
 	PresetProviderRow as PresetProviderRowModel,

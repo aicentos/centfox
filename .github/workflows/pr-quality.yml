@@ -6,6 +6,9 @@ name: pr-quality
 
 on:
   pull_request_target:
+    branches:
+      - main
+      - centfox
     types:
       - opened
       - edited
@@ -38,5 +41,5 @@ jobs:
 
       - name: Check pull request conventions
         env:
-          GITHUB_TOKEN: ${{ secrets.ASTRAVIA_AUTOMATION_TOKEN || secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.CENTFOX_AUTOMATION_TOKEN || secrets.GITHUB_TOKEN }}
         run: node scripts/quality/pr-quality.mjs --check

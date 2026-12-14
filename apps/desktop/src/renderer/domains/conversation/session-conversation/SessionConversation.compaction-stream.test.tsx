@@ -70,7 +70,7 @@ beforeEach(() => {
 		},
 	);
 	Object.assign(window, {
-		astravia: {
+		centfox: {
 			messageAnnotations: { list: async () => [], ask: vi.fn(), cancel: vi.fn(), onChanged: () => () => {} },
 			session: { listSandboxGrants: async () => [] },
 			models: { get: async () => ({ providers: {} }), fetchRemote: async () => ({ providers: {} }) },

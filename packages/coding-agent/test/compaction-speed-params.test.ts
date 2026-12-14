@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@astravia/agent-core";
-import type { Api, AssistantMessage, Context, Model } from "@astravia/ai";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { Api, AssistantMessage, Context, Model } from "@centfox/ai";
 import { describe, expect, it } from "vitest";
 import { generateSummary } from "../src/compaction/compaction.js";
 
@@ -28,7 +28,7 @@ interface CapturedCall {
 	readonly reasoning: string | undefined;
 }
 
-function capturingCompletion(captured: CapturedCall[]): typeof import("@astravia/ai").completeSimple {
+function capturingCompletion(captured: CapturedCall[]): typeof import("@centfox/ai").completeSimple {
 	return async (_model: Model<Api>, _context: Context, options?: { maxTokens?: number; reasoning?: string }) => {
 		captured.push({ maxTokens: options?.maxTokens, reasoning: options?.reasoning });
 		const response = {

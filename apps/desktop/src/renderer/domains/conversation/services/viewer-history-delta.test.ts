@@ -1,4 +1,4 @@
-import type { HistoryEntry } from "@astravia/runtime-core";
+import type { HistoryEntry } from "@centfox/runtime-core";
 import { describe, expect, it } from "vitest";
 import type { HistoryDelta } from "@/shared/history-delta";
 import { applyViewerHistoryDelta } from "./viewer-history-delta";

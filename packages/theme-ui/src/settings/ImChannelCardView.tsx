@@ -1,5 +1,5 @@
 import type { JSX, ReactNode } from "react";
-import { Button, cn } from "@astravia-org/ui";
+import { Button, cn } from "@centfox-org/ui";
 import { ImStatusBadgeView, type ImStatusBadgeStatus } from "./ImStatusBadgeView";
 
 export interface ImChannelCardViewLabels {

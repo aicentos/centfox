@@ -8,8 +8,8 @@ import { commandMenuOpenAtom } from "@shared/store/atoms";
 import { attentionSessionPathsAtom } from "@shared/store/attention-sessions-atoms";
 import { pendingInteractionPathsAtom } from "@shared/store/pending-interactions-atoms";
 import { runningSessionPathsAtom } from "@shared/store/running-sessions-atoms";
-import { Button } from "@astravia-org/ui/button";
-import { cn } from "@astravia-org/ui/utils";
+import { Button } from "@centfox-org/ui/button";
+import { cn } from "@centfox-org/ui/utils";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useEffect, useMemo, useState, type JSX } from "react";
 import { useTranslation } from "react-i18next";
@@ -49,7 +49,7 @@ export function SidebarCommandMenuTrigger(): JSX.Element {
 			if (active) setShortcut(getEffectiveShortcut("open-command-menu", bindings));
 		};
 		void loadShortcutBindings().then(apply);
-		return window.astravia.config.onShortcutsChanged((event) => apply(event.bindings ?? {}));
+		return window.centfox.config.onShortcutsChanged((event) => apply(event.bindings ?? {}));
 	}, []);
 
 	const label = t("commandMenu.trigger");

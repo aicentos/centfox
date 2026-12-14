@@ -1,12 +1,12 @@
-import type { Message } from "@astravia/ai";
+import type { Message } from "@centfox/ai";
 import {
 	InitializationRollbackScope,
 	type RuntimeAgentSessionPlan,
 	type RuntimeAgentSessionPreparationContext,
 	type RuntimeObservationPublisher,
 	type RuntimeResourceContext,
-} from "@astravia/runtime-core";
-import type { ModelCallContributionContext } from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core";
+import type { ModelCallContributionContext } from "@centfox/runtime-core/kernel";
 import type { CodingAgentRuntimeModelAdapter } from "../../adapters/runtime-core/model-runtime-adapter.js";
 import {
 	allowsAgentResource,

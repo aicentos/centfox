@@ -1,13 +1,13 @@
 import { BotAvatar } from "@shared/components/BotAvatar";
 import type { ConversationParticipantViewModel } from "@shared/conversation";
 import type { ChatAgentMessageViewModel, ChatToolCallPresentationViewModel } from "@shared/store/chat-atoms";
-import type { Usage } from "@astravia/ai/protocol";
-import { useThemeSurface } from "@astravia-org/theme-sdk/appearance";
-import { ThemeSurface } from "@astravia-org/theme-ui/appearance/ThemeSurface";
-import { AgentAvatarView } from "@astravia-org/theme-ui/chat/AgentAvatarView";
-import { AssistantMessage as AssistantMessagePrimitive } from "@astravia-org/theme-ui/chat/AssistantMessageView";
-import { Message } from "@astravia-org/theme-ui/chat/MessageView";
-import { MessageLayout } from "@astravia-org/theme-ui/chat/MessageLayoutView";
+import type { Usage } from "@centfox/ai/protocol";
+import { useThemeSurface } from "@centfox-org/theme-sdk/appearance";
+import { ThemeSurface } from "@centfox-org/theme-ui/appearance/ThemeSurface";
+import { AgentAvatarView } from "@centfox-org/theme-ui/chat/AgentAvatarView";
+import { AssistantMessage as AssistantMessagePrimitive } from "@centfox-org/theme-ui/chat/AssistantMessageView";
+import { Message } from "@centfox-org/theme-ui/chat/MessageView";
+import { MessageLayout } from "@centfox-org/theme-ui/chat/MessageLayoutView";
 import { useAtomValue } from "jotai";
 import { createContext, type ReactNode, useCallback, useContext, useId, useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -248,7 +248,7 @@ function AgentMessageHeader() {
 					<BotAvatar active={model.isCurrentlyStreaming} />
 				)}
 			</MessageLayout.HeaderLeading>
-			<Message.Author>{participant?.name ?? "Astravia"}</Message.Author>
+			<Message.Author>{participant?.name ?? "Centfox"}</Message.Author>
 			{message.timestamp ? <Message.Meta>{formatTime(message.timestamp)}</Message.Meta> : null}
 			{model.durationAvailable ? (
 				<>

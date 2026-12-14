@@ -1,4 +1,4 @@
-import type { BatchQueueStatusViewProps, BatchQueueTaskItemView } from "@astravia-org/theme-ui/project";
+import type { BatchQueueStatusViewProps, BatchQueueTaskItemView } from "@centfox-org/theme-ui/project";
 import type { BatchProject, BatchTask } from "@shared/store/atoms";
 import { batchQueuedTaskIdsAtom, confirmDialogAtom, openSessionFnRef } from "@shared/store/atoms";
 import { useAtomValue, useSetAtom } from "jotai";

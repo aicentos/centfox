@@ -46,7 +46,7 @@ describe("ModelsConfigWatcher", () => {
 		expect(notified).toEqual([["magpie"]]);
 	});
 
-	it("Astravia 自己写的不当成外部改动", () => {
+	it("Centfox 自己写的不当成外部改动", () => {
 		const { watcher, notified, write } = setup({ providers: {} });
 		const own: ModelsConfig = { providers: { kimi: { baseUrl: "https://api.moonshot.ai/v1" } } };
 		write(own);

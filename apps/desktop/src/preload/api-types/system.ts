@@ -1,4 +1,4 @@
-import type { Transport } from "@astravia/ai";
+import type { Transport } from "@centfox/ai";
 import type { GitToolStatus, RuntimeStatus, RuntimesStatus, RuntimeType } from "../../main/runtimes/types.js";
 import type { UserMessageClipboardPasteResult, UserMessageClipboardWriteRequest } from "../../shared/clipboard.js";
 
@@ -38,7 +38,7 @@ export interface DesktopClipboardApi {
 	writeImage(dataUrl: string): Promise<void>;
 	/** Atomically writes plain text, rich HTML, and the first native image. */
 	writeUserMessage(request: UserMessageClipboardWriteRequest): Promise<void>;
-	/** Persists a Astravia-authored rich message directly from the native clipboard. */
+	/** Persists a Centfox-authored rich message directly from the native clipboard. */
 	pasteUserMessage(sessionId: string): Promise<UserMessageClipboardPasteResult | null>;
 }
 

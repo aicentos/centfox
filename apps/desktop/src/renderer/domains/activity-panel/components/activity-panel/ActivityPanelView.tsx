@@ -1,7 +1,7 @@
 import { TabBar } from "@shared/components/ui/tab-bar";
 import { isMac } from "@shared/lib/platform";
 import type { ActivityTabKey } from "@shared/lib/project-profile";
-import { ActivityPanel as ActivityPanelPrimitive } from "@astravia-org/theme-ui/activity/ActivityPanel";
+import { ActivityPanel as ActivityPanelPrimitive } from "@centfox-org/theme-ui/activity/ActivityPanel";
 import { type ComponentType, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDockedContentReady } from "../../hooks/useDockedContentReady";

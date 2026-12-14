@@ -6,7 +6,7 @@ import type {
 	PluginNetworkApi,
 	PluginNetworkRequest,
 	PluginNetworkResponse,
-} from "@astravia-org/plugin-sdk";
+} from "@centfox-org/plugin-sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setPluginCtx } from "../src/plugin-context";
 import { createComfyUiProvider } from "../src/provider";

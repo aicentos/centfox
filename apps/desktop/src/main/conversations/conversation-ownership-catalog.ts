@@ -1,11 +1,11 @@
 import type { Stats } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import { resolve } from "node:path";
-import { getAstraviaHomePath } from "@astravia/action-rpc";
-import type { TeamSessionWorkspaceKind } from "@astravia/agent-team";
-import { atomicWriteJSONAsync } from "@astravia/toolkit/atomic-write";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
+import type { TeamSessionWorkspaceKind } from "@centfox/agent-team";
+import { atomicWriteJSONAsync } from "@centfox/toolkit/atomic-write";
 
-const CATALOG_PATH = resolve(getAstraviaHomePath(), "conversation-ownership.v1.json");
+const CATALOG_PATH = resolve(getCentfoxHomePath(), "conversation-ownership.v1.json");
 
 export type ConversationOwner = {
 	readonly kind: "agent-team";

@@ -3,11 +3,11 @@ const { basename, join, resolve, sep } = require("node:path");
 const { mkdtempSync, rmSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 
-const RESULT_PREFIX = "ASTRAVIA_E2E_RESULT:";
-const profile = mkdtempSync(join(tmpdir(), "astravia-webrtc-e2e-"));
+const RESULT_PREFIX = "CENTFOX_E2E_RESULT:";
+const profile = mkdtempSync(join(tmpdir(), "centfox-webrtc-e2e-"));
 app.setPath("userData", profile);
 app.on("quit", () => {
-	if (!resolve(profile).startsWith(`${resolve(tmpdir())}${sep}`) || !basename(profile).startsWith("astravia-webrtc-e2e-")) return;
+	if (!resolve(profile).startsWith(`${resolve(tmpdir())}${sep}`) || !basename(profile).startsWith("centfox-webrtc-e2e-")) return;
 	try { rmSync(profile, { recursive: true, force: true }); } catch { /* Chromium may retain handles until process exit. */ }
 });
 const timeout = setTimeout(() => finish({ ok: false, error: "Electron WebRTC E2E timed out" }), 40_000);

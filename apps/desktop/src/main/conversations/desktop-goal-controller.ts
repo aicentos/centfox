@@ -5,8 +5,8 @@ import {
 	CODING_AGENT_GOAL_UPDATE,
 	type CodingAgentGoalSnapshot,
 	type CodingAgentGoalState,
-} from "@astravia/coding-agent/session-extensions";
-import type { RuntimeHost } from "@astravia/runtime-core";
+} from "@centfox/coding-agent/session-extensions";
+import type { RuntimeHost } from "@centfox/runtime-core";
 
 type GoalRuntimeHost = Pick<RuntimeHost, "abort" | "continue" | "getState" | "invokeSessionExtension">;
 

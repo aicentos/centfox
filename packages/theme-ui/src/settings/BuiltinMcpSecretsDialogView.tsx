@@ -6,7 +6,7 @@ import {
 	DialogContent,
 	DialogDescription,
 	DialogTitle,
-} from "@astravia-org/ui";
+} from "@centfox-org/ui";
 import { InputField } from "./SettingsFormFields";
 import { McpDefaultIcon } from "./McpDefaultIcon";
 

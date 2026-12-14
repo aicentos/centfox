@@ -1,4 +1,4 @@
-import type { Transport } from "@astravia/ai";
+import type { Transport } from "@centfox/ai";
 import { readAgentSettingsDocument, updateAgentSettingsDocument } from "./settings-document-store.js";
 
 export function getModelTransport(): Transport {

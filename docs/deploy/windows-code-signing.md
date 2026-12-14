@@ -11,7 +11,7 @@
 
 免签名是**受支持的构建路径**：没配凭据就产出未签名安装包（CI 只输出一条 warning），
 用户首次运行时经「更多信息 → 仍要运行」放行即可。签名只是让拦截消失的手段，不是构建前提。
-希望强制签名（例如对外正式渠道）时，把仓库变量 `ASTRAVIA_REQUIRE_WINDOWS_SIGNATURE` 设为 `1`。
+希望强制签名（例如对外正式渠道）时，把仓库变量 `CENTFOX_REQUIRE_WINDOWS_SIGNATURE` 设为 `1`。
 
 ## 凭据形态
 
@@ -21,7 +21,7 @@
 | --- | --- |
 | `WIN_CSC_LINK` | PFX 文件的**路径**或 **base64** 内容（CI 里通常放 secret） |
 | `WIN_CSC_KEY_PASSWORD` | PFX 密码 |
-| `ASTRAVIA_WINDOWS_SIGN_SHA1` | 已装在证书存储里的证书指纹（`signtool /sha1`） |
+| `CENTFOX_WINDOWS_SIGN_SHA1` | 已装在证书存储里的证书指纹（`signtool /sha1`） |
 
 `CSC_LINK` / `CSC_KEY_PASSWORD` 也接受，便于与 macOS 共用一份 CI 配置。
 
@@ -29,8 +29,8 @@
 
 | 变量 | 默认 | 说明 |
 | --- | --- | --- |
-| `ASTRAVIA_WINDOWS_TIMESTAMP_URL` | `http://timestamp.digicert.com` | RFC 3161 时间戳；没有它，证书过期后签名一起失效 |
-| `ASTRAVIA_REQUIRE_WINDOWS_SIGNATURE` | 未设置 | 设为 `1` 时缺少凭据直接构建失败；默认不设，免签名构建是支持路径 |
+| `CENTFOX_WINDOWS_TIMESTAMP_URL` | `http://timestamp.digicert.com` | RFC 3161 时间戳；没有它，证书过期后签名一起失效 |
+| `CENTFOX_REQUIRE_WINDOWS_SIGNATURE` | 未设置 | 设为 `1` 时缺少凭据直接构建失败；默认不设，免签名构建是支持路径 |
 
 **只配一半会直接报错**：只有密码没有 PFX、只有 PFX 没有密码，都不会被当成「未签名」放过去。
 
@@ -41,12 +41,12 @@
 ```
 electron-builder 打包（win，target=dir）
   └ afterPack：windows-version-layout.mjs
-      1. 构建 Go 启动器 Astravia.exe
+      1. 构建 Go 启动器 Centfox.exe
       2. 生成版本目录 versions/<版本>/
       3. 写入应用图标（resedit，改 PE 资源）
-      4. 签名 versions/<版本>/Astravia.exe 与 根目录 Astravia.exe   ← 最后一步
+      4. 签名 versions/<版本>/Centfox.exe 与 根目录 Centfox.exe   ← 最后一步
 Inno Setup 生成安装包
-  └ 签名 Astravia-<版本>-win-<arch>.exe（在生成 blockmap / latest.yml 之前）
+  └ 签名 Centfox-<版本>-win-<arch>.exe（在生成 blockmap / latest.yml 之前）
 ```
 
 因此**不要在签名之后再改 exe**（包括换图标、改版本信息）。若需要换图标，改完必须重签。
@@ -64,8 +64,8 @@ Inno Setup 生成安装包
 
 ```powershell
 # 查看签名与时间戳
-signtool verify /pa /v apps/desktop/release/win-unpacked/Astravia.exe
-Get-AuthenticodeSignature apps/desktop/release/Astravia-0.6.1-win-x64.exe | Format-List Status, SignerCertificate
+signtool verify /pa /v apps/desktop/release/win-unpacked/Centfox.exe
+Get-AuthenticodeSignature apps/desktop/release/Centfox-0.6.1-win-x64.exe | Format-List Status, SignerCertificate
 ```
 
 `Status` 应为 `Valid`；`TimeStamperCertificate` 非空表示时间戳已写入。

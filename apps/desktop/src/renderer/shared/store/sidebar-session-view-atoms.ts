@@ -11,7 +11,7 @@ import { atomWithStorage } from "jotai/utils";
  */
 export type SidebarSessionSort = "updated" | "created";
 
-export const SIDEBAR_SESSION_SORT_STORAGE_KEY = "astravia-sidebar-session-sort";
+export const SIDEBAR_SESSION_SORT_STORAGE_KEY = "centfox-sidebar-session-sort";
 
 export const DEFAULT_SIDEBAR_SESSION_SORT: SidebarSessionSort = "updated";
 
@@ -56,7 +56,7 @@ export const sidebarSessionSortAtom = atomWithStorage<SidebarSessionSort>(
  */
 export type SidebarSessionGrouping = "project" | "flat";
 
-export const SIDEBAR_SESSION_GROUPING_STORAGE_KEY = "astravia-sidebar-session-grouping";
+export const SIDEBAR_SESSION_GROUPING_STORAGE_KEY = "centfox-sidebar-session-grouping";
 
 export const DEFAULT_SIDEBAR_SESSION_GROUPING: SidebarSessionGrouping = "project";
 

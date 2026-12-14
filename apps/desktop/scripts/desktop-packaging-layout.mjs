@@ -13,11 +13,11 @@ export const DESKTOP_BUILD_OUTPUTS = Object.freeze([
 	{ source: "dist/ocr-runner", target: "ocr-runner" },
 ]);
 
-export const ASTRAVIA_PLUGIN_FILE_ASSOCIATION = Object.freeze({
-	ext: "astraviapkg",
-	name: "Astravia Plugin Package",
-	description: "Installable Astravia plugin package",
-	mimeType: "application/vnd.astravia.plugin+zip",
+export const CENTFOX_PLUGIN_FILE_ASSOCIATION = Object.freeze({
+	ext: "centfoxpkg",
+	name: "Centfox Plugin Package",
+	description: "Installable Centfox plugin package",
+	mimeType: "application/vnd.centfox.plugin+zip",
 	role: "Editor",
 });
 

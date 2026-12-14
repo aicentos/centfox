@@ -7,8 +7,8 @@ import {
 	createGoogleAdapter,
 	createRegistrySimpleStream,
 	type Model,
-} from "@astravia/ai";
-import type { ModelCallContributionProvider, SessionInput } from "@astravia/runtime-core/kernel";
+} from "@centfox/ai";
+import type { ModelCallContributionProvider, SessionInput } from "@centfox/runtime-core/kernel";
 import { afterEach, describe, expect, it } from "vitest";
 import type { CodingAgentTodoRuntime } from "../../../src/features/todo/contracts.js";
 import { CodingAgentTodoRuntime as TodoRuntime } from "../../../src/features/todo/todo-runtime.js";

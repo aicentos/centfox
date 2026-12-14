@@ -12,13 +12,13 @@
 
 ## 决策
 
-1. **占位模型**：一个模型都没有时，用 `astravia-no-model/unavailable` 作为初始模型。它没有
+1. **占位模型**：一个模型都没有时，用 `centfox-no-model/unavailable` 作为初始模型。它没有
    `baseUrl`，任何真实请求都由 `guardUnavailableModelStream` 在发出前拦下，报
    `MODEL_NOT_FOUND` 并给出可本地化的文案——不会打到任何网络地址。
 2. **只放行恢复，不放行新建**：请求带 `sessionPath`（恢复既有会话）时允许无模型通过；不带
    （新建会话）仍然报错，因为新会话没有模型无法使用，让用户先配好模型更诚实。
 3. **占位模型不下发给界面**：`GET_STATE` 返回时若模型是占位，就省略该字段，避免模型选择器把
-   `astravia-no-model/unavailable` 当成一个可选的模型展示。
+   `centfox-no-model/unavailable` 当成一个可选的模型展示。
 4. **模型补齐**：如果这套 composition 是在没有模型时建的，而用户随后配好了模型，同一工作区的
    后续会话按当下的模型目录重新取，不沿用建 composition 那一刻的占位。
 5. **文案由宿主给**：`readUnavailableModelMessage` 由 desktop 主进程注入走 i18n，不把中文或

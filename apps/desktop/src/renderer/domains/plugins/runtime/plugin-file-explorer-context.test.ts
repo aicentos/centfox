@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { PluginFileExplorerEntry } from "@astravia-org/plugin-sdk";
+import type { PluginFileExplorerEntry } from "@centfox-org/plugin-sdk";
 import type { InstalledPlugin } from "@preload/api";
 import { describe, expect, it, vi } from "vitest";
 import { createPluginFileExplorerApi } from "./plugin-file-explorer-context";

@@ -1,9 +1,9 @@
-import type { CodingAgentBootstrap } from "@astravia/coding-agent/bootstrap";
+import type { CodingAgentBootstrap } from "@centfox/coding-agent/bootstrap";
 import type {
 	CodingAgentRuntimeComposition,
 	CodingAgentRuntimeToolRegistration,
-} from "@astravia/coding-agent/composition";
-import type { CodingAgentHtmlExportRuntime } from "@astravia/coding-agent/export-html";
+} from "@centfox/coding-agent/composition";
+import type { CodingAgentHtmlExportRuntime } from "@centfox/coding-agent/export-html";
 import {
 	type CodingAgentTurnRetryEvent,
 	createImSendAttachmentToolRegistration,
@@ -14,7 +14,7 @@ import {
 	type RpcSessionProfile,
 	type RpcSessionState,
 	readCodingAgentRpcAgentMessages,
-} from "@astravia/coding-agent/rpc";
+} from "@centfox/coding-agent/rpc";
 import {
 	type CodingAgentRuntimeExtensionCommandHost,
 	type CodingAgentSessionCapabilityHost,
@@ -22,14 +22,14 @@ import {
 	type CodingAgentTurnRetryController,
 	createCodingAgentSessionCapabilityHost,
 	readCodingAgentTurnFailure,
-} from "@astravia/coding-agent/runtime";
+} from "@centfox/coding-agent/runtime";
 import {
 	type HistoryEntry,
 	RetryableCleanup,
 	type RuntimeHostSession,
 	type SessionEvent,
-} from "@astravia/runtime-core";
-import { createNodeFileInspectionOperations } from "@astravia/runtime-node/coding";
+} from "@centfox/runtime-core";
+import { createNodeFileInspectionOperations } from "@centfox/runtime-node/coding";
 import { createCliCodingAgentHtmlExportRuntime } from "../html-export-runtime.js";
 import { RpcSessionEventAdapter } from "./rpc-session-event-adapter.js";
 

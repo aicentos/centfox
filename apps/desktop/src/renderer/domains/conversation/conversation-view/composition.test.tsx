@@ -18,7 +18,7 @@ const renders = vi.hoisted(() => ({ userBubble: 0 }));
 
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
-vi.mock("@astravia-org/theme-ui/chat/MessageFeedView", () => ({
+vi.mock("@centfox-org/theme-ui/chat/MessageFeedView", () => ({
 	MessageFeed: {
 		Root: ({ children }: { children: ReactNode }) => <>{children}</>,
 		VirtualList: (props: {
@@ -238,4 +238,4 @@ describe("capabilities", () => {
 	});
 });
 
-vi.mock("@astravia-org/theme-ui/chat/MessageFeedLayoutView", () => import("@astravia-org/theme-ui/chat/MessageFeedView"));
+vi.mock("@centfox-org/theme-ui/chat/MessageFeedLayoutView", () => import("@centfox-org/theme-ui/chat/MessageFeedView"));

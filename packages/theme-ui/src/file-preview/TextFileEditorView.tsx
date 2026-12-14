@@ -1,5 +1,5 @@
-import { Button } from "@astravia-org/ui/button";
-import { cn } from "@astravia-org/ui/utils";
+import { Button } from "@centfox-org/ui/button";
+import { cn } from "@centfox-org/ui/utils";
 import type { JSX, ReactNode } from "react";
 import { TextCodeEditorView } from "./TextCodeEditorView";
 

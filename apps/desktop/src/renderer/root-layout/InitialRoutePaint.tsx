@@ -9,7 +9,7 @@ function ReportPaint(): null {
 	useEffect(() => {
 		if (store.get(initialRoutePaintedAtom)) return;
 		store.set(initialRoutePaintedAtom, true);
-		window.astravia.appLifecycle.reportRendererContentPainted();
+		window.centfox.appLifecycle.reportRendererContentPainted();
 	}, [store]);
 	return null;
 }

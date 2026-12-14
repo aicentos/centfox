@@ -1,7 +1,7 @@
 import {
 	InputBarBackground,
 	type InputBarBackgroundProps,
-} from "@astravia-org/theme-ui";
+} from "@centfox-org/theme-ui";
 import type { JSX } from "react";
 
 export function XianxiaInputBarBackground({

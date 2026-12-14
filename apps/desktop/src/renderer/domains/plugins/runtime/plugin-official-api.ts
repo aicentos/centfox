@@ -1,4 +1,4 @@
-import type { PluginOfficialApi } from "@astravia-org/plugin-sdk";
+import type { PluginOfficialApi } from "@centfox-org/plugin-sdk";
 import type { InstalledPlugin } from "@preload/api";
 import { createOfficialAgentApi } from "./plugin-official-agent";
 import { createOfficialAppearanceApi } from "./plugin-official-appearance";

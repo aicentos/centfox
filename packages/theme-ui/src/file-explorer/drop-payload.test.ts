@@ -14,7 +14,7 @@ describe("detectFileTreeDropKind", () => {
 	it("accepts the in-app payload as an internal move", () => {
 		const kind = detectFileTreeDropKind({
 			type: "dragover",
-			dataTransfer: transfer({ "application/astravia-path": '["C:\\\\a.txt"]' }),
+			dataTransfer: transfer({ "application/centfox-path": '["C:\\\\a.txt"]' }),
 		});
 		expect(kind).toBe("internal");
 	});
@@ -77,7 +77,7 @@ describe("readDroppedFilePaths", () => {
 		expect(
 			readDroppedFilePaths(
 				transfer({
-					"application/astravia-path": '["C:\\\\proj\\\\a.ts"]',
+					"application/centfox-path": '["C:\\\\proj\\\\a.ts"]',
 					"text/uri-list": "file:///C:/other/b.ts",
 				}),
 			),

@@ -1,9 +1,9 @@
-import { useThemeComponent } from "@astravia-org/theme-sdk";
-import { useWindowControlsModel } from "@astravia-org/theme-sdk/app-shell";
-import { DefaultWindowControls } from "@astravia-org/theme-ui/app-shell/DefaultWindowControls";
+import { useThemeComponent } from "@centfox-org/theme-sdk";
+import { useWindowControlsModel } from "@centfox-org/theme-sdk/app-shell";
+import { DefaultWindowControls } from "@centfox-org/theme-ui/app-shell/DefaultWindowControls";
 import type { WindowControlsProps } from "./types";
 
-export { DefaultWindowControls } from "@astravia-org/theme-ui/app-shell/DefaultWindowControls";
+export { DefaultWindowControls } from "@centfox-org/theme-ui/app-shell/DefaultWindowControls";
 
 export function WindowControls(props: WindowControlsProps): JSX.Element {
 	const model = useWindowControlsModel();

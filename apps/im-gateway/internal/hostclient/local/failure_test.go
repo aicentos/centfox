@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"astravia-im-gateway/internal/hostclient"
+	"centfox-im-gateway/internal/hostclient"
 )
 
 func TestFailureFromResponsePreservesWireMetadata(t *testing.T) {

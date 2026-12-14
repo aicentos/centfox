@@ -19,7 +19,7 @@ const { chromium } = playwrightRequire("playwright");
  * jsdom 没有排版，这条只能落在浏览器里跑。
  */
 test("resolved favicon and generic globe fallback share the label's vertical center", { timeout: 60_000 }, async () => {
-	const directory = await mkdtemp(join(tmpdir(), "astravia-markdown-link-icon-"));
+	const directory = await mkdtemp(join(tmpdir(), "centfox-markdown-link-icon-"));
 	let server;
 	let browser;
 	try {
@@ -64,7 +64,7 @@ test("resolved favicon and generic globe fallback share the label's vertical cen
 			}
 		});
 		await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-		browser = await chromium.launch({ headless: true, channel: process.env.ASTRAVIA_TEST_BROWSER || undefined });
+		browser = await chromium.launch({ headless: true, channel: process.env.CENTFOX_TEST_BROWSER || undefined });
 		const page = await browser.newPage();
 		await page.route("**/*", (route) =>
 			new URL(route.request().url()).hostname === "127.0.0.1" ? route.continue() : route.abort(),
@@ -120,7 +120,7 @@ test("resolved favicon and generic globe fallback share the label's vertical cen
 		await browser?.close();
 		if (server) await new Promise((resolve) => server.close(resolve));
 		assert.equal(dirname(resolve(directory)), resolve(tmpdir()));
-		assert.ok(basename(directory).startsWith("astravia-markdown-link-icon-"));
+		assert.ok(basename(directory).startsWith("centfox-markdown-link-icon-"));
 		await rm(directory, { recursive: true, force: true });
 	}
 });

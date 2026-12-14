@@ -44,7 +44,7 @@ describe("DesktopMcpAppBridge", () => {
 
 	it("proxies validated same-surface calls through preload and rejects unsupported methods", async () => {
 		const callMcpAppTool = vi.fn(async () => ({ content: [] }));
-		Object.defineProperty(window, "astravia", {
+		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: { session: { callMcpAppTool } } as unknown as DesktopApi,
 		});

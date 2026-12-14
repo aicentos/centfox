@@ -3,11 +3,11 @@ import { identifyPluginPath, identifyPluginUrl, shortDigest, splitAddressTail } 
 
 /**
  * 安装舞台的标题与摘要都从请求里读出来，不向用户展示原始路径或整串 SHA-256。
- * 这两种包后缀都要认：仓库新建的是 `.astraviapkg`，早期包是 `.vettapkg`。
+ * 这两种包后缀都要认：仓库新建的是 `.centfoxpkg`，早期包是 `.vettapkg`。
  */
 describe("plugin install identity", () => {
 	it("reads the package name and version off a URL", () => {
-		expect(identifyPluginUrl("https://example.com/plugins/git-0.8.0.astraviapkg")).toEqual({
+		expect(identifyPluginUrl("https://example.com/plugins/git-0.8.0.centfoxpkg")).toEqual({
 			name: "git",
 			version: "0.8.0",
 			detail: "example.com",
@@ -23,7 +23,7 @@ describe("plugin install identity", () => {
 	});
 
 	it("reads a local path's name even with a trailing separator", () => {
-		expect(identifyPluginPath("C:\\plugins\\content-creation-1.2.0.astraviapkg")).toEqual({
+		expect(identifyPluginPath("C:\\plugins\\content-creation-1.2.0.centfoxpkg")).toEqual({
 			name: "content-creation",
 			version: "1.2.0",
 		});

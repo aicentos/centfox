@@ -3,18 +3,18 @@ import type { DesktopApi } from "../api.js";
 import { onIpcEvent } from "./helper.js";
 
 const SCHEDULER_CHANNELS = {
-	GET_TASKS: "astravia:scheduler:get-tasks",
-	CREATE_TASK: "astravia:scheduler:create-task",
-	UPDATE_TASK: "astravia:scheduler:update-task",
-	DELETE_TASK: "astravia:scheduler:delete-task",
-	TOGGLE_TASK: "astravia:scheduler:toggle-task",
-	DISABLE_TASK: "astravia:scheduler:disable-task",
-	GET_RECORDS: "astravia:scheduler:get-records",
-	GET_RUNNING: "astravia:scheduler:get-running",
-	GET_SESSION_LINKS: "astravia:scheduler:get-session-links",
-	RUN_NOW: "astravia:scheduler:run-now",
-	ABORT: "astravia:scheduler:abort",
-	EVENT: "astravia:scheduler:event",
+	GET_TASKS: "centfox:scheduler:get-tasks",
+	CREATE_TASK: "centfox:scheduler:create-task",
+	UPDATE_TASK: "centfox:scheduler:update-task",
+	DELETE_TASK: "centfox:scheduler:delete-task",
+	TOGGLE_TASK: "centfox:scheduler:toggle-task",
+	DISABLE_TASK: "centfox:scheduler:disable-task",
+	GET_RECORDS: "centfox:scheduler:get-records",
+	GET_RUNNING: "centfox:scheduler:get-running",
+	GET_SESSION_LINKS: "centfox:scheduler:get-session-links",
+	RUN_NOW: "centfox:scheduler:run-now",
+	ABORT: "centfox:scheduler:abort",
+	EVENT: "centfox:scheduler:event",
 } as const;
 
 export function createSchedulerApi(ipc: IpcRenderer): Pick<DesktopApi, "scheduler"> {

@@ -111,14 +111,14 @@ export function useThemeController(): void {
 		async function syncWithNative() {
 			if (mode !== "auto") {
 				setResolved(mode);
-				await window.astravia.theme.set(mode).catch(() => {});
+				await window.centfox.theme.set(mode).catch(() => {});
 				return;
 			}
 
-			await window.astravia.theme.set("system").catch(() => {});
+			await window.centfox.theme.set("system").catch(() => {});
 			let resolved: ResolvedMode;
 			try {
-				const native = await window.astravia.theme.getNative();
+				const native = await window.centfox.theme.getNative();
 				resolved = native.shouldUseDarkColors ? "dark" : "light";
 			} catch {
 				resolved = resolveThemeMode("auto");
@@ -136,7 +136,7 @@ export function useThemeController(): void {
 
 	// 监听原生主题变化（auto 模式下才响应）。
 	useEffect(() => {
-		const unsubscribe = window.astravia.theme.onNativeChanged((info) => {
+		const unsubscribe = window.centfox.theme.onNativeChanged((info) => {
 			const current = (localStorage.getItem(MODE_STORAGE_KEY) as ThemeMode | null) ?? "dark";
 			if (current !== "auto") return;
 			const r: ResolvedMode = info.shouldUseDarkColors ? "dark" : "light";
@@ -148,13 +148,13 @@ export function useThemeController(): void {
 	}, [setResolved]);
 
 	useEffect(() => {
-		return window.astravia.theme.onModeRequested(({ mode: requestedMode }) => {
+		return window.centfox.theme.onModeRequested(({ mode: requestedMode }) => {
 			void setMode(requestedMode);
 		});
 	}, [setMode]);
 
 	useEffect(() => {
-		return window.astravia.theme.onChangeRequested(async ({ mode: requestedMode, themeId, cursorStyle }) => {
+		return window.centfox.theme.onChangeRequested(async ({ mode: requestedMode, themeId, cursorStyle }) => {
 			if (cursorStyle !== undefined) {
 				setStoredCursorStyle(cursorStyle);
 				setCursorStyleAtom(cursorStyle);
@@ -178,11 +178,11 @@ export function useThemeController(): void {
 	}, [setCursorStyleAtom, setMode, setThemeName, setThemeNameAtom]);
 
 	useEffect(() => {
-		return window.astravia.theme.onStateRequested(getThemeSnapshot);
+		return window.centfox.theme.onStateRequested(getThemeSnapshot);
 	}, []);
 
 	useEffect(() => {
-		return window.astravia.theme.onHelpRequested(() => ({
+		return window.centfox.theme.onHelpRequested(() => ({
 			state: getThemeSnapshot(),
 			themes: THEMES.map(({ id, label }) => {
 				const labelKey = colorThemeLabelKey(id);

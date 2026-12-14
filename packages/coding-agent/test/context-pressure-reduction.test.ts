@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@astravia/agent-core";
-import type { ToolResultMessage, UserMessage } from "@astravia/ai";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { ToolResultMessage, UserMessage } from "@centfox/ai";
 import { describe, expect, it } from "vitest";
 import { reduceContextByPressure, resolveContextPressure } from "../src/compaction/context-pressure-reduction.js";
 

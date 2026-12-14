@@ -1,4 +1,4 @@
-import { ManageSessionsSplashView } from "@astravia-org/theme-ui/project";
+import { ManageSessionsSplashView } from "@centfox-org/theme-ui/project";
 import { useManageSessionsModel } from "../hooks/useManageSessionsModel";
 import type { ProjectsPanelModel } from "./sidebar/projects/panel/types";
 

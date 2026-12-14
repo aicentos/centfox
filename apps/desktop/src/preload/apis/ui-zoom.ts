@@ -2,13 +2,13 @@ import { type IpcRenderer, webFrame } from "electron";
 import type { DesktopApi } from "../api.js";
 import { onIpcEvent } from "./helper.js";
 
-const GET_CHANNEL = "astravia:ui-zoom:get";
-const SET_CHANNEL = "astravia:ui-zoom:set";
-const STEP_CHANNEL = "astravia:ui-zoom:step";
-const RESET_CHANNEL = "astravia:ui-zoom:reset";
-const TITLEBAR_CENTER_CHANNEL = "astravia:ui-zoom:titlebar-center";
-const CHANGED_CHANNEL = "astravia:ui-zoom:changed";
-const HUD_CHANNEL = "astravia:ui-zoom:hud";
+const GET_CHANNEL = "centfox:ui-zoom:get";
+const SET_CHANNEL = "centfox:ui-zoom:set";
+const STEP_CHANNEL = "centfox:ui-zoom:step";
+const RESET_CHANNEL = "centfox:ui-zoom:reset";
+const TITLEBAR_CENTER_CHANNEL = "centfox:ui-zoom:titlebar-center";
+const CHANGED_CHANNEL = "centfox:ui-zoom:changed";
+const HUD_CHANNEL = "centfox:ui-zoom:hud";
 
 export function createUiZoomApi(ipc: IpcRenderer): Pick<DesktopApi, "uiZoom"> {
 	return {

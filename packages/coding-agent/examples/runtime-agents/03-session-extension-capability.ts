@@ -1,9 +1,9 @@
-import { defineRuntimeAgent, type RuntimeAgentDefinition, RuntimeHost } from "@astravia/runtime-core";
+import { defineRuntimeAgent, type RuntimeAgentDefinition, RuntimeHost } from "@centfox/runtime-core";
 import {
 	type AgentFeatureDefinition,
 	createDefaultRuntimeCapabilityDefinition,
 	type RuntimeToolDefinition,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import {
 	defineSessionExtensionEndpoint,
 	defineSessionExtensionObservation,
@@ -11,7 +11,7 @@ import {
 	defineSessionExtensionSignal,
 	type SessionExtensionDefinition,
 	sessionExtensionObservation,
-} from "@astravia/runtime-core/session-extensions";
+} from "@centfox/runtime-core/session-extensions";
 import { type Static, Type } from "@sinclair/typebox";
 import { acquirePreview, executeTextTool } from "./support/preview.js";
 

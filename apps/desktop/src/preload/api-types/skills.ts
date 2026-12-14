@@ -1,4 +1,4 @@
-import type { SkillPresentation, SkillPresentationSurface, SkillVisibility } from "@astravia-org/capability-sdk";
+import type { SkillPresentation, SkillPresentationSurface, SkillVisibility } from "@centfox-org/capability-sdk";
 
 export type { SkillPresentation, SkillPresentationSurface, SkillVisibility };
 
@@ -70,7 +70,7 @@ export interface SkillMarketInstallResult {
 export interface DesktopSkillsApi {
 	/**
 	 * 列出可调用资源；旧清单里遗留的 scene 条目不再返回。
-	 * @param cwd 当前会话/项目 cwd，用于发现项目级 `<cwd>/.agents/skills` 与 `<cwd>/.astravia/skills`；省略则仅列全局来源。
+	 * @param cwd 当前会话/项目 cwd，用于发现项目级 `<cwd>/.agents/skills` 与 `<cwd>/.centfox/skills`；省略则仅列全局来源。
 	 */
 	list(cwd?: string): Promise<SkillInfo[]>;
 	installFromMarket(

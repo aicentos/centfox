@@ -89,20 +89,20 @@ describe("Mobile release workflow contracts", () => {
 		expect(prepare.env).not.toHaveProperty("RELEASE_VERSION");
 		expect(prepare.id).toBe("android-signing");
 		for (const name of [
-			"ASTRAVIA_ANDROID_KEYSTORE_BASE64",
-			"ASTRAVIA_ANDROID_KEYSTORE_PASSWORD",
-			"ASTRAVIA_ANDROID_KEY_ALIAS",
-			"ASTRAVIA_ANDROID_KEY_PASSWORD",
+			"CENTFOX_ANDROID_KEYSTORE_BASE64",
+			"CENTFOX_ANDROID_KEYSTORE_PASSWORD",
+			"CENTFOX_ANDROID_KEY_ALIAS",
+			"CENTFOX_ANDROID_KEY_PASSWORD",
 		]) {
 			expect(prepare.env[name]).toBe(`${"$"}{{ secrets.${name} }}`);
 		}
 		expect(steps.find((step) => step.uses === "gradle/actions/setup-gradle@v4").with["cache-disabled"]).toBe(true);
 		expect(steps[index("Test Android host logic")].run).toContain(":shared:testAndroidHostTest");
 		expect(steps[index("Build signed Android release APK")].run).toContain(
-			"-PastraviaSplitApks=true :androidApp:assembleRelease",
+			"-PcentfoxSplitApks=true :androidApp:assembleRelease",
 		);
 		expect(steps[index("Verify and name signed Android APK")].run).toContain('apksigner" verify');
-		expect(steps[index("Upload signed Android APK")].with.path).toBe("$" + "{{ env.ASTRAVIA_ANDROID_APK_PATH }}");
+		expect(steps[index("Upload signed Android APK")].with.path).toBe("$" + "{{ env.CENTFOX_ANDROID_APK_PATH }}");
 		const publish = steps[index("Add Android APK to GitHub Release")];
 		expect(publish.env.RELEASE_VERSION).toBe("$" + "{{ needs.prepare.outputs.release-version }}");
 		expect(publish.run).toContain("publish-github-installers.mjs --platform android");
@@ -127,15 +127,15 @@ describe("Mobile release workflow contracts", () => {
 		);
 		expect(gradle).toContain('signingConfig = signingConfigs.getByName("release")');
 		expect(gradle).toContain('it.name == "preReleaseBuild"');
-		expect(gradle).toContain("dependsOn(validateAstraviaReleaseSigning)");
-		expect(gradle).toContain('providers.gradleProperty("astraviaAndroidVersionName")');
-		expect(gradle).toContain('providers.gradleProperty("astraviaAndroidVersionCode")');
-		expect(gradle).toContain('include(providers.gradleProperty("astraviaAndroidAbi").get())');
+		expect(gradle).toContain("dependsOn(validateCentfoxReleaseSigning)");
+		expect(gradle).toContain('providers.gradleProperty("centfoxAndroidVersionName")');
+		expect(gradle).toContain('providers.gradleProperty("centfoxAndroidVersionCode")');
+		expect(gradle).toContain('include(providers.gradleProperty("centfoxAndroidAbi").get())');
 		expect(
 			readFileSync(join(import.meta.dirname, "../../apps/mobile/client-android/gradle.properties"), "utf8"),
-		).toMatch(/^astraviaAndroidAbi=arm64-v8a\r?$/m);
-		expect(gradle).toContain('providers.gradleProperty("astraviaSplitApks").orElse("false")');
-		expect(gradle).not.toContain("ASTRAVIA_ANDROID_VERSION_NAME");
+		).toMatch(/^centfoxAndroidAbi=arm64-v8a\r?$/m);
+		expect(gradle).toContain('providers.gradleProperty("centfoxSplitApks").orElse("false")');
+		expect(gradle).not.toContain("CENTFOX_ANDROID_VERSION_NAME");
 	});
 
 	it("uploads mobile installers to the stable client-mobile prefix", () => {

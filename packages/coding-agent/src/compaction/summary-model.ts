@@ -1,4 +1,4 @@
-import type { Api, Model } from "@astravia/ai";
+import type { Api, Model } from "@centfox/ai";
 
 /**
  * 压缩摘要模型分级：宿主可注入「主模型 → 摘要模型」解析，让摘要生成跑在

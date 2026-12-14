@@ -63,22 +63,22 @@ export function initPluginProject(input: InitPluginInput): InitPluginResult {
 			private: true,
 			type: "module",
 			scripts: {
-				dev: "astravia-plugin dev",
+				dev: "centfox-plugin dev",
 				build: "vite build",
 				check: "tsc --noEmit",
-				pack: "astravia-plugin pack",
-				validate: "astravia-plugin validate",
-				docs: "astravia-plugin-cli docs",
-				// 一条命令走完「构建 → 打包 → 装进正在运行的 Astravia」。
-				"install:astravia": "vite build && astravia-plugin pack && astravia-plugin-cli add .",
+				pack: "centfox-plugin pack",
+				validate: "centfox-plugin validate",
+				docs: "centfox-plugin-cli docs",
+				// 一条命令走完「构建 → 打包 → 装进正在运行的 Centfox」。
+				"install:centfox": "vite build && centfox-plugin pack && centfox-plugin-cli add .",
 			},
 			devDependencies: {
 				"@tailwindcss/vite": "^4.1.12",
 				"@types/react": "^19.1.1",
 				"@types/react-dom": "^19.1.1",
-				"@astravia-org/plugin-cli": "^0.1.1",
-				"@astravia-org/plugin-sdk": input.sdkRange ?? DEFAULT_SDK_RANGE,
-				"@astravia-org/plugin-vite": input.viteRange ?? DEFAULT_VITE_RANGE,
+				"@centfox-org/plugin-cli": "^0.1.1",
+				"@centfox-org/plugin-sdk": input.sdkRange ?? DEFAULT_SDK_RANGE,
+				"@centfox-org/plugin-vite": input.viteRange ?? DEFAULT_VITE_RANGE,
 				react: "19.1.1",
 				"react-dom": "19.1.1",
 				tailwindcss: "^4.1.12",
@@ -102,13 +102,13 @@ export function initPluginProject(input: InitPluginInput): InitPluginResult {
 			include: ["src/**/*.ts", "src/**/*.tsx"],
 		}),
 		"vite.config.ts": `import tailwindcss from "@tailwindcss/vite";
-import { astraviaPluginFederation } from "@astravia-org/plugin-vite";
+import { centfoxPluginFederation } from "@centfox-org/plugin-vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
 	plugins: [
 		tailwindcss(),
-		astraviaPluginFederation({
+		centfoxPluginFederation({
 			name: "${remote}",
 			entry: "./src/index.tsx",
 		}),
@@ -116,13 +116,13 @@ export default defineConfig({
 	esbuild: { jsx: "automatic", jsxImportSource: "react" },
 });
 `,
-		"src/index.tsx": `import { definePlugin } from "@astravia-org/plugin-sdk";
+		"src/index.tsx": `import { definePlugin } from "@centfox-org/plugin-sdk";
 // Tailwind pipeline only — business CSS here would leak into the host page.
 import "./style.css";
 
 export default definePlugin({
 	activate(ctx) {
-		// Read the manual before adding contributions: npx astravia-plugin-cli docs
+		// Read the manual before adding contributions: npx centfox-plugin-cli docs
 		void ctx;
 	},
 });
@@ -178,7 +178,7 @@ export function refreshAgentsGuide(targetDir: string, options: RefreshGuideOptio
 	const root = resolve(targetDir);
 	const file = join(root, "AGENTS.md");
 	const manifestPath = join(root, "plugin.json");
-	const hubManifestPath = join(root, ".astravia", "marketplace.json");
+	const hubManifestPath = join(root, ".centfox", "marketplace.json");
 
 	let kind: "plugin" | "hub";
 	let content: string;
@@ -214,7 +214,7 @@ function assertSafeToOverwrite(file: string, force: boolean): void {
 	if (force || !existsSync(file)) return;
 	if (readAgentsGuideRevision(readFileSync(file, "utf8")) !== undefined) return;
 	throw new Error(
-		`${file} has no astravia-guide-revision marker, so it looks hand-written rather than scaffolded. ` +
+		`${file} has no centfox-guide-revision marker, so it looks hand-written rather than scaffolded. ` +
 			"Refusing to overwrite it. Review the new template with `--dry-run`, merge what you want by hand, " +
 			"or pass `--force` to replace the file.",
 	);
@@ -268,7 +268,7 @@ export interface InitHubInput {
 	/** 市场名（slug）。 */
 	readonly name: string;
 	readonly repository: string;
-	/** 本市场的能力所支持的最老 Astravia 版本。 */
+	/** 本市场的能力所支持的最老 Centfox 版本。 */
 	readonly minAppVersion: string;
 }
 
@@ -297,7 +297,7 @@ export function initHubRepository(input: InitHubInput): InitHubResult {
 	}
 
 	const root = resolve(input.targetDir);
-	const manifestRelativePath = join(".astravia", "marketplace.json");
+	const manifestRelativePath = join(".centfox", "marketplace.json");
 	if (existsSync(join(root, manifestRelativePath))) {
 		throw new Error(`Refusing to overwrite an existing marketplace at ${root}`);
 	}

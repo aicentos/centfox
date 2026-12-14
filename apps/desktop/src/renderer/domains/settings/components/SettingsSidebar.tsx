@@ -1,4 +1,4 @@
-import { SettingsSidebarView } from "@astravia-org/theme-ui/settings";
+import { SettingsSidebarView } from "@centfox-org/theme-ui/settings";
 import { markSettingsTabSwitch } from "./settings-tab-perf";
 import { prefetchSettingsTab } from "./settings-tab-loaders";
 import type { SettingsPageModel } from "./types";

@@ -1,4 +1,4 @@
-import { NotificationMessageListView } from "@astravia-org/theme-ui/sidebar/NotificationMessageListView";
+import { NotificationMessageListView } from "@centfox-org/theme-ui/sidebar/NotificationMessageListView";
 import { useNotificationMessageListModel } from "./useNotificationMessageListModel";
 
 /** 通知列表：数据与动作来自模型，呈现由主题层负责。 */

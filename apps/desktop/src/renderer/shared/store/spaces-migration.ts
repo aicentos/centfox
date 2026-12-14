@@ -12,7 +12,7 @@ import {
 } from "./spaces";
 
 /** 旧版（自研分组）配置的存储键；只用于一次性迁移。 */
-const LEGACY_WORKSPACES_KEY = "astravia-desktop-workspaces";
+const LEGACY_WORKSPACES_KEY = "centfox-desktop-workspaces";
 
 interface LegacyWorkspaceState {
 	groups?: { id: string; name: string; icon?: string }[];

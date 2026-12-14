@@ -1,4 +1,4 @@
-import type { RuntimeSessionAccess, SessionHistoryInfo } from "@astravia/runtime-core";
+import type { RuntimeSessionAccess, SessionHistoryInfo } from "@centfox/runtime-core";
 
 export interface DesktopSessionHistoryInfo extends SessionHistoryInfo {
 	readonly access: RuntimeSessionAccess;

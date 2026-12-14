@@ -1,1 +1,1 @@
-export { PageHeaderSidebarTrigger } from "@astravia-org/theme-ui/app-shell/PageHeaderSidebarTrigger";
+export { PageHeaderSidebarTrigger } from "@centfox-org/theme-ui/app-shell/PageHeaderSidebarTrigger";

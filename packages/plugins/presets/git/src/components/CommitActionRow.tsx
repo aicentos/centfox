@@ -1,4 +1,4 @@
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@astravia-org/ui";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@centfox-org/ui";
 import { ChevronIcon, CommitIcon } from "./icons";
 
 export interface CommitActionExtra {
@@ -65,7 +65,7 @@ export function CommitActionRow({
 						<ChevronIcon className="h-3.5 w-3.5" />
 					</button>
 				</DropdownMenuTrigger>
-				<DropdownMenuContent align="end" data-astravia-plugin-root="git">
+				<DropdownMenuContent align="end" data-centfox-plugin-root="git">
 					{extras.map((extra) => (
 						<DropdownMenuItem key={extra.id} disabled={extra.disabled} onSelect={extra.onSelect}>
 							{extra.label}

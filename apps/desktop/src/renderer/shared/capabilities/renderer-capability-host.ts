@@ -2,13 +2,13 @@ import {
 	CapabilityAccessController,
 	CapabilityHub,
 	type CapabilityProviderBinding,
-} from "@astravia/capability-runtime";
+} from "@centfox/capability-runtime";
 import type {
 	CapabilityAccessHandle,
 	CapabilityAccessSessionFactory,
 	CapabilityAccessSessionOptions,
 	Disposable,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 
 export class RendererCapabilityHost implements CapabilityAccessSessionFactory {
 	private readonly hub = new CapabilityHub();

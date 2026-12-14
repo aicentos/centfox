@@ -1,12 +1,12 @@
-import type { ThinkingLevel } from "@astravia/agent-core";
-import type { Api, Model } from "@astravia/ai";
-import type { EcosystemHookAdapterFactory } from "@astravia/ecosystem-adapter";
+import type { ThinkingLevel } from "@centfox/agent-core";
+import type { Api, Model } from "@centfox/ai";
+import type { EcosystemHookAdapterFactory } from "@centfox/ecosystem-adapter";
 import type {
 	RuntimeObservationHubIssue,
 	RuntimeObservationPort,
 	RuntimeObservationRouteOptions,
-} from "@astravia/runtime-core";
-import type { RuntimeTracer } from "@astravia/runtime-telemetry";
+} from "@centfox/runtime-core";
+import type { RuntimeTracer } from "@centfox/runtime-telemetry";
 import type {
 	AgentPluginContinuationInvoker,
 	AgentPluginRuntimeConfig,

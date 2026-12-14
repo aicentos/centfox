@@ -1,1 +1,1 @@
-export { Button, buttonVariants } from "@astravia-org/ui/button";
+export { Button, buttonVariants } from "@centfox-org/ui/button";

@@ -1,4 +1,4 @@
-import { Input, cn } from "@astravia-org/ui";
+import { Input, cn } from "@centfox-org/ui";
 import type { JSX } from "react";
 
 export interface PresetProviderModelRowView {

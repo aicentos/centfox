@@ -45,7 +45,7 @@ describe("resolveSkillOrigin（来源按「谁装的」判定）", () => {
 				manifestEntry: { source: "market" },
 				scannedSource: "path",
 			}),
-		).toEqual({ source: "builtin", provenance: { kind: "builtin", providerId: "astravia" } });
+		).toEqual({ source: "builtin", provenance: { kind: "builtin", providerId: "centfox" } });
 
 		expect(
 			resolveSkillOrigin({
@@ -72,7 +72,7 @@ describe("resolveSkillOrigin（来源按「谁装的」判定）", () => {
 });
 
 describe("findOwningMarketPackageEntry", () => {
-	const base = "/home/me/.astravia/skills";
+	const base = "/home/me/.centfox/skills";
 	const manifest = {
 		"mattpocock-skills": { enabled: true, source: "market" },
 		"my-own-pack": { enabled: true, source: "custom" },
@@ -105,8 +105,8 @@ describe("findOwningMarketPackageEntry", () => {
 	it("Windows 路径分隔符也能认出来", () => {
 		expect(
 			findOwningMarketPackageEntry(
-				"C:\\Users\\me\\.astravia\\skills\\mattpocock-skills\\references\\a\\SKILL.md",
-				"C:\\Users\\me\\.astravia\\skills",
+				"C:\\Users\\me\\.centfox\\skills\\mattpocock-skills\\references\\a\\SKILL.md",
+				"C:\\Users\\me\\.centfox\\skills",
 				manifest,
 			),
 		).toEqual({ enabled: true, source: "market" });
@@ -114,7 +114,7 @@ describe("findOwningMarketPackageEntry", () => {
 });
 
 describe("classifyListedSkill（列表唯一的归属判定）", () => {
-	const base = "/home/me/.astravia/skills";
+	const base = "/home/me/.centfox/skills";
 	const manifest = {
 		"mattpocock-skills": { enabled: true, source: "market" },
 		"paused-pack": { enabled: false, source: "market" },

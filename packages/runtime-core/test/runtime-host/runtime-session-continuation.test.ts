@@ -1,4 +1,4 @@
-import type { UserMessage } from "@astravia/ai";
+import type { UserMessage } from "@centfox/ai";
 import { describe, expect, it } from "vitest";
 import { createSeededConversationDocument } from "../../src/conversation/index.js";
 import type { ConversationContinuedEvent, StoredConversation } from "../../src/kernel/index.js";

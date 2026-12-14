@@ -84,7 +84,7 @@ export function useSchedulerUpdateApprovalModel(): SchedulerUpdateApprovalModel 
 			return;
 		}
 		let cancelled = false;
-		void window.astravia.scheduler
+		void window.centfox.scheduler
 			.getTasks()
 			.then((listed) => {
 				if (cancelled) return;

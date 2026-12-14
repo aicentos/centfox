@@ -5,7 +5,7 @@ import { GitHeaderPanel } from "../src/components/HeaderStatusAction";
 import { setHeaderRepoCwd } from "../src/git/headerStatus";
 import { setGitCommand, setStorageApi, setUiApi } from "../src/git/runtime";
 
-vi.mock("@astravia-org/plugin-sdk", () => ({
+vi.mock("@centfox-org/plugin-sdk", () => ({
 	useTranslation: () => ({ t: (key: string) => key, locale: "en" }),
 }));
 

@@ -3,7 +3,7 @@ import { ComposerPluginActions } from "../../components/input-bar/ComposerPlugin
 import { TeamModelSelector } from "./TeamModelSelector";
 import { type InputSegment, isImagePath, parseInputSegments, segmentsToText } from "@shared/lib/input-tokens";
 import { persistBase64Images } from "@shared/lib/persist-input-images";
-import { pathBasename, toAstraviaFileUrl } from "@shared/lib/utils";
+import { pathBasename, toCentfoxFileUrl } from "@shared/lib/utils";
 import { filePreviewAtom } from "@shared/store/file-preview-atoms";
 import { appshotAttachmentAtom, browserCapturesAtom, pluginConversationOverrideAtom, promptAttachmentAtom } from "@shared/store/atoms";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
@@ -33,7 +33,7 @@ import { useExecutionModeSelectorModel } from "../../hooks/useExecutionModeSelec
 import type { TeamAttachmentViewModel, TeamChatActions, TeamComposerViewModel } from "./teamChatModel";
 import { agentAvatarUrl } from "@shared/agent-teams/agent-avatar";
 import {
-	ASTRAVIA_PATH_MIME,
+	CENTFOX_PATH_MIME,
 	type DropDragKind,
 	detectDropKind,
 	parseFileUriList,
@@ -235,7 +235,7 @@ export function TeamComposerConnector({
 				.map((attachment, index) => ({
 					path: attachment.path,
 					name: attachment.name,
-					url: toAstraviaFileUrl(attachment.path),
+					url: toCentfoxFileUrl(attachment.path),
 					label: t("inputBar.capsule.imageBadge", { index: index + 1 }),
 				})),
 		[model.attachments, t],
@@ -299,7 +299,7 @@ export function TeamComposerConnector({
 	const handleSendQueued = useCallback(
 		(itemId: string) => {
 			if (!queueRuntimeId) return;
-			void window.astravia.session.sendQueuedMessageNow(queueRuntimeId, itemId).catch((cause: unknown) => {
+			void window.centfox.session.sendQueuedMessageNow(queueRuntimeId, itemId).catch((cause: unknown) => {
 				console.warn("[agent-team] send queued message failed", { queueRuntimeId, itemId, cause });
 			});
 		},
@@ -377,7 +377,7 @@ export function TeamComposerConnector({
 		setDragKind(null);
 		if (!kind || !model.editorEnabled) return;
 		if (kind === "internal") {
-			const path = event.dataTransfer.getData(ASTRAVIA_PATH_MIME);
+			const path = event.dataTransfer.getData(CENTFOX_PATH_MIME);
 			if (path) actions.addAttachments([attachmentFromPath(path)]);
 			return;
 		}
@@ -389,7 +389,7 @@ export function TeamComposerConnector({
 			return;
 		}
 		const additions = files
-			.map((file) => window.astravia.fs.pathForFile(file))
+			.map((file) => window.centfox.fs.pathForFile(file))
 			.filter((path): path is string => Boolean(path))
 			.map(attachmentFromPath);
 		if (additions.length > 0) actions.addAttachments(additions);

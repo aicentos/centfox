@@ -1,4 +1,4 @@
-import type { RuntimeToolDefinition } from "@astravia/runtime-core/kernel";
+import type { RuntimeToolDefinition } from "@centfox/runtime-core/kernel";
 import { type Static, Type } from "@sinclair/typebox";
 import type { McpRuntimeToolDescriptor } from "./runtime-tool-synchronizer.js";
 

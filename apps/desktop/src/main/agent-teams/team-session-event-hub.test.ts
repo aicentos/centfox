@@ -1,6 +1,6 @@
-import type { TeamSessionDocument } from "@astravia/agent-team";
-import { createAssistantMessage } from "@astravia/ai";
-import type { RuntimeHost, RuntimeSessionExecutionObservation, SessionEvent } from "@astravia/runtime-core";
+import type { TeamSessionDocument } from "@centfox/agent-team";
+import { createAssistantMessage } from "@centfox/ai";
+import type { RuntimeHost, RuntimeSessionExecutionObservation, SessionEvent } from "@centfox/runtime-core";
 import { describe, expect, it, vi } from "vitest";
 import type { DesktopTeamSessionStreamEvent } from "../../preload/api-types/team-conversation-display.js";
 import { TeamSessionEventHub } from "./team-session-event-hub.js";

@@ -5,7 +5,7 @@
  * tool that queues a follow-up command to trigger reload.
  */
 
-import type { ExtensionAPI } from "@astravia/coding-agent";
+import type { ExtensionAPI } from "@centfox/coding-agent";
 import { Type } from "@sinclair/typebox";
 
 export default function (api: ExtensionAPI) {

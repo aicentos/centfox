@@ -1,6 +1,6 @@
-import { useThemeComponent } from "@astravia-org/theme-sdk";
-import { BatchTasksApprovalFrameView } from "@astravia-org/theme-ui/action-approval/BatchTasksApprovalFrameView";
-import { BatchTasksTaskApprovalView as ThemeBatchTasksTaskApprovalView } from "@astravia-org/theme-ui/action-approval/BatchTasksTaskApprovalView";
+import { useThemeComponent } from "@centfox-org/theme-sdk";
+import { BatchTasksApprovalFrameView } from "@centfox-org/theme-ui/action-approval/BatchTasksApprovalFrameView";
+import { BatchTasksTaskApprovalView as ThemeBatchTasksTaskApprovalView } from "@centfox-org/theme-ui/action-approval/BatchTasksTaskApprovalView";
 import type { BatchTasksTaskApprovalModel } from "./useBatchTasksTaskApprovalModel";
 
 export function BatchTasksTaskApprovalView(model: BatchTasksTaskApprovalModel): JSX.Element {

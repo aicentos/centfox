@@ -2,7 +2,7 @@ import type { ComponentType } from "react";
 import type { SidebarNavItemButton } from "./SidebarNavItemButton";
 import type { SidebarNavigationProps } from "./SidebarNavigation";
 
-declare module "@astravia-org/theme-sdk" {
+declare module "@centfox-org/theme-sdk" {
 	interface ThemeComponentRegistry {
 		readonly "sidebar.navItem"?: typeof SidebarNavItemButton;
 		readonly "sidebar.navigation"?: ComponentType<SidebarNavigationProps>;
@@ -19,7 +19,7 @@ export type {
 	SidebarNavItem,
 	SidebarProps,
 	SidebarRegionProps,
-} from "@astravia-org/theme-sdk/sidebar";
+} from "@centfox-org/theme-sdk/sidebar";
 export type { AddProjectMenuTriggerViewProps } from "./AddProjectMenuTriggerView";
 export { AddProjectMenuTriggerView } from "./AddProjectMenuTriggerView";
 export type {

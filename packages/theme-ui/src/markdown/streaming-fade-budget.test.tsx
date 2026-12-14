@@ -70,7 +70,7 @@ describe("淡入的预算门控", () => {
 		act(() => {
 			vi.advanceTimersByTime(250);
 		});
-		expect(view.container.querySelectorAll("astravia-reveal").length).toBe(0);
+		expect(view.container.querySelectorAll("centfox-reveal").length).toBe(0);
 		// 正文仍然完整渲染。
 		expect(view.container.textContent).toContain("诊断记录。");
 		dispose(view);
@@ -90,7 +90,7 @@ describe("淡入的预算门控", () => {
 			vi.advanceTimersByTime(250);
 		});
 		// 跨过预算后不产生淡入包裹，避免绕过降频逐次重解析。
-		expect(view.container.querySelectorAll("astravia-reveal").length).toBe(0);
+		expect(view.container.querySelectorAll("centfox-reveal").length).toBe(0);
 		expect(view.container.textContent).toContain("诊断记录。");
 		dispose(view);
 	});

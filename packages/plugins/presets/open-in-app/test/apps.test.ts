@@ -1,4 +1,4 @@
-import type { PluginExternalApplication } from "@astravia-org/plugin-sdk";
+import type { PluginExternalApplication } from "@centfox-org/plugin-sdk";
 import { describe, expect, it } from "vitest";
 import { KIND_ICON, MAX_MENU_ITEMS, isOpenableCwd, labelKeyFor, sortForMenu } from "../src/apps";
 

@@ -67,7 +67,7 @@ describe("PasteImagePlugin", () => {
 		mocks.insertInputParts.mockClear();
 		mocks.pathForFile.mockReset();
 		mocks.pathForFile.mockReturnValue("");
-		Object.defineProperty(window, "astravia", {
+		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: {
 				clipboard: { pasteUserMessage: mocks.pasteUserMessage },
@@ -120,7 +120,7 @@ describe("PasteImagePlugin", () => {
 		);
 	});
 
-	it("persists non-Astravia image files through the fallback and inserts all paths as one batch", async () => {
+	it("persists non-Centfox image files through the fallback and inserts all paths as one batch", async () => {
 		render(<PasteImagePlugin />);
 		const preventDefault = vi.fn();
 		const nativeFile = new File([new Uint8Array([9])], "native.png", { type: "image/png" });

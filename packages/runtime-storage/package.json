@@ -1,7 +1,7 @@
 {
-	"name": "@astravia/runtime-storage",
+	"name": "@centfox/runtime-storage",
 	"version": "0.0.1",
-	"description": "Platform-neutral conversation storage contracts and schemas for Astravia runtimes",
+	"description": "Platform-neutral conversation storage contracts and schemas for Centfox runtimes",
 	"type": "module",
 	"main": "./dist/index.js",
 	"types": "./dist/index.d.ts",
@@ -23,7 +23,7 @@
 	},
 	"dependencies": {
 		"@sinclair/typebox": "^0.34.41",
-		"@astravia/runtime-core": "workspace:*"
+		"@centfox/runtime-core": "workspace:*"
 	},
 	"devDependencies": {
 		"typescript": "^5.9.2",

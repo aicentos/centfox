@@ -10,15 +10,15 @@ import {
 	type TeamSessionDocument,
 	type TeamWorkItem,
 	teamMemberResultMessageId,
-} from "@astravia/agent-team";
-import { type AssistantMessage, isAIError } from "@astravia/ai";
+} from "@centfox/agent-team";
+import { type AssistantMessage, isAIError } from "@centfox/ai";
 import {
 	type HistoryEntry,
 	type PromptAttachmentRef,
 	type RuntimeHost,
 	readRuntimeFailure,
 	runtimeFailureFromError,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 import { getAppLogger } from "../logger.js";
 import type { TeamCollaborationStore } from "./team-collaboration-store.js";
 import { findTeamAttemptFailure, findTeamAttemptResult, isTeamAttemptFinalResult } from "./team-member-result.js";

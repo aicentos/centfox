@@ -1,4 +1,4 @@
-import { ButtonGroup, ButtonGroupItem } from "@astravia-org/ui/button-group";
+import { ButtonGroup, ButtonGroupItem } from "@centfox-org/ui/button-group";
 import { useCallback, useEffect, useRef, type JSX, type RefObject } from "react";
 import { detectKbdPlatform, resolveKbdKeys } from "../shared/kbd-keys";
 import { Kbd } from "../shared/Kbd";

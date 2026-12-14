@@ -1,4 +1,4 @@
-﻿import type { Message } from "@astravia/ai";
+﻿import type { Message } from "@centfox/ai";
 import type {
 	CodingAgentPlanReviewRequest,
 	CodingAgentPlanReviewResult,
@@ -6,14 +6,14 @@ import type {
 	CodingAgentQuestionResult,
 	CodingAgentSandboxAuthorizationDecision,
 	CodingAgentSandboxAuthorizationFunctionRequest,
-} from "@astravia/coding-agent/function-extensions";
-import type { ConversationScenario } from "@astravia/coding-agent/profile";
+} from "@centfox/coding-agent/function-extensions";
+import type { ConversationScenario } from "@centfox/coding-agent/profile";
 import type {
 	CodingAgentGoalSnapshot,
 	CodingAgentGoalState,
 	CodingAgentPermissionMode,
 	CodingAgentPlanModeState,
-} from "@astravia/coding-agent/session-extensions";
+} from "@centfox/coding-agent/session-extensions";
 import type {
 	HistoryEntry,
 	ProjectInfo,
@@ -27,7 +27,7 @@ import type {
 	SessionExecutionMode,
 	SessionStateSnapshot,
 	SettingsPatch,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 import type { HistoryCursor, HistoryDelta } from "../../shared/history-delta.js";
 import type { DesktopMcpAppResourceRead, DesktopMcpAppSurface, DesktopMcpAppToolCall } from "../../shared/mcp-app.js";
 import type {
@@ -314,13 +314,13 @@ export interface DesktopSessionApi {
 	): () => void;
 	/**
 	 * 清空默认「对话」或 Claw 项目的全部会话（保留产物），按 scope 分流（物理 cwd 分家）：
-	 * - "conversation"：清桌面「对话」cwd 的 .astravia/sessions
-	 * - "claw"：清 IM cwd 的 .astravia/sessions
+	 * - "conversation"：清桌面「对话」cwd 的 .centfox/sessions
+	 * - "claw"：清 IM cwd 的 .centfox/sessions
 	 * 主进程会先 dispose 本 scope 涉及的 session handle；若该 scope 仍有运行中的会话则抛错拒绝。
 	 */
 	clearDefaultConversation(scope: "conversation" | "claw"): Promise<void>;
 	/**
-	 * 清空默认「对话」或 Claw 项目 cwd 下的产物文件（保留 .astravia 目录，会话不受影响）。
+	 * 清空默认「对话」或 Claw 项目 cwd 下的产物文件（保留 .centfox 目录，会话不受影响）。
 	 */
 	clearDefaultArtifacts(scope: "conversation" | "claw"): Promise<void>;
 	/**

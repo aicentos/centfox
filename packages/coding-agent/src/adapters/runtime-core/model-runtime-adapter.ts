@@ -1,5 +1,5 @@
-import type { Api, Model } from "@astravia/ai";
-import type { RuntimeModelCatalog, RuntimeModelCredentialResolver } from "@astravia/runtime-core";
+import type { Api, Model } from "@centfox/ai";
+import type { RuntimeModelCatalog, RuntimeModelCredentialResolver } from "@centfox/runtime-core";
 import type { CodingAgentRuntimeModelSource } from "../../runtime-contracts/index.js";
 
 export type { CodingAgentRuntimeModelSource } from "../../runtime-contracts/index.js";

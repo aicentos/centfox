@@ -92,7 +92,7 @@ API 扩展，可作为第二阶段。
 | `fb6bfdfb7` | plugin-git 版本 0.7.0 |
 
 本地状态：`已对齐`。实现见 ADR-0211：非 Git 目录（SVN 检出、普通文件夹）在数据目录
-`~/.astravia/turn-snapshots/` 下开一个影子仓库作为快照存储，diff、逐文件撤回、逐行留言与
+`~/.centfox/turn-snapshots/` 下开一个影子仓库作为快照存储，diff、逐文件撤回、逐行留言与
 Git 仓库走同一套逻辑；设置 → 存储空间列出这些影子仓库，清理后下一轮自动重建。
 项目自己的标签卡显隐仍按仓库判断（`presets/git/src/git/tab-visibility.ts`），两者不冲突：
 审阅走对话消息下方的轮次卡，面板入口不依赖标签卡。
@@ -153,5 +153,5 @@ TypeBox 投影只保留类型与 `required`，属性上的 `description` / `defa
 | 按需加载工具（只带核心工具 + 一行索引、用到再加载、可关闭） | 只有 MCP 这一半：`deferred-tool-search` + `mcpDeferred`。插件工具与低频内置扩展仍全量下发；模型调用帧没有「不下发但可执行」这一态；无设置开关、无会话内留存 | 部分 | ADR-0208 |
 | read 直接读 PDF（文本层 / 扫描页按图 / 拒图回退 OCR） | 工具层无 PDF 分支、无 PDF 依赖；仅 `media-protocol` 认得 PDF MIME 用于预览 | 缺失 | ADR-0209 |
 | 开会话不等 MCP；stdio 首次调用才启动；连接器可粘贴配置片段 | `supervisor.reconcileToEffectiveConfig` 对每个非 disabled 服务器无条件 `startServer` 并等待全部握手 | 缺失 | ADR-0210 |
-| 对话里说「做个插件」起工程并装好 | plugin-workbench 预设 + `astravia plugin` CLI 已具备脚手架能力（本仓库侧） | 已对齐（需真机确认装配） | — |
+| 对话里说「做个插件」起工程并装好 | plugin-workbench 预设 + `centfox plugin` CLI 已具备脚手架能力（本仓库侧） | 已对齐（需真机确认装配） | — |
 | 优化提示词默认参考当前对话 | 本轮已补：舞台内 `useConversationMessages()` 取最近 6 条、每条 600 字、总量 2400 字，默认开启、可关 | 已对齐 | — |

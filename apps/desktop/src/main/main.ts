@@ -3,7 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { URL } from "node:url";
-import { ASTRAVIA_HOME_ENV, getAstraviaHomePath } from "@astravia/action-rpc";
+import { CENTFOX_HOME_ENV, getCentfoxHomePath } from "@centfox/action-rpc";
 import { app, type BrowserWindow, dialog, ipcMain, nativeTheme, protocol, session, shell } from "electron";
 import type { ExternalApplicationKind } from "../preload/api-types/system.js";
 import { resolveAppUserModelId } from "../shared/app-icon.js";
@@ -31,7 +31,7 @@ import { parseOcrCliCommand, runOcrCliCommand } from "./cli/ocr-command.js";
 import { parsePdfCliCommand, runPdfCliCommand } from "./cli/pdf-command.js";
 import type { CloudMainHandle } from "./cloud/index.js";
 import { prewarmConversationOwnership } from "./conversations/desktop-conversation-service.js";
-import { ensureAstraviaCommandShim, ensureDevAstraviaCliShim, ensureDevCliShim } from "./dev-cli-shim.js";
+import { ensureCentfoxCommandShim, ensureDevCentfoxCliShim, ensureDevCliShim } from "./dev-cli-shim.js";
 import {
 	getDiagnosticsLogPath,
 	installChromiumFetchForMain,
@@ -44,7 +44,7 @@ import { fixPath } from "./fix-path.js";
 import { initAppLanguage } from "./i18n/index.js";
 import { getImHost } from "./im-host/index.js";
 import { syncAppshotGesture } from "./ipc/appshot.js";
-import { persistAstraviaCliPaths } from "./ipc/fs.js";
+import { persistCentfoxCliPaths } from "./ipc/fs.js";
 import { registerI18nIpc } from "./ipc/i18n.js";
 import {
 	type IpcTeardown,
@@ -122,7 +122,7 @@ configureRemoteVideoEncoding(app.commandLine, process.platform, process.versions
 // RuntimeManager.applyEnv() 与 coding-agent 的 bash 执行。详见 fix-path.ts。
 fixPath();
 
-const PROTOCOL = "astravia";
+const PROTOCOL = "centfox";
 // AppUserModelID 定义在 shared/app-icon：图标服务绑定窗口时用的是同一份。
 // 三处（打包 appId、安装器、窗口绑定）不一致时任务栏会把同一个应用当成两个。
 // registerSchemesAsPrivileged 整个进程只能调用一次且须在 ready 前：
@@ -137,7 +137,7 @@ protocol.registerSchemesAsPrivileged([
 const isMac = process.platform === "darwin";
 const appRoot = app.isPackaged ? app.getAppPath() : process.cwd();
 const devMainEntryPath = join(appRoot, "dist/main/index.js");
-const packagedCliBinaryName = process.platform === "win32" ? "astravia.exe" : "astravia";
+const packagedCliBinaryName = process.platform === "win32" ? "centfox.exe" : "centfox";
 const packagedCliPlatformTag = `${process.platform}-${process.arch}`;
 const packagedCliAppPath = join(process.resourcesPath, "cli-app", "bin", packagedCliPlatformTag, packagedCliBinaryName);
 // Command-specific parsers run before the top-level help parser so commands
@@ -150,7 +150,7 @@ const helpCliCommand =
 		? parseHelpCliCommand(process.argv)
 		: null;
 // `--agent-rpc` is the IM sidecar's discriminator: when present we
-// short-circuit into @astravia/coding-agent's main and skip every UI/IPC
+// short-circuit into @centfox/coding-agent's main and skip every UI/IPC
 // bring-up below. See cli/agent-rpc-command.ts for the full rationale.
 const agentRpcArgs =
 	pdfCliCommand === null && ocrCliCommand === null && actionCliCommand === null && helpCliCommand === null
@@ -221,22 +221,22 @@ const DEFAULT_REMOTE_RELAY_BASE_URL = "wss://relay.flowerwine.dpdns.org";
 const rendererCdp = configureRendererCdp({
 	isCliMode,
 	isPackaged: app.isPackaged,
-	devServerUrl: process.env.ASTRAVIA_DESKTOP_DEV_URL,
-	portValue: process.env.ASTRAVIA_DEBUG_CDP_PORT,
+	devServerUrl: process.env.CENTFOX_DESKTOP_DEV_URL,
+	portValue: process.env.CENTFOX_DEBUG_CDP_PORT,
 });
-process.env[ASTRAVIA_HOME_ENV] = getAstraviaHomePath();
+process.env[CENTFOX_HOME_ENV] = getCentfoxHomePath();
 
 if (isCliMode) {
 	const cliUserDataDir =
 		ocrCliCommand !== null
-			? "astravia-ocr-cli"
+			? "centfox-ocr-cli"
 			: pdfCliCommand !== null
-				? "astravia-pdf-cli"
+				? "centfox-pdf-cli"
 				: actionCliCommand !== null
-					? `astravia-action-cli-${process.pid}`
+					? `centfox-action-cli-${process.pid}`
 					: helpCliCommand !== null
-						? `astravia-help-cli-${process.pid}`
-						: `astravia-agent-rpc-${process.pid}`;
+						? `centfox-help-cli-${process.pid}`
+						: `centfox-agent-rpc-${process.pid}`;
 	app.setPath("userData", join(tmpdir(), cliUserDataDir));
 	app.commandLine.appendSwitch("disable-gpu");
 	app.commandLine.appendSwitch("disable-gpu-shader-disk-cache");
@@ -263,7 +263,7 @@ if (isCliMode) {
 
 // app 名字必须在任何 safeStorage 调用之前固定，且开发态与打包版取同一个值：
 // safeStorage 按 app 名字定位主密钥，名字分叉会让两侧各持一把密钥，
-// 共享 ~/.astravia 时表现为凭据"丢失"并互相覆盖（见 shared/app-identity.ts）。
+// 共享 ~/.centfox 时表现为凭据"丢失"并互相覆盖（见 shared/app-identity.ts）。
 app.name = APP_RUNTIME_NAME;
 
 let ipcTeardown: IpcTeardown | undefined;
@@ -279,7 +279,7 @@ function ensureAppMonitorInitialized(): Promise<void> {
 
 function attachMainWindowLifecycle(mainWindow: BrowserWindow): void {
 	const sendWindowMaximizedChanged = () => {
-		mainWindow.webContents.send("astravia:window:maximized-changed", mainWindow.isMaximized());
+		mainWindow.webContents.send("centfox:window:maximized-changed", mainWindow.isMaximized());
 	};
 	mainWindow.on("maximize", sendWindowMaximizedChanged);
 	mainWindow.on("unmaximize", sendWindowMaximizedChanged);
@@ -287,7 +287,7 @@ function attachMainWindowLifecycle(mainWindow: BrowserWindow): void {
 	// 全屏不进最大化事件序列（macOS 上两者完全独立），需要单独广播，
 	// 否则宿主标签栏的全屏切换按钮无法跟着系统行为（Esc / 绿灯）同步状态。
 	const sendWindowFullScreenChanged = () => {
-		mainWindow.webContents.send("astravia:window:full-screen-changed", mainWindow.isFullScreen());
+		mainWindow.webContents.send("centfox:window:full-screen-changed", mainWindow.isFullScreen());
 	};
 	mainWindow.on("enter-full-screen", sendWindowFullScreenChanged);
 	mainWindow.on("leave-full-screen", sendWindowFullScreenChanged);
@@ -340,13 +340,13 @@ if (!isCliMode) {
 	}
 }
 
-// 云服务模块句柄：lite 构建（ASTRAVIA_CLOUD_ENABLED=false）恒为 null。
+// 云服务模块句柄：lite 构建（CENTFOX_CLOUD_ENABLED=false）恒为 null。
 let cloudMain: CloudMainHandle | null = null;
 
 function handleProtocolUrl(rawUrl: string): void {
 	try {
 		const parsed = new URL(rawUrl);
-		// OAuth 回调（astravia://oauth/callback）由 cloud 模块处理；
+		// OAuth 回调（centfox://oauth/callback）由 cloud 模块处理；
 		// lite 构建没有 cloud 模块，深链直接忽略。
 		cloudMain?.handleProtocolUrl(parsed);
 	} catch {
@@ -375,7 +375,7 @@ app.on("open-url", (event, url) => {
 // 更新交棒后新进程可能在旧进程还没释放锁的时候就启动（Electron 在 shutdown 期间才
 // spawn relaunch 目标，Windows 看门狗还会自行拉起一次）。此时直接放弃会走 exit(0)
 // 静默消失，用户看到的是「点了重启，桌面没有应用」——所以只在更新重启时有限重试。
-const relaunchingAfterUpdate = !isCliMode && hasPendingUpdateRelaunch(getAstraviaHomePath());
+const relaunchingAfterUpdate = !isCliMode && hasPendingUpdateRelaunch(getCentfoxHomePath());
 startupTrace.mark("single-instance-lock-check-start");
 const gotSingleLock = isCliMode
 	? true
@@ -458,7 +458,7 @@ if (!gotSingleLock) {
 			// Privacy 在 socket 层拦截 Node 默认 fetch 对 192.168.x / 10.x
 			// 等私网地址的访问，OpenAI/Anthropic SDK 在这种情况下只能抛
 			// "Connection error."。必须复用主进程对话页同款的两步规避：
-			// 先触发 TCC 探针让 com.astravia.desktop 拿到 LAN 授权，再把
+			// 先触发 TCC 探针让 com.aicentos.centfox 拿到 LAN 授权，再把
 			// globalThis.fetch 换成 electron.net.fetch（Chromium 网络栈，
 			// 不被 LNP 拦截）。PDF / OCR CLI 不需要这条，因为它们不发
 			// 跨进程网络请求。
@@ -495,7 +495,7 @@ if (!gotSingleLock) {
 		const appLifecycle = registerAppLifecycleIpc();
 
 		// 必须放在 whenReady 之后：早于 ready 调用时主进程 bundle identity
-		// 尚未在 launchd/TCC 子系统注册，syscall 关联不到 com.astravia.desktop，
+		// 尚未在 launchd/TCC 子系统注册，syscall 关联不到 com.aicentos.centfox，
 		// 探针白发。
 		registerLocalNetworkAccess();
 
@@ -529,16 +529,16 @@ if (!gotSingleLock) {
 			},
 		});
 		startupTrace.mark("renderer-window-created");
-		const remoteDesktopTarget = process.env.ASTRAVIA_REMOTE_DESKTOP_SIGNALING_URL;
-		const remoteDesktopToken = process.env.ASTRAVIA_REMOTE_DESKTOP_PAIRING_TOKEN;
+		const remoteDesktopTarget = process.env.CENTFOX_REMOTE_DESKTOP_SIGNALING_URL;
+		const remoteDesktopToken = process.env.CENTFOX_REMOTE_DESKTOP_PAIRING_TOKEN;
 		if (remoteDesktopTarget && remoteDesktopToken) {
 			void startDesktopRemoteDesktopHost({
 				signalingUrl: remoteDesktopTarget,
 				pairingToken: remoteDesktopToken,
-				inputEnabled: process.env.ASTRAVIA_REMOTE_DESKTOP_INPUT_ENABLED === "true",
+				inputEnabled: process.env.CENTFOX_REMOTE_DESKTOP_INPUT_ENABLED === "true",
 				appRoot,
 				isPackaged: app.isPackaged,
-				devServerUrl: process.env.ASTRAVIA_DESKTOP_DEV_URL,
+				devServerUrl: process.env.CENTFOX_DESKTOP_DEV_URL,
 			}).catch((error: unknown) => {
 				mainLog.error("remote desktop host failed to start", error);
 			});
@@ -551,7 +551,7 @@ if (!gotSingleLock) {
 			if (mainWindow.isDestroyed()) return;
 			// 被安装器重启时应用不是活动应用（ShipIt 以守护进程身份拉起），
 			// 窗口 show() 出不来，用户以为没重启。仅这一种情况主动抢焦点。
-			if (consumePendingUpdateRelaunch(getAstraviaHomePath()) && isMac) {
+			if (consumePendingUpdateRelaunch(getCentfoxHomePath()) && isMac) {
 				app.focus({ steal: true });
 			}
 			// Windows: first ShowWindow may be swallowed by STARTUPINFO SW_HIDE
@@ -581,14 +581,14 @@ if (!gotSingleLock) {
 		if (!app.isPackaged) {
 			const appVersion = getAppVersion();
 			app.setAboutPanelOptions({
-				applicationName: "Astravia",
+				applicationName: "Centfox",
 				applicationVersion: appVersion,
 				version: "",
 			});
 		}
 
 		// Theme IPC
-		ipcMain.handle("astravia:theme:set", (_event, mode: string) => {
+		ipcMain.handle("centfox:theme:set", (_event, mode: string) => {
 			nativeTheme.themeSource = mode as "system" | "light" | "dark";
 			const mainWindow = getMainWindow();
 			if (mainWindow) {
@@ -597,7 +597,7 @@ if (!gotSingleLock) {
 			}
 		});
 
-		ipcMain.handle("astravia:theme:get-native", () => {
+		ipcMain.handle("centfox:theme:get-native", () => {
 			return {
 				source: nativeTheme.themeSource,
 				shouldUseDarkColors: nativeTheme.shouldUseDarkColors,
@@ -610,44 +610,44 @@ if (!gotSingleLock) {
 				if (!isMac) {
 					mainWindow.setBackgroundColor(nativeTheme.shouldUseDarkColors ? "#161616" : "#f5f5f7");
 				}
-				mainWindow.webContents.send("astravia:theme:native-changed", {
+				mainWindow.webContents.send("centfox:theme:native-changed", {
 					shouldUseDarkColors: nativeTheme.shouldUseDarkColors,
 				});
 			}
 		});
 
-		ipcMain.handle("astravia:shell:show-in-folder", async (_event, fullPath: string) => {
+		ipcMain.handle("centfox:shell:show-in-folder", async (_event, fullPath: string) => {
 			await shell.openPath(fullPath);
 		});
 
-		ipcMain.handle("astravia:shell:show-item-in-folder", (_event, fullPath: string) => {
+		ipcMain.handle("centfox:shell:show-item-in-folder", (_event, fullPath: string) => {
 			shell.showItemInFolder(fullPath);
 		});
 
-		ipcMain.handle("astravia:shell:open-external", async (_event, url: string) => {
+		ipcMain.handle("centfox:shell:open-external", async (_event, url: string) => {
 			await openExternalUrl(url);
 		});
 
-		ipcMain.handle("astravia:shell:list-external-applications", async (_event, targetPath: string | null) => {
+		ipcMain.handle("centfox:shell:list-external-applications", async (_event, targetPath: string | null) => {
 			return listExternalApplications(targetPath);
 		});
 
 		ipcMain.handle(
-			"astravia:shell:open-path-with-app",
+			"centfox:shell:open-path-with-app",
 			async (_event, targetPath: string | null, appId: string, kind: ExternalApplicationKind) => {
 				await openPathWithApplication(targetPath, appId, kind);
 			},
 		);
 
-		ipcMain.handle("astravia:shell:open-path-with-default-app", async (_event, targetPath: string) => {
+		ipcMain.handle("centfox:shell:open-path-with-default-app", async (_event, targetPath: string) => {
 			await openPathWithDefaultApplication(targetPath);
 		});
 
-		ipcMain.handle("astravia:window:minimize", () => {
+		ipcMain.handle("centfox:window:minimize", () => {
 			getMainWindow()?.minimize();
 		});
 
-		ipcMain.handle("astravia:window:maximize", () => {
+		ipcMain.handle("centfox:window:maximize", () => {
 			const mainWindow = getMainWindow();
 			if (mainWindow?.isMaximized()) {
 				mainWindow.unmaximize();
@@ -656,15 +656,15 @@ if (!gotSingleLock) {
 			}
 		});
 
-		ipcMain.handle("astravia:window:close", () => {
+		ipcMain.handle("centfox:window:close", () => {
 			getMainWindow()?.close();
 		});
 
-		ipcMain.handle("astravia:window:is-maximized", () => {
+		ipcMain.handle("centfox:window:is-maximized", () => {
 			return getMainWindow()?.isMaximized() ?? false;
 		});
 
-		ipcMain.handle("astravia:window:toggle-full-screen", () => {
+		ipcMain.handle("centfox:window:toggle-full-screen", () => {
 			const mainWindow = getMainWindow();
 			if (!mainWindow) return false;
 			const next = !mainWindow.isFullScreen();
@@ -672,11 +672,11 @@ if (!gotSingleLock) {
 			return next;
 		});
 
-		ipcMain.handle("astravia:window:is-full-screen", () => {
+		ipcMain.handle("centfox:window:is-full-screen", () => {
 			return getMainWindow()?.isFullScreen() ?? false;
 		});
 
-		ipcMain.handle("astravia:window:toggle-always-on-top", () => {
+		ipcMain.handle("centfox:window:toggle-always-on-top", () => {
 			const mainWindow = getMainWindow();
 			if (!mainWindow) return false;
 			const next = !mainWindow.isAlwaysOnTop();
@@ -684,7 +684,7 @@ if (!gotSingleLock) {
 			return next;
 		});
 
-		ipcMain.handle("astravia:window:is-always-on-top", () => {
+		ipcMain.handle("centfox:window:is-always-on-top", () => {
 			return getMainWindow()?.isAlwaysOnTop() ?? false;
 		});
 
@@ -692,7 +692,7 @@ if (!gotSingleLock) {
 		// 这里统一转给 ui-zoom-service，与设置页滑块共用同一个事实源（会落盘、会广播、
 		// 窗口还原/重新显示时重新套用）；不要在 Chromium 的 zoom level 上另存一份，
 		// 那份不会被持久化，最小化再恢复后就回到旧档位。
-		ipcMain.handle("astravia:window:zoom", async (_event, direction: unknown) => {
+		ipcMain.handle("centfox:window:zoom", async (_event, direction: unknown) => {
 			if (direction === "reset") return resetUiZoom();
 			return stepUiZoom(direction === "out" ? -1 : 1);
 		});
@@ -701,7 +701,7 @@ if (!gotSingleLock) {
 		// 供「移动UI预览」插件导出渲染图：iframe 内容跨源，渲染端画不出来，
 		// 只能由 Chromium 合成器整体截屏。返回保存路径，取消返回 null。
 		ipcMain.handle(
-			"astravia:window:capture-region",
+			"centfox:window:capture-region",
 			async (
 				event,
 				rect: { x: number; y: number; width: number; height: number },
@@ -725,25 +725,25 @@ if (!gotSingleLock) {
 			},
 		);
 
-		ipcMain.handle("astravia:tray:set-quit-behavior", (_event, hideToTray: boolean) => {
+		ipcMain.handle("centfox:tray:set-quit-behavior", (_event, hideToTray: boolean) => {
 			setHideToTrayOnClose(hideToTray);
 		});
 
-		ipcMain.handle("astravia:tray:get-quit-behavior", () => {
+		ipcMain.handle("centfox:tray:get-quit-behavior", () => {
 			return getHideToTrayOnClose();
 		});
 
-		ipcMain.handle("astravia:tray:set-tooltip", (_event, tooltip: string) => {
+		ipcMain.handle("centfox:tray:set-tooltip", (_event, tooltip: string) => {
 			getTray()?.setToolTip(tooltip);
 		});
 
 		// 注意：channel 名叫 auth 只是历史沿革，实际是通用的「用系统浏览器打开 URL」，
 		// 浏览器面板等非云功能也在用，因此留在宿主、不随 cloud 模块裁剪。
-		ipcMain.handle("astravia:auth:open-external", async (_event, url: string) => {
+		ipcMain.handle("centfox:auth:open-external", async (_event, url: string) => {
 			await openExternalUrl(url);
 		});
 
-		// Astravia 云服务（登录 / 订阅 / 远程模型）：构建期开关。lite 构建下该分支
+		// Centfox 云服务（登录 / 订阅 / 远程模型）：构建期开关。lite 构建下该分支
 		// 被常量折叠，整个 cloud chunk 不进产物。
 		if (isCloudBuildEnabled()) {
 			const { startCloudMain } = await import("./cloud/index.js");
@@ -757,24 +757,24 @@ if (!gotSingleLock) {
 		applyAppIcon();
 
 		// 默认「对话」项目目录：保证一直存在。
-		// 顺带把 in-tree session 目录（<cwd>/.astravia/sessions）也建好，
+		// 顺带把 in-tree session 目录（<cwd>/.centfox/sessions）也建好，
 		// 让默认项目走与批量项目一致的会话布局，避免设备相关的编码路径。
 		try {
-			await mkdir(join(getAstraviaHomePath(), "conversation", ".astravia", "sessions"), { recursive: true });
+			await mkdir(join(getCentfoxHomePath(), "conversation", ".centfox", "sessions"), { recursive: true });
 		} catch (err) {
 			mainLog.error("failed to ensure default conversation dir", err);
 		}
 		// im-gateway 独立 cwd：跟桌面「对话」物理分家。先把空目录建好，
 		// 这样 sidecar 启动前 desktop 的 Claw tab 也能正常 listSessions（拿到空列表）。
 		try {
-			await mkdir(join(getAstraviaHomePath(), "im-gateway", "conversation", ".astravia", "sessions"), {
+			await mkdir(join(getCentfoxHomePath(), "im-gateway", "conversation", ".centfox", "sessions"), {
 				recursive: true,
 			});
 		} catch (err) {
 			mainLog.error("failed to ensure im-gateway conversation dir", err);
 		}
 
-		// 托管运行时:首启从内置 vendor 拷贝 node/python 到 ~/.astravia/runtimes,
+		// 托管运行时:首启从内置 vendor 拷贝 node/python 到 ~/.centfox/runtimes,
 		// 再把它们 + 国内镜像源注入全局 process.env。必须早于 getImHost().bootstrap()——
 		// 快速应用已经存在的托管运行时路径；vendor seed、系统探测和 shim 修复放到
 		// 首帧之后执行，避免这些维护工作阻塞窗口出现。
@@ -798,28 +798,28 @@ if (!gotSingleLock) {
 			}
 
 			try {
-				let astraviaAppPath: string;
-				let astraviaCliPath: string;
+				let centfoxAppPath: string;
+				let centfoxCliPath: string;
 				if (app.isPackaged) {
-					astraviaAppPath = process.execPath;
-					astraviaCliPath = packagedCliAppPath;
+					centfoxAppPath = process.execPath;
+					centfoxCliPath = packagedCliAppPath;
 				} else {
-					astraviaAppPath = await ensureDevCliShim({
+					centfoxAppPath = await ensureDevCliShim({
 						appRoot,
 						electronPath: process.execPath,
 						mainEntryPath: devMainEntryPath,
 					});
-					astraviaCliPath = await ensureDevAstraviaCliShim({
+					centfoxCliPath = await ensureDevCentfoxCliShim({
 						appRoot,
 						cliAppRoot: join(appRoot, "..", "cli-host"),
 					});
 				}
-				process.env.ASTRAVIA_DESKTOP_EXE = astraviaAppPath;
-				process.env.ASTRAVIA_CLI_APP_PATH = astraviaCliPath;
-				await ensureAstraviaCommandShim(astraviaCliPath);
-				await persistAstraviaCliPaths({ astraviaAppPath, astraviaCliAppPath: astraviaCliPath });
+				process.env.CENTFOX_DESKTOP_EXE = centfoxAppPath;
+				process.env.CENTFOX_CLI_APP_PATH = centfoxCliPath;
+				await ensureCentfoxCommandShim(centfoxCliPath);
+				await persistCentfoxCliPaths({ centfoxAppPath, centfoxCliAppPath: centfoxCliPath });
 			} catch (err) {
-				mainLog.error("failed to install astravia CLI paths", err);
+				mainLog.error("failed to install centfox CLI paths", err);
 			}
 		};
 
@@ -835,8 +835,8 @@ if (!gotSingleLock) {
 		// 手机接入：这里只构造，不开端口、不连中继。restore() 读到已配对设备才会
 		// 真正启动，没有手机时桌面端零负担。
 		const remoteAccessManager = getDesktopRemoteAccessManager(
-			process.env.ASTRAVIA_REMOTE_RELAY_BASE_URL ?? DEFAULT_REMOTE_RELAY_BASE_URL,
-			process.env.ASTRAVIA_REMOTE_DESKTOP_SIGNALING_URL && process.env.ASTRAVIA_REMOTE_DESKTOP_PAIRING_TOKEN
+			process.env.CENTFOX_REMOTE_RELAY_BASE_URL ?? DEFAULT_REMOTE_RELAY_BASE_URL,
+			process.env.CENTFOX_REMOTE_DESKTOP_SIGNALING_URL && process.env.CENTFOX_REMOTE_DESKTOP_PAIRING_TOKEN
 				? undefined
 				: {
 						start: ({ relayBaseUrl, pairingId, desktopSecret, screenOnDemand }) =>
@@ -847,7 +847,7 @@ if (!gotSingleLock) {
 								screenOnDemand,
 								appRoot,
 								isPackaged: app.isPackaged,
-								devServerUrl: process.env.ASTRAVIA_DESKTOP_DEV_URL,
+								devServerUrl: process.env.CENTFOX_DESKTOP_DEV_URL,
 							}),
 					},
 			{

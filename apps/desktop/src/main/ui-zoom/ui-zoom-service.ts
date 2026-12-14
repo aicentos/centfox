@@ -13,9 +13,9 @@ import {
 } from "../../shared/ui-zoom.js";
 import { readConfigSync, updateDesktopConfig } from "../config/desktop-config-store.js";
 
-export const UI_ZOOM_CHANGED_CHANNEL = "astravia:ui-zoom:changed";
+export const UI_ZOOM_CHANGED_CHANNEL = "centfox:ui-zoom:changed";
 /** 快捷键触发的缩放：主窗口据此在右上角短暂提示当前档位（滑块拖动不触发）。 */
-export const UI_ZOOM_HUD_CHANNEL = "astravia:ui-zoom:hud";
+export const UI_ZOOM_HUD_CHANNEL = "centfox:ui-zoom:hud";
 
 let currentFactor: number | undefined;
 let mainContents: WebContents | undefined;

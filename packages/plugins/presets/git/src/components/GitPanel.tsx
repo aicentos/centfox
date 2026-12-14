@@ -1,6 +1,6 @@
-import { useActivityTab, useTranslation } from "@astravia-org/plugin-sdk";
-import { SegmentedControl } from "@astravia-org/theme-ui/plugin-ui";
-import { Button } from "@astravia-org/ui";
+import { useActivityTab, useTranslation } from "@centfox-org/plugin-sdk";
+import { SegmentedControl } from "@centfox-org/theme-ui/plugin-ui";
+import { Button } from "@centfox-org/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { countChanges, parseStatus } from "../git/parseStatus";
 import { initRepo, resolveRepoRoot, statusPorcelain } from "../git/run";

@@ -1,5 +1,5 @@
-import { StageDialogContent } from "@astravia-org/theme-ui/shared";
-import { toAstraviaFileUrl } from "@shared/lib/utils";
+import { StageDialogContent } from "@centfox-org/theme-ui/shared";
+import { toCentfoxFileUrl } from "@shared/lib/utils";
 import { Dialog } from "radix-ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -35,7 +35,7 @@ export function BrowserCaptureDialog({
 				artwork={
 					<img
 						className="max-h-[75vh] w-[min(60vw,900px)] max-w-full rounded-xl object-contain"
-						src={toAstraviaFileUrl(capture.imagePath)}
+						src={toCentfoxFileUrl(capture.imagePath)}
 						alt={t("browserCapture.preview")}
 					/>
 				}

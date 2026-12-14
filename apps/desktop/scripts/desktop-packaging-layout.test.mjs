@@ -5,7 +5,7 @@ import test from "node:test";
 import {
 	DESKTOP_BUILD_OUTPUTS,
 	DESKTOP_REQUIRED_SOURCE_FILES,
-	ASTRAVIA_PLUGIN_FILE_ASSOCIATION,
+	CENTFOX_PLUGIN_FILE_ASSOCIATION,
 } from "./desktop-packaging-layout.mjs";
 
 const desktopRoot = join(import.meta.dirname, "..");
@@ -29,12 +29,12 @@ test("required source entry points exist", () => {
 	}
 });
 
-test("packaged Desktop registers the dedicated Astravia plugin package type", () => {
-	assert.deepEqual(ASTRAVIA_PLUGIN_FILE_ASSOCIATION, {
-		ext: "astraviapkg",
-		name: "Astravia Plugin Package",
-		description: "Installable Astravia plugin package",
-		mimeType: "application/vnd.astravia.plugin+zip",
+test("packaged Desktop registers the dedicated Centfox plugin package type", () => {
+	assert.deepEqual(CENTFOX_PLUGIN_FILE_ASSOCIATION, {
+		ext: "centfoxpkg",
+		name: "Centfox Plugin Package",
+		description: "Installable Centfox plugin package",
+		mimeType: "application/vnd.centfox.plugin+zip",
 		role: "Editor",
 	});
 });

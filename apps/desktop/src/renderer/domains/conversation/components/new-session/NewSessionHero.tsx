@@ -1,11 +1,11 @@
 import { motion } from "motion/react";
 import { cn } from "@shared/lib/utils";
-import { useThemeComponent } from "@astravia-org/theme-sdk";
+import { useThemeComponent } from "@centfox-org/theme-sdk";
 import type {
 	NewSessionHeroIdentity,
 	NewSessionHeroProps,
-} from "@astravia-org/theme-ui";
-import { AgentAvatarView } from "@astravia-org/theme-ui/chat/AgentAvatarView";
+} from "@centfox-org/theme-ui";
+import { AgentAvatarView } from "@centfox-org/theme-ui/chat/AgentAvatarView";
 import { type CSSProperties, useRef } from "react";
 import { easeOut } from "./constants";
 import { GithubStarHeroLink } from "./GithubStarHeroLink";

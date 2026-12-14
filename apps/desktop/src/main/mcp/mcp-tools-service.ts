@@ -1,12 +1,12 @@
 import { join } from "node:path";
-import { getAstraviaHomePath } from "@astravia/action-rpc";
-import { MCP_DEFAULT_PROTOCOL_VERSION, type McpClientHandle, type McpServerConfig } from "@astravia/runtime-mcp";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
+import { MCP_DEFAULT_PROTOCOL_VERSION, type McpClientHandle, type McpServerConfig } from "@centfox/runtime-mcp";
 import {
 	createMcpClient,
 	FileMcpConfigSource,
 	FileMcpOAuthStateStore,
 	McpOAuthProvider,
-} from "@astravia/runtime-node/mcp";
+} from "@centfox/runtime-node/mcp";
 import type { McpAvailableTool, McpReferenceableServer } from "../../preload/api-types/mcp.js";
 import { ensureOpenMarketplaceManagedMcpRuntime } from "../abilities/open-marketplace/open-marketplace-mcp-runtime-host.js";
 import { DEFAULT_CONVERSATION_CWD } from "../config/desktop-config-store.js";
@@ -46,7 +46,7 @@ export class McpToolsService {
 			const initialized = await client.initialize({
 				protocolVersion: MCP_DEFAULT_PROTOCOL_VERSION,
 				capabilities: {},
-				clientInfo: { name: "astravia-tools-preview", version: "1.0.0" },
+				clientInfo: { name: "centfox-tools-preview", version: "1.0.0" },
 			});
 			if (!initialized.capabilities?.tools) return [];
 			const tools = new Map<string, McpAvailableTool>();
@@ -68,7 +68,7 @@ export class McpToolsService {
 
 let service: McpToolsService | undefined;
 export function getDesktopMcpToolsService(): McpToolsService {
-	const agentDir = join(getAstraviaHomePath(), "agent");
+	const agentDir = join(getCentfoxHomePath(), "agent");
 	service ??= new McpToolsService({
 		loadServer: async (name, cwd) => {
 			await readMcpConfig();
@@ -103,7 +103,7 @@ export function getDesktopMcpToolsService(): McpToolsService {
 								redirectUri: store.load(serverName)?.redirectUri ?? "http://127.0.0.1/callback",
 								onRedirect: () => undefined,
 								store,
-								clientName: "Astravia",
+								clientName: "Centfox",
 								clientId: httpConfig.oauthClientId,
 							})
 						: undefined,
@@ -115,7 +115,7 @@ export function getDesktopMcpToolsService(): McpToolsService {
 
 /** 输入框可引用的 MCP 列表：按会话 cwd 合并内置 / 全局 / 项目三层。 */
 export async function listDesktopReferenceableMcpServers(cwd: string | undefined): Promise<McpReferenceableServer[]> {
-	const agentDir = join(getAstraviaHomePath(), "agent");
+	const agentDir = join(getCentfoxHomePath(), "agent");
 	await readMcpConfig();
 	return listReferenceableMcpServers({
 		source: createSessionMcpConfigSource(agentDir, cwd),

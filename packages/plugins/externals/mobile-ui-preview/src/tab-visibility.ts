@@ -1,4 +1,4 @@
-import type { PluginFileExplorerEntry } from "@astravia-org/plugin-sdk";
+import type { PluginFileExplorerEntry } from "@centfox-org/plugin-sdk";
 
 export const TAB_ID = "preview";
 

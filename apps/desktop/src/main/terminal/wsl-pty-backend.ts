@@ -1,5 +1,5 @@
 import { homedir } from "node:os";
-import { parseProjectLocation } from "@astravia/ssh-transport/project-uri";
+import { parseProjectLocation } from "@centfox/ssh-transport/project-uri";
 import { spawnLocalPty } from "./local-pty-backend.js";
 import { createTerminalEnvironment } from "./resolve-terminal-shell.js";
 import type { TerminalBackend } from "./terminal-backend.js";

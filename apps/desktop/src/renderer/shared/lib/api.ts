@@ -1,4 +1,4 @@
-import type { SkillPresentation } from "@astravia-org/capability-sdk";
+import type { SkillPresentation } from "@centfox-org/capability-sdk";
 import type { McpServerConfigData, RefreshOutcome } from "@preload/api";
 import { i18n } from "@shared/i18n";
 
@@ -8,7 +8,7 @@ const HostHeaders = globalThis.Headers;
 
 async function getApiBase(): Promise<string> {
 	if (cachedBaseUrl) return cachedBaseUrl;
-	cachedBaseUrl = await window.astravia.settings.getServerUrl();
+	cachedBaseUrl = await window.centfox.settings.getServerUrl();
 	return cachedBaseUrl;
 }
 
@@ -54,7 +54,7 @@ interface ApiResponse<T> {
  * 单飞：并发 401 只触发一次 refresh。
  * 实现：委托主进程做唯一权威 refresh，避免主/渲染两端同时拿同一个
  * refresh_token 调 /auth/refresh 触发服务端 reuse-detection 的 revoked 错误。
- * 主进程成功后会写 settings.json + 广播 `astravia:auth:token-refreshed`，
+ * 主进程成功后会写 settings.json + 广播 `centfox:auth:token-refreshed`，
  * renderer atom 由顶部的广播订阅 + notifyTokenRefreshed 同步。
  */
 let refreshInFlight: Promise<RefreshOutcome> | null = null;
@@ -63,7 +63,7 @@ export async function tryRefreshAccessToken(): Promise<RefreshOutcome> {
 	if (refreshInFlight) return refreshInFlight;
 	refreshInFlight = (async (): Promise<RefreshOutcome> => {
 		try {
-			return await window.astravia.auth.refreshToken();
+			return await window.centfox.auth.refreshToken();
 		} catch {
 			// IPC 异常按暂时性处理，不登出。
 			return { status: "transient" };
@@ -79,7 +79,7 @@ export async function tryRefreshAccessToken(): Promise<RefreshOutcome> {
 /**
  * 主进程广播 refresh 结果后只通知内存订阅者，不在 renderer 持久化凭据。
  */
-window.astravia?.auth?.onTokenRefreshed?.((next) => {
+window.centfox?.auth?.onTokenRefreshed?.((next) => {
 	notifyTokenRefreshed(next);
 });
 
@@ -312,7 +312,7 @@ export interface AbilityMember {
 
 /** raw.config：客户端运行时读，按 type 取不同字段。 */
 export interface AbilityConfig {
-	/** type=mcp：原样写入 `~/.astravia/agent/mcp.json` 的配置块。 */
+	/** type=mcp：原样写入 `~/.centfox/agent/mcp.json` 的配置块。 */
 	mcp?: Record<string, unknown>;
 	/** type=plugin：以 zip 内 plugin.json 为准，admin 不可改。 */
 	api_version?: string;
@@ -534,7 +534,7 @@ export async function fetchAbilityInfo(type: AbilityType, slug: string, token?: 
 
 /** mcp / bundle 没有业务服务端归档；GitHub MCP 的受管运行时由 Desktop Ability 安装器处理。 */
 export async function downloadAbility(type: AbilityType, slug: string, token?: string | null): Promise<ArrayBuffer> {
-	const serverUrl = await window.astravia.settings.getServerUrl();
+	const serverUrl = await window.centfox.settings.getServerUrl();
 	const resp = await hostFetch(
 		`${serverUrl}/abilities/${encodeURIComponent(type)}/${encodeURIComponent(slug)}/download`,
 		{

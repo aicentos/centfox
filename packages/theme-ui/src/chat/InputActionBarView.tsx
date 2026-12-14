@@ -1,4 +1,4 @@
-import { useThemeSurface } from "@astravia-org/theme-sdk";
+import { useThemeSurface } from "@centfox-org/theme-sdk";
 import { AnimatePresence, motion } from "motion/react";
 import type { JSX, ReactNode } from "react";
 

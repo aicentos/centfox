@@ -53,11 +53,11 @@ export interface PdfOcrResult {
 	pages: OcrPageResult[];
 }
 
-const READY_CHANNEL = "astravia:ocr:ready";
-const START_CHANNEL = "astravia:ocr:start";
-const PROGRESS_CHANNEL = "astravia:ocr:progress";
-const DONE_CHANNEL = "astravia:ocr:done";
-const ERROR_CHANNEL = "astravia:ocr:error";
+const READY_CHANNEL = "centfox:ocr:ready";
+const START_CHANNEL = "centfox:ocr:start";
+const PROGRESS_CHANNEL = "centfox:ocr:progress";
+const DONE_CHANNEL = "centfox:ocr:done";
+const ERROR_CHANNEL = "centfox:ocr:error";
 
 const IMAGE_EXT_MIME: Record<string, string> = {
 	".png": "image/png",

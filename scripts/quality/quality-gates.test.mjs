@@ -168,14 +168,14 @@ describe("source path maps", () => {
 	it("ignores CSS and wildcard exports", () => {
 		expect(
 			collectTypeScriptExportEntries({
-				name: "@astravia/example",
+				name: "@centfox/example",
 				exports: {
 					".": { types: "./dist/index.d.ts", import: "./dist/index.js" },
 					"./theme.css": "./src/theme.css",
 					"./*": "./dist/*",
 				},
 			}),
-		).toEqual([{ specifier: "@astravia/example", sourceRel: "src/index.ts", types: "./dist/index.d.ts" }]);
+		).toEqual([{ specifier: "@centfox/example", sourceRel: "src/index.ts", types: "./dist/index.d.ts" }]);
 	});
 
 	it("requires an explicit root path map to the source file", () => {
@@ -183,7 +183,7 @@ describe("source path maps", () => {
 			{
 				dir: "packages/runtime-mcp",
 				manifest: {
-					name: "@astravia/runtime-mcp",
+					name: "@centfox/runtime-mcp",
 					exports: {
 						"./auth": { types: "./dist/auth/index.d.ts", import: "./dist/auth/index.js" },
 					},
@@ -192,11 +192,11 @@ describe("source path maps", () => {
 		];
 
 		expect(findSourcePathMapViolations({ paths: {}, packages, fileExists: () => true })).toEqual([
-			"@astravia/runtime-mcp/auth: root tsconfig.json is missing an explicit source path map to ./packages/runtime-mcp/src/auth/index.ts",
+			"@centfox/runtime-mcp/auth: root tsconfig.json is missing an explicit source path map to ./packages/runtime-mcp/src/auth/index.ts",
 		]);
 		expect(
 			findSourcePathMapViolations({
-				paths: { "@astravia/runtime-mcp/auth": ["./packages/runtime-mcp/src/auth/index.ts"] },
+				paths: { "@centfox/runtime-mcp/auth": ["./packages/runtime-mcp/src/auth/index.ts"] },
 				packages,
 				fileExists: () => true,
 			}),
@@ -208,7 +208,7 @@ describe("source path maps", () => {
 			{
 				dir: "packages/coding-agent",
 				manifest: {
-					name: "@astravia/coding-agent",
+					name: "@centfox/coding-agent",
 					exports: {
 						"./plugin-runtime": {
 							types: "./dist/public-api/plugin-runtime.d.ts",
@@ -218,22 +218,22 @@ describe("source path maps", () => {
 				},
 			},
 		];
-		const importedSpecifiers = ["@astravia/coding-agent/plugin-runtime"];
+		const importedSpecifiers = ["@centfox/coding-agent/plugin-runtime"];
 
 		expect(
 			findImportedSourcePathMapViolations({
-				paths: { "@astravia/coding-agent/*": ["../../packages/coding-agent/src/*"] },
+				paths: { "@centfox/coding-agent/*": ["../../packages/coding-agent/src/*"] },
 				importedSpecifiers,
 				packages,
 				configDir: "apps/desktop",
 			}),
 		).toEqual([
-			"@astravia/coding-agent/plugin-runtime: apps/desktop/tsconfig.json maps to ../../packages/coding-agent/src/plugin-runtime, expected ../../packages/coding-agent/src/public-api/plugin-runtime.ts",
+			"@centfox/coding-agent/plugin-runtime: apps/desktop/tsconfig.json maps to ../../packages/coding-agent/src/plugin-runtime, expected ../../packages/coding-agent/src/public-api/plugin-runtime.ts",
 		]);
 		expect(
 			findImportedSourcePathMapViolations({
 				paths: {
-					"@astravia/coding-agent/plugin-runtime": [
+					"@centfox/coding-agent/plugin-runtime": [
 						"../../packages/coding-agent/src/public-api/plugin-runtime.ts",
 					],
 				},
@@ -317,7 +317,7 @@ describe("affected package selection", () => {
 			expect.arrayContaining(["coding-agent", "ecosystem-adapter", "desktop"]),
 		);
 		expect(expandTestablePackages(["plugin-sdk"])).toEqual(
-			expect.arrayContaining(["presets/image-gen", "presets/astravia-ui-design", "desktop"]),
+			expect.arrayContaining(["presets/image-gen", "presets/centfox-ui-design", "desktop"]),
 		);
 	});
 
@@ -633,14 +633,14 @@ describe("affected package selection", () => {
 
 	it("keeps packages with test prerequisites on targeted tests", () => {
 		const plan = createImpactTestPlan([
-			"packages/plugins/presets/astravia-ui-design/src/astravia-design/tool-gate.ts",
+			"packages/plugins/presets/centfox-ui-design/src/centfox-design/tool-gate.ts",
 		]);
 		expect(plan.selectionErrors).toEqual([]);
 		expect(plan.targets).toMatchObject([
 			{
-				key: "presets/astravia-ui-design",
+				key: "presets/centfox-ui-design",
 				prerequisites: [["run", "build:runner"]],
-				relatedSources: ["src/astravia-design/tool-gate.ts"],
+				relatedSources: ["src/centfox-design/tool-gate.ts"],
 			},
 		]);
 		expect(plan.targets.every((target) => !("full" in target))).toBe(true);
@@ -695,14 +695,14 @@ describe("affected package selection", () => {
 		const dependencies = buildableTestDependencies(Object.keys(TESTABLE_PACKAGES));
 		expect(dependencies).toEqual(
 			expect.arrayContaining([
-				"@astravia/action-rpc",
-				"@astravia/runtime-storage",
-				"@astravia-org/plugin-sdk",
-				"@astravia/toolkit",
+				"@centfox/action-rpc",
+				"@centfox/runtime-storage",
+				"@centfox-org/plugin-sdk",
+				"@centfox/toolkit",
 			]),
 		);
 		expect(dependencies).not.toEqual(
-			expect.arrayContaining(["@astravia/desktop", "@astravia/docs-site", "@astravia/remote-relay"]),
+			expect.arrayContaining(["@centfox/desktop", "@centfox/docs-site", "@centfox/remote-relay"]),
 		);
 	});
 });
@@ -773,7 +773,7 @@ describe("CI unit test coverage", () => {
 		expect(kotlinWorkflow).toContain(":androidApp:assembleDebug");
 	});
 
-	it("tests AstraviaKit, the desktop interop and the iOS build when the Apple client or the protocol changes", () => {
+	it("tests CentfoxKit, the desktop interop and the iOS build when the Apple client or the protocol changes", () => {
 		expect(appleWorkflow).toContain('      - "apps/mobile/client-apple/**"');
 		expect(appleWorkflow).toContain('      - "packages/remote-control/**"');
 		expect(appleWorkflow).toContain("swift test --no-parallel");
@@ -793,9 +793,9 @@ describe("durable package boundaries", () => {
 
 	it("blocks application imports from reusable packages and ignores import-looking comments", () => {
 		const file = "packages/ai/src/example.ts";
-		expect(check(file, 'import "@astravia/desktop";')).toHaveLength(1);
-		expect(check(file, 'const host = await import("@astravia/cli-host/runtime");')).toHaveLength(1);
-		expect(check(file, '// import host from "@astravia/desktop";')).toEqual([]);
+		expect(check(file, 'import "@centfox/desktop";')).toHaveLength(1);
+		expect(check(file, 'const host = await import("@centfox/cli-host/runtime");')).toHaveLength(1);
+		expect(check(file, '// import host from "@centfox/desktop";')).toEqual([]);
 	});
 
 	it("blocks production imports from test trees but allows tests to share fixtures", () => {
@@ -806,20 +806,20 @@ describe("durable package boundaries", () => {
 
 	it("keeps plugin code behind the public SDK and Desktop behind exported CLI contracts", () => {
 		expect(
-			check("packages/plugins/externals/example/src/index.ts", "window.astravia.fs.readFile(path);"),
+			check("packages/plugins/externals/example/src/index.ts", "window.centfox.fs.readFile(path);"),
 		).toHaveLength(1);
 		expect(check("apps/desktop/src/main/example.ts", 'import "../../../../cli-host/src/cli";')).toHaveLength(1);
 	});
 
 	it("keeps Desktop renderer MCP runtime values on the browser-safe entry", () => {
 		const file = "apps/desktop/src/renderer/example.ts";
-		expect(check(file, 'import { connect } from "@astravia/runtime-mcp";')).toHaveLength(1);
-		expect(check(file, 'import { connect } from "@astravia/runtime-mcp/browser";')).toEqual([]);
-		expect(check(file, 'import type { Config } from "@astravia/runtime-mcp";')).toEqual([]);
+		expect(check(file, 'import { connect } from "@centfox/runtime-mcp";')).toHaveLength(1);
+		expect(check(file, 'import { connect } from "@centfox/runtime-mcp/browser";')).toEqual([]);
+		expect(check(file, 'import type { Config } from "@centfox/runtime-mcp";')).toEqual([]);
 	});
 
 	it("keeps capability identifiers and schemas owned by capability definitions", () => {
-		expect(check("packages/ai/src/example.ts", 'const id = "cap.domain.astravia.example.read";')).toHaveLength(1);
+		expect(check("packages/ai/src/example.ts", 'const id = "cap.domain.centfox.example.read";')).toHaveLength(1);
 		expect(
 			check(
 				"packages/capability-sdk/src/domain/example.ts",
@@ -830,35 +830,35 @@ describe("durable package boundaries", () => {
 
 	it("keeps runtime protocols and runtime-core platform neutral", () => {
 		expect(check("packages/runtime-storage/src/index.ts", 'import { readFile } from "node:fs";')).toHaveLength(1);
-		expect(check("packages/runtime-tools/src/index.ts", 'import "@astravia/runtime-node";')).toHaveLength(1);
-		expect(check("packages/runtime-mcp/src/index.ts", 'import "@astravia/runtime-desktop";')).toHaveLength(1);
+		expect(check("packages/runtime-tools/src/index.ts", 'import "@centfox/runtime-node";')).toHaveLength(1);
+		expect(check("packages/runtime-mcp/src/index.ts", 'import "@centfox/runtime-desktop";')).toHaveLength(1);
 		expect(check("packages/runtime-core/src/index.ts", "const bytes = Buffer.from('x');")).toHaveLength(1);
 	});
 
 	it("keeps product semantics and Coding Agent dependencies above the generic runtimes", () => {
 		expect(check("packages/runtime-core/src/index.ts", "const enableSubagents = true;")).toHaveLength(1);
-		expect(check("packages/runtime-core/src/index.ts", 'import "@astravia/coding-agent/sdk";')).toHaveLength(1);
-		expect(check("packages/agent/src/index.ts", 'import "@astravia/runtime-core";')).toHaveLength(1);
+		expect(check("packages/runtime-core/src/index.ts", 'import "@centfox/coding-agent/sdk";')).toHaveLength(1);
+		expect(check("packages/agent/src/index.ts", 'import "@centfox/runtime-core";')).toHaveLength(1);
 	});
 
 	it("requires explicit Coding Agent subpaths and does not publish concrete tools", () => {
-		expect(check("apps/desktop/src/main/example.ts", 'import "@astravia/coding-agent";')).toHaveLength(1);
+		expect(check("apps/desktop/src/main/example.ts", 'import "@centfox/coding-agent";')).toHaveLength(1);
 		expect(
 			check(
 				"packages/coding-agent/src/index.ts",
-				'export { createReadTool } from "@astravia/runtime-tools/coding";',
+				'export { createReadTool } from "@centfox/runtime-tools/coding";',
 			),
 		).not.toEqual([]);
 	});
 
 	it("requires selected workspace imports to be declared in their manifest", () => {
-		const manifest = { name: "@astravia/runtime-storage", dependencies: {} };
+		const manifest = { name: "@centfox/runtime-storage", dependencies: {} };
 		expect(
-			check("packages/runtime-storage/src/index.ts", 'import "@astravia/action-rpc";', { manifest }),
+			check("packages/runtime-storage/src/index.ts", 'import "@centfox/action-rpc";', { manifest }),
 		).toHaveLength(1);
 		expect(
-			check("packages/runtime-storage/src/index.ts", 'import "@astravia/action-rpc";', {
-				manifest: { ...manifest, dependencies: { "@astravia/action-rpc": "workspace:*" } },
+			check("packages/runtime-storage/src/index.ts", 'import "@centfox/action-rpc";', {
+				manifest: { ...manifest, dependencies: { "@centfox/action-rpc": "workspace:*" } },
 			}),
 		).toEqual([]);
 	});
@@ -866,14 +866,14 @@ describe("durable package boundaries", () => {
 	it("keeps agent-core manifests below runtime and product packages", () => {
 		expect(
 			findDurablePackageManifestBoundaryViolations({
-				name: "@astravia/agent-core",
-				dependencies: { "@astravia/runtime-core": "workspace:*" },
+				name: "@centfox/agent-core",
+				dependencies: { "@centfox/runtime-core": "workspace:*" },
 			}),
 		).toHaveLength(1);
 		expect(
 			findDurablePackageManifestBoundaryViolations({
-				name: "@astravia/agent-core",
-				dependencies: { "@astravia/ai": "workspace:*" },
+				name: "@centfox/agent-core",
+				dependencies: { "@centfox/ai": "workspace:*" },
 			}),
 		).toEqual([]);
 	});
@@ -905,16 +905,16 @@ describe("Turborepo build orchestration", () => {
 		expect(turboConfig.tasks.build.env).toEqual(
 			expect.arrayContaining([
 				"NODE_ENV",
-				"ASTRAVIA_PLUGIN_DEV_WATCH",
-				"ASTRAVIA_PLUGIN_DOCS_SRC",
-				"ASTRAVIA_DESIGN_SRC",
+				"CENTFOX_PLUGIN_DEV_WATCH",
+				"CENTFOX_PLUGIN_DOCS_SRC",
+				"CENTFOX_DESIGN_SRC",
 			]),
 		);
-		const docsBuild = turboConfig.tasks["@astravia/docs-site#build"];
+		const docsBuild = turboConfig.tasks["@centfox/docs-site#build"];
 		expect(docsBuild.env).toEqual(["DOCS_SITE_URL", "NODE_ENV"]);
 		expect(docsBuild.dependsOn).toContain("^build");
 		expect(docsBuild.outputs).toContain(".next/**");
-		const pluginWorkbenchBuild = turboConfig.tasks["@astravia/plugin-plugin-workbench#build"];
+		const pluginWorkbenchBuild = turboConfig.tasks["@centfox/plugin-plugin-workbench#build"];
 		expect(pluginWorkbenchBuild.inputs).toContain("$TURBO_ROOT$/docs/plugin/**");
 		expect(pluginWorkbenchBuild.dependsOn).toContain("^build");
 		expect(pluginWorkbenchBuild.outputs).toContain("release/**");
@@ -922,14 +922,14 @@ describe("Turborepo build orchestration", () => {
 	});
 
 	it("keeps Desktop build and remote cache outside the initial cache boundary", () => {
-		expect(turboConfig.tasks["@astravia/desktop#build"]).toMatchObject({
+		expect(turboConfig.tasks["@centfox/desktop#build"]).toMatchObject({
 			cache: false,
 		});
-		expect(turboConfig.tasks["@astravia/desktop#build"].dependsOn).toEqual(
-			expect.arrayContaining(["^build", "@astravia-org/plugin-vite#build"]),
+		expect(turboConfig.tasks["@centfox/desktop#build"].dependsOn).toEqual(
+			expect.arrayContaining(["^build", "@centfox-org/plugin-vite#build"]),
 		);
-		expect(turboConfig.tasks["@astravia/desktop#build"].env).toEqual(
-			expect.arrayContaining(["NODE_ENV", "ASTRAVIA_*", "ASTRAVIA_DESIGN_*"]),
+		expect(turboConfig.tasks["@centfox/desktop#build"].env).toEqual(
+			expect.arrayContaining(["NODE_ENV", "CENTFOX_*", "CENTFOX_DESIGN_*"]),
 		);
 		expect(turboConfig.remoteCache).toEqual({ enabled: false, signature: true });
 	});
@@ -937,11 +937,11 @@ describe("Turborepo build orchestration", () => {
 	it("routes root builds through Turbo while preserving preset orchestration", () => {
 		expect(rootManifest.devDependencies.turbo).toMatch(/^\d+\.\d+\.\d+$/);
 		expect(rootManifest.scripts.build).toContain("turbo run build");
-		expect(rootManifest.scripts.build).toContain("--filter=@astravia-org/plugin-vite");
+		expect(rootManifest.scripts.build).toContain("--filter=@centfox-org/plugin-vite");
 		expect(rootManifest.scripts.build).toContain("build:preset:prebuilt");
-		expect(rootManifest.scripts["build:desktop"]).toContain("--filter=@astravia/desktop");
-		expect(rootManifest.scripts["build:cli"]).toContain("--filter=@astravia/cli-host");
-		expect(rootManifest.scripts["build:cli"]).toContain("--filter=@astravia-org/plugin-vite");
+		expect(rootManifest.scripts["build:desktop"]).toContain("--filter=@centfox/desktop");
+		expect(rootManifest.scripts["build:cli"]).toContain("--filter=@centfox/cli-host");
+		expect(rootManifest.scripts["build:cli"]).toContain("--filter=@centfox-org/plugin-vite");
 		expect(rootManifest.scripts["build:cli"]).toContain("build:preset:prebuilt");
 		expect(rootManifest.scripts["build:docs"]).toContain("turbo run build");
 		expect(rootManifest.scripts["build:preset"]).toBe("bun run --cwd apps/desktop build:presets");

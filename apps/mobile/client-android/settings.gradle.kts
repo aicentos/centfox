@@ -1,4 +1,4 @@
-rootProject.name = "astravia-mobile"
+rootProject.name = "centfox-mobile"
 
 pluginManagement {
     repositories {

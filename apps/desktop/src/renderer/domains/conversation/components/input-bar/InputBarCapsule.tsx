@@ -1,2 +1,2 @@
-export type { InputBarCapsuleLabels, InputBarCapsuleProps } from "@astravia-org/theme-ui/chat";
-export { InputBarCapsule } from "@astravia-org/theme-ui/chat";
+export type { InputBarCapsuleLabels, InputBarCapsuleProps } from "@centfox-org/theme-ui/chat";
+export { InputBarCapsule } from "@centfox-org/theme-ui/chat";

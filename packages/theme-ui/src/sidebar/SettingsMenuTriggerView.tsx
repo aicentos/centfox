@@ -1,6 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef, type JSX } from "react";
-import { ButtonGroup, ButtonGroupItem } from "@astravia-org/ui/button-group";
-import { cn } from "@astravia-org/ui/utils";
+import { ButtonGroup, ButtonGroupItem } from "@centfox-org/ui/button-group";
+import { cn } from "@centfox-org/ui/utils";
 import { chromeButtonGroupVariant } from "../shared/platform";
 
 export interface SettingsMenuTriggerViewProps extends ComponentPropsWithoutRef<"button"> {

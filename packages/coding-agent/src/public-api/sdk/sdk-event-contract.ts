@@ -1,7 +1,7 @@
-import type { AgentEvent } from "@astravia/agent-core";
-import type { TodoItem } from "@astravia/coding-agent/session-extensions";
-import type { RuntimeContextCompactionResult, RuntimeFailure } from "@astravia/runtime-core";
-import type { BackgroundCommandSnapshot } from "@astravia/runtime-tools";
+import type { AgentEvent } from "@centfox/agent-core";
+import type { TodoItem } from "@centfox/coding-agent/session-extensions";
+import type { RuntimeContextCompactionResult, RuntimeFailure } from "@centfox/runtime-core";
+import type { BackgroundCommandSnapshot } from "@centfox/runtime-tools";
 import type { CodingAgentSubagentSnapshot } from "./subagent-contract.js";
 
 export type CodingAgentRetryEvent =

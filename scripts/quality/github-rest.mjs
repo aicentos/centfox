@@ -23,7 +23,7 @@ export function createGitHubClient({
 	token,
 	apiUrl = "https://api.github.com",
 	fetchImpl = globalThis.fetch,
-	userAgent = "astravia-contributor-automation",
+	userAgent = "centfox-contributor-automation",
 	tolerate = [],
 } = {}) {
 	if (typeof fetchImpl !== "function") throw new Error("createGitHubClient requires a fetch implementation");
@@ -90,8 +90,8 @@ export function createGitHubClient({
 export function resolveGitHubToken(env = process.env, { required = true } = {}) {
 	// A personal access token (or GitHub App token) is optional but recommended:
 	// merges made with the default GITHUB_TOKEN do not start new workflow runs.
-	const token = env.ASTRAVIA_AUTOMATION_TOKEN || env.GITHUB_TOKEN;
-	if (!token && required) throw new Error("Missing ASTRAVIA_AUTOMATION_TOKEN or GITHUB_TOKEN");
+	const token = env.CENTFOX_AUTOMATION_TOKEN || env.GITHUB_TOKEN;
+	if (!token && required) throw new Error("Missing CENTFOX_AUTOMATION_TOKEN or GITHUB_TOKEN");
 	return token;
 }
 

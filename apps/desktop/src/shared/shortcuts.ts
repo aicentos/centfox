@@ -13,7 +13,7 @@ export interface ShortcutActionDef {
 	scope: "app" | "editor";
 }
 
-export const FILE_EDITOR_SAVE_EVENT = "astravia:file-editor-save";
+export const FILE_EDITOR_SAVE_EVENT = "centfox:file-editor-save";
 
 /** 切换工作空间固定为 Ctrl+1~9，不进设置页、不接受自定义；冲突检测仍会把它们算上。 */
 export const SPACE_SHORTCUT_ACTIONS = ([1, 2, 3, 4, 5, 6, 7, 8, 9] as const).map(

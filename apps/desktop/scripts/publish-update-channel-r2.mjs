@@ -1,6 +1,6 @@
 // 把发版流水线已经发布到 GitHub Release 的更新清单，放到客户端真正读取的固定入口
 // <prefix>/latest*.yml：清单里的安装包引用改写成相对路径 v<版本>/<文件名>，于是同一个
-// app/ 目录既放按版本命名的安装包，也放"当前版本"清单，https://dl.astravia.dev/app
+// app/ 目录既放按版本命名的安装包，也放"当前版本"清单，https://dl.centfox.dev/app
 // 成为稳定的 generic 更新源，客户端不再需要访问 GitHub。
 import { readFile, readdir } from "node:fs/promises";
 import { join, posix } from "node:path";
@@ -72,7 +72,7 @@ export function resolveChannelPrefix(updateUrl) {
 	const prefix = normalizeUrlPrefix(updateUrl);
 	if (!prefix) {
 		throw new Error(
-			"[update-channel-r2] ASTRAVIA_UPDATE_URL must point at a directory such as https://dl.astravia.dev/app",
+			"[update-channel-r2] CENTFOX_UPDATE_URL must point at a directory such as https://dl.centfox.dev/app",
 		);
 	}
 	return prefix;
@@ -138,7 +138,7 @@ export async function main(argv = process.argv.slice(2)) {
 	if (!version || !VERSION_PATTERN.test(version)) {
 		throw new Error("[update-channel-r2] --expect-version must be a semantic version such as 0.6.43");
 	}
-	const updateUrl = requireEnv("ASTRAVIA_UPDATE_URL");
+	const updateUrl = requireEnv("CENTFOX_UPDATE_URL");
 	const prefix = resolveChannelPrefix(updateUrl);
 	const documents = await readChannelMetadata({ directory, version });
 	const metadataFiles = documents.map(({ metadataFile }) => metadataFile);
@@ -153,13 +153,13 @@ export async function main(argv = process.argv.slice(2)) {
 		return;
 	}
 
-	const bucket = requireEnv("ASTRAVIA_R2_BUCKET");
+	const bucket = requireEnv("CENTFOX_R2_BUCKET");
 	const client = new S3Client({
 		region: "auto",
-		endpoint: `https://${requireEnv("ASTRAVIA_R2_ACCOUNT_ID")}.r2.cloudflarestorage.com`,
+		endpoint: `https://${requireEnv("CENTFOX_R2_ACCOUNT_ID")}.r2.cloudflarestorage.com`,
 		credentials: {
-			accessKeyId: requireEnv("ASTRAVIA_R2_ACCESS_KEY_ID"),
-			secretAccessKey: requireEnv("ASTRAVIA_R2_SECRET_ACCESS_KEY"),
+			accessKeyId: requireEnv("CENTFOX_R2_ACCESS_KEY_ID"),
+			secretAccessKey: requireEnv("CENTFOX_R2_SECRET_ACCESS_KEY"),
 		},
 	});
 

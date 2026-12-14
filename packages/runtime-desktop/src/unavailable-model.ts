@@ -1,10 +1,10 @@
-import { AI_ERROR_CODES, AIError, type Api, type Model, streamSimple } from "@astravia/ai";
-import type { CodingAgentRuntimeCompositionOptions } from "@astravia/coding-agent/composition";
+import { AI_ERROR_CODES, AIError, type Api, type Model, streamSimple } from "@centfox/ai";
+import type { CodingAgentRuntimeCompositionOptions } from "@centfox/coding-agent/composition";
 
 type StreamFn = NonNullable<CodingAgentRuntimeCompositionOptions["streamFn"]>;
 
 /** 占位模型的服务商标识；不会与任何真实服务商重名，宿主据此认出「这个会话眼下没有模型」。 */
-export const UNAVAILABLE_MODEL_PROVIDER = "astravia-no-model";
+export const UNAVAILABLE_MODEL_PROVIDER = "centfox-no-model";
 const UNAVAILABLE_MODEL_ID = "unavailable";
 
 export const DEFAULT_UNAVAILABLE_MODEL_MESSAGE =

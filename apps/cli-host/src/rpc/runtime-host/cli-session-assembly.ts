@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { dirname, join } from "node:path";
-import type { CodingAgentBootstrap } from "@astravia/coding-agent/bootstrap";
+import type { CodingAgentBootstrap } from "@centfox/coding-agent/bootstrap";
 import {
 	type CodingAgentMemoryRuntimeFactoryOptions,
 	type CodingAgentRuntimeComposition,
@@ -11,13 +11,13 @@ import {
 	createCodingAgentRuntimeComposition,
 	createCodingAgentRuntimeHostSessionConfig,
 	createCodingAgentSessionSetupSeedInitializer,
-} from "@astravia/coding-agent/composition";
-import { getAstraviaHomePath, getKnowledgeDir, getUserMemoryPath } from "@astravia/coding-agent/config";
+} from "@centfox/coding-agent/composition";
+import { getCentfoxHomePath, getKnowledgeDir, getUserMemoryPath } from "@centfox/coding-agent/config";
 import {
 	createCodingAgentMcpRuntimeToolSource,
 	createCodingAgentPluginMcpRuntime,
-} from "@astravia/coding-agent/host-services";
-import { detectWorkspaceFacts, probeWorkspaceSignals } from "@astravia/coding-agent/model-context";
+} from "@centfox/coding-agent/host-services";
+import { detectWorkspaceFacts, probeWorkspaceSignals } from "@centfox/coding-agent/model-context";
 import {
 	type CodingAgentRuntimeExtensionEventHost,
 	type CodingAgentRuntimeExtensionSessionHost,
@@ -27,17 +27,17 @@ import {
 	createCodingAgentRuntimeExtensionEventHost,
 	createCodingAgentRuntimeExtensionSessionHost,
 	createCodingAgentRuntimeResourceReloadHost,
-} from "@astravia/coding-agent/runtime";
-import { buildDefaultHookConfigLayers } from "@astravia/ecosystem-adapter";
+} from "@centfox/coding-agent/runtime";
+import { buildDefaultHookConfigLayers } from "@centfox/ecosystem-adapter";
 import {
 	InitializationRollbackScope,
 	RuntimeActiveSessionHost,
 	RuntimeHost,
 	type RuntimeHostSession,
 	type RuntimeSessionCatalog,
-} from "@astravia/runtime-core";
-import { createMcpToolResultPolicy } from "@astravia/runtime-mcp";
-import { nodeModelInputImageProcessor, nodeWorkspaceFactsFileSource } from "@astravia/runtime-node/coding";
+} from "@centfox/runtime-core";
+import { createMcpToolResultPolicy } from "@centfox/runtime-mcp";
+import { nodeModelInputImageProcessor, nodeWorkspaceFactsFileSource } from "@centfox/runtime-node/coding";
 import {
 	createConversationSeedDraft,
 	createFileConversationPersistence,
@@ -45,13 +45,13 @@ import {
 	type FileConversationOwnershipManagerOptions,
 	resolveConversationFilePath,
 	resolveSessionIdFromPath,
-} from "@astravia/runtime-node/conversation";
+} from "@centfox/runtime-node/conversation";
 import {
 	createLoopbackSessionAffinityStream,
 	createNodeKnowledgeRuntime,
 	createNodeResultArtifactStorage,
 	NodeTextFileStorage,
-} from "@astravia/runtime-node/host";
+} from "@centfox/runtime-node/host";
 import {
 	createCliCodingAgentSessionExecutionEnvironmentFactory,
 	createCliCodingAgentToolEnvironmentFactory,
@@ -150,18 +150,18 @@ export async function createCliSessionAssembly(options: CliSessionAssemblyOption
 			initialThinkingLevel: options.initialThinkingLevel,
 			streamFn: createLoopbackSessionAffinityStream(),
 			runtimeHostModelSettings: bootstrap.settingsManager,
-			ocrMaxConcurrent: resolvePositiveInteger(process.env.ASTRAVIA_KB_OCR_CONCURRENCY),
+			ocrMaxConcurrent: resolvePositiveInteger(process.env.CENTFOX_KB_OCR_CONCURRENCY),
 			cwd: bootstrap.cwd,
 			workspaceFacts: detectWorkspaceFacts(bootstrap.cwd, (cwd) =>
 				probeWorkspaceSignals(cwd, nodeWorkspaceFactsFileSource),
 			),
 			agentDir: bootstrap.agentDir,
 			knowledgeRuntime:
-				process.env.ASTRAVIA_KNOWLEDGE_DISABLED === "1" ? undefined : createNodeKnowledgeRuntime(getKnowledgeDir()),
+				process.env.CENTFOX_KNOWLEDGE_DISABLED === "1" ? undefined : createNodeKnowledgeRuntime(getKnowledgeDir()),
 			createMemoryRolloverRuntime: createCliMemoryRolloverRuntime,
 			hookConfigLayers: buildDefaultHookConfigLayers({
 				cwd: bootstrap.cwd,
-				astraviaHome: getAstraviaHomePath(),
+				centfoxHome: getCentfoxHomePath(),
 			}),
 			scenario,
 			activation:

@@ -7,7 +7,7 @@ import {
 	type Message,
 	type Model,
 	type UserMessage,
-} from "@astravia/ai";
+} from "@centfox/ai";
 import { describe, expect, it } from "vitest";
 import {
 	AgentCoreTurnEngine,

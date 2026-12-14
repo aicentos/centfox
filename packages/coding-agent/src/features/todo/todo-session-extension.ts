@@ -1,10 +1,10 @@
-import type { RuntimeDocumentParticipant } from "@astravia/runtime-core";
+import type { RuntimeDocumentParticipant } from "@centfox/runtime-core";
 import {
 	defineSessionExtensionService,
 	defineSessionExtensionSignal,
 	type SessionExtensionDefinition,
 	sessionExtensionObservation,
-} from "@astravia/runtime-core/session-extensions";
+} from "@centfox/runtime-core/session-extensions";
 import {
 	type CodingAgentRuntimeToolRegistration,
 	type CodingAgentToolActivation,

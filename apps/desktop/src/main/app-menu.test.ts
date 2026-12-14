@@ -126,8 +126,8 @@ describe("macOS 退出确认", () => {
 
 		expect(dialog.showMessageBox).toHaveBeenCalledWith({
 			type: "none",
-			title: "退出 Astravia？",
-			message: "退出 Astravia？",
+			title: "退出 Centfox？",
+			message: "退出 Centfox？",
 			detail: "已保存的对话会保留，正在运行的任务将停止。",
 			buttons: ["退出", "取消"],
 			defaultId: 0,
@@ -167,7 +167,7 @@ describe("macOS 退出确认", () => {
 		await requestQuit();
 		expect(dialog.showMessageBox).toHaveBeenCalledWith(
 			expect.objectContaining({
-				message: "Quit Astravia?",
+				message: "Quit Centfox?",
 				detail: "Saved conversations will be here when you return. Running tasks will stop.",
 				buttons: ["Quit", "Cancel"],
 			}),

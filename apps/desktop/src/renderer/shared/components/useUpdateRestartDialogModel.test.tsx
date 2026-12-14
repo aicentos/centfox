@@ -28,7 +28,7 @@ const updater = {
 beforeEach(() => {
 	vi.clearAllMocks();
 	updater.getCurrentReleaseNote.mockResolvedValue("## 新增\n\n- A");
-	Object.defineProperty(window, "astravia", { configurable: true, value: { updater } });
+	Object.defineProperty(window, "centfox", { configurable: true, value: { updater } });
 });
 
 function setup() {

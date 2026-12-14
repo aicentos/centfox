@@ -7,8 +7,8 @@ import type {
 	JobFailure,
 	JobProgress,
 	JobStatus,
-} from "@astravia-org/capability-sdk";
-import { JOB_ERROR_CODES } from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
+import { JOB_ERROR_CODES } from "@centfox-org/capability-sdk";
 
 const TERMINAL_STATUSES = new Set<JobStatus>(["succeeded", "failed", "cancelled"]);
 

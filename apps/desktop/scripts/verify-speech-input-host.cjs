@@ -30,7 +30,7 @@ if (!existsSync(hostPath)) {
 	app.whenReady().then(() => {
 		const startedAt = Date.now();
 		const child = utilityProcess.fork(hostPath, [], {
-			serviceName: "astravia-speech-input-smoke",
+			serviceName: "centfox-speech-input-smoke",
 			stdio: ["ignore", "pipe", "pipe"],
 		});
 		child.stdout?.pipe(process.stdout);

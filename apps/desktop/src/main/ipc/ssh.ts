@@ -1,5 +1,5 @@
-import { listWslDistros } from "@astravia/runtime-node/coding";
-import type { SshHostInput } from "@astravia/ssh-transport";
+import { listWslDistros } from "@centfox/runtime-node/coding";
+import type { SshHostInput } from "@centfox/ssh-transport";
 import { ipcMain } from "electron";
 import { getDesktopCredentialVault } from "../credentials/desktop-credential-vault.js";
 import { getAppLogger } from "../logger.js";
@@ -11,22 +11,22 @@ import { sshCredentialRef } from "../ssh/ssh-prompt-service.js";
 import { getSshConnection, getSshHostStatus } from "../ssh/ssh-runtime.js";
 
 const CHANNELS = {
-	LIST_HOSTS: "astravia:ssh:list-hosts",
-	CREATE_HOST: "astravia:ssh:create-host",
-	UPDATE_HOST: "astravia:ssh:update-host",
-	REMOVE_HOST: "astravia:ssh:remove-host",
-	REBIND_HOST: "astravia:ssh:rebind-host",
-	IMPORT_CONFIG: "astravia:ssh:import-config",
-	LIST_CONFIG_ALIASES: "astravia:ssh:list-config-aliases",
-	LIST_WSL_DISTROS: "astravia:ssh:list-wsl-distros",
-	TEST_HOST: "astravia:ssh:test-host",
-	HOST_STATUS: "astravia:ssh:get-host-status",
-	LIST_REMOTE_DIR: "astravia:ssh:list-remote-dir",
-	LIST_LISTENING_PORTS: "astravia:ssh:list-listening-ports",
-	LIST_FORWARDS: "astravia:ssh:list-port-forwards",
-	OPEN_FORWARD: "astravia:ssh:open-port-forward",
-	CLOSE_FORWARD: "astravia:ssh:close-port-forward",
-	TERMINATE_PROCESS: "astravia:ssh:terminate-process",
+	LIST_HOSTS: "centfox:ssh:list-hosts",
+	CREATE_HOST: "centfox:ssh:create-host",
+	UPDATE_HOST: "centfox:ssh:update-host",
+	REMOVE_HOST: "centfox:ssh:remove-host",
+	REBIND_HOST: "centfox:ssh:rebind-host",
+	IMPORT_CONFIG: "centfox:ssh:import-config",
+	LIST_CONFIG_ALIASES: "centfox:ssh:list-config-aliases",
+	LIST_WSL_DISTROS: "centfox:ssh:list-wsl-distros",
+	TEST_HOST: "centfox:ssh:test-host",
+	HOST_STATUS: "centfox:ssh:get-host-status",
+	LIST_REMOTE_DIR: "centfox:ssh:list-remote-dir",
+	LIST_LISTENING_PORTS: "centfox:ssh:list-listening-ports",
+	LIST_FORWARDS: "centfox:ssh:list-port-forwards",
+	OPEN_FORWARD: "centfox:ssh:open-port-forward",
+	CLOSE_FORWARD: "centfox:ssh:close-port-forward",
+	TERMINATE_PROCESS: "centfox:ssh:terminate-process",
 } as const;
 
 function asString(value: unknown): string {

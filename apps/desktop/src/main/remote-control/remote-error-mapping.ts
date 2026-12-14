@@ -1,5 +1,5 @@
-import { AI_ERROR_CODES, isAIError } from "@astravia/ai";
-import type { RemoteError } from "@astravia/remote-control";
+import { AI_ERROR_CODES, isAIError } from "@centfox/ai";
+import type { RemoteError } from "@centfox/remote-control";
 
 export class RemoteOperationError extends Error {
 	constructor(

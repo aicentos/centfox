@@ -1,9 +1,9 @@
-import type { Api, Model } from "@astravia/ai";
+import type { Api, Model } from "@centfox/ai";
 import {
 	RUNTIME_HOST_LIFECYCLE_OBSERVATION,
 	type RuntimeHostLifecycleObservation,
 	type RuntimeObservationRecord,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createCodingAgentHostFromSessionFactory } from "../../src/host/coding-agent-host.js";
 import {

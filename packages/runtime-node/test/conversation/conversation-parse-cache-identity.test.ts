@@ -1,7 +1,7 @@
 import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { MessageAppendedEvent, TurnCompletedEvent, TurnStartedEvent } from "@astravia/runtime-core/kernel";
+import type { MessageAppendedEvent, TurnCompletedEvent, TurnStartedEvent } from "@centfox/runtime-core/kernel";
 import { afterEach, describe, expect, it } from "vitest";
 import { FileConversationRepository } from "../../src/conversation/index.js";
 
@@ -12,7 +12,7 @@ afterEach(async () => {
 });
 
 async function createRepository(): Promise<{ repository: FileConversationRepository; rootDir: string }> {
-	const rootDir = await mkdtemp(join(tmpdir(), "astravia-conversation-identity-"));
+	const rootDir = await mkdtemp(join(tmpdir(), "centfox-conversation-identity-"));
 	temporaryRoots.push(rootDir);
 	return { repository: new FileConversationRepository({ rootDir }), rootDir };
 }

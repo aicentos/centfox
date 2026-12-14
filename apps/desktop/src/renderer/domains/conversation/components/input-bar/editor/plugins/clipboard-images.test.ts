@@ -15,11 +15,11 @@ function clipboardData(options: {
 }
 
 describe("readClipboardImages", () => {
-	it("reads every image from a marked Astravia message and ignores the duplicated native first image", () => {
+	it("reads every image from a marked Centfox message and ignores the duplicated native first image", () => {
 		const duplicatedNativeFile = new File([new Uint8Array([9])], "native.png", { type: "image/png" });
 		const result = readClipboardImages(
 			clipboardData({
-				html: `<div data-astravia-user-message="1"><img data-astravia-clipboard-image src="data:image/png;base64,AQID"><img data-astravia-clipboard-image src="data:image/png;base64,BAUG"></div>`,
+				html: `<div data-centfox-user-message="1"><img data-centfox-clipboard-image src="data:image/png;base64,AQID"><img data-centfox-clipboard-image src="data:image/png;base64,BAUG"></div>`,
 				text: "message text",
 				items: [
 					{
@@ -32,7 +32,7 @@ describe("readClipboardImages", () => {
 		);
 
 		expect(result).toEqual({
-			kind: "astravia-message",
+			kind: "centfox-message",
 			messageText: "message text",
 			images: [
 				{ data: "AQID", mimeType: "image/png", name: "copied-image-1.png" },
@@ -59,19 +59,19 @@ describe("readClipboardImages", () => {
 		expect(result).toEqual({ kind: "files", files: [file] });
 	});
 
-	it("keeps Astravia image payloads encoded instead of allocating decoded Files", () => {
+	it("keeps Centfox image payloads encoded instead of allocating decoded Files", () => {
 		const atobSpy = vi.spyOn(globalThis, "atob");
 		const payload = "A".repeat(1_000_000);
 
 		const result = readClipboardImages(
 			clipboardData({
-				html: `<div data-astravia-user-message="1"><img data-astravia-clipboard-image="" src="data:image/png;base64,${payload}" alt=""></div>`,
+				html: `<div data-centfox-user-message="1"><img data-centfox-clipboard-image="" src="data:image/png;base64,${payload}" alt=""></div>`,
 				text: "large image",
 			}),
 		);
 
-		expect(result.kind).toBe("astravia-message");
-		if (result.kind === "astravia-message") expect(result.images[0]?.data).toBe(payload);
+		expect(result.kind).toBe("centfox-message");
+		if (result.kind === "centfox-message") expect(result.images[0]?.data).toBe(payload);
 		expect(atobSpy).not.toHaveBeenCalled();
 	});
 });

@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { getAgentDir } from "@astravia/coding-agent/config";
-import { atomicWriteJSON } from "@astravia/toolkit/atomic-write";
+import { getAgentDir } from "@centfox/coding-agent/config";
+import { atomicWriteJSON } from "@centfox/toolkit/atomic-write";
 import type {
 	ModelConfigSnapshot,
 	ModelDefaultResult,
@@ -11,7 +11,7 @@ import type {
 	ModelProviderConfigSnapshot,
 	ModelProviderDetail,
 	ModelProviderUpsertData,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 import type { ModelCredentialStore } from "./model-credential-store.js";
 
 export interface ModelsConfig {
@@ -30,7 +30,7 @@ export interface ProviderConfig {
 	displayName?: string;
 	/**
 	 * "template" = 由预设服务商采纳而来;"magpie" = 由 Magpie 在其 Agents 页写入并负责还原,
-	 * Astravia 只读不改,密钥也留在文件里(Magpie 以此判断是否仍连接着)。
+	 * Centfox 只读不改,密钥也留在文件里(Magpie 以此判断是否仍连接着)。
 	 */
 	source?: "template" | "magpie";
 	templateId?: string;
@@ -73,7 +73,7 @@ export interface ModelSettingsServiceOptions {
 	readonly onConfigChanged?: (providerIds: readonly string[]) => void;
 }
 
-/** 与运行时模型注册表共用同一路径解析（尊重 ASTRAVIA_CODING_AGENT_DIR / ASTRAVIA_HOME）。 */
+/** 与运行时模型注册表共用同一路径解析（尊重 CENTFOX_CODING_AGENT_DIR / CENTFOX_HOME）。 */
 export function getModelsConfigPath(): string {
 	return join(getAgentDir(), "models.json");
 }
@@ -288,8 +288,8 @@ export class ModelSettingsService {
 	}
 
 	/**
-	 * models.json 被应用外的程序改过（如 Magpie 在 Agents 页接入或断开 Astravia）之后调用：
-	 * 不写盘，只让运行时重读并通知各处刷新，否则要重启 Astravia 才看得到。
+	 * models.json 被应用外的程序改过（如 Magpie 在 Agents 页接入或断开 Centfox）之后调用：
+	 * 不写盘，只让运行时重读并通知各处刷新，否则要重启 Centfox 才看得到。
 	 */
 	async reloadAfterExternalChange(providerIds: readonly string[]): Promise<void> {
 		await this.runMutation(async () => {
@@ -625,7 +625,7 @@ export class ModelSettingsService {
 }
 
 /**
- * Magpie 写进来的服务商:密钥必须原样留在文件里。Magpie 以「它写的密钥还在」判断 Astravia 是否仍连接,
+ * Magpie 写进来的服务商:密钥必须原样留在文件里。Magpie 以「它写的密钥还在」判断 Centfox 是否仍连接,
  * 挪进钥匙串会让它认为被手改过;关闭时它还要按原值还原。这把密钥只在本机网关上有效。
  */
 function isManagedByMagpie(provider: ProviderConfig): boolean {

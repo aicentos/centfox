@@ -3,21 +3,21 @@ import {
 	type RuntimeAgentDefinition,
 	type RuntimeAgentSessionPlan,
 	RuntimeHost,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 import {
 	type AgentFeatureDefinition,
 	createDefaultRuntimeCapabilityDefinition,
 	type ModelCallContribution,
 	type ModelCallContributionProvider,
 	type RuntimeToolDefinition,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import {
 	createMcpRuntimeToolSynchronizer,
 	type McpRuntimeToolBinding,
 	type McpRuntimeToolSource,
 	type McpRuntimeToolSynchronizer,
 	renderMcpToolsInstruction,
-} from "@astravia/runtime-mcp";
+} from "@centfox/runtime-mcp";
 import { type Static, Type } from "@sinclair/typebox";
 import { acquirePreview, executeTextTool } from "./support/preview.js";
 

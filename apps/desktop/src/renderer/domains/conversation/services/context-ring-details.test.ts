@@ -1,4 +1,4 @@
-import type { ContextCompositionReport } from "@astravia/runtime-core";
+import type { ContextCompositionReport } from "@centfox/runtime-core";
 import { describe, expect, it } from "vitest";
 import {
 	buildContextRingBarSegments,

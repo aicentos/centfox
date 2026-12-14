@@ -29,7 +29,7 @@ export class MicrophonePcmCapture {
 			await this.context.audioWorklet.addModule(pcmCaptureWorkletUrl);
 			this.source = this.context.createMediaStreamSource(this.stream);
 			this.inputSampleRate = this.context.sampleRate;
-			this.worklet = new AudioWorkletNode(this.context, "astravia-pcm-capture", {
+			this.worklet = new AudioWorkletNode(this.context, "centfox-pcm-capture", {
 				numberOfInputs: 1,
 				numberOfOutputs: 1,
 				outputChannelCount: [1],

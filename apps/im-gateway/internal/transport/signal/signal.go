@@ -40,8 +40,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"astravia-im-gateway/internal/transport"
-	"astravia-im-gateway/internal/transport/inbox"
+	"centfox-im-gateway/internal/transport"
+	"centfox-im-gateway/internal/transport/inbox"
 )
 
 // MaxAttachmentBytes caps both inbound attachments we copy into the inbox and

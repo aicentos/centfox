@@ -5,8 +5,8 @@
  * Responses and events are emitted as JSON lines on stdout.
  */
 
-import type { AgentMessage, ThinkingLevel } from "@astravia/agent-core";
-import type { ImageContent, Model } from "@astravia/ai";
+import type { AgentMessage, ThinkingLevel } from "@centfox/agent-core";
+import type { ImageContent, Model } from "@centfox/ai";
 import type { CompactionResult } from "../compaction/index.js";
 import type { RpcFailureMetadata } from "./rpc-failure.js";
 import type { RpcStartupFailure } from "./rpc-startup-failure.js";

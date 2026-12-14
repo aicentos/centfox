@@ -1,4 +1,4 @@
-import type { LocalModelConfigIssue } from "@astravia/coding-agent/host-services";
+import type { LocalModelConfigIssue } from "@centfox/coding-agent/host-services";
 import type { ModelConfigIssue, ModelsDiagnosticsSnapshot } from "../../preload/api-types/models.js";
 import { getOrCreateSharedModelRuntime } from "../agent-runtime/host-services.js";
 import { getModelsConfigPath, type ModelsConfig, readModelsConfigFileSync } from "./model-settings-service.js";

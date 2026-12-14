@@ -46,10 +46,10 @@ export async function createWindowsVersionLayout(appOutDir, version, launcherPat
 	await mkdir(versionDir, { recursive: true });
 
 	for (const entry of entries) {
-		if (entry === "versions" || entry === "AstraviaLauncher.exe") continue;
+		if (entry === "versions" || entry === "CentfoxLauncher.exe") continue;
 		await renameWithRetry(join(appOutDir, entry), join(versionDir, entry));
 	}
-	await renameWithRetry(launcherPath, join(appOutDir, "Astravia.exe"));
+	await renameWithRetry(launcherPath, join(appOutDir, "Centfox.exe"));
 	// NSIS adds elevate.exe after afterPack, so its destination directory must
 	// remain present even though the Electron resources live under versions/.
 	await mkdir(join(appOutDir, "resources"), { recursive: true });
@@ -71,7 +71,7 @@ export function windowsAppUpdateConfigPath(appOutDir, version) {
 export async function writeWindowsAppUpdateConfig({ appOutDir, version, publishConfig }) {
 	const configPath = windowsAppUpdateConfigPath(appOutDir, version);
 	await mkdir(join(configPath, ".."), { recursive: true });
-	await writeFile(configPath, stringify({ ...publishConfig, updaterCacheDirName: "astravia-updater" }), "utf8");
+	await writeFile(configPath, stringify({ ...publishConfig, updaterCacheDirName: "centfox-updater" }), "utf8");
 	return configPath;
 }
 
@@ -81,8 +81,8 @@ export async function writeWindowsAppUpdateConfig({ appOutDir, version, publishC
  * 会退到 Electron 自带图（看起来像 React 图标），无论窗口 setIcon 设成了什么。
  */
 export async function embedPackagedAppIcons({ appOutDir, version, iconPath, embed = embedExeIcon }) {
-	await embed(join(appOutDir, "versions", version, "Astravia.exe"), iconPath);
-	await embed(join(appOutDir, "Astravia.exe"), iconPath);
+	await embed(join(appOutDir, "versions", version, "Centfox.exe"), iconPath);
+	await embed(join(appOutDir, "Centfox.exe"), iconPath);
 }
 
 export function buildWindowsLauncher({ arch, outputPath, sourceDir }) {
@@ -113,7 +113,7 @@ export default async function windowsVersionLayout(context) {
 	const version = validateLayoutVersion(context.packager.appInfo.version);
 	const arch = ELECTRON_ARCH_BY_BUILDER_ARCH[context.arch];
 	if (!arch) throw new Error(`[windows-version-layout] unsupported builder architecture: ${context.arch}`);
-	const launcherPath = join(context.appOutDir, "AstraviaLauncher.exe");
+	const launcherPath = join(context.appOutDir, "CentfoxLauncher.exe");
 	const iconPath = join(import.meta.dirname, "..", "build", "icon.ico");
 	const sourceDir = join(import.meta.dirname, "..", "native", "windows-launcher");
 	buildWindowsLauncher({ arch, outputPath: launcherPath, sourceDir });
@@ -130,7 +130,7 @@ export default async function windowsVersionLayout(context) {
 	const signing = windowsSigningFromEnv();
 	if (signing) {
 		await signWindowsFiles(
-			[join(context.appOutDir, "versions", version, "Astravia.exe"), join(context.appOutDir, "Astravia.exe")],
+			[join(context.appOutDir, "versions", version, "Centfox.exe"), join(context.appOutDir, "Centfox.exe")],
 			{ config: signing },
 		);
 	}

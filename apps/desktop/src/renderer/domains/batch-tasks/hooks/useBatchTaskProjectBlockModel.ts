@@ -2,7 +2,7 @@ import type {
 	BatchProjectCountsView,
 	BatchTaskProjectBlockCallbacks,
 	BatchTaskViewItem,
-} from "@astravia-org/theme-ui/batch-tasks";
+} from "@centfox-org/theme-ui/batch-tasks";
 import type { BatchProject } from "@shared/store/atoms";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";

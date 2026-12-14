@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { LiveThinkingView } from "@astravia-org/theme-ui/chat";
+import { LiveThinkingView } from "@centfox-org/theme-ui/chat";
 import { act, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 

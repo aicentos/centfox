@@ -2,7 +2,7 @@ import {
 	createNodeCommandExecutor,
 	createNodeResourcePackageHost,
 	nodeTextFileWatchPort,
-} from "@astravia/runtime-node/host";
+} from "@centfox/runtime-node/host";
 import type {
 	SessionResourceRuntime,
 	SessionResourceRuntimeOptions,
@@ -17,7 +17,7 @@ import {
 	loadThemeFromContent,
 } from "../../theme/index.js";
 import { createCodingAgentNodeExtensionFactoryLoader } from "../extensions/node-extension-factory-loader.js";
-import { getAstraviaHomePath, getUserSkillsDir } from "../node-config.js";
+import { getCentfoxHomePath, getUserSkillsDir } from "../node-config.js";
 
 export interface CreateCodingAgentSdkSessionResourceRuntimeOptions
 	extends Omit<
@@ -62,7 +62,7 @@ export function createCodingAgentSdkSessionResourceRuntime(
 		extensionCommandExecutor: createNodeCommandExecutor(),
 		skillLocations: {
 			managedSkillsDir: getUserSkillsDir(),
-			manifestPath: host.resourceAccess.paths.join(getAstraviaHomePath(), "skills-manifest.json"),
+			manifestPath: host.resourceAccess.paths.join(getCentfoxHomePath(), "skills-manifest.json"),
 		},
 	});
 }

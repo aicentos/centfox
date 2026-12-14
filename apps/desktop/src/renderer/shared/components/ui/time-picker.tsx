@@ -1,2 +1,2 @@
-export type { TimePickerProps } from "@astravia-org/theme-ui/shared";
-export { TimePicker } from "@astravia-org/theme-ui/shared";
+export type { TimePickerProps } from "@centfox-org/theme-ui/shared";
+export { TimePicker } from "@centfox-org/theme-ui/shared";

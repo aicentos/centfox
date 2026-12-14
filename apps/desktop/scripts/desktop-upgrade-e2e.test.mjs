@@ -14,12 +14,12 @@ test("compares semantic desktop versions", () => {
 });
 
 test("uses stable release artifact names for baseline installation", () => {
-	const stableArtifactPattern = /^Astravia-0\.5\.46(?:-win-x64\.exe|-mac\.zip|-arm64-mac\.zip|\.AppImage)$/;
+	const stableArtifactPattern = /^Centfox-0\.5\.46(?:-win-x64\.exe|-mac\.zip|-arm64-mac\.zip|\.AppImage)$/;
 	for (const artifactName of [
-		"Astravia-0.5.46-win-x64.exe",
-		"Astravia-0.5.46-mac.zip",
-		"Astravia-0.5.46-arm64-mac.zip",
-		"Astravia-0.5.46.AppImage",
+		"Centfox-0.5.46-win-x64.exe",
+		"Centfox-0.5.46-mac.zip",
+		"Centfox-0.5.46-arm64-mac.zip",
+		"Centfox-0.5.46.AppImage",
 	]) {
 		assert.match(artifactName, stableArtifactPattern);
 	}

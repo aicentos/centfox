@@ -1,23 +1,23 @@
 import type {
 	RuntimeConfigurationDefinition,
 	RuntimeConfigurationJsonObject,
-} from "@astravia/runtime-core/configuration";
+} from "@centfox/runtime-core/configuration";
 
-export const ASTRAVIA_OCR_CONFIGURATION_ID = "astravia.ocr";
+export const CENTFOX_OCR_CONFIGURATION_ID = "centfox.ocr";
 export const DEFAULT_OCR_PROVIDER_ID = "desktop-app:ppocrv5";
 
 export type OcrRemoteProviderPolicy = "never" | "ask" | "allowed";
 export type OcrDefaultOutput = "text" | "line" | "word" | "document-tree";
 
-export interface AstraviaOcrConfiguration extends RuntimeConfigurationJsonObject {
+export interface CentfoxOcrConfiguration extends RuntimeConfigurationJsonObject {
 	readonly defaultProviderId: string;
 	readonly remoteProviderPolicy: OcrRemoteProviderPolicy;
 	readonly cacheResults: boolean;
 	readonly defaultOutput: OcrDefaultOutput;
 }
 
-export const ASTRAVIA_OCR_CONFIGURATION = Object.freeze({
-	id: ASTRAVIA_OCR_CONFIGURATION_ID,
+export const CENTFOX_OCR_CONFIGURATION = Object.freeze({
+	id: CENTFOX_OCR_CONFIGURATION_ID,
 	schemaVersion: 1,
 	descriptor: {
 		title: "Text recognition (OCR)",
@@ -39,7 +39,7 @@ export const ASTRAVIA_OCR_CONFIGURATION = Object.freeze({
 			controls: { defaultProviderId: { kind: "ocr-provider-select" } },
 		},
 	},
-	codec: { decode: decodeAstraviaOcrConfiguration },
+	codec: { decode: decodeCentfoxOcrConfiguration },
 	defaultValue: {
 		defaultProviderId: DEFAULT_OCR_PROVIDER_ID,
 		remoteProviderPolicy: "ask",
@@ -47,9 +47,9 @@ export const ASTRAVIA_OCR_CONFIGURATION = Object.freeze({
 		defaultOutput: "text",
 	},
 	apply: "next-turn",
-} satisfies RuntimeConfigurationDefinition<AstraviaOcrConfiguration>);
+} satisfies RuntimeConfigurationDefinition<CentfoxOcrConfiguration>);
 
-function decodeAstraviaOcrConfiguration(value: unknown): AstraviaOcrConfiguration {
+function decodeCentfoxOcrConfiguration(value: unknown): CentfoxOcrConfiguration {
 	if (!isRecord(value)) throw new TypeError("Invalid OCR configuration");
 	const defaultProviderId = nonEmptyString(value.defaultProviderId, "defaultProviderId");
 	if (!isRemotePolicy(value.remoteProviderPolicy)) throw new TypeError("Invalid OCR remote provider policy");

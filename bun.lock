@@ -3,10 +3,10 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "open-astravia",
+      "name": "open-centfox",
       "dependencies": {
-        "@astravia/cli-host": "workspace:*",
-        "@astravia/coding-agent": "workspace:*",
+        "@centfox/cli-host": "workspace:*",
+        "@centfox/coding-agent": "workspace:*",
         "@mariozechner/jiti": "^2.6.5",
         "@radix-ui/react-popover": "^1.1.15",
         "@radix-ui/react-select": "^2.2.6",
@@ -31,24 +31,24 @@
       },
     },
     "apps/cli-host": {
-      "name": "@astravia/cli-host",
+      "name": "@centfox/cli-host",
       "version": "0.0.1",
       "bin": {
-        "astravia": "dist/cli.js",
-        "astravia-agent": "dist/agent-cli.js",
-        "astravia-cli-app": "dist/cli.js",
-        "astravia-agent-rpc": "dist/agent-rpc-cli.js",
+        "centfox": "dist/cli.js",
+        "centfox-agent": "dist/agent-cli.js",
+        "centfox-cli-app": "dist/cli.js",
+        "centfox-agent-rpc": "dist/agent-rpc-cli.js",
       },
       "dependencies": {
-        "@astravia/action-rpc": "workspace:*",
-        "@astravia/ai": "workspace:*",
-        "@astravia/coding-agent": "workspace:*",
-        "@astravia/ecosystem-adapter": "workspace:*",
-        "@astravia/runtime-core": "workspace:*",
-        "@astravia/runtime-mcp": "workspace:*",
-        "@astravia/runtime-node": "workspace:*",
-        "@astravia/runtime-storage": "workspace:*",
-        "@astravia/runtime-subagents": "workspace:*",
+        "@centfox/action-rpc": "workspace:*",
+        "@centfox/ai": "workspace:*",
+        "@centfox/coding-agent": "workspace:*",
+        "@centfox/ecosystem-adapter": "workspace:*",
+        "@centfox/runtime-core": "workspace:*",
+        "@centfox/runtime-mcp": "workspace:*",
+        "@centfox/runtime-node": "workspace:*",
+        "@centfox/runtime-storage": "workspace:*",
+        "@centfox/runtime-subagents": "workspace:*",
         "chalk": "^5.5.0",
         "zod": "^4.4.3",
       },
@@ -61,32 +61,32 @@
       },
     },
     "apps/desktop": {
-      "name": "@astravia/desktop",
+      "name": "@centfox/desktop",
       "version": "0.6.49",
       "dependencies": {
-        "@astravia-org/capability-sdk": "workspace:*",
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/theme-sdk": "workspace:*",
-        "@astravia-org/theme-ui": "workspace:*",
-        "@astravia-org/ui": "workspace:*",
-        "@astravia/action-rpc": "workspace:*",
-        "@astravia/agent-team": "workspace:*",
-        "@astravia/ai": "workspace:*",
-        "@astravia/capability-runtime": "workspace:*",
-        "@astravia/cli-host": "workspace:*",
-        "@astravia/coding-agent": "workspace:*",
-        "@astravia/remote-control": "workspace:*",
-        "@astravia/remote-desktop": "workspace:*",
-        "@astravia/runtime-core": "workspace:*",
-        "@astravia/runtime-desktop": "workspace:*",
-        "@astravia/runtime-knowledge": "workspace:*",
-        "@astravia/runtime-mcp": "workspace:*",
-        "@astravia/runtime-node": "workspace:*",
-        "@astravia/runtime-storage": "workspace:*",
-        "@astravia/runtime-telemetry": "workspace:*",
-        "@astravia/runtime-tools": "workspace:*",
-        "@astravia/ssh-transport": "workspace:*",
-        "@astravia/toolkit": "workspace:*",
+        "@centfox-org/capability-sdk": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/theme-sdk": "workspace:*",
+        "@centfox-org/theme-ui": "workspace:*",
+        "@centfox-org/ui": "workspace:*",
+        "@centfox/action-rpc": "workspace:*",
+        "@centfox/agent-team": "workspace:*",
+        "@centfox/ai": "workspace:*",
+        "@centfox/capability-runtime": "workspace:*",
+        "@centfox/cli-host": "workspace:*",
+        "@centfox/coding-agent": "workspace:*",
+        "@centfox/remote-control": "workspace:*",
+        "@centfox/remote-desktop": "workspace:*",
+        "@centfox/runtime-core": "workspace:*",
+        "@centfox/runtime-desktop": "workspace:*",
+        "@centfox/runtime-knowledge": "workspace:*",
+        "@centfox/runtime-mcp": "workspace:*",
+        "@centfox/runtime-node": "workspace:*",
+        "@centfox/runtime-storage": "workspace:*",
+        "@centfox/runtime-telemetry": "workspace:*",
+        "@centfox/runtime-tools": "workspace:*",
+        "@centfox/ssh-transport": "workspace:*",
+        "@centfox/toolkit": "workspace:*",
         "@dagrejs/dagre": "^3.0.0",
         "@fontsource-variable/geist": "^5.2.8",
         "@iconify-json/solar": "^1.2.10",
@@ -230,7 +230,7 @@
       },
     },
     "apps/docs-site": {
-      "name": "@astravia/docs-site",
+      "name": "@centfox/docs-site",
       "version": "0.55.3",
       "dependencies": {
         "@vercel/analytics": "^2.0.1",
@@ -253,11 +253,11 @@
       },
     },
     "apps/remote-relay": {
-      "name": "@astravia/remote-relay",
+      "name": "@centfox/remote-relay",
       "version": "0.0.1",
       "dependencies": {
-        "@astravia/remote-control": "workspace:*",
-        "@astravia/remote-desktop": "workspace:*",
+        "@centfox/remote-control": "workspace:*",
+        "@centfox/remote-desktop": "workspace:*",
       },
       "devDependencies": {
         "@cloudflare/vitest-pool-workers": "0.12.21",
@@ -266,7 +266,7 @@
       },
     },
     "packages/action-rpc": {
-      "name": "@astravia/action-rpc",
+      "name": "@centfox/action-rpc",
       "version": "0.0.1",
       "dependencies": {
         "@hono/node-server": "^1.19.14",
@@ -278,10 +278,10 @@
       },
     },
     "packages/agent": {
-      "name": "@astravia/agent-core",
+      "name": "@centfox/agent-core",
       "version": "0.0.1",
       "dependencies": {
-        "@astravia/ai": "workspace:*",
+        "@centfox/ai": "workspace:*",
         "@sinclair/typebox": "^0.34.41",
       },
       "devDependencies": {
@@ -290,10 +290,10 @@
       },
     },
     "packages/agent-team": {
-      "name": "@astravia/agent-team",
+      "name": "@centfox/agent-team",
       "version": "0.0.1",
       "dependencies": {
-        "@astravia/runtime-core": "workspace:*",
+        "@centfox/runtime-core": "workspace:*",
         "@sinclair/typebox": "^0.34.41",
       },
       "devDependencies": {
@@ -302,7 +302,7 @@
       },
     },
     "packages/ai": {
-      "name": "@astravia/ai",
+      "name": "@centfox/ai",
       "version": "0.0.1",
       "bin": {
         "pi-ai": "./dist/cli.js",
@@ -329,10 +329,10 @@
       },
     },
     "packages/capability-runtime": {
-      "name": "@astravia/capability-runtime",
+      "name": "@centfox/capability-runtime",
       "version": "0.0.1",
       "dependencies": {
-        "@astravia-org/capability-sdk": "workspace:*",
+        "@centfox-org/capability-sdk": "workspace:*",
       },
       "devDependencies": {
         "@types/node": "^22.10.5",
@@ -340,7 +340,7 @@
       },
     },
     "packages/capability-sdk": {
-      "name": "@astravia-org/capability-sdk",
+      "name": "@centfox-org/capability-sdk",
       "version": "0.1.2",
       "dependencies": {
         "@sinclair/typebox": "^0.34.41",
@@ -351,21 +351,21 @@
       },
     },
     "packages/coding-agent": {
-      "name": "@astravia/coding-agent",
+      "name": "@centfox/coding-agent",
       "version": "0.0.1",
       "dependencies": {
-        "@astravia/action-rpc": "workspace:*",
-        "@astravia/agent-core": "workspace:*",
-        "@astravia/ai": "workspace:*",
-        "@astravia/ecosystem-adapter": "workspace:*",
-        "@astravia/runtime-core": "workspace:*",
-        "@astravia/runtime-knowledge": "workspace:*",
-        "@astravia/runtime-mcp": "workspace:*",
-        "@astravia/runtime-node": "workspace:*",
-        "@astravia/runtime-storage": "workspace:*",
-        "@astravia/runtime-subagents": "workspace:*",
-        "@astravia/runtime-telemetry": "workspace:*",
-        "@astravia/runtime-tools": "workspace:*",
+        "@centfox/action-rpc": "workspace:*",
+        "@centfox/agent-core": "workspace:*",
+        "@centfox/ai": "workspace:*",
+        "@centfox/ecosystem-adapter": "workspace:*",
+        "@centfox/runtime-core": "workspace:*",
+        "@centfox/runtime-knowledge": "workspace:*",
+        "@centfox/runtime-mcp": "workspace:*",
+        "@centfox/runtime-node": "workspace:*",
+        "@centfox/runtime-storage": "workspace:*",
+        "@centfox/runtime-subagents": "workspace:*",
+        "@centfox/runtime-telemetry": "workspace:*",
+        "@centfox/runtime-tools": "workspace:*",
         "@modelcontextprotocol/sdk": "^1.29.0",
         "@silvia-odwyer/photon-node": "^0.3.4",
         "@sinclair/typebox": "^0.34.41",
@@ -397,22 +397,22 @@
       },
     },
     "packages/coding-agent/examples/extensions/custom-provider-anthropic": {
-      "name": "astravia-extension-custom-provider-anthropic",
+      "name": "centfox-extension-custom-provider-anthropic",
       "version": "1.6.1",
       "dependencies": {
         "@anthropic-ai/sdk": "^0.52.0",
       },
     },
     "packages/coding-agent/examples/extensions/custom-provider-gitlab-duo": {
-      "name": "astravia-extension-custom-provider-gitlab-duo",
+      "name": "centfox-extension-custom-provider-gitlab-duo",
       "version": "1.6.1",
     },
     "packages/coding-agent/examples/extensions/custom-provider-qwen-cli": {
-      "name": "astravia-extension-custom-provider-qwen-cli",
+      "name": "centfox-extension-custom-provider-qwen-cli",
       "version": "1.5.1",
     },
     "packages/coding-agent/examples/extensions/with-deps": {
-      "name": "astravia-extension-with-deps",
+      "name": "centfox-extension-with-deps",
       "version": "1.19.1",
       "dependencies": {
         "ms": "^2.1.3",
@@ -422,10 +422,10 @@
       },
     },
     "packages/ecosystem-adapter": {
-      "name": "@astravia/ecosystem-adapter",
+      "name": "@centfox/ecosystem-adapter",
       "version": "0.0.1",
       "dependencies": {
-        "@astravia/runtime-node": "workspace:*",
+        "@centfox/runtime-node": "workspace:*",
         "zod": "^4.4.3",
       },
       "devDependencies": {
@@ -435,7 +435,7 @@
       },
     },
     "packages/markdown": {
-      "name": "@astravia/markdown",
+      "name": "@centfox/markdown",
       "version": "0.0.1",
       "dependencies": {
         "react-markdown": "^10.1.0",
@@ -451,14 +451,14 @@
       },
     },
     "packages/plugins/externals/chinese-chess": {
-      "name": "@astravia/plugin-chinese-chess",
+      "name": "@centfox/plugin-chinese-chess",
       "version": "0.1.0",
       "dependencies": {
         "zh-chess": "3.2.1",
       },
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/plugin-vite": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-vite": "workspace:*",
         "@tailwindcss/vite": "^4.1.12",
         "@testing-library/react": "16.3.2",
         "@types/node": "^22.10.5",
@@ -473,8 +473,8 @@
         "vitest": "^3.2.4",
       },
     },
-    "packages/plugins/externals/cowart-astravia": {
-      "name": "@astravia/plugin-cowart-astravia",
+    "packages/plugins/externals/cowart-centfox": {
+      "name": "@centfox/plugin-cowart-centfox",
       "version": "0.1.8",
       "dependencies": {
         "@modelcontextprotocol/ext-apps": "^1.7.4",
@@ -488,8 +488,8 @@
         "zod": "^4.4.3",
       },
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/plugin-vite": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-vite": "workspace:*",
         "@tailwindcss/vite": "^4.1.12",
         "@types/node": "^22.10.5",
         "@types/react": "^19.1.1",
@@ -503,11 +503,11 @@
       },
     },
     "packages/plugins/externals/global-slot-demo": {
-      "name": "@astravia/plugin-global-slot-demo",
+      "name": "@centfox/plugin-global-slot-demo",
       "version": "0.1.0",
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/plugin-vite": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-vite": "workspace:*",
         "@sinclair/typebox": "^0.34.41",
         "@tailwindcss/vite": "^4.1.12",
         "@types/node": "^22.10.5",
@@ -521,12 +521,12 @@
       },
     },
     "packages/plugins/externals/kanban": {
-      "name": "@astravia/plugin-kanban",
+      "name": "@centfox/plugin-kanban",
       "version": "0.4.2",
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/plugin-vite": "workspace:*",
-        "@astravia-org/ui": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-vite": "workspace:*",
+        "@centfox-org/ui": "workspace:*",
         "@iconify-json/solar": "^1.2.5",
         "@iconify/tailwind4": "^1.0.6",
         "@tailwindcss/vite": "^4.1.12",
@@ -544,15 +544,15 @@
       },
     },
     "packages/plugins/externals/mobile-ui-preview": {
-      "name": "@astravia/plugin-mobile-ui-preview",
+      "name": "@centfox/plugin-mobile-ui-preview",
       "version": "0.3.3",
       "dependencies": {
         "react-device-mockup": "^1.0.0",
         "tslib": "^2.8.1",
       },
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/plugin-vite": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-vite": "workspace:*",
         "@tailwindcss/vite": "^4.1.12",
         "@types/node": "^22.10.5",
         "@types/react": "19.1.1",
@@ -565,11 +565,11 @@
       },
     },
     "packages/plugins/externals/security-probe": {
-      "name": "@astravia/plugin-security-probe",
+      "name": "@centfox/plugin-security-probe",
       "version": "0.1.0",
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/plugin-vite": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-vite": "workspace:*",
         "@tailwindcss/vite": "^4.1.12",
         "@types/node": "^22.10.5",
         "@types/react": "19.1.1",
@@ -582,14 +582,14 @@
       },
     },
     "packages/plugins/plugin-cli": {
-      "name": "@astravia-org/plugin-cli",
+      "name": "@centfox-org/plugin-cli",
       "version": "0.1.7",
       "bin": {
-        "astravia-plugin-cli": "./dist/cli.js",
+        "centfox-plugin-cli": "./dist/cli.js",
       },
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia/action-rpc": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox/action-rpc": "workspace:*",
         "@types/node": "^22.10.5",
         "@types/npm-package-arg": "^6.1.4",
         "npm-package-arg": "^14.0.0",
@@ -599,10 +599,10 @@
       },
     },
     "packages/plugins/plugin-sdk": {
-      "name": "@astravia-org/plugin-sdk",
+      "name": "@centfox-org/plugin-sdk",
       "version": "0.3.18",
       "dependencies": {
-        "@astravia-org/capability-sdk": "^0.1.0",
+        "@centfox-org/capability-sdk": "^0.1.0",
         "@sinclair/typebox": "^0.34.41",
       },
       "devDependencies": {
@@ -617,10 +617,10 @@
       ],
     },
     "packages/plugins/plugin-vite": {
-      "name": "@astravia-org/plugin-vite",
+      "name": "@centfox-org/plugin-vite",
       "version": "0.2.4",
       "bin": {
-        "astravia-plugin": "./dist/cli.js",
+        "centfox-plugin": "./dist/cli.js",
       },
       "dependencies": {
         "@module-federation/vite": "^1.16.6",
@@ -630,22 +630,22 @@
         "postcss-selector-parser": "^7.1.4",
       },
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
         "typescript": "^5.9.2",
         "vite": "^7.1.7",
         "vitest": "^3.2.4",
       },
       "peerDependencies": {
-        "@astravia-org/plugin-sdk": ">=0.3.7 <0.4.0",
+        "@centfox-org/plugin-sdk": ">=0.3.7 <0.4.0",
         "vite": "^7.0.0",
       },
     },
-    "packages/plugins/presets/astravia-actions": {
-      "name": "@astravia/plugin-astravia-actions",
+    "packages/plugins/presets/centfox-actions": {
+      "name": "@centfox/plugin-centfox-actions",
       "version": "0.1.0",
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/plugin-vite": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-vite": "workspace:*",
         "@types/node": "^22.10.5",
         "@types/react": "^19.1.1",
         "@types/react-dom": "^19.1.1",
@@ -656,16 +656,16 @@
         "vitest": "^3.2.4",
       },
     },
-    "packages/plugins/presets/astravia-ui-design": {
-      "name": "@astravia/plugin-astravia-ui-design",
+    "packages/plugins/presets/centfox-ui-design": {
+      "name": "@centfox/plugin-centfox-ui-design",
       "version": "0.1.15",
       "dependencies": {
         "fflate": "^0.8.2",
         "isomorphic-git": "^1.41.3",
       },
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/plugin-vite": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-vite": "workspace:*",
         "@tailwindcss/vite": "^4.1.12",
         "@types/node": "^22.10.5",
         "@types/react": "^19.1.1",
@@ -681,13 +681,13 @@
       },
     },
     "packages/plugins/presets/browser": {
-      "name": "@astravia/plugin-browser",
+      "name": "@centfox/plugin-browser",
       "version": "0.1.0",
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/plugin-vite": "workspace:*",
-        "@astravia-org/theme-ui": "workspace:*",
-        "@astravia-org/ui": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-vite": "workspace:*",
+        "@centfox-org/theme-ui": "workspace:*",
+        "@centfox-org/ui": "workspace:*",
         "@tailwindcss/vite": "^4.1.12",
         "@types/node": "^22.10.5",
         "@types/react": "^19.1.1",
@@ -702,16 +702,16 @@
       },
     },
     "packages/plugins/presets/chart-renderer": {
-      "name": "@astravia/plugin-chart-renderer",
+      "name": "@centfox/plugin-chart-renderer",
       "version": "0.1.21",
       "dependencies": {
         "chart.js": "4.5.0",
         "react-chartjs-2": "5.3.0",
       },
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/plugin-vite": "workspace:*",
-        "@astravia-org/ui": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-vite": "workspace:*",
+        "@centfox-org/ui": "workspace:*",
         "@tailwindcss/vite": "^4.1.12",
         "@types/node": "^22.10.5",
         "@types/react": "^19.1.1",
@@ -724,13 +724,13 @@
       },
     },
     "packages/plugins/presets/comfyui-media-provider": {
-      "name": "@astravia/plugin-comfyui-media-provider",
+      "name": "@centfox/plugin-comfyui-media-provider",
       "version": "0.1.0",
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/plugin-vite": "workspace:*",
-        "@astravia-org/theme-ui": "workspace:*",
-        "@astravia-org/ui": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-vite": "workspace:*",
+        "@centfox-org/theme-ui": "workspace:*",
+        "@centfox-org/ui": "workspace:*",
         "@tailwindcss/vite": "^4.1.12",
         "@testing-library/react": "16.3.2",
         "@types/react": "^19.1.1",
@@ -745,19 +745,19 @@
       },
     },
     "packages/plugins/presets/content-creation": {
-      "name": "@astravia/plugin-content-creation",
+      "name": "@centfox/plugin-content-creation",
       "version": "0.1.2",
       "dependencies": {
-        "@astravia/toolkit": "workspace:*",
+        "@centfox/toolkit": "workspace:*",
         "@sinclair/typebox": "^0.34.41",
         "@xyflow/react": "^12.10.2",
       },
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/plugin-vite": "workspace:*",
-        "@astravia-org/theme-ui": "workspace:*",
-        "@astravia-org/ui": "workspace:*",
-        "@astravia/ai": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-vite": "workspace:*",
+        "@centfox-org/theme-ui": "workspace:*",
+        "@centfox-org/ui": "workspace:*",
+        "@centfox/ai": "workspace:*",
         "@iconify-json/lucide": "^1.2.0",
         "@iconify/tailwind4": "^1.0.6",
         "@tailwindcss/vite": "^4.1.12",
@@ -775,7 +775,7 @@
       },
     },
     "packages/plugins/presets/git": {
-      "name": "@astravia/plugin-git",
+      "name": "@centfox/plugin-git",
       "version": "0.2.3",
       "dependencies": {
         "@pierre/diffs": "^1.2.11",
@@ -784,10 +784,10 @@
         "remark-gfm": "^4.0.0",
       },
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/plugin-vite": "workspace:*",
-        "@astravia-org/theme-ui": "workspace:*",
-        "@astravia-org/ui": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-vite": "workspace:*",
+        "@centfox-org/theme-ui": "workspace:*",
+        "@centfox-org/ui": "workspace:*",
         "@iconify-json/mdi": "^1.2.3",
         "@iconify/tailwind4": "^1.2.3",
         "@tailwindcss/vite": "^4.1.12",
@@ -806,12 +806,12 @@
       },
     },
     "packages/plugins/presets/image-gen": {
-      "name": "@astravia/plugin-image-gen",
+      "name": "@centfox/plugin-image-gen",
       "version": "0.1.16",
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/plugin-vite": "workspace:*",
-        "@astravia-org/ui": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-vite": "workspace:*",
+        "@centfox-org/ui": "workspace:*",
         "@iconify-json/solar": "^1.2.5",
         "@iconify/tailwind4": "^1.0.6",
         "@tailwindcss/vite": "^4.1.12",
@@ -826,12 +826,12 @@
       },
     },
     "packages/plugins/presets/media-viewer": {
-      "name": "@astravia/plugin-media-viewer",
+      "name": "@centfox/plugin-media-viewer",
       "version": "0.1.0",
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/plugin-vite": "workspace:*",
-        "@astravia-org/ui": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-vite": "workspace:*",
+        "@centfox-org/ui": "workspace:*",
         "@iconify-json/mdi": "^1.2.3",
         "@iconify/tailwind4": "^1.0.6",
         "@tailwindcss/vite": "^4.1.12",
@@ -847,7 +847,7 @@
       },
     },
     "packages/plugins/presets/office-viewer": {
-      "name": "@astravia/plugin-office-viewer",
+      "name": "@centfox/plugin-office-viewer",
       "version": "0.1.0",
       "dependencies": {
         "@aiden0z/pptx-renderer": "^1.2.4",
@@ -856,9 +856,9 @@
         "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
       },
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/plugin-vite": "workspace:*",
-        "@astravia-org/ui": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-vite": "workspace:*",
+        "@centfox-org/ui": "workspace:*",
         "@tailwindcss/vite": "^4.1.12",
         "@types/node": "^22.10.5",
         "@types/react": "^19.1.1",
@@ -871,11 +871,11 @@
       },
     },
     "packages/plugins/presets/open-in-app": {
-      "name": "@astravia/plugin-open-in-app",
+      "name": "@centfox/plugin-open-in-app",
       "version": "0.1.0",
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/plugin-vite": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-vite": "workspace:*",
         "@iconify-json/solar": "^1.2.5",
         "@iconify/tailwind4": "^1.2.3",
         "@tailwindcss/vite": "^4.1.12",
@@ -892,12 +892,12 @@
       },
     },
     "packages/plugins/presets/plugin-workbench": {
-      "name": "@astravia/plugin-plugin-workbench",
+      "name": "@centfox/plugin-plugin-workbench",
       "version": "0.1.0",
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/plugin-vite": "workspace:*",
-        "@astravia-org/ui": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-vite": "workspace:*",
+        "@centfox-org/ui": "workspace:*",
         "@tailwindcss/vite": "^4.1.12",
         "@types/node": "^22.10.5",
         "@types/react": "^19.1.1",
@@ -910,11 +910,11 @@
       },
     },
     "packages/plugins/presets/preset-agent": {
-      "name": "@astravia/plugin-preset-agent",
+      "name": "@centfox/plugin-preset-agent",
       "version": "0.1.0",
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/plugin-vite": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-vite": "workspace:*",
         "@types/node": "^22.10.5",
         "@types/react": "^19.1.1",
         "@types/react-dom": "^19.1.1",
@@ -926,13 +926,13 @@
       },
     },
     "packages/plugins/presets/prompt-optimize": {
-      "name": "@astravia/plugin-prompt-optimize",
+      "name": "@centfox/plugin-prompt-optimize",
       "version": "0.1.0",
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/plugin-vite": "workspace:*",
-        "@astravia-org/theme-ui": "workspace:*",
-        "@astravia-org/ui": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-vite": "workspace:*",
+        "@centfox-org/theme-ui": "workspace:*",
+        "@centfox-org/ui": "workspace:*",
         "@iconify-json/solar": "^1.2.5",
         "@iconify/tailwind4": "^1.0.6",
         "@tailwindcss/vite": "^4.1.12",
@@ -947,12 +947,12 @@
       },
     },
     "packages/plugins/presets/remotion-renderer": {
-      "name": "@astravia/plugin-remotion-renderer",
+      "name": "@centfox/plugin-remotion-renderer",
       "version": "0.1.0",
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/plugin-vite": "workspace:*",
-        "@astravia-org/ui": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-vite": "workspace:*",
+        "@centfox-org/ui": "workspace:*",
         "@types/node": "^22.10.5",
         "@types/react": "^19.1.1",
         "@types/react-dom": "^19.1.1",
@@ -964,12 +964,12 @@
       },
     },
     "packages/plugins/presets/scripts": {
-      "name": "@astravia/plugin-scripts",
+      "name": "@centfox/plugin-scripts",
       "version": "0.1.0",
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/plugin-vite": "workspace:*",
-        "@astravia-org/ui": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-vite": "workspace:*",
+        "@centfox-org/ui": "workspace:*",
         "@iconify-json/mdi": "^1.2.3",
         "@iconify/tailwind4": "^1.2.3",
         "@tailwindcss/vite": "^4.1.12",
@@ -988,12 +988,12 @@
       },
     },
     "packages/plugins/presets/svg-viewer": {
-      "name": "@astravia/plugin-svg-viewer",
+      "name": "@centfox/plugin-svg-viewer",
       "version": "0.1.0",
       "devDependencies": {
-        "@astravia-org/plugin-sdk": "workspace:*",
-        "@astravia-org/plugin-vite": "workspace:*",
-        "@astravia-org/ui": "workspace:*",
+        "@centfox-org/plugin-sdk": "workspace:*",
+        "@centfox-org/plugin-vite": "workspace:*",
+        "@centfox-org/ui": "workspace:*",
         "@tailwindcss/vite": "^4.1.12",
         "@types/node": "^22.10.5",
         "@types/react": "^19.1.1",
@@ -1006,7 +1006,7 @@
       },
     },
     "packages/remote-control": {
-      "name": "@astravia/remote-control",
+      "name": "@centfox/remote-control",
       "version": "0.0.1",
       "dependencies": {
         "@noble/ciphers": "1.3.0",
@@ -1020,7 +1020,7 @@
       },
     },
     "packages/remote-desktop": {
-      "name": "@astravia/remote-desktop",
+      "name": "@centfox/remote-desktop",
       "version": "0.0.1",
       "devDependencies": {
         "electron": "^34.2.0",
@@ -1028,11 +1028,11 @@
       },
     },
     "packages/runtime-core": {
-      "name": "@astravia/runtime-core",
+      "name": "@centfox/runtime-core",
       "version": "0.0.1",
       "dependencies": {
-        "@astravia/agent-core": "workspace:*",
-        "@astravia/ai": "workspace:*",
+        "@centfox/agent-core": "workspace:*",
+        "@centfox/ai": "workspace:*",
       },
       "devDependencies": {
         "@types/node": "^22.10.5",
@@ -1040,18 +1040,18 @@
       },
     },
     "packages/runtime-desktop": {
-      "name": "@astravia/runtime-desktop",
+      "name": "@centfox/runtime-desktop",
       "version": "0.0.1",
       "dependencies": {
-        "@astravia/ai": "workspace:*",
-        "@astravia/coding-agent": "workspace:*",
-        "@astravia/runtime-core": "workspace:*",
-        "@astravia/runtime-mcp": "workspace:*",
-        "@astravia/runtime-node": "workspace:*",
-        "@astravia/runtime-ssh": "workspace:*",
-        "@astravia/runtime-storage": "workspace:*",
-        "@astravia/runtime-tools": "workspace:*",
-        "@astravia/ssh-transport": "workspace:*",
+        "@centfox/ai": "workspace:*",
+        "@centfox/coding-agent": "workspace:*",
+        "@centfox/runtime-core": "workspace:*",
+        "@centfox/runtime-mcp": "workspace:*",
+        "@centfox/runtime-node": "workspace:*",
+        "@centfox/runtime-ssh": "workspace:*",
+        "@centfox/runtime-storage": "workspace:*",
+        "@centfox/runtime-tools": "workspace:*",
+        "@centfox/ssh-transport": "workspace:*",
       },
       "devDependencies": {
         "@types/node": "^22.10.5",
@@ -1060,7 +1060,7 @@
       },
     },
     "packages/runtime-knowledge": {
-      "name": "@astravia/runtime-knowledge",
+      "name": "@centfox/runtime-knowledge",
       "version": "0.55.3",
       "dependencies": {
         "yaml": "^2.8.2",
@@ -1071,10 +1071,10 @@
       },
     },
     "packages/runtime-mcp": {
-      "name": "@astravia/runtime-mcp",
+      "name": "@centfox/runtime-mcp",
       "version": "0.0.1",
       "dependencies": {
-        "@astravia/runtime-core": "workspace:*",
+        "@centfox/runtime-core": "workspace:*",
         "@modelcontextprotocol/sdk": "^1.29.0",
         "@sinclair/typebox": "^0.34.41",
       },
@@ -1084,17 +1084,17 @@
       },
     },
     "packages/runtime-node": {
-      "name": "@astravia/runtime-node",
+      "name": "@centfox/runtime-node",
       "version": "0.0.1",
       "dependencies": {
-        "@astravia/action-rpc": "workspace:*",
-        "@astravia/ai": "workspace:*",
-        "@astravia/runtime-core": "workspace:*",
-        "@astravia/runtime-knowledge": "workspace:*",
-        "@astravia/runtime-mcp": "workspace:*",
-        "@astravia/runtime-storage": "workspace:*",
-        "@astravia/runtime-subagents": "workspace:*",
-        "@astravia/runtime-tools": "workspace:*",
+        "@centfox/action-rpc": "workspace:*",
+        "@centfox/ai": "workspace:*",
+        "@centfox/runtime-core": "workspace:*",
+        "@centfox/runtime-knowledge": "workspace:*",
+        "@centfox/runtime-mcp": "workspace:*",
+        "@centfox/runtime-storage": "workspace:*",
+        "@centfox/runtime-subagents": "workspace:*",
+        "@centfox/runtime-tools": "workspace:*",
         "@mariozechner/jiti": "^2.6.2",
         "@modelcontextprotocol/sdk": "^1.29.0",
         "@silvia-odwyer/photon-node": "^0.3.4",
@@ -1115,13 +1115,13 @@
       },
     },
     "packages/runtime-ssh": {
-      "name": "@astravia/runtime-ssh",
+      "name": "@centfox/runtime-ssh",
       "version": "0.0.1",
       "dependencies": {
-        "@astravia/runtime-core": "workspace:*",
-        "@astravia/runtime-node": "workspace:*",
-        "@astravia/runtime-tools": "workspace:*",
-        "@astravia/ssh-transport": "workspace:*",
+        "@centfox/runtime-core": "workspace:*",
+        "@centfox/runtime-node": "workspace:*",
+        "@centfox/runtime-tools": "workspace:*",
+        "@centfox/ssh-transport": "workspace:*",
       },
       "devDependencies": {
         "@types/node": "^22.10.5",
@@ -1129,10 +1129,10 @@
       },
     },
     "packages/runtime-storage": {
-      "name": "@astravia/runtime-storage",
+      "name": "@centfox/runtime-storage",
       "version": "0.0.1",
       "dependencies": {
-        "@astravia/runtime-core": "workspace:*",
+        "@centfox/runtime-core": "workspace:*",
         "@sinclair/typebox": "^0.34.41",
       },
       "devDependencies": {
@@ -1141,7 +1141,7 @@
       },
     },
     "packages/runtime-subagents": {
-      "name": "@astravia/runtime-subagents",
+      "name": "@centfox/runtime-subagents",
       "version": "0.0.1",
       "devDependencies": {
         "@types/node": "^22.10.5",
@@ -1149,11 +1149,11 @@
       },
     },
     "packages/runtime-telemetry": {
-      "name": "@astravia/runtime-telemetry",
+      "name": "@centfox/runtime-telemetry",
       "version": "0.0.1",
       "dependencies": {
-        "@astravia/agent-core": "workspace:*",
-        "@astravia/runtime-core": "workspace:*",
+        "@centfox/agent-core": "workspace:*",
+        "@centfox/runtime-core": "workspace:*",
         "@langfuse/otel": "^5.4.1",
         "@langfuse/tracing": "^5.4.1",
         "@opentelemetry/sdk-node": "^0.218.0",
@@ -1164,11 +1164,11 @@
       },
     },
     "packages/runtime-tools": {
-      "name": "@astravia/runtime-tools",
+      "name": "@centfox/runtime-tools",
       "version": "0.0.1",
       "dependencies": {
-        "@astravia/ai": "workspace:*",
-        "@astravia/runtime-core": "workspace:*",
+        "@centfox/ai": "workspace:*",
+        "@centfox/runtime-core": "workspace:*",
         "@sinclair/typebox": "^0.34.41",
       },
       "devDependencies": {
@@ -1178,11 +1178,11 @@
       },
     },
     "packages/skill-presets": {
-      "name": "@astravia/skill-presets",
+      "name": "@centfox/skill-presets",
       "version": "0.0.0",
     },
     "packages/ssh-transport": {
-      "name": "@astravia/ssh-transport",
+      "name": "@centfox/ssh-transport",
       "version": "0.0.1",
       "devDependencies": {
         "@types/node": "^22.10.5",
@@ -1190,7 +1190,7 @@
       },
     },
     "packages/theme-sdk": {
-      "name": "@astravia-org/theme-sdk",
+      "name": "@centfox-org/theme-sdk",
       "version": "0.1.0",
       "devDependencies": {
         "@types/react": "^19.1.1",
@@ -1201,11 +1201,11 @@
       },
     },
     "packages/theme-ui": {
-      "name": "@astravia-org/theme-ui",
+      "name": "@centfox-org/theme-ui",
       "version": "0.1.1",
       "dependencies": {
-        "@astravia-org/theme-sdk": "^0.1.0",
-        "@astravia-org/ui": "^0.1.0",
+        "@centfox-org/theme-sdk": "^0.1.0",
+        "@centfox-org/ui": "^0.1.0",
         "@codemirror/lang-css": "^6.3.1",
         "@codemirror/lang-html": "^6.4.11",
         "@codemirror/lang-javascript": "^6.2.5",
@@ -1268,12 +1268,12 @@
       ],
     },
     "packages/themes/builtin/xianxia": {
-      "name": "@astravia/theme-xianxia",
+      "name": "@centfox/theme-xianxia",
       "version": "0.1.0",
       "dependencies": {
-        "@astravia-org/theme-sdk": "workspace:*",
-        "@astravia-org/theme-ui": "workspace:*",
-        "@astravia/toolkit": "workspace:*",
+        "@centfox-org/theme-sdk": "workspace:*",
+        "@centfox-org/theme-ui": "workspace:*",
+        "@centfox/toolkit": "workspace:*",
         "@visx/event": "^4.0.0",
         "@visx/group": "^4.0.0",
         "@visx/scale": "^4.0.0",
@@ -1282,7 +1282,7 @@
         "zod": "^4.4.3",
       },
       "devDependencies": {
-        "@astravia-org/ui": "workspace:*",
+        "@centfox-org/ui": "workspace:*",
         "@iconify-json/solar": "^1.2.5",
         "@iconify/tailwind4": "^1.0.6",
         "@module-federation/vite": "^1.16.6",
@@ -1305,7 +1305,7 @@
       },
     },
     "packages/toolkit": {
-      "name": "@astravia/toolkit",
+      "name": "@centfox/toolkit",
       "version": "0.0.1",
       "devDependencies": {
         "@types/node": "^22.10.5",
@@ -1313,7 +1313,7 @@
       },
     },
     "packages/ui": {
-      "name": "@astravia-org/ui",
+      "name": "@centfox-org/ui",
       "version": "0.1.0",
       "dependencies": {
         "class-variance-authority": "^0.7.1",
@@ -1362,121 +1362,121 @@
 
     "@asamuzakjp/css-color": ["@asamuzakjp/css-color@3.2.0", "https://registry.npmmirror.com/@asamuzakjp/css-color/-/css-color-3.2.0.tgz", { "dependencies": { "@csstools/css-calc": "^2.1.3", "@csstools/css-color-parser": "^3.0.9", "@csstools/css-parser-algorithms": "^3.0.4", "@csstools/css-tokenizer": "^3.0.3", "lru-cache": "^10.4.3" } }, "sha512-K1A6z8tS3XsmCMM86xoWdn7Fkdn9m6RSVtocUrJYIwZnFVkng/PvkEoWtOWmP+Scc6saYWHWZYbndEEXxl24jw=="],
 
-    "@astravia-org/capability-sdk": ["@astravia-org/capability-sdk@workspace:packages/capability-sdk"],
+    "@centfox-org/capability-sdk": ["@centfox-org/capability-sdk@workspace:packages/capability-sdk"],
 
-    "@astravia-org/plugin-cli": ["@astravia-org/plugin-cli@workspace:packages/plugins/plugin-cli"],
+    "@centfox-org/plugin-cli": ["@centfox-org/plugin-cli@workspace:packages/plugins/plugin-cli"],
 
-    "@astravia-org/plugin-sdk": ["@astravia-org/plugin-sdk@workspace:packages/plugins/plugin-sdk"],
+    "@centfox-org/plugin-sdk": ["@centfox-org/plugin-sdk@workspace:packages/plugins/plugin-sdk"],
 
-    "@astravia-org/plugin-vite": ["@astravia-org/plugin-vite@workspace:packages/plugins/plugin-vite"],
+    "@centfox-org/plugin-vite": ["@centfox-org/plugin-vite@workspace:packages/plugins/plugin-vite"],
 
-    "@astravia-org/theme-sdk": ["@astravia-org/theme-sdk@workspace:packages/theme-sdk"],
+    "@centfox-org/theme-sdk": ["@centfox-org/theme-sdk@workspace:packages/theme-sdk"],
 
-    "@astravia-org/theme-ui": ["@astravia-org/theme-ui@workspace:packages/theme-ui"],
+    "@centfox-org/theme-ui": ["@centfox-org/theme-ui@workspace:packages/theme-ui"],
 
-    "@astravia-org/ui": ["@astravia-org/ui@workspace:packages/ui"],
+    "@centfox-org/ui": ["@centfox-org/ui@workspace:packages/ui"],
 
-    "@astravia/action-rpc": ["@astravia/action-rpc@workspace:packages/action-rpc"],
+    "@centfox/action-rpc": ["@centfox/action-rpc@workspace:packages/action-rpc"],
 
-    "@astravia/agent-core": ["@astravia/agent-core@workspace:packages/agent"],
+    "@centfox/agent-core": ["@centfox/agent-core@workspace:packages/agent"],
 
-    "@astravia/agent-team": ["@astravia/agent-team@workspace:packages/agent-team"],
+    "@centfox/agent-team": ["@centfox/agent-team@workspace:packages/agent-team"],
 
-    "@astravia/ai": ["@astravia/ai@workspace:packages/ai"],
+    "@centfox/ai": ["@centfox/ai@workspace:packages/ai"],
 
-    "@astravia/capability-runtime": ["@astravia/capability-runtime@workspace:packages/capability-runtime"],
+    "@centfox/capability-runtime": ["@centfox/capability-runtime@workspace:packages/capability-runtime"],
 
-    "@astravia/cli-host": ["@astravia/cli-host@workspace:apps/cli-host"],
+    "@centfox/cli-host": ["@centfox/cli-host@workspace:apps/cli-host"],
 
-    "@astravia/coding-agent": ["@astravia/coding-agent@workspace:packages/coding-agent"],
+    "@centfox/coding-agent": ["@centfox/coding-agent@workspace:packages/coding-agent"],
 
-    "@astravia/desktop": ["@astravia/desktop@workspace:apps/desktop"],
+    "@centfox/desktop": ["@centfox/desktop@workspace:apps/desktop"],
 
-    "@astravia/docs-site": ["@astravia/docs-site@workspace:apps/docs-site"],
+    "@centfox/docs-site": ["@centfox/docs-site@workspace:apps/docs-site"],
 
-    "@astravia/ecosystem-adapter": ["@astravia/ecosystem-adapter@workspace:packages/ecosystem-adapter"],
+    "@centfox/ecosystem-adapter": ["@centfox/ecosystem-adapter@workspace:packages/ecosystem-adapter"],
 
-    "@astravia/markdown": ["@astravia/markdown@workspace:packages/markdown"],
+    "@centfox/markdown": ["@centfox/markdown@workspace:packages/markdown"],
 
-    "@astravia/plugin-astravia-actions": ["@astravia/plugin-astravia-actions@workspace:packages/plugins/presets/astravia-actions"],
+    "@centfox/plugin-centfox-actions": ["@centfox/plugin-centfox-actions@workspace:packages/plugins/presets/centfox-actions"],
 
-    "@astravia/plugin-astravia-ui-design": ["@astravia/plugin-astravia-ui-design@workspace:packages/plugins/presets/astravia-ui-design"],
+    "@centfox/plugin-centfox-ui-design": ["@centfox/plugin-centfox-ui-design@workspace:packages/plugins/presets/centfox-ui-design"],
 
-    "@astravia/plugin-browser": ["@astravia/plugin-browser@workspace:packages/plugins/presets/browser"],
+    "@centfox/plugin-browser": ["@centfox/plugin-browser@workspace:packages/plugins/presets/browser"],
 
-    "@astravia/plugin-chart-renderer": ["@astravia/plugin-chart-renderer@workspace:packages/plugins/presets/chart-renderer"],
+    "@centfox/plugin-chart-renderer": ["@centfox/plugin-chart-renderer@workspace:packages/plugins/presets/chart-renderer"],
 
-    "@astravia/plugin-chinese-chess": ["@astravia/plugin-chinese-chess@workspace:packages/plugins/externals/chinese-chess"],
+    "@centfox/plugin-chinese-chess": ["@centfox/plugin-chinese-chess@workspace:packages/plugins/externals/chinese-chess"],
 
-    "@astravia/plugin-comfyui-media-provider": ["@astravia/plugin-comfyui-media-provider@workspace:packages/plugins/presets/comfyui-media-provider"],
+    "@centfox/plugin-comfyui-media-provider": ["@centfox/plugin-comfyui-media-provider@workspace:packages/plugins/presets/comfyui-media-provider"],
 
-    "@astravia/plugin-content-creation": ["@astravia/plugin-content-creation@workspace:packages/plugins/presets/content-creation"],
+    "@centfox/plugin-content-creation": ["@centfox/plugin-content-creation@workspace:packages/plugins/presets/content-creation"],
 
-    "@astravia/plugin-cowart-astravia": ["@astravia/plugin-cowart-astravia@workspace:packages/plugins/externals/cowart-astravia"],
+    "@centfox/plugin-cowart-centfox": ["@centfox/plugin-cowart-centfox@workspace:packages/plugins/externals/cowart-centfox"],
 
-    "@astravia/plugin-git": ["@astravia/plugin-git@workspace:packages/plugins/presets/git"],
+    "@centfox/plugin-git": ["@centfox/plugin-git@workspace:packages/plugins/presets/git"],
 
-    "@astravia/plugin-global-slot-demo": ["@astravia/plugin-global-slot-demo@workspace:packages/plugins/externals/global-slot-demo"],
+    "@centfox/plugin-global-slot-demo": ["@centfox/plugin-global-slot-demo@workspace:packages/plugins/externals/global-slot-demo"],
 
-    "@astravia/plugin-image-gen": ["@astravia/plugin-image-gen@workspace:packages/plugins/presets/image-gen"],
+    "@centfox/plugin-image-gen": ["@centfox/plugin-image-gen@workspace:packages/plugins/presets/image-gen"],
 
-    "@astravia/plugin-kanban": ["@astravia/plugin-kanban@workspace:packages/plugins/externals/kanban"],
+    "@centfox/plugin-kanban": ["@centfox/plugin-kanban@workspace:packages/plugins/externals/kanban"],
 
-    "@astravia/plugin-media-viewer": ["@astravia/plugin-media-viewer@workspace:packages/plugins/presets/media-viewer"],
+    "@centfox/plugin-media-viewer": ["@centfox/plugin-media-viewer@workspace:packages/plugins/presets/media-viewer"],
 
-    "@astravia/plugin-mobile-ui-preview": ["@astravia/plugin-mobile-ui-preview@workspace:packages/plugins/externals/mobile-ui-preview"],
+    "@centfox/plugin-mobile-ui-preview": ["@centfox/plugin-mobile-ui-preview@workspace:packages/plugins/externals/mobile-ui-preview"],
 
-    "@astravia/plugin-office-viewer": ["@astravia/plugin-office-viewer@workspace:packages/plugins/presets/office-viewer"],
+    "@centfox/plugin-office-viewer": ["@centfox/plugin-office-viewer@workspace:packages/plugins/presets/office-viewer"],
 
-    "@astravia/plugin-open-in-app": ["@astravia/plugin-open-in-app@workspace:packages/plugins/presets/open-in-app"],
+    "@centfox/plugin-open-in-app": ["@centfox/plugin-open-in-app@workspace:packages/plugins/presets/open-in-app"],
 
-    "@astravia/plugin-plugin-workbench": ["@astravia/plugin-plugin-workbench@workspace:packages/plugins/presets/plugin-workbench"],
+    "@centfox/plugin-plugin-workbench": ["@centfox/plugin-plugin-workbench@workspace:packages/plugins/presets/plugin-workbench"],
 
-    "@astravia/plugin-preset-agent": ["@astravia/plugin-preset-agent@workspace:packages/plugins/presets/preset-agent"],
+    "@centfox/plugin-preset-agent": ["@centfox/plugin-preset-agent@workspace:packages/plugins/presets/preset-agent"],
 
-    "@astravia/plugin-prompt-optimize": ["@astravia/plugin-prompt-optimize@workspace:packages/plugins/presets/prompt-optimize"],
+    "@centfox/plugin-prompt-optimize": ["@centfox/plugin-prompt-optimize@workspace:packages/plugins/presets/prompt-optimize"],
 
-    "@astravia/plugin-remotion-renderer": ["@astravia/plugin-remotion-renderer@workspace:packages/plugins/presets/remotion-renderer"],
+    "@centfox/plugin-remotion-renderer": ["@centfox/plugin-remotion-renderer@workspace:packages/plugins/presets/remotion-renderer"],
 
-    "@astravia/plugin-scripts": ["@astravia/plugin-scripts@workspace:packages/plugins/presets/scripts"],
+    "@centfox/plugin-scripts": ["@centfox/plugin-scripts@workspace:packages/plugins/presets/scripts"],
 
-    "@astravia/plugin-security-probe": ["@astravia/plugin-security-probe@workspace:packages/plugins/externals/security-probe"],
+    "@centfox/plugin-security-probe": ["@centfox/plugin-security-probe@workspace:packages/plugins/externals/security-probe"],
 
-    "@astravia/plugin-svg-viewer": ["@astravia/plugin-svg-viewer@workspace:packages/plugins/presets/svg-viewer"],
+    "@centfox/plugin-svg-viewer": ["@centfox/plugin-svg-viewer@workspace:packages/plugins/presets/svg-viewer"],
 
-    "@astravia/remote-control": ["@astravia/remote-control@workspace:packages/remote-control"],
+    "@centfox/remote-control": ["@centfox/remote-control@workspace:packages/remote-control"],
 
-    "@astravia/remote-desktop": ["@astravia/remote-desktop@workspace:packages/remote-desktop"],
+    "@centfox/remote-desktop": ["@centfox/remote-desktop@workspace:packages/remote-desktop"],
 
-    "@astravia/remote-relay": ["@astravia/remote-relay@workspace:apps/remote-relay"],
+    "@centfox/remote-relay": ["@centfox/remote-relay@workspace:apps/remote-relay"],
 
-    "@astravia/runtime-core": ["@astravia/runtime-core@workspace:packages/runtime-core"],
+    "@centfox/runtime-core": ["@centfox/runtime-core@workspace:packages/runtime-core"],
 
-    "@astravia/runtime-desktop": ["@astravia/runtime-desktop@workspace:packages/runtime-desktop"],
+    "@centfox/runtime-desktop": ["@centfox/runtime-desktop@workspace:packages/runtime-desktop"],
 
-    "@astravia/runtime-knowledge": ["@astravia/runtime-knowledge@workspace:packages/runtime-knowledge"],
+    "@centfox/runtime-knowledge": ["@centfox/runtime-knowledge@workspace:packages/runtime-knowledge"],
 
-    "@astravia/runtime-mcp": ["@astravia/runtime-mcp@workspace:packages/runtime-mcp"],
+    "@centfox/runtime-mcp": ["@centfox/runtime-mcp@workspace:packages/runtime-mcp"],
 
-    "@astravia/runtime-node": ["@astravia/runtime-node@workspace:packages/runtime-node"],
+    "@centfox/runtime-node": ["@centfox/runtime-node@workspace:packages/runtime-node"],
 
-    "@astravia/runtime-ssh": ["@astravia/runtime-ssh@workspace:packages/runtime-ssh"],
+    "@centfox/runtime-ssh": ["@centfox/runtime-ssh@workspace:packages/runtime-ssh"],
 
-    "@astravia/runtime-storage": ["@astravia/runtime-storage@workspace:packages/runtime-storage"],
+    "@centfox/runtime-storage": ["@centfox/runtime-storage@workspace:packages/runtime-storage"],
 
-    "@astravia/runtime-subagents": ["@astravia/runtime-subagents@workspace:packages/runtime-subagents"],
+    "@centfox/runtime-subagents": ["@centfox/runtime-subagents@workspace:packages/runtime-subagents"],
 
-    "@astravia/runtime-telemetry": ["@astravia/runtime-telemetry@workspace:packages/runtime-telemetry"],
+    "@centfox/runtime-telemetry": ["@centfox/runtime-telemetry@workspace:packages/runtime-telemetry"],
 
-    "@astravia/runtime-tools": ["@astravia/runtime-tools@workspace:packages/runtime-tools"],
+    "@centfox/runtime-tools": ["@centfox/runtime-tools@workspace:packages/runtime-tools"],
 
-    "@astravia/skill-presets": ["@astravia/skill-presets@workspace:packages/skill-presets"],
+    "@centfox/skill-presets": ["@centfox/skill-presets@workspace:packages/skill-presets"],
 
-    "@astravia/ssh-transport": ["@astravia/ssh-transport@workspace:packages/ssh-transport"],
+    "@centfox/ssh-transport": ["@centfox/ssh-transport@workspace:packages/ssh-transport"],
 
-    "@astravia/theme-xianxia": ["@astravia/theme-xianxia@workspace:packages/themes/builtin/xianxia"],
+    "@centfox/theme-xianxia": ["@centfox/theme-xianxia@workspace:packages/themes/builtin/xianxia"],
 
-    "@astravia/toolkit": ["@astravia/toolkit@workspace:packages/toolkit"],
+    "@centfox/toolkit": ["@centfox/toolkit@workspace:packages/toolkit"],
 
     "@aws-sdk/checksums": ["@aws-sdk/checksums@3.1001.1", "https://registry.npmmirror.com/@aws-sdk/checksums/-/checksums-3.1001.1.tgz", { "dependencies": { "@aws-sdk/core": "^3.978.1", "@aws-sdk/types": "^3.974.6", "@smithy/core": "^3.35.0", "@smithy/types": "^4.19.0", "tslib": "^2.6.2" } }, "sha512-x12Q17KYlJAd3nKf8LV5LV0vt8sh8/6YfQLGPtrGnQf/tW4jqxPGq5GPpuVitpQYM3eUR4XB7CbxZf751NMbLw=="],
 
@@ -3162,13 +3162,13 @@
 
     "ast-v8-to-istanbul": ["ast-v8-to-istanbul@0.3.12", "https://registry.npmmirror.com/ast-v8-to-istanbul/-/ast-v8-to-istanbul-0.3.12.tgz", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.31", "estree-walker": "^3.0.3", "js-tokens": "^10.0.0" } }, "sha512-BRRC8VRZY2R4Z4lFIL35MwNXmwVqBityvOIwETtsCSwvjl0IdgFsy9NhdaA6j74nUdtJJlIypeRhpDam19Wq3g=="],
 
-    "astravia-extension-custom-provider-anthropic": ["astravia-extension-custom-provider-anthropic@workspace:packages/coding-agent/examples/extensions/custom-provider-anthropic"],
+    "centfox-extension-custom-provider-anthropic": ["centfox-extension-custom-provider-anthropic@workspace:packages/coding-agent/examples/extensions/custom-provider-anthropic"],
 
-    "astravia-extension-custom-provider-gitlab-duo": ["astravia-extension-custom-provider-gitlab-duo@workspace:packages/coding-agent/examples/extensions/custom-provider-gitlab-duo"],
+    "centfox-extension-custom-provider-gitlab-duo": ["centfox-extension-custom-provider-gitlab-duo@workspace:packages/coding-agent/examples/extensions/custom-provider-gitlab-duo"],
 
-    "astravia-extension-custom-provider-qwen-cli": ["astravia-extension-custom-provider-qwen-cli@workspace:packages/coding-agent/examples/extensions/custom-provider-qwen-cli"],
+    "centfox-extension-custom-provider-qwen-cli": ["centfox-extension-custom-provider-qwen-cli@workspace:packages/coding-agent/examples/extensions/custom-provider-qwen-cli"],
 
-    "astravia-extension-with-deps": ["astravia-extension-with-deps@workspace:packages/coding-agent/examples/extensions/with-deps"],
+    "centfox-extension-with-deps": ["centfox-extension-with-deps@workspace:packages/coding-agent/examples/extensions/with-deps"],
 
     "astring": ["astring@1.9.0", "https://registry.npmmirror.com/astring/-/astring-1.9.0.tgz", { "bin": { "astring": "bin/astring" } }, "sha512-LElXdjswlqjWrPpJFg1Fx4wpkOCxj1TDHlSV4PlaRxHGWko024xICaa97ZkMfs6DRKlCguiAI+rbXv5GWwXIkg=="],
 
@@ -5486,131 +5486,131 @@
 
     "@asamuzakjp/css-color/lru-cache": ["lru-cache@10.4.3", "https://registry.npmmirror.com/lru-cache/-/lru-cache-10.4.3.tgz", {}, "sha512-JNAzZcXrCt42VGLuYz0zfAzDfAvJWW6AfYlDBQyDV5DClI2m5sAmK+OIO7s59XfsRsWHp02jAJrRadPRGTt6SQ=="],
 
-    "@astravia/agent-core/@types/node": ["@types/node@24.19.1", "https://registry.npmmirror.com/@types/node/-/node-24.19.1.tgz", { "dependencies": { "undici-types": ">=7.24.0 <7.24.7" } }, "sha512-aS3/DG0oM05K0RIXXP+hKjinGG5IgSSVGzswZxW3O0sS3pH4/fycXundUC9XsszgKCk4gHXylTEK6hyFxVxnoQ=="],
+    "@centfox/agent-core/@types/node": ["@types/node@24.19.1", "https://registry.npmmirror.com/@types/node/-/node-24.19.1.tgz", { "dependencies": { "undici-types": ">=7.24.0 <7.24.7" } }, "sha512-aS3/DG0oM05K0RIXXP+hKjinGG5IgSSVGzswZxW3O0sS3pH4/fycXundUC9XsszgKCk4gHXylTEK6hyFxVxnoQ=="],
 
-    "@astravia/ai/@types/node": ["@types/node@24.19.1", "https://registry.npmmirror.com/@types/node/-/node-24.19.1.tgz", { "dependencies": { "undici-types": ">=7.24.0 <7.24.7" } }, "sha512-aS3/DG0oM05K0RIXXP+hKjinGG5IgSSVGzswZxW3O0sS3pH4/fycXundUC9XsszgKCk4gHXylTEK6hyFxVxnoQ=="],
+    "@centfox/ai/@types/node": ["@types/node@24.19.1", "https://registry.npmmirror.com/@types/node/-/node-24.19.1.tgz", { "dependencies": { "undici-types": ">=7.24.0 <7.24.7" } }, "sha512-aS3/DG0oM05K0RIXXP+hKjinGG5IgSSVGzswZxW3O0sS3pH4/fycXundUC9XsszgKCk4gHXylTEK6hyFxVxnoQ=="],
 
-    "@astravia/coding-agent/@types/node": ["@types/node@24.19.1", "https://registry.npmmirror.com/@types/node/-/node-24.19.1.tgz", { "dependencies": { "undici-types": ">=7.24.0 <7.24.7" } }, "sha512-aS3/DG0oM05K0RIXXP+hKjinGG5IgSSVGzswZxW3O0sS3pH4/fycXundUC9XsszgKCk4gHXylTEK6hyFxVxnoQ=="],
+    "@centfox/coding-agent/@types/node": ["@types/node@24.19.1", "https://registry.npmmirror.com/@types/node/-/node-24.19.1.tgz", { "dependencies": { "undici-types": ">=7.24.0 <7.24.7" } }, "sha512-aS3/DG0oM05K0RIXXP+hKjinGG5IgSSVGzswZxW3O0sS3pH4/fycXundUC9XsszgKCk4gHXylTEK6hyFxVxnoQ=="],
 
-    "@astravia/docs-site/@types/react-dom": ["@types/react-dom@19.2.3", "https://registry.npmmirror.com/@types/react-dom/-/react-dom-19.2.3.tgz", { "peerDependencies": { "@types/react": "^19.2.0" } }, "sha512-jp2L/eY6fn+KgVVQAOqYItbF0VY/YApe5Mz2F0aykSO8gx31bYCZyvSeYxCHKvzHG5eZjc+zyaS5BrBWya2+kQ=="],
+    "@centfox/docs-site/@types/react-dom": ["@types/react-dom@19.2.3", "https://registry.npmmirror.com/@types/react-dom/-/react-dom-19.2.3.tgz", { "peerDependencies": { "@types/react": "^19.2.0" } }, "sha512-jp2L/eY6fn+KgVVQAOqYItbF0VY/YApe5Mz2F0aykSO8gx31bYCZyvSeYxCHKvzHG5eZjc+zyaS5BrBWya2+kQ=="],
 
-    "@astravia/docs-site/postcss": ["postcss@8.5.6", "https://registry.npmmirror.com/postcss/-/postcss-8.5.6.tgz", { "dependencies": { "nanoid": "^3.3.11", "picocolors": "^1.1.1", "source-map-js": "^1.2.1" } }, "sha512-3Ybi1tAuwAP9s0r1UQ2J4n5Y0G05bJkpUIO0/bI9MhwmD70S5aTWbXGBwxHrelT+XM1k6dM0pk+SwNkpTRN7Pg=="],
+    "@centfox/docs-site/postcss": ["postcss@8.5.6", "https://registry.npmmirror.com/postcss/-/postcss-8.5.6.tgz", { "dependencies": { "nanoid": "^3.3.11", "picocolors": "^1.1.1", "source-map-js": "^1.2.1" } }, "sha512-3Ybi1tAuwAP9s0r1UQ2J4n5Y0G05bJkpUIO0/bI9MhwmD70S5aTWbXGBwxHrelT+XM1k6dM0pk+SwNkpTRN7Pg=="],
 
-    "@astravia/docs-site/react": ["react@19.2.8", "https://registry.npmmirror.com/react/-/react-19.2.8.tgz", {}, "sha512-PWaYA1L/q9u2u7xYQi+Y3L3Yfnie7XyLeaJICV1MGD6LprsBxcAqGjYyr0eY3p+QdsA+x/Irkt4Qif8D63+Sbw=="],
+    "@centfox/docs-site/react": ["react@19.2.8", "https://registry.npmmirror.com/react/-/react-19.2.8.tgz", {}, "sha512-PWaYA1L/q9u2u7xYQi+Y3L3Yfnie7XyLeaJICV1MGD6LprsBxcAqGjYyr0eY3p+QdsA+x/Irkt4Qif8D63+Sbw=="],
 
-    "@astravia/docs-site/react-dom": ["react-dom@19.2.8", "https://registry.npmmirror.com/react-dom/-/react-dom-19.2.8.tgz", { "dependencies": { "scheduler": "^0.27.0" }, "peerDependencies": { "react": "^19.2.8" } }, "sha512-rVprimfGBG3DR+Tq0IQG2DT5PxKth1WIGDmj5yPmlzr4YBe7uyE+Du4oVqTDXZSHGGGXRtTJEGSSePyQCMBglQ=="],
+    "@centfox/docs-site/react-dom": ["react-dom@19.2.8", "https://registry.npmmirror.com/react-dom/-/react-dom-19.2.8.tgz", { "dependencies": { "scheduler": "^0.27.0" }, "peerDependencies": { "react": "^19.2.8" } }, "sha512-rVprimfGBG3DR+Tq0IQG2DT5PxKth1WIGDmj5yPmlzr4YBe7uyE+Du4oVqTDXZSHGGGXRtTJEGSSePyQCMBglQ=="],
 
-    "@astravia/plugin-astravia-actions/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
+    "@centfox/plugin-centfox-actions/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@astravia/plugin-astravia-actions/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
+    "@centfox/plugin-centfox-actions/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
-    "@astravia/plugin-astravia-ui-design/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
+    "@centfox/plugin-centfox-ui-design/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@astravia/plugin-astravia-ui-design/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
+    "@centfox/plugin-centfox-ui-design/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
-    "@astravia/plugin-browser/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
+    "@centfox/plugin-browser/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@astravia/plugin-browser/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
+    "@centfox/plugin-browser/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
-    "@astravia/plugin-chart-renderer/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
+    "@centfox/plugin-chart-renderer/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@astravia/plugin-chart-renderer/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
+    "@centfox/plugin-chart-renderer/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
-    "@astravia/plugin-chinese-chess/@testing-library/react": ["@testing-library/react@16.3.2", "https://registry.npmmirror.com/@testing-library/react/-/react-16.3.2.tgz", { "dependencies": { "@babel/runtime": "^7.12.5" }, "peerDependencies": { "@testing-library/dom": "^10.0.0", "@types/react": "^18.0.0 || ^19.0.0", "@types/react-dom": "^18.0.0 || ^19.0.0", "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" }, "optionalPeers": ["@types/react", "@types/react-dom"] }, "sha512-XU5/SytQM+ykqMnAnvB2umaJNIOsLF3PVv//1Ew4CTcpz0/BRyy/af40qqrt7SjKpDdT1saBMc42CUok5gaw+g=="],
+    "@centfox/plugin-chinese-chess/@testing-library/react": ["@testing-library/react@16.3.2", "https://registry.npmmirror.com/@testing-library/react/-/react-16.3.2.tgz", { "dependencies": { "@babel/runtime": "^7.12.5" }, "peerDependencies": { "@testing-library/dom": "^10.0.0", "@types/react": "^18.0.0 || ^19.0.0", "@types/react-dom": "^18.0.0 || ^19.0.0", "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" }, "optionalPeers": ["@types/react", "@types/react-dom"] }, "sha512-XU5/SytQM+ykqMnAnvB2umaJNIOsLF3PVv//1Ew4CTcpz0/BRyy/af40qqrt7SjKpDdT1saBMc42CUok5gaw+g=="],
 
-    "@astravia/plugin-chinese-chess/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
+    "@centfox/plugin-chinese-chess/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@astravia/plugin-chinese-chess/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
+    "@centfox/plugin-chinese-chess/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
-    "@astravia/plugin-comfyui-media-provider/@testing-library/react": ["@testing-library/react@16.3.2", "https://registry.npmmirror.com/@testing-library/react/-/react-16.3.2.tgz", { "dependencies": { "@babel/runtime": "^7.12.5" }, "peerDependencies": { "@testing-library/dom": "^10.0.0", "@types/react": "^18.0.0 || ^19.0.0", "@types/react-dom": "^18.0.0 || ^19.0.0", "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" }, "optionalPeers": ["@types/react", "@types/react-dom"] }, "sha512-XU5/SytQM+ykqMnAnvB2umaJNIOsLF3PVv//1Ew4CTcpz0/BRyy/af40qqrt7SjKpDdT1saBMc42CUok5gaw+g=="],
+    "@centfox/plugin-comfyui-media-provider/@testing-library/react": ["@testing-library/react@16.3.2", "https://registry.npmmirror.com/@testing-library/react/-/react-16.3.2.tgz", { "dependencies": { "@babel/runtime": "^7.12.5" }, "peerDependencies": { "@testing-library/dom": "^10.0.0", "@types/react": "^18.0.0 || ^19.0.0", "@types/react-dom": "^18.0.0 || ^19.0.0", "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" }, "optionalPeers": ["@types/react", "@types/react-dom"] }, "sha512-XU5/SytQM+ykqMnAnvB2umaJNIOsLF3PVv//1Ew4CTcpz0/BRyy/af40qqrt7SjKpDdT1saBMc42CUok5gaw+g=="],
 
-    "@astravia/plugin-comfyui-media-provider/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
+    "@centfox/plugin-comfyui-media-provider/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@astravia/plugin-comfyui-media-provider/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
+    "@centfox/plugin-comfyui-media-provider/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
-    "@astravia/plugin-content-creation/@testing-library/react": ["@testing-library/react@16.3.2", "https://registry.npmmirror.com/@testing-library/react/-/react-16.3.2.tgz", { "dependencies": { "@babel/runtime": "^7.12.5" }, "peerDependencies": { "@testing-library/dom": "^10.0.0", "@types/react": "^18.0.0 || ^19.0.0", "@types/react-dom": "^18.0.0 || ^19.0.0", "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" }, "optionalPeers": ["@types/react", "@types/react-dom"] }, "sha512-XU5/SytQM+ykqMnAnvB2umaJNIOsLF3PVv//1Ew4CTcpz0/BRyy/af40qqrt7SjKpDdT1saBMc42CUok5gaw+g=="],
+    "@centfox/plugin-content-creation/@testing-library/react": ["@testing-library/react@16.3.2", "https://registry.npmmirror.com/@testing-library/react/-/react-16.3.2.tgz", { "dependencies": { "@babel/runtime": "^7.12.5" }, "peerDependencies": { "@testing-library/dom": "^10.0.0", "@types/react": "^18.0.0 || ^19.0.0", "@types/react-dom": "^18.0.0 || ^19.0.0", "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" }, "optionalPeers": ["@types/react", "@types/react-dom"] }, "sha512-XU5/SytQM+ykqMnAnvB2umaJNIOsLF3PVv//1Ew4CTcpz0/BRyy/af40qqrt7SjKpDdT1saBMc42CUok5gaw+g=="],
 
-    "@astravia/plugin-content-creation/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
+    "@centfox/plugin-content-creation/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@astravia/plugin-content-creation/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
+    "@centfox/plugin-content-creation/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
-    "@astravia/plugin-cowart-astravia/lucide-react": ["lucide-react@0.511.0", "https://registry.npmmirror.com/lucide-react/-/lucide-react-0.511.0.tgz", { "peerDependencies": { "react": "^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0" } }, "sha512-VK5a2ydJ7xm8GvBeKLS9mu1pVK6ucef9780JVUjw6bAjJL/QXnd4Y0p7SPeOUMC27YhzNCZvm5d/QX0Tp3rc0w=="],
+    "@centfox/plugin-cowart-centfox/lucide-react": ["lucide-react@0.511.0", "https://registry.npmmirror.com/lucide-react/-/lucide-react-0.511.0.tgz", { "peerDependencies": { "react": "^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0" } }, "sha512-VK5a2ydJ7xm8GvBeKLS9mu1pVK6ucef9780JVUjw6bAjJL/QXnd4Y0p7SPeOUMC27YhzNCZvm5d/QX0Tp3rc0w=="],
 
-    "@astravia/plugin-cowart-astravia/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
+    "@centfox/plugin-cowart-centfox/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@astravia/plugin-cowart-astravia/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
+    "@centfox/plugin-cowart-centfox/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
-    "@astravia/plugin-git/@testing-library/react": ["@testing-library/react@16.3.2", "https://registry.npmmirror.com/@testing-library/react/-/react-16.3.2.tgz", { "dependencies": { "@babel/runtime": "^7.12.5" }, "peerDependencies": { "@testing-library/dom": "^10.0.0", "@types/react": "^18.0.0 || ^19.0.0", "@types/react-dom": "^18.0.0 || ^19.0.0", "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" }, "optionalPeers": ["@types/react", "@types/react-dom"] }, "sha512-XU5/SytQM+ykqMnAnvB2umaJNIOsLF3PVv//1Ew4CTcpz0/BRyy/af40qqrt7SjKpDdT1saBMc42CUok5gaw+g=="],
+    "@centfox/plugin-git/@testing-library/react": ["@testing-library/react@16.3.2", "https://registry.npmmirror.com/@testing-library/react/-/react-16.3.2.tgz", { "dependencies": { "@babel/runtime": "^7.12.5" }, "peerDependencies": { "@testing-library/dom": "^10.0.0", "@types/react": "^18.0.0 || ^19.0.0", "@types/react-dom": "^18.0.0 || ^19.0.0", "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" }, "optionalPeers": ["@types/react", "@types/react-dom"] }, "sha512-XU5/SytQM+ykqMnAnvB2umaJNIOsLF3PVv//1Ew4CTcpz0/BRyy/af40qqrt7SjKpDdT1saBMc42CUok5gaw+g=="],
 
-    "@astravia/plugin-global-slot-demo/@types/react-dom": ["@types/react-dom@19.1.1", "https://registry.npmmirror.com/@types/react-dom/-/react-dom-19.1.1.tgz", { "peerDependencies": { "@types/react": "^19.0.0" } }, "sha512-jFf/woGTVTjUJsl2O7hcopJ1r0upqoq/vIOoCj0yLh3RIXxWcljlpuZ+vEBRXsymD1jhfeJrlyTy/S1UW+4y1w=="],
+    "@centfox/plugin-global-slot-demo/@types/react-dom": ["@types/react-dom@19.1.1", "https://registry.npmmirror.com/@types/react-dom/-/react-dom-19.1.1.tgz", { "peerDependencies": { "@types/react": "^19.0.0" } }, "sha512-jFf/woGTVTjUJsl2O7hcopJ1r0upqoq/vIOoCj0yLh3RIXxWcljlpuZ+vEBRXsymD1jhfeJrlyTy/S1UW+4y1w=="],
 
-    "@astravia/plugin-global-slot-demo/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
+    "@centfox/plugin-global-slot-demo/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@astravia/plugin-global-slot-demo/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
+    "@centfox/plugin-global-slot-demo/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
-    "@astravia/plugin-image-gen/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
+    "@centfox/plugin-image-gen/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@astravia/plugin-image-gen/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
+    "@centfox/plugin-image-gen/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
-    "@astravia/plugin-kanban/@testing-library/react": ["@testing-library/react@16.3.2", "https://registry.npmmirror.com/@testing-library/react/-/react-16.3.2.tgz", { "dependencies": { "@babel/runtime": "^7.12.5" }, "peerDependencies": { "@testing-library/dom": "^10.0.0", "@types/react": "^18.0.0 || ^19.0.0", "@types/react-dom": "^18.0.0 || ^19.0.0", "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" }, "optionalPeers": ["@types/react", "@types/react-dom"] }, "sha512-XU5/SytQM+ykqMnAnvB2umaJNIOsLF3PVv//1Ew4CTcpz0/BRyy/af40qqrt7SjKpDdT1saBMc42CUok5gaw+g=="],
+    "@centfox/plugin-kanban/@testing-library/react": ["@testing-library/react@16.3.2", "https://registry.npmmirror.com/@testing-library/react/-/react-16.3.2.tgz", { "dependencies": { "@babel/runtime": "^7.12.5" }, "peerDependencies": { "@testing-library/dom": "^10.0.0", "@types/react": "^18.0.0 || ^19.0.0", "@types/react-dom": "^18.0.0 || ^19.0.0", "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" }, "optionalPeers": ["@types/react", "@types/react-dom"] }, "sha512-XU5/SytQM+ykqMnAnvB2umaJNIOsLF3PVv//1Ew4CTcpz0/BRyy/af40qqrt7SjKpDdT1saBMc42CUok5gaw+g=="],
 
-    "@astravia/plugin-kanban/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
+    "@centfox/plugin-kanban/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@astravia/plugin-kanban/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
+    "@centfox/plugin-kanban/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
-    "@astravia/plugin-media-viewer/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
+    "@centfox/plugin-media-viewer/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@astravia/plugin-media-viewer/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
+    "@centfox/plugin-media-viewer/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
-    "@astravia/plugin-mobile-ui-preview/@types/react-dom": ["@types/react-dom@19.1.1", "https://registry.npmmirror.com/@types/react-dom/-/react-dom-19.1.1.tgz", { "peerDependencies": { "@types/react": "^19.0.0" } }, "sha512-jFf/woGTVTjUJsl2O7hcopJ1r0upqoq/vIOoCj0yLh3RIXxWcljlpuZ+vEBRXsymD1jhfeJrlyTy/S1UW+4y1w=="],
+    "@centfox/plugin-mobile-ui-preview/@types/react-dom": ["@types/react-dom@19.1.1", "https://registry.npmmirror.com/@types/react-dom/-/react-dom-19.1.1.tgz", { "peerDependencies": { "@types/react": "^19.0.0" } }, "sha512-jFf/woGTVTjUJsl2O7hcopJ1r0upqoq/vIOoCj0yLh3RIXxWcljlpuZ+vEBRXsymD1jhfeJrlyTy/S1UW+4y1w=="],
 
-    "@astravia/plugin-mobile-ui-preview/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
+    "@centfox/plugin-mobile-ui-preview/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@astravia/plugin-mobile-ui-preview/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
+    "@centfox/plugin-mobile-ui-preview/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
-    "@astravia/plugin-office-viewer/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
+    "@centfox/plugin-office-viewer/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@astravia/plugin-office-viewer/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
+    "@centfox/plugin-office-viewer/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
-    "@astravia/plugin-open-in-app/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
+    "@centfox/plugin-open-in-app/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@astravia/plugin-open-in-app/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
+    "@centfox/plugin-open-in-app/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
-    "@astravia/plugin-plugin-workbench/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
+    "@centfox/plugin-plugin-workbench/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@astravia/plugin-plugin-workbench/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
+    "@centfox/plugin-plugin-workbench/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
-    "@astravia/plugin-preset-agent/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
+    "@centfox/plugin-preset-agent/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@astravia/plugin-preset-agent/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
+    "@centfox/plugin-preset-agent/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
-    "@astravia/plugin-prompt-optimize/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
+    "@centfox/plugin-prompt-optimize/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@astravia/plugin-prompt-optimize/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
+    "@centfox/plugin-prompt-optimize/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
-    "@astravia/plugin-remotion-renderer/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
+    "@centfox/plugin-remotion-renderer/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@astravia/plugin-remotion-renderer/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
+    "@centfox/plugin-remotion-renderer/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
-    "@astravia/plugin-scripts/@testing-library/react": ["@testing-library/react@16.3.2", "https://registry.npmmirror.com/@testing-library/react/-/react-16.3.2.tgz", { "dependencies": { "@babel/runtime": "^7.12.5" }, "peerDependencies": { "@testing-library/dom": "^10.0.0", "@types/react": "^18.0.0 || ^19.0.0", "@types/react-dom": "^18.0.0 || ^19.0.0", "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" }, "optionalPeers": ["@types/react", "@types/react-dom"] }, "sha512-XU5/SytQM+ykqMnAnvB2umaJNIOsLF3PVv//1Ew4CTcpz0/BRyy/af40qqrt7SjKpDdT1saBMc42CUok5gaw+g=="],
+    "@centfox/plugin-scripts/@testing-library/react": ["@testing-library/react@16.3.2", "https://registry.npmmirror.com/@testing-library/react/-/react-16.3.2.tgz", { "dependencies": { "@babel/runtime": "^7.12.5" }, "peerDependencies": { "@testing-library/dom": "^10.0.0", "@types/react": "^18.0.0 || ^19.0.0", "@types/react-dom": "^18.0.0 || ^19.0.0", "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" }, "optionalPeers": ["@types/react", "@types/react-dom"] }, "sha512-XU5/SytQM+ykqMnAnvB2umaJNIOsLF3PVv//1Ew4CTcpz0/BRyy/af40qqrt7SjKpDdT1saBMc42CUok5gaw+g=="],
 
-    "@astravia/plugin-scripts/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
+    "@centfox/plugin-scripts/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@astravia/plugin-scripts/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
+    "@centfox/plugin-scripts/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
-    "@astravia/plugin-security-probe/@types/react-dom": ["@types/react-dom@19.1.1", "https://registry.npmmirror.com/@types/react-dom/-/react-dom-19.1.1.tgz", { "peerDependencies": { "@types/react": "^19.0.0" } }, "sha512-jFf/woGTVTjUJsl2O7hcopJ1r0upqoq/vIOoCj0yLh3RIXxWcljlpuZ+vEBRXsymD1jhfeJrlyTy/S1UW+4y1w=="],
+    "@centfox/plugin-security-probe/@types/react-dom": ["@types/react-dom@19.1.1", "https://registry.npmmirror.com/@types/react-dom/-/react-dom-19.1.1.tgz", { "peerDependencies": { "@types/react": "^19.0.0" } }, "sha512-jFf/woGTVTjUJsl2O7hcopJ1r0upqoq/vIOoCj0yLh3RIXxWcljlpuZ+vEBRXsymD1jhfeJrlyTy/S1UW+4y1w=="],
 
-    "@astravia/plugin-security-probe/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
+    "@centfox/plugin-security-probe/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@astravia/plugin-security-probe/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
+    "@centfox/plugin-security-probe/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
-    "@astravia/plugin-svg-viewer/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
+    "@centfox/plugin-svg-viewer/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@astravia/plugin-svg-viewer/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
+    "@centfox/plugin-svg-viewer/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
-    "@astravia/theme-xianxia/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
+    "@centfox/theme-xianxia/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@astravia/theme-xianxia/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
+    "@centfox/theme-xianxia/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
     "@aws-sdk/credential-provider-sso/@aws-sdk/token-providers": ["@aws-sdk/token-providers@3.1138.0", "https://registry.npmmirror.com/@aws-sdk/token-providers/-/token-providers-3.1138.0.tgz", { "dependencies": { "@aws-sdk/core": "^3.978.1", "@aws-sdk/nested-clients": "^3.997.46", "@aws-sdk/types": "^3.974.6", "@smithy/core": "^3.35.0", "@smithy/types": "^4.19.0", "tslib": "^2.6.2" } }, "sha512-GpyAr0DD63YOEmYFM6Df+gJuIgC92MMTiBK4FTKfxii5MJ9ge20epR7LyroulscYlG89J+ZB2ivFDPjvfQhzdw=="],
 
@@ -5962,7 +5962,7 @@
 
     "are-we-there-yet/readable-stream": ["readable-stream@2.3.8", "https://registry.npmmirror.com/readable-stream/-/readable-stream-2.3.8.tgz", { "dependencies": { "core-util-is": "~1.0.0", "inherits": "~2.0.3", "isarray": "~1.0.0", "process-nextick-args": "~2.0.0", "safe-buffer": "~5.1.1", "string_decoder": "~1.1.1", "util-deprecate": "~1.0.1" } }, "sha512-8p0AUk4XODgIewSi0l8Epjs+EVnWiK7NoDIEGU0HhE7+ZyY8D1IMY7odu5lRrFXGg71L15KG8QrPmum45RTtdA=="],
 
-    "astravia-extension-custom-provider-anthropic/@anthropic-ai/sdk": ["@anthropic-ai/sdk@0.52.0", "https://registry.npmmirror.com/@anthropic-ai/sdk/-/sdk-0.52.0.tgz", { "bin": { "anthropic-ai-sdk": "bin/cli" } }, "sha512-d4c+fg+xy9e46c8+YnrrgIQR45CZlAi7PwdzIfDXDM6ACxEZli1/fxhURsq30ZpMZy6LvSkr41jGq5aF5TD7rQ=="],
+    "centfox-extension-custom-provider-anthropic/@anthropic-ai/sdk": ["@anthropic-ai/sdk@0.52.0", "https://registry.npmmirror.com/@anthropic-ai/sdk/-/sdk-0.52.0.tgz", { "bin": { "anthropic-ai-sdk": "bin/cli" } }, "sha512-d4c+fg+xy9e46c8+YnrrgIQR45CZlAi7PwdzIfDXDM6ACxEZli1/fxhURsq30ZpMZy6LvSkr41jGq5aF5TD7rQ=="],
 
     "axios/https-proxy-agent": ["https-proxy-agent@5.0.1", "https://registry.npmmirror.com/https-proxy-agent/-/https-proxy-agent-5.0.1.tgz", { "dependencies": { "agent-base": "6", "debug": "4" } }, "sha512-dFcAjpTQFgoLMzC2VwU+C/CbS7uRL0lWmxDITmqm7C+7F0Odmj6s9l6alZc6AELXhrnggM2CeWSXHGOdX2YtwA=="],
 
@@ -6376,59 +6376,59 @@
 
     "zrender/tslib": ["tslib@2.3.0", "https://registry.npmmirror.com/tslib/-/tslib-2.3.0.tgz", {}, "sha512-N82ooyxVNm6h1riLCoyS9e3fuJ3AMG2zIZs2Gd1ATcSFjSA23Q0fzjjZeh0jbJvWVDZ0cJT8yaNNaaXHzueNjg=="],
 
-    "@astravia/agent-core/@types/node/undici-types": ["undici-types@7.24.6", "https://registry.npmmirror.com/undici-types/-/undici-types-7.24.6.tgz", {}, "sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg=="],
+    "@centfox/agent-core/@types/node/undici-types": ["undici-types@7.24.6", "https://registry.npmmirror.com/undici-types/-/undici-types-7.24.6.tgz", {}, "sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg=="],
 
-    "@astravia/ai/@types/node/undici-types": ["undici-types@7.24.6", "https://registry.npmmirror.com/undici-types/-/undici-types-7.24.6.tgz", {}, "sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg=="],
+    "@centfox/ai/@types/node/undici-types": ["undici-types@7.24.6", "https://registry.npmmirror.com/undici-types/-/undici-types-7.24.6.tgz", {}, "sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg=="],
 
-    "@astravia/coding-agent/@types/node/undici-types": ["undici-types@7.24.6", "https://registry.npmmirror.com/undici-types/-/undici-types-7.24.6.tgz", {}, "sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg=="],
+    "@centfox/coding-agent/@types/node/undici-types": ["undici-types@7.24.6", "https://registry.npmmirror.com/undici-types/-/undici-types-7.24.6.tgz", {}, "sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg=="],
 
-    "@astravia/docs-site/react-dom/scheduler": ["scheduler@0.27.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.27.0.tgz", {}, "sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q=="],
+    "@centfox/docs-site/react-dom/scheduler": ["scheduler@0.27.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.27.0.tgz", {}, "sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q=="],
 
-    "@astravia/plugin-astravia-actions/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
+    "@centfox/plugin-centfox-actions/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
-    "@astravia/plugin-astravia-ui-design/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
+    "@centfox/plugin-centfox-ui-design/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
-    "@astravia/plugin-browser/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
+    "@centfox/plugin-browser/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
-    "@astravia/plugin-chart-renderer/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
+    "@centfox/plugin-chart-renderer/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
-    "@astravia/plugin-chinese-chess/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
+    "@centfox/plugin-chinese-chess/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
-    "@astravia/plugin-comfyui-media-provider/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
+    "@centfox/plugin-comfyui-media-provider/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
-    "@astravia/plugin-content-creation/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
+    "@centfox/plugin-content-creation/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
-    "@astravia/plugin-cowart-astravia/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
+    "@centfox/plugin-cowart-centfox/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
-    "@astravia/plugin-global-slot-demo/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
+    "@centfox/plugin-global-slot-demo/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
-    "@astravia/plugin-image-gen/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
+    "@centfox/plugin-image-gen/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
-    "@astravia/plugin-kanban/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
+    "@centfox/plugin-kanban/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
-    "@astravia/plugin-media-viewer/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
+    "@centfox/plugin-media-viewer/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
-    "@astravia/plugin-mobile-ui-preview/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
+    "@centfox/plugin-mobile-ui-preview/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
-    "@astravia/plugin-office-viewer/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
+    "@centfox/plugin-office-viewer/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
-    "@astravia/plugin-open-in-app/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
+    "@centfox/plugin-open-in-app/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
-    "@astravia/plugin-plugin-workbench/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
+    "@centfox/plugin-plugin-workbench/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
-    "@astravia/plugin-preset-agent/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
+    "@centfox/plugin-preset-agent/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
-    "@astravia/plugin-prompt-optimize/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
+    "@centfox/plugin-prompt-optimize/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
-    "@astravia/plugin-remotion-renderer/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
+    "@centfox/plugin-remotion-renderer/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
-    "@astravia/plugin-scripts/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
+    "@centfox/plugin-scripts/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
-    "@astravia/plugin-security-probe/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
+    "@centfox/plugin-security-probe/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
-    "@astravia/plugin-svg-viewer/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
+    "@centfox/plugin-svg-viewer/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
-    "@astravia/theme-xianxia/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
+    "@centfox/theme-xianxia/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
     "@babel/helper-compilation-targets/lru-cache/yallist": ["yallist@3.1.1", "https://registry.npmmirror.com/yallist/-/yallist-3.1.1.tgz", {}, "sha512-a4UGQaWPH59mOXUYnAG2ewncQS4i4F43Tv3JoAM+s2VDAmS9NsK8GpDMLrCHPksFT7h3K6TOoUNn2pb7RoXx4g=="],
 

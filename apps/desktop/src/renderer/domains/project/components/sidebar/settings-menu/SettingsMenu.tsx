@@ -1,4 +1,4 @@
-import { useThemeComponent } from "@astravia-org/theme-sdk";
+import { useThemeComponent } from "@centfox-org/theme-sdk";
 import { SettingsMenuTrigger } from "./SettingsMenuTrigger";
 import { useSettingsMenuModel } from "./useSettingsMenuModel";
 

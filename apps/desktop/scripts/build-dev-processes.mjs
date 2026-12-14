@@ -16,7 +16,7 @@ const force = process.argv.includes("--force");
 const versionAgnosticInputs = new Map([
 	[
 		join(repoRoot, "bun.lock"),
-		(text) => text.replace(/("name": "@astravia\/desktop",\s*"version": ")[^"]+(")/, "$1$2"),
+		(text) => text.replace(/("name": "@centfox\/desktop",\s*"version": ")[^"]+(")/, "$1$2"),
 	],
 	[join(desktopRoot, "package.json"), (text) => JSON.stringify({ ...JSON.parse(text), version: undefined })],
 ]);
@@ -29,8 +29,8 @@ function spawnBun(args, options) {
 }
 
 // 同时最多两个构建任务。串行会明显变慢，四个并发会明显变卡，两个是两者的折中；
-// 需要抢时间时用 ASTRAVIA_DEV_BUILD_CONCURRENCY 调高。
-const buildConcurrency = Math.max(1, Number(process.env.ASTRAVIA_DEV_BUILD_CONCURRENCY) || 2);
+// 需要抢时间时用 CENTFOX_DEV_BUILD_CONCURRENCY 调高。
+const buildConcurrency = Math.max(1, Number(process.env.CENTFOX_DEV_BUILD_CONCURRENCY) || 2);
 
 async function runWithConcurrency(items, limit, worker) {
 	let cursor = 0;
@@ -58,7 +58,7 @@ const envInputs = [
 	join(desktopRoot, ".env.development.local"),
 ];
 
-const developmentEnv = { ...process.env, ASTRAVIA_BUILD_ENV: "development" };
+const developmentEnv = { ...process.env, CENTFOX_BUILD_ENV: "development" };
 
 // 与 vite.main.config.ts 的 developmentWorkspacePackages 保持一致：这些包在 dev 下是 external，
 // 运行时直接读各自 dist，改动无需重打主进程；其余 workspace 包都会被打进主进程 bundle。
@@ -164,7 +164,7 @@ async function updateHashWithPath(hash, path) {
 async function hashPaths(paths, env) {
 	const hash = createHash("sha256");
 	for (const path of paths) await updateHashWithPath(hash, path);
-	for (const [key, value] of Object.entries(env).filter(([key]) => key.startsWith("ASTRAVIA_")).sort()) {
+	for (const [key, value] of Object.entries(env).filter(([key]) => key.startsWith("CENTFOX_")).sort()) {
 		hash.update(key);
 		hash.update(value ?? "");
 	}

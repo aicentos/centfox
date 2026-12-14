@@ -1,4 +1,4 @@
-import type { SessionEvent } from "@astravia/runtime-core";
+import type { SessionEvent } from "@centfox/runtime-core";
 import { describe, expect, it, vi } from "vitest";
 import { createRuntimeSessionCompactionLogger } from "./session-compaction-logger.js";
 

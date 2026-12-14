@@ -141,7 +141,7 @@ export function createLoopbackSshConnection(
 	} = {},
 ): SshConnection {
 	const { loginShell = "/bin/sh", ...connectionOptions } = options;
-	const directory = mkdtempSync(join(tmpdir(), "astravia-loopback-ssh-"));
+	const directory = mkdtempSync(join(tmpdir(), "centfox-loopback-ssh-"));
 	// 「远端」有自己的家目录：helper 会往 ~/.cache 里装东西，不能装进开发者真实的家目录。
 	const home = join(directory, "home");
 	mkdirSync(home);
@@ -187,8 +187,8 @@ let builtHelper: string | undefined | null = null;
 export function buildSshHelperForTests(): string | undefined {
 	if (builtHelper !== null) return builtHelper;
 	const source = resolve(dirname(fileURLToPath(import.meta.url)), "../../../apps/ssh-helper");
-	const output = join(mkdtempSync(join(tmpdir(), "astravia-helper-build-")), "astravia-ssh-helper");
-	const result = spawnSync("go", ["build", "-o", output, "./cmd/astravia-ssh-helper"], {
+	const output = join(mkdtempSync(join(tmpdir(), "centfox-helper-build-")), "centfox-ssh-helper");
+	const result = spawnSync("go", ["build", "-o", output, "./cmd/centfox-ssh-helper"], {
 		cwd: source,
 		env: { ...process.env, CGO_ENABLED: "0" },
 	});

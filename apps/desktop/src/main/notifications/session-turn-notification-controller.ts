@@ -1,4 +1,4 @@
-import type { SessionEvent } from "@astravia/runtime-core";
+import type { SessionEvent } from "@centfox/runtime-core";
 
 export type SessionTurnNotificationOutcome = "completed" | "failed";
 

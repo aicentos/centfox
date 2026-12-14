@@ -1,4 +1,4 @@
-import type { HookDispatchOutcome } from "@astravia/ecosystem-adapter/hooks";
+import type { HookDispatchOutcome } from "@centfox/ecosystem-adapter/hooks";
 import { describe, expect, it } from "vitest";
 import { runCompactionHook } from "../../../src/compaction/runtime/compaction-hook-limit.js";
 

@@ -1,4 +1,4 @@
-import type { EcosystemHookAdapterFactory, HookConfigLayer } from "@astravia/ecosystem-adapter";
+import type { EcosystemHookAdapterFactory, HookConfigLayer } from "@centfox/ecosystem-adapter";
 import type {
 	RuntimeAgentDefinition,
 	RuntimeAgentDefinitionSourceRef,
@@ -8,16 +8,16 @@ import type {
 	RuntimeObservationPublisher,
 	RuntimeObservationRouteOptions,
 	SessionConfig,
-} from "@astravia/runtime-core";
-import type { AgentCoreTurnEngineOptions } from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core";
+import type { AgentCoreTurnEngineOptions } from "@centfox/runtime-core/kernel";
 import type {
 	SessionExtensionDefinition,
 	SessionExtensionFunctionSource,
-} from "@astravia/runtime-core/session-extensions";
-import type { McpRuntimeToolSource } from "@astravia/runtime-mcp";
-import type { ConversationOwnershipManager } from "@astravia/runtime-storage/conversation";
-import type { SubagentTypeRegistryLike } from "@astravia/runtime-subagents";
-import type { CodingToolResultPolicy } from "@astravia/runtime-tools";
+} from "@centfox/runtime-core/session-extensions";
+import type { McpRuntimeToolSource } from "@centfox/runtime-mcp";
+import type { ConversationOwnershipManager } from "@centfox/runtime-storage/conversation";
+import type { SubagentTypeRegistryLike } from "@centfox/runtime-subagents";
+import type { CodingToolResultPolicy } from "@centfox/runtime-tools";
 import type { CodingAgentKnowledgeRuntime } from "../../features/knowledge/contracts.js";
 import type { CodingAgentSessionAssistancePreferenceReader } from "../../features/session-assistance/session-assistance-contract.js";
 import type { CodingAgentTodoRuntime } from "../../features/todo/contracts.js";

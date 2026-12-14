@@ -1,6 +1,6 @@
 import type { JSX } from "react";
-import type { SidebarNavItem } from "@astravia-org/theme-sdk/sidebar";
-import { cn } from "@astravia-org/ui/utils";
+import type { SidebarNavItem } from "@centfox-org/theme-sdk/sidebar";
+import { cn } from "@centfox-org/ui/utils";
 import { SidebarNavBadgeView } from "./SidebarNavBadgeView";
 import type { SidebarNavDragHandlers, SidebarNavRegion } from "./useSidebarNavDrag";
 import { SidebarNavIcon } from "./SidebarNavIcon";

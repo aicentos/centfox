@@ -2,7 +2,7 @@
 import type { InstalledPlugin } from "@preload/api";
 import { activeSessionAtom } from "@shared/store/chat-atoms";
 import { pluginHeaderActionsAtom } from "@shared/store/plugin-atoms";
-import type { PluginPermission } from "@astravia-org/plugin-sdk";
+import type { PluginPermission } from "@centfox-org/plugin-sdk";
 import { Provider, createStore } from "jotai";
 import { act, useContext } from "react";
 import { createRoot } from "react-dom/client";
@@ -285,7 +285,7 @@ describe("ConversationHeaderActions", () => {
 			return { title: `conv-${conversation.cwd}`, icon: <i />, onClick: () => {} };
 		};
 		const store = createStore();
-		const session = { cwd: "/work/demo", sessionPath: "/work/demo/.astravia/demo.jsonl", runtimeId: "rt-1" };
+		const session = { cwd: "/work/demo", sessionPath: "/work/demo/.centfox/demo.jsonl", runtimeId: "rt-1" };
 		store.set(activeSessionAtom, session as never);
 		store.set(pluginHeaderActionsAtom, [action("conv", hook)] as never);
 		store.set(headerActionLayoutAtomFor("conversation"), { top: [], tray: [] } as never);

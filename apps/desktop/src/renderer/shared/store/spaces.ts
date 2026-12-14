@@ -210,7 +210,7 @@ export function readSpaces(value: unknown): SpaceState {
 	};
 }
 
-export const SPACES_STORAGE_KEY = "astravia.desktop-spaces.v1";
+export const SPACES_STORAGE_KEY = "centfox.desktop-spaces.v1";
 
 const storage = createJSONStorage<unknown>();
 export const spacesAtom = atomWithStorage<SpaceState>(

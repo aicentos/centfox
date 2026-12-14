@@ -1,18 +1,18 @@
 import {
 	createKnowledgeProcessingSessionFactory,
 	type KnowledgeProcessingSessionFactory,
-} from "@astravia/coding-agent/composition";
-import { getAgentDir } from "@astravia/coding-agent/config";
-import type { CodingAgentModelRuntime } from "@astravia/coding-agent/host-services";
-import { detectWorkspaceFacts, probeWorkspaceSignals } from "@astravia/coding-agent/model-context";
+} from "@centfox/coding-agent/composition";
+import { getAgentDir } from "@centfox/coding-agent/config";
+import type { CodingAgentModelRuntime } from "@centfox/coding-agent/host-services";
+import { detectWorkspaceFacts, probeWorkspaceSignals } from "@centfox/coding-agent/model-context";
 import {
 	createDesktopCodingAgentSessionExecutionEnvironment,
 	createDesktopCodingAgentToolEnvironment,
 	createDesktopResultArtifactRuntime,
-} from "@astravia/runtime-desktop";
-import { nodeModelInputImageProcessor, nodeWorkspaceFactsFileSource } from "@astravia/runtime-node/coding";
-import { createFileConversationPersistence } from "@astravia/runtime-node/conversation";
-import { createNodeKnowledgeRuntime } from "@astravia/runtime-node/host";
+} from "@centfox/runtime-desktop";
+import { nodeModelInputImageProcessor, nodeWorkspaceFactsFileSource } from "@centfox/runtime-node/coding";
+import { createFileConversationPersistence } from "@centfox/runtime-node/conversation";
+import { createNodeKnowledgeRuntime } from "@centfox/runtime-node/host";
 import { createDesktopPromptRuntimeSources } from "../agent-runtime/resource-runtime.js";
 import { getKnowledgeRoot } from "./knowledge-layout.js";
 

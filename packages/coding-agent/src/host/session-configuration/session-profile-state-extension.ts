@@ -1,4 +1,4 @@
-import type { SessionExtensionDefinition } from "@astravia/runtime-core/session-extensions";
+import type { SessionExtensionDefinition } from "@centfox/runtime-core/session-extensions";
 import type { ConversationScenario } from "../../profiles/index.js";
 import type { CodingAgentSessionConfigurationState } from "./configuration-state.js";
 import {

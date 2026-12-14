@@ -1,4 +1,4 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
+import { useTranslation } from "@centfox-org/plugin-sdk";
 import {
 	Button,
 	Dialog,
@@ -15,7 +15,7 @@ import {
 	SelectLabel,
 	SelectTrigger,
 	SelectValue,
-} from "@astravia-org/ui";
+} from "@centfox-org/ui";
 import { useCallback, useEffect, useState } from "react";
 import { listBranches } from "../git/log";
 import { checkoutBranch, createBranch, currentBranch } from "../git/run";
@@ -180,7 +180,7 @@ export function BranchBar({ root }: { root: string }): JSX.Element {
 			</Select>
 
 			<Dialog open={creating} onOpenChange={(open) => !open && setCreating(false)}>
-				<DialogContent data-astravia-plugin-root="git" className="max-w-sm">
+				<DialogContent data-centfox-plugin-root="git" className="max-w-sm">
 					<DialogHeader>
 						<DialogTitle>{t("branch.createTitle")}</DialogTitle>
 						<DialogDescription>{t("branch.createDescription")}</DialogDescription>

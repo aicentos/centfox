@@ -1,4 +1,4 @@
-import { defineRuntimeObservation, type RuntimeObservationFailure } from "@astravia/runtime-core";
+import { defineRuntimeObservation, type RuntimeObservationFailure } from "@centfox/runtime-core";
 
 export interface McpProtocolObservation {
 	readonly operation: "negotiation" | "request" | "mrtr" | "task" | "app";

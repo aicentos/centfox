@@ -1,13 +1,13 @@
-import type { ImageContent } from "@astravia/ai";
+import type { ImageContent } from "@centfox/ai";
 import type { BrowserCapture } from "../../../shared/browser-capture";
-import { toAstraviaFileUrl } from "./utils";
+import { toCentfoxFileUrl } from "./utils";
 
 /** Load the immutable captured files before clearing the draft or admitting a turn. */
 export async function loadBrowserCaptureImages(captures: readonly BrowserCapture[]): Promise<ImageContent[]> {
 	const images: ImageContent[] = [];
 	let total = 0;
 	for (const capture of captures) {
-		const response = await fetch(toAstraviaFileUrl(capture.imagePath));
+		const response = await fetch(toCentfoxFileUrl(capture.imagePath));
 		if (!response.ok) throw new Error("Browser screenshot is unavailable");
 		const blob = await response.blob();
 		total += Math.ceil(blob.size / 3) * 4;

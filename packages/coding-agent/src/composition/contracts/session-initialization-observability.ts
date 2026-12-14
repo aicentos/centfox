@@ -1,4 +1,4 @@
-import { defineRuntimeObservation, type RuntimeAssemblyOperation } from "@astravia/runtime-core";
+import { defineRuntimeObservation, type RuntimeAssemblyOperation } from "@centfox/runtime-core";
 
 export type CodingAgentSessionInitializationStage =
 	| "ownership"

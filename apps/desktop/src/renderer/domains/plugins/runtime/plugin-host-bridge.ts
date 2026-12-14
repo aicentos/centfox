@@ -1,5 +1,5 @@
-import type { Message } from "@astravia/ai";
-import type { SessionEvent } from "@astravia/runtime-core";
+import type { Message } from "@centfox/ai";
+import type { SessionEvent } from "@centfox/runtime-core";
 import type {
 	ConversationEvent,
 	ConversationMessage,
@@ -27,8 +27,8 @@ import type {
 	PluginPromptAttachment,
 	PluginSystemPromptProviderHandler,
 	SendPromptResult,
-} from "@astravia-org/plugin-sdk";
-import { __setPluginHostBridge, PluginAppActionError } from "@astravia-org/plugin-sdk";
+} from "@centfox-org/plugin-sdk";
+import { __setPluginHostBridge, PluginAppActionError } from "@centfox-org/plugin-sdk";
 import { useSidebarState } from "@shared/app-shell/sidebar-state";
 import type { ChatConversationItem } from "@shared/store/atoms";
 import {
@@ -109,7 +109,7 @@ type Listener = (event: ConversationEvent) => void;
 const listeners = runtimeState.conversationListeners;
 
 // 生成指标与事件桥同源（同一个 session.subscribe），单独挂一个全局键，HMR 重新求值模块时不丢读数。
-const GENERATION_METRICS_KEY = "__astraviaPluginGenerationMetricsHub_v1";
+const GENERATION_METRICS_KEY = "__centfoxPluginGenerationMetricsHub_v1";
 const generationMetrics: GenerationMetricsHub = (() => {
 	const holder = globalThis as unknown as Record<string, GenerationMetricsHub | undefined>;
 	holder[GENERATION_METRICS_KEY] ??= new GenerationMetricsHub();
@@ -264,7 +264,7 @@ function startTranslator(): void {
 		emit({ type: "conversation-changed", conversation: snapshot() });
 		generationMetrics.setActiveSession(runtimeId);
 		if (!runtimeId) return;
-		void window.astravia.session
+		void window.centfox.session
 			.subscribe(runtimeId, (event) => {
 				generationMetrics.handle(runtimeId, event);
 				translate(event);
@@ -285,10 +285,10 @@ function startTranslator(): void {
 function startToolRequestListener(): void {
 	if (runtimeState.listenerStarted.toolRequest) return;
 	runtimeState.listenerStarted.toolRequest = true;
-	window.astravia.plugins.onAgentToolRequest((request) => {
+	window.centfox.plugins.onAgentToolRequest((request) => {
 		const entry = agentToolHandlers.get(handlerKey(request.pluginId, request.handlerId, request.activationId));
 		if (!entry) {
-			void window.astravia.plugins.respondAgentTool(request.requestId, {
+			void window.centfox.plugins.respondAgentTool(request.requestId, {
 				error: `Plugin tool handler not found: ${request.pluginId}/${request.handlerId}`,
 			});
 			return;
@@ -319,12 +319,12 @@ function startToolRequestListener(): void {
 			}),
 		).then(
 			(value) =>
-				window.astravia.plugins.respondAgentTool(request.requestId, {
+				window.centfox.plugins.respondAgentTool(request.requestId, {
 					value,
 					effects: execution.effects,
 				}),
 			(error: unknown) =>
-				window.astravia.plugins.respondAgentTool(request.requestId, {
+				window.centfox.plugins.respondAgentTool(request.requestId, {
 					error: error instanceof Error ? error.message : String(error),
 				}),
 		);
@@ -334,10 +334,10 @@ function startToolRequestListener(): void {
 function startHookRequestListener(): void {
 	if (runtimeState.listenerStarted.hookRequest) return;
 	runtimeState.listenerStarted.hookRequest = true;
-	window.astravia.plugins.onAgentHookRequest((request) => {
+	window.centfox.plugins.onAgentHookRequest((request) => {
 		const entry = agentHookHandlers.get(handlerKey(request.pluginId, request.handlerId, request.activationId));
 		if (!entry) {
-			void window.astravia.plugins.respondAgentHook(request.requestId, {
+			void window.centfox.plugins.respondAgentHook(request.requestId, {
 				error: `Plugin hook handler not found: ${request.pluginId}/${request.handlerId}`,
 			});
 			return;
@@ -355,11 +355,11 @@ function startHookRequestListener(): void {
 			}),
 		).then(
 			(value) =>
-				window.astravia.plugins.respondAgentHook(request.requestId, {
+				window.centfox.plugins.respondAgentHook(request.requestId, {
 					value,
 				}),
 			(error: unknown) =>
-				window.astravia.plugins.respondAgentHook(request.requestId, {
+				window.centfox.plugins.respondAgentHook(request.requestId, {
 					error: error instanceof Error ? error.message : String(error),
 				}),
 		);
@@ -369,7 +369,7 @@ function startHookRequestListener(): void {
 function startHookReleaseListener(): void {
 	if (runtimeState.listenerStarted.hookRelease) return;
 	runtimeState.listenerStarted.hookRelease = true;
-	window.astravia.plugins.onAgentHandlerReleased((event) => {
+	window.centfox.plugins.onAgentHandlerReleased((event) => {
 		const key = handlerKey(event.pluginId, event.handlerId, event.activationId);
 		if (event.kind === "tool") releaseHandler(agentToolHandlers, key, event.activationId);
 		else if (event.kind === "hook") releaseHandler(agentHookHandlers, key, event.activationId);
@@ -392,11 +392,11 @@ function releaseHandler<T extends { activationId?: string }>(
 function startAppActionRequestListener(): void {
 	if (runtimeState.listenerStarted.appActionRequest) return;
 	runtimeState.listenerStarted.appActionRequest = true;
-	window.astravia.plugins.onAppActionRequest((request) => {
+	window.centfox.plugins.onAppActionRequest((request) => {
 		const key = handlerKey(request.pluginId, request.handlerId);
 		const entry = appActionHandlers.get(key);
 		if (!entry) {
-			void window.astravia.plugins.respondAppAction(request.requestId, {
+			void window.centfox.plugins.respondAppAction(request.requestId, {
 				error: `Plugin action handler not found: ${request.pluginId}/${request.handlerId}`,
 			});
 			return;
@@ -423,13 +423,13 @@ function startAppActionRequestListener(): void {
 		void Promise.resolve(invocation).then(
 			(value) => {
 				appActionInvocations.delete(request.requestId);
-				return window.astravia.plugins.respondAppAction(request.requestId, {
+				return window.centfox.plugins.respondAppAction(request.requestId, {
 					value: request.phase === "assert-ready" ? null : value,
 				});
 			},
 			(error: unknown) => {
 				appActionInvocations.delete(request.requestId);
-				return window.astravia.plugins.respondAppAction(request.requestId, {
+				return window.centfox.plugins.respondAppAction(request.requestId, {
 					error:
 						error instanceof PluginAppActionError
 							? { code: error.code, message: error.message, details: error.details }
@@ -440,7 +440,7 @@ function startAppActionRequestListener(): void {
 			},
 		);
 	});
-	window.astravia.plugins.onAppActionCancel(({ requestId }) => {
+	window.centfox.plugins.onAppActionCancel(({ requestId }) => {
 		const invocation = appActionInvocations.get(requestId);
 		if (!invocation) return;
 		appActionInvocations.delete(requestId);
@@ -451,10 +451,10 @@ function startAppActionRequestListener(): void {
 function startContinuationRequestListener(): void {
 	if (runtimeState.listenerStarted.continuationRequest) return;
 	runtimeState.listenerStarted.continuationRequest = true;
-	window.astravia.plugins.onContinuationRequest((request) => {
+	window.centfox.plugins.onContinuationRequest((request) => {
 		const entry = continuationHandlers.get(handlerKey(request.pluginId, request.handlerId, request.activationId));
 		if (!entry) {
-			void window.astravia.plugins.respondContinuation(request.requestId, {
+			void window.centfox.plugins.respondContinuation(request.requestId, {
 				error: `Plugin continuation handler not found: ${request.pluginId}/${request.handlerId}`,
 			});
 			return;
@@ -480,12 +480,12 @@ function startContinuationRequestListener(): void {
 			}),
 		).then(
 			(value) =>
-				window.astravia.plugins.respondContinuation(request.requestId, {
+				window.centfox.plugins.respondContinuation(request.requestId, {
 					value,
 					effects: execution.effects,
 				}),
 			(error: unknown) =>
-				window.astravia.plugins.respondContinuation(request.requestId, {
+				window.centfox.plugins.respondContinuation(request.requestId, {
 					error: error instanceof Error ? error.message : String(error),
 				}),
 		);
@@ -495,10 +495,10 @@ function startContinuationRequestListener(): void {
 function startSystemPromptRequestListener(): void {
 	if (runtimeState.listenerStarted.systemPromptRequest) return;
 	runtimeState.listenerStarted.systemPromptRequest = true;
-	window.astravia.plugins.onSystemPromptRequest((request) => {
+	window.centfox.plugins.onSystemPromptRequest((request) => {
 		const entry = systemPromptHandlers.get(handlerKey(request.pluginId, request.handlerId, request.activationId));
 		if (!entry) {
-			void window.astravia.plugins.respondSystemPrompt(request.requestId, {
+			void window.centfox.plugins.respondSystemPrompt(request.requestId, {
 				error: `Plugin system prompt handler not found: ${request.pluginId}/${request.handlerId}`,
 			});
 			return;
@@ -528,13 +528,13 @@ function startSystemPromptRequestListener(): void {
 		).then(
 			(value) => {
 				if (Array.isArray(value)) execution.effects.push(...value);
-				return window.astravia.plugins.respondSystemPrompt(request.requestId, {
+				return window.centfox.plugins.respondSystemPrompt(request.requestId, {
 					value: execution.effects,
 					effects: [],
 				});
 			},
 			(error: unknown) =>
-				window.astravia.plugins.respondSystemPrompt(request.requestId, {
+				window.centfox.plugins.respondSystemPrompt(request.requestId, {
 					error: error instanceof Error ? error.message : String(error),
 				}),
 		);
@@ -544,21 +544,21 @@ function startSystemPromptRequestListener(): void {
 function startMediaProviderRequestListener(): void {
 	if (runtimeState.listenerStarted.mediaProviderRequest) return;
 	runtimeState.listenerStarted.mediaProviderRequest = true;
-	window.astravia.plugins.onMediaProviderRequest((request) => {
+	window.centfox.plugins.onMediaProviderRequest((request) => {
 		const registration = mediaProviderHandlers.get(handlerKey(request.pluginId, request.handlerId));
 		if (!registration) {
-			void window.astravia.plugins.respondMediaProvider(request.requestId, {
+			void window.centfox.plugins.respondMediaProvider(request.requestId, {
 				error: `Plugin media provider handler not found: ${request.pluginId}/${request.handlerId}`,
 			});
 			return;
 		}
 		const context = {
 			invocationId: request.requestId,
-			readInput: (inputId: string) => window.astravia.plugins.readMediaProviderInput(request.requestId, inputId),
+			readInput: (inputId: string) => window.centfox.plugins.readMediaProviderInput(request.requestId, inputId),
 			uploadInput: <T = unknown>(
 				inputId: string,
-				input: Parameters<typeof window.astravia.plugins.uploadMediaProviderInput>[2],
-			) => window.astravia.plugins.uploadMediaProviderInput<T>(request.requestId, inputId, input),
+				input: Parameters<typeof window.centfox.plugins.uploadMediaProviderInput>[2],
+			) => window.centfox.plugins.uploadMediaProviderInput<T>(request.requestId, inputId, input),
 		};
 		let invocation: Promise<PluginMediaProviderJob> | undefined;
 		if (request.operation === "submit") {
@@ -569,15 +569,15 @@ function startMediaProviderRequestListener(): void {
 			invocation = registration.cancelJob?.((request.input as { jobId: string }).jobId, context);
 		}
 		if (!invocation) {
-			void window.astravia.plugins.respondMediaProvider(request.requestId, {
+			void window.centfox.plugins.respondMediaProvider(request.requestId, {
 				error: `Plugin media provider operation is unsupported: ${request.operation}`,
 			});
 			return;
 		}
 		void Promise.resolve(invocation).then(
-			(value) => window.astravia.plugins.respondMediaProvider(request.requestId, { value }),
+			(value) => window.centfox.plugins.respondMediaProvider(request.requestId, { value }),
 			(error: unknown) =>
-				window.astravia.plugins.respondMediaProvider(request.requestId, {
+				window.centfox.plugins.respondMediaProvider(request.requestId, {
 					error: error instanceof Error ? error.message : String(error),
 				}),
 		);
@@ -587,10 +587,10 @@ function startMediaProviderRequestListener(): void {
 function startOcrProviderRequestListener(): void {
 	if (runtimeState.listenerStarted.ocrProviderRequest) return;
 	runtimeState.listenerStarted.ocrProviderRequest = true;
-	window.astravia.plugins.onOcrProviderRequest((request) => {
+	window.centfox.plugins.onOcrProviderRequest((request) => {
 		const registration = ocrProviderHandlers.get(handlerKey(request.pluginId, request.handlerId));
 		if (!registration) {
-			void window.astravia.plugins.respondOcrProvider(request.requestId, {
+			void window.centfox.plugins.respondOcrProvider(request.requestId, {
 				error: `Plugin OCR provider handler not found: ${request.pluginId}/${request.handlerId}`,
 			});
 			return;
@@ -600,28 +600,28 @@ function startOcrProviderRequestListener(): void {
 		const context = {
 			signal: controller.signal,
 			invocationId: request.requestId,
-			getInputUrl: (inputId: string) => window.astravia.plugins.getOcrProviderInputUrl(request.requestId, inputId),
+			getInputUrl: (inputId: string) => window.centfox.plugins.getOcrProviderInputUrl(request.requestId, inputId),
 			uploadInput: <T = unknown>(
 				inputId: string,
-				input: Parameters<typeof window.astravia.plugins.uploadOcrProviderInput>[2],
-			) => window.astravia.plugins.uploadOcrProviderInput<T>(request.requestId, inputId, input),
+				input: Parameters<typeof window.centfox.plugins.uploadOcrProviderInput>[2],
+			) => window.centfox.plugins.uploadOcrProviderInput<T>(request.requestId, inputId, input),
 			reportProgress: (event: OcrProgress) =>
-				void window.astravia.plugins.reportOcrProviderProgress(request.requestId, event),
+				void window.centfox.plugins.reportOcrProviderProgress(request.requestId, event),
 		};
 		void Promise.resolve(registration.recognize(request.input, context)).then(
 			(value: OcrProviderResult) => {
 				ocrProviderInvocations.delete(request.requestId);
-				return window.astravia.plugins.respondOcrProvider(request.requestId, { value });
+				return window.centfox.plugins.respondOcrProvider(request.requestId, { value });
 			},
 			(error: unknown) => {
 				ocrProviderInvocations.delete(request.requestId);
-				return window.astravia.plugins.respondOcrProvider(request.requestId, {
+				return window.centfox.plugins.respondOcrProvider(request.requestId, {
 					error: error instanceof Error ? error.message : String(error),
 				});
 			},
 		);
 	});
-	window.astravia.plugins.onOcrProviderCancel(({ requestId }) => ocrProviderInvocations.get(requestId)?.abort());
+	window.centfox.plugins.onOcrProviderCancel(({ requestId }) => ocrProviderInvocations.get(requestId)?.abort());
 }
 
 export function registerPluginAgentToolHandler(options: {
@@ -780,7 +780,7 @@ const conversation: PluginConversationApi = {
 	},
 	abort: async (): Promise<void> => {
 		const active = store.get(activeSessionAtom);
-		if (active?.runtimeId) await window.astravia.session.abort(active.runtimeId);
+		if (active?.runtimeId) await window.centfox.session.abort(active.runtimeId);
 	},
 	getGenerationMetrics: (): GenerationMetricsSnapshot => generationMetrics.getSnapshot(),
 	onGenerationMetrics: (listener: (snapshot: GenerationMetricsSnapshot) => void): Disposable => {

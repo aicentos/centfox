@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createPluginRuntimeShared, pluginSharedModules } from "./plugin-shared-modules";
 
 /**
- * 共享模块的**键就是包名**，而包名改过一次（`@astravia/ui` → `@astravia-org/ui`）。
+ * 共享模块的**键就是包名**，而包名改过一次（`@centfox/ui` → `@centfox-org/ui`）。
  *
  * 市场上已发布的插件在自己的 remoteEntry 里声明的仍是旧名：宿主只提供新名时，它们在共享域
  * 里落空、退回各自打包的那一份，于是宿主与插件各持一份组件实例——样式与状态都会出问题，
@@ -10,12 +10,12 @@ import { createPluginRuntimeShared, pluginSharedModules } from "./plugin-shared-
  */
 describe("plugin shared modules", () => {
 	it("serves the design system under both its current and legacy package name", () => {
-		expect(pluginSharedModules["@astravia-org/ui"].module).toBe(pluginSharedModules["@astravia/ui"].module);
+		expect(pluginSharedModules["@centfox-org/ui"].module).toBe(pluginSharedModules["@centfox/ui"].module);
 	});
 
 	it("serves the host component surface under both names too", () => {
-		expect(pluginSharedModules["@astravia-org/theme-ui/plugin-ui"].module).toBe(
-			pluginSharedModules["@astravia/theme-ui/plugin-ui"].module,
+		expect(pluginSharedModules["@centfox-org/theme-ui/plugin-ui"].module).toBe(
+			pluginSharedModules["@centfox/theme-ui/plugin-ui"].module,
 		);
 	});
 
@@ -26,9 +26,9 @@ describe("plugin shared modules", () => {
 			expect(Object.keys(shared)).toContain(name);
 		}
 		// 共享条目的类型是联合体；取到的这一支带 lib()，它返回的实例必须与新名同一份。
-		const legacy = shared["@astravia/ui"];
+		const legacy = shared["@centfox/ui"];
 		const resolve = (Array.isArray(legacy) ? legacy[0] : legacy) as { lib?: () => unknown } | undefined;
-		expect(resolve?.lib?.()).toBe(pluginSharedModules["@astravia-org/ui"].module);
+		expect(resolve?.lib?.()).toBe(pluginSharedModules["@centfox-org/ui"].module);
 	});
 });
 
@@ -38,14 +38,14 @@ describe("plugin shared modules", () => {
  * 断言，任何一边加东西忘了同步另一边都会在这里失败。
  */
 describe("host component surface offered to plugins", () => {
-	const designSystem = pluginSharedModules["@astravia-org/ui"].module as Record<string, unknown>;
-	const hostComponents = pluginSharedModules["@astravia-org/theme-ui/plugin-ui"].module as Record<string, unknown>;
+	const designSystem = pluginSharedModules["@centfox-org/ui"].module as Record<string, unknown>;
+	const hostComponents = pluginSharedModules["@centfox-org/theme-ui/plugin-ui"].module as Record<string, unknown>;
 
 	it("keeps the runtime and the build-time share lists in step", async () => {
 		// 0.6.10 的真实回归是「构建时声明了共享、运行时没提供」（或反过来），插件加载即失败。
 		// 两份清单各自维护在 plugin-vite（构建期）与 plugin-shared-modules（运行期），这里直接比键。
 		const vite = await import("../../../../../../../packages/plugins/plugin-vite/src/index.ts");
-		const built = vite.createAstraviaPluginFederationConfig({
+		const built = vite.createCentfoxPluginFederationConfig({
 			name: "contract-probe",
 			hostUi: true,
 			hostThemeUi: true,

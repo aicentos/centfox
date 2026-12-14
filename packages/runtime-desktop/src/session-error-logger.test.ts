@@ -1,4 +1,4 @@
-import type { ErrorEvent } from "@astravia/runtime-core";
+import type { ErrorEvent } from "@centfox/runtime-core";
 import { describe, expect, it, vi } from "vitest";
 import { logRuntimeSessionError, sanitizeRuntimeErrorMessage } from "./session-error-logger.js";
 

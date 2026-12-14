@@ -10,10 +10,10 @@ import {
 	userBubbleAppearanceAtom,
 } from "@shared/theme/user-bubble-appearance";
 import type { UserBubbleColor } from "@shared/theme/user-bubble-appearance";
-import { ColorSwatchPicker } from "@astravia-org/ui";
-import { Message } from "@astravia-org/theme-ui/chat/MessageView";
-import { MessageVisual } from "@astravia-org/theme-ui/chat/MessageVisualView";
-import { MotionSelect, SettingRow, SettingSection } from "@astravia-org/theme-ui/settings";
+import { ColorSwatchPicker } from "@centfox-org/ui";
+import { Message } from "@centfox-org/theme-ui/chat/MessageView";
+import { MessageVisual } from "@centfox-org/theme-ui/chat/MessageVisualView";
+import { MotionSelect, SettingRow, SettingSection } from "@centfox-org/theme-ui/settings";
 import { useAtom } from "jotai";
 import { useTranslation } from "react-i18next";
 import { SETTINGS_SECTION } from "../registry";

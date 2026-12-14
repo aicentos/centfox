@@ -9,7 +9,7 @@ description: Process independent directories with one task configuration, observ
   <li>Artifact rules are stronger evidence than a model reply</li>
 </Takeaways>
 
-Batch tasks apply a method that already works to several directories. They do not automatically split one complex workflow into dependent steps. Instead, Astravia creates an independent subtask and session for each target, then runs them under a concurrency limit.
+Batch tasks apply a method that already works to several directories. They do not automatically split one complex workflow into dependent steps. Instead, Centfox creates an independent subtask and session for each target, then runs them under a concurrency limit.
 
 ## Decide whether batch is appropriate
 
@@ -106,8 +106,8 @@ Open **More → Batch tasks**, select **New project**, and configure:
   <div><span>Shared configuration</span><strong>Prompt · model · concurrency 2 · artifact rule</strong></div>
   <BatchTasks>
     <span className="border-t-[#3f9f70]">Directory A<br /><small>Complete</small></span>
-    <span className="border-t-astravia-coral">Directory B<br /><small>Running</small></span>
-    <span className="border-t-astravia-coral">Directory C<br /><small>Running</small></span>
+    <span className="border-t-centfox-coral">Directory B<br /><small>Running</small></span>
+    <span className="border-t-centfox-coral">Directory C<br /><small>Running</small></span>
     <span className="border-t-[#c59a37]">Directory D<br /><small>Waiting</small></span>
     <span className="border-t-[#c95454]">Directory E<br /><small>Failed</small></span>
   </BatchTasks>

@@ -143,7 +143,7 @@ export function useSshHostsSettingsModel(): SshHostsSettingsModel {
 	const [wslDistrosLoading, setWslDistrosLoading] = useState(true);
 
 	const refresh = useCallback(async () => {
-		setHosts(await window.astravia.ssh.listHosts());
+		setHosts(await window.centfox.ssh.listHosts());
 	}, []);
 
 	/**
@@ -153,7 +153,7 @@ export function useSshHostsSettingsModel(): SshHostsSettingsModel {
 	const refreshWslDistros = useCallback(async () => {
 		setWslDistrosLoading(true);
 		try {
-			setWslDistros(await window.astravia.ssh.listWslDistros());
+			setWslDistros(await window.centfox.ssh.listWslDistros());
 		} catch {
 			// 读不到就退化成空列表，用户可以自己填；这里不该拦住新建主机。
 			setWslDistros([]);
@@ -166,8 +166,8 @@ export function useSshHostsSettingsModel(): SshHostsSettingsModel {
 		void refresh().finally(() => setLoading(false));
 		// 主机状态由后台动作（工具调用、文件树刷新）改变，不经过本页面；没有这条订阅
 		// 列表会一直停在打开设置页那一刻的状态上。
-		const offHosts = window.astravia.ssh.onHostsChanged(() => void refresh());
-		const offStatus = window.astravia.ssh.onHostStatusChanged(({ hostId, status }) => {
+		const offHosts = window.centfox.ssh.onHostsChanged(() => void refresh());
+		const offStatus = window.centfox.ssh.onHostStatusChanged(({ hostId, status }) => {
 			setHosts((previous) => previous.map((host) => (host.id === hostId ? { ...host, status } : host)));
 		});
 		return () => {
@@ -240,8 +240,8 @@ export function useSshHostsSettingsModel(): SshHostsSettingsModel {
 		setSaving(true);
 		setFormError(null);
 		try {
-			if (editingId === "new") await window.astravia.ssh.createHost(input);
-			else await window.astravia.ssh.updateHost({ ...input, id: editingId });
+			if (editingId === "new") await window.centfox.ssh.createHost(input);
+			else await window.centfox.ssh.updateHost({ ...input, id: editingId });
 			setEditingId(null);
 			await refresh();
 		} catch (error) {
@@ -260,7 +260,7 @@ export function useSshHostsSettingsModel(): SshHostsSettingsModel {
 				return rest;
 			});
 			try {
-				const outcome = classifyProbe(await window.astravia.ssh.testHost(host.id));
+				const outcome = classifyProbe(await window.centfox.ssh.testHost(host.id));
 				/*
 				 * 连上了就只说成功。缺 git / rg 时此前会附加一句「相关功能会不可用」——实测这类
 				 * 提示被读成「连接有问题」，用户会回头排查一台其实好好的机器；而缺什么工具本来
@@ -291,7 +291,7 @@ export function useSshHostsSettingsModel(): SshHostsSettingsModel {
 				confirmLabel: t("sshRemove"),
 				variant: "danger",
 				onConfirm: () => {
-					void window.astravia.ssh
+					void window.centfox.ssh
 						.removeHost(host.id)
 						.then(() => refresh())
 						.catch((error: unknown) => {
@@ -310,8 +310,8 @@ export function useSshHostsSettingsModel(): SshHostsSettingsModel {
 	const importFromConfig = useCallback(async () => {
 		setImporting(true);
 		try {
-			const aliases = await window.astravia.ssh.listConfigAliases();
-			const added = await window.astravia.ssh.importFromConfig(aliases);
+			const aliases = await window.centfox.ssh.listConfigAliases();
+			const added = await window.centfox.ssh.importFromConfig(aliases);
 			await refresh();
 			setConfirm({
 				title: t("sshImportFromConfig"),

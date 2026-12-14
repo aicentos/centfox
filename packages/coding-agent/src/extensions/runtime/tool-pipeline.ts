@@ -1,4 +1,4 @@
-import type { AgentTool } from "@astravia/agent-core";
+import type { AgentTool } from "@centfox/agent-core";
 import type { TSchema } from "@sinclair/typebox";
 import type { ExtensionContext } from "../context-contracts.js";
 import type { ToolCallEvent, ToolCallEventResult, ToolResultEvent, ToolResultEventResult } from "../events/index.js";

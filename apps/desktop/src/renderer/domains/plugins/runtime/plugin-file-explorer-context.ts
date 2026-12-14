@@ -5,7 +5,7 @@ import type {
 	PluginFileExplorerDecorationProvider,
 	PluginFileExplorerToolbarContribution,
 	PluginFileIconTheme,
-} from "@astravia-org/plugin-sdk";
+} from "@centfox-org/plugin-sdk";
 import type { InstalledPlugin } from "@preload/api";
 import { resolvePluginContributionIcon } from "@shared/lib/plugin-icon";
 import {

@@ -1,4 +1,4 @@
-import { resetApiProviders } from "@astravia/ai";
+import { resetApiProviders } from "@centfox/ai";
 import type { SessionResourceRuntime } from "../../resources/index.js";
 import type { SettingsRuntime } from "../../settings/index.js";
 

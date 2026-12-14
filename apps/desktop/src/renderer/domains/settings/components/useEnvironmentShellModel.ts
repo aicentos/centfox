@@ -1,4 +1,4 @@
-import type { EnvironmentShellCandidateView, EnvironmentShellLabels } from "@astravia-org/theme-ui/settings";
+import type { EnvironmentShellCandidateView, EnvironmentShellLabels } from "@centfox-org/theme-ui/settings";
 import type { ShellCandidate } from "@preload/api-types/system";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -39,8 +39,8 @@ export function useEnvironmentShellModel(): EnvironmentShellModel {
 		setError(null);
 		try {
 			const [nextCandidates, nextPath] = await Promise.all([
-				window.astravia.runtimes.listShellCandidates(),
-				window.astravia.runtimes.getShellPath(),
+				window.centfox.runtimes.listShellCandidates(),
+				window.centfox.runtimes.getShellPath(),
 			]);
 			setCandidates(nextCandidates);
 			setShellPath(nextPath);
@@ -59,7 +59,7 @@ export function useEnvironmentShellModel(): EnvironmentShellModel {
 		setSaving(true);
 		setError(null);
 		try {
-			await window.astravia.runtimes.setShellPath(path);
+			await window.centfox.runtimes.setShellPath(path);
 			setShellPath(path);
 			setPickerOpen(false);
 		} catch (cause) {

@@ -1,4 +1,4 @@
-import type { ThemeHost } from "@astravia-org/theme-sdk";
+import type { ThemeHost } from "@centfox-org/theme-sdk";
 import { useSidebarModel } from "@domains/project/components/sidebar/useSidebarModel";
 import { usePageHeaderModel } from "@shared/app-shell/page-header/usePageHeaderModel";
 import { useWindowControlsModel } from "@shared/app-shell/window-controls/useWindowControlsModel";

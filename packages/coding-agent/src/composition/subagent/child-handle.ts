@@ -1,7 +1,7 @@
-import type { AssistantMessage, Message } from "@astravia/ai";
-import type { RuntimeActiveSession } from "@astravia/runtime-core";
-import type { SessionContextRecord } from "@astravia/runtime-core/kernel";
-import type { SubagentChildHandle, SubagentUsageSnapshot } from "@astravia/runtime-subagents";
+import type { AssistantMessage, Message } from "@centfox/ai";
+import type { RuntimeActiveSession } from "@centfox/runtime-core";
+import type { SessionContextRecord } from "@centfox/runtime-core/kernel";
+import type { SubagentChildHandle, SubagentUsageSnapshot } from "@centfox/runtime-subagents";
 import {
 	CODING_AGENT_TODO_READ,
 	readCodingAgentTodoObservation,

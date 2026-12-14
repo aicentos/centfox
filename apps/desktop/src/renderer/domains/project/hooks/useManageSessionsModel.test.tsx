@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { CommandMenuItemView } from "@astravia-org/theme-ui/project";
+import type { CommandMenuItemView } from "@centfox-org/theme-ui/project";
 import {
 	confirmDialogAtom,
 	conversationTagsAtom,
@@ -25,7 +25,7 @@ const assignTag = vi.fn();
 vi.stubGlobal(
 	"window",
 	Object.assign(globalThis.window, {
-		astravia: {
+		centfox: {
 			conversationTags: { forgetConversations, assign: assignTag },
 			shell: { showInFolder: vi.fn() },
 		},
@@ -36,7 +36,7 @@ const PROJECT: Project = { cwd: "/work/demo", name: "demo", sessionCount: 3, typ
 
 /** 「对话」档项目：只有它有标签页（`canTag = isDefault && !isClaw`）。 */
 const CONVERSATION_PROJECT: Project = {
-	cwd: "/home/user/.astravia/desktop-app/conversation",
+	cwd: "/home/user/.centfox/desktop-app/conversation",
 	name: "对话",
 	isDefault: true,
 } as Project;

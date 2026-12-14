@@ -4,9 +4,9 @@ import { resolveUpdateFeedBase, verifyUpdateFeed } from "./verify-update-feed.mj
 
 const version = "0.5.46";
 const metadata = {
-	"latest.yml": `version: ${version}\npath: Astravia-Setup-${version}.exe\nfiles:\n  - url: Astravia-Setup-${version}.exe\n`,
-	"latest-mac.yml": `version: ${version}\nfiles:\n  - url: Astravia-${version}.zip\n    sha512: test\n`,
-	"latest-linux.yml": `version: ${version}\npath: Astravia-${version}.AppImage\nfiles:\n  - url: Astravia-${version}.AppImage\n`,
+	"latest.yml": `version: ${version}\npath: Centfox-Setup-${version}.exe\nfiles:\n  - url: Centfox-Setup-${version}.exe\n`,
+	"latest-mac.yml": `version: ${version}\nfiles:\n  - url: Centfox-${version}.zip\n    sha512: test\n`,
+	"latest-linux.yml": `version: ${version}\npath: Centfox-${version}.AppImage\nfiles:\n  - url: Centfox-${version}.AppImage\n`,
 };
 
 function createFetch() {
@@ -25,14 +25,14 @@ function createFetch() {
 test("resolves provider-specific public feed bases", () => {
 	assert.equal(
 		resolveUpdateFeedBase({
-			env: { ASTRAVIA_UPDATE_PROVIDER: "generic", ASTRAVIA_UPDATE_URL: "https://updates.example.com/desktop/stable" },
+			env: { CENTFOX_UPDATE_PROVIDER: "generic", CENTFOX_UPDATE_URL: "https://updates.example.com/desktop/stable" },
 			version,
 		}),
 		"https://updates.example.com/desktop/stable/",
 	);
 	assert.equal(
 		resolveUpdateFeedBase({
-			env: { ASTRAVIA_UPDATE_PROVIDER: "github", ASTRAVIA_UPDATE_GITHUB_OWNER: "maomaochong-ai", ASTRAVIA_UPDATE_GITHUB_REPO: "open-astravia" },
+			env: { CENTFOX_UPDATE_PROVIDER: "github", CENTFOX_UPDATE_GITHUB_OWNER: "maomaochong-ai", CENTFOX_UPDATE_GITHUB_REPO: "open-centfox" },
 			version,
 		}),
 		"https://github.com/maomaochong-ai/open-astravia/releases/download/v0.5.46/",
@@ -42,7 +42,7 @@ test("resolves provider-specific public feed bases", () => {
 test("accepts a Git tag version with the leading v", () => {
 	assert.equal(
 		resolveUpdateFeedBase({
-			env: { ASTRAVIA_UPDATE_PROVIDER: "github", ASTRAVIA_UPDATE_GITHUB_OWNER: "maomaochong-ai", ASTRAVIA_UPDATE_GITHUB_REPO: "open-astravia" },
+			env: { CENTFOX_UPDATE_PROVIDER: "github", CENTFOX_UPDATE_GITHUB_OWNER: "maomaochong-ai", CENTFOX_UPDATE_GITHUB_REPO: "open-centfox" },
 		version: "v0.5.46",
 		}),
 		"https://github.com/maomaochong-ai/open-astravia/releases/download/v0.5.46/",
@@ -52,7 +52,7 @@ test("accepts a Git tag version with the leading v", () => {
 test("verifies all platform metadata and referenced artifacts", async () => {
 	const fake = createFetch();
 	const result = await verifyUpdateFeed({
-		env: { ASTRAVIA_UPDATE_PROVIDER: "generic", ASTRAVIA_UPDATE_URL: "https://updates.example.com/desktop/stable" },
+		env: { CENTFOX_UPDATE_PROVIDER: "generic", CENTFOX_UPDATE_URL: "https://updates.example.com/desktop/stable" },
 		version,
 		fetchImpl: fake.fetchImpl,
 		retryDelayMs: 0,
@@ -70,7 +70,7 @@ test("falls back to a ranged GET when a CDN rejects HEAD", async () => {
 		return fake.fetchImpl(url, init);
 	};
 	await verifyUpdateFeed({
-		env: { ASTRAVIA_UPDATE_PROVIDER: "generic", ASTRAVIA_UPDATE_URL: "https://updates.example.com/desktop/stable" },
+		env: { CENTFOX_UPDATE_PROVIDER: "generic", CENTFOX_UPDATE_URL: "https://updates.example.com/desktop/stable" },
 		version,
 		metadataFiles: ["latest-linux.yml"],
 		fetchImpl,
@@ -83,7 +83,7 @@ test("rejects a feed that serves a different release version", async () => {
 	const fake = createFetch();
 	assert.rejects(
 		verifyUpdateFeed({
-			env: { ASTRAVIA_UPDATE_PROVIDER: "generic", ASTRAVIA_UPDATE_URL: "https://updates.example.com/desktop/stable" },
+			env: { CENTFOX_UPDATE_PROVIDER: "generic", CENTFOX_UPDATE_URL: "https://updates.example.com/desktop/stable" },
 			version: "0.5.47",
 			metadataFiles: ["latest.yml"],
 			fetchImpl: fake.fetchImpl,

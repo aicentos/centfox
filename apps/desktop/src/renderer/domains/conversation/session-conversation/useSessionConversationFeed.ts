@@ -46,7 +46,7 @@ export function useSessionConversationFeed({
 	// 避免在旧快照上误续一个别的会话。
 	const resumeInterruptedTurn = useCallback(() => {
 		if (!runtimeId) return;
-		void window.astravia.session.continue(runtimeId).catch(() => undefined);
+		void window.centfox.session.continue(runtimeId).catch(() => undefined);
 	}, [runtimeId]);
 	const predicting = useMemo(
 		() => selectAtom(promptPredictingAtom, (map) => (runtimeId ? Boolean(map[runtimeId]) : false)),

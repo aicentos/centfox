@@ -1,9 +1,9 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Api, Model } from "@astravia/ai";
-import { EcosystemHookRuntime } from "@astravia/ecosystem-adapter";
-import type { RuntimeModel } from "@astravia/runtime-core";
+import type { Api, Model } from "@centfox/ai";
+import { EcosystemHookRuntime } from "@centfox/ecosystem-adapter";
+import type { RuntimeModel } from "@centfox/runtime-core";
 import {
 	type AgentFeatureDefinition,
 	type ConversationContextProjector,
@@ -13,7 +13,7 @@ import {
 	RandomIdGenerator,
 	RuntimeCapabilityComposition,
 	type RuntimeToolDefinition,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentSessionConfiguration } from "../../src/agent-configuration/session-configuration.js";
 import { createCodingToolsRuntimeComposition } from "../../src/composition/tool-surface/runtime-tools-composition.js";
@@ -132,7 +132,7 @@ describe("Coding Agent Turn Capability session assembly", () => {
 		const workspace = join(root, "workspace");
 		const agentDir = join(root, "agent");
 		const skillName = "assembly-skill";
-		const skillDir = join(workspace, ".astravia", "skills", skillName);
+		const skillDir = join(workspace, ".centfox", "skills", skillName);
 		mkdirSync(skillDir, { recursive: true });
 		writeFileSync(
 			join(skillDir, "SKILL.md"),
@@ -309,7 +309,7 @@ describe("Coding Agent Turn Capability session assembly", () => {
 		const todoRuntime = new CodingAgentTodoRuntime();
 		disposals.push(() => todoRuntime.dispose());
 		const executed: string[] = [];
-		const specializedTool = createTool("astravia_design_create", executed);
+		const specializedTool = createTool("centfox_design_create", executed);
 		const pluginToolName = "generate_image";
 		const toolName = source === "specialized" ? specializedTool.name : pluginToolName;
 		const agentPlugins = {
@@ -587,8 +587,8 @@ function isolatedDirectory(prefix: string): string {
 	const root = mkdtempSync(join(tmpdir(), prefix));
 	writeFileSync(join(root, ".git"), "");
 	vi.stubEnv("USERPROFILE", root);
-	vi.stubEnv("ASTRAVIA_HOME", join(root, "home"));
-	vi.stubEnv("ASTRAVIA_CODING_AGENT_DIR", join(root, "agent"));
+	vi.stubEnv("CENTFOX_HOME", join(root, "home"));
+	vi.stubEnv("CENTFOX_CODING_AGENT_DIR", join(root, "agent"));
 	return root;
 }
 

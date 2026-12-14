@@ -1,14 +1,14 @@
-import { bindCapability, type CapabilityRegistry } from "@astravia/capability-runtime";
+import { bindCapability, type CapabilityRegistry } from "@centfox/capability-runtime";
 import {
 	CAPABILITY_ERROR_CODES,
 	CapabilityError,
 	type Disposable,
 	DOMAIN_MODEL_CAPABILITIES,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 import { getDesktopModelSettingsService } from "../models/model-settings-host.js";
 import { probeModelProvider } from "../models/probe.js";
 
-const DOMAIN_MODEL_PROVIDER_OWNER = "astravia.domain.model";
+const DOMAIN_MODEL_PROVIDER_OWNER = "centfox.domain.model";
 
 function assertNotAborted(signal: AbortSignal): void {
 	if (signal.aborted) {

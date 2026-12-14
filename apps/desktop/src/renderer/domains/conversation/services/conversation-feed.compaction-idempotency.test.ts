@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { SessionEvent } from "@astravia/runtime-core";
+import type { SessionEvent } from "@centfox/runtime-core";
 import {
 	type ChatConversationItem,
 	type ConversationFeedState,

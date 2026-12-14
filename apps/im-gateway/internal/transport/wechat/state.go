@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"astravia-im-gateway/internal/transport/wechat/ilink"
+	"centfox-im-gateway/internal/transport/wechat/ilink"
 )
 
 // stateFileVersion is the schema version embedded in the persisted state

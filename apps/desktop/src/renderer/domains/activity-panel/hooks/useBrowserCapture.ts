@@ -84,7 +84,7 @@ export function useBrowserCapture(guestRef: RefObject<CaptureGuest | null>, work
 			return;
 		}
 		void Promise.resolve()
-			.then(() => window.astravia.browserCapture.inspect(guest.getWebContentsId(), { x: request.x, y: request.y }))
+			.then(() => window.centfox.browserCapture.inspect(guest.getWebContentsId(), { x: request.x, y: request.y }))
 			.then((result) => {
 				if (token !== generation.current || sequence !== query.current) return;
 				setInspection(result);
@@ -158,13 +158,13 @@ export function useBrowserCapture(guestRef: RefObject<CaptureGuest | null>, work
 				const guest = guestRef.current;
 				if (!guest || token !== generation.current) return;
 				// Renderer HMR can run ahead of the preload loaded by the current window.
-				if (!window.astravia.browserCapture?.inspect) {
+				if (!window.centfox.browserCapture?.inspect) {
 					cancel();
 					showToast({ variant: "error", message: t("browserCapture.restartRequired") });
 					return;
 				}
 				void Promise.resolve()
-					.then(() => window.astravia.browserCapture.inspect(guest.getWebContentsId(), { x: 0, y: 0 }))
+					.then(() => window.centfox.browserCapture.inspect(guest.getWebContentsId(), { x: 0, y: 0 }))
 					.then((result) => {
 						if (token === generation.current) setInspection({ ...result, elements: [] });
 					})
@@ -197,11 +197,11 @@ export function useBrowserCapture(guestRef: RefObject<CaptureGuest | null>, work
 		const token = generation.current,
 			owner = ownerRef.current;
 		try {
-			const captured = await window.astravia.browserCapture.capture(guest.getWebContentsId(), inspection.url);
+			const captured = await window.centfox.browserCapture.capture(guest.getWebContentsId(), inspection.url);
 			const framed = await frameBrowserScreenshot(captured.data, rect, inspection.viewport);
 			if (token !== generation.current || owner !== ownerRef.current) return;
 			const id = crypto.randomUUID();
-			const images = await window.astravia.dialog.persistImages("browser-capture", [
+			const images = await window.centfox.dialog.persistImages("browser-capture", [
 				{ id, data: framed.data, mimeType: "image/png" },
 			]);
 			if (token !== generation.current || owner !== ownerRef.current) return;
@@ -263,7 +263,7 @@ export function useBrowserCapture(guestRef: RefObject<CaptureGuest | null>, work
 			clearPendingInspection();
 			setLocked(false);
 			setInspection((value) => (value ? { ...value, elements: [] } : value));
-			void window.astravia.browserCapture.scroll(guestRef.current.getWebContentsId(), { x, y, point }).catch(fail);
+			void window.centfox.browserCapture.scroll(guestRef.current.getWebContentsId(), { x, y, point }).catch(fail);
 		},
 	};
 }

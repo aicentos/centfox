@@ -1,7 +1,7 @@
 # 「未命名会话」与「一直不回复」bug 排查报告
 
-> 现象（用户截图，会话 `d35ae356`）：新建会话发送长文字任务后，① 侧边栏项目下方出现「未命名会话」；② 对话界面停在「Astravia 正在思考 / 正在回复…」始终无回复。
-> 排查方式：读码 + 本机会话 JSONL 实证（`~/.astravia/agent/sessions/…/d35ae356….conversation.jsonl`，858 行 / 3.9 MB）。
+> 现象（用户截图，会话 `d35ae356`）：新建会话发送长文字任务后，① 侧边栏项目下方出现「未命名会话」；② 对话界面停在「Centfox 正在思考 / 正在回复…」始终无回复。
+> 排查方式：读码 + 本机会话 JSONL 实证（`~/.centfox/agent/sessions/…/d35ae356….conversation.jsonl`，858 行 / 3.9 MB）。
 > 证据分档：**实测**（本机文件、可复跑）/ **读码**（有源码行号）。未验证项在 §5。
 
 ## 1. 路由（本次跳过 REA，原因如下）
@@ -10,9 +10,9 @@
 
 ## 2. 现场证据（实测）
 
-对本机全部会话 JSONL 的扫描（`~/.astravia/agent/sessions/**` 与 `~/.astravia/conversation/**`，共 39 个文件）：
+对本机全部会话 JSONL 的扫描（`~/.centfox/agent/sessions/**` 与 `~/.centfox/conversation/**`，共 39 个文件）：
 
-- 当前项目（open-astravia）下所有近期会话**都有名字**（`session.name.set` 已落盘）。首条消息普遍很短（"hi" 2 字符等）。
+- 当前项目（open-centfox）下所有近期会话**都有名字**（`session.name.set` 已落盘）。首条消息普遍很短（"hi" 2 字符等）。
 - 唯一的超长首条消息（2000+ 字符）全部出现在 `.subagents/` 子目录的子代理会话里。
 - 当前会话文件尾部：turn `e61ca652` 共 212 个事件，最后一条是 assistant `toolCall`（1792226943498），**无对应 toolResult、无 turn.completed**——这是截屏时正在运行的轮次，符合「正在回复」的真实状态，非死循环。
 - `queue.json` 里留存一条 15:49 的 `followUp` 排队消息（主题是「停止按钮无法停止」，用户另报的 bug），paused=false，属于 pause-on-terminal 冻结后的正常残留。
@@ -89,7 +89,7 @@
 
 | 结论 | 证据 | 档 |
 | --- | --- | --- |
-| 全部近期会话均有名字；超长首条消息只出现在子代理会话 | 扫描 `~/.astravia/agent/sessions/**` 39 个 jsonl | 实测 |
+| 全部近期会话均有名字；超长首条消息只出现在子代理会话 | 扫描 `~/.centfox/agent/sessions/**` 39 个 jsonl | 实测 |
 | 当前会话截屏时 turn 在跑（212 事件、尾部 toolCall 未闭合） | `d35ae356….conversation.jsonl` 尾部解析 | 实测 |
 | 队列残留 followUp 为 pause-on-terminal 设计行为 | `d35ae356….queue.json` + `agent-session.ts:479-487` | 实测+读码 |
 | 流循环无空闲超时；maxRetries 缺省 0 | `adapter.ts` for-await、`retry-policy.ts:1` | 读码 |

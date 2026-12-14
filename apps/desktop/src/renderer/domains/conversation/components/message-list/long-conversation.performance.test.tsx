@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { CardDescriptor, PluginCardProps } from "@astravia-org/plugin-sdk";
+import type { CardDescriptor, PluginCardProps } from "@centfox-org/plugin-sdk";
 import type { ConversationAgentMessageViewModel } from "@shared/conversation";
 import { createConversationAgentMessage, createConversationUserMessage } from "@shared/conversation";
 import { pluginCardRenderersAtom, chatMessagesAtom, type RegisteredCardRenderer } from "@shared/store/atoms";

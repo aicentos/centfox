@@ -1,4 +1,4 @@
-import { ModelPicker } from "@astravia-org/plugin-sdk";
+import { ModelPicker } from "@centfox-org/plugin-sdk";
 import type { JSX } from "react";
 
 export interface BoardModelPickerProps {

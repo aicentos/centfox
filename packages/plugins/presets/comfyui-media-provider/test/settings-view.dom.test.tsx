@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { SettingsView } from "../src/components/SettingsView";
 import { ProviderSettingsStore } from "../src/settings/provider-settings";
 
-vi.mock("@astravia-org/plugin-sdk", () => ({
+vi.mock("@centfox-org/plugin-sdk", () => ({
 	useTranslation: () => ({ t: (key: string) => key }),
 }));
 
@@ -16,7 +16,7 @@ vi.mock("@astravia-org/plugin-sdk", () => ({
  * 那层外壳，且与宿主 `SettingSection` 的可观察结构一致（`data-setting-section-id` + 无边框圆角卡），
  * 所以「页面由宿主设置卡承载」这件事仍然会被断言到：自绘卡片时这些属性直接不存在。
  */
-vi.mock("@astravia-org/theme-ui/plugin-ui", () => ({
+vi.mock("@centfox-org/theme-ui/plugin-ui", () => ({
 	SettingSection: ({
 		section,
 		title,
@@ -34,7 +34,7 @@ vi.mock("@astravia-org/theme-ui/plugin-ui", () => ({
 }));
 
 /** 宿主输入框与按钮同理：断言只关心文案、输入值与禁用态，不关心设计系统本身。 */
-vi.mock("@astravia-org/ui", () => ({
+vi.mock("@centfox-org/ui", () => ({
 	cn: (...values: unknown[]): string => values.filter(Boolean).join(" "),
 	INPUT_FILL_CLASS: "bg-secondary",
 	Input: ({ className, ...props }: ComponentProps<"input">) => <input className={className} {...props} />,

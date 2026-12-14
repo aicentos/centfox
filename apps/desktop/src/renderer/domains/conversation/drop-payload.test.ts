@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-	ASTRAVIA_PATH_MIME,
+	CENTFOX_PATH_MIME,
 	type DropTypeSnapshot,
 	detectDropKind,
 	parseFileUriList,
@@ -13,7 +13,7 @@ function snapshot(partial: Partial<DropTypeSnapshot>): DropTypeSnapshot {
 
 describe("detectDropKind", () => {
 	it("优先识别文件树内部拖拽", () => {
-		expect(detectDropKind(snapshot({ types: [ASTRAVIA_PATH_MIME, "Files"] }))).toBe("internal");
+		expect(detectDropKind(snapshot({ types: [CENTFOX_PATH_MIME, "Files"] }))).toBe("internal");
 	});
 
 	it("dragenter 阶段只靠 Files 类型判定", () => {

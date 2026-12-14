@@ -1,8 +1,8 @@
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { hostname } from "node:os";
 import { join } from "node:path";
-import { migrateCodingAgentHistoricalSession } from "@astravia/coding-agent/historical-sessions";
-import { createNodeLegacySessionHost } from "@astravia/runtime-node/host";
+import { migrateCodingAgentHistoricalSession } from "@centfox/coding-agent/historical-sessions";
+import { createNodeLegacySessionHost } from "@centfox/runtime-node/host";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
 	type AgentRpcExecutable,

@@ -1,4 +1,4 @@
-import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from "@astravia-org/ui";
+import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from "@centfox-org/ui";
 import { useState } from "react";
 import { InputField } from "./SettingsFormFields";
 import type { EnvironmentShellModel } from "./useEnvironmentShellModel";

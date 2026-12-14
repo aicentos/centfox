@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"astravia-ssh-helper/internal/protocol"
+	"centfox-ssh-helper/internal/protocol"
 )
 
 // Listener is one TCP port in LISTEN state on this host.

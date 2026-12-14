@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { classifyNodeShell, findExecutableOnPath } from "@astravia/runtime-node/coding";
+import { classifyNodeShell, findExecutableOnPath } from "@centfox/runtime-node/coding";
 
 /**
  * 交互式终端的 shell 选择。
@@ -90,8 +90,8 @@ export function resolveTerminalShell(options: ResolveTerminalShellOptions = {}):
 	return { file: fallback ?? "/bin/sh", args: ["-l"] };
 }
 
-/** Astravia 内部用的变量不该漏进用户终端，否则子进程行为会跟着宿主跑偏。 */
-const STRIPPED_ENV_PREFIXES = ["ASTRAVIA_", "ELECTRON_"];
+/** Centfox 内部用的变量不该漏进用户终端，否则子进程行为会跟着宿主跑偏。 */
+const STRIPPED_ENV_PREFIXES = ["CENTFOX_", "ELECTRON_"];
 const STRIPPED_ENV_KEYS = ["NODE_OPTIONS", "SSH_ASKPASS", "SSH_ASKPASS_REQUIRE", "DISPLAY_ASKPASS"];
 
 export function createTerminalEnvironment(env: NodeJS.ProcessEnv = process.env): Record<string, string> {

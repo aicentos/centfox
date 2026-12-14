@@ -1,4 +1,4 @@
-import { cn } from "@astravia-org/ui";
+import { cn } from "@centfox-org/ui";
 import type { JSX, ReactNode } from "react";
 
 export type ModelCost = { cacheRead: number; cacheWrite: number; input: number; output: number };
@@ -153,7 +153,7 @@ function ModelsList({ model }: { model: SubscriptionCardsViewModel }): JSX.Eleme
 	);
 }
 
-function AstraviaGoCard({
+function CentfoxGoCard({
 	model,
 	beforeWindows,
 	children,
@@ -205,8 +205,8 @@ export function SubscriptionCardsView({
 		) : null;
 	}
 	return (
-		<AstraviaGoCard model={model} beforeWindows={beforeWindows}>
+		<CentfoxGoCard model={model} beforeWindows={beforeWindows}>
 			{children}
-		</AstraviaGoCard>
+		</CentfoxGoCard>
 	);
 }

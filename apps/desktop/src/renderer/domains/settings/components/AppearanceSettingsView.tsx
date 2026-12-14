@@ -2,7 +2,7 @@ import { PixelMarioBlocks } from "@shared/components/mario/PixelMarioBlocks";
 import { Button } from "@shared/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@shared/components/ui/popover";
 import { SegmentedControl } from "@shared/components/ui/segmented-control";
-import { SELECT_TRIGGER_CLASS, Switch } from "@astravia-org/ui";
+import { SELECT_TRIGGER_CLASS, Switch } from "@centfox-org/ui";
 import { cn } from "@shared/lib/utils";
 import {
 	NEW_SESSION_TEXTURE_COMPONENTS,
@@ -10,14 +10,14 @@ import {
 } from "@shared/theme/new-session-texture";
 import type { OrnamentId } from "@shared/theme/ornament";
 import type { ThemeDef } from "@shared/theme/tokens";
-import { StepSlider } from "@astravia-org/ui/step-slider";
+import { StepSlider } from "@centfox-org/ui/step-slider";
 import { memo, useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { SettingsAiAssist } from "../ai-assist";
 import type { ChatBackgroundId } from "@shared/theme/chat-appearance";
 import { SETTINGS_SECTION } from "../registry";
 import { ChatAppearanceSettings } from "./ChatAppearanceSettings";
-import { MotionSelect, SettingHeading, SettingRow, SettingSection } from "@astravia-org/theme-ui/settings";
+import { MotionSelect, SettingHeading, SettingRow, SettingSection } from "@centfox-org/theme-ui/settings";
 
 import { type UiFontFamily, fontStack } from "@shared/theme/ui-font";
 import type { AppIconId } from "@/shared/app-icon";

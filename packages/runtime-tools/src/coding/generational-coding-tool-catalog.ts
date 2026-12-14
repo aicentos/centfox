@@ -1,4 +1,4 @@
-import type { CapabilityBinding, RuntimeToolDefinition } from "@astravia/runtime-core/kernel";
+import type { CapabilityBinding, RuntimeToolDefinition } from "@centfox/runtime-core/kernel";
 import {
 	CODING_TOOL_AVAILABILITY_ERROR_CODES,
 	CodingToolAvailabilityError,

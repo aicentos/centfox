@@ -1,7 +1,7 @@
 import { CAPABILITY_PREFIXES } from "./contracts.js";
 
-/** Stable prefix for Astravia-owned domain capabilities. Prefixes are never authorization rules. */
-export const ASTRAVIA_DOMAIN_CAPABILITY_PREFIX = CAPABILITY_PREFIXES.ASTRAVIA_DOMAIN;
+/** Stable prefix for Centfox-owned domain capabilities. Prefixes are never authorization rules. */
+export const CENTFOX_DOMAIN_CAPABILITY_PREFIX = CAPABILITY_PREFIXES.CENTFOX_DOMAIN;
 
 export {
 	type AgentExperimentalSettings,

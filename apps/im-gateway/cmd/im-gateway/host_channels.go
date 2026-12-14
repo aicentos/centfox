@@ -4,15 +4,15 @@ import (
 	"errors"
 	"fmt"
 
-	"astravia-im-gateway/internal/transport"
-	"astravia-im-gateway/internal/transport/discord"
-	"astravia-im-gateway/internal/transport/feishu"
-	"astravia-im-gateway/internal/transport/imessage"
-	signalcli "astravia-im-gateway/internal/transport/signal"
-	"astravia-im-gateway/internal/transport/slack"
-	"astravia-im-gateway/internal/transport/telegram"
-	"astravia-im-gateway/internal/transport/wechat"
-	"astravia-im-gateway/internal/transport/whatsapp"
+	"centfox-im-gateway/internal/transport"
+	"centfox-im-gateway/internal/transport/discord"
+	"centfox-im-gateway/internal/transport/feishu"
+	"centfox-im-gateway/internal/transport/imessage"
+	signalcli "centfox-im-gateway/internal/transport/signal"
+	"centfox-im-gateway/internal/transport/slack"
+	"centfox-im-gateway/internal/transport/telegram"
+	"centfox-im-gateway/internal/transport/wechat"
+	"centfox-im-gateway/internal/transport/whatsapp"
 )
 
 // hostChannel binds one InitFrame slot to its transport constructor.

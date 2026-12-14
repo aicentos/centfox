@@ -7,9 +7,9 @@
         android:icon="@drawable/ic_shortcut_new_session"
         android:shortcutShortLabel="@string/shortcut_new_session">
         <intent
-            android:action="org.astravia.android.action.NEW_SESSION"
-            android:targetClass="org.astravia.android.MainActivity"
-            android:targetPackage="org.astravia.android" />
+            android:action="org.centfox.android.action.NEW_SESSION"
+            android:targetClass="org.centfox.android.MainActivity"
+            android:targetPackage="org.centfox.android" />
     </shortcut>
     <shortcut
         android:shortcutId="task_board"
@@ -17,9 +17,9 @@
         android:icon="@drawable/ic_shortcut_task_board"
         android:shortcutShortLabel="@string/shortcut_task_board">
         <intent
-            android:action="org.astravia.android.action.TASK_BOARD"
-            android:targetClass="org.astravia.android.MainActivity"
-            android:targetPackage="org.astravia.android" />
+            android:action="org.centfox.android.action.TASK_BOARD"
+            android:targetClass="org.centfox.android.MainActivity"
+            android:targetPackage="org.centfox.android" />
     </shortcut>
     <shortcut
         android:shortcutId="remote_control"
@@ -27,8 +27,8 @@
         android:icon="@drawable/ic_shortcut_remote_control"
         android:shortcutShortLabel="@string/shortcut_remote_control">
         <intent
-            android:action="org.astravia.android.action.REMOTE_CONTROL"
-            android:targetClass="org.astravia.android.MainActivity"
-            android:targetPackage="org.astravia.android" />
+            android:action="org.centfox.android.action.REMOTE_CONTROL"
+            android:targetClass="org.centfox.android.MainActivity"
+            android:targetPackage="org.centfox.android" />
     </shortcut>
 </shortcuts>

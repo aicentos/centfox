@@ -1,10 +1,10 @@
 import { z } from "zod";
 
 export const ANNOTATION_CHANNELS = {
-	LIST: "astravia:annotations:list",
-	ASK: "astravia:annotations:ask",
-	CANCEL: "astravia:annotations:cancel",
-	CHANGED: "astravia:annotations:changed",
+	LIST: "centfox:annotations:list",
+	ASK: "centfox:annotations:ask",
+	CANCEL: "centfox:annotations:cancel",
+	CHANGED: "centfox:annotations:changed",
 } as const;
 
 export const annotationTurnSchema = z.object({

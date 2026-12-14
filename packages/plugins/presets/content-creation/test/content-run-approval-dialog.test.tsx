@@ -14,7 +14,7 @@ const runtimeCalls = vi.hoisted(() => ({
 	subscribeProject: vi.fn(() => () => undefined),
 }));
 
-vi.mock("@astravia-org/plugin-sdk", () => ({
+vi.mock("@centfox-org/plugin-sdk", () => ({
 	useTranslation: () => ({ t: (key: string) => key }),
 }));
 
@@ -27,7 +27,7 @@ interface MockButtonProps extends ComponentProps<"button"> {
 	variant?: string;
 }
 
-vi.mock("@astravia-org/ui", () => ({
+vi.mock("@centfox-org/ui", () => ({
 	Dialog: ({ open, children }: MockDialogProps) => (open ? <div>{children}</div> : null),
 	DialogContent: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 	DialogDescription: ({ children }: { children: ReactNode }) => <p>{children}</p>,

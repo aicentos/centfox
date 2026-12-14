@@ -1,4 +1,4 @@
-import type { LauncherSettingsViewProps } from "@astravia-org/theme-ui/settings";
+import type { LauncherSettingsViewProps } from "@centfox-org/theme-ui/settings";
 import { eventToShortcut } from "@shared/lib/platform";
 import {
 	getEffectiveShortcut,
@@ -33,7 +33,7 @@ export function useLauncherSettingsModel(): LauncherSettingsModel {
 		void loadShortcutBindings().then((next) => {
 			if (active) setBindings(next);
 		});
-		const unsubscribe = window.astravia.config.onShortcutsChanged((event) => {
+		const unsubscribe = window.centfox.config.onShortcutsChanged((event) => {
 			setBindings(event.bindings ?? {});
 		});
 		return () => {

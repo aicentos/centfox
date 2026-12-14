@@ -26,7 +26,7 @@ afterEach(async () => {
 });
 
 async function createModelRoot(): Promise<string> {
-	const root = await mkdtemp(join(tmpdir(), "astravia-speech-test-"));
+	const root = await mkdtemp(join(tmpdir(), "centfox-speech-test-"));
 	temporaryRoots.push(root);
 	return root;
 }

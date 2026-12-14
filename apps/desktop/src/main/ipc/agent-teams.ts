@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { CreateTeamSessionRecordOptions, TeamSessionReference, TeamSessionSnapshot } from "@astravia/agent-team";
+import type { CreateTeamSessionRecordOptions, TeamSessionReference, TeamSessionSnapshot } from "@centfox/agent-team";
 import {
 	parseCreateAgentProfileInput,
 	parseCreateTeamInput,
@@ -9,8 +9,8 @@ import {
 	parseUpdateAgentProfileInput,
 	parseUpdateTeamInput,
 	parseUpdateTeamSessionModelSettingsInput,
-} from "@astravia/agent-team";
-import type { SessionExecutionMode } from "@astravia/runtime-core";
+} from "@centfox/agent-team";
+import type { SessionExecutionMode } from "@centfox/runtime-core";
 import { dialog, ipcMain, webContents } from "electron";
 import type {
 	DesktopTeamSessionSnapshot,
@@ -36,36 +36,36 @@ import { getAppLogger } from "../logger.js";
 const log = getAppLogger("agent-teams-ipc");
 
 const CHANNELS = {
-	LIST: "astravia:agent-teams:list",
-	BLUEPRINTS: "astravia:agent-teams:list-blueprints",
-	CREATE_AGENT: "astravia:agent-teams:create-agent",
-	UPDATE_AGENT: "astravia:agent-teams:update-agent",
-	DELETE_AGENT: "astravia:agent-teams:delete-agent",
-	PREVIEW_AGENT: "astravia:agent-teams:preview-agent-update",
-	PREVIEW_AGENT_DELETE: "astravia:agent-teams:preview-agent-delete",
-	CREATE_TEAM: "astravia:agent-teams:create-team",
-	UPDATE_TEAM: "astravia:agent-teams:update-team",
-	DELETE_TEAM: "astravia:agent-teams:delete-team",
-	CREATE_SESSION: "astravia:agent-teams:create-session",
-	CREATE_SESSION_RECORD: "astravia:agent-teams:create-session-record",
-	LIST_SESSIONS: "astravia:agent-teams:list-sessions",
-	LIST_SIDEBAR_CONVERSATIONS: "astravia:agent-teams:list-sidebar-conversations",
-	RENAME_SESSION: "astravia:agent-teams:rename-session",
-	DELETE_SESSION: "astravia:agent-teams:delete-session",
-	UPDATE_MODEL_SETTINGS: "astravia:agent-teams:update-model-settings",
-	LIST_MEMBER_MODELS: "astravia:agent-teams:list-member-models",
-	SET_MEMBER_MODEL: "astravia:agent-teams:set-member-model",
-	SET_EXECUTION_MODE: "astravia:agent-teams:set-execution-mode",
-	GET_SESSION: "astravia:agent-teams:get-session",
-	SEND_MESSAGE: "astravia:agent-teams:send-message",
-	SUBSCRIBE: "astravia:agent-teams:subscribe",
-	UNSUBSCRIBE: "astravia:agent-teams:unsubscribe",
-	ABORT: "astravia:agent-teams:abort",
-	UPLOAD_AVATAR: "astravia:agent-teams:upload-avatar",
+	LIST: "centfox:agent-teams:list",
+	BLUEPRINTS: "centfox:agent-teams:list-blueprints",
+	CREATE_AGENT: "centfox:agent-teams:create-agent",
+	UPDATE_AGENT: "centfox:agent-teams:update-agent",
+	DELETE_AGENT: "centfox:agent-teams:delete-agent",
+	PREVIEW_AGENT: "centfox:agent-teams:preview-agent-update",
+	PREVIEW_AGENT_DELETE: "centfox:agent-teams:preview-agent-delete",
+	CREATE_TEAM: "centfox:agent-teams:create-team",
+	UPDATE_TEAM: "centfox:agent-teams:update-team",
+	DELETE_TEAM: "centfox:agent-teams:delete-team",
+	CREATE_SESSION: "centfox:agent-teams:create-session",
+	CREATE_SESSION_RECORD: "centfox:agent-teams:create-session-record",
+	LIST_SESSIONS: "centfox:agent-teams:list-sessions",
+	LIST_SIDEBAR_CONVERSATIONS: "centfox:agent-teams:list-sidebar-conversations",
+	RENAME_SESSION: "centfox:agent-teams:rename-session",
+	DELETE_SESSION: "centfox:agent-teams:delete-session",
+	UPDATE_MODEL_SETTINGS: "centfox:agent-teams:update-model-settings",
+	LIST_MEMBER_MODELS: "centfox:agent-teams:list-member-models",
+	SET_MEMBER_MODEL: "centfox:agent-teams:set-member-model",
+	SET_EXECUTION_MODE: "centfox:agent-teams:set-execution-mode",
+	GET_SESSION: "centfox:agent-teams:get-session",
+	SEND_MESSAGE: "centfox:agent-teams:send-message",
+	SUBSCRIBE: "centfox:agent-teams:subscribe",
+	UNSUBSCRIBE: "centfox:agent-teams:unsubscribe",
+	ABORT: "centfox:agent-teams:abort",
+	UPLOAD_AVATAR: "centfox:agent-teams:upload-avatar",
 } as const;
 
 /** 主进程推给渲染进程的「配置已变」：插件装卸与热重载会在用户没动手的情况下改动配置。 */
-const CHANGED_EVENT = "astravia:agent-teams:changed";
+const CHANGED_EVENT = "centfox:agent-teams:changed";
 
 function requiredString(value: unknown, field: string): string {
 	if (typeof value !== "string" || value.trim().length === 0) throw new Error(`${field} must be a non-empty string`);
@@ -233,7 +233,7 @@ export function registerAgentTeamsIpc(
 			requiredString(memberId, "memberId"),
 			parseTeamMemberModelSelection(value),
 		);
-		broadcastChanged("astravia:agent-teams:member-models-changed", id);
+		broadcastChanged("centfox:agent-teams:member-models-changed", id);
 		return models;
 	});
 	ipcMain.handle(CHANNELS.CREATE_SESSION, async (_event, teamId: unknown) => {
@@ -408,7 +408,7 @@ export function registerAgentTeamsIpc(
 				.then(async () => {
 					if (event.sender.isDestroyed()) return;
 					event.sender.send(
-						"astravia:agent-teams:stream-event",
+						"centfox:agent-teams:stream-event",
 						subscriptionId,
 						await enrichTeamEvent(payload, displayProjection),
 					);

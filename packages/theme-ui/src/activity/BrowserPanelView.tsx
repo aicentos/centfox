@@ -1,4 +1,4 @@
-import { ButtonGroup, ButtonGroupItem } from "@astravia-org/ui";
+import { ButtonGroup, ButtonGroupItem } from "@centfox-org/ui";
 import type { FormEvent, JSX, ReactNode, Ref } from "react";
 
 export interface BrowserPanelLabels {

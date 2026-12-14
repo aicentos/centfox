@@ -10,10 +10,10 @@ export function useAppIcon(): { iconId: AppIconId; setIcon: (id: AppIconId) => v
 
 	useEffect(() => {
 		let cancelled = false;
-		void window.astravia.appIcon.get().then((value) => {
+		void window.centfox.appIcon.get().then((value) => {
 			if (!cancelled) setIconId(normalizeAppIconId(value));
 		});
-		const off = window.astravia.appIcon.onChanged((value) => setIconId(normalizeAppIconId(value)));
+		const off = window.centfox.appIcon.onChanged((value) => setIconId(normalizeAppIconId(value)));
 		return () => {
 			cancelled = true;
 			off();
@@ -22,7 +22,7 @@ export function useAppIcon(): { iconId: AppIconId; setIcon: (id: AppIconId) => v
 
 	const setIcon = useCallback((id: AppIconId) => {
 		setIconId(id);
-		void window.astravia.appIcon.set(id);
+		void window.centfox.appIcon.set(id);
 	}, []);
 
 	return { iconId, setIcon };

@@ -30,7 +30,7 @@
 
 Base URL 由用户填写并包含版本段（`https://api.example.com/v1`）。服务注册进现有的
 `MediaProviderRegistry`，descriptor 的 id 是 `custom-openai:<uuid>`——**带命名空间**，
-避免与内置 provider（`desktop-app:astravia`）或插件 provider 撞 id。
+避免与内置 provider（`desktop-app:centfox`）或插件 provider 撞 id。
 
 不新增 fetcher、不新增 registry、不新增 job 概念：`submit` 返回的仍是普通 `MediaProviderJob`，
 失败按既有 `MediaFailure` 分类（`unauthenticated` / `content-rejected` / `invalid-request` /
@@ -40,7 +40,7 @@ Base URL 由用户填写并包含版本段（`https://api.example.com/v1`）。�
 
 | 数据 | 落点 |
 | --- | --- |
-| 名称 / Base URL / 模型 / 能力开关 | `~/.astravia/desktop-app/custom-image-providers.json`（`schemaVersion: 1`） |
+| 名称 / Base URL / 模型 / 能力开关 | `~/.centfox/desktop-app/custom-image-providers.json`（`schemaVersion: 1`） |
 | API Key | `CredentialVault`，命名空间 `image-providers`，`ownerId` 是服务 id |
 
 这条是硬约束，四处都要成立：

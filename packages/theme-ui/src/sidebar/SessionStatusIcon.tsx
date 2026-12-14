@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { cn } from "@astravia-org/ui/utils";
+import { cn } from "@centfox-org/ui/utils";
 
 export interface SessionStatusIconProps {
 	active: boolean;

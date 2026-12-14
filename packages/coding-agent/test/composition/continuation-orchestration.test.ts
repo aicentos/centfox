@@ -10,9 +10,9 @@ import {
 	EventStream,
 	type Message,
 	type Model,
-} from "@astravia/ai";
-import type { RuntimeHostSession } from "@astravia/runtime-core";
-import type { RuntimeSnapshotAcquireContext } from "@astravia/runtime-core/kernel";
+} from "@centfox/ai";
+import type { RuntimeHostSession } from "@centfox/runtime-core";
+import type { RuntimeSnapshotAcquireContext } from "@centfox/runtime-core/kernel";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CompactionPreparation } from "../../src/compaction/index.js";
 import type { CodingAgentRuntimeComposition } from "../../src/composition/index.js";

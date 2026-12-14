@@ -23,20 +23,20 @@ async function writeExecutable(path, { productName, iconPath }) {
 }
 
 test("Windows layout branding rejects an unbranded application behind a branded launcher", async () => {
-	const root = await mkdtemp(join(tmpdir(), "astravia-windows-branding-"));
-	const launcherPath = join(root, "Astravia.exe");
-	const applicationPath = join(root, "versions", "1.2.3", "Astravia.exe");
+	const root = await mkdtemp(join(tmpdir(), "centfox-windows-branding-"));
+	const launcherPath = join(root, "Centfox.exe");
+	const applicationPath = join(root, "versions", "1.2.3", "Centfox.exe");
 	try {
 		await mkdir(join(root, "versions", "1.2.3"), { recursive: true });
-		await writeExecutable(launcherPath, { productName: "Astravia", iconPath: vettaIconPath });
-		await writeExecutable(applicationPath, { productName: "Astravia", iconPath: vettaIconPath });
+		await writeExecutable(launcherPath, { productName: "Centfox", iconPath: vettaIconPath });
+		await writeExecutable(applicationPath, { productName: "Centfox", iconPath: vettaIconPath });
 		await verifyWindowsLayoutBranding(root, "1.2.3");
 
 		await writeExecutable(applicationPath, { productName: "Electron", iconPath: vettaIconPath });
 		await assert.rejects(() => verifyWindowsLayoutBranding(root, "1.2.3"), /has product name Electron/);
 
-		await writeExecutable(applicationPath, { productName: "Astravia", iconPath: otherIconPath });
-		await assert.rejects(() => verifyWindowsLayoutBranding(root, "1.2.3"), /does not use the Astravia icon/);
+		await writeExecutable(applicationPath, { productName: "Centfox", iconPath: otherIconPath });
+		await assert.rejects(() => verifyWindowsLayoutBranding(root, "1.2.3"), /does not use the Centfox icon/);
 	} finally {
 		await rm(root, { recursive: true, force: true });
 	}

@@ -1,4 +1,4 @@
-import type { PluginFsApi, PluginFsBinaryReadResult } from "@astravia-org/plugin-sdk";
+import type { PluginFsApi, PluginFsBinaryReadResult } from "@centfox-org/plugin-sdk";
 import type { AssetKind } from "../project/types";
 import {
 	assetKindForMimeType,

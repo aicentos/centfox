@@ -1,5 +1,5 @@
-import type { ConversationDocument, RuntimeMessageEnvelope } from "@astravia/runtime-core";
-import type { ConversationContextProjector } from "@astravia/runtime-core/kernel";
+import type { ConversationDocument, RuntimeMessageEnvelope } from "@centfox/runtime-core";
+import type { ConversationContextProjector } from "@centfox/runtime-core/kernel";
 import { areStructuredValuesEqual } from "./structural-equality.js";
 
 interface ConversationContextOverlay {

@@ -1,4 +1,4 @@
-import { bindCapability, type CapabilityRegistry } from "@astravia/capability-runtime";
+import { bindCapability, type CapabilityRegistry } from "@centfox/capability-runtime";
 import {
 	CAPABILITY_ERROR_CODES,
 	CapabilityError,
@@ -19,7 +19,7 @@ import {
 	DOMAIN_STORAGE_USAGE_CAPABILITIES,
 	DOMAIN_UPDATER_CAPABILITIES,
 	DOMAIN_WEBHOOK_CAPABILITIES,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 import type { ScheduledTask } from "../../shared/automation.js";
 import type { StorageScan } from "../../shared/storage.js";
 import { getDesktopAgentSettingsService } from "../agent-settings/agent-settings-service.js";
@@ -46,22 +46,22 @@ import { registerDesktopMediaProviders } from "./media-providers.js";
 import { registerDesktopModelProviders } from "./model-providers.js";
 import { getDesktopOcrService, registerDesktopOcrProviders } from "./ocr-providers.js";
 
-const DOMAIN_BATCH_TASK_PROVIDER_OWNER = "astravia.domain.batch-task";
-const DOMAIN_AGENT_SETTINGS_PROVIDER_OWNER = "astravia.domain.agent-settings";
-const DOMAIN_GENERAL_SETTINGS_PROVIDER_OWNER = "astravia.domain.general-settings";
-const DOMAIN_IM_PROVIDER_OWNER = "astravia.domain.im";
-const DOMAIN_PROJECT_PROVIDER_OWNER = "astravia.domain.project";
-const DOMAIN_SESSION_PROVIDER_OWNER = "astravia.domain.session";
-const DOMAIN_SKILL_PROVIDER_OWNER = "astravia.domain.skill";
-const DOMAIN_SHORTCUT_PROVIDER_OWNER = "astravia.domain.shortcut";
-const DOMAIN_QUICK_PANEL_PROVIDER_OWNER = "astravia.domain.quick-panel";
-const DOMAIN_DOWNLOAD_PROVIDER_OWNER = "astravia.domain.download";
-const DOMAIN_UPDATER_PROVIDER_OWNER = "astravia.domain.updater";
-const DOMAIN_KNOWLEDGE_PROVIDER_OWNER = "astravia.domain.knowledge";
-const DOMAIN_SCHEDULER_PROVIDER_OWNER = "astravia.domain.scheduler";
-const DOMAIN_WEBHOOK_PROVIDER_OWNER = "astravia.domain.webhook";
-const DOMAIN_OCR_PROVIDER_OWNER = "astravia.domain.ocr";
-const DOMAIN_STORAGE_USAGE_PROVIDER_OWNER = "astravia.domain.storage-usage";
+const DOMAIN_BATCH_TASK_PROVIDER_OWNER = "centfox.domain.batch-task";
+const DOMAIN_AGENT_SETTINGS_PROVIDER_OWNER = "centfox.domain.agent-settings";
+const DOMAIN_GENERAL_SETTINGS_PROVIDER_OWNER = "centfox.domain.general-settings";
+const DOMAIN_IM_PROVIDER_OWNER = "centfox.domain.im";
+const DOMAIN_PROJECT_PROVIDER_OWNER = "centfox.domain.project";
+const DOMAIN_SESSION_PROVIDER_OWNER = "centfox.domain.session";
+const DOMAIN_SKILL_PROVIDER_OWNER = "centfox.domain.skill";
+const DOMAIN_SHORTCUT_PROVIDER_OWNER = "centfox.domain.shortcut";
+const DOMAIN_QUICK_PANEL_PROVIDER_OWNER = "centfox.domain.quick-panel";
+const DOMAIN_DOWNLOAD_PROVIDER_OWNER = "centfox.domain.download";
+const DOMAIN_UPDATER_PROVIDER_OWNER = "centfox.domain.updater";
+const DOMAIN_KNOWLEDGE_PROVIDER_OWNER = "centfox.domain.knowledge";
+const DOMAIN_SCHEDULER_PROVIDER_OWNER = "centfox.domain.scheduler";
+const DOMAIN_WEBHOOK_PROVIDER_OWNER = "centfox.domain.webhook";
+const DOMAIN_OCR_PROVIDER_OWNER = "centfox.domain.ocr";
+const DOMAIN_STORAGE_USAGE_PROVIDER_OWNER = "centfox.domain.storage-usage";
 
 function assertNotAborted(signal: AbortSignal): void {
 	if (signal.aborted) {

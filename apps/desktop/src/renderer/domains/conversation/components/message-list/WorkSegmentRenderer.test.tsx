@@ -2,7 +2,7 @@
 import { Provider, createStore } from "jotai";
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
-import type * as ThemeChat from "@astravia-org/theme-ui/chat";
+import type * as ThemeChat from "@centfox-org/theme-ui/chat";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("react-i18next", () => ({
@@ -19,7 +19,7 @@ vi.mock("react-i18next", () => ({
 	}),
 }));
 
-vi.mock("@astravia-org/theme-ui/chat/ProgressGroupView", async (importOriginal) => ({
+vi.mock("@centfox-org/theme-ui/chat/ProgressGroupView", async (importOriginal) => ({
 	...(await importOriginal<typeof ThemeChat>()),
 	ProgressGroup: {
 		Root: ({ children, done }: { children: ReactNode; done: boolean }) => (
@@ -214,6 +214,6 @@ describe("WorkSegmentRenderer live activity", () => {
 	});
 });
 
-vi.mock("@astravia-org/theme-ui/chat/LiveThinkingView", () => import("@astravia-org/theme-ui/chat/ProgressGroupView"));
+vi.mock("@centfox-org/theme-ui/chat/LiveThinkingView", () => import("@centfox-org/theme-ui/chat/ProgressGroupView"));
 
-vi.mock("@astravia-org/theme-ui/chat/MessageBlockSegmentsView", () => import("@astravia-org/theme-ui/chat/ProgressGroupView"));
+vi.mock("@centfox-org/theme-ui/chat/MessageBlockSegmentsView", () => import("@centfox-org/theme-ui/chat/ProgressGroupView"));

@@ -57,7 +57,7 @@ export function thumbnailFor(path: string, size: number, onReady: () => void): s
 	// 占位，防止同一帧里多次触发读盘。
 	cache.set(path, null);
 	const mime = MIME_BY_EXTENSION[extensionOf(path)] ?? "image/png";
-	void window.astravia.fs
+	void window.centfox.fs
 		.readFile(path)
 		.then((file) => {
 			if (file.encoding !== "base64" || !file.content) return null;

@@ -1,4 +1,4 @@
-import { Button, cn } from "@astravia-org/ui";
+import { Button, cn } from "@centfox-org/ui";
 import type { JSX } from "react";
 import { useEffect, useRef, useState } from "react";
 import type { SubscriptionCardsViewModel } from "./SubscriptionCardsView";

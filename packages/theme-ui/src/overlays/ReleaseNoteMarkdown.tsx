@@ -81,7 +81,7 @@ const releaseNoteComponents: Components = {
 };
 
 /**
- * 去掉发布说明开头的 `# Astravia x.y.z` 标题与 release-status 注释：
+ * 去掉发布说明开头的 `# Centfox x.y.z` 标题与 release-status 注释：
  * 对话框自己有标题与版本号，正文只保留 `## 新增` 起的内容。与主进程的同名处理一致，
  * 渲染侧再兜一次是为了覆盖 GitHub feed 那种先渲染成 HTML、需要先归一化才能识别的输入。
  */

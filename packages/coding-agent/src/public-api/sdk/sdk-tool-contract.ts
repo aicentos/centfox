@@ -1,6 +1,6 @@
-import type { AgentToolResult, AgentToolUpdateCallback } from "@astravia/agent-core";
-import type { Api, Model } from "@astravia/ai";
-import type { RuntimeContextCompactionResult, RuntimeSessionContextUsage } from "@astravia/runtime-core";
+import type { AgentToolResult, AgentToolUpdateCallback } from "@centfox/agent-core";
+import type { Api, Model } from "@centfox/ai";
+import type { RuntimeContextCompactionResult, RuntimeSessionContextUsage } from "@centfox/runtime-core";
 import type { Static, TSchema } from "@sinclair/typebox";
 import type { ConversationScenario } from "./sdk-scenario-contract.js";
 

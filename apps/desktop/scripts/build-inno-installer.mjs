@@ -12,7 +12,7 @@ import { signWindowsFiles, windowsSigningFromEnv } from "./windows-sign.mjs";
 const require = createRequire(import.meta.url);
 const { appBuilderPath } = require("app-builder-bin");
 const projectRoot = join(import.meta.dirname, "..");
-const buildStageDir = join(tmpdir(), "astravia-desktop-build");
+const buildStageDir = join(tmpdir(), "centfox-desktop-build");
 const releaseDir = join(projectRoot, "release");
 const installerScript = join(projectRoot, "build", "installer.iss");
 
@@ -23,7 +23,7 @@ function readOption(name) {
 }
 
 export function resolveInnoCompiler(environment = process.env) {
-	const configured = environment.ASTRAVIA_INNO_SETUP_COMPILER?.trim();
+	const configured = environment.CENTFOX_INNO_SETUP_COMPILER?.trim();
 	const candidates = [
 		configured,
 		environment.LOCALAPPDATA
@@ -37,7 +37,7 @@ export function resolveInnoCompiler(environment = process.env) {
 	const compiler = candidates.find((candidate) => existsSync(candidate));
 	if (compiler) return compiler;
 	throw new Error(
-		"[build-inno] Inno Setup 6 compiler not found. Install it or set ASTRAVIA_INNO_SETUP_COMPILER to ISCC.exe.",
+		"[build-inno] Inno Setup 6 compiler not found. Install it or set CENTFOX_INNO_SETUP_COMPILER to ISCC.exe.",
 	);
 }
 
@@ -101,13 +101,13 @@ async function main() {
 		throw new Error(`[build-inno] invalid staged version: ${version}`);
 	}
 	const versionInfoVersion = desktopVersionInfoVersion(version);
-	if (!existsSync(join(sourceDir, "versions", version, "Astravia.exe"))) {
+	if (!existsSync(join(sourceDir, "versions", version, "Centfox.exe"))) {
 		throw new Error(`[build-inno] versioned Electron output not found: ${sourceDir}`);
 	}
 
 	const publishConfig = Array.isArray(builderConfig.publish) ? builderConfig.publish[0] : undefined;
 	assertAppUpdateConfig(sourceDir, version, publishConfig);
-	const fileName = `Astravia-${version}-win-${arch}.exe`;
+	const fileName = `Centfox-${version}-win-${arch}.exe`;
 	const verificationManifestPath = join(releaseDir, `${fileName}.files.json`);
 	await writeInnoVerificationManifest(join(sourceDir, "versions", version), verificationManifestPath, version);
 

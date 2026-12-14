@@ -1,4 +1,4 @@
-import type { ActionButtonBarItem } from "@astravia-org/theme-ui/chat";
+import type { ActionButtonBarItem } from "@centfox-org/theme-ui/chat";
 import { actionButtonHandlersAtom, visibleActionButtonsAtom } from "@shared/store/atoms";
 import { useAtomValue } from "jotai";
 import { useCallback } from "react";

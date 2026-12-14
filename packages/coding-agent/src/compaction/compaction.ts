@@ -5,9 +5,9 @@
  * and after compaction the session is reloaded.
  */
 
-import type { AgentMessage } from "@astravia/agent-core";
-import type { Api, AssistantMessage, Model } from "@astravia/ai";
-import { completeSimple, normalizeAssistantMessageError, streamSimple } from "@astravia/ai";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { Api, AssistantMessage, Model } from "@centfox/ai";
+import { completeSimple, normalizeAssistantMessageError, streamSimple } from "@centfox/ai";
 import {
 	convertToLlm,
 	createBranchSummaryMessage,

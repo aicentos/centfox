@@ -1,6 +1,6 @@
-import type { AgentTool } from "@astravia/agent-core";
-import type { EcosystemHookRuntime, EcosystemToolDescriptor } from "@astravia/ecosystem-adapter/hooks";
-import type { RuntimeToolDefinition } from "@astravia/runtime-core/kernel";
+import type { AgentTool } from "@centfox/agent-core";
+import type { EcosystemHookRuntime, EcosystemToolDescriptor } from "@centfox/ecosystem-adapter/hooks";
+import type { RuntimeToolDefinition } from "@centfox/runtime-core/kernel";
 import type { TSchema } from "@sinclair/typebox";
 
 export type EcosystemHookAwareTool = AgentTool & { ecosystemHook?: EcosystemToolDescriptor };

@@ -1,4 +1,4 @@
-import { BatchProgressTabPanelView } from "@astravia-org/theme-ui/activity/BatchProgressTabPanelView";
+import { BatchProgressTabPanelView } from "@centfox-org/theme-ui/activity/BatchProgressTabPanelView";
 import { BatchQueueStatus } from "@domains/project/components/BatchQueueStatus";
 import { useBatchProgressTabPanelModel } from "../hooks/useBatchProgressTabPanelModel";
 

@@ -1,4 +1,4 @@
-import type { ConversationDocument } from "@astravia/runtime-core";
+import type { ConversationDocument } from "@centfox/runtime-core";
 import { describe, expect, it } from "vitest";
 import { projectRecallEntries } from "./recall-projection.js";
 

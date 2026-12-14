@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { Button, Input, cn } from "@astravia-org/ui";
+import { Button, Input, cn } from "@centfox-org/ui";
 
 /** 单个候选模型的连通性测试结果。 */
 export interface FetchedModelTestView {

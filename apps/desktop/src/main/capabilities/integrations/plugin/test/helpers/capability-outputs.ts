@@ -1,4 +1,4 @@
-import type { CapabilityId } from "@astravia-org/capability-sdk";
+import type { CapabilityId } from "@centfox-org/capability-sdk";
 import {
 	DOMAIN_AGENT_SETTINGS_CAPABILITIES,
 	DOMAIN_AI_CAPABILITIES,
@@ -27,7 +27,7 @@ import {
 	FOUNDATION_NETWORK_CAPABILITIES,
 	FOUNDATION_STORAGE_CAPABILITIES,
 	MEDIA_PROTOCOL_VERSION,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 
 function foundationOutput(capabilityId: CapabilityId): unknown {
 	if (capabilityId === FOUNDATION_BROWSER_CAPABILITIES.RUNTIME_STATUS.id) {
@@ -74,7 +74,7 @@ function foundationOutput(capabilityId: CapabilityId): unknown {
 		return {
 			type: "storage-blob",
 			id: "blob",
-			url: "astravia-media://local/blob",
+			url: "centfox-media://local/blob",
 			mimeType: "image/png",
 			sizeBytes: 5,
 		};
@@ -110,7 +110,7 @@ function foundationOutput(capabilityId: CapabilityId): unknown {
 		capabilityId === FOUNDATION_STORAGE_CAPABILITIES.PUT_BLOB.id ||
 		capabilityId === FOUNDATION_STORAGE_CAPABILITIES.GET_BLOB_REF.id
 	) {
-		return { id: "blob", url: "astravia-media://local/blob", mimeType: "image/png" };
+		return { id: "blob", url: "centfox-media://local/blob", mimeType: "image/png" };
 	}
 	if (capabilityId === FOUNDATION_STORAGE_CAPABILITIES.READ_BLOB.id) {
 		return { data: "ZGF0YQ==", mimeType: "image/png" };
@@ -150,7 +150,7 @@ function domainOutput(capabilityId: CapabilityId): unknown {
 	if (capabilityId === DOMAIN_MEDIA_CAPABILITIES.LIST_PROVIDERS.id) {
 		return [
 			{
-				id: "desktop-app:astravia",
+				id: "desktop-app:centfox",
 				ownerId: "desktop-app",
 				protocolVersion: MEDIA_PROTOCOL_VERSION,
 				capabilities: [{ operation: "generate", kind: "image", modes: ["text-to-image", "image-to-image"] }],
@@ -190,7 +190,7 @@ function domainOutput(capabilityId: CapabilityId): unknown {
 		capabilityId === DOMAIN_AGENT_SETTINGS_CAPABILITIES.GET_EXPERIMENTAL.id ||
 		capabilityId === DOMAIN_AGENT_SETTINGS_CAPABILITIES.SET_EXPERIMENTAL.id
 	) {
-		return { astraviaCli: true, promptPrediction: false, agentSkills: true };
+		return { centfoxCli: true, promptPrediction: false, agentSkills: true };
 	}
 	if (capabilityId === DOMAIN_GENERAL_SETTINGS_CAPABILITIES.GET.id) {
 		return {
@@ -308,7 +308,7 @@ function domainOutput(capabilityId: CapabilityId): unknown {
 		return [
 			{
 				id: "session",
-				path: "C:/workspace/.astravia/sessions/session.jsonl",
+				path: "C:/workspace/.centfox/sessions/session.jsonl",
 				cwd: "C:/workspace",
 				firstMessage: "hello",
 				modifiedAt: 1,
@@ -375,7 +375,7 @@ function domainOutput(capabilityId: CapabilityId): unknown {
 		];
 	}
 	if (capabilityId === DOMAIN_STORAGE_USAGE_CAPABILITIES.SCAN.id) {
-		return { scannedAt: 1, home: "C:/astravia", totalBytes: 1, groups: [], candidates: [], largest: [] };
+		return { scannedAt: 1, home: "C:/centfox", totalBytes: 1, groups: [], candidates: [], largest: [] };
 	}
 	if (capabilityId === DOMAIN_STORAGE_USAGE_CAPABILITIES.GET_LAST_SCAN.id) return null;
 	if (capabilityId === DOMAIN_STORAGE_USAGE_CAPABILITIES.CLEAN.id) {

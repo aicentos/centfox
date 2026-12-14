@@ -1,4 +1,4 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
+import { useTranslation } from "@centfox-org/plugin-sdk";
 import { type JSX, useState } from "react";
 import { presetInstruction, presetName, type OptimizePreset } from "./settings";
 

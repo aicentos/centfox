@@ -1,22 +1,18 @@
-import { ASTRAVIA_GITHUB_URL, ASTRAVIA_ISSUES_URL, openAstraviaGithub } from "@shared/github";
+import { CENTFOX_GITHUB_URL, CENTFOX_ISSUES_URL, openCentfoxGithub } from "@shared/github";
 import { useAppIcon } from "@shared/hooks/useAppIcon";
 import { useUpdateCheckerModel } from "@shared/hooks/useUpdateCheckerModel";
-import { showToast } from "@shared/store/toast-atoms";
-import { shouldShowUpdateDetail, UpdateCheckerAction, UpdateCheckerDetail } from "@astravia-org/theme-ui/overlays";
-import { type AboutSettingsLink, AboutSettingsView } from "@astravia-org/theme-ui/settings";
+import { shouldShowUpdateDetail, UpdateCheckerAction, UpdateCheckerDetail } from "@centfox-org/theme-ui/overlays";
+import { type AboutSettingsLink, AboutSettingsView } from "@centfox-org/theme-ui/settings";
 import { useTranslation } from "react-i18next";
 import { APP_ICON_PREVIEWS } from "../app-icon-previews";
 import { SETTINGS_SECTION } from "../registry";
 import { useSettingsPageHeader } from "./useSettingsPageHeader";
 import { SquircleIcon } from "./SquircleIcon";
 
-const WEBSITE_URL = "https://www.astravia.dev";
-const TWITTER_URL = "https://x.com/perfectyork";
-const EMAIL_ADDRESS = "perfectyork@163.com";
-const QQ_CHANNEL_ID = "pd44314803";
+const WEBSITE_URL = "https://aicentos.com";
 
 function openExternal(url: string): () => void {
-	return () => void window.astravia.shell.openExternal(url);
+	return () => void window.centfox.shell.openExternal(url);
 }
 
 export function AboutSettings(): JSX.Element {
@@ -41,37 +37,7 @@ export function AboutSettings(): JSX.Element {
 			title: t("aboutGithub"),
 			description: t("aboutGithubDescription"),
 			actionLabel: t("aboutGithubAction"),
-			onOpen: openAstraviaGithub,
-		},
-		{
-			id: "twitter",
-			icon: <span aria-hidden className="icon-[tabler--brand-x] size-4" />,
-			title: t("aboutTwitter"),
-			description: t("aboutTwitterDescription"),
-			actionLabel: t("aboutTwitterAction"),
-			onOpen: openExternal(TWITTER_URL),
-		},
-		{
-			id: "qq",
-			icon: <span aria-hidden className="icon-[mdi--qqchat] size-4" />,
-			title: t("aboutQq"),
-			description: t("aboutQqDescription"),
-			actionLabel: t("aboutQqAction"),
-			actionIcon: "copy",
-			onOpen: () => {
-				void navigator.clipboard
-					.writeText(QQ_CHANNEL_ID)
-					.then(() => showToast({ variant: "success", message: t("aboutQqCopied") }))
-					.catch(() => undefined);
-			},
-		},
-		{
-			id: "email",
-			icon: <span aria-hidden className="icon-[mdi--email-outline] size-4" />,
-			title: t("aboutEmail"),
-			description: t("aboutEmailDescription"),
-			actionLabel: t("aboutEmailAction"),
-			onOpen: openExternal(`mailto:${EMAIL_ADDRESS}`),
+			onOpen: openCentfoxGithub,
 		},
 		{
 			id: "issues",
@@ -79,7 +45,7 @@ export function AboutSettings(): JSX.Element {
 			title: t("aboutIssues"),
 			description: t("aboutIssuesDescription"),
 			actionLabel: t("aboutIssuesAction"),
-			onOpen: openExternal(ASTRAVIA_ISSUES_URL),
+			onOpen: openExternal(CENTFOX_ISSUES_URL),
 		},
 		{
 			id: "releases",
@@ -87,7 +53,7 @@ export function AboutSettings(): JSX.Element {
 			title: t("aboutReleases"),
 			description: t("aboutReleasesDescription"),
 			actionLabel: t("aboutReleasesAction"),
-			onOpen: openExternal(`${ASTRAVIA_GITHUB_URL}/releases`),
+			onOpen: openExternal(`${CENTFOX_GITHUB_URL}/releases`),
 		},
 	];
 
@@ -96,11 +62,11 @@ export function AboutSettings(): JSX.Element {
 			// 固定用出厂图标的同一张图（monogram-m），尺寸与设置页/侧栏一致（80px squircle）。
 			// 上游这里是「当前选中的应用图标」；本仓按需求固定，换回动态只改这一处 key。
 			appIcon={
-				<span role="img" aria-label="Astravia" className="flex shrink-0">
+				<span role="img" aria-label="Centfox" className="flex shrink-0">
 					<SquircleIcon src={APP_ICON_PREVIEWS[appIconId]} className="size-20" />
 				</span>
 			}
-			appName="Astravia"
+			appName="Centfox"
 			versionText={updates.currentVersion ? t("aboutVersion", { version: updates.currentVersion }) : ""}
 			labels={{
 				version: t(SETTINGS_SECTION["about-version"].titleKey),

@@ -1,7 +1,7 @@
 import type {
 	CodingAgentRuntimeComposition,
 	CodingAgentRuntimeSessionOptions,
-} from "@astravia/coding-agent/composition";
+} from "@centfox/coding-agent/composition";
 import {
 	type CodingAgentRuntimeExtensionInitialization,
 	type CodingAgentRuntimeExtensionSessionHost,
@@ -11,7 +11,7 @@ import {
 	type CodingAgentTurnRetrySettings,
 	createCodingAgentTurnExecutor,
 	createCodingAgentTurnRetryController,
-} from "@astravia/coding-agent/runtime";
+} from "@centfox/coding-agent/runtime";
 import {
 	RetryableCleanup,
 	type RuntimeActiveSessionHost,
@@ -19,8 +19,8 @@ import {
 	type RuntimeHostSession,
 	type RuntimeSessionExecutionObservation,
 	type SessionEvent,
-} from "@astravia/runtime-core";
-import type { ManagedMcpRuntimeToolSource } from "@astravia/runtime-mcp";
+} from "@centfox/runtime-core";
+import type { ManagedMcpRuntimeToolSource } from "@centfox/runtime-mcp";
 
 export interface CliCodingAgentProcessSessionHostOptions {
 	readonly runtime: CodingAgentRuntimeComposition;

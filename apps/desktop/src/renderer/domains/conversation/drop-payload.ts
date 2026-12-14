@@ -9,7 +9,7 @@
 
 export type DropDragKind = "files" | "internal";
 
-export const ASTRAVIA_PATH_MIME = "application/astravia-path";
+export const CENTFOX_PATH_MIME = "application/centfox-path";
 
 export interface DropTypeSnapshot {
 	/** `DataTransfer.types`：dragenter/dragover 阶段拿不到文件内容，只能看类型。 */
@@ -33,7 +33,7 @@ export function readDropSnapshot(event: {
 }
 
 export function detectDropKind(snapshot: DropTypeSnapshot): DropDragKind | null {
-	if (snapshot.types.includes(ASTRAVIA_PATH_MIME)) return "internal";
+	if (snapshot.types.includes(CENTFOX_PATH_MIME)) return "internal";
 	if (snapshot.types.includes("Files")) return "files";
 	// drop 阶段才有真实文件列表；URI 列表也算文件拖拽，Windows 上常常只有它。
 	if (snapshot.dropPhase && (snapshot.fileCount > 0 || snapshot.types.includes("text/uri-list"))) return "files";

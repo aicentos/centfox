@@ -1,11 +1,11 @@
-import type { Message, TextContent } from "@astravia/ai";
+import type { Message, TextContent } from "@centfox/ai";
 import type {
 	AssistantTurnTiming,
 	HistoryEntry,
 	HistoryMessageBranch,
 	PromptAttachmentRef,
 	PromptResourceRef,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 import {
 	PROMPT_ATTACHMENT_CONTEXT_TYPE,
 	PROMPT_ATTACHMENT_REFERENCE_TYPE,

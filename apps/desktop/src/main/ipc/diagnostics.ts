@@ -5,9 +5,9 @@ import { buildDiagnosticsBundle, diagnosticsBundleFileName } from "../diagnostic
 import { getAppLogBaseDir, writeAppLog } from "../logger.js";
 
 const DIAGNOSTICS_CHANNELS = {
-	EXPORT: "astravia:diagnostics:export",
-	GET_LOG_DIR: "astravia:diagnostics:get-log-dir",
-	LOG_RENDERER_EVENT: "astravia:diagnostics:log-renderer-event",
+	EXPORT: "centfox:diagnostics:export",
+	GET_LOG_DIR: "centfox:diagnostics:get-log-dir",
+	LOG_RENDERER_EVENT: "centfox:diagnostics:log-renderer-event",
 } as const;
 
 export { DIAGNOSTICS_CHANNELS };

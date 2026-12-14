@@ -3,7 +3,7 @@ import type {
 	CapabilityExecutionContext,
 	CapabilityHandler,
 	CapabilityToken,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 
 export interface CapabilityProviderBinding {
 	readonly token: AnyCapabilityToken;

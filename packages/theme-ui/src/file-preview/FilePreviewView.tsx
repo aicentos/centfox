@@ -1,4 +1,4 @@
-import { cn } from "@astravia-org/ui/utils";
+import { cn } from "@centfox-org/ui/utils";
 import { type JSX, type ReactNode, useCallback, useState } from "react";
 import type { FilePreviewContext, FilePreviewItem } from "./types";
 

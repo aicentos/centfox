@@ -27,7 +27,7 @@ function isReferencedByPath(file: ClipboardDiskFile): boolean {
 }
 
 /**
- * 粘贴图片 → 立即落盘 → 插入行内缩略图 token。Astravia 富消息剪贴板还会
+ * 粘贴图片 → 立即落盘 → 插入行内缩略图 token。Centfox 富消息剪贴板还会
  * 恢复正文并用新落盘路径替换旧图片 token。超长纯文本落盘成 .txt 后按文件
  * token 插入，其余纯文本仍走 Lexical 默认实现。
  */
@@ -52,11 +52,11 @@ export function PasteImagePlugin({
 		};
 		const persistClipboardImages = (clipboardImages: ClipboardImages): void => {
 			const persist =
-				clipboardImages.kind === "astravia-message"
+				clipboardImages.kind === "centfox-message"
 					? persistBase64Images(clipboardImages.images, effectiveRuntimeId, "paste")
 					: persistImageFiles(clipboardImages.files, effectiveRuntimeId, "paste");
 			void persist.then((paths) => {
-				if (clipboardImages.kind === "astravia-message") {
+				if (clipboardImages.kind === "centfox-message") {
 					insert(clipboardImages.messageText, paths);
 				} else {
 					insert("", paths);
@@ -95,7 +95,7 @@ export function PasteImagePlugin({
 				if (!("clipboardData" in event) || !event.clipboardData) return false;
 				const diskFiles = readClipboardDiskFiles(
 					event.clipboardData,
-					(file) => window.astravia.fs?.pathForFile(file) ?? "",
+					(file) => window.centfox.fs?.pathForFile(file) ?? "",
 				);
 				if (diskFiles.some(isReferencedByPath)) {
 					event.preventDefault();
@@ -105,7 +105,7 @@ export function PasteImagePlugin({
 				const nativeImageFiles = readClipboardImageFiles(event.clipboardData);
 				if (nativeImageFiles.length > 0) {
 					event.preventDefault();
-					void window.astravia.clipboard
+					void window.centfox.clipboard
 						.pasteUserMessage(effectiveRuntimeId ?? "draft")
 						.catch((error: unknown) => {
 							console.warn("[input-editor] rich clipboard paste failed:", error);
@@ -126,7 +126,7 @@ export function PasteImagePlugin({
 				}
 				const clipboardImages = readClipboardImages(event.clipboardData);
 				const hasImages =
-					clipboardImages.kind === "astravia-message"
+					clipboardImages.kind === "centfox-message"
 						? clipboardImages.images.length > 0
 						: clipboardImages.files.length > 0;
 				if (hasImages) {

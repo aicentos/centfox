@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"astravia-im-gateway/internal/hostclient"
-	"astravia-im-gateway/internal/state"
-	"astravia-im-gateway/internal/transport"
+	"centfox-im-gateway/internal/hostclient"
+	"centfox-im-gateway/internal/state"
+	"centfox-im-gateway/internal/transport"
 )
 
 // flushMemoryTimeout bounds the memory-consolidation step on /new so a slow or

@@ -3,14 +3,14 @@ import { randomUUID } from "node:crypto";
 import { realpath } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve as resolvePath } from "node:path";
-import { getAstraviaConfigDirName } from "@astravia/action-rpc";
-import type { RuntimeSandboxGrantStore } from "@astravia/runtime-core";
+import { getCentfoxConfigDirName } from "@centfox/action-rpc";
+import type { RuntimeSandboxGrantStore } from "@centfox/runtime-core";
 import type {
 	SandboxPermissionCapability,
 	SandboxPermissionRequest,
 	SandboxSessionGrantEntry,
 	SandboxShellGrant,
-} from "@astravia/runtime-core/sandbox";
+} from "@centfox/runtime-core/sandbox";
 
 interface SandboxShellGrantContext {
 	cwd: string;
@@ -211,7 +211,7 @@ export function getSandboxDenyRoots(): string[] {
 		join(homeDir, ".gnupg"),
 		join(homeDir, ".kube"),
 		join(homeDir, ".docker"),
-		join(homeDir, getAstraviaConfigDirName(), "agent"),
+		join(homeDir, getCentfoxConfigDirName(), "agent"),
 		join(homeDir, ".pi"),
 	];
 	if (process.platform === "darwin") {
@@ -219,7 +219,7 @@ export function getSandboxDenyRoots(): string[] {
 	}
 	if (process.platform === "win32") {
 		const appData = process.env.APPDATA;
-		if (appData) roots.push(join(appData, "gcloud"), join(appData, "Astravia"));
+		if (appData) roots.push(join(appData, "gcloud"), join(appData, "Centfox"));
 	}
 	return Array.from(new Set(roots.map((root) => resolvePath(root))));
 }

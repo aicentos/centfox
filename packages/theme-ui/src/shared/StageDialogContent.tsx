@@ -1,5 +1,5 @@
 import { Dialog } from "radix-ui";
-import { cn } from "@astravia-org/ui/utils";
+import { cn } from "@centfox-org/ui/utils";
 import { type ComponentProps, type ReactNode, useRef } from "react";
 
 type ContentProps = ComponentProps<typeof Dialog.Content>;

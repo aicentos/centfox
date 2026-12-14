@@ -1,6 +1,6 @@
-import { BrowserSelectionView } from "@astravia-org/theme-ui/activity";
-import { BrowserPanelView } from "@astravia-org/theme-ui/activity/BrowserPanelView";
-import { ButtonGroup, ButtonGroupItem } from "@astravia-org/ui/button-group";
+import { BrowserSelectionView } from "@centfox-org/theme-ui/activity";
+import { BrowserPanelView } from "@centfox-org/theme-ui/activity/BrowserPanelView";
+import { ButtonGroup, ButtonGroupItem } from "@centfox-org/ui/button-group";
 import { BrowserCaptureDialog } from "@shared/components/BrowserCaptureDialog";
 import { activeInputDraftKeyAtom } from "@shared/store/atoms";
 import { useAtomValue } from "jotai";

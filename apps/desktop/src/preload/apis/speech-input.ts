@@ -3,12 +3,12 @@ import type { DesktopApi } from "../api.js";
 import { onIpcEvent } from "./helper.js";
 
 export const SPEECH_INPUT_CHANNELS = {
-	GET_STATUS: "astravia:speech-input:get-status",
-	START: "astravia:speech-input:start",
-	AUDIO: "astravia:speech-input:audio",
-	STOP: "astravia:speech-input:stop",
-	CANCEL: "astravia:speech-input:cancel",
-	EVENT: "astravia:speech-input:event",
+	GET_STATUS: "centfox:speech-input:get-status",
+	START: "centfox:speech-input:start",
+	AUDIO: "centfox:speech-input:audio",
+	STOP: "centfox:speech-input:stop",
+	CANCEL: "centfox:speech-input:cancel",
+	EVENT: "centfox:speech-input:event",
 } as const;
 
 export function createSpeechInputApi(ipc: IpcRenderer): Pick<DesktopApi, "speechInput"> {

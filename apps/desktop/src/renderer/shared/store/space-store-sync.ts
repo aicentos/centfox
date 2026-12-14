@@ -9,13 +9,13 @@ import { readSpaces, type SpaceState, spacesAtom } from "./spaces";
 /**
  * 工作空间的无感迁移与同步。
  *
- * 事实源是主进程的 `~/.astravia/spaces.v1.json`；`spacesAtom` 背后的 localStorage 保持原键原结构，
+ * 事实源是主进程的 `~/.centfox/spaces.v1.json`；`spacesAtom` 背后的 localStorage 保持原键原结构，
  * 作为首帧同步读取的缓存，也让降级后的旧版本看到最新分组。选中空间与各空间上次位置只属于
  * 本应用，不进入共享存储。
  */
 
-const SOURCE_ID_KEY = "astravia.desktop-spaces.source-id";
-const SYNCED_KEY = "astravia.desktop-spaces.synced.v1";
+const SOURCE_ID_KEY = "centfox.desktop-spaces.source-id";
+const SYNCED_KEY = "centfox.desktop-spaces.synced.v1";
 
 export interface SpaceStorePort {
 	sync(request: SpaceSyncRequest): Promise<SpaceStoreSnapshot>;

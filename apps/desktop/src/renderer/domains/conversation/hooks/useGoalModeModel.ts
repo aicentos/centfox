@@ -1,4 +1,4 @@
-import type { CodingAgentGoalState } from "@astravia/coding-agent/session-extensions";
+import type { CodingAgentGoalState } from "@centfox/coding-agent/session-extensions";
 import {
 	activeInputDraftKeyAtom,
 	activeSessionAtom,
@@ -74,7 +74,7 @@ export function useGoalModeModel(startNewSessionGoal?: StartNewSessionGoal): Goa
 		async (objective: string): Promise<boolean> => {
 			if (busyRef.current) return false;
 			if (runtimeId) {
-				return run(() => window.astravia.session.startGoal(runtimeId, objective));
+				return run(() => window.centfox.session.startGoal(runtimeId, objective));
 			}
 			if (!startNewSessionGoal) return false;
 			busyRef.current = true;
@@ -120,15 +120,15 @@ export function useGoalModeModel(startNewSessionGoal?: StartNewSessionGoal): Goa
 		[composing, start],
 	);
 	const pause = useCallback(
-		() => (state ? run(() => window.astravia.session.pauseGoal(runtimeId!, state.goalId)) : Promise.resolve(false)),
+		() => (state ? run(() => window.centfox.session.pauseGoal(runtimeId!, state.goalId)) : Promise.resolve(false)),
 		[run, runtimeId, state],
 	);
 	const resume = useCallback(
-		() => (state ? run(() => window.astravia.session.resumeGoal(runtimeId!, state.goalId)) : Promise.resolve(false)),
+		() => (state ? run(() => window.centfox.session.resumeGoal(runtimeId!, state.goalId)) : Promise.resolve(false)),
 		[run, runtimeId, state],
 	);
 	const clear = useCallback(
-		() => (state ? run(() => window.astravia.session.clearGoal(runtimeId!, state.goalId)) : Promise.resolve(false)),
+		() => (state ? run(() => window.centfox.session.clearGoal(runtimeId!, state.goalId)) : Promise.resolve(false)),
 		[run, runtimeId, state],
 	);
 	const onToggleCompose = useCallback(() => {

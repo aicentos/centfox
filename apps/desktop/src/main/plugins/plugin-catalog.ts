@@ -1,12 +1,12 @@
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { readFile, rm, stat } from "node:fs/promises";
 import { isAbsolute, join, resolve } from "node:path";
-import { getAstraviaHomePath } from "@astravia/action-rpc";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
 import {
 	parsePluginCommandNames as parseCommands,
 	parsePluginManifest as parseManifest,
 	validatePluginId,
-} from "@astravia-org/plugin-sdk/manifest";
+} from "@centfox-org/plugin-sdk/manifest";
 import { app, webContents } from "electron";
 import type {
 	InstalledPlugin,
@@ -28,7 +28,7 @@ import { PLUGIN_API_VERSION } from "./plugin-api-version.js";
 import { PluginDevLinkService } from "./plugin-dev-link-service.js";
 import { assertPluginInstallIdentity } from "./plugin-install-options.js";
 import {
-	ASTRAVIA_PLUGIN_PACKAGE_EXTENSION,
+	CENTFOX_PLUGIN_PACKAGE_EXTENSION,
 	copyPluginPackage,
 	createInstalledPluginFromManifest,
 	extractPluginArchive,
@@ -44,15 +44,15 @@ import { PluginSecretsStore } from "./plugin-secrets-store.js";
 import { SystemPluginCatalog } from "./plugin-system-catalog.js";
 
 export { PLUGIN_API_VERSION } from "./plugin-api-version.js";
-export const CORE_ACTION_PLUGIN_ID = "astravia-actions";
+export const CORE_ACTION_PLUGIN_ID = "centfox-actions";
 
 const REQUIRED_SYSTEM_PLUGIN_IDS = new Set<string>([CORE_ACTION_PLUGIN_ID]);
-const pluginsBaseDir = join(getAstraviaHomePath(), "plugins");
-const manifestPath = join(getAstraviaHomePath(), "plugins-manifest.json");
-const tmpBaseDir = join(getAstraviaHomePath(), "tmp", "plugins");
+const pluginsBaseDir = join(getCentfoxHomePath(), "plugins");
+const manifestPath = join(getCentfoxHomePath(), "plugins-manifest.json");
+const tmpBaseDir = join(getCentfoxHomePath(), "tmp", "plugins");
 const MAX_LOCAL_PLUGIN_PACKAGE_BYTES = 512 * 1024 * 1024;
 // 系统插件的用户态偏好（目前仅停用开关），与用户插件注册表分离。
-const systemPrefsPath = join(getAstraviaHomePath(), "system-plugin-prefs.json");
+const systemPrefsPath = join(getCentfoxHomePath(), "system-plugin-prefs.json");
 const pluginRegistry = new PluginRegistryStore(manifestPath, pluginsBaseDir);
 const systemPluginPreferences = new SystemPluginPreferenceStore(systemPrefsPath);
 
@@ -285,7 +285,7 @@ export async function installPluginFromUrl(url: string, options?: PluginInstallO
 	return installPluginFromArchive(buffer, { ...options, source: "remote" });
 }
 
-/** Install from a local Astravia package path; legacy .zip remains importable. */
+/** Install from a local Centfox package path; legacy .zip remains importable. */
 export async function installPluginFromPath(
 	filePath: string,
 	options?: PluginInstallOptions,
@@ -303,8 +303,8 @@ export async function readPluginPackageFromPath(filePath: string): Promise<Buffe
 		throw new Error(`Plugin archive not found: ${resolved}`);
 	}
 	const lowerPath = resolved.toLowerCase();
-	if (!lowerPath.endsWith(ASTRAVIA_PLUGIN_PACKAGE_EXTENSION) && !lowerPath.endsWith(".zip")) {
-		throw new Error(`Plugin path must be a ${ASTRAVIA_PLUGIN_PACKAGE_EXTENSION} package or legacy .zip archive`);
+	if (!lowerPath.endsWith(CENTFOX_PLUGIN_PACKAGE_EXTENSION) && !lowerPath.endsWith(".zip")) {
+		throw new Error(`Plugin path must be a ${CENTFOX_PLUGIN_PACKAGE_EXTENSION} package or legacy .zip archive`);
 	}
 	const info = await stat(resolved);
 	if (!info.isFile() || info.size > MAX_LOCAL_PLUGIN_PACKAGE_BYTES) {
@@ -488,7 +488,7 @@ export function reloadPlugin(id: string): InstalledPlugin {
 	pluginRegistry.write(registry);
 	// 台账跟着改写为实际生效的版本。
 	recordAbilityInstall("plugin", plugin.id, plugin.activeVersion);
-	// dev 链接期间：注册表照常收敛到实际版本（否则「应用到 Astravia」的新版本会被吞掉，
+	// dev 链接期间：注册表照常收敛到实际版本（否则「应用到 Centfox」的新版本会被吞掉，
 	// 关热更新后回落旧版本），但返回值与广播叠加 dev 快照（资源仍从工程加载）。
 	if (pluginDevLinkService.has(id)) {
 		return pluginDevLinkService.refresh(id);

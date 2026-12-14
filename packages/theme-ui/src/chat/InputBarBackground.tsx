@@ -1,4 +1,4 @@
-import { cn } from "@astravia-org/ui/utils";
+import { cn } from "@centfox-org/ui/utils";
 import type { ComponentPropsWithoutRef, JSX, ReactNode } from "react";
 
 export interface InputBarBackgroundProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {

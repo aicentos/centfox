@@ -1,7 +1,7 @@
-import type { CodingAgentPlanReviewRequest } from "@astravia/coding-agent/function-extensions";
-import type { CodingAgentGoalState } from "@astravia/coding-agent/session-extensions";
-import type { BottomPanelTabViewModel } from "@astravia-org/theme-ui/bottom-panel";
-import type { InputBarContextMenuViewProps, SessionDropZoneViewProps } from "@astravia-org/theme-ui/chat";
+import type { CodingAgentPlanReviewRequest } from "@centfox/coding-agent/function-extensions";
+import type { CodingAgentGoalState } from "@centfox/coding-agent/session-extensions";
+import type { BottomPanelTabViewModel } from "@centfox-org/theme-ui/bottom-panel";
+import type { InputBarContextMenuViewProps, SessionDropZoneViewProps } from "@centfox-org/theme-ui/chat";
 import type { SkillInfo } from "@preload/api";
 import type { InputSegment } from "@shared/lib/input-tokens";
 import type { AppshotAttachment } from "@shared/store/atoms";

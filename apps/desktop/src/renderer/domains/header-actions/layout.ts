@@ -1,4 +1,4 @@
-import type { PluginHeaderActionSurface } from "@astravia-org/plugin-sdk";
+import type { PluginHeaderActionSurface } from "@centfox-org/plugin-sdk";
 
 /**
  * 会话页顶栏按钮组的布局：哪些动作在顶栏、哪些收纳、各自的顺序。

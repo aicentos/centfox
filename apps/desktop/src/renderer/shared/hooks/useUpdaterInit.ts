@@ -17,12 +17,12 @@ export function useUpdaterInit(): void {
 
 	useEffect(() => {
 		let cancelled = false;
-		void window.astravia.updater.getState().then((s) => {
+		void window.centfox.updater.getState().then((s) => {
 			if (cancelled) return;
 			setState(s);
 		});
 
-		const unsubscribe = window.astravia.updater.onStateChanged(setState);
+		const unsubscribe = window.centfox.updater.onStateChanged(setState);
 		const disposePreview = import.meta.env.DEV
 			? installDevUpdatePreview(setState, () => resolveAppLanguageFromLocale(i18n.language))
 			: undefined;
@@ -43,7 +43,7 @@ export function useUpdaterInit(): void {
 function installDevUpdatePreview(setState: (state: UpdaterState) => void, language: () => "zh" | "en"): () => void {
 	const target = window as unknown as { __previewUpdate?: (on?: boolean | number) => Promise<void> };
 	target.__previewUpdate = async (on = true) => {
-		const state = await window.astravia.updater.getState();
+		const state = await window.centfox.updater.getState();
 		if (on === false) return setState(state);
 		const count = typeof on === "number" ? Math.max(1, Math.floor(on)) : 1;
 		const notes = import.meta.glob("../../../../../../.github/release-notes/*.md", {

@@ -11,8 +11,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const picker = vi.hoisted(() => ({ rendered: [] as Record<string, unknown>[], select: null as null | ((key: string | null) => void) }));
 
-vi.mock("@astravia-org/plugin-sdk", async () => {
-	const actual = await vi.importActual<Record<string, unknown>>("@astravia-org/plugin-sdk");
+vi.mock("@centfox-org/plugin-sdk", async () => {
+	const actual = await vi.importActual<Record<string, unknown>>("@centfox-org/plugin-sdk");
 	return {
 		...actual,
 		useTranslation: () => ({ t: (key: string) => key }),

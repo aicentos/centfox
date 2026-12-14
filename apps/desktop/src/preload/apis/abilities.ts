@@ -5,31 +5,31 @@ import { onIpcEvent, onIpcVoidEvent } from "./helper.js";
 export function createAbilitiesApi(ipc: IpcRenderer): Pick<DesktopApi, "abilities"> {
 	return {
 		abilities: {
-			getLedger: () => ipc.invoke("astravia:abilities:get-ledger"),
-			listLocalPresentations: () => ipc.invoke("astravia:abilities:list-local-presentations"),
+			getLedger: () => ipc.invoke("centfox:abilities:get-ledger"),
+			listLocalPresentations: () => ipc.invoke("centfox:abilities:list-local-presentations"),
 			recordMcpInstall: (runtimeName, version, metadata) =>
-				ipc.invoke("astravia:abilities:record-mcp-install", runtimeName, version, metadata),
-			listOpenMarketplace: () => ipc.invoke("astravia:abilities:list-open-marketplace"),
-			refreshOpenMarketplace: () => ipc.invoke("astravia:abilities:refresh-open-marketplace"),
-			listOpenMarketplaces: () => ipc.invoke("astravia:abilities:list-open-marketplaces"),
-			refreshOpenMarketplaces: () => ipc.invoke("astravia:abilities:refresh-open-marketplaces"),
-			listMarketplaceSources: () => ipc.invoke("astravia:abilities:list-marketplace-sources"),
-			addMarketplaceSource: (input) => ipc.invoke("astravia:abilities:add-marketplace-source", input),
-			updateMarketplaceSource: (id, input) => ipc.invoke("astravia:abilities:update-marketplace-source", id, input),
+				ipc.invoke("centfox:abilities:record-mcp-install", runtimeName, version, metadata),
+			listOpenMarketplace: () => ipc.invoke("centfox:abilities:list-open-marketplace"),
+			refreshOpenMarketplace: () => ipc.invoke("centfox:abilities:refresh-open-marketplace"),
+			listOpenMarketplaces: () => ipc.invoke("centfox:abilities:list-open-marketplaces"),
+			refreshOpenMarketplaces: () => ipc.invoke("centfox:abilities:refresh-open-marketplaces"),
+			listMarketplaceSources: () => ipc.invoke("centfox:abilities:list-marketplace-sources"),
+			addMarketplaceSource: (input) => ipc.invoke("centfox:abilities:add-marketplace-source", input),
+			updateMarketplaceSource: (id, input) => ipc.invoke("centfox:abilities:update-marketplace-source", id, input),
 			clearMarketplaceSourceCredential: (id) =>
-				ipc.invoke("astravia:abilities:clear-marketplace-source-credential", id),
-			removeMarketplaceSource: (id) => ipc.invoke("astravia:abilities:remove-marketplace-source", id),
-			refreshMarketplaceSource: (id) => ipc.invoke("astravia:abilities:refresh-marketplace-source", id),
+				ipc.invoke("centfox:abilities:clear-marketplace-source-credential", id),
+			removeMarketplaceSource: (id) => ipc.invoke("centfox:abilities:remove-marketplace-source", id),
+			refreshMarketplaceSource: (id) => ipc.invoke("centfox:abilities:refresh-marketplace-source", id),
 			onOpenMarketplacesUpdated: (handler) =>
-				onIpcVoidEvent(ipc, "astravia:abilities:open-marketplaces-updated", handler),
+				onIpcVoidEvent(ipc, "centfox:abilities:open-marketplaces-updated", handler),
 			installOpenAbility: (type, slug, sourceId) =>
-				ipc.invoke("astravia:abilities:install-open-ability", type, slug, sourceId),
+				ipc.invoke("centfox:abilities:install-open-ability", type, slug, sourceId),
 			prepareOpenMcpAbility: (slug, sourceId) =>
-				ipc.invoke("astravia:abilities:prepare-open-mcp-ability", slug, sourceId),
-			onMcpRuntimeProgress: (handler) => onIpcEvent(ipc, "astravia:abilities:mcp-runtime-progress", handler),
-			getOpenMcpSetupStatus: () => ipc.invoke("astravia:abilities:get-open-mcp-setup-status"),
+				ipc.invoke("centfox:abilities:prepare-open-mcp-ability", slug, sourceId),
+			onMcpRuntimeProgress: (handler) => onIpcEvent(ipc, "centfox:abilities:mcp-runtime-progress", handler),
+			getOpenMcpSetupStatus: () => ipc.invoke("centfox:abilities:get-open-mcp-setup-status"),
 			removeOpenMcpRuntime: (slug, sourceId) =>
-				ipc.invoke("astravia:abilities:remove-open-mcp-runtime", slug, sourceId),
+				ipc.invoke("centfox:abilities:remove-open-mcp-runtime", slug, sourceId),
 		},
 	};
 }

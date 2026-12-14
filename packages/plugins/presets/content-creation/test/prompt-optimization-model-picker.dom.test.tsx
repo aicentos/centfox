@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const picker = vi.hoisted(() => ({ rendered: [] as Record<string, unknown>[] }));
 
-vi.mock("@astravia-org/plugin-sdk", () => ({
+vi.mock("@centfox-org/plugin-sdk", () => ({
 	useTranslation: () => ({ t: (key: string) => key }),
 	// 宿主渲染的组件在单测里换成一颗按钮：记录拿到的 props，点击时按宿主的语义回传一个 key。
 	ModelPicker: (props: Record<string, unknown>) => {
@@ -25,7 +25,7 @@ vi.mock("@astravia-org/plugin-sdk", () => ({
 }));
 
 // 宿主的 UI 原语在插件单测里不参与断言：换成最朴素的元素，避免引入宿主设计系统的 React 单例。
-vi.mock("@astravia-org/ui", () => ({
+vi.mock("@centfox-org/ui", () => ({
 	Button: ({ children, ...props }: React.ComponentProps<"button">) => <button type="button" {...props}>{children}</button>,
 	Popover: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 	PopoverContent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,

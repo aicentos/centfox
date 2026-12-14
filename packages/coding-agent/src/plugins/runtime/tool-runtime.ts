@@ -5,9 +5,9 @@ import type {
 	RuntimeToolDefinition,
 	RuntimeToolExecutionRequest,
 	RuntimeToolResult,
-} from "@astravia/runtime-core/kernel";
-import { RuntimeToolExecutionError } from "@astravia/runtime-core/kernel";
-import { createModelOnlyToolInputPropertyProjector, RuntimeToolProjectionPipeline } from "@astravia/runtime-tools";
+} from "@centfox/runtime-core/kernel";
+import { RuntimeToolExecutionError } from "@centfox/runtime-core/kernel";
+import { createModelOnlyToolInputPropertyProjector, RuntimeToolProjectionPipeline } from "@centfox/runtime-tools";
 import type {
 	AgentPluginRuntimeConfig,
 	AgentPluginToolContribution,

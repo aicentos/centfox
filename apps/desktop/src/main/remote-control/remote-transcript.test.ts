@@ -1,15 +1,15 @@
-import type { RemoteTranscriptEntry } from "@astravia/remote-control";
-import { REMOTE_MAX_TOOL_RESULT_CHARS } from "@astravia/remote-control";
-import type { HistoryEntry } from "@astravia/runtime-core";
+import type { RemoteTranscriptEntry } from "@centfox/remote-control";
+import { REMOTE_MAX_TOOL_RESULT_CHARS } from "@centfox/remote-control";
+import type { HistoryEntry } from "@centfox/runtime-core";
 import { describe, expect, it } from "vitest";
 import { findToolResult, keyForPath, pageTranscript, toTranscript } from "./remote-transcript.js";
 
 describe("remote transcript conversion", () => {
 	it("derives a stable opaque key that never leaks the path", () => {
-		const key = keyForPath("/Users/me/project/.astravia/sessions/a.jsonl");
+		const key = keyForPath("/Users/me/project/.centfox/sessions/a.jsonl");
 		expect(key).toMatch(/^[0-9a-f]{24}$/);
-		expect(key).toBe(keyForPath("/Users/me/project/.astravia/sessions/a.jsonl"));
-		expect(key).not.toBe(keyForPath("/Users/me/project/.astravia/sessions/b.jsonl"));
+		expect(key).toBe(keyForPath("/Users/me/project/.centfox/sessions/a.jsonl"));
+		expect(key).not.toBe(keyForPath("/Users/me/project/.centfox/sessions/b.jsonl"));
 	});
 
 	it("folds tool results into the assistant entry that issued the call", () => {

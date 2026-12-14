@@ -1,15 +1,15 @@
-import type { Message } from "@astravia/ai";
-import { createRuntimeObservationPublisher, type RuntimeObservationRecord } from "@astravia/runtime-core";
+import type { Message } from "@centfox/ai";
+import { createRuntimeObservationPublisher, type RuntimeObservationRecord } from "@centfox/runtime-core";
 import {
 	RuntimeConfigurationCenter,
 	RuntimeConfigurationSnapshotCoordinator,
-} from "@astravia/runtime-core/configuration";
+} from "@centfox/runtime-core/configuration";
 import type {
 	ModelCallMessageFinalizationInput,
 	RuntimeSnapshotAcquireContext,
 	RuntimeTurnModelBinding,
-} from "@astravia/runtime-core/kernel";
-import { CODING_IMAGE_CONFIGURATION } from "@astravia/runtime-tools";
+} from "@centfox/runtime-core/kernel";
+import { CODING_IMAGE_CONFIGURATION } from "@centfox/runtime-tools";
 import { describe, expect, it } from "vitest";
 import { CodingAgentLegacyImageSettingsRuntime } from "../src/adapters/settings/legacy-image-settings-adapter.js";
 import { CodingAgentImageSettingsSnapshotRouter } from "../src/composition/turn/image-settings-snapshot-router.js";

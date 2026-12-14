@@ -22,8 +22,8 @@ vi.mock("react-i18next", () => ({
 }));
 
 // 字体改了用下拉收纳：把 MotionSelect 换成原生 select，就能用真实的选择路径去驱动它。
-vi.mock("@astravia-org/theme-ui/settings", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@astravia-org/theme-ui/settings")>();
+vi.mock("@centfox-org/theme-ui/settings", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@centfox-org/theme-ui/settings")>();
 	return {
 		...actual,
 		MotionSelect: ({

@@ -31,7 +31,7 @@ vi.mock("./recordSettingsUsage", () => ({ recordSettingsUsage: vi.fn() }));
 
 describe("usePetSettingsModel", () => {
 	it("动作库按分组列出，缺素材的动作用 found=false 标出来", async () => {
-		Object.defineProperty(window, "astravia", {
+		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: {
 				pet: {
@@ -64,7 +64,7 @@ describe("usePetSettingsModel", () => {
 	});
 
 	it("大小滑块读写的百分比就是 videoScale，范围与步长与桌宠本体一致", async () => {
-		Object.defineProperty(window, "astravia", {
+		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: {
 				pet: {

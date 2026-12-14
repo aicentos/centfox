@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"strings"
 
-	"astravia-im-gateway/internal/transport"
+	"centfox-im-gateway/internal/transport"
 )
 
 // WhatsApp understands *bold*, _italic_, ~strikethrough~, `inline code` and

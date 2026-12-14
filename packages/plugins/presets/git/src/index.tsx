@@ -1,4 +1,4 @@
-import { type PluginContext, definePlugin } from "@astravia-org/plugin-sdk";
+import { type PluginContext, definePlugin } from "@centfox-org/plugin-sdk";
 import "./style.css";
 import { GitPanel } from "./components/GitPanel";
 import { GitSettingsView } from "./components/GitSettingsView";

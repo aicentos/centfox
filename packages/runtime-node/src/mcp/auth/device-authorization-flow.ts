@@ -4,7 +4,7 @@ import {
 	type McpDeviceAuthorizationScheduler,
 	type McpDeviceCodeInfo,
 	McpDeviceCodeRequestError,
-} from "@astravia/runtime-mcp/auth";
+} from "@centfox/runtime-mcp/auth";
 import { Type } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 

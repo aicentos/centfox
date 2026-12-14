@@ -1,4 +1,4 @@
-import { ToasterView } from "@astravia-org/theme-ui/overlays/ToasterView";
+import { ToasterView } from "@centfox-org/theme-ui/overlays/ToasterView";
 import { createPortal } from "react-dom";
 import { useToasterModel } from "../../hooks/useToasterModel";
 

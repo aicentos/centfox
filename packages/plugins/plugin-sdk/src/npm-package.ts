@@ -3,11 +3,11 @@ import { Value } from "@sinclair/typebox/value";
 import { PluginIdSchema, PluginVersionSchema } from "./manifest-schema.js";
 import { validatePluginRelativePath } from "./manifest.js";
 
-export const ASTRAVIA_NPM_PACKAGE_SCHEMA_VERSION = 1 as const;
+export const CENTFOX_NPM_PACKAGE_SCHEMA_VERSION = 1 as const;
 
-export const AstraviaNpmPluginMetadataSchema = Type.Object(
+export const CentfoxNpmPluginMetadataSchema = Type.Object(
 	{
-		schemaVersion: Type.Literal(ASTRAVIA_NPM_PACKAGE_SCHEMA_VERSION),
+		schemaVersion: Type.Literal(CENTFOX_NPM_PACKAGE_SCHEMA_VERSION),
 		type: Type.Literal("desktop-plugin"),
 		pluginId: PluginIdSchema,
 		archive: Type.String({ minLength: 1 }),
@@ -15,12 +15,12 @@ export const AstraviaNpmPluginMetadataSchema = Type.Object(
 	{ additionalProperties: false },
 );
 
-export type AstraviaNpmPluginMetadata = Static<typeof AstraviaNpmPluginMetadataSchema>;
+export type CentfoxNpmPluginMetadata = Static<typeof CentfoxNpmPluginMetadataSchema>;
 
-export interface AstraviaNpmPluginPackage {
+export interface CentfoxNpmPluginPackage {
 	name: string;
 	version: string;
-	astravia: AstraviaNpmPluginMetadata;
+	centfox: CentfoxNpmPluginMetadata;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -28,7 +28,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /** Parse the npm distribution envelope without trusting package-owned metadata. */
-export function parseAstraviaNpmPluginPackage(value: unknown): AstraviaNpmPluginPackage {
+export function parseCentfoxNpmPluginPackage(value: unknown): CentfoxNpmPluginPackage {
 	if (!isRecord(value)) throw new Error("Invalid npm plugin package: package.json must contain an object");
 	if (typeof value.name !== "string" || value.name.trim().length === 0) {
 		throw new Error("Invalid npm plugin package: name is required");
@@ -36,15 +36,15 @@ export function parseAstraviaNpmPluginPackage(value: unknown): AstraviaNpmPlugin
 	if (!Value.Check(PluginVersionSchema, value.version)) {
 		throw new Error("Invalid npm plugin package: version must be a semantic version");
 	}
-	if (!Value.Check(AstraviaNpmPluginMetadataSchema, value.astravia)) {
-		throw new Error("Invalid npm plugin package: package.json#astravia does not match schema version 1");
+	if (!Value.Check(CentfoxNpmPluginMetadataSchema, value.centfox)) {
+		throw new Error("Invalid npm plugin package: package.json#centfox does not match schema version 1");
 	}
 
-	const metadata = value.astravia as AstraviaNpmPluginMetadata;
+	const metadata = value.centfox as CentfoxNpmPluginMetadata;
 	return {
 		name: value.name.trim(),
 		version: value.version,
-		astravia: {
+		centfox: {
 			...metadata,
 			archive: validatePluginRelativePath(metadata.archive.trim(), "npm archive"),
 		},

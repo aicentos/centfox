@@ -2,7 +2,7 @@ import type {
 	RuntimeActiveSessionTransition,
 	RuntimeHostSession,
 	RuntimePreparedSessionBinding,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 import type {
 	ExtensionCommandContextActions,
 	ExtensionError,

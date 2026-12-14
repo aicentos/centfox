@@ -92,7 +92,7 @@ describe("Conversation message architecture guard", () => {
 				},
 				{
 					path: "packages/agent-team/src/example.ts",
-					text: 'import { createSubagent } from "@astravia/runtime-subagents";',
+					text: 'import { createSubagent } from "@centfox/runtime-subagents";',
 				},
 			]),
 		).toEqual([

@@ -1,4 +1,4 @@
-import type { PluginOfficialApi } from "@astravia-org/plugin-sdk";
+import type { PluginOfficialApi } from "@centfox-org/plugin-sdk";
 import { assignSpace, spacesAtom } from "@shared/store/spaces";
 import { getDefaultStore } from "jotai";
 
@@ -6,8 +6,8 @@ export function createOfficialProjectsApi(
 	assertOfficial: () => void,
 	capabilitySessionId: string,
 ): PluginOfficialApi["projects"] {
-	const projects = window.astravia.plugins.internalCapabilities.projects;
-	const sessions = window.astravia.plugins.internalCapabilities.sessions;
+	const projects = window.centfox.plugins.internalCapabilities.projects;
+	const sessions = window.centfox.plugins.internalCapabilities.sessions;
 	return {
 		list: async () => {
 			assertOfficial();

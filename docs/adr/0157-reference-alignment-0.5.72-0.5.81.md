@@ -154,7 +154,7 @@ Splash 引导面板）的条目需要产品决策，因为采纳它们等于采�
 | --- | --- |
 | 自动化详情面板右上角改用按钮组 | `AutomationDetailPane` 的运行/启停/更多合成一颗胶囊；旧 `AutomationPaneIconButton` 已成死代码，一并删除 |
 | 顶栏「调整」模式 | `HeaderActionGroup.editing`：全部动作都显示、抖动提示可拖动、拖动改顺序、点击切换是否进胶囊 |
-| 顺序与显示偏好持久化 | 本地键 `astravia-header-actions`，只存 id；解析规则见 ADR-0158 第 4 节 |
+| 顺序与显示偏好持久化 | 本地键 `centfox-header-actions`，只存 id；解析规则见 ADR-0158 第 4 节 |
 | 调整入口 | 作为 `extraActions` 固定在组尾，不参与收纳、不进顺序偏好（它操作的是顶栏本身） |
 
 未做：侧边栏收起时按钮组合并（涉及页面头部槽位的结构，与本次的按钮组不同层）。
@@ -176,7 +176,7 @@ Splash 引导面板）的条目需要产品决策，因为采纳它们等于采�
 | 条目 | 落地 |
 | --- | --- |
 | 三栏（服务商｜模型｜思考强度） | `ModelSelectorMenuPanel`；收藏作第一栏第一格、搜索跨服务商平铺并标注来源、无档位时不渲染第三栏 |
-| 收藏模型 | 本机键 `astravia-model-favorites`，只存模型 key；服务商/模型下线时收藏项自动消失 |
+| 收藏模型 | 本机键 `centfox-model-favorites`，只存模型 key；服务商/模型下线时收藏项自动消失 |
 | 模型列表虚拟滚动 | 超过 60 行才窗口化，行高固定 28px，按滚动位移算可见区间 |
 | 容器语义 | 由 DropdownMenu 改为 Popover（三栏内容不是 `menuitem`），并给 `PopoverContent` 补 `portalContainer`，见 ADR-0159 |
 | 分组折叠 | 不做折叠：三栏本身已让「换服务商」从滚动变成点击，折叠是单列时代的替代品 |
@@ -496,7 +496,7 @@ Splash 引导面板）的条目需要产品决策，因为采纳它们等于采�
 | --- | --- | --- | --- |
 | v0.5.74 | feat | 桌面端与 Agent 能力接入 sse 传输 | 已对齐（核实修正）：桌面数据模型 / 表单 / 预设 / OAuth / `mcp.manage` / capability-sdk / plugin-sdk 全链路已在位 |
 | v0.5.74 | feat | 运行时支持旧式 HTTP+SSE 传输 | 已对齐（核实修正）：`schemas.ts` 的 `"http" \| "sse"` 限制 `sse` 仅 `protocolMode: "legacy"`，`http-mcp-client` 按 type 分派 |
-| v0.5.74 | feat | mcp.manage 支持指定装到全局或项目层 | 已对齐：能力合同、插件 schema 与服务层三处都接受 `scope` / `cwd`；位置判定抽成纯函数（缺省 global、项目层要绝对路径、远程项目拒绝），项目层写 `<项目根>/.astravia/mcp.json` |
+| v0.5.74 | feat | mcp.manage 支持指定装到全局或项目层 | 已对齐：能力合同、插件 schema 与服务层三处都接受 `scope` / `cwd`；位置判定抽成纯函数（缺省 global、项目层要绝对路径、远程项目拒绝），项目层写 `<项目根>/.centfox/mcp.json` |
 | v0.5.74 | feat | 项目层读取时并入根目录 .mcp.json | 已对齐（本批）：库层早已支持，但桌面 supervisor 漏传 `compatProjectConfigPath`，产品里从未生效（“库对齐 ≠ 产品对齐”）。现已接线并补 supervisor 级用例；文档站待同步 |
 
 #### model-select（1 条）
@@ -718,7 +718,7 @@ Splash 引导面板）的条目需要产品决策，因为采纳它们等于采�
 | 条目 | 回写前 | 现在 | 证据与改法 |
 | --- | --- | --- | --- |
 | chat `v88g` / `w2oj` / `wk36` 模型菜单毛玻璃 | 已对齐 | 已对齐（本轮补齐几何、圆角与底栏） | 材质在 0.5.94 之前已改到 `bg-background/40 + backdrop-blur-2xl + backdrop-saturate-150`，但三栏几何仍是「116px 带名字的服务商列 + 260px 列表」，与参照实现的「44px 图标轨道 + 256px 列表 + 128px 档位列」不同。本轮按参照实现重排，并把材质约束写进 ADR-0159 §6。同批还修了两处「类名对、效果不对」：面板曾用 `PopoverContent asChild`，圆角类与 `rounded-[inherit]` 拼到同一元素上、`inherit` 解析成 0，面板实为直角；底栏两个插槽也曾给反——权限模式在左侧、右侧空着，且完全没有快捷键提示。现在左键帽、右权限模式，圆角由面板自身持有 |
-| settings `h57k` 应用图标并入语言那一组 | 已对齐 | 已对齐（默认图标换回本仓） | 行位置不变；`default` 项改用 Astravia 官方图标，`appIcon_default` 文案改为「Astravia」，超椭圆裁切换成真正的 n=5 参数方程（见 ADR-0161 §9、ADR-0172 决策 4） |
+| settings `h57k` 应用图标并入语言那一组 | 已对齐 | 已对齐（默认图标换回本仓） | 行位置不变；`default` 项改用 Centfox 官方图标，`appIcon_default` 文案改为「Centfox」，超椭圆裁切换成真正的 n=5 参数方程（见 ADR-0161 §9、ADR-0172 决策 4） |
 | —（本仓独有的字体行） | 独立分区 | 并入同一张卡片 | 字体从「分区标题 + 一行」改为紧跟应用图标之后的最后一行，删除 `fontFamily` 文案、`labels.fontFamily` 与副标题/描述（ADR-0161 §9） |
 | settings `lj37` 预设服务商启用开关 | 已对齐 | 已对齐（开关语义补齐） | 开关原先只在「已采纳」时渲染，未采纳的行没有入口；现在与参照实现一致地常驻，拨开等于启用（有内置密钥直接采纳，否则打开填 key 弹窗） |
 | settings `yi5y` 预设服务商编辑改弹窗 | 已对齐 | 已对齐（本轮真正改为弹窗） | 原先的「弹窗」实际是行内展开的输入框 + motion 切换；窄屏下会把左侧服务商名挤没。现改为 `Dialog`，端口编辑同样进弹窗（ADR-0172 实施记录同步） |
@@ -741,7 +741,7 @@ Splash 引导面板）的条目需要产品决策，因为采纳它们等于采�
 | --- | --- | --- | --- |
 | 输入框第一个按钮 hover 时右侧/底部出现残影滚动条 | 点「添加」或悬停时，输入卡片上沿多出一横一竖两条滚动条痕迹 | 工具行用 Tailwind 的 `[&::-webkit-scrollbar]:hidden` 隐藏滚动条，而 `styles.css` 的全局 overlay 滚动条规则**没有 layer**，Tailwind 工具类压不过它；同时容器只有 `overflow-x-auto`，纵向也隐含可滚 | 改用仓库自己的 `no-scrollbar` 标记类（非分层，能压过全局规则），并显式 `overflow-y-hidden`；`TOOLBAR_SCROLL_CLASS` 与成员行同步 |
 | 「添加」列表里找不到「从外部应用打开」 | 顶栏收纳 → 添加，列表里没有这一格 | 插件 `useAction()` 在探测返回前返回 `null`，宿主据此不渲染也不占位（ADR-0171 决策 6） | 只有「无目录 / 远端目录」才返回 `null`；探测中先给「用系统默认应用打开」 |
-| 开发态进新建会话页卡顿、界面偶发被裁 | 开发壳启动后进新建会话页明显拉扯，偶尔有裁切 | ① Vite 的 `hostApiAccessTransform` 对**每个**模块都建一次 TypeScript AST；② 开发态启动预热目标页与壳层渲染同时抢模块请求 | ① 先做 `code.includes("window.astravia")` 字符串预筛，绝大多数模块直接返回；② 预热推迟到壳层首帧之后（`requestIdleCallback`，2s 超时兜底） |
+| 开发态进新建会话页卡顿、界面偶发被裁 | 开发壳启动后进新建会话页明显拉扯，偶尔有裁切 | ① Vite 的 `hostApiAccessTransform` 对**每个**模块都建一次 TypeScript AST；② 开发态启动预热目标页与壳层渲染同时抢模块请求 | ① 先做 `code.includes("window.centfox")` 字符串预筛，绝大多数模块直接返回；② 预热推迟到壳层首帧之后（`requestIdleCallback`，2s 超时兜底） |
 
 第 3 条只解决了「自己造成的额外开销」。开发壳与正式包之间还有三处固有差异，都不该去「修」：
 

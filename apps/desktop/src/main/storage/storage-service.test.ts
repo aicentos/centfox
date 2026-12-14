@@ -29,7 +29,7 @@ async function write(path: string, size = 10, ageDays = 60): Promise<void> {
 }
 
 async function writeSession(name: string, cwd: string, ageDays: number): Promise<string> {
-	const path = `conversation/.astravia/sessions/${name}.jsonl`;
+	const path = `conversation/.centfox/sessions/${name}.jsonl`;
 	await write(path, 1, ageDays);
 	await writeFile(join(home, path), cwd);
 	const at = new Date(NOW - ageDays * DAY);
@@ -41,7 +41,7 @@ function createService(): StorageService {
 	return new StorageService({
 		home,
 		appDataDir: join(home, "electron-user-data"),
-		conversationSessionDir: join(home, "conversation/.astravia/sessions"),
+		conversationSessionDir: join(home, "conversation/.centfox/sessions"),
 		readSessionCwd: (path) => readFile(path, "utf8").catch(() => undefined),
 		runningSessionPaths: () => running,
 		readProcessUsage: async () => processes,
@@ -59,8 +59,8 @@ function createService(): StorageService {
 }
 
 beforeEach(async () => {
-	home = await realpath(await mkdtemp(join(tmpdir(), "astravia-storage-")));
-	outside = await realpath(await mkdtemp(join(tmpdir(), "astravia-outside-")));
+	home = await realpath(await mkdtemp(join(tmpdir(), "centfox-storage-")));
+	outside = await realpath(await mkdtemp(join(tmpdir(), "centfox-outside-")));
 	running = [];
 	processes = { commands: ["/usr/bin/other"], cwds: ["/"] };
 	trashed = [];
@@ -92,10 +92,10 @@ beforeEach(async () => {
 	await writeFile(join(home, "runtimes/.npm-cache/_npx/abc/package.json"), '{"dependencies":{"@acme/mcp":"1"}}');
 	await write("runtimes/.npm-global/bin/agent-browser", 2 * MB);
 	await write("electron-user-data/Cache/data", MB);
-	await write("plugin-data/astravia-ui-design/design-engine/0.4.0/package.json");
-	await write("plugin-data/astravia-ui-design/design-engine/0.4.0/package-lock.json");
-	await write("plugin-data/astravia-ui-design/design-engine/0.4.0/node_modules/vite/index.js", 2 * MB);
-	await write("plugin-data/astravia-ui-design/.storage/objects/a.bin", 2 * MB);
+	await write("plugin-data/centfox-ui-design/design-engine/0.4.0/package.json");
+	await write("plugin-data/centfox-ui-design/design-engine/0.4.0/package-lock.json");
+	await write("plugin-data/centfox-ui-design/design-engine/0.4.0/node_modules/vite/index.js", 2 * MB);
+	await write("plugin-data/centfox-ui-design/.storage/objects/a.bin", 2 * MB);
 	await write("knowledges/raws/book.pdf", 2 * MB);
 	await write("turn-snapshots/svn-app-0123456789abcdef.git/objects/pack/a.pack", 2 * MB);
 	await write("agent/auth.json");
@@ -137,7 +137,7 @@ describe("存储扫描", () => {
 		const service = createService();
 		const snapshot = byPath((await service.scan()).candidates, "turn-snapshots/svn-app-0123456789abcdef.git");
 		expect(snapshot).toMatchObject({ kind: "turn-snapshot", group: "plugins", tier: "manual", disposal: "delete" });
-		running.push(join(home, "conversation/.astravia/sessions/recent.jsonl"));
+		running.push(join(home, "conversation/.centfox/sessions/recent.jsonl"));
 		expect((await service.clean([snapshot?.id ?? ""], "settings")).items[0]).toMatchObject({
 			ok: false,
 			reason: "running-session",
@@ -201,7 +201,7 @@ describe("删除整个项目", () => {
 		expect(await service.trashOwner("im-gateway/conversation/chat")).toBe("not-allowed");
 		processes?.cwds.push(join(home, "workspace/app/out"));
 		expect(await service.trashOwner("workspace/app")).toBe("in-use");
-		running.push(join(home, "conversation/.astravia/sessions/idle.jsonl"));
+		running.push(join(home, "conversation/.centfox/sessions/idle.jsonl"));
 		expect(await service.trashOwner("conversation/idle")).toBe("running-session");
 		await rm(join(home, "workspace/py"), { recursive: true });
 		await symlink(outside, join(home, "workspace/py"), "junction");
@@ -266,7 +266,7 @@ describe("清理", () => {
 		[
 			"扫描后会话开始运行",
 			"conversation/idle/node_modules",
-			() => running.push(join(home, "conversation/.astravia/sessions/idle.jsonl")),
+			() => running.push(join(home, "conversation/.centfox/sessions/idle.jsonl")),
 			"running-session",
 		],
 		[
@@ -298,7 +298,7 @@ describe("清理", () => {
 		[
 			"有会话在运行时清界面缓存会掐断模型请求",
 			"electron-user-data/Cache",
-			() => running.push(join(home, "conversation/.astravia/sessions/recent.jsonl")),
+			() => running.push(join(home, "conversation/.centfox/sessions/recent.jsonl")),
 			"running-session",
 		],
 	])("%s时不清理", async (_name, path, arrange, reason) => {

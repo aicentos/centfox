@@ -75,7 +75,7 @@ describe("buildAddPanelCatalog", () => {
 
 describe("splitIcon", () => {
 	it("区分图片 URL 与 iconify 名称", () => {
-		expect(splitIcon("astravia-file://local/a.png")).toEqual({ iconUrl: "astravia-file://local/a.png" });
+		expect(splitIcon("centfox-file://local/a.png")).toEqual({ iconUrl: "centfox-file://local/a.png" });
 		expect(splitIcon("https://x/y.svg")).toEqual({ iconUrl: "https://x/y.svg" });
 		expect(splitIcon("./skills/a.png")).toEqual({ iconUrl: "./skills/a.png" });
 		// `solar:` 是 iconify **名称**，不是 URL——当成 URL 塞进 <img> 会落成灰块。

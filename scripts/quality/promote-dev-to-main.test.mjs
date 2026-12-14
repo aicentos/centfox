@@ -19,7 +19,7 @@ import {
 } from "./promote-dev-to-main.mjs";
 
 const OWNER = "maomaochong-ai";
-const REPO = "open-astravia";
+const REPO = "open-centfox";
 const SLUG = `${OWNER}/${REPO}`;
 const DEV_SHA = "dev11111111111111111111111111111111111111";
 
@@ -165,7 +165,7 @@ function createTransport(routes) {
 const eventFiles = [];
 
 function env(name, extra = {}) {
-	const root = mkdtempSync(join(tmpdir(), `astravia-${name}-`));
+	const root = mkdtempSync(join(tmpdir(), `centfox-${name}-`));
 	eventFiles.push(root);
 	const path = join(root, "event.json");
 	writeFileSync(path, JSON.stringify({ workflow_run: { head_branch: PROMOTION_SOURCE_BRANCH } }));
@@ -275,8 +275,8 @@ describe("promote-dev-to-main workflow", () => {
 	it("is allowed to move a branch and can be switched off", () => {
 		expect(source).toContain("contents: write");
 		expect(source).toContain("pull-requests: write");
-		expect(source).toContain("vars.ASTRAVIA_AUTOMATION_ENABLED != 'false'");
+		expect(source).toContain("vars.CENTFOX_AUTOMATION_ENABLED != 'false'");
 		expect(source).toContain("node scripts/quality/promote-dev-to-main.mjs");
-		expect(source).toContain("${{ secrets.ASTRAVIA_AUTOMATION_TOKEN || secrets.GITHUB_TOKEN }}");
+		expect(source).toContain("${{ secrets.CENTFOX_AUTOMATION_TOKEN || secrets.GITHUB_TOKEN }}");
 	});
 });

@@ -1,4 +1,4 @@
-import type { InputBarContextMenuViewProps } from "@astravia-org/theme-ui/chat";
+import type { InputBarContextMenuViewProps } from "@centfox-org/theme-ui/chat";
 import { recordInputImagesAdded } from "@shared/lib/app-monitor-events";
 import type { MouseEvent } from "react";
 import { useCallback, useState } from "react";
@@ -86,7 +86,7 @@ export function useInputBarContextMenuModel({
 		if (!hasSession) return;
 		void (async () => {
 			try {
-				const rich = await window.astravia.clipboard.pasteUserMessage(activeRuntimeId ?? "draft");
+				const rich = await window.centfox.clipboard.pasteUserMessage(activeRuntimeId ?? "draft");
 				if (rich) {
 					recordInputImagesAdded("paste", rich.images);
 					insertClipboardMessage(

@@ -8,7 +8,7 @@ import {
 	parsePluginManifest,
 	validatePluginRelativePath,
 	validatePluginVersion,
-} from "@astravia-org/plugin-sdk/manifest";
+} from "@centfox-org/plugin-sdk/manifest";
 import AdmZip from "adm-zip";
 import type {
 	InstalledPlugin,
@@ -23,8 +23,8 @@ interface PluginPackageLogger {
 	warn(message: string, error?: unknown): void;
 }
 
-export const ASTRAVIA_PLUGIN_PACKAGE_EXTENSION = ".astraviapkg";
-export const ASTRAVIA_PLUGIN_PACKAGE_MIME_TYPE = "application/vnd.astravia.plugin+zip";
+export const CENTFOX_PLUGIN_PACKAGE_EXTENSION = ".centfoxpkg";
+export const CENTFOX_PLUGIN_PACKAGE_MIME_TYPE = "application/vnd.centfox.plugin+zip";
 const MAX_PLUGIN_MANIFEST_BYTES = 1024 * 1024;
 
 export function resolvePluginIcon(
@@ -72,7 +72,7 @@ export function versionedPluginPath(version: string, relativePath: string): stri
 
 export function toInstalledPluginUrl(pluginId: string, version: string, relativePath: string): string {
 	const normalized = validatePluginRelativePath(relativePath, "path");
-	return `astravia-plugin://${pluginId}/${versionedPluginPath(version, normalized)}?v=${encodeURIComponent(version)}`;
+	return `centfox-plugin://${pluginId}/${versionedPluginPath(version, normalized)}?v=${encodeURIComponent(version)}`;
 }
 
 /**

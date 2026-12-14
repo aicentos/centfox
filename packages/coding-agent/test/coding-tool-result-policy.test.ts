@@ -1,5 +1,5 @@
-import type { RuntimeToolResult } from "@astravia/runtime-core/kernel";
-import type { RuntimeToolResultArtifactStore } from "@astravia/runtime-tools";
+import type { RuntimeToolResult } from "@centfox/runtime-core/kernel";
+import type { RuntimeToolResultArtifactStore } from "@centfox/runtime-tools";
 import { describe, expect, it, vi } from "vitest";
 import { createCodingAgentCodingToolResultPolicy } from "../src/tool-results/result-policy.js";
 

@@ -1,4 +1,4 @@
-import { FilesPanelView } from "@astravia-org/theme-ui/file-explorer/FilesPanelView";
+import { FilesPanelView } from "@centfox-org/theme-ui/file-explorer/FilesPanelView";
 import { useFilesPanelModel } from "../hooks/useFilesPanelModel";
 
 interface FilesPanelProps {

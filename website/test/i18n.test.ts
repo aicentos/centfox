@@ -20,7 +20,7 @@ function zhLiterals(file: string): string[] {
 
 /** 这些字符串是数据而非文案：示例文件内容、代码片段、模型名。 */
 const NOT_UI = new Set([
-	"Astravia · 问答会话",
+	"Centfox · 问答会话",
 ]);
 
 describe("中英文案", () => {

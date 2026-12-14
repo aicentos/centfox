@@ -1,5 +1,5 @@
-import type { ThinkingLevel } from "@astravia/agent-core";
-import type { KnownProvider } from "@astravia/ai";
+import type { ThinkingLevel } from "@centfox/agent-core";
+import type { KnownProvider } from "@centfox/ai";
 
 export const DEFAULT_THINKING_LEVEL: ThinkingLevel = "medium";
 

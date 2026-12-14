@@ -1,6 +1,6 @@
-import { isSshProjectUri } from "@astravia/ssh-transport/project-uri";
-import type { SessionContextMenuViewProps } from "@astravia-org/theme-ui/project";
-import type { ContextMenuNode } from "@astravia-org/theme-ui/shared";
+import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
+import type { SessionContextMenuViewProps } from "@centfox-org/theme-ui/project";
+import type { ContextMenuNode } from "@centfox-org/theme-ui/shared";
 import type { SessionContextMenuSession } from "@shared/store/atoms";
 import {
 	automationCreateRequestAtom,
@@ -47,7 +47,7 @@ export function useSessionContextMenuModel(
 	}, [onClose, session.path, setRenamingSessionPath]);
 
 	const handleOpenInFolder = useCallback(() => {
-		void window.astravia.shell.showInFolder(session.cwd);
+		void window.centfox.shell.showInFolder(session.cwd);
 		onClose();
 	}, [onClose, session.cwd]);
 
@@ -106,7 +106,7 @@ export function useSessionContextMenuModel(
 					dotColor: tag.color,
 					checked,
 					onSelect: () => {
-						void window.astravia.conversationTags.assign({
+						void window.centfox.conversationTags.assign({
 							sessionPath: session.path,
 							tagId: tag.id,
 							assigned: !checked,

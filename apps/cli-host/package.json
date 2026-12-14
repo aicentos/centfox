@@ -1,14 +1,14 @@
 {
-	"name": "@astravia/cli-host",
+	"name": "@centfox/cli-host",
 	"version": "0.0.1",
 	"type": "module",
 	"main": "./dist/index.js",
 	"types": "./dist/index.d.ts",
 	"bin": {
-		"astravia": "dist/cli.js",
-		"astravia-agent": "dist/agent-cli.js",
-		"astravia-cli-app": "dist/cli.js",
-		"astravia-agent-rpc": "dist/agent-rpc-cli.js"
+		"centfox": "dist/cli.js",
+		"centfox-agent": "dist/agent-cli.js",
+		"centfox-cli-app": "dist/cli.js",
+		"centfox-agent-rpc": "dist/agent-rpc-cli.js"
 	},
 	"files": ["dist"],
 	"scripts": {
@@ -20,15 +20,15 @@
 		"verify:runtime-contract": "bun ../../scripts/quality/run-vitest.mjs --run --maxWorkers=4 contract.test.ts test/runtime-host.test.ts test/agent-runtime-selection.test.ts test/rpc-session-adapter.test.ts test/session-resource-close.test.ts test/agent-runtime-initialization-failure.test.ts test/agent-print-mode.test.ts"
 	},
 	"dependencies": {
-		"@astravia/ai": "workspace:*",
-		"@astravia/action-rpc": "workspace:*",
-		"@astravia/coding-agent": "workspace:*",
-		"@astravia/ecosystem-adapter": "workspace:*",
-		"@astravia/runtime-core": "workspace:*",
-		"@astravia/runtime-mcp": "workspace:*",
-		"@astravia/runtime-node": "workspace:*",
-		"@astravia/runtime-storage": "workspace:*",
-		"@astravia/runtime-subagents": "workspace:*",
+		"@centfox/ai": "workspace:*",
+		"@centfox/action-rpc": "workspace:*",
+		"@centfox/coding-agent": "workspace:*",
+		"@centfox/ecosystem-adapter": "workspace:*",
+		"@centfox/runtime-core": "workspace:*",
+		"@centfox/runtime-mcp": "workspace:*",
+		"@centfox/runtime-node": "workspace:*",
+		"@centfox/runtime-storage": "workspace:*",
+		"@centfox/runtime-subagents": "workspace:*",
 		"chalk": "^5.5.0",
 		"zod": "^4.4.3"
 	},

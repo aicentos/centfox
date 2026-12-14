@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@astravia/agent-core";
-import type { ImageContent, TextContent } from "@astravia/ai";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { ImageContent, TextContent } from "@centfox/ai";
 import { describe, expect, it } from "vitest";
 import { applyImageBudget, estimateModelMessageRequestBytes } from "../src/model-context/image-budget.js";
 

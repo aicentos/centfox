@@ -8,7 +8,7 @@ describe("app monitor image events", () => {
 
 	beforeEach(() => {
 		recordEvent.mockClear();
-		Object.defineProperty(window, "astravia", {
+		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: { appMonitor: { recordEvent } },
 		});

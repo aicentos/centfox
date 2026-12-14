@@ -1,5 +1,5 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
-import { Button, Popover, PopoverAnchor, PopoverContent } from "@astravia-org/ui";
+import { useTranslation } from "@centfox-org/plugin-sdk";
+import { Button, Popover, PopoverAnchor, PopoverContent } from "@centfox-org/ui";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import {
 	PromptOptimizationControl,

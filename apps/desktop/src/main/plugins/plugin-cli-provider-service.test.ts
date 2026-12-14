@@ -26,7 +26,7 @@ function plugin(
 		version: "1.0.0",
 		activeVersion: "1.0.0",
 		pluginApiVersion: "^2.0.0",
-		entryUrl: "astravia-plugin://feishu/index.js",
+		entryUrl: "centfox-plugin://feishu/index.js",
 		moduleFederation: { remoteName: "feishu", expose: "./plugin" },
 		styleUrls: [],
 		permissions: [],

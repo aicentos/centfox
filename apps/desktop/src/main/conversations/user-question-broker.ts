@@ -1,7 +1,7 @@
 import type {
 	CodingAgentQuestionFunctionRequest,
 	CodingAgentQuestionResult,
-} from "@astravia/coding-agent/function-extensions";
+} from "@centfox/coding-agent/function-extensions";
 
 export type UserQuestionHandler = (
 	request: CodingAgentQuestionFunctionRequest,

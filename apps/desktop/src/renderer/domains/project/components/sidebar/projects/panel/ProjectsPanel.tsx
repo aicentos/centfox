@@ -1,10 +1,10 @@
 import {
 	SidebarProjectDisclosureContent,
 	SidebarProjectDisclosureTrigger,
-} from "@astravia-org/theme-ui/project/SidebarProjectDisclosure";
-import { ProjectsLoadingView } from "@astravia-org/theme-ui/project/ProjectsLoadingView";
-import { ProjectsPanelView } from "@astravia-org/theme-ui/project/ProjectsPanelView";
-import { cn } from "@astravia-org/ui/utils";
+} from "@centfox-org/theme-ui/project/SidebarProjectDisclosure";
+import { ProjectsLoadingView } from "@centfox-org/theme-ui/project/ProjectsLoadingView";
+import { ProjectsPanelView } from "@centfox-org/theme-ui/project/ProjectsPanelView";
+import { cn } from "@centfox-org/ui/utils";
 import { sidebarProjectsOpenAtom } from "@shared/store/sidebar-disclosure-atoms";
 import { useAtom } from "jotai";
 import { useId, useState } from "react";

@@ -1,5 +1,5 @@
-import { Type } from "@astravia/ai";
-import type { RuntimeToolDefinition } from "@astravia/runtime-core/kernel";
+import { Type } from "@centfox/ai";
+import type { RuntimeToolDefinition } from "@centfox/runtime-core/kernel";
 import { describe, expect, it } from "vitest";
 import {
 	CORE_TOOL_NAMES,

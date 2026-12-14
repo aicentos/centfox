@@ -4,7 +4,7 @@ import { normalizeReleaseNote, outlineReleaseNote } from "./release-note";
 // GitHub 的 Atom feed 会把发布说明先渲染成 HTML 再塞进 <content>，
 // electron-updater 的 GitHub provider 原样把它当成 releaseNotes 传下来。
 const GITHUB_FEED_HTML =
-	"<h2>新增</h2>\n<ul>\n<li><strong>内置浏览器可以从标签页菜单添加了</strong>：现在它按普通面板参与可见性解析。</li>\n<li><strong>官网新增社群入口</strong>：QQ 群与微信群两张码位于页脚。</li>\n</ul>\n<h2>修复</h2>\n<ul>\n<li>说明里的 <code>~/.astravia</code> 路径可以直接复制。</li>\n</ul>";
+	"<h2>新增</h2>\n<ul>\n<li><strong>内置浏览器可以从标签页菜单添加了</strong>：现在它按普通面板参与可见性解析。</li>\n<li><strong>官网新增社群入口</strong>：QQ 群与微信群两张码位于页脚。</li>\n</ul>\n<h2>修复</h2>\n<ul>\n<li>说明里的 <code>~/.centfox</code> 路径可以直接复制。</li>\n</ul>";
 
 const RELEASE_NOTES_MARKDOWN = "## 新增\n\n- **内置浏览器可以从标签页菜单添加了**：现在它按普通面板参与可见性解析。";
 
@@ -19,7 +19,7 @@ describe("normalizeReleaseNote", () => {
 				"",
 				"## 修复",
 				"",
-				"- 说明里的 `~/.astravia` 路径可以直接复制。",
+				"- 说明里的 `~/.centfox` 路径可以直接复制。",
 			].join("\n"),
 		);
 	});
@@ -66,7 +66,7 @@ describe("outlineReleaseNote", () => {
 	it("splits sections, lead-in titles and body so the preview can number them", () => {
 		const outline = outlineReleaseNote(
 			[
-				"# Astravia 0.5.81",
+				"# Centfox 0.5.81",
 				"",
 				"2026-10-28",
 				"",
@@ -102,18 +102,18 @@ describe("outlineReleaseNote", () => {
 
 	it("drops the inline marks the preview cannot use", () => {
 		const outline = outlineReleaseNote(
-			"## 修复\n\n- 路径 `~/.astravia` 与链接 [发布页](https://example.com/a) 都可读。",
+			"## 修复\n\n- 路径 `~/.centfox` 与链接 [发布页](https://example.com/a) 都可读。",
 		);
 
-		expect(outline.sections[0].items).toEqual([{ body: "路径 ~/.astravia 与链接 发布页 都可读。" }]);
+		expect(outline.sections[0].items).toEqual([{ body: "路径 ~/.centfox 与链接 发布页 都可读。" }]);
 	});
 
 	it("turns deeper headings and code fences into readable text instead of raw marks", () => {
 		// GitHub feed 的 h4 经 normalizeReleaseNote 压成 `###`，直接原样渲染会在 12px 小字里
 		// 排出一行井号；围栏代码块的 ``` 同理。预览只需要看得懂的文本。
-		const outline = outlineReleaseNote("## 修复\n\n### 细项\n\n```\nnpm i -g astravia\n```");
+		const outline = outlineReleaseNote("## 修复\n\n### 细项\n\n```\nnpm i -g centfox\n```");
 
-		expect(outline.sections[0].items).toEqual([{ body: "细项" }, { body: "npm i -g astravia" }]);
+		expect(outline.sections[0].items).toEqual([{ body: "细项" }, { body: "npm i -g centfox" }]);
 	});
 
 	it("returns no sections for an empty note", () => {

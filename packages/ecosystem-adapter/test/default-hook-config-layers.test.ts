@@ -54,7 +54,7 @@ function claudeSettingsWithHooks(command: string): string {
 }
 
 describe("buildDefaultHookConfigLayers", () => {
-	it("includes only Astravia-nested .codex/.claude paths with profile ownership", () => {
+	it("includes only Centfox-nested .codex/.claude paths with profile ownership", () => {
 		const home = "C:/fake-home";
 		const cwd = "C:/projects/demo";
 		const layers = buildDefaultHookConfigLayers({
@@ -65,11 +65,11 @@ describe("buildDefaultHookConfigLayers", () => {
 
 		const paths = layers.flatMap((layer) => (layer.sources ?? []).map((s) => s.path.replace(/\\/g, "/")));
 		expect(paths).toEqual([
-			"C:/fake-home/.astravia/.codex/hooks.json",
-			"C:/fake-home/.astravia/.claude/settings.json",
-			"C:/projects/demo/.astravia/.codex/hooks.json",
-			"C:/projects/demo/.astravia/.claude/settings.json",
-			"C:/projects/demo/.astravia/.claude/settings.local.json",
+			"C:/fake-home/.centfox/.codex/hooks.json",
+			"C:/fake-home/.centfox/.claude/settings.json",
+			"C:/projects/demo/.centfox/.codex/hooks.json",
+			"C:/projects/demo/.centfox/.claude/settings.json",
+			"C:/projects/demo/.centfox/.claude/settings.local.json",
 		]);
 
 		const byProfile = layers.flatMap((layer) =>
@@ -87,67 +87,67 @@ describe("buildDefaultHookConfigLayers", () => {
 		).toBe(true);
 
 		// Never top-level official homes
-		expect(paths.some((p) => p.includes("/fake-home/.codex/") && !p.includes("/.astravia/"))).toBe(false);
-		expect(paths.some((p) => p.includes("/fake-home/.claude/") && !p.includes("/.astravia/"))).toBe(false);
-		expect(paths.some((p) => p.includes("/demo/.codex/") && !p.includes("/.astravia/"))).toBe(false);
-		expect(paths.some((p) => p.includes("/demo/.claude/") && !p.includes("/.astravia/"))).toBe(false);
+		expect(paths.some((p) => p.includes("/fake-home/.codex/") && !p.includes("/.centfox/"))).toBe(false);
+		expect(paths.some((p) => p.includes("/fake-home/.claude/") && !p.includes("/.centfox/"))).toBe(false);
+		expect(paths.some((p) => p.includes("/demo/.codex/") && !p.includes("/.centfox/"))).toBe(false);
+		expect(paths.some((p) => p.includes("/demo/.claude/") && !p.includes("/.centfox/"))).toBe(false);
 	});
 
-	it("honors explicit astraviaHome", () => {
+	it("honors explicit centfoxHome", () => {
 		const layers = buildDefaultHookConfigLayers({
 			cwd: "/p",
-			astraviaHome: "/custom/astravia",
+			centfoxHome: "/custom/centfox",
 			env: {},
 		});
 		const paths = layers.flatMap((l) => (l.sources ?? []).map((s) => s.path.replace(/\\/g, "/")));
-		expect(paths).toContain("/custom/astravia/.codex/hooks.json");
-		expect(paths).toContain("/custom/astravia/.claude/settings.json");
-		expect(paths).not.toContain("/home/u/.astravia/.codex/hooks.json");
+		expect(paths).toContain("/custom/centfox/.codex/hooks.json");
+		expect(paths).toContain("/custom/centfox/.claude/settings.json");
+		expect(paths).not.toContain("/home/u/.centfox/.codex/hooks.json");
 	});
 });
 
 describe("source ownership filters", () => {
-	it("classifies .codex/.claude paths with or without .astravia nesting", () => {
-		expect(isCodexOwnedSource({ path: "/home/u/.astravia/.codex/hooks.json" })).toBe(true);
-		expect(isCodexOwnedSource({ path: "/repo/.astravia/.codex/hooks.json" })).toBe(true);
+	it("classifies .codex/.claude paths with or without .centfox nesting", () => {
+		expect(isCodexOwnedSource({ path: "/home/u/.centfox/.codex/hooks.json" })).toBe(true);
+		expect(isCodexOwnedSource({ path: "/repo/.centfox/.codex/hooks.json" })).toBe(true);
 		expect(isCodexOwnedSource({ path: "/home/u/.codex/hooks.json" })).toBe(true);
 		expect(isCodexOwnedSource({ path: "/repo/.codex/hooks.json" })).toBe(true);
-		expect(isCodexOwnedSource({ path: "/repo/.astravia/hooks.json" })).toBe(false);
-		expect(isCodexOwnedSource({ path: "/home/u/.astravia/.claude/settings.json" })).toBe(false);
+		expect(isCodexOwnedSource({ path: "/repo/.centfox/hooks.json" })).toBe(false);
+		expect(isCodexOwnedSource({ path: "/home/u/.centfox/.claude/settings.json" })).toBe(false);
 		expect(isCodexOwnedSource({ path: "/plugin/hooks/hooks.json" })).toBe(false);
 
-		expect(isClaudeOwnedSource({ path: "/home/u/.astravia/.claude/settings.json" })).toBe(true);
-		expect(isClaudeOwnedSource({ path: "/repo/.astravia/.claude/settings.local.json" })).toBe(true);
+		expect(isClaudeOwnedSource({ path: "/home/u/.centfox/.claude/settings.json" })).toBe(true);
+		expect(isClaudeOwnedSource({ path: "/repo/.centfox/.claude/settings.local.json" })).toBe(true);
 		expect(isClaudeOwnedSource({ path: "/home/u/.claude/settings.json" })).toBe(true);
 		expect(isClaudeOwnedSource({ path: "/repo/.claude/settings.local.json" })).toBe(true);
-		expect(isClaudeOwnedSource({ path: "/repo/.astravia/claude-hooks.json" })).toBe(false);
-		expect(isClaudeOwnedSource({ path: "/home/u/.astravia/.codex/hooks.json" })).toBe(false);
+		expect(isClaudeOwnedSource({ path: "/repo/.centfox/claude-hooks.json" })).toBe(false);
+		expect(isClaudeOwnedSource({ path: "/home/u/.centfox/.codex/hooks.json" })).toBe(false);
 	});
 });
 
-describe("astravia-nested path discovery", () => {
-	it("loads Codex handlers from .astravia/.codex and ignores top-level official + Claude", async () => {
-		const home = await makeTempDir("astravia-codex-home-");
-		const project = await makeTempDir("astravia-codex-proj-");
-		const astraviaHome = join(home, ".astravia");
+describe("centfox-nested path discovery", () => {
+	it("loads Codex handlers from .centfox/.codex and ignores top-level official + Claude", async () => {
+		const home = await makeTempDir("centfox-codex-home-");
+		const project = await makeTempDir("centfox-codex-proj-");
+		const centfoxHome = join(home, ".centfox");
 
-		await mkdir(join(astraviaHome, ".codex"), { recursive: true });
-		await mkdir(join(project, ".astravia", ".codex"), { recursive: true });
+		await mkdir(join(centfoxHome, ".codex"), { recursive: true });
+		await mkdir(join(project, ".centfox", ".codex"), { recursive: true });
 		// Top-level official + Claude must be ignored by default layers
 		await mkdir(join(home, ".codex"), { recursive: true });
 		await mkdir(join(project, ".codex"), { recursive: true });
-		await mkdir(join(project, ".astravia", ".claude"), { recursive: true });
+		await mkdir(join(project, ".centfox", ".claude"), { recursive: true });
 
-		await writeFile(join(astraviaHome, ".codex", "hooks.json"), sessionStartHooks("echo codex-user"), "utf8");
+		await writeFile(join(centfoxHome, ".codex", "hooks.json"), sessionStartHooks("echo codex-user"), "utf8");
 		await writeFile(
-			join(project, ".astravia", ".codex", "hooks.json"),
+			join(project, ".centfox", ".codex", "hooks.json"),
 			sessionStartHooks("echo codex-project"),
 			"utf8",
 		);
 		await writeFile(join(home, ".codex", "hooks.json"), sessionStartHooks("echo official-user"), "utf8");
 		await writeFile(join(project, ".codex", "hooks.json"), sessionStartHooks("echo official-project"), "utf8");
 		await writeFile(
-			join(project, ".astravia", ".claude", "settings.json"),
+			join(project, ".centfox", ".claude", "settings.json"),
 			claudeSettingsWithHooks("echo claude-only"),
 			"utf8",
 		);
@@ -162,29 +162,29 @@ describe("astravia-nested path discovery", () => {
 		expect(result.handlers.map((h) => h.command)).toEqual(["echo codex-user", "echo codex-project"]);
 	});
 
-	it("loads Claude handlers from .astravia/.claude settings including extra keys", async () => {
-		const home = await makeTempDir("astravia-claude-home-");
-		const project = await makeTempDir("astravia-claude-proj-");
-		const astraviaHome = join(home, ".astravia");
+	it("loads Claude handlers from .centfox/.claude settings including extra keys", async () => {
+		const home = await makeTempDir("centfox-claude-home-");
+		const project = await makeTempDir("centfox-claude-proj-");
+		const centfoxHome = join(home, ".centfox");
 
-		await mkdir(join(astraviaHome, ".claude"), { recursive: true });
-		await mkdir(join(project, ".astravia", ".claude"), { recursive: true });
+		await mkdir(join(centfoxHome, ".claude"), { recursive: true });
+		await mkdir(join(project, ".centfox", ".claude"), { recursive: true });
 		await mkdir(join(home, ".claude"), { recursive: true });
 		await mkdir(join(project, ".claude"), { recursive: true });
-		await mkdir(join(project, ".astravia", ".codex"), { recursive: true });
+		await mkdir(join(project, ".centfox", ".codex"), { recursive: true });
 
 		await writeFile(
-			join(astraviaHome, ".claude", "settings.json"),
+			join(centfoxHome, ".claude", "settings.json"),
 			claudeSettingsWithHooks("echo claude-user"),
 			"utf8",
 		);
 		await writeFile(
-			join(project, ".astravia", ".claude", "settings.json"),
+			join(project, ".centfox", ".claude", "settings.json"),
 			claudeSettingsWithHooks("echo claude-project"),
 			"utf8",
 		);
 		await writeFile(
-			join(project, ".astravia", ".claude", "settings.local.json"),
+			join(project, ".centfox", ".claude", "settings.local.json"),
 			claudeSettingsWithHooks("echo claude-local"),
 			"utf8",
 		);
@@ -194,7 +194,7 @@ describe("astravia-nested path discovery", () => {
 			claudeSettingsWithHooks("echo official-project"),
 			"utf8",
 		);
-		await writeFile(join(project, ".astravia", ".codex", "hooks.json"), sessionStartHooks("echo codex-only"), "utf8");
+		await writeFile(join(project, ".centfox", ".codex", "hooks.json"), sessionStartHooks("echo codex-only"), "utf8");
 
 		const layers = buildDefaultHookConfigLayers({
 			cwd: project,

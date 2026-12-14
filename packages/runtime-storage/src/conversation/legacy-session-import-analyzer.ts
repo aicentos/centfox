@@ -1,4 +1,4 @@
-import type { ConversationDocumentEntry } from "@astravia/runtime-core/conversation";
+import type { ConversationDocumentEntry } from "@centfox/runtime-core/conversation";
 import { type TSchema, Type } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 import { CONVERSATION_STORAGE_ERROR_CODES, ConversationStorageError } from "./errors.js";

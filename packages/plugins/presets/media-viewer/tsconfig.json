@@ -14,8 +14,8 @@
 		"noEmit": true,
 		"types": ["react"],
 		"paths": {
-			"@astravia-org/ui": ["../../../ui/src/index.ts"],
-			"@astravia-org/ui/*": ["../../../ui/src/*"]
+			"@centfox-org/ui": ["../../../ui/src/index.ts"],
+			"@centfox-org/ui/*": ["../../../ui/src/*"]
 		}
 	},
 	"include": ["src/**/*.ts", "src/**/*.tsx"],

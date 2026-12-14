@@ -1,4 +1,4 @@
-export { useSidebarModel } from "@astravia-org/theme-sdk/sidebar";
+export { useSidebarModel } from "@centfox-org/theme-sdk/sidebar";
 export { DefaultSidebar } from "@domains/project/components/sidebar/DefaultSidebar";
 export { ProjectsPanel } from "@domains/project/components/sidebar/projects/panel/ProjectsPanel";
 export { Sidebar } from "@domains/project/components/sidebar/Sidebar";

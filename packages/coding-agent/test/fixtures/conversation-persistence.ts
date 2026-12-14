@@ -1,6 +1,6 @@
-import type { RuntimeHostSession } from "@astravia/runtime-core";
-import { nodeWorkspaceFactsFileSource } from "@astravia/runtime-node/coding";
-import { createFileConversationPersistence } from "@astravia/runtime-node/conversation";
+import type { RuntimeHostSession } from "@centfox/runtime-core";
+import { nodeWorkspaceFactsFileSource } from "@centfox/runtime-node/coding";
+import { createFileConversationPersistence } from "@centfox/runtime-node/conversation";
 import type {
 	CodingAgentConversationPersistenceFactory,
 	CodingAgentRuntimeComposition,

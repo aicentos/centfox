@@ -73,9 +73,9 @@ export function recordInputContextUsed(input: InputContextUsageInput): void {
 	});
 }
 
-function recordEvent(event: Parameters<typeof window.astravia.appMonitor.recordEvent>[0]): void {
+function recordEvent(event: Parameters<typeof window.centfox.appMonitor.recordEvent>[0]): void {
 	try {
-		window.astravia.appMonitor.recordEvent(event);
+		window.centfox.appMonitor.recordEvent(event);
 	} catch {
 		// Monitoring is best-effort and must not affect input behavior.
 	}

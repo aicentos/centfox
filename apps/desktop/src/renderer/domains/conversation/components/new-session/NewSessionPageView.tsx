@@ -2,9 +2,9 @@ import { CurrentScenarioActivityPanel } from "@domains/activity-panel/components
 import { motion, useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@shared/lib/utils";
-import { useThemeComponent } from "@astravia-org/theme-sdk";
-import type { NewSessionHeroIdentity } from "@astravia-org/theme-ui";
-import { NewSessionPageLayoutView } from "@astravia-org/theme-ui/chat/NewSessionPageLayoutView";
+import { useThemeComponent } from "@centfox-org/theme-sdk";
+import type { NewSessionHeroIdentity } from "@centfox-org/theme-ui";
+import { NewSessionPageLayoutView } from "@centfox-org/theme-ui/chat/NewSessionPageLayoutView";
 import {
 	PANEL_REVEAL_DURATION,
 	PANEL_REVEAL_EASE,

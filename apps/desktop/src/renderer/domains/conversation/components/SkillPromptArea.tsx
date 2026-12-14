@@ -1,5 +1,5 @@
 import type { SelectedSkill } from "@shared/store/atoms";
-import { SkillPromptAreaView } from "@astravia-org/theme-ui/chat/SkillPromptAreaView";
+import { SkillPromptAreaView } from "@centfox-org/theme-ui/chat/SkillPromptAreaView";
 import { createPortal } from "react-dom";
 import { useSkillPromptAreaModel } from "../hooks/useSkillPromptAreaModel";
 import { SkillPickerPanel } from "./command-panel/SkillPickerPanel";
@@ -16,7 +16,7 @@ interface SkillPromptAreaProps {
 	minHeight?: number;
 	className?: string;
 	autoFocus?: boolean;
-	/** 目标会话/项目 cwd，用于列出项目级 `<cwd>/.agents/skills` 与 `<cwd>/.astravia/skills`。 */
+	/** 目标会话/项目 cwd，用于列出项目级 `<cwd>/.agents/skills` 与 `<cwd>/.centfox/skills`。 */
 	cwd?: string;
 }
 

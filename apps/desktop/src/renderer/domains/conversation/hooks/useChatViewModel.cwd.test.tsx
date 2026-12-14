@@ -17,8 +17,8 @@ vi.mock("react-i18next", () => {
 const { useChatViewModel } = await import("./useChatViewModel.js");
 const atoms = await import("@shared/store/atoms");
 
-function stubAstraviaWindow(): void {
-	Object.defineProperty(window, "astravia", {
+function stubCentfoxWindow(): void {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: {
 			terminal: { capabilities: async () => ({ localPty: true }) },
@@ -32,7 +32,7 @@ function stubAstraviaWindow(): void {
 
 describe("useChatViewModel 的工作区目录", () => {
 	beforeEach(() => {
-		stubAstraviaWindow();
+		stubCentfoxWindow();
 		const store = getDefaultStore();
 		store.set(atoms.chatMessagesAtom, []);
 		store.set(atoms.activeSessionAtom, null);

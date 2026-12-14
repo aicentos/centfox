@@ -1,5 +1,5 @@
-import type { ImageContent } from "@astravia/ai";
-import type { PromptAttachmentRef, PromptResourceRef } from "@astravia/runtime-core";
+import type { ImageContent } from "@centfox/ai";
+import type { PromptAttachmentRef, PromptResourceRef } from "@centfox/runtime-core";
 
 export type CodingAgentPromptInputSource = "interactive" | "rpc" | "extension";
 

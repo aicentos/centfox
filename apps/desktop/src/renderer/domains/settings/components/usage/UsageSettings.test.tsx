@@ -52,7 +52,7 @@ const REPORT: UsageReport = {
 };
 
 function mockReport(getUsageReport: () => Promise<UsageReport>): void {
-	(window as unknown as { astravia: unknown }).astravia = { appMonitor: { getUsageReport } };
+	(window as unknown as { centfox: unknown }).centfox = { appMonitor: { getUsageReport } };
 }
 
 function renderPage() {

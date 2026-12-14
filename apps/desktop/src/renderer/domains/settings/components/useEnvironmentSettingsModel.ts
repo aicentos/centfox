@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { SETTINGS_SECTION } from "../registry";
 import { recordSettingsUsage } from "./recordSettingsUsage";
 
-type RuntimesStatus = Awaited<ReturnType<typeof window.astravia.runtimes.getStatus>>;
+type RuntimesStatus = Awaited<ReturnType<typeof window.centfox.runtimes.getStatus>>;
 export type EnvironmentRuntimeStatus = RuntimesStatus["node"];
 export type EnvironmentRuntimeKind = "node" | "python";
 
@@ -102,7 +102,7 @@ export function useEnvironmentSettingsModel(): EnvironmentSettingsModel {
 
 	const refresh = useCallback(async () => {
 		try {
-			setStatus(await window.astravia.runtimes.getStatus());
+			setStatus(await window.centfox.runtimes.getStatus());
 		} catch (err) {
 			setError(messageOf(err, tRef.current));
 		}
@@ -117,7 +117,7 @@ export function useEnvironmentSettingsModel(): EnvironmentSettingsModel {
 			setBusy(kind);
 			setError(null);
 			try {
-				await window.astravia.runtimes.reinstall(kind);
+				await window.centfox.runtimes.reinstall(kind);
 				await refresh();
 				recordSettingsUsage({ tab: "environment", action: "reinstalled", target: "runtime", value: kind });
 			} catch (err) {
@@ -134,7 +134,7 @@ export function useEnvironmentSettingsModel(): EnvironmentSettingsModel {
 		setGitBusy("install");
 		setError(null);
 		try {
-			const git = await window.astravia.runtimes.installGit();
+			const git = await window.centfox.runtimes.installGit();
 			setStatus((prev) => (prev ? { ...prev, git } : prev));
 			if (guide === "xcode-clt") setInstallerLaunched(true);
 			recordSettingsUsage({ tab: "environment", action: "added", target: "git", value: guide ?? "unknown" });
@@ -149,7 +149,7 @@ export function useEnvironmentSettingsModel(): EnvironmentSettingsModel {
 		setGitBusy("detect");
 		setError(null);
 		try {
-			setStatus(await window.astravia.runtimes.redetect());
+			setStatus(await window.centfox.runtimes.redetect());
 		} catch (err) {
 			setError(messageOf(err, tRef.current));
 		} finally {
@@ -167,7 +167,7 @@ export function useEnvironmentSettingsModel(): EnvironmentSettingsModel {
 	}, []);
 
 	const openGitDownload = useCallback(() => {
-		void window.astravia.shell
+		void window.centfox.shell
 			.openExternal(GIT_DOWNLOAD_URL)
 			.catch((err: unknown) => setError(messageOf(err, tRef.current)));
 	}, []);

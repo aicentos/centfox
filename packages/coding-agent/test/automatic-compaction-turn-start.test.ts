@@ -1,12 +1,12 @@
-import type { AssistantMessage, Model } from "@astravia/ai";
-import { emptyHookDispatchOutcome } from "@astravia/ecosystem-adapter/hooks";
-import type { RuntimeSessionObservationEvent } from "@astravia/runtime-core";
-import { createSeededConversationDocument } from "@astravia/runtime-core/conversation";
+import type { AssistantMessage, Model } from "@centfox/ai";
+import { emptyHookDispatchOutcome } from "@centfox/ecosystem-adapter/hooks";
+import type { RuntimeSessionObservationEvent } from "@centfox/runtime-core";
+import { createSeededConversationDocument } from "@centfox/runtime-core/conversation";
 import {
 	ConsecutiveFailureCircuitBreaker,
 	type ContextCompactionRecord,
 	type ContextPreparationInput,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import { describe, expect, it, vi } from "vitest";
 import type { CompactionSettings } from "../src/compaction/index.js";
 import {

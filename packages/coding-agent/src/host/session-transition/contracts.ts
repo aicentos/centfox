@@ -8,7 +8,7 @@ import type {
 	RuntimePreparedSessionBinding,
 	RuntimeSessionSeedInitializer,
 	RuntimeSessionSeedTarget,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 
 export type CodingAgentSessionTransition<TSession extends RuntimeActiveSession = RuntimeActiveSession> =
 	RuntimeActiveSessionTransition<TSession>;

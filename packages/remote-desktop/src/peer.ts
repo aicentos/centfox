@@ -43,12 +43,12 @@ export interface RemoteDesktopTextChannelHandlers {
 	onClose?(reason?: string): void;
 }
 
-export const REMOTE_DESKTOP_CONTROL_CHANNEL = "astravia-control-v2";
+export const REMOTE_DESKTOP_CONTROL_CHANNEL = "centfox-control-v2";
 /**
  * The phone says how large it shows the screen (`RemoteViewMessage`). The desktop opens it,
  * so a phone only sends where a desktop listens; older phones close it.
  */
-export const REMOTE_DESKTOP_VIEW_CHANNEL = "astravia-view-v1";
+export const REMOTE_DESKTOP_VIEW_CHANNEL = "centfox-view-v1";
 const MAX_CONTROL_MESSAGE_CHARS = 1_500_000;
 /** How long a rejoined viewer may stay disconnected before it counts as replaced; the phone gives up after as long. */
 const VIEWER_DISCONNECT_GRACE_MS = 5_000;
@@ -138,7 +138,7 @@ export class RemoteDesktopHost {
 			this.screenSender = transceiver.sender;
 			this.screen = new ScreenSender(transceiver.sender, this.logger);
 		}
-		this.inputChannel = this.peer.createDataChannel("astravia-input-v1", { ordered: true });
+		this.inputChannel = this.peer.createDataChannel("centfox-input-v1", { ordered: true });
 		this.configureInputChannel(this.inputChannel);
 		if (this.control) {
 			this.controlChannel = this.peer.createDataChannel(REMOTE_DESKTOP_CONTROL_CHANNEL, { ordered: true });
@@ -405,7 +405,7 @@ export class RemoteDesktopViewer {
 			this.onStream(stream);
 		};
 		this.peer.ondatachannel = (event) => {
-			if (event.channel.label !== "astravia-input-v1" || this.inputChannel) {
+			if (event.channel.label !== "centfox-input-v1" || this.inputChannel) {
 				event.channel.close();
 				return;
 			}

@@ -90,7 +90,7 @@ beforeEach(() => {
 	store.set(recentSessionVisitsAtom, []);
 	store.set(sessionsMapAtom, new Map());
 	projectSessions.current = [];
-	Object.defineProperty(window, "astravia", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: {
 			skills: { list: async () => [] },

@@ -1,4 +1,4 @@
-import { Popover, PopoverContent, PopoverTrigger } from "@astravia-org/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@centfox-org/ui/popover";
 import { type JSX, type ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 function cn(...parts: Array<string | false | null | undefined>): string {

@@ -1,5 +1,5 @@
-import type { Api, Model } from "@astravia/ai";
-import { RuntimeToolProjectionPipeline, type RuntimeToolProjector } from "@astravia/runtime-tools";
+import type { Api, Model } from "@centfox/ai";
+import { RuntimeToolProjectionPipeline, type RuntimeToolProjector } from "@centfox/runtime-tools";
 import { describe, expect, it, vi } from "vitest";
 import {
 	CodingAgentRuntimeModelAdapter,

@@ -31,8 +31,8 @@ vi.mock("./skill-service.js", () => ({
 	writeSkillsManifest: vi.fn(),
 }));
 
-vi.mock("@astravia/action-rpc", () => ({
-	getAstraviaHomePath: () => "C:/tmp/astravia-home",
+vi.mock("@centfox/action-rpc", () => ({
+	getCentfoxHomePath: () => "C:/tmp/centfox-home",
 }));
 
 vi.mock("node:fs/promises", () => ({

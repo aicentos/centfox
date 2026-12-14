@@ -1,6 +1,6 @@
-import type { TeamMemberTurnAttemptMode } from "@astravia/agent-team";
-import type { PromptAttachmentRef } from "@astravia/runtime-core";
-import type { SessionContextRecord } from "@astravia/runtime-core/kernel";
+import type { TeamMemberTurnAttemptMode } from "@centfox/agent-team";
+import type { PromptAttachmentRef } from "@centfox/runtime-core";
+import type { SessionContextRecord } from "@centfox/runtime-core/kernel";
 
 export interface TeamMemberTurnRequest {
 	readonly teamSessionId: string;

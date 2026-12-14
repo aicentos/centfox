@@ -22,7 +22,7 @@ export interface UiVerificationProfileLayout {
   workspaceId: string;
   sessionName: string;
   configDir: string;
-  astraviaHome: string;
+  centfoxHome: string;
   userDataDir: string;
   endpointFile: string;
   runtimeDir: string;
@@ -91,20 +91,20 @@ export function resolveProfileLayout(
 ): UiVerificationProfileLayout {
   const homeDirectory = resolve(options.homeDirectory ?? homedir());
   const runtimeRoot = resolve(
-    options.runtimeRoot ?? join(tmpdir(), "astravia-ui-verification", options.workspaceId),
+    options.runtimeRoot ?? join(tmpdir(), "centfox-ui-verification", options.workspaceId),
   );
   const profileRuntimeDir = join(runtimeRoot, options.profile);
 
   if (options.profile === "dev") {
-    const astraviaHome = join(homeDirectory, ".astravia-dev");
+    const centfoxHome = join(homeDirectory, ".centfox-dev");
     return {
       profile: options.profile,
       workspaceId: options.workspaceId,
-      sessionName: `astravia-dev-${options.workspaceId}`,
-      configDir: ".astravia-dev",
-      astraviaHome,
-      userDataDir: join(astraviaHome, "electron-user-data"),
-      endpointFile: join(astraviaHome, "action-server.json"),
+      sessionName: `centfox-dev-${options.workspaceId}`,
+      configDir: ".centfox-dev",
+      centfoxHome,
+      userDataDir: join(centfoxHome, "electron-user-data"),
+      endpointFile: join(centfoxHome, "action-server.json"),
       runtimeDir: profileRuntimeDir,
       statePath: null,
       artifactDir: join(runtimeRoot, "artifacts", "dev"),
@@ -114,19 +114,19 @@ export function resolveProfileLayout(
   }
 
   const runId = options.profile === "fresh" ? options.runId ?? randomUUID() : null;
-  const astraviaHome =
+  const centfoxHome =
     options.profile === "fresh"
       ? join(profileRuntimeDir, "runs", runId as string, "home")
-      : join(homeDirectory, ".astravia-ui-debug", options.workspaceId);
-  const configDir = `.astravia-ui-${options.profile}-${options.workspaceId}`;
+      : join(homeDirectory, ".centfox-ui-debug", options.workspaceId);
+  const configDir = `.centfox-ui-${options.profile}-${options.workspaceId}`;
 
   return {
     profile: options.profile,
     workspaceId: options.workspaceId,
-    sessionName: `astravia-${options.profile}-${options.workspaceId}`,
+    sessionName: `centfox-${options.profile}-${options.workspaceId}`,
     configDir,
-    astraviaHome,
-    userDataDir: join(astraviaHome, "electron-user-data"),
+    centfoxHome,
+    userDataDir: join(centfoxHome, "electron-user-data"),
     endpointFile: join(profileRuntimeDir, "action-server.json"),
     runtimeDir: profileRuntimeDir,
     statePath: join(profileRuntimeDir, "host.json"),
@@ -142,18 +142,18 @@ export function createProfileEnvironment(
 ): NodeJS.ProcessEnv {
   const profileEnvironment: NodeJS.ProcessEnv = {
     ...environment,
-    ASTRAVIA_CONFIG_DIR: layout.configDir,
-    ASTRAVIA_HOME: layout.astraviaHome,
-    ASTRAVIA_CODING_AGENT_DIR: join(layout.astraviaHome, "agent"),
-    ASTRAVIA_DESKTOP_USER_DATA_DIR: layout.userDataDir,
-    ASTRAVIA_ACTION_RPC_ENDPOINT_FILE: layout.endpointFile,
-    ASTRAVIA_THEME_DEV_SERVER: "0",
+    CENTFOX_CONFIG_DIR: layout.configDir,
+    CENTFOX_HOME: layout.centfoxHome,
+    CENTFOX_CODING_AGENT_DIR: join(layout.centfoxHome, "agent"),
+    CENTFOX_DESKTOP_USER_DATA_DIR: layout.userDataDir,
+    CENTFOX_ACTION_RPC_ENDPOINT_FILE: layout.endpointFile,
+    CENTFOX_THEME_DEV_SERVER: "0",
   };
 
   if (layout.profile !== "dev") {
-    profileEnvironment.ASTRAVIA_UI_VERIFICATION = "1";
+    profileEnvironment.CENTFOX_UI_VERIFICATION = "1";
   } else {
-    delete profileEnvironment.ASTRAVIA_UI_VERIFICATION;
+    delete profileEnvironment.CENTFOX_UI_VERIFICATION;
   }
 
   return profileEnvironment;

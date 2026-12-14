@@ -4,9 +4,9 @@
   "profiles": {
     "development": {
       "common": [
-        "astravia-actions",
+        "centfox-actions",
         "preset-agent",
-        "astravia-ui-design",
+        "centfox-ui-design",
         "image-gen",
         "media-viewer",
         "office-viewer",
@@ -24,9 +24,9 @@
     },
     "production": {
       "common": [
-        "astravia-actions",
+        "centfox-actions",
         "preset-agent",
-        "astravia-ui-design",
+        "centfox-ui-design",
         "image-gen",
         "media-viewer",
         "office-viewer",

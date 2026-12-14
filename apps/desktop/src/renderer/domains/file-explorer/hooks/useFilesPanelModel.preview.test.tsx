@@ -101,7 +101,7 @@ describe("点开文件时的预览落点", () => {
 		store.set(fileTreeCacheAtom, new Map());
 		store.set(expandedDirsAtom, new Set());
 		store.set(inlineFilePreviewAtom, null);
-		window.astravia = {
+		window.centfox = {
 			fs: {
 				readDir: vi.fn(async (path: string) => directories[path] ?? []),
 				watchDir: vi.fn(async () => {}),
@@ -126,7 +126,7 @@ describe("点开文件时的预览落点", () => {
 					if (moving) directories[destDir] = [...(directories[destDir] ?? []), { ...moving, path: `${destDir}/${name}` }];
 				}),
 			},
-		} as unknown as typeof window.astravia;
+		} as unknown as typeof window.centfox;
 	});
 
 	it("点第三个文件，预览就开在它身上，同级列表按目录顺序给出", async () => {
@@ -149,7 +149,7 @@ describe("点开文件时的预览落点", () => {
 		// 目录内容变化后重新读一遍：新数组、同样的文件与顺序。
 		directories[ROOT] = [...(directories[ROOT] ?? [])];
 		await act(async () => {
-			await window.astravia.fs.readDir(ROOT);
+			await window.centfox.fs.readDir(ROOT);
 		});
 		const store = getDefaultStore();
 		await act(async () => {

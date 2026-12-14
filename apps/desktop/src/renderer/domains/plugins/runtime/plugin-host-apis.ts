@@ -16,8 +16,8 @@ import type {
 	PluginMediaApi,
 	PluginSecretsApi,
 	PluginShellApi,
-} from "@astravia-org/plugin-sdk";
-import { resolveCatalogKey, resolvePluginText } from "@astravia-org/plugin-sdk";
+} from "@centfox-org/plugin-sdk";
+import { resolveCatalogKey, resolvePluginText } from "@centfox-org/plugin-sdk";
 import type { InstalledPlugin } from "@preload/api";
 import { activeSessionAtom, languageAtom, openUrlInBrowserAtom } from "@shared/store/atoms";
 import { showToast } from "@shared/store/toast-atoms";
@@ -114,7 +114,7 @@ export function createConversationApi(plugin: InstalledPlugin, disposers: Array<
 
 export function createFsApi(plugin: InstalledPlugin, capabilitySessionId: string): PluginFsApi {
 	const permissions = createPermissionApi(plugin);
-	const filesystem = window.astravia.plugins.internalCapabilities.filesystem;
+	const filesystem = window.centfox.plugins.internalCapabilities.filesystem;
 	return {
 		readDir: (dirPath) => {
 			permissions.require("fs.read");
@@ -158,12 +158,12 @@ export function createFsApi(plugin: InstalledPlugin, capabilitySessionId: string
 		},
 		saveAs: (defaultFileName, content, encoding, options) => {
 			permissions.require("fs.write");
-			return window.astravia.dialog.saveData(defaultFileName, content, encoding, options);
+			return window.centfox.dialog.saveData(defaultFileName, content, encoding, options);
 		},
 		watchDirectory: (dirPath, listener) => {
 			permissions.require("fs.read");
-			const unsubscribe = window.astravia.fs.onDirChanged(listener);
-			void window.astravia.fs.watchDir(dirPath).catch((error: unknown) => {
+			const unsubscribe = window.centfox.fs.onDirChanged(listener);
+			void window.centfox.fs.watchDir(dirPath).catch((error: unknown) => {
 				unsubscribe();
 				logPluginRuntimeError(
 					"directory watch failed",
@@ -180,7 +180,7 @@ export function createFsApi(plugin: InstalledPlugin, capabilitySessionId: string
 			return {
 				dispose: () => {
 					unsubscribe();
-					void window.astravia.fs.unwatchDir(dirPath);
+					void window.centfox.fs.unwatchDir(dirPath);
 				},
 			};
 		},
@@ -194,7 +194,7 @@ export function createPluginSecretsApi(
 ): PluginSecretsApi {
 	const permissions = createPermissionApi(plugin);
 	const listeners = new Set<(keys: readonly string[]) => void>();
-	const unsub = subscribePluginSecretsChanged(window.astravia.plugins, plugin.id, (keys) => {
+	const unsub = subscribePluginSecretsChanged(window.centfox.plugins, plugin.id, (keys) => {
 		for (const listener of listeners) listener(keys);
 	});
 	disposers.push(() => {
@@ -204,23 +204,23 @@ export function createPluginSecretsApi(
 	return {
 		get(key: string): Promise<string | undefined> {
 			permissions.require("secrets.read");
-			return window.astravia.plugins.secretsGet(capabilitySessionId, key);
+			return window.centfox.plugins.secretsGet(capabilitySessionId, key);
 		},
 		has(key: string): Promise<boolean> {
 			permissions.require("secrets.read");
-			return window.astravia.plugins.secretsHas(capabilitySessionId, key);
+			return window.centfox.plugins.secretsHas(capabilitySessionId, key);
 		},
 		keys(): Promise<string[]> {
 			permissions.require("secrets.read");
-			return window.astravia.plugins.secretsKeys(capabilitySessionId);
+			return window.centfox.plugins.secretsKeys(capabilitySessionId);
 		},
 		set(key: string, value: string): Promise<void> {
 			permissions.require("secrets.write");
-			return window.astravia.plugins.secretsSet(capabilitySessionId, key, value);
+			return window.centfox.plugins.secretsSet(capabilitySessionId, key, value);
 		},
 		delete(key: string): Promise<void> {
 			permissions.require("secrets.write");
-			return window.astravia.plugins.secretsDelete(capabilitySessionId, key);
+			return window.centfox.plugins.secretsDelete(capabilitySessionId, key);
 		},
 		onChange(listener: (keys: readonly string[]) => void): Disposable {
 			listeners.add(listener);
@@ -231,7 +231,7 @@ export function createPluginSecretsApi(
 
 export function createBrowserApi(plugin: InstalledPlugin, capabilitySessionId: string): PluginBrowserApi {
 	const permissions = createPermissionApi(plugin);
-	const browser = window.astravia.plugins.internalCapabilities.browser;
+	const browser = window.centfox.plugins.internalCapabilities.browser;
 	return {
 		open: (url) => {
 			permissions.require("browser.open");
@@ -297,7 +297,7 @@ export function createMediaApi(
 	pendingRuntimeRegistrations: Promise<void>[],
 ): PluginMediaApi {
 	const permissions = createPermissionApi(plugin);
-	const media = window.astravia.plugins.internalCapabilities.media;
+	const media = window.centfox.plugins.internalCapabilities.media;
 	return {
 		registerProvider: (registration) => {
 			permissions.require("media.provider.register");
@@ -314,7 +314,7 @@ export function createMediaApi(
 				handlerId,
 				registration,
 			});
-			const registrationPromise = window.astravia.plugins
+			const registrationPromise = window.centfox.plugins
 				.registerMediaProvider(plugin.id, {
 					id: registration.id,
 					displayName: registration.displayName?.trim() || undefined,
@@ -334,7 +334,7 @@ export function createMediaApi(
 				if (disposed) return;
 				disposed = true;
 				handlerHandle.dispose();
-				void window.astravia.plugins.unregisterMediaProvider(plugin.id, registration.id, activationId);
+				void window.centfox.plugins.unregisterMediaProvider(plugin.id, registration.id, activationId);
 			};
 			disposers.push(dispose);
 			return { dispose };
@@ -345,7 +345,7 @@ export function createMediaApi(
 		},
 		onProvidersChanged: (listener) => {
 			permissions.require("media.generate");
-			const unsubscribe = window.astravia.plugins.onMediaProvidersChanged(listener);
+			const unsubscribe = window.centfox.plugins.onMediaProvidersChanged(listener);
 			return { dispose: unsubscribe };
 		},
 		submit: (request) => {
@@ -363,7 +363,7 @@ export function createOcrApi(
 	pendingRuntimeRegistrations: Promise<void>[],
 ): OcrClient {
 	const permissions = createPermissionApi(plugin);
-	const ocr = window.astravia.plugins.internalCapabilities.ocr;
+	const ocr = window.centfox.plugins.internalCapabilities.ocr;
 	return {
 		registerProvider: (registration) => {
 			permissions.require("ai.ocr.provider.register");
@@ -372,7 +372,7 @@ export function createOcrApi(
 				throw new Error("OCR provider recognize handler is required");
 			const handlerId = `${registration.id}:${crypto.randomUUID()}`;
 			const handler = registerPluginOcrProviderHandler({ pluginId: plugin.id, handlerId, registration });
-			const promise = window.astravia.plugins
+			const promise = window.centfox.plugins
 				.registerOcrProvider(plugin.id, {
 					id: registration.id,
 					displayName: registration.displayName,
@@ -397,7 +397,7 @@ export function createOcrApi(
 				disposed = true;
 				handler.dispose();
 				void registration.dispose?.();
-				void window.astravia.plugins.unregisterOcrProvider(plugin.id, registration.id, activationId);
+				void window.centfox.plugins.unregisterOcrProvider(plugin.id, registration.id, activationId);
 			};
 			disposers.push(dispose);
 			return { dispose };
@@ -409,7 +409,7 @@ export function createOcrApi(
 		onProvidersChanged: (listener) => {
 			permissions.require("ai.ocr.recognize");
 			return trackActivationDisposable(
-				{ dispose: window.astravia.plugins.onOcrProvidersChanged(listener) },
+				{ dispose: window.centfox.plugins.onOcrProvidersChanged(listener) },
 				disposers,
 			);
 		},
@@ -442,7 +442,7 @@ function waitForPoll(ms: number, signal?: AbortSignal): Promise<void> {
 
 export function createJobsApi(plugin: InstalledPlugin, capabilitySessionId: string): PluginJobsApi {
 	const permissions = createPermissionApi(plugin);
-	const jobs = window.astravia.plugins.internalCapabilities.jobs;
+	const jobs = window.centfox.plugins.internalCapabilities.jobs;
 	const idOf = (job: string | { id: string }): string => (typeof job === "string" ? job : job.id);
 	return {
 		get: (job) => {
@@ -473,7 +473,7 @@ export function createJobsApi(plugin: InstalledPlugin, capabilitySessionId: stri
 
 export function createArtifactsApi(plugin: InstalledPlugin, capabilitySessionId: string): PluginArtifactsApi {
 	const permissions = createPermissionApi(plugin);
-	const artifacts = window.astravia.plugins.internalCapabilities.artifacts;
+	const artifacts = window.centfox.plugins.internalCapabilities.artifacts;
 	return {
 		persist: async (artifact, destination) => {
 			permissions.require("media.generate");
@@ -502,7 +502,7 @@ export function createGatewayApi(capabilitySessionId: string): PluginGatewayApi 
 		// 同样按 JSON 归一化：请求体也要过 capability 的 CapabilityJsonValue 校验，
 		// body 里带一个 undefined 字段就会让整次调用被拒（见 toJsonValue）。
 		request: (request) =>
-			window.astravia.plugins.gatewayRequest(capabilitySessionId, toJsonValue(request) as typeof request),
+			window.centfox.plugins.gatewayRequest(capabilitySessionId, toJsonValue(request) as typeof request),
 	};
 }
 
@@ -522,7 +522,7 @@ function toJsonValue(value: unknown): unknown {
 export function createStorageApi(plugin: InstalledPlugin, capabilitySessionId: string) {
 	const requireRead = (): void => createPermissionApi(plugin).require("storage.read");
 	const requireWrite = (): void => createPermissionApi(plugin).require("storage.write");
-	return createPluginStorageApi(capabilitySessionId, window.astravia.plugins, requireRead, requireWrite);
+	return createPluginStorageApi(capabilitySessionId, window.centfox.plugins, requireRead, requireWrite);
 }
 
 export function createI18nApi(plugin: InstalledPlugin): PluginI18nApi {
@@ -609,7 +609,7 @@ let spawnExitSubscribed = false;
 function ensureSpawnExitSubscription(): void {
 	if (spawnExitSubscribed) return;
 	spawnExitSubscribed = true;
-	window.astravia.plugins.onCommandSpawnExit((event) => {
+	window.centfox.plugins.onCommandSpawnExit((event) => {
 		const entry = spawnExitListeners.get(event.spawnId);
 		if (!entry) return;
 		spawnExitListeners.delete(event.spawnId);
@@ -671,23 +671,23 @@ export function createCommandApi(
 		appIcon: async (appName) => {
 			permissions.require("agent.command.run");
 			if (typeof appName !== "string" || appName.trim().length === 0) return null;
-			return window.astravia.plugins.getAppIcon(capabilitySessionId, appName);
+			return window.centfox.plugins.getAppIcon(capabilitySessionId, appName);
 		},
 		run: (file, args, options) => {
 			permissions.require("agent.command.run");
 			const allowed = assertCommandAllowed(file);
-			return window.astravia.plugins.runCommand(capabilitySessionId, allowed, args ?? [], options);
+			return window.centfox.plugins.runCommand(capabilitySessionId, allowed, args ?? [], options);
 		},
 		spawn: async (file, args, options): Promise<PluginCommandSpawnHandle> => {
 			permissions.require("agent.command.spawn");
 			const allowed = assertCommandAllowed(file);
 			ensureSpawnExitSubscription();
-			const result = await window.astravia.plugins.spawnCommand(capabilitySessionId, allowed, args ?? [], options);
+			const result = await window.centfox.plugins.spawnCommand(capabilitySessionId, allowed, args ?? [], options);
 			let stopped = false;
 			const stop = async (): Promise<void> => {
 				if (stopped) return;
 				stopped = true;
-				await window.astravia.plugins.stopCommandSpawn(capabilitySessionId, result.spawnId);
+				await window.centfox.plugins.stopCommandSpawn(capabilitySessionId, result.spawnId);
 			};
 			// 插件卸载/重载时统一回收（主进程在 reload/disable/uninstall 也会兜底清扫）。
 			disposers.push(() => void stop());
@@ -696,7 +696,7 @@ export function createCommandApi(
 				pid: result.pid,
 				port: result.port,
 				stop,
-				status: () => window.astravia.plugins.getCommandSpawnStatus(capabilitySessionId, result.spawnId),
+				status: () => window.centfox.plugins.getCommandSpawnStatus(capabilitySessionId, result.spawnId),
 				onExit: (listener) => {
 					const entry = spawnExitListeners.get(result.spawnId) ?? {
 						pluginId: plugin.id,
@@ -725,7 +725,7 @@ export function createCaptureApi(plugin: InstalledPlugin, disposers: Array<() =>
 	// （主进程在 reload/disable/uninstall 也会兜底清扫）。
 	const sessionKeys = new Set<string>();
 	disposers.push(() => {
-		for (const key of sessionKeys) void window.astravia.plugins.offscreenRelease(plugin.id, key);
+		for (const key of sessionKeys) void window.centfox.plugins.offscreenRelease(plugin.id, key);
 		sessionKeys.clear();
 	});
 	return {
@@ -734,12 +734,12 @@ export function createCaptureApi(plugin: InstalledPlugin, disposers: Array<() =>
 			if (typeof options?.sessionKey === "string" && options.sessionKey.length > 0) {
 				sessionKeys.add(options.sessionKey);
 			}
-			return window.astravia.plugins.offscreenCapture(plugin.id, options);
+			return window.centfox.plugins.offscreenCapture(plugin.id, options);
 		},
 		releaseOffscreen: (sessionKey) => {
 			permissions.require("capture.offscreen");
 			sessionKeys.delete(sessionKey);
-			return window.astravia.plugins.offscreenRelease(plugin.id, sessionKey);
+			return window.centfox.plugins.offscreenRelease(plugin.id, sessionKey);
 		},
 	};
 }
@@ -769,7 +769,7 @@ export function createShellApi(plugin: InstalledPlugin, capabilitySessionId: str
 	return {
 		listExternalApplications: async (targetPath) => {
 			permissions.require("shell.open-external-app");
-			return window.astravia.plugins.listExternalApplications(capabilitySessionId, assertTarget(targetPath));
+			return window.centfox.plugins.listExternalApplications(capabilitySessionId, assertTarget(targetPath));
 		},
 		openPathWithApplication: async (targetPath, appId, kind) => {
 			permissions.require("shell.open-external-app");
@@ -778,13 +778,13 @@ export function createShellApi(plugin: InstalledPlugin, capabilitySessionId: str
 			if (kind !== "editor" && kind !== "file-manager" && kind !== "terminal" && kind !== "other") {
 				throw new Error(`Unknown application kind: ${String(kind)}`);
 			}
-			await window.astravia.plugins.openPathWithApplication(capabilitySessionId, target, id, kind);
+			await window.centfox.plugins.openPathWithApplication(capabilitySessionId, target, id, kind);
 		},
 		openPathWithDefaultApplication: async (targetPath) => {
 			permissions.require("shell.open-external-app");
 			const target = assertTarget(targetPath);
 			if (target === null) throw new Error("Default open requires a target path");
-			await window.astravia.plugins.openPathWithDefaultApplication(capabilitySessionId, target);
+			await window.centfox.plugins.openPathWithDefaultApplication(capabilitySessionId, target);
 		},
 	};
 }

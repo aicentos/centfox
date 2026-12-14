@@ -1,4 +1,4 @@
-import type { ProjectDetailPageViewProps } from "@astravia-org/theme-ui/project";
+import type { ProjectDetailPageViewProps } from "@centfox-org/theme-ui/project";
 import { useScheduledTasks } from "@domains/scheduler/hooks/useScheduledTasks";
 import { newSessionTarget } from "@shared/app-shell/new-session-route";
 import { isMac } from "@shared/lib/platform";
@@ -80,7 +80,7 @@ export function useProjectInstruction(cwd: string, filename: "AGENTS.md" | "CLAU
 		setSaveStatus("idle");
 		saveRequest.current++;
 		setLoading(true);
-		void window.astravia.fs
+		void window.centfox.fs
 			.readFile(filePath)
 			.then(
 				(result) => {
@@ -108,7 +108,7 @@ export function useProjectInstruction(cwd: string, filename: "AGENTS.md" | "CLAU
 		const request = ++saveRequest.current;
 		setSaveStatus("saving");
 		try {
-			await window.astravia.fs.writeFile(filePath, content);
+			await window.centfox.fs.writeFile(filePath, content);
 			if (request !== saveRequest.current) return;
 			setOriginal(content);
 			setSaveStatus("saved");
@@ -131,7 +131,7 @@ function useCreatedAt(cwd: string) {
 	const [createdAt, setCreatedAt] = useState<number | null>(null);
 
 	useEffect(() => {
-		void window.astravia.fs.stat(cwd).then((result) => {
+		void window.centfox.fs.stat(cwd).then((result) => {
 			if (result) setCreatedAt(result.createdAt);
 		});
 	}, [cwd]);
@@ -255,7 +255,7 @@ export function useProjectDetailPageModel(
 			confirmLabel: t("exportDialog.confirm"),
 			variant: "default",
 			onConfirm: async () => {
-				const result = await window.astravia.project.export(decodedCwd);
+				const result = await window.centfox.project.export(decodedCwd);
 				if (result && "error" in result) {
 					setConfirm({
 						title: t("exportDialog.failedTitle"),
@@ -374,10 +374,10 @@ export function useProjectDetailPageModel(
 			void save();
 		},
 		onShowInFolder: () => {
-			void window.astravia.shell.showInFolder(decodedCwd);
+			void window.centfox.shell.showInFolder(decodedCwd);
 		},
 		onOpenExternal: (href) => {
-			void window.astravia.shell.openExternal(href);
+			void window.centfox.shell.openExternal(href);
 		},
 		onToggleActivity: () => setActivityOpen((o) => !o),
 	};

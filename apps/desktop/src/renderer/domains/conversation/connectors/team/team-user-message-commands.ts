@@ -1,4 +1,4 @@
-import type { PromptAttachmentRef } from "@astravia/runtime-core";
+import type { PromptAttachmentRef } from "@centfox/runtime-core";
 import type { ConversationUserMessageViewModel } from "@shared/conversation";
 import { teamCommandStateAtom, teamPendingEditAtom } from "@shared/store/atoms";
 import { useAtomValue } from "jotai";

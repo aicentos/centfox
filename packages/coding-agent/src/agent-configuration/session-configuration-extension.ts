@@ -1,6 +1,6 @@
-import type { RuntimeObservationPublisher } from "@astravia/runtime-core/observation";
-import type { SessionExtensionDefinition } from "@astravia/runtime-core/session-extensions";
-import { defineSessionExtensionService } from "@astravia/runtime-core/session-extensions";
+import type { RuntimeObservationPublisher } from "@centfox/runtime-core/observation";
+import type { SessionExtensionDefinition } from "@centfox/runtime-core/session-extensions";
+import { defineSessionExtensionService } from "@centfox/runtime-core/session-extensions";
 import type { AgentConfigurationSelection } from "./configuration-schema.js";
 import { AgentSessionConfiguration } from "./session-configuration.js";
 import {

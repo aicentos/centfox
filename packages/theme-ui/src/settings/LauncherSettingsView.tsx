@@ -1,6 +1,6 @@
-import { ButtonGroup, ButtonGroupItem } from "@astravia-org/ui/button-group";
-import { Button } from "@astravia-org/ui/button";
-import { cn, GLASS_PANEL_CLASS } from "@astravia-org/ui/utils";
+import { ButtonGroup, ButtonGroupItem } from "@centfox-org/ui/button-group";
+import { Button } from "@centfox-org/ui/button";
+import { cn, GLASS_PANEL_CLASS } from "@centfox-org/ui/utils";
 import { LayoutGroup } from "motion/react";
 import type { JSX } from "react";
 import { CommandMenuRow } from "../overlays/CommandMenuRow";

@@ -27,7 +27,7 @@ function contentType(path: string): string {
 }
 
 export const THEME_PROTOCOL_PRIVILEGE: CustomScheme = {
-	scheme: "astravia-theme",
+	scheme: "centfox-theme",
 	privileges: {
 		standard: true,
 		secure: true,
@@ -37,7 +37,7 @@ export const THEME_PROTOCOL_PRIVILEGE: CustomScheme = {
 };
 
 export function registerThemeProtocol(): void {
-	protocol.handle("astravia-theme", async (request) => {
+	protocol.handle("centfox-theme", async (request) => {
 		const url = new URL(request.url);
 		const separatorIndex = url.hostname.indexOf("--");
 		const source = url.hostname.slice(0, separatorIndex);

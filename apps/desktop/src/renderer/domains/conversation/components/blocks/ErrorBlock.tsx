@@ -1,4 +1,4 @@
-import { ErrorBlockView as ThemeErrorBlockView } from "@astravia-org/theme-ui/chat/MessageBlockSegmentsView";
+import { ErrorBlockView as ThemeErrorBlockView } from "@centfox-org/theme-ui/chat/MessageBlockSegmentsView";
 import type { ErrorBlock } from "@shared/store/atoms";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";

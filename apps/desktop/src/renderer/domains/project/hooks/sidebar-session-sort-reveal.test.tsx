@@ -90,7 +90,7 @@ describe("sidebar keeps the selected session visible across sort changes", () =>
 					onNewSession: noop,
 					onRenameSession: noop,
 					onSelectSession: noop,
-					project: { cwd: CWD, name: "Astravia", sessionCount: sessions.length, type: "normal" },
+					project: { cwd: CWD, name: "Centfox", sessionCount: sessions.length, type: "normal" },
 					sessions,
 				}),
 			{ wrapper: storeWrapper(store) },

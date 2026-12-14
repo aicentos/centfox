@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { useTeamSidebarConversations } from "./useTeamSidebarConversations";
 
 function stubSidebarConversations(list: () => Promise<unknown[]>): void {
-	Object.defineProperty(window, "astravia", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: { agentTeams: { listSidebarConversations: list } },
 	});

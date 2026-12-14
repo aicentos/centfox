@@ -2,11 +2,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { ContentNodeSurface } from "../src/node/ContentNodeSurface";
 
-vi.mock("@astravia-org/plugin-sdk", () => ({
+vi.mock("@centfox-org/plugin-sdk", () => ({
 	useTranslation: () => ({ locale: "en", t: (key: string) => key }),
 }));
 
-vi.mock("@astravia-org/ui", () => ({
+vi.mock("@centfox-org/ui", () => ({
 	Spin: ({ label }: { label?: string }) => <span data-testid="spin">{label}</span>,
 	Slider: ({ "aria-label": ariaLabel }: { "aria-label"?: string }) => <span data-slider aria-label={ariaLabel} />,
 }));

@@ -1,5 +1,5 @@
-export const PERSIST_IMAGE_FILES_CHANNEL = "astravia:dialog:persist-image-files";
-export const PERSIST_PASTED_TEXT_CHANNEL = "astravia:dialog:persist-pasted-text";
+export const PERSIST_IMAGE_FILES_CHANNEL = "centfox:dialog:persist-image-files";
+export const PERSIST_PASTED_TEXT_CHANNEL = "centfox:dialog:persist-pasted-text";
 
 export interface PersistImageInput {
 	/** Stable id used as the on-disk file name. */

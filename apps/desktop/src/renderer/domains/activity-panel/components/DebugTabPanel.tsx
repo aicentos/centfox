@@ -1,4 +1,4 @@
-import { DebugTabPanelView } from "@astravia-org/theme-ui/activity/DebugTabPanelView";
+import { DebugTabPanelView } from "@centfox-org/theme-ui/activity/DebugTabPanelView";
 import { useDebugTabPanelModel } from "../hooks/useDebugTabPanelModel";
 import { ToolCallsSubTab } from "./ToolCallsSubTab";
 import { RequestHistorySubTab } from "./RequestHistorySubTab";

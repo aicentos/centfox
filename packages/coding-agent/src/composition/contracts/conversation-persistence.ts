@@ -1,5 +1,5 @@
-import type { ConversationDocumentStore } from "@astravia/runtime-core/conversation";
-import type { ConversationContinuationStore, ConversationRepository } from "@astravia/runtime-core/kernel";
+import type { ConversationDocumentStore } from "@centfox/runtime-core/conversation";
+import type { ConversationContinuationStore, ConversationRepository } from "@centfox/runtime-core/kernel";
 
 export type CodingAgentConversationSessionPathAssessment = "valid" | "path-mismatch" | "missing" | "not-file";
 

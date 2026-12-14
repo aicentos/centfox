@@ -1,5 +1,5 @@
-import { ModelSelectorView } from "@astravia-org/theme-ui/chat/ModelSelectorView";
-import type { ModelSelectorTargets } from "@astravia-org/theme-ui/chat";
+import { ModelSelectorView } from "@centfox-org/theme-ui/chat/ModelSelectorView";
+import type { ModelSelectorTargets } from "@centfox-org/theme-ui/chat";
 import { useSetAtom } from "jotai";
 import { modelSupportsImagesAtom, selectedModelAtom } from "@shared/store/atoms";
 import { useTeamMemberModels } from "@shared/agent-teams/useTeamMemberModels";

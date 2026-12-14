@@ -29,7 +29,7 @@ function readIconGroupSizes(exeBytes) {
 }
 
 test("embedExeIcon writes the icon group into an executable", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "astravia-exe-icon-"));
+	const directory = await mkdtemp(join(tmpdir(), "centfox-exe-icon-"));
 	const exePath = join(directory, "app.exe");
 	const iconPath = join(directory, "app.ico");
 
@@ -47,7 +47,7 @@ test("embedExeIcon writes the icon group into an executable", async () => {
 });
 
 test("embedPackagedAppIcons covers both the launcher and the versioned Electron exe", async () => {
-	const appOutDir = await mkdtemp(join(tmpdir(), "astravia-pack-icons-"));
+	const appOutDir = await mkdtemp(join(tmpdir(), "centfox-pack-icons-"));
 	await mkdir(join(appOutDir, "versions", "1.2.3"), { recursive: true });
 	const iconPath = join(appOutDir, "icon.ico");
 	const targets = [];
@@ -63,13 +63,13 @@ test("embedPackagedAppIcons covers both the launcher and the versioned Electron 
 
 	// 版本目录里的 Electron 本体先写：旧快捷方式与固定项都指向它。
 	assert.deepEqual(targets, [
-		[join(appOutDir, "versions", "1.2.3", "Astravia.exe"), iconPath],
-		[join(appOutDir, "Astravia.exe"), iconPath],
+		[join(appOutDir, "versions", "1.2.3", "Centfox.exe"), iconPath],
+		[join(appOutDir, "Centfox.exe"), iconPath],
 	]);
 });
 
 test("needsIconPatch skips unchanged binaries and re-runs when the icon changes", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "astravia-dev-icon-"));
+	const directory = await mkdtemp(join(tmpdir(), "centfox-dev-icon-"));
 	const exePath = join(directory, "electron.exe");
 	await writeFile(exePath, "binary");
 	const exeMtimeMs = Math.round((await stat(exePath)).mtimeMs);

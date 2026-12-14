@@ -2,8 +2,8 @@ import type { IpcRenderer, IpcRendererEvent, WebUtils } from "electron";
 import { describe, expect, it, vi } from "vitest";
 import { createPluginsApi } from "./plugins";
 
-const SECRETS_CHANGED_CHANNEL = "astravia:plugins:secrets:changed";
-const AI_STREAM_EVENT_CHANNEL = "astravia:plugins:capabilities:ai:stream:event";
+const SECRETS_CHANGED_CHANNEL = "centfox:plugins:secrets:changed";
+const AI_STREAM_EVENT_CHANNEL = "centfox:plugins:capabilities:ai:stream:event";
 type IpcListener = Parameters<IpcRenderer["on"]>[1];
 const webUtils = { getPathForFile: vi.fn() } as unknown as WebUtils;
 
@@ -14,7 +14,7 @@ describe("createPluginsApi settings events", () => {
 
 		await plugins.reportAgentContributionHostReady();
 
-		expect(harness.invoke).toHaveBeenCalledWith("astravia:plugins:agent-contribution-host-ready");
+		expect(harness.invoke).toHaveBeenCalledWith("centfox:plugins:agent-contribution-host-ready");
 	});
 
 	it("passes capability sessions to identity-sensitive plugin IPC", async () => {
@@ -30,7 +30,7 @@ describe("createPluginsApi settings events", () => {
 
 		expect(harness.invoke).toHaveBeenNthCalledWith(
 			1,
-			"astravia:plugins:command-run",
+			"centfox:plugins:command-run",
 			"session",
 			"node",
 			["--version"],
@@ -38,24 +38,24 @@ describe("createPluginsApi settings events", () => {
 		);
 		expect(harness.invoke).toHaveBeenNthCalledWith(
 			2,
-			"astravia:plugins:command-spawn",
+			"centfox:plugins:command-spawn",
 			"session",
 			"node",
 			["server.js"],
 			undefined,
 		);
-		expect(harness.invoke).toHaveBeenNthCalledWith(3, "astravia:plugins:command-spawn-stop", "session", "spawn-id");
-		expect(harness.invoke).toHaveBeenNthCalledWith(4, "astravia:plugins:command-spawn-status", "session", "spawn-id");
+		expect(harness.invoke).toHaveBeenNthCalledWith(3, "centfox:plugins:command-spawn-stop", "session", "spawn-id");
+		expect(harness.invoke).toHaveBeenNthCalledWith(4, "centfox:plugins:command-spawn-status", "session", "spawn-id");
 		expect(harness.invoke).toHaveBeenNthCalledWith(
 			5,
-			"astravia:plugins:dev-watch-start",
+			"centfox:plugins:dev-watch-start",
 			"official-session",
 			"target",
 			"C:/plugin-project",
 		);
 		expect(harness.invoke).toHaveBeenNthCalledWith(
 			6,
-			"astravia:plugins:dev-watch-stop",
+			"centfox:plugins:dev-watch-stop",
 			"official-session",
 			"target",
 		);
@@ -115,7 +115,7 @@ describe("createPluginsApi settings events", () => {
 
 		expect(harness.invoke).toHaveBeenNthCalledWith(
 			1,
-			"astravia:plugins:capabilities:ai:stream",
+			"centfox:plugins:capabilities:ai:stream",
 			"session",
 			"request",
 			{
@@ -124,7 +124,7 @@ describe("createPluginsApi settings events", () => {
 		);
 		expect(harness.invoke).toHaveBeenNthCalledWith(
 			2,
-			"astravia:plugins:capabilities:ai:stream:cancel",
+			"centfox:plugins:capabilities:ai:stream:cancel",
 			"session",
 			"request",
 		);

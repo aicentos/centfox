@@ -1,5 +1,5 @@
-import { SchedulerEditApprovalDrawerView as ThemeSchedulerEditApprovalDrawerView } from "@astravia-org/theme-ui/action-approval/SchedulerEditApprovalDrawerView";
-import type { SchedulerEditApprovalDrawerViewLabels, SchedulerEditApprovalDrawerViewProps as ThemeProps } from "@astravia-org/theme-ui/action-approval";
+import { SchedulerEditApprovalDrawerView as ThemeSchedulerEditApprovalDrawerView } from "@centfox-org/theme-ui/action-approval/SchedulerEditApprovalDrawerView";
+import type { SchedulerEditApprovalDrawerViewLabels, SchedulerEditApprovalDrawerViewProps as ThemeProps } from "@centfox-org/theme-ui/action-approval";
 import {
 	canSubmitSchedulerApproval,
 	SchedulerApprovalFields,

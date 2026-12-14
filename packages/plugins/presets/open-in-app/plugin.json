@@ -13,5 +13,5 @@
 	"styles": ["dist/style.css"],
 	"permissions": ["ui.slot.header-action", "shell.open-external-app"],
 	"description": "%plugin.description%",
-	"author": "Astravia"
+	"author": "Centfox"
 }

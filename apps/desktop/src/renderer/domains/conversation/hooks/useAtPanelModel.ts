@@ -145,7 +145,7 @@ export function useAtPanelModel({
 		}
 		let cancelled = false;
 		setLoading(true);
-		void window.astravia.fs.readDir(directory).then(
+		void window.centfox.fs.readDir(directory).then(
 			(result) => {
 				if (cancelled) return;
 				const visible = result.filter((e) => !HIDDEN.has(e.name) && !e.name.startsWith("."));
@@ -176,7 +176,7 @@ export function useAtPanelModel({
 		}
 		let cancelled = false;
 		// 带上目录：搜索里能直接引用一整棵子树。目录不占文件上限，文件结果不会因此变少。
-		void window.astravia.fs.listFilesRecursive(directory, { includeDirectories: true }).then(
+		void window.centfox.fs.listFilesRecursive(directory, { includeDirectories: true }).then(
 			(files) => {
 				if (!cancelled) setAllFiles(files);
 			},

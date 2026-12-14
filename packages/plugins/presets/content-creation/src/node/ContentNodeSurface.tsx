@@ -1,5 +1,5 @@
-import { type PluginMediaErrorCode, useTranslation } from "@astravia-org/plugin-sdk";
-import { Spin } from "@astravia-org/ui";
+import { type PluginMediaErrorCode, useTranslation } from "@centfox-org/plugin-sdk";
+import { Spin } from "@centfox-org/ui";
 import { memo } from "react";
 import type {
 	ContentAsset,

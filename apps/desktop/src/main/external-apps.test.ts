@@ -317,7 +317,7 @@ describe("windowsProgramsFromExecutables", () => {
 
 describe("launchDetached", () => {
 	it("长驻进程一启动就返回，不等它退出", async () => {
-		const marker = join(tmpdir(), `astravia-detached-${process.pid}-${Date.now()}`);
+		const marker = join(tmpdir(), `centfox-detached-${process.pid}-${Date.now()}`);
 		await launchDetached({
 			command: process.execPath,
 			args: ["-e", `setTimeout(() => require("node:fs").writeFileSync(${JSON.stringify(marker)}, "ok"), 1200)`],
@@ -364,7 +364,7 @@ describe("windowsProgramScanRoots", () => {
 
 describe("collectWindowsExecutables", () => {
 	it("Toolbox 布局下能扫到 bin 里的 exe", async () => {
-		const root = join(tmpdir(), `astravia-toolbox-${process.pid}-${Date.now()}`);
+		const root = join(tmpdir(), `centfox-toolbox-${process.pid}-${Date.now()}`);
 		const binDir = join(root, "IntelliJ IDEA Ultimate", "ch-0", "243.1", "bin");
 		try {
 			mkdirSync(binDir, { recursive: true });
@@ -379,7 +379,7 @@ describe("collectWindowsExecutables", () => {
 	});
 
 	it("深度不够时扫不到更深的 exe，说明 depth 是硬边界", async () => {
-		const root = join(tmpdir(), `astravia-toolbox-shallow-${process.pid}-${Date.now()}`);
+		const root = join(tmpdir(), `centfox-toolbox-shallow-${process.pid}-${Date.now()}`);
 		const binDir = join(root, "PyCharm", "ch-0", "243.1", "bin");
 		try {
 			mkdirSync(binDir, { recursive: true });

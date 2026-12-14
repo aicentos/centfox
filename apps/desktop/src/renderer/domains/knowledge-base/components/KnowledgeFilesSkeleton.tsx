@@ -1,1 +1,1 @@
-export { KnowledgeFilesSkeleton } from "@astravia-org/theme-ui/knowledge";
+export { KnowledgeFilesSkeleton } from "@centfox-org/theme-ui/knowledge";

@@ -43,7 +43,7 @@ import (
 	"syscall"
 	"time"
 
-	"astravia-im-gateway/internal/hostclient"
+	"centfox-im-gateway/internal/hostclient"
 )
 
 // session implements hostclient.HostSession backed by one coding-agent

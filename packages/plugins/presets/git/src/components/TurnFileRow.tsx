@@ -1,4 +1,4 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
+import { useTranslation } from "@centfox-org/plugin-sdk";
 import { splitPath } from "../git/paths";
 import type { TurnFileChange } from "../git/turnSnapshot";
 import { FileTypeIcon } from "./FileTypeIcon";

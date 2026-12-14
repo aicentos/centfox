@@ -9,12 +9,12 @@ import (
 	"testing"
 	"time"
 
-	"astravia-im-gateway/internal/hostclient"
+	"centfox-im-gateway/internal/hostclient"
 )
 
 const (
-	realAgentBinaryEnv     = "ASTRAVIA_TEST_AGENT_BIN"
-	realAgentPackageDirEnv = "ASTRAVIA_TEST_PACKAGE_DIR"
+	realAgentBinaryEnv     = "CENTFOX_TEST_AGENT_BIN"
+	realAgentPackageDirEnv = "CENTFOX_TEST_PACKAGE_DIR"
 	realAgentReply         = "IM_REAL_AGENT_REPLY"
 	realAgentFileContent   = "IM real Agent tool loop content"
 )
@@ -63,8 +63,8 @@ func TestRealAgent_IMToolLoopAndResume(t *testing.T) {
 		CloseTimeout:     15 * time.Second,
 		ExtraEnv: map[string]string{
 			"NO_COLOR":                  "1",
-			"ASTRAVIA_CODING_AGENT_DIR": agentDir,
-			"ASTRAVIA_PACKAGE_DIR":      packageDir,
+			"CENTFOX_CODING_AGENT_DIR": agentDir,
+			"CENTFOX_PACKAGE_DIR":      packageDir,
 		},
 	})
 

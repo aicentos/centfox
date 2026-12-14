@@ -2,7 +2,7 @@ import type {
 	PluginNetworkApi,
 	PluginNetworkRequest,
 	PluginNetworkResponse,
-} from "@astravia-org/plugin-sdk";
+} from "@centfox-org/plugin-sdk";
 import type { ContentSettingsReader } from "../src/settings/content-settings";
 import type { ContentProviderGenerationContext } from "../src/generation/types";
 

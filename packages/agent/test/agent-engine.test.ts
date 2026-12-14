@@ -6,7 +6,7 @@ import {
 	type Message,
 	type ModelStreamResponse,
 	type ToolCall,
-} from "@astravia/ai";
+} from "@centfox/ai";
 import { Type } from "@sinclair/typebox";
 import { describe, expect, it } from "vitest";
 import { runAgentTurn } from "../src/engine/run-agent-turn.js";

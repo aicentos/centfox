@@ -51,14 +51,14 @@ describe("useFilesPanelModel 消费文件树定位请求", () => {
 		store.set(expandedDirsAtom, new Set());
 		const pending = store.get(fileExplorerRevealRequestAtom);
 		if (pending) store.set(clearFileExplorerRevealRequestAtom, pending.id);
-		window.astravia = {
+		window.centfox = {
 			fs: {
 				readDir: vi.fn(async (path: string) => DIRECTORIES[path] ?? []),
 				watchDir: vi.fn(async () => {}),
 				unwatchDir: vi.fn(async () => {}),
 				onDirChanged: vi.fn(() => () => {}),
 			},
-		} as unknown as typeof window.astravia;
+		} as unknown as typeof window.centfox;
 	});
 
 	it("展开祖先目录，并选中 / 聚焦到聊天里点开的那个文件", async () => {
@@ -80,7 +80,7 @@ describe("useFilesPanelModel 消费文件树定位请求", () => {
 		const { result } = renderHook(() => useFilesPanelModel(ROOT));
 		await waitFor(() => expect(treeProps(result.current.tree).expandedDirs.size).toBe(0));
 
-		const readDir = window.astravia.fs.readDir as unknown as ReturnType<typeof vi.fn>;
+		const readDir = window.centfox.fs.readDir as unknown as ReturnType<typeof vi.fn>;
 		act(() => store.set(requestFileExplorerRevealAtom, `${ROOT}/src/main.ts`));
 		await waitFor(() => expect(store.get(fileExplorerRevealRequestAtom)).toBeNull());
 		const callsAfterFirstReveal = readDir.mock.calls.length;

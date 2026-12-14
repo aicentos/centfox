@@ -100,21 +100,21 @@ test("development and packaging scripts pin their system plugin profiles without
 
 	assert.match(
 		packageJson.scripts["build:presets:dev"],
-		/ASTRAVIA_SYSTEM_PLUGIN_PROFILE=development/,
+		/CENTFOX_SYSTEM_PLUGIN_PROFILE=development/,
 	);
-	assert.match(packageJson.scripts["build:pack"], /ASTRAVIA_SYSTEM_PLUGIN_PROFILE=production/);
-	assert.match(packageJson.scripts["prepare:pack"], /ASTRAVIA_SYSTEM_PLUGIN_PROFILE=production/);
+	assert.match(packageJson.scripts["build:pack"], /CENTFOX_SYSTEM_PLUGIN_PROFILE=production/);
+	assert.match(packageJson.scripts["prepare:pack"], /CENTFOX_SYSTEM_PLUGIN_PROFILE=production/);
 	assert.match(packageJson.scripts.build, /bun run build:presets:prebuilt/);
-	assert.match(packageJson.scripts["build:presets:prebuilt"], /ASTRAVIA_SKIP_PLUGIN_TOOLING_BUILD=1/);
+	assert.match(packageJson.scripts["build:presets:prebuilt"], /CENTFOX_SKIP_PLUGIN_TOOLING_BUILD=1/);
 	const productionWorkspaceBuild = packageJson.scripts["prepare:workspace"];
 	const developmentWorkspaceBuild = packageJson.scripts["prepare:workspace:dev"];
 	for (const script of [productionWorkspaceBuild, developmentWorkspaceBuild]) {
 		// 开发入口允许先跑一次依赖安装，但构建命令本身必须仍以 turbo run build 开头。
 		assert.match(script, /^(?:bun scripts\/ensure-workspace-install\.mjs && )?turbo run build /);
 		assert.match(script, /--cwd \.\.\/\.\./);
-		assert.match(script, /--filter=@astravia\/desktop\.\.\./);
-		assert.match(script, /--filter=@astravia-org\/plugin-vite\.\.\./);
-		assert.match(script, /--filter=!@astravia\/desktop/);
+		assert.match(script, /--filter=@centfox\/desktop\.\.\./);
+		assert.match(script, /--filter=@centfox-org\/plugin-vite\.\.\./);
+		assert.match(script, /--filter=!@centfox\/desktop/);
 		assert.doesNotMatch(script, /--env-mode=loose/);
 	}
 	assert.match(productionWorkspaceBuild, /--force/);

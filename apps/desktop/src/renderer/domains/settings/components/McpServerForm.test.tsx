@@ -32,7 +32,7 @@ it(
 	async () => {
 	const user = userEvent.setup();
 	const set = vi.fn(async () => undefined);
-	(window as unknown as { astravia: unknown }).astravia = {
+	(window as unknown as { centfox: unknown }).centfox = {
 		mcp: { get: async () => ({ mcpServers: {} }), set, authStatus: async () => ({}) },
 	};
 	render(<Harness />);

@@ -4,8 +4,8 @@ import type {
 	RemoteEvent,
 	RemoteEventName,
 	RemoteRequest,
-} from "@astravia/remote-control";
-import { RemoteEventJournal } from "@astravia/remote-control";
+} from "@centfox/remote-control";
+import { RemoteEventJournal } from "@centfox/remote-control";
 import { getAppLogger } from "../logger.js";
 
 export type RemoteChannel = "p2p" | "lan" | "relay";

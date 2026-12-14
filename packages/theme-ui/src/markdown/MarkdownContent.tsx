@@ -367,7 +367,7 @@ export const MarkdownContent = memo(function MarkdownContent({
 			},
 			strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
 			[STREAMING_FADE_TAG]: StreamingFadeSpan,
-			"astravia-svg": ({ node }: { node?: HastElement }) => {
+			"centfox-svg": ({ node }: { node?: HastElement }) => {
 				const source = node?.properties?.source;
 				const rich = labelsRef.current.rich ?? defaultRichContentLabels;
 				return typeof source === "string" ? <SvgPreview source={source} label={rich.svg} failed={rich.failed} live /> : null;

@@ -25,7 +25,7 @@ describe("desktop signaling websocket", () => {
 		expect(url).toBe("wss://relay.test/v1/desktop/pairing_abcdefghijklmnopqrstuvwx/host");
 		expect(protocols).toEqual([
 			REMOTE_DESKTOP_WEBSOCKET_PROTOCOL,
-			"astravia.pairing.secret_abcdefghijklmnopqrstuvwxyz",
+			"centfox.pairing.secret_abcdefghijklmnopqrstuvwxyz",
 		]);
 	});
 
@@ -46,7 +46,7 @@ describe("desktop signaling websocket", () => {
 		await signaling.connect({ onSignal: () => undefined, onClose: () => undefined });
 
 		expect(url).toBe("wss://relay.test/v1/desktop/pairing_abcdefghijklmnopqrstuvwx/viewer");
-		expect(protocols).toEqual([REMOTE_DESKTOP_WEBSOCKET_PROTOCOL, "astravia.pairing.mobile_resume"]);
+		expect(protocols).toEqual([REMOTE_DESKTOP_WEBSOCKET_PROTOCOL, "centfox.pairing.mobile_resume"]);
 	});
 
 	it("reports a drop only for an open socket and can connect again after it", async () => {

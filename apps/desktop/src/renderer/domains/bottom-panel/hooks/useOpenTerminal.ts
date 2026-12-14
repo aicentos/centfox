@@ -1,4 +1,4 @@
-import { parseProjectLocation } from "@astravia/ssh-transport/project-uri";
+import { parseProjectLocation } from "@centfox/ssh-transport/project-uri";
 import {
 	activeBottomPanelTab,
 	type BottomPanelSessionState,

@@ -2,9 +2,9 @@ import { ComposerPluginActions } from "./ComposerPluginActions";
 import { InputBarToolbar } from "./InputBarToolbarActions";
 import { InputBarModelAction } from "./InputBarToolbar";
 import { useBottomPanelPills } from "@domains/bottom-panel/hooks/useBottomPanelPills";
-import { pathBasename, toAstraviaFileUrl } from "@shared/lib/utils";
+import { pathBasename, toCentfoxFileUrl } from "@shared/lib/utils";
 import { browserCapturesAtom, currentScenarioAtom } from "@shared/store/atoms";
-import type { InputBarContextMenuViewProps } from "@astravia-org/theme-ui/chat";
+import type { InputBarContextMenuViewProps } from "@centfox-org/theme-ui/chat";
 import { useAtomValue } from "jotai";
 import { memo, useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -98,7 +98,7 @@ export const DefaultInputBarConnector = memo(function DefaultInputBarConnector(p
 		onSend: handleSend,
 	});
 	const imageAttachments = useMemo(
-		() => draft.imagePaths.map((path, index) => ({ path, name: pathBasename(path), url: toAstraviaFileUrl(path), label: t("inputBar.capsule.imageBadge", { index: index + 1 }) })),
+		() => draft.imagePaths.map((path, index) => ({ path, name: pathBasename(path), url: toCentfoxFileUrl(path), label: t("inputBar.capsule.imageBadge", { index: index + 1 }) })),
 		[draft.imagePaths, t],
 	);
 	const attachments = useInputBarAttachmentModel({

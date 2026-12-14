@@ -8,7 +8,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 	Switch,
-} from "@astravia-org/ui";
+} from "@centfox-org/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PLUGIN_PERMISSION_LABEL_KEYS } from "../lib/plugin-permission-labels";

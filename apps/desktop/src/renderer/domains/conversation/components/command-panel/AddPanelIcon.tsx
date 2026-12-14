@@ -1,6 +1,6 @@
 import { isIconifyIcon, isRenderableImageIcon } from "@domains/abilities/lib/ability-presentation";
-import { SkillDefaultIcon, SkillTypeIcon } from "@astravia-org/theme-ui/skills";
-import { cn } from "@astravia-org/ui/utils";
+import { SkillDefaultIcon, SkillTypeIcon } from "@centfox-org/theme-ui/skills";
+import { cn } from "@centfox-org/ui/utils";
 import { useState } from "react";
 
 /** `icon-[solar--close-circle-linear]` / `icon-solar-close-circle-linear` 这类 Tailwind 图标 class（不是 URL，不是 iconify 名）。 */
@@ -11,7 +11,7 @@ function isIconClass(value: string | undefined): boolean {
 /**
  * 面板条目的图标，判定规则与能力页的 `AbilityIcon` 完全一致：
  *
- * 1. 图片 URL（`https://` / `astravia-plugin://` / `./x.png` / `data:`）→ `<img>`；
+ * 1. 图片 URL（`https://` / `centfox-plugin://` / `./x.png` / `data:`）→ `<img>`；
  * 2. `solar:xxx` 这类 iconify **名称** → `SkillTypeIcon` 渲染成矢量图；
  * 3. `icon-[solar--close-circle-linear]` 这类 **class**（文件动作与面板自带图标）→ 直接当 class 用；
  * 4. 都没有、或图片加载失败 → 分类兜底图标。

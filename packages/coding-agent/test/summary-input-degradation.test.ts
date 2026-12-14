@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@astravia/agent-core";
-import type { AssistantMessage, ToolResultMessage, UserMessage } from "@astravia/ai";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { AssistantMessage, ToolResultMessage, UserMessage } from "@centfox/ai";
 import { describe, expect, it } from "vitest";
 import { createCompactionSummaryInputCandidates } from "../src/compaction/summary-input-degradation.js";
 

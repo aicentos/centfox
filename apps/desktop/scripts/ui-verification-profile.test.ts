@@ -26,8 +26,8 @@ describe("UI verification profiles", () => {
     const firstDebug = resolveProfileLayout({ ...shared, profile: "debug" });
     const nextDebug = resolveProfileLayout({ ...shared, profile: "debug" });
 
-    expect(firstFresh.astraviaHome).not.toBe(nextFresh.astraviaHome);
-    expect(firstDebug.astraviaHome).toBe(nextDebug.astraviaHome);
+    expect(firstFresh.centfoxHome).not.toBe(nextFresh.centfoxHome);
+    expect(firstDebug.centfoxHome).toBe(nextDebug.centfoxHome);
     expect(firstFresh.userDataDir).not.toBe(firstDebug.userDataDir);
   });
 
@@ -39,11 +39,11 @@ describe("UI verification profiles", () => {
       homeDirectory: root,
       runtimeRoot: join(root, "runtime"),
     });
-    const environment = createProfileEnvironment(layout, { ASTRAVIA_UI_VERIFICATION: "stale" });
+    const environment = createProfileEnvironment(layout, { CENTFOX_UI_VERIFICATION: "stale" });
 
     expect(layout.statePath).toBeNull();
-    expect(layout.astraviaHome).toBe(join(root, ".astravia-dev"));
-    expect(environment.ASTRAVIA_UI_VERIFICATION).toBeUndefined();
+    expect(layout.centfoxHome).toBe(join(root, ".centfox-dev"));
+    expect(environment.CENTFOX_UI_VERIFICATION).toBeUndefined();
   });
 });
 
@@ -78,7 +78,7 @@ describe("debug profile seeding", () => {
     const result = seedDebugProfile({
       sourceHome,
       targetHome,
-      workspacePath: "C:/workspace/astravia",
+      workspacePath: "C:/workspace/centfox",
     });
 
     expect(result).toMatchObject({ seeded: true, modelsCopied: true, credentialsCopied: 1 });
@@ -101,7 +101,7 @@ describe("debug profile seeding", () => {
 
     const desktopConfig = readJson(join(targetHome, "desktop-config.json")) as Record<string, unknown>;
     expect(desktopConfig).toMatchObject({
-      projects: [resolve("C:/workspace/astravia")],
+      projects: [resolve("C:/workspace/centfox")],
       notificationsEnabled: false,
       debugMode: true,
       language: "zh",
@@ -152,7 +152,7 @@ describe("debug profile seeding", () => {
 });
 
 function temporaryDirectory(name: string): string {
-  const path = join(tmpdir(), `astravia-ui-profile-${name}-${crypto.randomUUID()}`);
+  const path = join(tmpdir(), `centfox-ui-profile-${name}-${crypto.randomUUID()}`);
   mkdirSync(path, { recursive: true });
   temporaryPaths.push(path);
   return path;

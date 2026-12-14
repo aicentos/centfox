@@ -5,7 +5,7 @@ import type { TurnFileChange } from "../src/git/turnSnapshot";
 import type { ChangeEntry } from "../src/git/types";
 
 const repo: SnapshotRepo = { kind: "repo", root: "/repo" };
-const shadow: SnapshotRepo = { kind: "shadow", root: "/project", gitDir: "/home/.astravia/turn-snapshots/p-1.git" };
+const shadow: SnapshotRepo = { kind: "shadow", root: "/project", gitDir: "/home/.centfox/turn-snapshots/p-1.git" };
 
 function change(path: string, code: string, origPath?: string): ChangeEntry {
 	return { path, code, origPath } as ChangeEntry;

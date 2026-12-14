@@ -1,6 +1,6 @@
 import type { SshPromptRequestEvent } from "@/shared/ssh-prompt-ipc";
 import { Button } from "@shared/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@astravia-org/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@centfox-org/ui/dialog";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -16,13 +16,13 @@ export function SshPromptDialog(): JSX.Element | null {
 	const [remember, setRemember] = useState(false);
 
 	useEffect(() => {
-		const offRequest = window.astravia.ssh.onPromptRequest((event) => {
+		const offRequest = window.centfox.ssh.onPromptRequest((event) => {
 			setValue("");
 			setRemember(false);
 			setRequest(event);
 		});
 		// 连接被取消或超时后主进程会收回提示；不关掉的话用户会对着一个答了也没用的框。
-		const offCancel = window.astravia.ssh.onPromptCancelled((id) => {
+		const offCancel = window.centfox.ssh.onPromptCancelled((id) => {
 			setRequest((current) => (current?.id === id ? null : current));
 		});
 		return () => {
@@ -41,7 +41,7 @@ export function SshPromptDialog(): JSX.Element | null {
 			 * 这里把空值挡在本地，让用户继续输入。
 			 */
 			if (ok && request.kind !== "confirm" && value.length === 0) return;
-			window.astravia.ssh.respondToPrompt({
+			window.centfox.ssh.respondToPrompt({
 				id: request.id,
 				ok,
 				...(ok && request.kind !== "confirm" ? { value } : {}),

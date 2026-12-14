@@ -55,14 +55,14 @@ function installVetta(flag: boolean) {
 	const requests: string[] = [];
 	const listTools = async (server: string, scope?: string) => {
 		requests.push(`tools ${server} @ ${scope}`);
-		if (server === "docs") throw new Error("Error invoking remote method 'astravia:mcp:list-tools': Error: spawn ENOENT");
+		if (server === "docs") throw new Error("Error invoking remote method 'centfox:mcp:list-tools': Error: spawn ENOENT");
 		return toolsByServer[server] ?? [];
 	};
 	const listReferenceable = async (scope?: string) => {
 		requests.push(`servers @ ${scope}`);
 		return servers;
 	};
-	Object.defineProperty(window, "astravia", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: {
 			config: { get: async () => ({ inputMcpReferences: flag }) },

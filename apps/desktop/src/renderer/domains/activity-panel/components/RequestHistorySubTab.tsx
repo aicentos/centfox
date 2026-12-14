@@ -1,4 +1,4 @@
-import { RequestHistorySubTabView } from "@astravia-org/theme-ui/activity/RequestHistorySubTabView";
+import { RequestHistorySubTabView } from "@centfox-org/theme-ui/activity/RequestHistorySubTabView";
 import { useRequestHistorySubTabModel } from "../hooks/useRequestHistorySubTabModel";
 
 export function RequestHistorySubTab({ cwd }: { cwd: string }): JSX.Element {

@@ -27,7 +27,7 @@ const BASE_STATE: RemotePairingState = {
 	vaultAvailable: true,
 };
 
-function inviteState(inviteUri = "astravia://pair/automatic"): RemotePairingState {
+function inviteState(inviteUri = "centfox://pair/automatic"): RemotePairingState {
 	return {
 		...BASE_STATE,
 		invite: {
@@ -62,7 +62,7 @@ function installRemotePairing(options: {
 	const setRelay = vi.fn(async (url: string | undefined) => ({ ...initial, relayBaseUrl: url ?? initial.relayBaseUrl }));
 	const testRelay = vi.fn(async () => "noInviteCodes" as const);
 	const listeners = new Set<(state: RemotePairingState) => void>();
-	Object.defineProperty(window, "astravia", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: {
 			remotePairing: {
@@ -92,7 +92,7 @@ function installRemotePairing(options: {
 
 afterEach(() => {
 	cleanup();
-	Reflect.deleteProperty(window, "astravia");
+	Reflect.deleteProperty(window, "centfox");
 });
 
 describe("远程连接设置", () => {
@@ -202,7 +202,7 @@ describe("远程连接设置", () => {
 		expect(screen.getByText("remote.pairing.generating")).toBeTruthy();
 		expect(screen.queryByRole("button", { name: "remote.pairing.create" })).toBeNull();
 
-		const next = inviteState("astravia://pair/next");
+		const next = inviteState("centfox://pair/next");
 		act(() =>
 			pendingCreate.resolve({
 				...next,
@@ -229,7 +229,7 @@ describe("远程连接设置", () => {
 	});
 
 	it("已有未过期二维码时直接沿用，不会因重新打开页面而作废", async () => {
-		const { createInvite } = installRemotePairing({ initial: inviteState("astravia://pair/existing") });
+		const { createInvite } = installRemotePairing({ initial: inviteState("centfox://pair/existing") });
 
 		render(<RemotePairingSettings />);
 
@@ -241,7 +241,7 @@ describe("远程连接设置", () => {
 		const createInvite = vi
 			.fn<() => Promise<RemotePairingState>>()
 			.mockRejectedValueOnce(new Error("secret internal failure"))
-			.mockResolvedValueOnce(inviteState("astravia://pair/retry"));
+			.mockResolvedValueOnce(inviteState("centfox://pair/retry"));
 		installRemotePairing({ createInvite });
 		const user = userEvent.setup();
 
@@ -402,7 +402,7 @@ it("设备行不再提供重新配对按钮，仍可通过页面二维码完成�
 	const initial = { ...inviteState(), devices: [device] };
 	const { createInvite } = installRemotePairing({ initial,
 		cancelInvite: async () => ({ ...BASE_STATE, devices: [device] }),
-		createInvite: async () => ({ ...inviteState("astravia://pair/refreshed"), devices: [device] }),
+		createInvite: async () => ({ ...inviteState("centfox://pair/refreshed"), devices: [device] }),
 	});
 	const user = userEvent.setup();
 	render(<RemotePairingSettings />);

@@ -6,7 +6,7 @@ function plugin(
 	overrides: Partial<InstalledPlugin> = {},
 ): Pick<InstalledPlugin, "id" | "name" | "locales" | "defaultLocale"> {
 	return {
-		id: "astravia-generative-ui",
+		id: "centfox-generative-ui",
 		name: "%name%",
 		defaultLocale: "en",
 		locales: {
@@ -30,7 +30,7 @@ describe("resolvePluginTokenLabel", () => {
 	});
 
 	it("两份语料都缺译时退回 slug", () => {
-		expect(resolvePluginTokenLabel(plugin({ locales: {} }), "zh")).toBe("astravia-generative-ui");
+		expect(resolvePluginTokenLabel(plugin({ locales: {} }), "zh")).toBe("centfox-generative-ui");
 	});
 
 	it("字面量名称原样返回", () => {

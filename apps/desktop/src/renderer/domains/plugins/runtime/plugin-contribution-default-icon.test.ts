@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { PluginPermission } from "@astravia-org/plugin-sdk";
+import type { PluginPermission } from "@centfox-org/plugin-sdk";
 import type { InstalledPlugin } from "@preload/api";
 import { createElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { describe, expect, it } from "vitest";
@@ -44,7 +44,7 @@ function createApis(iconUrl?: string) {
 }
 
 function registerEveryEntry(icon?: ReactNode): PluginLocalContributions {
-	const { contributions, fileExplorer, ui } = createApis("astravia-plugin://demo-plugin/assets/logo.png?v=1");
+	const { contributions, fileExplorer, ui } = createApis("centfox-plugin://demo-plugin/assets/logo.png?v=1");
 	ui.registerActivityTab({ id: "activity", label: "Activity", icon, component: () => null });
 	ui.registerNewSessionContext({
 		id: "context",
@@ -82,7 +82,7 @@ describe("plugin contribution default icons", () => {
 	it("inherits the plugin icon at every icon-bearing host entry", () => {
 		const contributions = registerEveryEntry();
 		for (const icon of entryIcons(contributions)) {
-			expectImageIcon(icon, "astravia-plugin://demo-plugin/assets/logo.png?v=1");
+			expectImageIcon(icon, "centfox-plugin://demo-plugin/assets/logo.png?v=1");
 		}
 	});
 

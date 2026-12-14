@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
- * 验收 1/2 里「文件落在 `~/.astravia`」「变更广播给窗口」这两条此前只有结构核对，
+ * 验收 1/2 里「文件落在 `~/.centfox`」「变更广播给窗口」这两条此前只有结构核对，
  * 没有可失败用例：`space-store-instance.test.ts` 只覆盖了文件 IO。这里补上路径解析与
  * 广播两处接线，其余（2s stat 轮询）见该文件末尾说明。
  */
@@ -21,20 +21,20 @@ const home = await vi.hoisted(async () => {
 	const { mkdtemp } = await import("node:fs/promises");
 	const { tmpdir } = await import("node:os");
 	const { join } = await import("node:path");
-	return mkdtemp(join(tmpdir(), "astravia-home-"));
+	return mkdtemp(join(tmpdir(), "centfox-home-"));
 });
 
 let previousHome: string | undefined;
 
 beforeEach(() => {
-	previousHome = process.env.ASTRAVIA_HOME;
-	process.env.ASTRAVIA_HOME = home;
+	previousHome = process.env.CENTFOX_HOME;
+	process.env.CENTFOX_HOME = home;
 	windows.length = 0;
 });
 
 afterEach(() => {
-	if (previousHome === undefined) delete process.env.ASTRAVIA_HOME;
-	else process.env.ASTRAVIA_HOME = previousHome;
+	if (previousHome === undefined) delete process.env.CENTFOX_HOME;
+	else process.env.CENTFOX_HOME = previousHome;
 	windows.length = 0;
 });
 
@@ -43,7 +43,7 @@ afterAll(async () => {
 });
 
 describe("space store instance wiring", () => {
-	it("puts the store file inside the Astravia home directory", async () => {
+	it("puts the store file inside the Centfox home directory", async () => {
 		const { getSpaceStorePath } = await import("./space-store-instance.js");
 		expect(getSpaceStorePath()).toBe(join(home, "spaces.v1.json"));
 	});

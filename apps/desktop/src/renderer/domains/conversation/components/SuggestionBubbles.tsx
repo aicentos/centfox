@@ -2,7 +2,7 @@ import {
 	focusInputEditor,
 	replaceInputSegments,
 } from "@domains/conversation/components/input-bar/editor/inputEditorHandle";
-import { SuggestionBubblesView } from "@astravia-org/theme-ui/chat";
+import { SuggestionBubblesView } from "@centfox-org/theme-ui/chat";
 import { useSuggestionBubblesModel } from "../hooks/useSuggestionBubblesModel";
 
 interface SuggestionBubblesProps {

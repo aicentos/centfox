@@ -5,7 +5,7 @@ import {
 	DialogDescription,
 	DialogHeader,
 	DialogTitle,
-} from "@astravia-org/ui";
+} from "@centfox-org/ui";
 
 export interface KnowledgeHowItWorksStepView {
 	readonly icon: string;

@@ -1,4 +1,4 @@
-import type { RuntimeHost, SessionEvent } from "@astravia/runtime-core";
+import type { RuntimeHost, SessionEvent } from "@centfox/runtime-core";
 import type {
 	AppMonitorEvent,
 	AppMonitorInputImageAttachment,

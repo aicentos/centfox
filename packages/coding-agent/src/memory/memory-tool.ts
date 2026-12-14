@@ -1,5 +1,5 @@
-import type { RuntimeToolDefinition } from "@astravia/runtime-core/kernel";
-import { ToolCallDescriptionSchema } from "@astravia/runtime-tools/coding";
+import type { RuntimeToolDefinition } from "@centfox/runtime-core/kernel";
+import { ToolCallDescriptionSchema } from "@centfox/runtime-tools/coding";
 import { type Static, Type } from "@sinclair/typebox";
 import type { MemoryScope } from "./memory-scope.js";
 import { MEMORY_TOOL_DESCRIPTION } from "./memory-tool-description.js";

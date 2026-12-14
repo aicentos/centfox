@@ -5,9 +5,9 @@ import type {
 	HookDispatchOutcome,
 	HookOutputEntry,
 	HookRunSummary,
-} from "@astravia/coding-agent/hooks";
-import { aggregateHookDispatchOutcomes, emptyHookDispatchOutcome } from "@astravia/coding-agent/hooks";
-import type { PluginCodingAgentHookEvent, PluginCodingAgentHookEventName } from "@astravia-org/plugin-sdk";
+} from "@centfox/coding-agent/hooks";
+import { aggregateHookDispatchOutcomes, emptyHookDispatchOutcome } from "@centfox/coding-agent/hooks";
+import type { PluginCodingAgentHookEvent, PluginCodingAgentHookEventName } from "@centfox-org/plugin-sdk";
 import { invokeDesktopPluginHook } from "./coding-agent-hook-invocation.js";
 import {
 	type DesktopPluginHookBinding,

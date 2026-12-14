@@ -13,18 +13,18 @@
 #   TEAM_ID=ABCDE12345 PROFILE_UUID=xxxx-... ./scripts/build-ios-ipa.sh
 #                                               # 已签名 IPA + manifest.plist（需付费账号）
 #
-# 产物落在 build/ios/：Astravia-ios.ipa，签名模式下多一个 manifest.plist。文件名不带版本号，
-# 因为官网和 R2 的链接都是固定的（client-mobile/Astravia-ios.ipa），发新版本不用改页面。
+# 产物落在 build/ios/：Centfox-ios.ipa，签名模式下多一个 manifest.plist。文件名不带版本号，
+# 因为官网和 R2 的链接都是固定的（client-mobile/Centfox-ios.ipa），发新版本不用改页面。
 
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
 OUT_DIR="build/ios"
-ARCHIVE="$OUT_DIR/Astravia.xcarchive"
+ARCHIVE="$OUT_DIR/Centfox.xcarchive"
 TEAM_ID="${TEAM_ID:-}"
 PROFILE_UUID="${PROFILE_UUID:-}"
-OTA_BASE="${OTA_BASE:-https://dl.astravia.dev/client-mobile}"
+OTA_BASE="${OTA_BASE:-https://dl.centfox.dev/client-mobile}"
 
 # project.yml 里的值带引号，直接用 awk 取第二列会把引号带进文件名。
 version=$(sed -nE 's/^[[:space:]]*MARKETING_VERSION:[[:space:]]*"?([^"[:space:]]+)"?.*/\1/p' project.yml | head -1)
@@ -39,7 +39,7 @@ mkdir -p "$OUT_DIR"
 echo "==> 归档 iOS Release 版 (v$version)"
 # 未签名模式显式关闭签名，否则 xcodebuild 会因为没有开发团队直接失败。
 if [[ -n "$TEAM_ID" && -n "$PROFILE_UUID" ]]; then
-	xcodebuild -project Astravia.xcodeproj -scheme Astravia \
+	xcodebuild -project Centfox.xcodeproj -scheme Centfox \
 		-configuration Release \
 		-destination 'generic/platform=iOS' \
 		-archivePath "$ARCHIVE" \
@@ -48,7 +48,7 @@ if [[ -n "$TEAM_ID" && -n "$PROFILE_UUID" ]]; then
 		CODE_SIGN_STYLE=Manual \
 		archive
 else
-	xcodebuild -project Astravia.xcodeproj -scheme Astravia \
+	xcodebuild -project Centfox.xcodeproj -scheme Centfox \
 		-configuration Release \
 		-destination 'generic/platform=iOS' \
 		-archivePath "$ARCHIVE" \
@@ -58,9 +58,9 @@ else
 		archive
 fi
 
-app="$ARCHIVE/Products/Applications/Astravia.app"
+app="$ARCHIVE/Products/Applications/Centfox.app"
 if [[ ! -d "$app" ]]; then
-	echo "归档里没有 Astravia.app，构建可能没真正产出设备版" >&2
+	echo "归档里没有 Centfox.app，构建可能没真正产出设备版" >&2
 	exit 1
 fi
 
@@ -72,12 +72,12 @@ fi
 
 # 文件名必须与官网 mobile-install.ts 的链接和 R2 对象名完全一致，否则点下载是 404。
 # 不嵌版本号是故意的：iOS 应用版本（1.0.0）与桌面版本（0.5.x）无关，嵌进去就得手工同步。
-ipa="$OUT_DIR/Astravia-ios.ipa"
+ipa="$OUT_DIR/Centfox-ios.ipa"
 rm -f "$ipa"
 staging="$OUT_DIR/Payload"
 rm -rf "$staging"
 mkdir -p "$staging"
-ditto "$app" "$staging/Astravia.app"
+ditto "$app" "$staging/Centfox.app"
 (cd "$OUT_DIR" && zip -qry "$(basename "$ipa")" Payload)
 rm -rf "$staging"
 
@@ -101,19 +101,19 @@ if [[ -n "$TEAM_ID" && -n "$PROFILE_UUID" ]]; then
 					<key>kind</key>
 					<string>software-package</string>
 					<key>url</key>
-					<string>$OTA_BASE/Astravia-ios.ipa</string>
+					<string>$OTA_BASE/Centfox-ios.ipa</string>
 				</dict>
 			</array>
 			<key>metadata</key>
 			<dict>
 				<key>bundle-identifier</key>
-				<string>com.astravia.mobile</string>
+				<string>com.centfox.mobile</string>
 				<key>bundle-version</key>
 				<string>$version</string>
 				<key>kind</key>
 				<string>software</string>
 				<key>title</key>
-				<string>Astravia</string>
+				<string>Centfox</string>
 			</dict>
 		</dict>
 	</array>
@@ -128,6 +128,6 @@ fi
 cat <<EOF
 
 接下来把产物上传到 R2 的 client-mobile/，页面上的链接才会生效：
-    $ipa  →  $OTA_BASE/Astravia-ios.ipa
+    $ipa  →  $OTA_BASE/Centfox-ios.ipa
 （`client-mobile-release` 流水线的 publish-r2 job 会自动完成这一步）
 EOF

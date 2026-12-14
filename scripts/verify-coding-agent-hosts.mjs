@@ -42,18 +42,18 @@ const platformTag = `${process.platform}-${process.arch}`;
 const compileTarget = compileTargets[platformTag];
 if (!compileTarget) throw new Error(`Unsupported host acceptance platform: ${platformTag}`);
 
-const artifactRoot = await mkdtemp(join(tmpdir(), "astravia-agent-host-acceptance-"));
-const binaryPath = join(artifactRoot, process.platform === "win32" ? "astravia.exe" : "astravia");
+const artifactRoot = await mkdtemp(join(tmpdir(), "centfox-agent-host-acceptance-"));
+const binaryPath = join(artifactRoot, process.platform === "win32" ? "centfox.exe" : "centfox");
 try {
 	await run(
-		"standalone Astravia CLI compilation",
+		"standalone Centfox CLI compilation",
 		process.execPath,
 		[compileScript, "--target", compileTarget, "--outfile", binaryPath],
 		repositoryRoot,
 	);
 	await run("IM Gateway and real Agent suite", "go", ["test", "./...", "-count=1"], imGatewayDir, {
-		ASTRAVIA_TEST_AGENT_BIN: binaryPath,
-		ASTRAVIA_TEST_PACKAGE_DIR: packageDir,
+		CENTFOX_TEST_AGENT_BIN: binaryPath,
+		CENTFOX_TEST_PACKAGE_DIR: packageDir,
 	});
 } finally {
 	await rm(artifactRoot, { force: true, recursive: true });

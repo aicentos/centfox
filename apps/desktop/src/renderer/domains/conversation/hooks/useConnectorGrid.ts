@@ -83,7 +83,7 @@ export function useConnectorGrid(open: boolean, prefetch = false): ConnectorGrid
 	useEffect(() => {
 		if (!open && !prefetch) return;
 		let cancelled = false;
-		void window.astravia.mcp
+		void window.centfox.mcp
 			.get()
 			.then((config) => {
 				if (!cancelled) setServers(config.mcpServers ?? {});

@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
-import type { NewSessionHeroProps } from "@astravia-org/theme-ui";
-import { cn } from "@astravia-org/ui";
+import type { NewSessionHeroProps } from "@centfox-org/theme-ui";
+import { cn } from "@centfox-org/ui";
 import type { JSX } from "react";
 
 const easeOut = [0.16, 1, 0.3, 1] as const;

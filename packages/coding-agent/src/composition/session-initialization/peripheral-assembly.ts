@@ -1,14 +1,14 @@
-import type { Message } from "@astravia/ai";
-import type { InitializationRollbackTask, RuntimeResourceContext } from "@astravia/runtime-core";
-import type { RuntimeConfigurationSnapshotSource } from "@astravia/runtime-core/configuration";
+import type { Message } from "@centfox/ai";
+import type { InitializationRollbackTask, RuntimeResourceContext } from "@centfox/runtime-core";
+import type { RuntimeConfigurationSnapshotSource } from "@centfox/runtime-core/configuration";
 import type {
 	AgentFeatureDefinition,
 	ModelCallContributionContext,
 	RuntimeCapabilityDefinition,
-} from "@astravia/runtime-core/kernel";
-import type { RuntimeObservationPublisher } from "@astravia/runtime-core/observation";
-import { SessionExtensionComposition, sessionExtensionObservation } from "@astravia/runtime-core/session-extensions";
-import type { McpDeferredToolController } from "@astravia/runtime-mcp";
+} from "@centfox/runtime-core/kernel";
+import type { RuntimeObservationPublisher } from "@centfox/runtime-core/observation";
+import { SessionExtensionComposition, sessionExtensionObservation } from "@centfox/runtime-core/session-extensions";
+import type { McpDeferredToolController } from "@centfox/runtime-mcp";
 import { createAgentConfigurationSessionExtension } from "../../agent-configuration/session-configuration-extension.js";
 import { createCodingAgentBackgroundWorkSessionExtension } from "../../execution/background/background-work-session-extension.js";
 import {

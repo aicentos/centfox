@@ -16,26 +16,26 @@ test("resolveWindowsSigningConfig rejects half-configured PFX credentials", () =
 
 test("resolveWindowsSigningConfig accepts PFX, store thumbprint and CI enforcement", () => {
 	const pfx = resolveWindowsSigningConfig({
-		WIN_CSC_LINK: "C:/certs/astravia.pfx",
+		WIN_CSC_LINK: "C:/certs/centfox.pfx",
 		WIN_CSC_KEY_PASSWORD: "secret",
 	});
 	assert.equal(pfx.enabled, true);
-	assert.equal(pfx.certificateFile, "C:/certs/astravia.pfx");
+	assert.equal(pfx.certificateFile, "C:/certs/centfox.pfx");
 	assert.equal(pfx.timestampUrl, "http://timestamp.digicert.com");
 
-	const store = resolveWindowsSigningConfig({ ASTRAVIA_WINDOWS_SIGN_SHA1: "ABCDEF" });
+	const store = resolveWindowsSigningConfig({ CENTFOX_WINDOWS_SIGN_SHA1: "ABCDEF" });
 	assert.equal(store.certificateSha1, "ABCDEF");
 
 	// 发布流水线：要求签名却没配凭据 → 直接失败，不产出未签名安装包。
 	assert.throws(
-		() => resolveWindowsSigningConfig({ ASTRAVIA_REQUIRE_WINDOWS_SIGNATURE: "1" }),
+		() => resolveWindowsSigningConfig({ CENTFOX_REQUIRE_WINDOWS_SIGNATURE: "1" }),
 		/docs\/deploy\/windows-code-signing\.md/,
 	);
 });
 
 test("signtool arguments carry sha256 digest, timestamp and certificate", () => {
 	const args = buildSignToolArgs({
-		file: "C:/out/Astravia.exe",
+		file: "C:/out/Centfox.exe",
 		certificatePath: "C:/cert.pfx",
 		certificatePassword: "secret",
 		timestampUrl: "http://timestamp.digicert.com",
@@ -52,23 +52,23 @@ test("signtool arguments carry sha256 digest, timestamp and certificate", () => 
 		"C:/cert.pfx",
 		"/p",
 		"secret",
-		"C:/out/Astravia.exe",
+		"C:/out/Centfox.exe",
 	]);
-	assert.deepEqual(buildVerifyArgs("signtool", "C:/out/Astravia.exe"), [
+	assert.deepEqual(buildVerifyArgs("signtool", "C:/out/Centfox.exe"), [
 		"verify",
 		"/pa",
 		"/all",
-		"C:/out/Astravia.exe",
+		"C:/out/Centfox.exe",
 	]);
 });
 
 test("osslsigncode keeps the original file readable for the signature output", () => {
 	const args = buildOsslSigncodeArgs({
-		file: "/tmp/Astravia.exe",
+		file: "/tmp/Centfox.exe",
 		certificatePath: "/tmp/cert.pfx",
 		certificatePassword: "secret",
 		timestampUrl: "http://timestamp.digicert.com",
-		signedPath: "/tmp/Astravia.exe.signed",
+		signedPath: "/tmp/Centfox.exe.signed",
 	});
 	assert.deepEqual(args, [
 		"sign",
@@ -81,9 +81,9 @@ test("osslsigncode keeps the original file readable for the signature output", (
 		"-pass",
 		"secret",
 		"-in",
-		"/tmp/Astravia.exe",
+		"/tmp/Centfox.exe",
 		"-out",
-		"/tmp/Astravia.exe.signed",
+		"/tmp/Centfox.exe.signed",
 	]);
 });
 
@@ -93,7 +93,7 @@ test("signWindowsFiles signs and then verifies every file", async () => {
 		calls.push([command, args]);
 	};
 
-	const result = await signWindowsFiles(["C:/out/versions/1.0.0/Astravia.exe", "C:/out/Astravia.exe"], {
+	const result = await signWindowsFiles(["C:/out/versions/1.0.0/Centfox.exe", "C:/out/Centfox.exe"], {
 		config: {
 			enabled: true,
 			// 用证书指纹走证书存储，避免测试依赖真实 PFX 文件。
@@ -115,6 +115,6 @@ test("signWindowsFiles signs and then verifies every file", async () => {
 });
 
 test("signWindowsFiles is a no-op when signing is disabled", async () => {
-	const result = await signWindowsFiles(["C:/out/Astravia.exe"], { config: { enabled: false } });
+	const result = await signWindowsFiles(["C:/out/Centfox.exe"], { config: { enabled: false } });
 	assert.deepEqual(result, { signed: [], skipped: "disabled" });
 });

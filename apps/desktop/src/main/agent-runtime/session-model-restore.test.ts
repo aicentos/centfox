@@ -3,11 +3,11 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Api, Model } from "@astravia/ai";
-import { createCodingAgentRuntimeSessionSelection } from "@astravia/coding-agent/composition";
-import type { CodingAgentRuntimeModelSource } from "@astravia/coding-agent/host-services";
-import { RuntimeHost } from "@astravia/runtime-core";
-import { DesktopRuntimeBackendPool } from "@astravia/runtime-desktop";
+import type { Api, Model } from "@centfox/ai";
+import { createCodingAgentRuntimeSessionSelection } from "@centfox/coding-agent/composition";
+import type { CodingAgentRuntimeModelSource } from "@centfox/coding-agent/host-services";
+import { RuntimeHost } from "@centfox/runtime-core";
+import { DesktopRuntimeBackendPool } from "@centfox/runtime-desktop";
 import { afterEach, describe, expect, it } from "vitest";
 import {
 	startOpenAiResponsesTestServer,

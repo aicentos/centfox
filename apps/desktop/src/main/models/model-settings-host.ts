@@ -56,7 +56,7 @@ export function getDesktopModelSettingsService(): ModelSettingsService {
 }
 
 /**
- * 监听 models.json 被应用外的程序改动（如 Magpie 在 Agents 页接入或断开 Astravia），
+ * 监听 models.json 被应用外的程序改动（如 Magpie 在 Agents 页接入或断开 Centfox），
  * 让运行时与设置页、模型选择器不重启就跟上。返回停止监听的函数。
  */
 export function startModelsConfigWatcher(): () => void {

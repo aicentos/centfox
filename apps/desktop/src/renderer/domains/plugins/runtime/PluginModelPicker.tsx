@@ -1,4 +1,4 @@
-import type { PluginModelPickerProps } from "@astravia-org/plugin-sdk";
+import type { PluginModelPickerProps } from "@centfox-org/plugin-sdk";
 import { ModelSelect } from "@shared/components/ModelSelect";
 import type { JSX } from "react";
 

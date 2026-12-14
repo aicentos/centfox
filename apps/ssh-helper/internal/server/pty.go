@@ -14,7 +14,7 @@ import (
 
 	"github.com/creack/pty"
 
-	"astravia-ssh-helper/internal/protocol"
+	"centfox-ssh-helper/internal/protocol"
 )
 
 // Interactive terminals are deliberately NOT modelled like proc.*.

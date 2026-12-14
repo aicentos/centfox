@@ -1,4 +1,4 @@
-import type { AssistantMessage, Tool } from "@astravia/ai";
+import type { AssistantMessage, Tool } from "@centfox/ai";
 import { Type } from "@sinclair/typebox";
 import { describe, expect, it } from "vitest";
 import { salvageTextToolCalls } from "../src/salvage-text-tool-calls.js";
@@ -39,7 +39,7 @@ function message(content: AssistantMessage["content"], stopReason: AssistantMess
 		role: "assistant",
 		content,
 		api: "openai-completions",
-		provider: "astravia-go",
+		provider: "centfox-go",
 		model: "gpt-test",
 		usage: {
 			input: 0,

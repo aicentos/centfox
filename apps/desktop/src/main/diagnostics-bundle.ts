@@ -21,7 +21,7 @@ export interface DiagnosticsBundleResult {
 
 /** 默认文件名：保存对话框的初始值，也是不给位置时的回退名字。 */
 export function diagnosticsBundleFileName(): string {
-	return `astravia-diagnostics-${nowStamp()}.zip`;
+	return `centfox-diagnostics-${nowStamp()}.zip`;
 }
 
 // 打包诊断 zip：最近日志文件（各 type 取最新若干，受总字节预算约束）+ 内存 ring

@@ -6,7 +6,7 @@ import type {
 	StoredSessionEvent,
 	TurnCompletedEvent,
 	TurnStartedEvent,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import { afterEach, describe, expect, it } from "vitest";
 import { FileConversationRepository } from "../../src/conversation/index.js";
 
@@ -17,7 +17,7 @@ afterEach(async () => {
 });
 
 async function createRepository(): Promise<{ repository: FileConversationRepository; rootDir: string }> {
-	const rootDir = await mkdtemp(join(tmpdir(), "astravia-conversation-incremental-"));
+	const rootDir = await mkdtemp(join(tmpdir(), "centfox-conversation-incremental-"));
 	temporaryRoots.push(rootDir);
 	return { repository: new FileConversationRepository({ rootDir }), rootDir };
 }

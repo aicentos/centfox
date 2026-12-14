@@ -1,4 +1,4 @@
-import type { PluginContext } from "@astravia-org/plugin-sdk";
+import type { PluginContext } from "@centfox-org/plugin-sdk";
 import {
 	CONTENT_OPERATION_CATALOG,
 	type ContentOperationCatalogEntry,

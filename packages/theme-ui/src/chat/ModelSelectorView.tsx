@@ -7,8 +7,8 @@ import type {
 	ReactNode,
 } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { cn } from "@astravia-org/ui/utils";
-import { Popover, PopoverContent, PopoverTrigger } from "@astravia-org/ui/popover";
+import { cn } from "@centfox-org/ui/utils";
+import { Popover, PopoverContent, PopoverTrigger } from "@centfox-org/ui/popover";
 import { ThemeSurface } from "../appearance/ThemeSurface";
 import { MultiplierTag } from "../shared/MultiplierTag";
 import { ProviderIcon } from "../shared/provider-icon";
@@ -28,7 +28,7 @@ export type { ModelSelectorTriggerVariant } from "./ModelSelectorTrigger";
  * 模型选择器的视图层：搜索、按 provider 分组、推理档位子菜单、云端/默认/视觉徽章。
  *
  * 纯展示——模型从哪来、选中后写到哪、文案怎么翻译，全部由调用方通过 props 决定。
- * 宿主的输入栏用它，插件（看板等）经 `@astravia-org/theme-ui/plugin-ui` 用的也是同一个，
+ * 宿主的输入栏用它，插件（看板等）经 `@centfox-org/theme-ui/plugin-ui` 用的也是同一个，
  * 两边因此不会长成两副样子。
  */
 
@@ -184,7 +184,7 @@ export interface ModelSelectorViewProps {
 	keepOpenOnSelect?: boolean;
 }
 
-/** 紧凑行：覆盖 @astravia-org/ui 默认的 px-3 py-2 text-[13px]，让模型多时列表不至于过长。 */
+/** 紧凑行：覆盖 @centfox-org/ui 默认的 px-3 py-2 text-[13px]，让模型多时列表不至于过长。 */
 const COMPACT_ITEM_CLASS = "gap-1.5 rounded-md px-2 py-1 text-xs";
 
 function normalizeSearchValue(value: string): string {

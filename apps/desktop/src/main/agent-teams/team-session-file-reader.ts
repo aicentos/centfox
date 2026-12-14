@@ -1,7 +1,7 @@
 import { dirname } from "node:path";
-import type { HistoryEntry } from "@astravia/runtime-core";
-import { type ConversationDocument, projectConversationDocumentHistory } from "@astravia/runtime-core/conversation";
-import { FileConversationRepository, resolveSessionIdFromPath } from "@astravia/runtime-node/conversation";
+import type { HistoryEntry } from "@centfox/runtime-core";
+import { type ConversationDocument, projectConversationDocumentHistory } from "@centfox/runtime-core/conversation";
+import { FileConversationRepository, resolveSessionIdFromPath } from "@centfox/runtime-node/conversation";
 
 /**
  * Reads a native Conversation directly from its JSONL file. This is deliberately

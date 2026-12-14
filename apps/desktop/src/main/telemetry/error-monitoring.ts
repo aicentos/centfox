@@ -5,18 +5,21 @@ import type { TelemetryContext } from "../../shared/telemetry.js";
 
 let initialized = false;
 
+// Centfox 默认关闭错误上报（见 telemetry/index.ts 的总开关），有 DSN 也不启用。
+const CENTFOX_ERROR_MONITORING_ENABLED = false;
+
 export function initializeMainErrorMonitoring(): void {
-	if (initialized) return;
-	const sentryDsn = readEnv("ASTRAVIA_SENTRY_DSN");
+	if (!CENTFOX_ERROR_MONITORING_ENABLED || initialized) return;
+	const sentryDsn = readEnv("CENTFOX_SENTRY_DSN");
 	if (!sentryDsn) return;
 	try {
 		Sentry.init({
 			dsn: sentryDsn,
-			environment: readEnv("ASTRAVIA_TELEMETRY_ENVIRONMENT") ?? (app.isPackaged ? "production" : "development"),
-			release: readEnv("ASTRAVIA_SENTRY_RELEASE") ?? `astravia-desktop@${app.getVersion()}`,
+			environment: readEnv("CENTFOX_TELEMETRY_ENVIRONMENT") ?? (app.isPackaged ? "production" : "development"),
+			release: readEnv("CENTFOX_SENTRY_RELEASE") ?? `centfox-desktop@${app.getVersion()}`,
 			sendDefaultPii: false,
 			attachScreenshot: false,
-			tracesSampleRate: parseSampleRate(readEnv("ASTRAVIA_SENTRY_TRACES_SAMPLE_RATE")),
+			tracesSampleRate: parseSampleRate(readEnv("CENTFOX_SENTRY_TRACES_SAMPLE_RATE")),
 			beforeBreadcrumb(breadcrumb) {
 				return {
 					...breadcrumb,

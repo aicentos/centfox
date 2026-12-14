@@ -3,7 +3,7 @@ import type {
 	BatchTaskGridLabels,
 	BatchTaskProjectActionsLabels,
 	BatchTaskProjectHeaderLabels,
-} from "@astravia-org/theme-ui/batch-tasks";
+} from "@centfox-org/theme-ui/batch-tasks";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 

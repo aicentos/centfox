@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { ProviderCallObservation } from "@astravia/ai/testing";
+import type { ProviderCallObservation } from "@centfox/ai/testing";
 import { afterEach, describe, expect, it } from "vitest";
 import { ApplicationCacheService } from "../cache/application-cache-service.js";
 import { createDesktopProviderObservationRuntime, NdjsonProviderObservationSink } from "./provider-observation.js";
@@ -16,11 +16,11 @@ describe("Desktop provider observation runtime", () => {
 	it("is disabled outside UI verification and without an explicit run id", () => {
 		expect(
 			createDesktopProviderObservationRuntime({
-				environment: { ASTRAVIA_PROVIDER_OBSERVATION_RUN_ID: "experiment-1" },
+				environment: { CENTFOX_PROVIDER_OBSERVATION_RUN_ID: "experiment-1" },
 			}),
 		).toBeUndefined();
 		expect(
-			createDesktopProviderObservationRuntime({ environment: { ASTRAVIA_UI_VERIFICATION: "1" } }),
+			createDesktopProviderObservationRuntime({ environment: { CENTFOX_UI_VERIFICATION: "1" } }),
 		).toBeUndefined();
 	});
 
@@ -30,9 +30,9 @@ describe("Desktop provider observation runtime", () => {
 		const runtime = createDesktopProviderObservationRuntime({
 			cacheService,
 			environment: {
-				ASTRAVIA_UI_VERIFICATION: "1",
-				ASTRAVIA_PROVIDER_OBSERVATION_RUN_ID: "cache-run_1",
-				ASTRAVIA_PROVIDER_OBSERVATION_CAPTURE: "payload",
+				CENTFOX_UI_VERIFICATION: "1",
+				CENTFOX_PROVIDER_OBSERVATION_RUN_ID: "cache-run_1",
+				CENTFOX_PROVIDER_OBSERVATION_CAPTURE: "payload",
 			},
 		});
 
@@ -42,11 +42,11 @@ describe("Desktop provider observation runtime", () => {
 			createDesktopProviderObservationRuntime({
 				cacheService,
 				environment: {
-					ASTRAVIA_UI_VERIFICATION: "1",
-					ASTRAVIA_PROVIDER_OBSERVATION_RUN_ID: "invalid/path",
+					CENTFOX_UI_VERIFICATION: "1",
+					CENTFOX_PROVIDER_OBSERVATION_RUN_ID: "invalid/path",
 				},
 			}),
-		).toThrow("ASTRAVIA_PROVIDER_OBSERVATION_RUN_ID");
+		).toThrow("CENTFOX_PROVIDER_OBSERVATION_RUN_ID");
 	});
 
 	it("serializes concurrent observations as complete NDJSON records", async () => {
@@ -68,7 +68,7 @@ describe("Desktop provider observation runtime", () => {
 });
 
 async function createTemporaryRoot(): Promise<string> {
-	const root = await mkdtemp(join(tmpdir(), "astravia-provider-observation-test-"));
+	const root = await mkdtemp(join(tmpdir(), "centfox-provider-observation-test-"));
 	temporaryRoots.push(root);
 	return root;
 }

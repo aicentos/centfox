@@ -1,5 +1,5 @@
-import type { EcosystemHookRuntime } from "@astravia/ecosystem-adapter";
-import type { TurnObserver } from "@astravia/runtime-core/kernel";
+import type { EcosystemHookRuntime } from "@centfox/ecosystem-adapter";
+import type { TurnObserver } from "@centfox/runtime-core/kernel";
 
 export function createEcosystemHookTurnObserver(
 	hookRuntime: Pick<EcosystemHookRuntime, "finishCurrentTurn">,

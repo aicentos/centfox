@@ -24,7 +24,7 @@ describe("createOfficialBatchTasksApi", () => {
 		};
 		Object.defineProperty(globalThis, "window", {
 			configurable: true,
-			value: { astravia: { plugins: { internalCapabilities: { batchTasks } } } },
+			value: { centfox: { plugins: { internalCapabilities: { batchTasks } } } },
 		});
 		const assertOfficial = vi.fn();
 		const api = createOfficialBatchTasksApi(assertOfficial, "capability-session");

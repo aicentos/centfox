@@ -1,10 +1,10 @@
-import type { RuntimeDocumentParticipant } from "@astravia/runtime-core";
-import type { ContinuationPolicyContext } from "@astravia/runtime-core/kernel";
+import type { RuntimeDocumentParticipant } from "@centfox/runtime-core";
+import type { ContinuationPolicyContext } from "@centfox/runtime-core/kernel";
 import {
 	defineSessionExtensionService,
 	type SessionExtensionDefinition,
 	sessionExtensionObservation,
-} from "@astravia/runtime-core/session-extensions";
+} from "@centfox/runtime-core/session-extensions";
 import type { ConversationScenario } from "../../profiles/index.js";
 import { type CodingAgentToolActivation, selectCodingAgentToolRegistrations } from "../../runtime-contracts/index.js";
 import type { CodingAgentGoalSnapshot } from "./contracts.js";

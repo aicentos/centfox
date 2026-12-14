@@ -1,8 +1,8 @@
 import { useAgentAvatarResolver } from "@shared/agent-teams/agent-avatar";
-import type { AgentProfile } from "@astravia/agent-team";
-import { AgentAvatarView } from "@astravia-org/theme-ui/chat";
+import type { AgentProfile } from "@centfox/agent-team";
+import { AgentAvatarView } from "@centfox-org/theme-ui/chat";
 import { motion, useReducedMotion } from "motion/react";
-import { useWindowActive } from "@astravia-org/theme-ui/shared";
+import { useWindowActive } from "@centfox-org/theme-ui/shared";
 
 /** 头像沿一段弧线排开：直径 36 的头像每隔 30 放一枚，故意留 6px 交叠。 */
 const AVATAR = 36;

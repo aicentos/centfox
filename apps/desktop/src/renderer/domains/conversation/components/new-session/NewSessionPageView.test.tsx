@@ -7,14 +7,14 @@ import { render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@astravia-org/theme-ui/chat/NewSessionPageLayoutView", () => ({
+vi.mock("@centfox-org/theme-ui/chat/NewSessionPageLayoutView", () => ({
 	// 只关心背景槽：其余槽位在这里无关，不渲染也就不会拉起整棵输入栏。
 	NewSessionPageLayoutView: ({ background }: { background?: ReactNode }) => (
 		<div data-testid="background-slot">{background}</div>
 	),
 }));
 
-vi.mock("@astravia-org/theme-sdk", () => ({
+vi.mock("@centfox-org/theme-sdk", () => ({
 	useThemeComponent: () => () => null,
 }));
 
@@ -66,13 +66,13 @@ vi.mock("./useSlotWidth", () => ({
 // 纹理自身画什么由 NewSessionBackground.test.tsx 负责；这里只复刻「选『无』就什么都不画」。
 vi.mock("./NewSessionBackground", () => ({
 	NewSessionBackground: () =>
-		window.localStorage.getItem("astravia-new-session-texture") === "none" ? null : (
+		window.localStorage.getItem("centfox-new-session-texture") === "none" ? null : (
 			<div data-testid="texture-layer" />
 		),
 }));
 
-const TEXTURE_KEY = "astravia-new-session-texture";
-const CHAT_BACKGROUND_KEY = "astravia-chat-background";
+const TEXTURE_KEY = "centfox-new-session-texture";
+const CHAT_BACKGROUND_KEY = "centfox-chat-background";
 
 /** atom 的初值在模块加载时就读走了 localStorage，所以每次都要先写值再重新 import。 */
 async function renderPage() {

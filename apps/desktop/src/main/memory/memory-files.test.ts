@@ -7,7 +7,7 @@ import { readMemoryFiles, resolveMemoryFilePaths, resolveMemoryScopePath, writeM
 const roots: string[] = [];
 
 function createTempDir(): string {
-	const root = mkdtempSync(join(tmpdir(), "astravia-memory-"));
+	const root = mkdtempSync(join(tmpdir(), "centfox-memory-"));
 	roots.push(root);
 	return root;
 }

@@ -18,16 +18,16 @@ import { getStoredFont, type UiFontFamily } from "../theme/ui-font";
 // ─── i18n ───
 // 初值取主进程同步暴露的语言状态（preference + 解析后 language）。
 // 切换写主进程，见 useLanguage。
-const initialState = typeof window !== "undefined" ? window.astravia?.i18n?.initialState : undefined;
+const initialState = typeof window !== "undefined" ? window.centfox?.i18n?.initialState : undefined;
 const initialPreference: LanguagePreference = isLanguagePreference(initialState?.preference)
 	? initialState.preference
-	: isLanguagePreference(typeof window !== "undefined" ? window.astravia?.i18n?.initialLanguagePreference : undefined)
-		? (window.astravia!.i18n.initialLanguagePreference as LanguagePreference)
+	: isLanguagePreference(typeof window !== "undefined" ? window.centfox?.i18n?.initialLanguagePreference : undefined)
+		? (window.centfox!.i18n.initialLanguagePreference as LanguagePreference)
 		: DEFAULT_LANGUAGE_PREFERENCE;
 const initialResolved: AppLanguage = isSupportedLanguage(initialState?.language)
 	? initialState.language
-	: isSupportedLanguage(typeof window !== "undefined" ? window.astravia?.i18n?.initialLanguage : undefined)
-		? (window.astravia!.i18n.initialLanguage as AppLanguage)
+	: isSupportedLanguage(typeof window !== "undefined" ? window.centfox?.i18n?.initialLanguage : undefined)
+		? (window.centfox!.i18n.initialLanguage as AppLanguage)
 		: DEFAULT_LANGUAGE;
 
 /** 用户语言偏好（含 system）；设置/引导页选中态。 */
@@ -90,10 +90,10 @@ export type SettingsTab =
 // ─── Theme ───
 
 export type ThemeMode = "light" | "dark" | "auto";
-export const themeModeAtom = atom<ThemeMode>((localStorage.getItem("astravia-theme") as ThemeMode) || "dark");
+export const themeModeAtom = atom<ThemeMode>((localStorage.getItem("centfox-theme") as ThemeMode) || "dark");
 export const resolvedThemeAtom = atom<"light" | "dark">("dark");
 export const themeNameAtom = atom<string>(
-	resolveThemeId(localStorage.getItem("astravia-color-theme") || DEFAULT_THEME_ID),
+	resolveThemeId(localStorage.getItem("centfox-color-theme") || DEFAULT_THEME_ID),
 );
 export type { CursorStyle };
 export const cursorStyleAtom = atom<CursorStyle>(getStoredCursorStyle());
@@ -109,8 +109,8 @@ export type { NewSessionTextureId };
 /** 新会话页背后当前铺着哪层纹理。 */
 export const newSessionTextureAtom = atom<NewSessionTextureId>(getStoredNewSessionTextureId());
 
-/** 新会话页问候语末尾的「给 Astravia 点 Star」是否显示；默认显示，关了记住。 */
-const GITHUB_STAR_STORAGE_KEY = "astravia-new-session-github-star";
+/** 新会话页问候语末尾的「给 Centfox 点 Star」是否显示；默认显示，关了记住。 */
+const GITHUB_STAR_STORAGE_KEY = "centfox-new-session-github-star";
 // 非浏览器环境（node 里的纯逻辑测试）没有 localStorage：默认显示，不让导入阶段就抛。
 const githubStarVisibleAtom = atom<boolean>(
 	typeof localStorage === "undefined" ? true : localStorage.getItem(GITHUB_STAR_STORAGE_KEY) !== "off",

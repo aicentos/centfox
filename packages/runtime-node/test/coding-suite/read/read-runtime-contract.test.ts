@@ -4,9 +4,9 @@ import { join } from "node:path";
 import {
 	RuntimeConfigurationCenter,
 	RuntimeConfigurationSnapshotCoordinator,
-} from "@astravia/runtime-core/configuration";
-import type { RuntimeSnapshotAcquireContext } from "@astravia/runtime-core/kernel";
-import { CODING_IMAGE_CONFIGURATION } from "@astravia/runtime-tools";
+} from "@centfox/runtime-core/configuration";
+import type { RuntimeSnapshotAcquireContext } from "@centfox/runtime-core/kernel";
+import { CODING_IMAGE_CONFIGURATION } from "@centfox/runtime-tools";
 import { PhotonImage, resize, SamplingFilter } from "@silvia-odwyer/photon-node";
 import { describe, expect, it } from "vitest";
 import { createReadTool, createReadToolRegistration, type ImageResizeOptions } from "../../../src/coding/index.js";
@@ -152,7 +152,7 @@ describe("read runtime boundaries", () => {
 	});
 
 	it("reads a PDF through the injected text reader instead of refusing it as binary", async () => {
-		const directory = await mkdtemp(join(tmpdir(), "astravia-read-pdf-"));
+		const directory = await mkdtemp(join(tmpdir(), "centfox-read-pdf-"));
 		const pdfPath = join(directory, "paper.pdf");
 		// 真的 PDF 头，足够让扩展名与内容都长得像二进制；能不能读由注入的端口决定。
 		await writeFile(pdfPath, Buffer.from("%PDF-1.7\n%\u0000\u0000\u0000\u0000\n", "latin1"));
@@ -183,7 +183,7 @@ describe("read runtime boundaries", () => {
 	});
 
 	it("still refuses a PDF as binary when no text reader is injected", async () => {
-		const directory = await mkdtemp(join(tmpdir(), "astravia-read-pdf-fallback-"));
+		const directory = await mkdtemp(join(tmpdir(), "centfox-read-pdf-fallback-"));
 		const pdfPath = join(directory, "paper.pdf");
 		await writeFile(pdfPath, Buffer.from("%PDF-1.7\n%\u0000\u0000\u0000\u0000\n", "latin1"));
 		try {
@@ -206,7 +206,7 @@ describe("read runtime boundaries", () => {
 	it(
 		"resizes a real 3840x2160 JPEG through the production read path",
 		async () => {
-			const directory = await mkdtemp(join(tmpdir(), "astravia-read-large-image-"));
+			const directory = await mkdtemp(join(tmpdir(), "centfox-read-large-image-"));
 			const imagePath = join(directory, "large.jpg");
 			const source = PhotonImage.new_from_byteslice(
 				Buffer.from(

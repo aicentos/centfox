@@ -6,19 +6,19 @@ import {
 	listPluginManifestResources,
 	parsePluginManifest,
 	type PluginManifest,
-} from "@astravia-org/plugin-sdk/manifest";
+} from "@centfox-org/plugin-sdk/manifest";
 import { watch } from "chokidar";
 import { createServer, isCSSRequest, type ViteDevServer } from "vite";
-import { ASTRAVIA_PLUGIN_DEV_ENTRY_ID } from "./dev-vite-plugins.js";
+import { CENTFOX_PLUGIN_DEV_ENTRY_ID } from "./dev-vite-plugins.js";
 import {
-	emitAstraviaPluginDevEvent,
-	setAstraviaPluginDevEventListener,
-	type AstraviaPluginDevEvent,
-	ASTRAVIA_PLUGIN_DEV_PROTOCOL_VERSION,
+	emitCentfoxPluginDevEvent,
+	setCentfoxPluginDevEventListener,
+	type CentfoxPluginDevEvent,
+	CENTFOX_PLUGIN_DEV_PROTOCOL_VERSION,
 } from "./dev-events.js";
 import { hasOpaqueResourceQuery } from "./request-query.js";
 
-export interface AstraviaPluginDevServer {
+export interface CentfoxPluginDevServer {
 	pluginId: string;
 	entryUrl: string;
 	origin: string;
@@ -26,8 +26,8 @@ export interface AstraviaPluginDevServer {
 }
 
 function debugDevServer(message: string): void {
-	if (process.env.ASTRAVIA_PLUGIN_DEV_DEBUG === "1") {
-		process.stderr.write(`[astravia-plugin dev] ${message}\n`);
+	if (process.env.CENTFOX_PLUGIN_DEV_DEBUG === "1") {
+		process.stderr.write(`[centfox-plugin dev] ${message}\n`);
 	}
 }
 
@@ -103,8 +103,8 @@ function resolveViteConfigFile(rootDir: string): string | undefined {
 }
 
 function assertDevPluginsConfigured(server: ViteDevServer): void {
-	if (!server.config.plugins.some((plugin) => plugin.name === "astravia-plugin-dev-runtime")) {
-		throw new Error("Vite config must include astraviaPluginFederation() to enable the plugin development runtime");
+	if (!server.config.plugins.some((plugin) => plugin.name === "centfox-plugin-dev-runtime")) {
+		throw new Error("Vite config must include centfoxPluginFederation() to enable the plugin development runtime");
 	}
 }
 
@@ -118,7 +118,7 @@ async function assertDevEntryAvailable(entryUrl: string): Promise<void> {
 
 async function assertDevModuleGraphAvailable(server: ViteDevServer, rootDir: string): Promise<void> {
 	const environment = server.environments.client;
-	const pendingUrls = [ASTRAVIA_PLUGIN_DEV_ENTRY_ID];
+	const pendingUrls = [CENTFOX_PLUGIN_DEV_ENTRY_ID];
 	const transformedUrls = new Set<string>();
 	while (pendingUrls.length > 0) {
 		const moduleUrl = pendingUrls.pop();
@@ -149,12 +149,12 @@ async function assertDevModuleGraphAvailable(server: ViteDevServer, rootDir: str
 	debugDevServer(`transformed ${transformedUrls.size} plugin modules`);
 }
 
-export async function startAstraviaPluginDevServer(
+export async function startCentfoxPluginDevServer(
 	rootDir: string,
-	onEvent: (event: AstraviaPluginDevEvent) => void,
-): Promise<AstraviaPluginDevServer> {
-	process.env.ASTRAVIA_PLUGIN_DEV_SERVER = "1";
-	setAstraviaPluginDevEventListener(onEvent);
+	onEvent: (event: CentfoxPluginDevEvent) => void,
+): Promise<CentfoxPluginDevServer> {
+	process.env.CENTFOX_PLUGIN_DEV_SERVER = "1";
+	setCentfoxPluginDevEventListener(onEvent);
 
 	let manifest = await readManifest(rootDir);
 	let watchedResourceRoots = await collectWatchedResourceRoots(rootDir, manifest);
@@ -180,7 +180,7 @@ export async function startAstraviaPluginDevServer(
 	let refreshTimer: ReturnType<typeof setTimeout> | undefined;
 	const resourceWatcher = watch(watchedResourceRoots, { ignoreInitial: true });
 	resourceWatcher.on("error", (error) => {
-		emitAstraviaPluginDevEvent({
+		emitCentfoxPluginDevEvent({
 			type: "error",
 			pluginId: manifest.id,
 			message: error instanceof Error ? error.message : String(error),
@@ -201,14 +201,14 @@ export async function startAstraviaPluginDevServer(
 						resourceWatcher.add(nextWatchedResourceRoots);
 						watchedResourceRoots = nextWatchedResourceRoots;
 					}
-					emitAstraviaPluginDevEvent({
+					emitCentfoxPluginDevEvent({
 						type: "update",
 						pluginId: manifest.id,
 						reason: "resource",
 						path: relative(rootDir, absolutePath).replaceAll("\\", "/"),
 					});
 				} catch (error) {
-					emitAstraviaPluginDevEvent({
+					emitCentfoxPluginDevEvent({
 						type: "error",
 						pluginId: manifest.id,
 						message: error instanceof Error ? error.message : String(error),
@@ -234,13 +234,13 @@ export async function startAstraviaPluginDevServer(
 		debugDevServer("plugin entry ready");
 	} catch (error) {
 		if (refreshTimer) clearTimeout(refreshTimer);
-		setAstraviaPluginDevEventListener(undefined);
+		setCentfoxPluginDevEventListener(undefined);
 		await Promise.all([resourceWatcher.close(), server.close()]);
 		throw error;
 	}
-	const readyEvent: AstraviaPluginDevEvent = {
+	const readyEvent: CentfoxPluginDevEvent = {
 		type: "ready",
-		protocolVersion: ASTRAVIA_PLUGIN_DEV_PROTOCOL_VERSION,
+		protocolVersion: CENTFOX_PLUGIN_DEV_PROTOCOL_VERSION,
 		pluginId: manifest.id,
 		entryUrl,
 		origin,
@@ -253,7 +253,7 @@ export async function startAstraviaPluginDevServer(
 		origin,
 		async close() {
 			if (refreshTimer) clearTimeout(refreshTimer);
-			setAstraviaPluginDevEventListener(undefined);
+			setCentfoxPluginDevEventListener(undefined);
 			await Promise.all([resourceWatcher.close(), server.close()]);
 		},
 	};

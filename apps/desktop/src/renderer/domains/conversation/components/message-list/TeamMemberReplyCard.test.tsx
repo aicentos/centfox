@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import type * as ThemeChat from "@astravia-org/theme-ui/chat";
+import type * as ThemeChat from "@centfox-org/theme-ui/chat";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ChatTimelineEventViewModel } from "@shared/store/atoms";
@@ -28,7 +28,7 @@ vi.mock("react-i18next", () => ({
 }));
 
 const view = vi.hoisted(() => ({ props: undefined as Record<string, unknown> | undefined }));
-vi.mock("@astravia-org/theme-ui/chat/TeamMemberReplyCardView", async (importOriginal) => {
+vi.mock("@centfox-org/theme-ui/chat/TeamMemberReplyCardView", async (importOriginal) => {
 	const actual = await importOriginal<typeof ThemeChat>();
 	return {
 		...actual,

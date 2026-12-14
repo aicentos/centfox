@@ -1,4 +1,4 @@
-import type { SubagentSnapshot } from "@astravia/runtime-subagents";
+import type { SubagentSnapshot } from "@centfox/runtime-subagents";
 
 export interface CodingAgentSubagentTodoProgress {
 	readonly done: number;

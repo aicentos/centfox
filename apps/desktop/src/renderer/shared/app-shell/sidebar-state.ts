@@ -1,4 +1,4 @@
-import type { PluginSidebarState } from "@astravia-org/plugin-sdk";
+import type { PluginSidebarState } from "@centfox-org/plugin-sdk";
 import { SIDEBAR_NARROW_BREAKPOINT, useNarrowScreen } from "@shared/hooks/useNarrowScreen";
 import { sidebarCollapsedAtom, sidebarWidthAtom } from "@shared/store/atoms";
 import { getDefaultStore, useAtomValue } from "jotai";

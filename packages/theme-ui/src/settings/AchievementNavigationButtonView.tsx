@@ -1,6 +1,6 @@
 import type { JSX } from "react";
-import { Button } from "@astravia-org/ui";
-import { cn } from "@astravia-org/ui";
+import { Button } from "@centfox-org/ui";
+import { cn } from "@centfox-org/ui";
 
 export interface AchievementNavigationAssets {
 	readonly activeBackground: string;

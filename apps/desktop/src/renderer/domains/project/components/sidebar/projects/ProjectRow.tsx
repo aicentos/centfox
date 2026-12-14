@@ -1,5 +1,5 @@
 import type { Project, ProjectType } from "@shared/store/atoms";
-import { ProjectRowView } from "@astravia-org/theme-ui/project";
+import { ProjectRowView } from "@centfox-org/theme-ui/project";
 import { useProjectRowModel } from "../../../hooks/useProjectRowModel";
 
 interface ProjectRowProps {

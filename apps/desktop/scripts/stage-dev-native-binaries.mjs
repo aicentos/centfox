@@ -15,7 +15,7 @@
  * - `--sandbox-release`：下载 CI 用的那个固定版本沙盒发布包（推荐；tag / commit / SHA-256
  *   直接从 `.github/actions/prepare-windows-sandbox/action.yml` 读，避免第二份真相）；
  * - `--from <resources 目录>`：从一个已安装版本里取；
- * - 默认：在 `%LOCALAPPDATA%\Astravia\versions` 里找最高版本。
+ * - 默认：在 `%LOCALAPPDATA%\Centfox\versions` 里找最高版本。
  *
  * 注意：`cargo build -p codex-windows-sandbox --bins` 在当前 codex 上**不再产出**
  * `codex-windows-sandbox-host.exe`（只剩 setup / command-runner / managed-deny-probe）。
@@ -112,7 +112,7 @@ async function download(url, destination) {
 export async function stageSandboxFromRelease({ repoRoot, dryRun = false, log = console.log }) {
 	const pins = readSandboxReleasePins(repoRoot);
 	const url = `https://github.com/${pins.repository}/releases/download/${pins.tag}/${pins.archive}`;
-	const workDir = join(tmpdir(), "astravia-sandbox-release");
+	const workDir = join(tmpdir(), "centfox-sandbox-release");
 	const archivePath = join(workDir, pins.archive);
 	const extractDir = join(workDir, "extracted");
 
@@ -176,11 +176,11 @@ export async function stageSandboxFromRelease({ repoRoot, dryRun = false, log = 
 	return { capabilities, staged };
 }
 
-/** 从 `%LOCALAPPDATA%\Astravia\versions\<最高版本>` 里挑一个带 resources 的目录。 */
+/** 从 `%LOCALAPPDATA%\Centfox\versions\<最高版本>` 里挑一个带 resources 的目录。 */
 function findInstalledVersionDirs(env = process.env) {
 	const base =
-		env.ASTRAVIA_INSTALL_ROOT ??
-		join(env.LOCALAPPDATA ?? join(homedir(), "AppData", "Local"), "Astravia", "versions");
+		env.CENTFOX_INSTALL_ROOT ??
+		join(env.LOCALAPPDATA ?? join(homedir(), "AppData", "Local"), "Centfox", "versions");
 	if (!existsSync(base)) return [];
 	return readdirSync(base)
 		.map((name) => ({ name, path: join(base, name) }))
@@ -250,7 +250,7 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].replaceAll("\\",
 		const candidates = from ? [from] : findInstalledVersionDirs();
 		if (candidates.length === 0) {
 			console.error(
-				"[stage-native] 找不到已安装的 Astravia 版本目录。用 --from 指定 resources 目录，或用 --sandbox-release 下载沙盒发布包。",
+				"[stage-native] 找不到已安装的 Centfox 版本目录。用 --from 指定 resources 目录，或用 --sandbox-release 下载沙盒发布包。",
 			);
 			process.exit(1);
 		}

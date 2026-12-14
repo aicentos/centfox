@@ -4,18 +4,18 @@ import type { DesktopApi } from "../api.js";
 import { onIpcEvent } from "./helper.js";
 
 const CHANNELS = {
-	EXPORT: "astravia:project:export",
-	IMPORT: "astravia:project:import",
-	CLONE: "astravia:project:clone",
-	CANCEL_CLONE: "astravia:project:clone-cancel",
-	READ_META: "astravia:project:read-meta",
-	LIST: "astravia:projects:list",
-	CREATE: "astravia:projects:create",
-	OPEN: "astravia:projects:open",
-	RENAME: "astravia:projects:rename",
-	ARCHIVE: "astravia:projects:archive",
-	UNARCHIVE: "astravia:projects:unarchive",
-	REMOVE: "astravia:projects:remove",
+	EXPORT: "centfox:project:export",
+	IMPORT: "centfox:project:import",
+	CLONE: "centfox:project:clone",
+	CANCEL_CLONE: "centfox:project:clone-cancel",
+	READ_META: "centfox:project:read-meta",
+	LIST: "centfox:projects:list",
+	CREATE: "centfox:projects:create",
+	OPEN: "centfox:projects:open",
+	RENAME: "centfox:projects:rename",
+	ARCHIVE: "centfox:projects:archive",
+	UNARCHIVE: "centfox:projects:unarchive",
+	REMOVE: "centfox:projects:remove",
 } as const;
 
 export function createProjectApi(ipc: IpcRenderer): Pick<DesktopApi, "project"> {

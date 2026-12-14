@@ -23,10 +23,10 @@ describe("Node shell runtime", () => {
 		expect(() =>
 			resolveNodeShell({
 				customShellPath: "C:/missing/bash.exe",
-				settingsPath: "C:/astravia/settings.json",
+				settingsPath: "C:/centfox/settings.json",
 				fileExists: () => false,
 			}),
-		).toThrow("Please update shellPath in C:/astravia/settings.json");
+		).toThrow("Please update shellPath in C:/centfox/settings.json");
 	});
 
 	it("rejects a WSL launcher as a shell", () => {
@@ -66,7 +66,7 @@ describe("Node shell runtime", () => {
 	});
 
 	it("prepends the managed bin directory exactly once", () => {
-		const binDirectory = process.platform === "win32" ? "C:/astravia/bin" : "/astravia/bin";
+		const binDirectory = process.platform === "win32" ? "C:/centfox/bin" : "/centfox/bin";
 		const initialPath =
 			process.platform === "win32"
 				? ["C:/Windows", "C:/tools"].join(delimiter)

@@ -9,7 +9,7 @@ import type {
 	StopReason,
 	TextContent,
 	UserMessage,
-} from "@astravia/ai";
+} from "@centfox/ai";
 import type {
 	ContextCompositionReport,
 	ContextCompositionSectionInput,

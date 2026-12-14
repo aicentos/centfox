@@ -1,4 +1,4 @@
-import { PluginMediaError } from "@astravia-org/plugin-sdk";
+import { PluginMediaError } from "@centfox-org/plugin-sdk";
 import type {
 	ContentAsset,
 	ContentNode,

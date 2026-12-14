@@ -1,4 +1,4 @@
-import type { ImageContent, TextContent } from "@astravia/ai";
+import type { ImageContent, TextContent } from "@centfox/ai";
 import type {
 	CodingAgentNewSessionOptions,
 	CodingAgentSession,

@@ -2,7 +2,7 @@
 
 ## 状态
 
-已接受，已实施。Windows 上 askpass 改为 Go 编译的 `astravia-ssh-askpass.exe`，回传通道改为
+已接受，已实施。Windows 上 askpass 改为 Go 编译的 `centfox-ssh-askpass.exe`，回传通道改为
 TCP loopback；`resolveEnv` → `connection` → `getSshConnection` 链路随之异步化。核心验证：
 ssh-transport 类型检查、desktop lint、askpass TCP 回传与二进制定位测试均通过；Windows 实机
 密码认证需在下次 Windows 构建上验证。
@@ -38,16 +38,16 @@ Permission denied, please try again.   （连报三次）
 ssh 子进程能继承真实 tty，OpenSSH 的密码提示直接显示在终端，用户原地输入——**codex
 完全不注入 `SSH_ASKPASS`**（全库 grep 无结果）。
 
-这解释了 codex 为什么密码认证可用，也说明**它的方式无法照搬**：Astravia 是 Electron
+这解释了 codex 为什么密码认证可用，也说明**它的方式无法照搬**：Centfox 是 Electron
 桌面应用，`spawn` 出的 ssh 子进程没有 tty，OpenSSH 的密码提示（读 `/dev/tty` / conin，
-不读重定向的 stdin）拿不到，只能走 `SSH_ASKPASS`。所以 Astravia 的 askpass 方向是对的，
+不读重定向的 stdin）拿不到，只能走 `SSH_ASKPASS`。所以 Centfox 的 askpass 方向是对的，
 错的是 Windows 上 askpass 的「载体」和「回传通道」两处平台假设。
 
 ## 决策
 
 在 Windows 上补齐 askpass 的两处平台实现，macOS/Linux 路径保持不变：
 
-1. **askpass 载体改为真正的 PE 可执行文件**：新增一个 Go 写的 `astravia-askpass.exe`
+1. **askpass 载体改为真正的 PE 可执行文件**：新增一个 Go 写的 `centfox-askpass.exe`
    （`apps/ssh-askpass`），复用仓库已有的 Go 工具链与静态编译先例（`apps/ssh-helper`、
    `apps/im-gateway`）。它只做一件事：读 argv 里的提示文本与环境变量里的 socket 地址、
    token、hostId，连接主进程回传通道，把答案写到 stdout，按答案退出 0/1。Windows 上
@@ -60,7 +60,7 @@ ssh 子进程能继承真实 tty，OpenSSH 的密码提示直接显示在终端�
    但拿不到 token 的进程依然无法通过校验，安全强度与 unix socket 场景等价。
 
 3. **构建与分发**：`apps/ssh-askpass` 提供 `make cross-build`，产出
-   `dist/windows-amd64/astravia-askpass.exe`；desktop 打包脚本在 Windows 目标下把该 exe
+   `dist/windows-amd64/centfox-askpass.exe`；desktop 打包脚本在 Windows 目标下把该 exe
    收进 `resources/build/askpass/`。`resolveAskpassBinary` 按「打包资源路径 → dev 构建产物」
    的顺序解析，解析不到时 Windows 上退回 `undefined`（不注入 askpass），此时密码认证
    会失败并带着 ssh 自己的报错，与现在 macOS 上 askpass 准备失败的行为一致。

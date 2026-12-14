@@ -1,6 +1,6 @@
-import type { ThinkingLevel } from "@astravia/agent-core";
-import type { Api, Model } from "@astravia/ai";
-import type { PromptRequest, RuntimeSessionInputQueueMode } from "@astravia/runtime-core";
+import type { ThinkingLevel } from "@centfox/agent-core";
+import type { Api, Model } from "@centfox/ai";
+import type { PromptRequest, RuntimeSessionInputQueueMode } from "@centfox/runtime-core";
 import {
 	CODING_AGENT_BACKGROUND_TASK_KILL,
 	CODING_AGENT_BACKGROUND_TASKS_CLEAR_FINISHED,

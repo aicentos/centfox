@@ -1,4 +1,4 @@
-import { definePlugin } from "@astravia-org/plugin-sdk";
+import { definePlugin } from "@centfox-org/plugin-sdk";
 import "./style.css";
 import { releaseHostApis, setHostApis, useOpenInAppAction } from "./OpenInApp";
 

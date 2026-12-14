@@ -3,8 +3,8 @@ import {
 	InMemoryRuntimeSessionValueIndex,
 	type RuntimeMessageEnvelope,
 	type RuntimeResourceContext,
-} from "@astravia/runtime-core";
-import type { SessionContextRecord } from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core";
+import type { SessionContextRecord } from "@centfox/runtime-core/kernel";
 import { describe, expect, it, vi } from "vitest";
 import type {
 	CodingAgentSessionHookController,

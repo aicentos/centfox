@@ -1,8 +1,8 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import type { AssistantMessage, Message, StopReason } from "@astravia/ai";
-import { createCodingAgentRuntimeSessionSelection } from "@astravia/coding-agent/composition";
-import type { RuntimeHost, SessionExecutionMode } from "@astravia/runtime-core";
+import type { AssistantMessage, Message, StopReason } from "@centfox/ai";
+import { createCodingAgentRuntimeSessionSelection } from "@centfox/coding-agent/composition";
+import type { RuntimeHost, SessionExecutionMode } from "@centfox/runtime-core";
 import { monitorRuntimeSession, recordBatchRunStarted } from "../app-monitor/app-monitor-service.js";
 import { resolveExecutionMode } from "../execution-mode.js";
 import { readDesktopConfig } from "../ipc/fs.js";
@@ -490,7 +490,7 @@ async function runTaskInner(
 			sessionId = existingSessionId;
 			sessionPath = existingSessionPath;
 		} else {
-			const sessionDir = join(project.id, ".astravia", "sessions");
+			const sessionDir = join(project.id, ".centfox", "sessions");
 			const taskSystemPrompt = buildTaskSystemPrompt(task);
 			// 为本任务准备私有临时目录。三套环境变量同时设：
 			// TMPDIR 覆盖 macOS / Linux，TEMP + TMP 覆盖 Windows，

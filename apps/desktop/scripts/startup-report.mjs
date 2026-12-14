@@ -4,7 +4,7 @@
  *
  * 用途（Windows「启动后无响应 / 闪退」、切会话慢）：
  *   node apps/desktop/scripts/startup-report.mjs
- *   node apps/desktop/scripts/startup-report.mjs --dir "%USERPROFILE%\.astravia\desktop-app\logs\main"
+ *   node apps/desktop/scripts/startup-report.mjs --dir "%USERPROFILE%\.centfox\desktop-app\logs\main"
  *   node apps/desktop/scripts/startup-report.mjs --startups 5 --slowest 10 --json
  *
  * 数据来源只有本地日志文件，除了读盘没有任何副作用；不启动应用、不联网。
@@ -29,7 +29,7 @@ const CRASH_HINTS = [
 ];
 
 export function defaultLogDir() {
-	return join(homedir(), ".astravia", "desktop-app", "logs", "main");
+	return join(homedir(), ".centfox", "desktop-app", "logs", "main");
 }
 
 /** 按 mtime 取最新的日志文件（含轮转出来的 `*.size.log`）。 */
@@ -244,7 +244,7 @@ async function main() {
 		process.stdout.write(
 			[
 				"用法: node apps/desktop/scripts/startup-report.mjs [选项]",
-				"  --dir <目录>      日志目录，默认 <用户目录>/.astravia/desktop-app/logs/main",
+				"  --dir <目录>      日志目录，默认 <用户目录>/.centfox/desktop-app/logs/main",
 				"  --files <n>       读取最新的 n 个日志文件，默认 3",
 				"  --startups <n>    报告最近 n 次启动，默认 3",
 				"  --slowest <n>     报告最慢的 n 条会话创建 trace，默认 5",

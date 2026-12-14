@@ -1,5 +1,5 @@
-import { readJsonFile, writeJsonFile } from "@astravia-org/plugin-sdk";
-import type { PluginImageRef, PluginStorageApi, PluginStoredBlobRef } from "@astravia-org/plugin-sdk";
+import { readJsonFile, writeJsonFile } from "@centfox-org/plugin-sdk";
+import type { PluginImageRef, PluginStorageApi, PluginStoredBlobRef } from "@centfox-org/plugin-sdk";
 
 interface ImageRecord {
 	id: string;

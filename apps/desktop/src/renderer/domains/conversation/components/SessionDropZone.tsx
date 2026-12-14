@@ -1,4 +1,4 @@
-import { SessionDropZoneView } from "@astravia-org/theme-ui/chat";
+import { SessionDropZoneView } from "@centfox-org/theme-ui/chat";
 import { useSessionDropZoneModel } from "../hooks/useSessionDropZoneModel";
 
 interface SessionDropZoneProps {

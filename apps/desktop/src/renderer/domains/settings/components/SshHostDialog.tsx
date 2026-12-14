@@ -1,5 +1,5 @@
-import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from "@astravia-org/ui";
-import { SegmentedControl } from "@astravia-org/theme-ui/shared";
+import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from "@centfox-org/ui";
+import { SegmentedControl } from "@centfox-org/theme-ui/shared";
 import { useState } from "react";
 import { InputField } from "./SettingsFormFields";
 import { composeTarget, type SshHostsSettingsModel, splitTarget } from "./useSshHostsSettingsModel";

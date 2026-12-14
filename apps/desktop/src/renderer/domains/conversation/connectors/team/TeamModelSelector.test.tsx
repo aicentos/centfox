@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ModelSelectorViewProps } from "@astravia-org/theme-ui/chat";
+import type { ModelSelectorViewProps } from "@centfox-org/theme-ui/chat";
 
 /**
  * 团队模型选择器现在与单专家会话共用 `ModelSelectorView`，只在左边多一栏「给谁选」。
@@ -27,7 +27,7 @@ const captured = vi.hoisted(() => ({
 	},
 }));
 
-vi.mock("@astravia-org/theme-ui/chat/ModelSelectorView", () => ({
+vi.mock("@centfox-org/theme-ui/chat/ModelSelectorView", () => ({
 	ModelSelectorView: (props: typeof captured.props) => {
 		captured.props = props;
 		return (
@@ -154,7 +154,7 @@ function model(overrides: Record<string, unknown> = {}) {
 		modelKey: "openai/gpt-5",
 		reasoning: undefined,
 		members: [
-			{ id: "leader", name: "Astravia", handle: "astravia" },
+			{ id: "leader", name: "Centfox", handle: "centfox" },
 			{ id: "member", name: "Researcher", handle: "researcher" },
 		],
 		...overrides,

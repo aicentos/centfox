@@ -1,5 +1,5 @@
 import { basename, join } from "node:path";
-import { getAstraviaHomePath } from "@astravia/action-rpc";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
 import type {
 	GitHubMarketplaceOrigin,
 	OpenMarketplaceMcpRuntimeProgress,
@@ -37,7 +37,7 @@ import { createOpenMarketplacePluginArchive, validateOpenMarketplacePlugin } fro
 
 const dependencies: OpenMarketplaceInstallerDependencies = {
 	getBaseDir: getSkillBaseDir,
-	tmpBaseDir: join(getAstraviaHomePath(), "tmp"),
+	tmpBaseDir: join(getCentfoxHomePath(), "tmp"),
 	readManifest: readSkillsManifest,
 	writeManifest: writeSkillsManifest,
 	recordInstall: (type, slug, version, metadata) => recordAbilityInstall(type, slug, version, metadata),
@@ -46,7 +46,7 @@ const dependencies: OpenMarketplaceInstallerDependencies = {
 
 function artifactKindFromUrl(url: string): AbilityArtifactKind {
 	const pathname = new URL(url).pathname.toLowerCase();
-	if (pathname.endsWith(".astraviapkg")) return "astraviapkg";
+	if (pathname.endsWith(".centfoxpkg")) return "centfoxpkg";
 	if (pathname.endsWith(".zip")) return "legacy-zip";
 	return "remote-archive";
 }

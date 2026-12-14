@@ -12,7 +12,7 @@ vi.mock("react-i18next", () => ({
 	}),
 }));
 
-import { LiveThinkingView } from "@astravia-org/theme-ui/chat";
+import { LiveThinkingView } from "@centfox-org/theme-ui/chat";
 import { ThinkingBlockView } from "./ThinkingBlock";
 
 describe("ThinkingBlockView", () => {

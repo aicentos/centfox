@@ -1,5 +1,5 @@
-import { useActivityTab, useTranslation } from "@astravia-org/plugin-sdk";
-import { Button, Spin } from "@astravia-org/ui";
+import { useActivityTab, useTranslation } from "@centfox-org/plugin-sdk";
+import { Button, Spin } from "@centfox-org/ui";
 import { useCallback, useEffect, useState, type JSX } from "react";
 import { getPluginContext } from "../runtime";
 import "./style.css";

@@ -1,8 +1,8 @@
 import {
 	CODING_AGENT_SESSION_INITIALIZATION_OBSERVATION,
 	type CodingAgentSessionInitializationObservation,
-} from "@astravia/coding-agent/composition";
-import { defineRuntimeObservation, type RuntimeObservationRecord } from "@astravia/runtime-core";
+} from "@centfox/coding-agent/composition";
+import { defineRuntimeObservation, type RuntimeObservationRecord } from "@centfox/runtime-core";
 import { describe, expect, it, vi } from "vitest";
 import { createSessionInitializationLogPort } from "./session-initialization-log-port.js";
 

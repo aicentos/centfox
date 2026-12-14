@@ -1,5 +1,5 @@
-import type { AgentPluginRuntimeConfig } from "@astravia/coding-agent/plugin-runtime";
-import { validatePluginId } from "@astravia-org/plugin-sdk/manifest";
+import type { AgentPluginRuntimeConfig } from "@centfox/coding-agent/plugin-runtime";
+import { validatePluginId } from "@centfox-org/plugin-sdk/manifest";
 import type { InstalledPlugin, PluginPermission } from "../../preload/api-types/plugins.js";
 import type {
 	DesktopPluginAgentHandlerKind,

@@ -1,17 +1,17 @@
 import { join } from "node:path";
-import type { McpCatalogCachePort } from "@astravia/runtime-mcp";
+import type { McpCatalogCachePort } from "@centfox/runtime-mcp";
 import {
 	MCP_DEFAULT_PROTOCOL_VERSION,
 	type McpClientCapabilities,
 	type McpServerInteractionHandlers,
 	McpServerSupervisor,
 	type RuntimeMcpClientFactory,
-} from "@astravia/runtime-mcp";
-import type { McpConfigSource } from "@astravia/runtime-mcp/config";
+} from "@centfox/runtime-mcp";
+import type { McpConfigSource } from "@centfox/runtime-mcp/config";
 import {
 	buildBuiltinMcpServers,
 	FileMcpOAuthStateStore,
-	loadAstraviaCredentials,
+	loadCentfoxCredentials,
 	McpOAuthProvider,
 } from "./auth/index.js";
 import { createFileMcpCatalogCache, defaultMcpCatalogCachePath } from "./catalog/index.js";
@@ -53,7 +53,7 @@ export function createNodeMcpSupervisor(options: NodeMcpSupervisorOptions): Node
 		options.configSource ??
 		new FileMcpConfigSource({
 			globalConfigPath: join(options.agentDir, "mcp.json"),
-			projectConfigPath: join(options.projectRoot, options.projectConfigDirectoryName ?? ".astravia", "mcp.json"),
+			projectConfigPath: join(options.projectRoot, options.projectConfigDirectoryName ?? ".centfox", "mcp.json"),
 			compatProjectConfigPath: join(options.projectRoot, ".mcp.json"),
 			projectRoot: options.projectRoot,
 			onDiagnostic: options.onDiagnostic,
@@ -66,7 +66,7 @@ export function createNodeMcpSupervisor(options: NodeMcpSupervisorOptions): Node
 				? {}
 				: buildBuiltinMcpServers({
 						clientVersion: options.clientVersion,
-						loadCredentials: () => loadAstraviaCredentials(options.agentDir),
+						loadCredentials: () => loadCentfoxCredentials(options.agentDir),
 					}),
 		configSource,
 		backgroundStart: options.backgroundStart ?? false,
@@ -86,13 +86,13 @@ export function createNodeMcpSupervisor(options: NodeMcpSupervisorOptions): Node
 						redirectUri: oauthStore.load(serverName)?.redirectUri ?? PLACEHOLDER_REDIRECT_URI,
 						onRedirect: () => undefined,
 						store: oauthStore,
-						clientName: options.oauthClientName ?? "Astravia",
+						clientName: options.oauthClientName ?? "Centfox",
 						clientId: httpConfig.oauthClientId,
 					});
 				},
 			}),
 		protocolVersion: MCP_PROTOCOL_VERSION,
-		clientInfo: { name: options.clientName ?? "astravia", version: options.clientVersion },
+		clientInfo: { name: options.clientName ?? "centfox", version: options.clientVersion },
 		enabled: options.enabled,
 		debug: options.debug,
 		onDiagnostic: options.onDiagnostic,

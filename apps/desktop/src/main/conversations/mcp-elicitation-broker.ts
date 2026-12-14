@@ -4,8 +4,8 @@ import type {
 	McpElicitationField,
 	McpElicitationResult,
 	McpInteractionContext,
-} from "@astravia/runtime-mcp/protocol";
-import { isMcpElicitationCreateParams } from "@astravia/runtime-mcp/protocol";
+} from "@centfox/runtime-mcp/protocol";
+import { isMcpElicitationCreateParams } from "@centfox/runtime-mcp/protocol";
 import type {
 	DesktopMcpElicitationField,
 	DesktopMcpElicitationRequest,

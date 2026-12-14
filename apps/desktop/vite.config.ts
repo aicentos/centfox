@@ -12,7 +12,7 @@ import {
 
 // workspace 包是源码：它们必须由 Vite 直编，不能被预打包成 deps 缓存。本机 bun 没有 symlink
 // 权限时这些包会被装成 node_modules 里的实体目录，扫描器据此把它们当第三方依赖打进
-// `@astravia-org_theme-ui_*.js`，于是源码改动要等缓存失效才生效，甚至页面拿着旧导出报错。
+// `@centfox-org_theme-ui_*.js`，于是源码改动要等缓存失效才生效，甚至页面拿着旧导出报错。
 // 显式 exclude 后，解析到 packages/* 的真实路径与直编 id 一致，HMR 与首次启动都直接读源码。
 function listWorkspacePackageNames(): string[] {
 	const repoRoot = resolve(__dirname, "../..");
@@ -71,7 +71,7 @@ const workspaceRuntimeDependencies = [
 function themeDevelopmentReload(): Plugin {
 	const themeSourceDir = resolve(__dirname, "../../packages/themes/builtin/xianxia/src");
 	return {
-		name: "astravia-theme-development-reload",
+		name: "centfox-theme-development-reload",
 		configureServer(server) {
 			const reloadRenderer = (file: string): void => {
 				const relativePath = path.relative(themeSourceDir, file);
@@ -95,16 +95,16 @@ function hostApiAccessTransform(): Plugin {
 	const rendererRoot = path.resolve(__dirname, "src/renderer").replaceAll("\\", "/");
 	const hostApiModule = `${rendererRoot}/shared/host-api.ts`;
 	return {
-		name: "astravia-host-api-access",
+		name: "centfox-host-api-access",
 		enforce: "pre",
 		transform(code, id) {
 			const cleanId = id.split("?", 1)[0]?.replaceAll("\\", "/");
 			if (!cleanId?.startsWith(`${rendererRoot}/`) || cleanId === hostApiModule || !/\.tsx?$/.test(cleanId)) {
 				return null;
 			}
-			// 只有真的访问了 `window.astravia` 的模块才需要重写。先做一次字符串预筛，
+			// 只有真的访问了 `window.centfox` 的模块才需要重写。先做一次字符串预筛，
 			// 避免为每个模块都建一次 TypeScript AST——开发态每次请求都会走这个钩子。
-			if (!code.includes("window.astravia")) return null;
+			if (!code.includes("window.centfox")) return null;
 
 			const scriptKind = cleanId.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
 			const sourceFile = ts.createSourceFile(cleanId, code, ts.ScriptTarget.Latest, true, scriptKind);
@@ -112,7 +112,7 @@ function hostApiAccessTransform(): Plugin {
 			const visit = (node: ts.Node): void => {
 				if (
 					ts.isPropertyAccessExpression(node) &&
-					node.name.text === "astravia" &&
+					node.name.text === "centfox" &&
 					ts.isIdentifier(node.expression) &&
 					node.expression.text === "window"
 				) {
@@ -125,10 +125,10 @@ function hostApiAccessTransform(): Plugin {
 
 			let transformed = code;
 			for (const replacement of replacements.sort((left, right) => right.start - left.start)) {
-				transformed = `${transformed.slice(0, replacement.start)}__astraviaHostApi${transformed.slice(replacement.end)}`;
+				transformed = `${transformed.slice(0, replacement.start)}__centfoxHostApi${transformed.slice(replacement.end)}`;
 			}
 			return {
-				code: `import { hostApi as __astraviaHostApi } from "@shared/host-api";\n${transformed}`,
+				code: `import { hostApi as __centfoxHostApi } from "@shared/host-api";\n${transformed}`,
 				map: null,
 			};
 		},
@@ -136,41 +136,41 @@ function hostApiAccessTransform(): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-	const env = loadEnv(mode, process.cwd(), "ASTRAVIA_");
+	const env = loadEnv(mode, process.cwd(), "CENTFOX_");
 	for (const [key, value] of Object.entries(process.env)) {
-		if (key.startsWith("ASTRAVIA_") && value !== undefined) env[key] = value;
+		if (key.startsWith("CENTFOX_") && value !== undefined) env[key] = value;
 	}
 	const speechInputBuildConfig = resolveSpeechInputBuildConfig({ env });
 	const themeDevelopmentEnabled =
-		(process.env.ASTRAVIA_THEME_DEV_SERVER ?? env.ASTRAVIA_THEME_DEV_SERVER) === "1";
-	const rawDevServerPort = process.env.ASTRAVIA_DESKTOP_DEV_PORT ?? env.ASTRAVIA_DESKTOP_DEV_PORT ?? "3020";
+		(process.env.CENTFOX_THEME_DEV_SERVER ?? env.CENTFOX_THEME_DEV_SERVER) === "1";
+	const rawDevServerPort = process.env.CENTFOX_DESKTOP_DEV_PORT ?? env.CENTFOX_DESKTOP_DEV_PORT ?? "3020";
 	const devServerPort = Number(rawDevServerPort);
 	if (!Number.isInteger(devServerPort) || devServerPort < 1 || devServerPort > 65_535) {
-		throw new Error(`Invalid ASTRAVIA_DESKTOP_DEV_PORT: ${rawDevServerPort}`);
+		throw new Error(`Invalid CENTFOX_DESKTOP_DEV_PORT: ${rawDevServerPort}`);
 	}
-	// 外观「界面主题」区段：默认隐藏；ASTRAVIA_SHOW_UI_THEME=true 时展示（shell > .env）
-	const showUiTheme = process.env.ASTRAVIA_SHOW_UI_THEME ?? env.ASTRAVIA_SHOW_UI_THEME ?? "";
+	// 外观「界面主题」区段：默认隐藏；CENTFOX_SHOW_UI_THEME=true 时展示（shell > .env）
+	const showUiTheme = process.env.CENTFOX_SHOW_UI_THEME ?? env.CENTFOX_SHOW_UI_THEME ?? "";
 	const sentry = createSentryBuildSetup(env, "dist/renderer");
 
 	return {
 		define: {
-			"process.env.ASTRAVIA_SHOW_UI_THEME": JSON.stringify(showUiTheme),
-			// 云服务构建期开关：默认 false（lite）；只有 ASTRAVIA_CLOUD_ENABLED=true 才产出完全体。
+			"process.env.CENTFOX_SHOW_UI_THEME": JSON.stringify(showUiTheme),
+			// 云服务构建期开关：默认 false（lite）；只有 CENTFOX_CLOUD_ENABLED=true 才产出完全体。
 			// cloud 分支经常量折叠被整体裁掉（含动态 import 的 chunk）。
-			"process.env.ASTRAVIA_CLOUD_ENABLED": JSON.stringify(
-				(process.env.ASTRAVIA_CLOUD_ENABLED ?? env.ASTRAVIA_CLOUD_ENABLED) === "true" ? "true" : "false",
+			"process.env.CENTFOX_CLOUD_ENABLED": JSON.stringify(
+				(process.env.CENTFOX_CLOUD_ENABLED ?? env.CENTFOX_CLOUD_ENABLED) === "true" ? "true" : "false",
 			),
 			[`process.env.${SPEECH_INPUT_ENABLED_ENV}`]: JSON.stringify(String(speechInputBuildConfig.enabled)),
-			"process.env.ASTRAVIA_SENTRY_ENABLED": JSON.stringify(
-				readValue(env, "ASTRAVIA_SENTRY_DSN") ? "true" : "false",
+			"process.env.CENTFOX_SENTRY_ENABLED": JSON.stringify(
+				readValue(env, "CENTFOX_SENTRY_DSN") ? "true" : "false",
 			),
-			"process.env.ASTRAVIA_POSTHOG_KEY": JSON.stringify(readValue(env, "ASTRAVIA_POSTHOG_KEY") ?? ""),
-			"process.env.ASTRAVIA_POSTHOG_HOST": JSON.stringify(readValue(env, "ASTRAVIA_POSTHOG_HOST") ?? ""),
-			"process.env.ASTRAVIA_POSTHOG_REPLAY_ENABLED": JSON.stringify(
-				readValue(env, "ASTRAVIA_POSTHOG_REPLAY_ENABLED") ?? "",
+			"process.env.CENTFOX_POSTHOG_KEY": JSON.stringify(readValue(env, "CENTFOX_POSTHOG_KEY") ?? ""),
+			"process.env.CENTFOX_POSTHOG_HOST": JSON.stringify(readValue(env, "CENTFOX_POSTHOG_HOST") ?? ""),
+			"process.env.CENTFOX_POSTHOG_REPLAY_ENABLED": JSON.stringify(
+				readValue(env, "CENTFOX_POSTHOG_REPLAY_ENABLED") ?? "",
 			),
-			"process.env.ASTRAVIA_POSTHOG_REPLAY_SAMPLE_RATE": JSON.stringify(
-				readValue(env, "ASTRAVIA_POSTHOG_REPLAY_SAMPLE_RATE") ?? "",
+			"process.env.CENTFOX_POSTHOG_REPLAY_SAMPLE_RATE": JSON.stringify(
+				readValue(env, "CENTFOX_POSTHOG_REPLAY_SAMPLE_RATE") ?? "",
 			),
 		},
 		plugins: [
@@ -187,7 +187,7 @@ export default defineConfig(({ mode }) => {
 				"@shared": path.resolve(__dirname, "./src/renderer/shared"),
 				"@domains": path.resolve(__dirname, "./src/renderer/domains"),
 				"@cloud": path.resolve(__dirname, "./src/renderer/cloud"),
-				"@astravia/remote-desktop": path.resolve(__dirname, "../../packages/remote-desktop/src/index.ts"),
+				"@centfox/remote-desktop": path.resolve(__dirname, "../../packages/remote-desktop/src/index.ts"),
 				"@": path.resolve(__dirname, "./src"),
 			},
 			// 各 workspace 包（theme-ui / ui）在各自 node_modules 下有独立 react 入口；

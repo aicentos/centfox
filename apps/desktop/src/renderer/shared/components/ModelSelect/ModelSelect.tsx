@@ -1,6 +1,6 @@
-import type { ModelSelectorTriggerVariant } from "@astravia-org/theme-ui/chat";
-import { ModelSelectorView } from "@astravia-org/theme-ui/chat";
-import { useThemeComponent } from "@astravia-org/theme-sdk";
+import type { ModelSelectorTriggerVariant } from "@centfox-org/theme-ui/chat";
+import { ModelSelectorView } from "@centfox-org/theme-ui/chat";
+import { useThemeComponent } from "@centfox-org/theme-sdk";
 import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { type ModelPickerReasoning, useModelPickerModel } from "./useModelPickerModel";

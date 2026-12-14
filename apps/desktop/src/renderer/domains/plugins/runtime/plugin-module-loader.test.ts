@@ -1,4 +1,4 @@
-import type { PluginDefinition } from "@astravia-org/plugin-sdk";
+import type { PluginDefinition } from "@centfox-org/plugin-sdk";
 import type { InstalledPlugin } from "@preload/api";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -35,7 +35,7 @@ describe("loadPluginDefinition", () => {
 		vi.stubGlobal("fetch", fetchMock);
 		const plugin = {
 			id: "single-loader",
-			entryUrl: "astravia-plugin://single-loader/dist/mf-manifest.json?v=1",
+			entryUrl: "centfox-plugin://single-loader/dist/mf-manifest.json?v=1",
 			moduleFederation: { remoteName: "single_loader", expose: "./plugin" },
 		} as unknown as InstalledPlugin;
 

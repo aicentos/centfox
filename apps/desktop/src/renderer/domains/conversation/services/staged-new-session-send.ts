@@ -1,4 +1,4 @@
-import type { PromptAttachmentRef } from "@astravia/runtime-core";
+import type { PromptAttachmentRef } from "@centfox/runtime-core";
 import { createConversationUserMessage } from "@shared/conversation";
 import { deriveAttachments, prepareInputPrompt, toTokenPath } from "@shared/lib/input-tokens";
 import { perfSendMark } from "@shared/lib/perf-send";

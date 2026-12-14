@@ -2,10 +2,10 @@ import { randomBytes } from "node:crypto";
 import { createWriteStream } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { RuntimeToolResult } from "@astravia/runtime-core/kernel";
-import type { ForegroundCommandOperations } from "@astravia/runtime-tools";
+import type { RuntimeToolResult } from "@centfox/runtime-core/kernel";
+import type { ForegroundCommandOperations } from "@centfox/runtime-tools";
 
-export type { ForegroundCommandOperations } from "@astravia/runtime-tools";
+export type { ForegroundCommandOperations } from "@centfox/runtime-tools";
 
 import {
 	type CommandExecutionContextOptions,

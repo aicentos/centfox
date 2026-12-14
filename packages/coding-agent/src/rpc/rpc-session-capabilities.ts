@@ -1,5 +1,5 @@
-import type { AgentMessage, ThinkingLevel } from "@astravia/agent-core";
-import type { Api, ImageContent, Model } from "@astravia/ai";
+import type { AgentMessage, ThinkingLevel } from "@centfox/agent-core";
+import type { Api, ImageContent, Model } from "@centfox/ai";
 import type { CompactionResult } from "../compaction/index.js";
 import type { ExtensionUIContext, ExtensionUIDialogOptions, ExtensionWidgetOptions } from "../extensions/index.js";
 import type { RpcBashResult, RpcCommandType, RpcSessionState, RpcSlashCommand, SessionStats } from "./rpc-types.js";

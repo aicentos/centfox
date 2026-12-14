@@ -1,5 +1,5 @@
-import type { Api, Model } from "@astravia/ai";
-import { RuntimeHost, type RuntimeHostSession, type SessionEvent } from "@astravia/runtime-core";
+import type { Api, Model } from "@centfox/ai";
+import { RuntimeHost, type RuntimeHostSession, type SessionEvent } from "@centfox/runtime-core";
 import type { CodingAgentKnowledgeRuntime, CodingAgentKnowledgeWriteOperations } from "../features/knowledge/index.js";
 import type { CodingAgentRuntimeModelSource } from "../runtime-contracts/index.js";
 import type {

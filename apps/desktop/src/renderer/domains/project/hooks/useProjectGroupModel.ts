@@ -1,5 +1,5 @@
-import { isSshProjectUri } from "@astravia/ssh-transport/project-uri";
-import { DEFAULT_VISIBLE_SESSIONS } from "@astravia-org/theme-ui/project/types";
+import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
+import { DEFAULT_VISIBLE_SESSIONS } from "@centfox-org/theme-ui/project/types";
 import { notifyTeamSessionsChanged } from "@shared/agent-teams/team-session-events";
 import { pathBasename } from "@shared/lib/utils";
 import type { Project, ProjectType } from "@shared/store/atoms";
@@ -273,7 +273,7 @@ export function useProjectGroupModel({
 				onRenameSession(projectCwd, session.path, name);
 				return;
 			}
-			void window.astravia.agentTeams
+			void window.centfox.agentTeams
 				.renameSession({ id: session.teamSessionId, coordinationSessionPath: session.path }, name)
 				.then(() => {
 					notifyTeamSessionsChanged(session.teamId);

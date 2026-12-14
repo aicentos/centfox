@@ -1,5 +1,5 @@
 import type { AbilityDetailBlock, AbilityType } from "@shared/lib/api";
-import { Button, cn } from "@astravia-org/ui";
+import { Button, cn } from "@centfox-org/ui";
 import { FeatureInspector, ImageLightbox, StepWalkthrough } from "./ability-detail-interactive";
 import { DETAIL_RULE, DetailChapterTitle } from "./ability-detail-surface";
 import { AbilityMarkdownBody } from "./AbilityMarkdownBody";
@@ -89,7 +89,7 @@ function AbilityDetailBlockView({
 								"h-auto w-full justify-between rounded-none border-0 px-4 py-3 text-[13px] font-medium",
 								index > 0 && DETAIL_RULE,
 							)}
-							onClick={() => void window.astravia.shell.openExternal(item.href)}
+							onClick={() => void window.centfox.shell.openExternal(item.href)}
 						>
 							{item.label}
 							<span className="icon-[solar--arrow-right-up-linear] h-3.5 w-3.5 text-muted-foreground" />

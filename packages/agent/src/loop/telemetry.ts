@@ -1,4 +1,4 @@
-import type { AssistantMessage, Context, Tool } from "@astravia/ai";
+import type { AssistantMessage, Context, Tool } from "@centfox/ai";
 import type { AgentObservationUpdate } from "../telemetry.js";
 import type { AgentContext, AgentLoopConfig, AgentMessage, AgentTool, AgentToolResult } from "../types.js";
 

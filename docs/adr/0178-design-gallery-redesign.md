@@ -2,7 +2,7 @@
 
 ## 状态
 
-已接受，已实施。范围是 `packages/plugins/presets/astravia-ui-design` 的设计画廊
+已接受，已实施。范围是 `packages/plugins/presets/centfox-ui-design` 的设计画廊
 （`src/gallery/**`，约 2500 行），不改插件对外合同与画布引擎。
 
 ## 背景
@@ -24,7 +24,7 @@
 
 ### 2. 流式布局：页面不再内部滚动
 
-现有 `astravia-design-gallery-scroll` 是内部滚动容器，窗口一窄就裁切。改为流式：
+现有 `centfox-design-gallery-scroll` 是内部滚动容器，窗口一窄就裁切。改为流式：
 
 - 画布宽 `min(1200px, 100%)`，内容左右内边距 56、页头内边距 `28 56 0`；
 - 内边距用 `clamp()` 随窗口收缩；网格 `auto-fill` 自动减列；

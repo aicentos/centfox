@@ -1,4 +1,4 @@
-import { StorageCleanListView } from "@astravia-org/theme-ui/action-approval";
+import { StorageCleanListView } from "@centfox-org/theme-ui/action-approval";
 import { type ActiveActionApproval, useActionApproval } from "../../useActionApproval";
 import { ApprovalRawFallback } from "../ApprovalParts";
 import { useManageApprovalFrame } from "../useManageApprovalShell";

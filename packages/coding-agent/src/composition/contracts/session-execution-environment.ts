@@ -1,10 +1,10 @@
-import type { RuntimeConfigurationSnapshotSource } from "@astravia/runtime-core/configuration";
+import type { RuntimeConfigurationSnapshotSource } from "@centfox/runtime-core/configuration";
 import type {
 	SandboxPermissionRequest,
 	SandboxSessionGrantEntry,
 	SandboxShellGrant,
-} from "@astravia/runtime-core/sandbox";
-import type { BackgroundCommandService, CodingToolRegistration } from "@astravia/runtime-tools";
+} from "@centfox/runtime-core/sandbox";
+import type { BackgroundCommandService, CodingToolRegistration } from "@centfox/runtime-tools";
 import type { ConversationScenario } from "../../profiles/index.js";
 
 export interface CodingAgentSandboxWorkspacePathAccess {

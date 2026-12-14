@@ -4,8 +4,8 @@ import type {
 	TeamSessionDocument,
 	TeamSessionSnapshot,
 	TeamWorkItem,
-} from "@astravia/agent-team";
-import type { ConversationDocument, RuntimeHost } from "@astravia/runtime-core";
+} from "@centfox/agent-team";
+import type { ConversationDocument, RuntimeHost } from "@centfox/runtime-core";
 import type { DesktopTeamConversationDisplay } from "../../preload/api-types/team-conversation-display.js";
 import type { TeamCollaborationStore } from "./team-collaboration-store.js";
 import { projectTeamConversationDisplay } from "./team-conversation-display.js";

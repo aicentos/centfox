@@ -1,4 +1,4 @@
-import type { SessionEvent } from "@astravia/runtime-core";
+import type { SessionEvent } from "@centfox/runtime-core";
 import { describe, expect, it } from "vitest";
 import { mapSessionEventToPetPresentation } from "./session-event-action-policy.js";
 

@@ -1,4 +1,4 @@
-import type { FileExplorerSelectOptions } from "@astravia-org/theme-ui/file-explorer";
+import type { FileExplorerSelectOptions } from "@centfox-org/theme-ui/file-explorer";
 import { type FsEntry, fileTreeCacheAtom } from "@shared/store/atoms";
 import { getDefaultStore } from "jotai";
 import { useCallback, useEffect, useMemo, useState } from "react";

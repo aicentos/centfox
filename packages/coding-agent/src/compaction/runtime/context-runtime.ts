@@ -1,14 +1,14 @@
-import type { Message } from "@astravia/ai";
+import type { Message } from "@centfox/ai";
 import {
 	type ContextCompactionEligibility,
 	type ContextCompositionReport,
 	RuntimeContextUsageTracker,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 import {
 	type ConversationDocument,
 	type ConversationDocumentEntry,
 	selectConversationDocumentModelMessages,
-} from "@astravia/runtime-core/conversation";
+} from "@centfox/runtime-core/conversation";
 import {
 	ConsecutiveFailureCircuitBreaker,
 	type ContextCompactionRecord,
@@ -27,7 +27,7 @@ import {
 	type RuntimeSnapshotAcquireContext,
 	type StoredSessionEvent,
 	type TurnObserver,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import type {
 	CodingAgentBoundContextRuntime,
 	CodingAgentCompactionExtensionRuntime,

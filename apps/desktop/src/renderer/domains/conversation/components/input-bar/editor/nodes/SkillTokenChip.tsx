@@ -1,5 +1,5 @@
 import { useSkillTokenMeta } from "@domains/conversation/hooks/useSkillTokenMeta";
-import { SkillTypeIcon } from "@astravia-org/theme-ui/skills/skill-icon";
+import { SkillTypeIcon } from "@centfox-org/theme-ui/skills/skill-icon";
 import { TokenChip } from "./TokenChip";
 
 /**

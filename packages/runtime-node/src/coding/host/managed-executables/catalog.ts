@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import type { CodingToolExecutable } from "@astravia/runtime-tools";
+import type { CodingToolExecutable } from "@centfox/runtime-tools";
 
 export interface CodingToolReleaseConfig {
 	readonly name: string;

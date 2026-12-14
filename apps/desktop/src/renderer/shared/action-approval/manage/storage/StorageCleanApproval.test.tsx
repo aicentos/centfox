@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** Astravia 提交清理清单 → 用户逐项勾选 → 只有勾选的条目被批准。 */
+/** Centfox 提交清理清单 → 用户逐项勾选 → 只有勾选的条目被批准。 */
 import type { StorageCandidate } from "@preload/api";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -51,7 +51,7 @@ beforeEach(() => {
 			candidate("busy", { blocked: "in-use" }),
 		],
 	};
-	(window as unknown as { astravia: unknown }).astravia = { storage: { getLastScan: async () => lastScan } };
+	(window as unknown as { centfox: unknown }).centfox = { storage: { getLastScan: async () => lastScan } };
 });
 afterEach(cleanup);
 

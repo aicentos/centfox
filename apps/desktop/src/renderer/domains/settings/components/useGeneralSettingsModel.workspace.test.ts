@@ -43,7 +43,7 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	mocks.configSet.mockResolvedValue(undefined);
 	mocks.selectFolder.mockResolvedValue("D:\\work-area");
-	Object.defineProperty(window, "astravia", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: {
 			config: { get: vi.fn(async () => ({})), set: mocks.configSet },
@@ -65,7 +65,7 @@ describe("工作区路径持久化", () => {
 		expect(mocks.configSet).toHaveBeenCalledWith({ workspacePath: "D:\\work-area" });
 		await waitFor(() => expect(result.current.workspacePath).toBe("D:\\work-area"));
 		// localStorage 是第二个事实源：留着它，写盘失败时就会出现「重启回默认」。
-		expect(setItem.mock.calls.some(([key]) => key === "astravia-workspace-path")).toBe(false);
+		expect(setItem.mock.calls.some(([key]) => key === "centfox-workspace-path")).toBe(false);
 		setItem.mockRestore();
 	});
 

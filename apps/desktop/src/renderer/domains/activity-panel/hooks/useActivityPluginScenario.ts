@@ -1,4 +1,4 @@
-import type { ConversationScenario } from "@astravia-org/plugin-sdk";
+import type { ConversationScenario } from "@centfox-org/plugin-sdk";
 import { currentScenarioAtom, pendingSessionCreationAtom, pendingSessionOpenAtom } from "@shared/store/atoms";
 import { useAtomValue } from "jotai";
 import { useEffect, useState } from "react";

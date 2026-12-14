@@ -5,9 +5,9 @@ import (
 	"errors"
 	"sync"
 
-	"astravia-im-gateway/internal/hostproto"
-	"astravia-im-gateway/internal/transport/wechat"
-	"astravia-im-gateway/internal/transport/wechat/ilink"
+	"centfox-im-gateway/internal/hostproto"
+	"centfox-im-gateway/internal/transport/wechat"
+	"centfox-im-gateway/internal/transport/wechat/ilink"
 )
 
 // errAwaitingBind is the sentinel buildHostTransport returns when a

@@ -46,7 +46,7 @@ export function buildRemoteCommand(command: string, options: RemoteCommandOption
 	// 两层分开构造，才能各自断言。
 	const script = quoteShellArgument(buildRemoteScript(command, options));
 	if (options.processToken === undefined) {
-		return `/bin/sh -c ${quoteShellArgument(`${SELECT_LOGIN_SHELL}; exec "$l" -l -c "$1"`)} astravia ${script}`;
+		return `/bin/sh -c ${quoteShellArgument(`${SELECT_LOGIN_SHELL}; exec "$l" -l -c "$1"`)} centfox ${script}`;
 	}
 	assertProcessToken(options.processToken);
 	const launcher = [
@@ -67,7 +67,7 @@ export function buildRemoteCommand(command: string, options: RemoteCommandOption
 		`rm -f -- "$f"`,
 		"exit $s",
 	].join("\n");
-	return `/bin/sh -c ${quoteShellArgument(launcher)} astravia ${script}`;
+	return `/bin/sh -c ${quoteShellArgument(launcher)} centfox ${script}`;
 }
 
 /**

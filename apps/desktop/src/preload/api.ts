@@ -162,6 +162,6 @@ export interface DesktopApi {
 
 declare global {
 	interface Window {
-		astravia: DesktopApi;
+		centfox: DesktopApi;
 	}
 }

@@ -1,5 +1,5 @@
-import type { ThemePageDefinition, ThemePageLayout } from "@astravia-org/theme-sdk";
-import { useThemeModule } from "@astravia-org/theme-sdk";
+import type { ThemePageDefinition, ThemePageLayout } from "@centfox-org/theme-sdk";
+import { useThemeModule } from "@centfox-org/theme-sdk";
 import { useMatches } from "@tanstack/react-router";
 import { findThemePage, getThemePageLayout } from "./themePageRegistry";
 

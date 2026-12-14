@@ -1,6 +1,6 @@
-import type { ContextCompositionReport } from "@astravia/runtime-core";
+import type { ContextCompositionReport } from "@centfox/runtime-core";
 
-const STORAGE_KEY = "astravia-context-composition-cache-v1";
+const STORAGE_KEY = "centfox-context-composition-cache-v1";
 const MAX_ENTRIES = 10;
 
 const SECTION_KINDS = new Set(["instruction", "tool_schema", "history", "runtime_context", "user_input"]);

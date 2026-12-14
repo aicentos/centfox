@@ -1,4 +1,4 @@
-import { defineSessionExtensionEndpoint } from "@astravia/runtime-core/session-extensions";
+import { defineSessionExtensionEndpoint } from "@centfox/runtime-core/session-extensions";
 import type {
 	AgentConfiguration,
 	AgentConfigurationDocument,

@@ -2,8 +2,8 @@
  * Hello Tool - Minimal custom tool example
  */
 
-import { Type } from "@astravia/ai";
-import type { ExtensionAPI } from "@astravia/coding-agent";
+import { Type } from "@centfox/ai";
+import type { ExtensionAPI } from "@centfox/coding-agent";
 
 export default function (api: ExtensionAPI) {
 	api.registerTool({

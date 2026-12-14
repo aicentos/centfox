@@ -6,7 +6,7 @@ description: Install and manage skills, MCP connectors, plugins, and capability 
 The **Capabilities** page at `/abilities` is the extension entry point. It adds skills, MCP connectors, plugins, and capability bundles to an Agent.
 
 <MediaFrame>
-  <img src="/images/product/capabilities.webp" alt="The Astravia Capabilities page with a source filter above a list of capability cards" width="1920" height="1080" />
+  <img src="/images/product/capabilities.webp" alt="The Centfox Capabilities page with a source filter above a list of capability cards" width="1920" height="1080" />
   <figcaption>Filter capabilities by source (recommended or local); each card says what the capability does and offers the matching action.</figcaption>
 </MediaFrame>
 
@@ -70,19 +70,19 @@ Select **Add capability** to choose one of these sources:
 | --- | --- |
 | Import skill archive | Local `zip`, `tar.gz`, or `tgz` |
 | Import plugin archive | Local ZIP with `plugin.json` at its root |
-| Add external repository | GitHub `owner/repo` containing `.astravia/marketplace.json`; it syncs immediately |
+| Add external repository | GitHub `owner/repo` containing `.centfox/marketplace.json`; it syncs immediately |
 | Add MCP manually | Configure a STDIO or HTTP MCP server |
 
 Import only trusted sources. If an external repository fails to sync, the app may retain its last usable content and show an error.
 
-The Astravia official source (`maomaochong-ai/astravia-official-marketplace`) ships with the app as a built-in source: it is always enabled and cannot be disabled or removed. Sources you add yourself can be disabled or removed at any time.
+The Centfox official source (`maomaochong-ai/centfox-official-marketplace`) ships with the app as a built-in source: it is always enabled and cannot be disabled or removed. Sources you add yourself can be disabled or removed at any time.
 
 ## Management and troubleshooting
 
 - **Disable** keeps the installation but stops using it.
 - **Remove** uninstalls the local capability.
 - **Update / reload** is for new versions and development debugging.
-- If another source already owns the same capability ID, Astravia does not overwrite it automatically; confirm the source in the details view.
-- MCP is written to `~/.astravia/agent/mcp.json`; skills and plugins are stored under `~/.astravia/skills` and `~/.astravia/plugins`. The installation index is `~/.astravia/abilities.json`.
+- If another source already owns the same capability ID, Centfox does not overwrite it automatically; confirm the source in the details view.
+- MCP is written to `~/.centfox/agent/mcp.json`; skills and plugins are stored under `~/.centfox/skills` and `~/.centfox/plugins`. The installation index is `~/.centfox/abilities.json`.
 
 For plugin development, read [Plugin development](/plugins/overview/). For an external tool service, read [MCP connectors](/product/mcp/).

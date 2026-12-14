@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+import { openCanvasAfterWarmup } from "../src/centfox-design/auto-open";
+import { pickDesignPaths } from "../src/centfox-design/discover";
+
+function ref(relPath: string): { name: string; path: string; relPath: string } {
+	const name = relPath.split("/").pop() ?? relPath;
+	return { name, path: `/proj/${relPath}`, relPath };
+}
+
+describe("pickDesignPaths", () => {
+	it("按 design.json 反推设计包目录并排序", () => {
+		expect(
+			pickDesignPaths([
+				ref("b.astd/design.json"),
+				ref("a.astd/design.json"),
+				ref("a.astd/frames/home.tsx"),
+				ref("x.ts"),
+			]).bundles,
+		).toEqual(["/proj/a.astd", "/proj/b.astd"]);
+	});
+
+	it("旧格式文件单独归类，包内部的同名文件不算设计", () => {
+		const picked = pickDesignPaths([
+			ref("legacy.astd"),
+			ref("legacy.astd.d/frames/home.tsx"),
+			ref("a.astd/design.json"),
+			ref("a.astd/assets/inner.astd"),
+		]);
+		expect(picked.bundles).toEqual(["/proj/a.astd"]);
+		expect(picked.legacyFiles).toEqual(["/proj/legacy.astd"]);
+	});
+});
+
+describe("openCanvasAfterWarmup", () => {
+	it("画布代码取回后才打开面板，打开动画不再和 chunk 求值抢主线程", async () => {
+		const order: string[] = [];
+		let release: () => void = () => undefined;
+		const warm = () =>
+			new Promise<void>((resolve) => {
+				release = () => {
+					order.push("warm");
+					resolve();
+				};
+			});
+		const done = openCanvasAfterWarmup(warm, () => false, () => order.push("open"));
+		expect(order).toEqual([]);
+		release();
+		await done;
+		expect(order).toEqual(["warm", "open"]);
+	});
+
+	it("预热失败照样打开面板", async () => {
+		let opened = false;
+		await openCanvasAfterWarmup(
+			() => Promise.reject(new Error("offline")),
+			() => false,
+			() => {
+				opened = true;
+			},
+		);
+		expect(opened).toBe(true);
+	});
+
+	it("预热期间会话已切走则不打开", async () => {
+		let opened = false;
+		await openCanvasAfterWarmup(
+			() => Promise.resolve(),
+			() => true,
+			() => {
+				opened = true;
+			},
+		);
+		expect(opened).toBe(false);
+	});
+});

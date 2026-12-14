@@ -17,7 +17,7 @@ vi.mock("react-i18next", () => ({
 	useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-vi.mock("@astravia-org/theme-ui/shared", () => ({
+vi.mock("@centfox-org/theme-ui/shared", () => ({
 	StageDialogContent: ({ artwork, children }: { artwork?: unknown; children?: unknown }) => (
 		<div role="dialog">
 			<div>{artwork as never}</div>
@@ -54,7 +54,7 @@ const plugin: InstalledPlugin = {
 } as unknown as InstalledPlugin;
 
 beforeAll(() => {
-	Object.defineProperty(window, "astravia", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: { plugins: { list: async () => [plugin] } },
 	});

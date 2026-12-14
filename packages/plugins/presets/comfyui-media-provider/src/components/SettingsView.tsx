@@ -1,6 +1,6 @@
-import { useTranslation } from "@astravia-org/plugin-sdk";
-import { SettingSection } from "@astravia-org/theme-ui/plugin-ui";
-import { Button, cn, INPUT_FILL_CLASS, Input } from "@astravia-org/ui";
+import { useTranslation } from "@centfox-org/plugin-sdk";
+import { SettingSection } from "@centfox-org/theme-ui/plugin-ui";
+import { Button, cn, INPUT_FILL_CLASS, Input } from "@centfox-org/ui";
 import { type JSX, useEffect, useState } from "react";
 import type { ProviderSettings, ProviderSettingsStore } from "../settings/provider-settings.js";
 

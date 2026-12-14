@@ -33,7 +33,7 @@ export function useAddProjectMenuModel(): {
 
 	const handleImport = async (): Promise<void> => {
 		setOpen(false);
-		const result = await window.astravia.project.import();
+		const result = await window.centfox.project.import();
 		if (!result) return;
 		if ("error" in result) {
 			setConfirm({

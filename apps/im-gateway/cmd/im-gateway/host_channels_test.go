@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"astravia-im-gateway/internal/hostproto"
+	"centfox-im-gateway/internal/hostproto"
 )
 
 // TestSpecFromInit_AllSlots pins the InitFrame → buildSpec mapping so a new

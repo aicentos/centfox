@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { getAstraviaHomePath } from "@astravia/action-rpc";
+import { getCentfoxHomePath } from "@centfox/action-rpc";
 import {
 	CODING_AGENT_COMPACTION_PREFIRE_OBSERVATION,
 	CODING_AGENT_LIFECYCLE_ISSUE_OBSERVATION,
@@ -9,14 +9,14 @@ import {
 	CODING_AGENT_SUBAGENT_ISSUE_OBSERVATION,
 	createCodingAgentMemoryRolloverRuntime,
 	publishCodingAgentExecutionRuntimeDefinition,
-} from "@astravia/coding-agent/composition";
-import { getAgentDir, getProjectMemoryPath, getUserMemoryPath } from "@astravia/coding-agent/config";
+} from "@centfox/coding-agent/composition";
+import { getAgentDir, getProjectMemoryPath, getUserMemoryPath } from "@centfox/coding-agent/config";
 import {
 	createCodingAgentMcpRuntimeToolSource,
 	createCodingAgentPluginMcpRuntime,
 	createCodingAgentSharedModelController,
-} from "@astravia/coding-agent/host-services";
-import { AGENT_CONFIGURATION_OBSERVATION } from "@astravia/coding-agent/session-extensions";
+} from "@centfox/coding-agent/host-services";
+import { AGENT_CONFIGURATION_OBSERVATION } from "@centfox/coding-agent/session-extensions";
 import {
 	CatalogRoutedRuntimeHostSessionBackend,
 	CatalogRoutedRuntimeSessionAccessResolver,
@@ -29,7 +29,7 @@ import {
 	type RuntimeHostSessionBackendRouteDecision,
 	RuntimeObservationHub,
 	type RuntimeObservationPublisher,
-} from "@astravia/runtime-core";
+} from "@centfox/runtime-core";
 import {
 	createDesktopHistoricalSessionFormat,
 	createDesktopHistoricalSessionPathResolver,
@@ -44,19 +44,19 @@ import {
 	logRuntimeSessionError,
 	PathFilteredRuntimeSessionCatalog,
 	setDesktopSshConnectionResolver,
-} from "@astravia/runtime-desktop";
+} from "@centfox/runtime-desktop";
 import {
 	createFileSessionInfoIndex,
 	FileConversationOwnershipManager,
 	FileConversationRuntimeSessionFileHistoryReader,
-} from "@astravia/runtime-node/conversation";
+} from "@centfox/runtime-node/conversation";
 import {
 	createLoopbackSessionAffinityStream,
 	createNodeKnowledgeRuntime,
 	NodeTextFileStorage,
-} from "@astravia/runtime-node/host";
-import { loadAstraviaCredentials } from "@astravia/runtime-node/mcp";
-import { setSandboxSessionReadRootResolver } from "@astravia/runtime-node/sandbox";
+} from "@centfox/runtime-node/host";
+import { loadCentfoxCredentials } from "@centfox/runtime-node/mcp";
+import { setSandboxSessionReadRootResolver } from "@centfox/runtime-node/sandbox";
 import { getModePrompt } from "../agent-modes/index.js";
 import { createDesktopAgentObservability } from "../agent-observability/composition.js";
 import {
@@ -146,16 +146,16 @@ export function createDesktopRuntimeComposition(): DesktopRuntimeComposition {
 	const defaultResultArtifacts = createDesktopResultArtifactRuntime(getAgentDir());
 	/** 同一会话文件只允许一个进程持有：Runtime 与目录操作共用这一份管理器。 */
 	const conversationOwnershipManager = new FileConversationOwnershipManager();
-	// 侧栏摘要落在 `~/.astravia` 而不是 versions 目录：应用更新后第一次重启正是它最值钱的时候。
+	// 侧栏摘要落在 `~/.centfox` 而不是 versions 目录：应用更新后第一次重启正是它最值钱的时候。
 	const sessionInfoIndex = createFileSessionInfoIndex({
-		filePath: join(getAstraviaHomePath(), "desktop-app", "cache", "session-info-index.v1.json"),
+		filePath: join(getCentfoxHomePath(), "desktop-app", "cache", "session-info-index.v1.json"),
 	});
 	const conversationCatalog = new DesktopRuntimeSessionCatalog({
 		resolveRoots: resolveDesktopRuntimeSessionRoots,
 		artifactCleaner: defaultResultArtifacts.sessionArtifactCleaner,
 		sessionInfoIndex,
 		// 会话在内存中存活期间持有进程级所有权：改名、删除与 Runtime 写入走同一把锁，
-		// 另一个实例（正式版与 dev:home 共用 ~/.astravia）不能把这边正在跑的回合判为中断。
+		// 另一个实例（正式版与 dev:home 共用 ~/.centfox）不能把这边正在跑的回合判为中断。
 		ownershipManager: conversationOwnershipManager,
 	});
 	const imConversationCatalog = new PathFilteredRuntimeSessionCatalog(conversationCatalog, (sessionPath) =>
@@ -197,7 +197,7 @@ export function createDesktopRuntimeComposition(): DesktopRuntimeComposition {
 				createManagedMcpSource("application", DEFAULT_CONVERSATION_CWD, agentDir),
 			createWorkspaceSource: ({ cwd, agentDir }) => createManagedMcpSource("workspace", cwd, agentDir),
 			resolveApplicationRevision: (agentDir) => {
-				const credentials = loadAstraviaCredentials(agentDir);
+				const credentials = loadCentfoxCredentials(agentDir);
 				return credentials ? `authenticated:${credentials.baseUrl}` : "anonymous";
 			},
 		});
@@ -209,7 +209,7 @@ export function createDesktopRuntimeComposition(): DesktopRuntimeComposition {
 				tracing: { captureContent: false, detail: "standard" },
 				agentRuntime: { runtime: agentRuntime },
 				modelRegistry: modelRuntime,
-				// 同一会话文件只允许一个 Runtime 持有：多个实例共享 ~/.astravia 时，
+				// 同一会话文件只允许一个 Runtime 持有：多个实例共享 ~/.centfox 时，
 				// 第二个写入者必须拿到明确的冲突错误，而不是把对方正在跑的 Turn 写成中断。
 				conversationOwnershipManager,
 				// 摘要卡是摆在界面上给人读的，所以摘要语言取界面语言，而不是会话语言。
@@ -231,7 +231,7 @@ export function createDesktopRuntimeComposition(): DesktopRuntimeComposition {
 				resolveModePrompt: getModePrompt,
 				sessionExtensionFunctions,
 				knowledgeRuntime:
-					process.env.ASTRAVIA_KNOWLEDGE_DISABLED === "1"
+					process.env.CENTFOX_KNOWLEDGE_DISABLED === "1"
 						? undefined
 						: createNodeKnowledgeRuntime(getKnowledgeRoot()),
 				createMemoryRolloverRuntime: (options) => {

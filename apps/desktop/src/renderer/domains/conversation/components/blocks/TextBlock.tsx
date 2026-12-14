@@ -8,7 +8,7 @@ import {
 	type InlineTokenAnnotation,
 	type InlineTokenPiece,
 	type InlineTokenSupport,
-} from "@astravia-org/theme-ui/chat";
+} from "@centfox-org/theme-ui/chat";
 import { memo, useMemo } from "react";
 
 interface MarkdownContentProps {

@@ -1,6 +1,6 @@
 import { ModelSelect } from "@shared/components/ModelSelect";
-import { cn } from "@astravia-org/ui/utils";
-import { Switch } from "@astravia-org/ui/switch";
+import { cn } from "@centfox-org/ui/utils";
+import { Switch } from "@centfox-org/ui/switch";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { AutomationNotifyWhen, AutomationRunTargetMode } from "../../../../shared/automation";

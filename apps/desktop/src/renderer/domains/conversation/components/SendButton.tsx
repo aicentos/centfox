@@ -1,8 +1,8 @@
-import { SendButton as ThemeSendButton } from "@astravia-org/theme-ui/chat/SendButton";
-import type { SendButtonProps as ThemeSendButtonProps } from "@astravia-org/theme-ui/chat";
+import { SendButton as ThemeSendButton } from "@centfox-org/theme-ui/chat/SendButton";
+import type { SendButtonProps as ThemeSendButtonProps } from "@centfox-org/theme-ui/chat";
 import { useTranslation } from "react-i18next";
 
-export type { SendButtonLabels } from "@astravia-org/theme-ui/chat";
+export type { SendButtonLabels } from "@centfox-org/theme-ui/chat";
 
 type HostSendButtonProps = Omit<ThemeSendButtonProps, "labels">;
 

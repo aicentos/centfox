@@ -31,8 +31,8 @@ describe("platform Runtime package boundary", () => {
 		const findings = findPackageBoundaryViolations(
 			"packages/runtime-desktop/src/composition.ts",
 			[
-				'import { createCodingAgentRuntimeComposition } from "@astravia/coding-agent/composition";',
-				'import { RuntimeHost } from "@astravia/runtime-core";',
+				'import { createCodingAgentRuntimeComposition } from "@centfox/coding-agent/composition";',
+				'import { RuntimeHost } from "@centfox/runtime-core";',
 			].join("\n"),
 		);
 
@@ -42,11 +42,11 @@ describe("platform Runtime package boundary", () => {
 	it("rejects a runtime-desktop back edge into desktop-app", () => {
 		const findings = findPackageBoundaryViolations(
 			"packages/runtime-desktop/src/composition.ts",
-			'import { getDesktopConfig } from "@astravia/desktop/config";',
+			'import { getDesktopConfig } from "@centfox/desktop/config";',
 		);
 
 		expect(findings).toContain(
-			"packages/runtime-desktop/src/composition.ts: libs/plugins must not import app package (@astravia/desktop)",
+			"packages/runtime-desktop/src/composition.ts: libs/plugins must not import app package (@centfox/desktop)",
 		);
 	});
 });

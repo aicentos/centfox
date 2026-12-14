@@ -82,7 +82,7 @@ export interface DesktopProjectApi {
 	clone(input: ProjectCloneInput): Promise<ProjectCloneResult>;
 	/** Kill an in-flight clone and remove its partial directory. */
 	cancelClone(requestId: string): Promise<void>;
-	/** Read a project's `.astravia/meta.json` (used to detect project type). `null` if absent. */
+	/** Read a project's `.centfox/meta.json` (used to detect project type). `null` if absent. */
 	readMeta(projectDir: string): Promise<Record<string, unknown> | null>;
 	/** Active and archived projects plus the configured workspace root. */
 	list(): Promise<ProjectListSnapshot>;
@@ -96,10 +96,10 @@ export interface DesktopProjectApi {
 	unarchive(path: string): Promise<void>;
 	/** Forget the project. The directory on disk is left alone. */
 	remove(path: string): Promise<void>;
-	/** Startup handshake with the workspace store in `~/.astravia` ; main decides import/merge/local/file. */
+	/** Startup handshake with the workspace store in `~/.centfox` ; main decides import/merge/local/file. */
 	syncSpaces(request: SpaceSyncRequest): Promise<SpaceStoreSnapshot>;
 	/** Replace the shared workspace data (spaces + memberships). */
 	saveSpaces(data: SharedSpaceData): Promise<SpaceStoreSnapshot>;
-	/** The store changed (this or another window, or another app sharing `~/.astravia`). */
+	/** The store changed (this or another window, or another app sharing `~/.centfox`). */
 	onSpacesChanged(handler: (snapshot: SpaceStoreSnapshot) => void): () => void;
 }

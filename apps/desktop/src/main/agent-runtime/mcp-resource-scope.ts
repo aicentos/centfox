@@ -1,4 +1,4 @@
-import type { McpServerConfig } from "@astravia/runtime-mcp";
+import type { McpServerConfig } from "@centfox/runtime-mcp";
 
 export type DesktopMcpResourceScope = "application" | "workspace";
 export type DesktopMcpConfigOrigin = "global" | "project";

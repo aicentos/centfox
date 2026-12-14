@@ -23,7 +23,7 @@ beforeEach(() => {
 	list.mockReset().mockResolvedValue({});
 	save.mockReset().mockResolvedValue(pinned);
 	changed = new Set();
-	Object.defineProperty(window, "astravia", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: {
 			agentTeams: {

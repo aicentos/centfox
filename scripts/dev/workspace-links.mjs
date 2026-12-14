@@ -20,14 +20,14 @@ import { pathToFileURL } from "node:url";
 //
 // 但有些卷（例如挂载方式受限的 Windows 数据盘）根本穿越不了 junction：建得出来，stat 却报
 // ERROR_UNTRUSTED_MOUNT_POINT(448)/UNKNOWN，Node 与 cmd 都进不去。这种情况下链接等于把包
-// 弄丢，Vite 连 @astravia-org/theme-ui/* 都解析不到，渲染层只能画「模块缺少导出」的错误页。
+// 弄丢，Vite 连 @centfox-org/theme-ui/* 都解析不到，渲染层只能画「模块缺少导出」的错误页。
 // 所以先探测一次，不可穿越就改用实体副本，并用源码指纹保证副本不陈旧。
 //
 // 调用点有三个：根 package.json 的 postinstall（每次 install 后）、dev 启动前的自检，
 // 以及 scripts/dev/workspace-links.mjs 自己的 CLI。
 
 const COPY_SKIP = new Set(["node_modules", ".git", ".vite"]);
-const STAMP_NAME = ".astravia-workspace-stamp";
+const STAMP_NAME = ".centfox-workspace-stamp";
 
 function expandWorkspace(repoRoot, pattern) {
 	if (!pattern.endsWith("/*")) return [pattern];
@@ -85,7 +85,7 @@ function isTraversableDirectory(path) {
  * 探测本机能否穿越目录链接。建得出链接不代表能进去，必须真的 stat 一次。
  */
 export function canTraverseJunctions(repoRoot) {
-	const probe = join(repoRoot, "node_modules", ".astravia-link-probe");
+	const probe = join(repoRoot, "node_modules", ".centfox-link-probe");
 	const cleanup = () => {
 		try {
 			rmSync(probe, { recursive: true, force: true });

@@ -8,9 +8,9 @@ import {
 	perfMessageScrollRecordTotalHeight,
 } from "@shared/lib/perf-message-scroll";
 import type { ChatConversationItem } from "@shared/store/chat-atoms";
-import type { Usage } from "@astravia/ai/protocol";
-import { MessageFeed } from "@astravia-org/theme-ui/chat/MessageFeedView";
-import { MessageFeedLayout } from "@astravia-org/theme-ui/chat/MessageFeedLayoutView";
+import type { Usage } from "@centfox/ai/protocol";
+import { MessageFeed } from "@centfox-org/theme-ui/chat/MessageFeedView";
+import { MessageFeedLayout } from "@centfox-org/theme-ui/chat/MessageFeedLayoutView";
 import { useConversationFeed } from "./feed";
 import { memo, type ReactNode, useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,5 +1,5 @@
 {
-	"appName": "Astravia",
+	"appName": "Centfox",
 	"actions": {
 		"cancel": "Cancel",
 		"confirm": "Confirm",
@@ -34,15 +34,15 @@
 		"downloadingTitle": "Downloading {{version}}",
 		"downloading": "{{progress}}% downloaded — you can close this window, the download continues in the background",
 		"readyTitle": "{{version}} Is Ready",
-		"readyMessage": "Version {{latestVersion}} has been downloaded (current {{currentVersion}}). Restart Astravia to apply the update.",
+		"readyMessage": "Version {{latestVersion}} has been downloaded (current {{currentVersion}}). Restart Centfox to apply the update.",
 		"installingTitle": "Installing Update",
 		"errorTitle": "Update Check Failed",
 		"errorFallback": "Could not reach the update server. Please try again later.",
-		"currentTitle": "What's New in Astravia {{version}}",
+		"currentTitle": "What's New in Centfox {{version}}",
 		"currentSubtitle": "What this release brings",
 		"currentEmpty": "No notes for this version.",
 		"earlierTitle": "Earlier versions",
-		"versionHeading": "Astravia {{version}}",
+		"versionHeading": "Centfox {{version}}",
 		"viewAll": "View all release notes",
 		"updateNow": "Update Now",
 		"viewMore": "View more"
@@ -466,8 +466,8 @@
 			"experimentalSectionTitle": "Experimental features",
 			"experimentalSectionDescription": "Same toggles as Settings → Agent. You can adjust them before confirming.",
 			"experimentalFields": {
-				"astraviaCli": "Astravia CLI",
-				"astraviaCliDesc": "Allow calling local capabilities from the terminal via Astravia CLI",
+				"centfoxCli": "Centfox CLI",
+				"centfoxCliDesc": "Allow calling local capabilities from the terminal via Centfox CLI",
 				"promptPrediction": "Input prediction",
 				"promptPredictionDesc": "Suggest possible follow-up text while typing; may use a little quota",
 				"agentSkills": "Agent skill extensions",
@@ -768,12 +768,12 @@
 		"storage": {
 			"ops": {
 				"clean": {
-					"title": "Clean up Astravia storage",
-					"summary": "Only the items you select are cleaned up. The Astravia app verifies sizes, paths and how to restore them.",
+					"title": "Clean up Centfox storage",
+					"summary": "Only the items you select are cleaned up. The Centfox app verifies sizes, paths and how to restore them.",
 					"confirm": "Clean up selected",
 					"badge": "Storage",
 					"selected": "Selected: {{count}}. Deleted directly: {{deleted}}. Moved to Trash: {{trashed}}.",
-					"outdated": "The scan is out of date, so these items can't be verified. Reject this and ask Astravia to scan again."
+					"outdated": "The scan is out of date, so these items can't be verified. Reject this and ask Centfox to scan again."
 				}
 			},
 			"kinds": {
@@ -1120,7 +1120,7 @@
 			"title": "Grant permissions",
 			"subtitle": "Enable screenshots, automation, and system notifications. You can finish this later in Settings",
 			"systemSection": "System permissions",
-			"computerUseTitle": "Astravia Computer Use",
+			"computerUseTitle": "Centfox Computer Use",
 			"computerUseDesc": "A separate helper captures the frontmost window and needs its own Accessibility and Screen Recording grants",
 			"optionalHint": "All permissions are optional. Adjust anytime in Settings → Permissions",
 			"macOnlyHint": "System permissions and App Snapshot are macOS only. You can skip this step on your current platform."
@@ -1141,7 +1141,7 @@
 			"signedInFallback": "User"
 		},
 		"welcome": {
-			"title": "Welcome to Astravia",
+			"title": "Welcome to Centfox",
 			"subtitle": "Your desktop AI coding assistant is ready. Start with a conversation",
 			"highlights": {
 				"chat": {
@@ -1162,10 +1162,10 @@
 	"magpieHandover": {
 		"eyebrow": "Connection updated",
 		"title": "Magpie's models now connect from Magpie",
-		"description": "The Magpie provider you enabled in Astravia's settings has been removed. Magpie manages it from now on: switch Astravia on in Magpie and its models appear here; switch it off and they're removed.",
-		"stepInstall": "Search for and install the official Astravia plugin on Magpie's Plugins page",
-		"stepConnect": "Switch Astravia on in Magpie's Agents page",
-		"stepUse": "Back in Astravia, pick a Magpie model in the model picker. No restart needed",
+		"description": "The Magpie provider you enabled in Centfox's settings has been removed. Magpie manages it from now on: switch Centfox on in Magpie and its models appear here; switch it off and they're removed.",
+		"stepInstall": "Search for and install the official Centfox plugin on Magpie's Plugins page",
+		"stepConnect": "Switch Centfox on in Magpie's Agents page",
+		"stepUse": "Back in Centfox, pick a Magpie model in the model picker. No restart needed",
 		"pluginPublisher": "Published by maomaochong-ai",
 		"copy": "Copy plugin name",
 		"copied": "Copied",
@@ -1175,8 +1175,8 @@
 		"close": "Close",
 		"guide": "View plugin docs",
 		"guideEyebrow": "Magpie connection guide",
-		"guideTitle": "Connect Astravia from Magpie",
-		"guideDescription": "Magpie manages its models for Astravia: switch Astravia on in Magpie and its models appear here; switch it off and they're removed. Astravia only shows the connection status."
+		"guideTitle": "Connect Centfox from Magpie",
+		"guideDescription": "Magpie manages its models for Centfox: switch Centfox on in Magpie and its models appear here; switch it off and they're removed. Centfox only shows the connection status."
 	},
 	"routeError": {
 		"bannerTitle": "This page ran into a problem",
@@ -1245,11 +1245,11 @@
 		"eyebrow": "Report a problem",
 		"title": "Export diagnostics",
 		"description": "When something goes wrong, send the diagnostics package to the developers so they can find the cause faster.",
-		"noCollection": "Astravia doesn't collect any of your data and never uploads the diagnostics package on its own. Nobody else sees it unless you send it yourself.",
+		"noCollection": "Centfox doesn't collect any of your data and never uploads the diagnostics package on its own. Nobody else sees it unless you send it yourself.",
 		"contentsTitle": "What's inside",
 		"contentsLogs": "Recent app log files",
 		"contentsRecentLogs": "Recent in-memory logs from this run",
-		"contentsSystem": "System info: Astravia version, operating system, CPU architecture and UI language",
+		"contentsSystem": "System info: Centfox version, operating system, CPU architecture and UI language",
 		"privacyNote": "Note: the package may contain project paths, file names and error details. Use your judgment before sending it.",
 		"stepsTitle": "How to report",
 		"stepExport": "Click the button below and choose where to save the package",
@@ -1267,7 +1267,7 @@
 		"saveDialogTitle": "Save diagnostics package"
 	},
 	"githubStar": {
-		"label": "Star Astravia",
-		"title": "Star Astravia on GitHub"
+		"label": "Star Centfox",
+		"title": "Star Centfox on GitHub"
 	}
 }

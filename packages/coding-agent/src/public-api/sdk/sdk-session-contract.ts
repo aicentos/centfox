@@ -1,13 +1,13 @@
-import type { AgentMessage, ThinkingLevel } from "@astravia/agent-core";
-import type { Api, ImageContent, Model, TextContent } from "@astravia/ai";
-import type { TodoItem } from "@astravia/coding-agent/session-extensions";
+import type { AgentMessage, ThinkingLevel } from "@centfox/agent-core";
+import type { Api, ImageContent, Model, TextContent } from "@centfox/ai";
+import type { TodoItem } from "@centfox/coding-agent/session-extensions";
 import type {
 	RuntimeContextCompactionResult,
 	RuntimeSessionContextUsage,
 	RuntimeSessionInputQueueMode,
 	RuntimeSessionState,
-} from "@astravia/runtime-core";
-import type { BackgroundCommandSnapshot } from "@astravia/runtime-tools";
+} from "@centfox/runtime-core";
+import type { BackgroundCommandSnapshot } from "@centfox/runtime-tools";
 import type { CodingAgentSessionEventListener } from "./sdk-event-contract.js";
 import type { AgentPluginRuntimeConfig } from "./sdk-plugin-contract.js";
 import type { CodingAgentPromptOptions } from "./sdk-prompt-contract.js";
@@ -252,5 +252,5 @@ export interface CodingAgentActiveSessionCapabilities {
 	getUserMessagesForForking(): readonly { readonly entryId: string; readonly text: string }[];
 }
 
-/** `@astravia/coding-agent/sdk` 返回的稳定活动会话门面。 */
+/** `@centfox/coding-agent/sdk` 返回的稳定活动会话门面。 */
 export type CodingAgentSession = CodingAgentFixedSession & CodingAgentActiveSessionCapabilities;

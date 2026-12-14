@@ -1,4 +1,4 @@
-import type { PluginTranslate } from "@astravia-org/plugin-sdk";
+import type { PluginTranslate } from "@centfox-org/plugin-sdk";
 import { parseDiff } from "./parseDiff";
 import type { ReviewComment, ReviewSide, TurnReview } from "./turnReview";
 

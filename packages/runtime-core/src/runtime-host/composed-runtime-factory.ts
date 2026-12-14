@@ -1,5 +1,5 @@
-import type { StreamFn } from "@astravia/agent-core";
-import type { SimpleStreamOptions } from "@astravia/ai";
+import type { StreamFn } from "@centfox/agent-core";
+import type { SimpleStreamOptions } from "@centfox/ai";
 import type { ConversationDocumentStore } from "../conversation/index.js";
 import {
 	AgentCoreTurnEngine,

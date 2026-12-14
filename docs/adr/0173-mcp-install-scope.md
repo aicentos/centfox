@@ -6,7 +6,7 @@
 
 ## 背景
 
-`mcp.manage` 现在只有一个落点：`~/.astravia/agent/mcp.json`。这在两种场景下都不对：
+`mcp.manage` 现在只有一个落点：`~/.centfox/agent/mcp.json`。这在两种场景下都不对：
 
 - **只有一份全局配置**：同一个工具在不同项目里需要不同的参数（工作目录、连接串、
   只读库的凭据），现在只能装全局，然后每次手工改。
@@ -51,7 +51,7 @@ scope，不重新推断。理由很直接——审批是用户唯一一次真正
 
 ### 5. 合同层透传，业务判断留在服务层
 
-`capability-sdk`、`plugin-sdk`、`astravia-actions` 的 `manageSchema` 只做形状校验
+`capability-sdk`、`plugin-sdk`、`centfox-actions` 的 `manageSchema` 只做形状校验
 （可选枚举 + 可选字符串），不判断「远程项目能不能装项目层」这类业务规则；那条规则
 在 `McpSettingsService` 里，只有一处实现。
 

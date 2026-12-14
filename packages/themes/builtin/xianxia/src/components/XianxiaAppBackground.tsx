@@ -1,6 +1,6 @@
-import { useSystemInfo } from "@astravia-org/theme-sdk";
-import { AppBackground, type AppBackgroundProps } from "@astravia-org/theme-ui";
-import { cn } from "@astravia-org/ui";
+import { useSystemInfo } from "@centfox-org/theme-sdk";
+import { AppBackground, type AppBackgroundProps } from "@centfox-org/theme-ui";
+import { cn } from "@centfox-org/ui";
 import type { JSX } from "react";
 
 export function XianxiaAppBackground({

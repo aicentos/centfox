@@ -1,4 +1,4 @@
-import type { AssistantMessage, AssistantMessageEvent } from "@astravia/ai";
+import type { AssistantMessage, AssistantMessageEvent } from "@centfox/ai";
 import { describe, expect, it } from "vitest";
 import { mapRuntimeSessionObservationEvent } from "./session-events.js";
 

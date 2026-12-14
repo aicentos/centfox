@@ -2,7 +2,7 @@ import type {
 	PluginFileExplorerDecoration,
 	PluginFileExplorerDecorationProvider,
 	PluginFileExplorerEntry,
-} from "@astravia-org/plugin-sdk";
+} from "@centfox-org/plugin-sdk";
 import { collapseByPath } from "./parseStatus";
 import type { ChangeCode, StatusGroups } from "./types";
 

@@ -1,6 +1,6 @@
 # Runtime Subagents
 
-`@astravia/runtime-subagents` 是与产品和宿主无关的子代理调度内核。
+`@centfox/runtime-subagents` 是与产品和宿主无关的子代理调度内核。
 
 ## 职责
 

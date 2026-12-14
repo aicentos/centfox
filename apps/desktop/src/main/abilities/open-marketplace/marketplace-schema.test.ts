@@ -4,9 +4,9 @@ import { parseMarketplaceManifest } from "./marketplace-schema";
 function validManifest(): Record<string, unknown> {
 	return {
 		schemaVersion: 1,
-		name: "astravia-open-abilities",
+		name: "centfox-open-abilities",
 		marketplaceVersion: "2026.07.1",
-		repository: "https://github.com/example/astravia-abilities",
+		repository: "https://github.com/example/centfox-abilities",
 		minAppVersion: "0.5.11",
 		abilities: [
 			{

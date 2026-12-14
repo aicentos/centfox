@@ -1,4 +1,4 @@
-import { ModelPicker, useTranslation } from "@astravia-org/plugin-sdk";
+import { ModelPicker, useTranslation } from "@centfox-org/plugin-sdk";
 import { type JSX, useState } from "react";
 import type { Side } from "../game/types";
 

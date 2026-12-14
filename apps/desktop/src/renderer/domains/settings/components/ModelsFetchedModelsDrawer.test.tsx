@@ -84,7 +84,7 @@ describe("ModelsFetchedModelsDrawer", () => {
 		}));
 		set = vi.fn(async () => undefined);
 		probe = vi.fn(async () => ({ ok: true, message: "provider 可达（本地）" }));
-		(window as unknown as { astravia: unknown }).astravia = {
+		(window as unknown as { centfox: unknown }).centfox = {
 			models: {
 				set,
 				probe,

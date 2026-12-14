@@ -1,12 +1,12 @@
-import type { AstraviaGatewayRequest, AstraviaGatewayResponse } from "../cloud-bridge.js";
+import type { CentfoxGatewayRequest, CentfoxGatewayResponse } from "../cloud-bridge.js";
 import { DEFAULT_SERVER_URL } from "../constants.js";
 import { readSettings } from "../ipc/settings.js";
 import { getAppLogger } from "../logger.js";
 import { tryRefreshAccessToken } from "./auth-session.js";
 
-export type { AstraviaGatewayRequest, AstraviaGatewayResponse };
+export type { CentfoxGatewayRequest, CentfoxGatewayResponse };
 
-const log = getAppLogger("astravia-gateway");
+const log = getAppLogger("centfox-gateway");
 
 const DEFAULT_TIMEOUT_MS = 300_000;
 const MAX_TIMEOUT_MS = 300_000;
@@ -49,7 +49,7 @@ async function readBody(response: Response): Promise<string> {
 	return body;
 }
 
-function unwrap<T>(status: number, body: string): AstraviaGatewayResponse<T> {
+function unwrap<T>(status: number, body: string): CentfoxGatewayResponse<T> {
 	let envelope: ApiEnvelope<T> | undefined;
 	try {
 		envelope = body.length > 0 ? (JSON.parse(body) as ApiEnvelope<T>) : undefined;
@@ -58,7 +58,7 @@ function unwrap<T>(status: number, body: string): AstraviaGatewayResponse<T> {
 	}
 	const code = envelope?.code ?? -1;
 	const ok = status >= 200 && status < 300 && code === 0;
-	const result: AstraviaGatewayResponse<T> = {
+	const result: CentfoxGatewayResponse<T> = {
 		ok,
 		status,
 		code,
@@ -68,11 +68,11 @@ function unwrap<T>(status: number, body: string): AstraviaGatewayResponse<T> {
 	return result;
 }
 
-/** Authenticated Astravia `/api/v1` transport. Callers never receive the token. */
-export async function requestAstraviaGateway<T = unknown>(
-	request: AstraviaGatewayRequest,
+/** Authenticated Centfox `/api/v1` transport. Callers never receive the token. */
+export async function requestCentfoxGateway<T = unknown>(
+	request: CentfoxGatewayRequest,
 	signal?: AbortSignal,
-): Promise<AstraviaGatewayResponse<T>> {
+): Promise<CentfoxGatewayResponse<T>> {
 	const url = `${baseUrl()}/${resolvePath(request.path)}`;
 	const method = request.method ?? (request.body === undefined ? "GET" : "POST");
 	const body = request.body === undefined ? undefined : JSON.stringify(request.body);

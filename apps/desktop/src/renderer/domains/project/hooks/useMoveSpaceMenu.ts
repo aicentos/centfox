@@ -1,4 +1,4 @@
-import type { ContextMenuNode } from "@astravia-org/theme-ui/shared";
+import type { ContextMenuNode } from "@centfox-org/theme-ui/shared";
 import type { SpaceItem } from "@shared/store/spaces";
 import { MAIN_SPACE, spaceEditorAtom, spaceOf, spacesAtom } from "@shared/store/spaces";
 import { useLocation } from "@tanstack/react-router";

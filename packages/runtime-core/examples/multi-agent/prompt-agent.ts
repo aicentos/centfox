@@ -1,5 +1,5 @@
-import { defineRuntimeAgent, type RuntimeAgentDefinition } from "@astravia/runtime-core";
-import { createDefaultRuntimeCapabilityDefinition } from "@astravia/runtime-core/kernel";
+import { defineRuntimeAgent, type RuntimeAgentDefinition } from "@centfox/runtime-core";
+import { createDefaultRuntimeCapabilityDefinition } from "@centfox/runtime-core/kernel";
 
 export interface PromptAgentOptions {
 	readonly id: string;

@@ -1,10 +1,10 @@
 import { ModelSelect } from "@shared/components/ModelSelect";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@astravia-org/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@centfox-org/ui/select";
 import { useMemo, useState } from "react";
-import { Switch } from "@astravia-org/ui/switch";
+import { Switch } from "@centfox-org/ui/switch";
 import { type ActiveActionApproval, useActionApproval } from "../../useActionApproval";
 import { knowledgeBaseFieldLabel } from "../../approvalCopy";
-import { ApprovalImpactCard, ApprovalSettingGroup, ApprovalSettingRow } from "@astravia-org/theme-ui/action-approval/ApprovalParts";
+import { ApprovalImpactCard, ApprovalSettingGroup, ApprovalSettingRow } from "@centfox-org/theme-ui/action-approval/ApprovalParts";
 import { ApprovalRawFallback } from "../ApprovalParts";
 import { useManageApprovalFrame } from "../useManageApprovalShell";
 

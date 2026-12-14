@@ -1,4 +1,4 @@
-# Contributing to Open Astravia
+# Contributing to Open Centfox
 
 <p align="center"><b>English</b> · <a href="CONTRIBUTING.zh-CN.md">简体中文</a></p>
 
@@ -14,10 +14,10 @@ Questions, half-formed ideas, and “is this still maintained?” belong in [Git
 
 | If you want to… | You are adding | Where it lives | Size |
 |---|---|---|---|
-| Add a desktop plugin | a plugin package | [`packages/plugins/`](packages/plugins/) · handbook in [`docs/plugin/`](docs/plugin/) · public guide at [docs.astravia.dev/plugins](https://docs.astravia.dev/plugins/getting-started/) | one package + `plugin.json` |
+| Add a desktop plugin | a plugin package | [`packages/plugins/`](packages/plugins/) · handbook in [`docs/plugin/`](docs/plugin/) · public guide at [docs.centfox.dev/plugins](https://docs.centfox.dev/plugins/getting-started/) | one package + `plugin.json` |
 | Add a reusable way of working | a skill | [`packages/skill-presets/`](packages/skill-presets/) or a GitHub marketplace source — see [`docs/open-marketplace.md`](docs/open-marketplace.md) | one folder with `SKILL.md` |
-| Change how the app looks | a theme | [`packages/themes/`](packages/themes/) · [`docs/theme/`](docs/theme/) · [theme guide](https://docs.astravia.dev/themes/getting-started/) | one theme package |
-| Publish an installable ability | a marketplace entry | [`maomaochong-ai/astravia-official-marketplace`](https://github.com/maomaochong-ai/astravia-official-marketplace) using [the marketplace format](docs/open-marketplace.md) | one directory + manifest row |
+| Change how the app looks | a theme | [`packages/themes/`](packages/themes/) · [`docs/theme/`](docs/theme/) · [theme guide](https://docs.centfox.dev/themes/getting-started/) | one theme package |
+| Publish an installable ability | a marketplace entry | [`maomaochong-ai/centfox-official-marketplace`](https://github.com/maomaochong-ai/centfox-official-marketplace) using [the marketplace format](docs/open-marketplace.md) | one directory + manifest row |
 | Improve product or developer docs | a docs page | [`apps/docs-site/content/docs/`](apps/docs-site/content/docs/) | one MDX file |
 | Translate UI copy | i18n strings | desktop locale catalogs; never hardcode user-visible text | one PR |
 | Fix a bug or add a product feature | code | `apps/` or `packages/` that already own the behavior | normal PR |
@@ -32,11 +32,11 @@ The short path is in [`QUICKSTART.md`](QUICKSTART.md). TL;DR:
 
 ```bash
 git clone https://github.com/maomaochong-ai/open-astravia.git
-cd open-astravia
+cd open-centfox
 git checkout dev
 bun install                 # Bun 1.3+
 cd apps/desktop
-bun run dev                 # Vite renderer + Electron, isolated in ~/.astravia-dev
+bun run dev                 # Vite renderer + Electron, isolated in ~/.centfox-dev
 ```
 
 Do **not** run `bun run dev` or `bun run build` at the repository root — those compile libraries, they do not launch the app. Do **not** run bare `bun test`; use `bun run test:pkg <name>` or `bun scripts/quality/run-vitest.mjs --run <file>`.

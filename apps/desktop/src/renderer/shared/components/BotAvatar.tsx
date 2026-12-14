@@ -1,1 +1,1 @@
-export { BotAvatar } from "@astravia-org/theme-ui/shared/BotAvatar";
+export { BotAvatar } from "@centfox-org/theme-ui/shared/BotAvatar";

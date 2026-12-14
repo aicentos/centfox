@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { HistoryEntry, SessionEvent } from "@astravia/runtime-core";
+import type { HistoryEntry, SessionEvent } from "@centfox/runtime-core";
 import { conversationFeedAtom, createConversationFeedState } from "@shared/store/atoms";
 import type { HistoryDelta } from "@/shared/history-delta";
 import { act, renderHook } from "@testing-library/react";
@@ -52,7 +52,7 @@ describe("useSessionEventController 全量历史重载", () => {
 		setChatStreamOwner("session-1");
 		store.set(conversationFeedAtom, createConversationFeedState("session-1"));
 		history = createDeferredHistory();
-		vi.stubGlobal("astravia", {
+		vi.stubGlobal("centfox", {
 			session: { getHistorySince: history.getHistorySince },
 			config: { get: async () => ({ experimental: { promptPrediction: false } }) },
 		});

@@ -1,4 +1,4 @@
-import { UsageStatsView } from "@astravia-org/theme-ui/settings";
+import { UsageStatsView } from "@centfox-org/theme-ui/settings";
 import { useUsageStatsModel } from "./useUsageStatsModel";
 
 export function UsageStats(): JSX.Element | null {

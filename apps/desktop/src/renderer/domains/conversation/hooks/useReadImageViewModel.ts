@@ -1,4 +1,4 @@
-import type { ReadImageViewProps } from "@astravia-org/theme-ui/chat";
+import type { ReadImageViewProps } from "@centfox-org/theme-ui/chat";
 import { isMac, isWindows } from "@shared/lib/platform";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -57,7 +57,7 @@ export function useReadImageViewModel(image: ToolImagePreviewLike): ReadImageVie
 			),
 			onOpenOriginal: originalPath
 				? () => {
-						void window.astravia.shell.showItemInFolder(originalPath);
+						void window.centfox.shell.showItemInFolder(originalPath);
 					}
 				: undefined,
 		};

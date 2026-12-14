@@ -1,8 +1,8 @@
-import type { SessionEvent } from "@astravia/runtime-core";
+import type { SessionEvent } from "@centfox/runtime-core";
 import {
 	defineSessionExtensionEndpoint,
 	defineSessionExtensionObservation,
-} from "@astravia/runtime-core/session-extensions";
+} from "@centfox/runtime-core/session-extensions";
 import { Value } from "@sinclair/typebox/value";
 import {
 	CODING_AGENT_PLAN_MODE_EXTENSION_ID,

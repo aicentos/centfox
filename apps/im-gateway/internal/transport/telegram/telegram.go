@@ -28,8 +28,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"astravia-im-gateway/internal/transport"
-	"astravia-im-gateway/internal/transport/inbox"
+	"centfox-im-gateway/internal/transport"
+	"centfox-im-gateway/internal/transport/inbox"
 )
 
 // MaxInboundAttachmentBytes caps a single inbound media download. Telegram

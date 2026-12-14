@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { mkdir, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import type { SessionHistoryInfo } from "@astravia/runtime-core";
+import type { SessionHistoryInfo } from "@centfox/runtime-core";
 
 /**
  * 侧栏列表摘要的跨进程索引。
@@ -9,7 +9,7 @@ import type { SessionHistoryInfo } from "@astravia/runtime-core";
  * 摘要只能靠「整份文件读入 + 全量投影」算出来（见 projectSessionFileInfo），20 MB 的会话
  * 要两秒上下，而这笔开销每个进程都要重付一次——`sessionInfoCache` 活在内存里，重启即失效。
  * 相比之下摘要本身只有几个字段，把它连同 (size, mtime, ino) 落一个文件，重启后只花一次 stat
- * 就能还原列表，应用更新也不会清掉它（位置在 `~/.astravia` 而不是 `versions/<v>`）。
+ * 就能还原列表，应用更新也不会清掉它（位置在 `~/.centfox` 而不是 `versions/<v>`）。
  *
  * 这里是纯缓存：删掉文件、读到坏数据都只退回「重新解析」，不影响任何持久化格式。
  */

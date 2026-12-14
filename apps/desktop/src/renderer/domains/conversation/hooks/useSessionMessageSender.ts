@@ -1,5 +1,5 @@
-import type { PromptAttachmentRef, PromptRequest } from "@astravia/runtime-core";
-import type { PluginPromptContext } from "@astravia-org/plugin-sdk";
+import type { PromptAttachmentRef, PromptRequest } from "@centfox/runtime-core";
+import type { PluginPromptContext } from "@centfox-org/plugin-sdk";
 import { waitForPluginHostFirstReady } from "@domains/plugins/runtime/plugin-events";
 import { useProjectActions } from "@domains/project/hooks/useProjects";
 import type { PersistedImageResult } from "@preload/api";
@@ -251,7 +251,7 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 			let persistedImages: PersistedImageResult[] = [];
 			if (images) {
 				try {
-					persistedImages = await window.astravia.dialog.persistImages(
+					persistedImages = await window.centfox.dialog.persistImages(
 						session.runtimeId,
 						images.map((img) => ({ id: img.id, data: img.data, mimeType: img.mimeType })),
 					);
@@ -357,14 +357,14 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 							resolve();
 						};
 						const timer = setTimeout(finish, 8000);
-						unsubscribe = window.astravia.session.onRunningChanged((p) => {
+						unsubscribe = window.centfox.session.onRunningChanged((p) => {
 							if (p.sessionId === session.runtimeId && p.running === false) finish();
 						});
 						if (!store.get(isStreamingAtom)) {
 							finish();
 							return;
 						}
-						void window.astravia.session.abort(session.runtimeId).catch((err) => {
+						void window.centfox.session.abort(session.runtimeId).catch((err) => {
 							console.error("[useSessionManager.sendMessage] abort before edit failed:", err);
 						});
 					});
@@ -372,13 +372,13 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 				try {
 					if (pendingEdit.mode === "branch") {
 						// 更早的一条：从它之前长出一条新分支，原消息及其之后的内容留在旧分支上。
-						await window.astravia.session.navigateForEdit(session.runtimeId, pendingEdit.entryId);
+						await window.centfox.session.navigateForEdit(session.runtimeId, pendingEdit.entryId);
 					} else {
 						// 中止刚结束时 runtime 偶发还在收尾，替换会撞上一次瞬时拒绝；
 						// 这类失败对用户毫无信息量，重试即可，不必让他看到一条「连接失败」。
 						await replaceLastUserMessageWithRetry(session.runtimeId, pendingEdit.entryId);
 					}
-					const history = await window.astravia.session.getFullHistory(session.runtimeId);
+					const history = await window.centfox.session.getFullHistory(session.runtimeId);
 					dispatchConversationFeed({ type: "feed.replaced", items: fullHistoryToChat(history) });
 					store.set(pendingMessageEditAtom, null);
 				} catch (err) {
@@ -454,7 +454,7 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 					const rollback = planFailedResendRollback(messages, text);
 					if (rollback) {
 						try {
-							await window.astravia.session.replaceLastUserMessage(session.runtimeId, rollback.entryId);
+							await window.centfox.session.replaceLastUserMessage(session.runtimeId, rollback.entryId);
 							const fromId = messages[rollback.truncateFrom]?.id;
 							if (fromId) {
 								dispatchConversationFeed({ type: "items.truncated", runtimeId: session.runtimeId, fromId });
@@ -536,7 +536,7 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 					const legacyText = attachments.length
 						? `${attachments.map((attachment) => `@${attachment.path}`).join("\n")}\n${text}`
 						: text;
-					await window.astravia.batchTasks.resumeTaskWithText(
+					await window.centfox.batchTasks.resumeTaskWithText(
 						pausedBatch.projectId,
 						pausedBatch.taskId,
 						legacyText,
@@ -734,7 +734,7 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 				await waitForPluginHostFirstReady();
 				perfSendMark("prompt-ipc-start", interactionId);
 				releaseCapturePreparation();
-				const promptPromise = window.astravia.session.prompt(
+				const promptPromise = window.centfox.session.prompt(
 					session.runtimeId,
 					promptReq,
 					interactionId ? { interactionId } : undefined,
@@ -853,14 +853,14 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 
 	const abortMessage = useCallback(async () => {
 		if (!activeSession?.runtimeId) return;
-		await window.astravia.session.abort(activeSession.runtimeId);
+		await window.centfox.session.abort(activeSession.runtimeId);
 	}, [activeSession]);
 
 	// 立即发送某条排队消息。Kernel 原子执行 take → cancel → start；Renderer
 	// 只等待带 Turn/message 身份的事实事件，不在本地猜测消费或中断时机。
 	const sendQueuedNow = useCallback(async (runtimeId: string, id: string) => {
 		try {
-			await window.astravia.session.sendQueuedMessageNow(runtimeId, id);
+			await window.centfox.session.sendQueuedMessageNow(runtimeId, id);
 		} catch (err) {
 			const message = err instanceof Error ? err.message : String(err);
 			console.error("[useSessionManager.sendQueuedNow] failed:", err);
@@ -888,7 +888,7 @@ export async function replaceLastUserMessageWithRetry(
 	for (const delay of delays) {
 		if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
 		try {
-			await window.astravia.session.replaceLastUserMessage(runtimeId, entryId);
+			await window.centfox.session.replaceLastUserMessage(runtimeId, entryId);
 			return;
 		} catch (error) {
 			lastError = error;

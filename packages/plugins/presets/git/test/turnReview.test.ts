@@ -1,7 +1,7 @@
 import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PluginCommandApi } from "@astravia-org/plugin-sdk";
+import type { PluginCommandApi } from "@centfox-org/plugin-sdk";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { awaitCommandsIdle, gitAsync, gitOk } from "./git-run";
 import { setGitCommand, setStorageApi } from "../src/git/runtime";
@@ -21,7 +21,7 @@ import {
 import { parseNumstatZ, snapshotFileDiff } from "../src/git/turnSnapshot";
 import { saveReviews } from "../src/git/turnReviewStore";
 
-const PREFIX = join(tmpdir(), "astravia-git-turn-");
+const PREFIX = join(tmpdir(), "centfox-git-turn-");
 let root: string;
 /** Plugin storage kept in memory; it outlives `resetTurnReviews`, as the disk outlives a restart. */
 const storageFiles = new Map<string, string>();

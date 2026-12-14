@@ -25,7 +25,7 @@ export function useBoundAgentParticipants(): readonly ConversationParticipantVie
 			return;
 		}
 		let cancelled = false;
-		void window.astravia.agentTeams
+		void window.centfox.agentTeams
 			.list()
 			.then((document) => {
 				if (cancelled) return;

@@ -21,7 +21,7 @@ function compatibleApi(host, range) {
 }
 
 function headers(token) {
-	return { Accept: "application/vnd.github+json", "User-Agent": "Astravia-Marketplace-Release-Check", ...(token ? { Authorization: `Bearer ${token}` } : {}) };
+	return { Accept: "application/vnd.github+json", "User-Agent": "Centfox-Marketplace-Release-Check", ...(token ? { Authorization: `Bearer ${token}` } : {}) };
 }
 
 async function publishedSource(fetcher, repository, tag, path, token) {
@@ -128,7 +128,7 @@ async function verifyArtifact(fetcher, artifact, repository, token, releaseAsset
 		response = await fetcher(url, {
 			redirect: "manual",
 			headers: {
-				"User-Agent": "Astravia-Marketplace-Release-Check",
+				"User-Agent": "Centfox-Marketplace-Release-Check",
 				Accept: "application/octet-stream",
 				...(authorization ? { Authorization: authorization } : {}),
 			},

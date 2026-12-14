@@ -9,7 +9,7 @@ import { waitingSessionPathsAtom } from "./session-waiting-atoms";
  * 这条派生就是两者的桥：缺了它，agent 提问时侧栏仍显示转圈，必须切换会话才刷新。
  */
 
-const ACTIVE = { cwd: "/repo", sessionPath: "/repo/.astravia/sessions/a.jsonl", runtimeId: "rt-1" };
+const ACTIVE = { cwd: "/repo", sessionPath: "/repo/.centfox/sessions/a.jsonl", runtimeId: "rt-1" };
 
 function store() {
 	return createStore();

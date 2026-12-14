@@ -8,8 +8,8 @@ import {
 	conversationFeedAtom,
 	createConversationFeedState,
 } from "@shared/store/atoms";
-import type { AssistantMessage } from "@astravia/ai";
-import type { SessionEvent } from "@astravia/runtime-core";
+import type { AssistantMessage } from "@centfox/ai";
+import type { SessionEvent } from "@centfox/runtime-core";
 import { getDefaultStore } from "jotai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setChatStreamOwner } from "../services/chat-service";
@@ -31,7 +31,7 @@ describe("conversation request preparation", () => {
 		setChatStreamOwner("session-1");
 		store.set(conversationFeedAtom, createConversationFeedState("session-1"));
 		store.set(activeSessionStreamingAtom, false);
-		vi.stubGlobal("astravia", {
+		vi.stubGlobal("centfox", {
 			session: {
 				getFullHistory: () => new Promise(() => undefined),
 				getHistorySince: () => new Promise(() => undefined),

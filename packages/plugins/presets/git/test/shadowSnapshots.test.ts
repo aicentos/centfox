@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { PluginCommandApi } from "@astravia-org/plugin-sdk";
+import type { PluginCommandApi } from "@centfox-org/plugin-sdk";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { setGitCommand, setStorageApi } from "../src/git/runtime";
 import { DEFAULT_SETTINGS, saveSettings } from "../src/git/settings";
@@ -26,7 +26,7 @@ import { awaitCommandsIdle, gitAsync, gitOk } from "./git-run";
 
 /** 一个不受 git 管理的项目目录（SVN 检出，或普通文件夹）。 */
 let root: string;
-/** 顶替用户 home：影子仓库落在 `<home>/.astravia/turn-snapshots`。 */
+/** 顶替用户 home：影子仓库落在 `<home>/.centfox/turn-snapshots`。 */
 let home: string;
 const storageFiles = new Map<string, string>();
 
@@ -37,7 +37,7 @@ const write = (path: string, content: string | Buffer): void => {
 const read = (path: string): string => readFileSync(join(root, path), "utf8");
 
 function shadowDir(): string {
-	return join(home, ".astravia", "turn-snapshots", shadowRepoName(root));
+	return join(home, ".centfox", "turn-snapshots", shadowRepoName(root));
 }
 
 const shadowGit = (...args: string[]): Promise<string> =>
@@ -69,8 +69,8 @@ async function endTurn(): Promise<void> {
 }
 
 beforeEach(async () => {
-	root = realpathSync(mkdtempSync(join(tmpdir(), "astravia-shadow-project-")));
-	home = realpathSync(mkdtempSync(join(tmpdir(), "astravia-shadow-home-")));
+	root = realpathSync(mkdtempSync(join(tmpdir(), "centfox-shadow-project-")));
+	home = realpathSync(mkdtempSync(join(tmpdir(), "centfox-shadow-home-")));
 	write("app.ts", "one\ntwo\nthree\n");
 	write("gone.ts", "bye\n");
 	write(".svn/wc.db", "svn bookkeeping\n");
@@ -225,14 +225,14 @@ describe("不是 Git 仓库的目录里的本轮审阅", () => {
 		write("app.ts", "edited again\n");
 		await endTurn();
 		expect(getTurnReview(root)).toBeNull();
-		expect(await shadowGit("for-each-ref", "refs/astravia/")).toBe("");
+		expect(await shadowGit("for-each-ref", "refs/centfox/")).toBe("");
 	}, 120_000);
 
 	it("设置 → 存储空间删掉快照后会自动重建", async () => {
 		await startTurn();
 		write("app.ts", "edited\n");
 		await endTurn();
-		rmSync(join(home, ".astravia", "turn-snapshots"), { recursive: true, force: true });
+		rmSync(join(home, ".centfox", "turn-snapshots"), { recursive: true, force: true });
 
 		// 目录被删时正在跑的那一轮丢掉审阅；下一轮重新建好。
 		await startTurn();
@@ -246,8 +246,8 @@ describe("不是 Git 仓库的目录里的本轮审阅", () => {
 		expect(existsSync(join(shadowDir(), "HEAD"))).toBe(true);
 	});
 
-	it("不碰 Astravia 自己的对话目录", async () => {
-		root = join(home, ".astravia", "conversation", "c1");
+	it("不碰 Centfox 自己的对话目录", async () => {
+		root = join(home, ".centfox", "conversation", "c1");
 		mkdirSync(root, { recursive: true });
 		await handleConversationEvent({
 			type: "conversation-changed",
@@ -265,7 +265,7 @@ describe("不是 Git 仓库的目录里的本轮审阅", () => {
 		storageFiles.set("settings.json", JSON.stringify({ turnReview: "git" }));
 		await hydrateTurnReviews();
 		rmSync(root, { recursive: true, force: true, maxRetries: 60, retryDelay: 100 });
-		root = realpathSync(mkdtempSync(join(tmpdir(), "astravia-shadow-git-only-")));
+		root = realpathSync(mkdtempSync(join(tmpdir(), "centfox-shadow-git-only-")));
 		write("report.docx", "draft");
 		await handleConversationEvent({
 			type: "conversation-changed",
@@ -292,7 +292,7 @@ describe("不是 Git 仓库的目录里的本轮审阅", () => {
 	});
 
 	it("审阅位于默认工作区目录（在数据目录下）里的项目", async () => {
-		root = join(home, ".astravia", "workspace", "测试");
+		root = join(home, ".centfox", "workspace", "测试");
 		mkdirSync(root, { recursive: true });
 		write("notes.txt", "旧备注\n");
 		await handleConversationEvent({
@@ -314,7 +314,7 @@ describe("不是 Git 仓库的目录里的本轮审阅", () => {
 		await endTurn();
 
 		expect(getTurnReview(root)).toBeNull();
-		expect(await shadowGit("config", "--get", "astravia.disabled")).toBe("true");
+		expect(await shadowGit("config", "--get", "centfox.disabled")).toBe("true");
 	}, 120_000);
 });
 

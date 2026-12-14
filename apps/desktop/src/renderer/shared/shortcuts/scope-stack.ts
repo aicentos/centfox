@@ -1,4 +1,4 @@
-import { isEditableKeyboardTarget } from "@astravia-org/theme-ui/file-preview/keyboard-target";
+import { isEditableKeyboardTarget } from "@centfox-org/theme-ui/file-preview/keyboard-target";
 import { matchesShortcut } from "../lib/platform";
 
 /**

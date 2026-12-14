@@ -1,7 +1,7 @@
 import {
 	CIRCUMFERENCE as CONTEXT_RING_CIRCUMFERENCE,
 	type ContextRingHint,
-} from "@astravia-org/theme-ui/chat/ContextRingView";
+} from "@centfox-org/theme-ui/chat/ContextRingView";
 import { type ContextUsageData, contextUsageAtom, isCompactingAtom } from "@shared/store/atoms";
 import { useAtomValue } from "jotai";
 import { useCallback, useMemo } from "react";

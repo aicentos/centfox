@@ -1,4 +1,4 @@
-import type { PluginWorkspaceRoot } from "@astravia-org/plugin-sdk";
+import type { PluginWorkspaceRoot } from "@centfox-org/plugin-sdk";
 import { type StatusSlice, buildStatusCodes, normalizeFsPath, normalizeRepoPrefix } from "./statusBadges";
 import type { ChangeCode, StatusGroups } from "./types";
 

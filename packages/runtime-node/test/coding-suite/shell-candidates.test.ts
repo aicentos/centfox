@@ -64,7 +64,7 @@ describe("detectShellCandidates", () => {
 		const bash = join("C:/Git", "bin", "bash.exe");
 		const candidates = detectShellCandidates({
 			platform: "win32",
-			env: { ASTRAVIA_BASH: bash, GIT_BASH: bash },
+			env: { CENTFOX_BASH: bash, GIT_BASH: bash },
 			fileExists: fileSet(bash),
 			findExecutable: () => undefined,
 			run,

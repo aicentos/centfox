@@ -1,6 +1,6 @@
 import type { ActivityPanelFrame } from "./ActivityPanelFrame";
 
-declare module "@astravia-org/theme-sdk" {
+declare module "@centfox-org/theme-sdk" {
 	interface ThemeComponentRegistry {
 		readonly "activity.panelFrame"?: typeof ActivityPanelFrame;
 	}

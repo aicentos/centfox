@@ -1,10 +1,10 @@
-import * as bundledAgentCore from "@astravia/agent-core";
-import * as bundledAi from "@astravia/ai";
+import * as bundledAgentCore from "@centfox/agent-core";
+import * as bundledAi from "@centfox/ai";
 import {
 	createNodeDynamicModuleLoader,
 	nodeFileUrlToPath,
 	resolveNodeModuleSpecifier,
-} from "@astravia/runtime-node/host";
+} from "@centfox/runtime-node/host";
 import * as bundledTypebox from "@sinclair/typebox";
 import * as piTypebox from "typebox";
 import * as piCompile from "typebox/compile";
@@ -16,10 +16,10 @@ import { isBunBinary } from "../node-config.js";
 
 const NATIVE_VIRTUAL_MODULES: Readonly<Record<string, unknown>> = {
 	"@sinclair/typebox": bundledTypebox,
-	"@astravia/agent-core": bundledAgentCore,
-	"@astravia/ai": bundledAi,
-	"@astravia/coding-agent": bundledCodingAgent,
-	"@astravia/coding-agent/extensions": bundledCodingAgent,
+	"@centfox/agent-core": bundledAgentCore,
+	"@centfox/ai": bundledAi,
+	"@centfox/coding-agent": bundledCodingAgent,
+	"@centfox/coding-agent/extensions": bundledCodingAgent,
 };
 
 const piCodingAgentFacade = Object.freeze({
@@ -79,9 +79,9 @@ function resolveAliases(): Readonly<Record<string, string>> {
 	const typeboxEntry = resolveNodeModuleSpecifier("@sinclair/typebox", import.meta.url);
 	const typeboxRoot = typeboxEntry.replace(/[\\/]build[\\/]cjs[\\/]index\.js$/, "");
 	aliases = {
-		"@astravia/coding-agent": packageIndex,
-		"@astravia/agent-core": resolveNodeModuleSpecifier("@astravia/agent-core", import.meta.url),
-		"@astravia/ai": resolveNodeModuleSpecifier("@astravia/ai", import.meta.url),
+		"@centfox/coding-agent": packageIndex,
+		"@centfox/agent-core": resolveNodeModuleSpecifier("@centfox/agent-core", import.meta.url),
+		"@centfox/ai": resolveNodeModuleSpecifier("@centfox/ai", import.meta.url),
 		"@sinclair/typebox": typeboxRoot,
 	};
 	return aliases;

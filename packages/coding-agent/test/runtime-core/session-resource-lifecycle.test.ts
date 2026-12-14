@@ -1,4 +1,4 @@
-import type { EcosystemHookRuntime } from "@astravia/ecosystem-adapter";
+import type { EcosystemHookRuntime } from "@centfox/ecosystem-adapter";
 import {
 	createRuntimeObservationPublisher,
 	InMemoryRuntimeSessionMarkerIndex,
@@ -7,10 +7,10 @@ import {
 	type RuntimeObservationRecord,
 	type RuntimeResourceContext,
 	type RuntimeResources,
-} from "@astravia/runtime-core";
-import type { ConversationContinuationResult } from "@astravia/runtime-core/kernel";
-import { SessionExtensionComposition } from "@astravia/runtime-core/session-extensions";
-import type { McpDeferredToolController } from "@astravia/runtime-mcp";
+} from "@centfox/runtime-core";
+import type { ConversationContinuationResult } from "@centfox/runtime-core/kernel";
+import { SessionExtensionComposition } from "@centfox/runtime-core/session-extensions";
+import type { McpDeferredToolController } from "@centfox/runtime-mcp";
 import { describe, expect, it, vi } from "vitest";
 import {
 	type CodingAgentSessionResourceIndexes,

@@ -1,5 +1,5 @@
 import type { BatchProject } from "@shared/store/atoms";
-import { BatchTaskProjectHeaderView } from "@astravia-org/theme-ui/batch-tasks";
+import { BatchTaskProjectHeaderView } from "@centfox-org/theme-ui/batch-tasks";
 import type { ProjectCounts } from "../../hooks/useBatchTaskListModel";
 import { useBatchTaskProjectHeaderModel } from "../../hooks/useBatchTaskProjectHeaderModel";
 

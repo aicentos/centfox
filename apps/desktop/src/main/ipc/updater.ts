@@ -4,23 +4,23 @@ import { getAppLanguage } from "../i18n/index.js";
 import { getAppVersion, updaterService } from "../updater.js";
 
 export function registerUpdaterIpc(): () => void {
-	ipcMain.handle("astravia:updater:check", async () => {
+	ipcMain.handle("centfox:updater:check", async () => {
 		return updaterService.check();
 	});
 
-	ipcMain.handle("astravia:updater:sync", async () => {
+	ipcMain.handle("centfox:updater:sync", async () => {
 		await updaterService.syncInBackground();
 	});
 
-	ipcMain.handle("astravia:updater:get-state", () => {
+	ipcMain.handle("centfox:updater:get-state", () => {
 		return updaterService.getState();
 	});
 
-	ipcMain.handle("astravia:updater:get-current-version", () => {
+	ipcMain.handle("centfox:updater:get-current-version", () => {
 		return getAppVersion();
 	});
 
-	ipcMain.handle("astravia:updater:get-current-release-note", () => {
+	ipcMain.handle("centfox:updater:get-current-release-note", () => {
 		const options = {
 			version: getAppVersion(),
 			isPackaged: app.isPackaged,
@@ -35,31 +35,31 @@ export function registerUpdaterIpc(): () => void {
 		return note ?? null;
 	});
 
-	ipcMain.handle("astravia:updater:download", async () => {
+	ipcMain.handle("centfox:updater:download", async () => {
 		return updaterService.startDownload();
 	});
 
-	ipcMain.handle("astravia:updater:install", async () => {
+	ipcMain.handle("centfox:updater:install", async () => {
 		await updaterService.install();
 	});
 
-	ipcMain.handle("astravia:updater:dismiss", () => {
+	ipcMain.handle("centfox:updater:dismiss", () => {
 		updaterService.dismissReady();
 	});
 
-	ipcMain.handle("astravia:updater:cancel", () => {
+	ipcMain.handle("centfox:updater:cancel", () => {
 		updaterService.cancel();
 	});
 
 	return () => {
-		ipcMain.removeHandler("astravia:updater:check");
-		ipcMain.removeHandler("astravia:updater:sync");
-		ipcMain.removeHandler("astravia:updater:get-state");
-		ipcMain.removeHandler("astravia:updater:get-current-version");
-		ipcMain.removeHandler("astravia:updater:get-current-release-note");
-		ipcMain.removeHandler("astravia:updater:download");
-		ipcMain.removeHandler("astravia:updater:install");
-		ipcMain.removeHandler("astravia:updater:dismiss");
-		ipcMain.removeHandler("astravia:updater:cancel");
+		ipcMain.removeHandler("centfox:updater:check");
+		ipcMain.removeHandler("centfox:updater:sync");
+		ipcMain.removeHandler("centfox:updater:get-state");
+		ipcMain.removeHandler("centfox:updater:get-current-version");
+		ipcMain.removeHandler("centfox:updater:get-current-release-note");
+		ipcMain.removeHandler("centfox:updater:download");
+		ipcMain.removeHandler("centfox:updater:install");
+		ipcMain.removeHandler("centfox:updater:dismiss");
+		ipcMain.removeHandler("centfox:updater:cancel");
 	};
 }

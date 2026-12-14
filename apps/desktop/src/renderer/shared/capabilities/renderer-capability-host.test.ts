@@ -1,9 +1,9 @@
-import { bindCapability } from "@astravia/capability-runtime";
+import { bindCapability } from "@centfox/capability-runtime";
 import {
 	CAPABILITY_ERROR_CODES,
 	createCapabilityGrant,
 	DOMAIN_NAVIGATION_CAPABILITIES,
-} from "@astravia-org/capability-sdk";
+} from "@centfox-org/capability-sdk";
 import { describe, expect, it, vi } from "vitest";
 import { RendererCapabilityHost } from "./renderer-capability-host.js";
 

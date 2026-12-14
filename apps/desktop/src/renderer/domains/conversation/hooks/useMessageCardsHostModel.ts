@@ -1,4 +1,4 @@
-import type { CardDescriptor, PluginCardProps } from "@astravia-org/plugin-sdk";
+import type { CardDescriptor, PluginCardProps } from "@centfox-org/plugin-sdk";
 import type { ContentBlock, ConversationAgentMessageViewModel } from "@shared/conversation";
 import { resolvePluginIconNode } from "@shared/lib/plugin-icon";
 import { pluginCardRenderersAtom, type RegisteredCardRenderer } from "@shared/store/atoms";

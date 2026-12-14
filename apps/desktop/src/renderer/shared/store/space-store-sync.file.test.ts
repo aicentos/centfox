@@ -24,9 +24,9 @@ const LOCAL: SpaceState = {
 	...INITIAL_SPACES,
 	spaces: [{ id: "product", name: "Product", icon }],
 	selected: "product",
-	projects: { "/work/openastravia": "product" },
+	projects: { "/work/opencentfox": "product" },
 	conversations: {},
-	locations: { product: { kind: "project", cwd: "/work/openastravia" } },
+	locations: { product: { kind: "project", cwd: "/work/opencentfox" } },
 };
 
 function memoryStorage() {
@@ -44,7 +44,7 @@ let dir: string;
 let path: string;
 
 beforeEach(async () => {
-	dir = await mkdtemp(join(tmpdir(), "astravia-space-sync-"));
+	dir = await mkdtemp(join(tmpdir(), "centfox-space-sync-"));
 	path = join(dir, "spaces.v1.json");
 });
 
@@ -135,7 +135,7 @@ describe("renderer sync over the real space store", () => {
 			expect(await readDocument()).toMatchObject({ importedSources: ["source-1"] });
 		});
 
-		// 另一个安装（共用 ~/.astravia）写入了它的空间；轮询发现后由 reloadFromDisk 广播。
+		// 另一个安装（共用 ~/.centfox）写入了它的空间；轮询发现后由 reloadFromDisk 广播。
 		const other: SharedSpaceData = {
 			spaces: [{ id: "client", name: "Client", icon }],
 			projects: { "/work/client": "client" },

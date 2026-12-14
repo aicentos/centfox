@@ -1,4 +1,4 @@
-import { openAstraviaGithub } from "@shared/github";
+import { openCentfoxGithub } from "@shared/github";
 import { openReleaseNotePreview } from "@shared/lib/open-release-note";
 import { useShortcutScope } from "@shared/shortcuts";
 import { updaterCurrentNotesDialogOpenAtom, updaterRestartDialogOpenAtom, updaterStateAtom } from "@shared/store/atoms";
@@ -12,7 +12,7 @@ export type UpdateRestartDialogModel = UpdateRestartDialogViewProps;
 
 const BANNER_SRC = "./update-banner.webp";
 // GitHub 的发布列表只带最近约 10 版说明，落后更多版本时由这里看完整记录。
-const RELEASES_URL = "https://github.com/maomaochong-ai/open-astravia/releases";
+const RELEASES_URL = "https://github.com/aicentos/centfox/releases";
 
 /**
  * 更新对话框的数据：同一个视图承载两种内容。
@@ -35,7 +35,7 @@ export function useUpdateRestartDialogModel(): UpdateRestartDialogModel {
 		if (!notesOpen) return;
 		let cancelled = false;
 		setCurrentNote(undefined);
-		window.astravia.updater
+		window.centfox.updater
 			.getCurrentReleaseNote()
 			.then((note) => {
 				if (!cancelled) setCurrentNote(note);
@@ -77,7 +77,7 @@ export function useUpdateRestartDialogModel(): UpdateRestartDialogModel {
 	const base = {
 		bannerSrc: BANNER_SRC,
 		closeLabel: t("updateDialog.close"),
-		githubStar: { label: t("githubStar.label"), onClick: openAstraviaGithub },
+		githubStar: { label: t("githubStar.label"), onClick: openCentfoxGithub },
 		onClose: close,
 		overlayRef,
 		visible,
@@ -107,7 +107,7 @@ export function useUpdateRestartDialogModel(): UpdateRestartDialogModel {
 				earlierTitle: t("updateDialog.earlierTitle"),
 				viewAll: {
 					label: t("updateDialog.viewAll"),
-					onClick: () => void window.astravia.shell.openExternal(RELEASES_URL),
+					onClick: () => void window.centfox.shell.openExternal(RELEASES_URL),
 				},
 			}
 		: {};
@@ -125,7 +125,7 @@ export function useUpdateRestartDialogModel(): UpdateRestartDialogModel {
 				...base,
 				primary: {
 					label: t("updateDialog.updateNow"),
-					onClick: () => void window.astravia.updater.download(),
+					onClick: () => void window.centfox.updater.download(),
 				},
 				releaseNote: state.releaseNote,
 				...viewMore(state.releaseNote, latest),
@@ -155,7 +155,7 @@ export function useUpdateRestartDialogModel(): UpdateRestartDialogModel {
 					label: t("updateDialog.updateNow"),
 					onClick: () => {
 						close();
-						void window.astravia.updater.install();
+						void window.centfox.updater.install();
 					},
 				},
 				releaseNote: state.releaseNote,
@@ -173,7 +173,7 @@ export function useUpdateRestartDialogModel(): UpdateRestartDialogModel {
 		case "error":
 			return {
 				...base,
-				primary: { label: t("updateDialog.retry"), onClick: () => void window.astravia.updater.check() },
+				primary: { label: t("updateDialog.retry"), onClick: () => void window.centfox.updater.check() },
 				status: { kind: "error", text: state.error ?? t("updateDialog.errorFallback") },
 				subtitle: t("updateDialog.currentVersion", { version: state.currentVersion }),
 				title: t("updateDialog.errorTitle"),

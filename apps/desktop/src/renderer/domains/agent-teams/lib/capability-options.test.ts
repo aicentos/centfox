@@ -110,14 +110,14 @@ describe("agent capability options", () => {
 		const [option] = buildAgentCapabilityOptions({
 			skills: [
 				{
-					name: "astravia-ui-design",
+					name: "centfox-ui-design",
 					alias: "Internal alias",
 					description: "Internal description",
 					source: "plugin",
 					type: "skill",
 					presentation: {
 						defaultVisibility: "visible",
-						displayName: "Astravia 设计",
+						displayName: "Centfox 设计",
 						displayDescription: "设计产品界面",
 					},
 				},
@@ -128,8 +128,8 @@ describe("agent capability options", () => {
 		});
 
 		expect(option).toMatchObject({
-			id: "astravia-ui-design",
-			title: "Astravia 设计",
+			id: "centfox-ui-design",
+			title: "Centfox 设计",
 			description: "设计产品界面",
 			visibleInAgentConfiguration: true,
 		});

@@ -17,10 +17,10 @@ describe("findGitBash", () => {
 		expect(normalize(found ?? "")).toBe(normalize(bash));
 	});
 
-	it("prefers an explicit ASTRAVIA_BASH over discovery", () => {
+	it("prefers an explicit CENTFOX_BASH over discovery", () => {
 		const found = findGitBash({
 			platform: "win32",
-			env: { ASTRAVIA_BASH: "D:/tools/bash.exe" },
+			env: { CENTFOX_BASH: "D:/tools/bash.exe" },
 			fileExists: (path) => normalize(path) === "d:/tools/bash.exe",
 			findExecutables: () => [],
 		});

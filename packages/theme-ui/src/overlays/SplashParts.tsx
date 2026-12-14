@@ -1,4 +1,4 @@
-import { cn } from "@astravia-org/ui/utils";
+import { cn } from "@centfox-org/ui/utils";
 import { motion } from "motion/react";
 import {
 	type ComponentPropsWithoutRef,

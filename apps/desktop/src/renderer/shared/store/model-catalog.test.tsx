@@ -13,7 +13,7 @@ const LOCAL_CONFIG = { providers: {}, defaultModel: undefined };
 type RemoteCatalog = Record<string, { api: string; models: { id: string; name: string }[] }>;
 
 function remoteCatalog(...modelIds: string[]): RemoteCatalog {
-	return { "astravia-go": { api: "openai-completions", models: modelIds.map((id) => ({ id, name: id })) } };
+	return { "centfox-go": { api: "openai-completions", models: modelIds.map((id) => ({ id, name: id })) } };
 }
 
 const models = {
@@ -25,11 +25,11 @@ beforeEach(() => {
 	vi.useFakeTimers({ shouldAdvanceTime: true });
 	vi.setSystemTime(new Date("2026-08-20T00:00:00Z"));
 	// 下面这些用例描述的是带云服务的构建：远程 catalog 是该构建才有的能力。
-	vi.stubEnv("ASTRAVIA_CLOUD_ENABLED", "true");
+	vi.stubEnv("CENTFOX_CLOUD_ENABLED", "true");
 	models.get.mockClear();
 	models.fetchRemote.mockClear();
 	models.fetchRemote.mockResolvedValue({ providers: remoteCatalog("gpt-old") });
-	Object.defineProperty(window, "astravia", { configurable: true, writable: true, value: { models } });
+	Object.defineProperty(window, "centfox", { configurable: true, writable: true, value: { models } });
 	const store = getDefaultStore();
 	store.set(authTokenAtom, "token-1");
 	store.set(remoteProvidersAtom, {});
@@ -101,7 +101,7 @@ describe("模型目录与选择器的同步", () => {
 	});
 
 	it("lite 构建没有云服务时不打远程目录通道", async () => {
-		vi.stubEnv("ASTRAVIA_CLOUD_ENABLED", "");
+		vi.stubEnv("CENTFOX_CLOUD_ENABLED", "");
 		const { result } = renderHook(() => useModelOptions());
 		await waitFor(() => expect(models.get).toHaveBeenCalled());
 		// 该构建里主进程没注册这个通道，调一次就报一次错，还会按 TTL 反复重来。

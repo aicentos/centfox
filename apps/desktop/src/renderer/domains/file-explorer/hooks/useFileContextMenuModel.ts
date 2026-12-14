@@ -1,5 +1,5 @@
-import { isSshProjectUri } from "@astravia/ssh-transport/project-uri";
-import type { FileContextMenuViewProps } from "@astravia-org/theme-ui/file-explorer";
+import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
+import type { FileContextMenuViewProps } from "@centfox-org/theme-ui/file-explorer";
 import type { FileExplorerEntryKind } from "@preload/fs-types";
 import { isMac } from "@shared/lib/platform";
 import { pathDirname } from "@shared/lib/utils";
@@ -34,9 +34,9 @@ export function useFileContextMenuModel(input: {
 	const onOpenInFolder = useCallback(() => {
 		const target = isRoot ? entry : singleTarget;
 		if (target.isDirectory) {
-			void window.astravia.shell.showInFolder(target.path);
+			void window.centfox.shell.showInFolder(target.path);
 		} else {
-			void window.astravia.shell.showItemInFolder(target.path);
+			void window.centfox.shell.showItemInFolder(target.path);
 		}
 		onClose();
 	}, [entry, isRoot, singleTarget, onClose]);

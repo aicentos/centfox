@@ -1,10 +1,10 @@
-import type { PluginModelsApi, PluginPermissionApi } from "@astravia-org/plugin-sdk";
+import type { PluginModelsApi, PluginPermissionApi } from "@centfox-org/plugin-sdk";
 
 export function createPluginModelsApi(permissions: PluginPermissionApi, capabilitySessionId: string): PluginModelsApi {
 	return {
 		replaceOwnedProviders: async (providers) => {
 			permissions.require("models.manage");
-			await window.astravia.plugins.internalCapabilities.models.replaceOwnedProviders(
+			await window.centfox.plugins.internalCapabilities.models.replaceOwnedProviders(
 				capabilitySessionId,
 				providers,
 			);
@@ -12,7 +12,7 @@ export function createPluginModelsApi(permissions: PluginPermissionApi, capabili
 		listOwnedProviders: async () => {
 			permissions.require("models.manage");
 			const providers =
-				await window.astravia.plugins.internalCapabilities.models.listOwnedProviders(capabilitySessionId);
+				await window.centfox.plugins.internalCapabilities.models.listOwnedProviders(capabilitySessionId);
 			return Object.fromEntries(
 				Object.entries(providers).map(([id, { models: sourceModels, ...provider }]) => [
 					id,

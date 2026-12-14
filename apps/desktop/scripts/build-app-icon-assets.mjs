@@ -105,7 +105,7 @@ export async function buildAppIconAssets({ buildDir, source = DEFAULT_SOURCE, ru
 
 	// Dock：1024 画布 / 824 本体，四周按 Apple 图标网格留白。
 	// 中间那份 1024 源图只给这一个子进程用，写完就删，不留在 build 目录里当第二个真源。
-	const scratch = await mkdtemp(join(tmpdir(), "astravia-dock-"));
+	const scratch = await mkdtemp(join(tmpdir(), "centfox-dock-"));
 	const flat1024 = join(scratch, "source-1024.png");
 	const [huge] = resize(source, [1024]);
 	await writeFile(flat1024, huge.png);

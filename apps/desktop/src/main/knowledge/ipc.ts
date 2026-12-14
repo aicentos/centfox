@@ -9,22 +9,22 @@ import { ipcMain } from "electron";
 import { getKnowledgeService } from "./knowledge-service.js";
 
 const CHANNELS = {
-	SCAN_NOW: "astravia:kb:scan-now",
-	RETRY_FAILED: "astravia:kb:retry-failed",
-	RELOAD: "astravia:kb:reload",
-	IS_PROCESSING: "astravia:kb:is-processing",
-	LIST: "astravia:kb:list",
-	LIST_DIR: "astravia:kb:list-dir",
-	STATUSES: "astravia:kb:statuses",
-	ADD_FILES: "astravia:kb:add-files",
-	DELETE_ENTRY: "astravia:kb:delete-entry",
-	RENAME_ENTRY: "astravia:kb:rename-entry",
-	CREATE: "astravia:kb:create",
-	DELETE: "astravia:kb:delete",
-	RENAME: "astravia:kb:rename",
-	CLEAR_WIKI: "astravia:kb:clear-wiki",
-	CLEAR_RECORDS: "astravia:kb:clear-records",
-	DELETE_WIKI: "astravia:kb:delete-wiki",
+	SCAN_NOW: "centfox:kb:scan-now",
+	RETRY_FAILED: "centfox:kb:retry-failed",
+	RELOAD: "centfox:kb:reload",
+	IS_PROCESSING: "centfox:kb:is-processing",
+	LIST: "centfox:kb:list",
+	LIST_DIR: "centfox:kb:list-dir",
+	STATUSES: "centfox:kb:statuses",
+	ADD_FILES: "centfox:kb:add-files",
+	DELETE_ENTRY: "centfox:kb:delete-entry",
+	RENAME_ENTRY: "centfox:kb:rename-entry",
+	CREATE: "centfox:kb:create",
+	DELETE: "centfox:kb:delete",
+	RENAME: "centfox:kb:rename",
+	CLEAR_WIKI: "centfox:kb:clear-wiki",
+	CLEAR_RECORDS: "centfox:kb:clear-records",
+	DELETE_WIKI: "centfox:kb:delete-wiki",
 } as const;
 
 export function registerKnowledgeIpc(): void {

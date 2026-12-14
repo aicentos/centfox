@@ -1,10 +1,10 @@
-import type { PluginOfficialApi } from "@astravia-org/plugin-sdk";
+import type { PluginOfficialApi } from "@centfox-org/plugin-sdk";
 
 export function createOfficialUpdaterApi(
 	assertOfficial: () => void,
 	capabilitySessionId: string,
 ): PluginOfficialApi["updater"] {
-	const updater = window.astravia.plugins.internalCapabilities.updater;
+	const updater = window.centfox.plugins.internalCapabilities.updater;
 	return {
 		getState: async () => {
 			assertOfficial();

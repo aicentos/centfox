@@ -1,15 +1,15 @@
-import type { Api, AssistantMessage, Message, Model, UserMessage } from "@astravia/ai";
+import type { Api, AssistantMessage, Message, Model, UserMessage } from "@centfox/ai";
 import {
 	applyStoredEventToConversationDocument,
 	type ConversationDocument,
 	createEmptyConversationDocument,
 	createSeededConversationDocument,
-} from "@astravia/runtime-core/conversation";
+} from "@centfox/runtime-core/conversation";
 import type {
 	ContextCompactionRecord,
 	ContextPreparationInput,
 	ConversationContinuationResult,
-} from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/kernel";
 import { describe, expect, it, vi } from "vitest";
 import type { CompactionSettings } from "../../src/compaction/index.js";
 import { DefaultCodingAgentContextRuntime } from "../../src/compaction/runtime/index.js";

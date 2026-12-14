@@ -1,5 +1,5 @@
-import { Popover, PopoverContent, PopoverTrigger } from "@astravia-org/ui/popover";
-import { cn } from "@astravia-org/ui/utils";
+import { Popover, PopoverContent, PopoverTrigger } from "@centfox-org/ui/popover";
+import { cn } from "@centfox-org/ui/utils";
 import { Slot } from "radix-ui";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { createContext, forwardRef, useContext, useState } from "react";

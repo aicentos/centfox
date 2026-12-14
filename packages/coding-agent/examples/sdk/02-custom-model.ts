@@ -6,17 +6,17 @@
 
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { getModel } from "@astravia/ai";
+import { getModel } from "@centfox/ai";
 import {
 	AuthStorage,
 	createCodingAgentHostWithServices,
 	createCodingAgentModelRuntime,
-} from "@astravia/coding-agent/host-services";
-import { NodeTransactionalTextStorage } from "@astravia/runtime-node/host";
+} from "@centfox/coding-agent/host-services";
+import { NodeTransactionalTextStorage } from "@centfox/runtime-node/host";
 
 // Set up auth storage and model registry
 const authStorage = AuthStorage.fromStorage(
-	new NodeTransactionalTextStorage(join(homedir(), ".astravia", "agent", "auth.json")),
+	new NodeTransactionalTextStorage(join(homedir(), ".centfox", "agent", "auth.json")),
 );
 const modelRuntime = createCodingAgentModelRuntime(authStorage);
 

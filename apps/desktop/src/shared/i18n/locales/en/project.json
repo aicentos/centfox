@@ -190,7 +190,7 @@
 		"editorPlaceholder": "Write AGENTS.md project instructions here...",
 		"editorPlaceholderFile": "Write {{file}} project instructions here...",
 		"agentsMdHint": "AGENTS.md defines project-level AI instructions; every session loads this file automatically.",
-		"claudeMdHint": "Astravia also loads CLAUDE.md. If it conflicts with AGENTS.md, AGENTS.md takes priority.",
+		"claudeMdHint": "Centfox also loads CLAUDE.md. If it conflicts with AGENTS.md, AGENTS.md takes priority.",
 		"context": {
 			"title": "Project instructions"
 		},
@@ -218,7 +218,7 @@
 	},
 	"exportDialog": {
 		"title": "Export project",
-		"message": "Export project \"{{name}}\"?\n\nThis will package all files under the current project directory, including .astravia/sessions history and batch task working directories and state. File locks (*.lock) are excluded.",
+		"message": "Export project \"{{name}}\"?\n\nThis will package all files under the current project directory, including .centfox/sessions history and batch task working directories and state. File locks (*.lock) are excluded.",
 		"confirm": "Export",
 		"failedTitle": "Export failed",
 		"failedConfirm": "OK"
@@ -266,7 +266,7 @@
 			},
 			"skills": {
 				"title": "Capabilities",
-				"description": "Open the Capabilities page to install skills and connectors that give Astravia more expertise."
+				"description": "Open the Capabilities page to install skills and connectors that give Centfox more expertise."
 			}
 		}
 	},

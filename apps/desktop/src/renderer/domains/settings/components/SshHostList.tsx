@@ -1,5 +1,5 @@
 import { Button } from "@shared/components/ui/button";
-import type { SshConnectionStatus } from "@astravia/ssh-transport";
+import type { SshConnectionStatus } from "@centfox/ssh-transport";
 import type { SshHostRowMessage, SshHostsSettingsModel } from "./useSshHostsSettingsModel";
 
 export function SshHostList({ model }: { model: SshHostsSettingsModel }): JSX.Element {

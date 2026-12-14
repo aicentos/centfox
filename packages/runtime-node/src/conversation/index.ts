@@ -6,7 +6,7 @@ export {
 	type ConversationOwnershipManager,
 	ConversationStorageError,
 	type ConversationStorageErrorCode,
-} from "@astravia/runtime-storage/conversation";
+} from "@centfox/runtime-storage/conversation";
 export { resolveSessionIdFromPath } from "./conversation-file-path.js";
 export {
 	FileConversationOwnershipManager,

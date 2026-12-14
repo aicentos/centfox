@@ -1,4 +1,4 @@
-import { CompactionBoundaryView, DelegationNoticeView } from "@astravia-org/theme-ui/chat/MessageBoundaryViews";
+import { CompactionBoundaryView, DelegationNoticeView } from "@centfox-org/theme-ui/chat/MessageBoundaryViews";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 

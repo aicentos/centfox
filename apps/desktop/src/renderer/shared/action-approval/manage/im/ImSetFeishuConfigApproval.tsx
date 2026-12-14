@@ -56,7 +56,7 @@ function Content({ approval }: { approval: ActiveActionApproval }): JSX.Element 
 
 	useEffect(() => {
 		let cancelled = false;
-		void window.astravia.im
+		void window.centfox.im
 			.getConfig()
 			.then((config) => {
 				if (cancelled) return;

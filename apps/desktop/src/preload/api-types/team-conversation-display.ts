@@ -1,10 +1,10 @@
-import type { TeamSessionSnapshot, TeamSessionStreamEvent } from "@astravia/agent-team";
-import type { ContextCompositionReport, HistoryEntry, SessionExecutionMode } from "@astravia/runtime-core";
+import type { TeamSessionSnapshot, TeamSessionStreamEvent } from "@centfox/agent-team";
+import type { ContextCompositionReport, HistoryEntry, SessionExecutionMode } from "@centfox/runtime-core";
 import type {
 	ConversationAgentAuthorReference,
 	ConversationMessageStreamEvent,
-} from "@astravia/runtime-core/conversation";
-import type { RuntimeToolResult } from "@astravia/runtime-core/kernel";
+} from "@centfox/runtime-core/conversation";
+import type { RuntimeToolResult } from "@centfox/runtime-core/kernel";
 
 /** One ordinary member Conversation, read from its native persisted history. */
 export interface DesktopTeamMemberConversation {

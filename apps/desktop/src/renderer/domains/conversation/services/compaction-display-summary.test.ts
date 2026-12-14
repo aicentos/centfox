@@ -13,13 +13,13 @@ import { toCompactionDisplaySummary } from "./compaction-display-summary";
 /** 复现实测记录里的形态：叙述 + ~6KB 转义 JSON 工作状态块 + 孤尾闭合标签。 */
 const POLLUTED = [
 	"## Primary Goal",
-	"Fix Astravia desktop app's conversation-switching scroll behavior (#7)",
+	"Fix Centfox desktop app's conversation-switching scroll behavior (#7)",
 	"",
 	"## Files and Code Context",
 	"- `useMessageFeedScrollModel.ts` — THE core file",
 	"",
 	"<runtime-work-state>",
-	'{"plan":{"status":"none","completed":0,"total":0},"todos":[],"backgroundTasks":[{"id":"b119","command":"cd ~/repo && grep -c \\"console\\" file.ts","status":"completed","outputFile":"/var/folders/rw/astravia-task-b119.log","exitCode":0}]}',
+	'{"plan":{"status":"none","completed":0,"total":0},"todos":[],"backgroundTasks":[{"id":"b119","command":"cd ~/repo && grep -c \\"console\\" file.ts","status":"completed","outputFile":"/var/folders/rw/centfox-task-b119.log","exitCode":0}]}',
 	"</runtime-work-state>",
 	"</summary>",
 ].join("\n");
@@ -39,7 +39,7 @@ describe("toCompactionDisplaySummary", () => {
 		const display = toCompactionDisplaySummary(POLLUTED);
 
 		expect(display).toContain("## Primary Goal");
-		expect(display).toContain("Fix Astravia desktop app's conversation-switching scroll behavior (#7)");
+		expect(display).toContain("Fix Centfox desktop app's conversation-switching scroll behavior (#7)");
 		expect(display).toContain("## Files and Code Context");
 		expect(display).toContain("useMessageFeedScrollModel.ts");
 	});
@@ -98,7 +98,7 @@ describe("localizeCompactionHeadings", () => {
 
 		expect(display).toContain("## 主要目标");
 		expect(display).toContain("## 文件与代码上下文");
-		expect(display).toContain("Fix Astravia desktop app's conversation-switching scroll behavior (#7)");
+		expect(display).toContain("Fix Centfox desktop app's conversation-switching scroll behavior (#7)");
 		expect(display).not.toContain("## Primary Goal");
 	});
 

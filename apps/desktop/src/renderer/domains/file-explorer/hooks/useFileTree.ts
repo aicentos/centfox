@@ -72,7 +72,7 @@ export function useFileTree(cwdOverride?: string | null) {
 		async (dirPath: string) => {
 			setLoadingDirs((prev) => new Set([...prev, dirPath]));
 			try {
-				const entries = await window.astravia.fs.readDir(dirPath);
+				const entries = await window.centfox.fs.readDir(dirPath);
 				setCache((prev) => new Map([...prev, [dirPath, entries as FsEntry[]]]));
 			} catch (err) {
 				console.error("Failed to load directory:", dirPath, err);
@@ -120,7 +120,7 @@ export function useFileTree(cwdOverride?: string | null) {
 	const renameEntry = useCallback(
 		async (oldPath: string, newName: string) => {
 			const newPath = pathJoin(pathDirname(oldPath), newName);
-			await window.astravia.fs.rename(oldPath, newPath);
+			await window.centfox.fs.rename(oldPath, newPath);
 			emitPluginFileExplorerFilesChanged([{ type: "moved", oldPath, path: newPath }]);
 			// 目录改名后，它自己的缓存键、子层缓存键与展开状态都还挂在旧路径上。不一起搬的话
 			// 目录会当场塌回去，子层要重新展开才回来。
@@ -139,7 +139,7 @@ export function useFileTree(cwdOverride?: string | null) {
 
 	const deleteEntry = useCallback(
 		async (entryPath: string) => {
-			await window.astravia.fs.delete(entryPath);
+			await window.centfox.fs.delete(entryPath);
 			emitPluginFileExplorerFilesChanged([{ type: "deleted", path: entryPath }]);
 			const parentDir = pathDirname(entryPath);
 			// Remove from cache
@@ -206,7 +206,7 @@ export function useFileTree(cwdOverride?: string | null) {
 			});
 
 			try {
-				await window.astravia.fs.move(srcPath, destDir);
+				await window.centfox.fs.move(srcPath, destDir);
 				const movedTo = pathJoin(destDir, name);
 				emitPluginFileExplorerFilesChanged([{ type: "moved", oldPath: srcPath, path: movedTo }]);
 				// 搬目录时，它自己的子层缓存与展开状态也跟着走，否则搬完得手动重新展开。
@@ -290,10 +290,10 @@ export function useFileTree(cwdOverride?: string | null) {
 		const previous = watchedDirsRef.current;
 
 		for (const [key, dir] of desired) {
-			if (!previous.has(key)) void window.astravia.fs.watchDir(dir);
+			if (!previous.has(key)) void window.centfox.fs.watchDir(dir);
 		}
 		for (const [key, dir] of previous) {
-			if (!desired.has(key)) void window.astravia.fs.unwatchDir(dir);
+			if (!desired.has(key)) void window.centfox.fs.unwatchDir(dir);
 		}
 
 		watchedDirsRef.current = desired;
@@ -304,7 +304,7 @@ export function useFileTree(cwdOverride?: string | null) {
 		return () => {
 			// 必须读卸载时的当前值：上面的 effect 每次都会整体替换这个 Map，
 			// 捕获挂载瞬间那个空 Map 会漏掉后来挂上的监听。
-			for (const dir of watchedDirsRef.current.values()) void window.astravia.fs.unwatchDir(dir);
+			for (const dir of watchedDirsRef.current.values()) void window.centfox.fs.unwatchDir(dir);
 			watchedDirsRef.current.clear();
 		};
 	}, []);
@@ -317,7 +317,7 @@ export function useFileTree(cwdOverride?: string | null) {
 			// 用渲染层自己那份路径重新读，否则缓存里会多出一份只在大小写/分隔符上不同的键。
 			if (watchedDir !== undefined) void loadDir(watchedDir);
 		});
-		const unsub = window.astravia.fs.onDirChanged((dirPath: string) => {
+		const unsub = window.centfox.fs.onDirChanged((dirPath: string) => {
 			scheduler.notify(dirPath);
 		});
 		return () => {

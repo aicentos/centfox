@@ -7,7 +7,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ComponentProps, ReactNode } from "react";
 
-vi.mock("@astravia-org/plugin-sdk", () => ({
+vi.mock("@centfox-org/plugin-sdk", () => ({
 	useTranslation: () => ({
 		// 直接回 key，好让断言锁住「显示了哪条文案」而不是具体译文；带参的补出参数值，
 		// 这样「检测到 0.25.4」这种关键信息仍然可断言。
@@ -23,7 +23,7 @@ vi.mock("@astravia-org/plugin-sdk", () => ({
  * 那层外壳，且与宿主 `SettingSection` 的可观察结构一致（`data-setting-section-id` + 无边框圆角卡），
  * 所以「页面由宿主设置卡承载」这件事仍然会被断言到：自绘卡片时这些属性直接不存在。
  */
-vi.mock("@astravia-org/theme-ui/plugin-ui", () => ({
+vi.mock("@centfox-org/theme-ui/plugin-ui", () => ({
 	SettingSection: ({
 		section,
 		title,
@@ -41,7 +41,7 @@ vi.mock("@astravia-org/theme-ui/plugin-ui", () => ({
 }));
 
 /** 宿主按钮同理：断言只关心文案、点击与禁用态，不关心设计系统本身。 */
-vi.mock("@astravia-org/ui", () => ({
+vi.mock("@centfox-org/ui", () => ({
 	cn: (...values: unknown[]): string => values.filter(Boolean).join(" "),
 	Button: ({
 		children,

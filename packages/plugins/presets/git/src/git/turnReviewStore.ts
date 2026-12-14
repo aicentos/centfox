@@ -1,4 +1,4 @@
-import { readJsonFile, writeJsonFile } from "@astravia-org/plugin-sdk";
+import { readJsonFile, writeJsonFile } from "@centfox-org/plugin-sdk";
 import { getStorageApi, reviewStateKey } from "./runtime";
 import { type SnapshotRepo, snapshotGit } from "./snapshotRepo";
 import type { ReviewComment, TurnReview } from "./turnReview";

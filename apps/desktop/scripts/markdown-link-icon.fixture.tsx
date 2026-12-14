@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
-import { MarkdownContent } from "@astravia-org/theme-ui/markdown";
-import type { MarkdownHost } from "@astravia-org/theme-ui/markdown";
+import { MarkdownContent } from "@centfox-org/theme-ui/markdown";
+import type { MarkdownHost } from "@centfox-org/theme-ui/markdown";
 import "@renderer/styles.css";
 
 /** Deterministic site icon, so the resolved branch never touches the network. */

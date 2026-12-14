@@ -1,5 +1,5 @@
-import { useThemeModule } from "@astravia-org/theme-sdk";
-import type { ThemePagesModel } from "@astravia-org/theme-sdk/pages";
+import { useThemeModule } from "@centfox-org/theme-sdk";
+import type { ThemePagesModel } from "@centfox-org/theme-sdk/pages";
 import { useMatches } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { createThemePagesModel } from "./theme-pages-model.js";

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"astravia-im-gateway/internal/transport"
+	"centfox-im-gateway/internal/transport"
 )
 
 // =============================================================================

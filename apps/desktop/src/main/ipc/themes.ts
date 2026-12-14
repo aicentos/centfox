@@ -4,12 +4,12 @@ import { getDesktopCapabilityHost } from "../capabilities/capability-host.js";
 import { listThemes } from "../themes/theme-store.js";
 
 const CHANNELS = {
-	LIST: "astravia:themes:list",
-	STORAGE_GET_ALL: "astravia:themes:storage:get-all",
-	STORAGE_SET: "astravia:themes:storage:set",
-	STORAGE_REMOVE: "astravia:themes:storage:remove",
-	STORAGE_CLEAR: "astravia:themes:storage:clear",
-	STORAGE_CHANGED: "astravia:themes:storage:changed",
+	LIST: "centfox:themes:list",
+	STORAGE_GET_ALL: "centfox:themes:storage:get-all",
+	STORAGE_SET: "centfox:themes:storage:set",
+	STORAGE_REMOVE: "centfox:themes:storage:remove",
+	STORAGE_CLEAR: "centfox:themes:storage:clear",
+	STORAGE_CHANGED: "centfox:themes:storage:changed",
 } as const;
 
 function broadcastStorageChanged(themeId: string, data: Record<string, ThemeStorageJson>): void {

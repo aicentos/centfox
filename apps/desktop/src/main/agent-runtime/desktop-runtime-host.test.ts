@@ -1,4 +1,4 @@
-import { type PromptRequest, RuntimeHost } from "@astravia/runtime-core";
+import { type PromptRequest, RuntimeHost } from "@centfox/runtime-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DesktopRuntimeHost } from "./desktop-runtime-host.js";
 

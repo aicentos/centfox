@@ -13,7 +13,7 @@ describe("UI verification diagnostics", () => {
 
   test("explains the stale DevTools target attach failure", () => {
     const message = formatPlaywrightAttachFailure({
-      sessionName: "astravia-dev-test",
+      sessionName: "centfox-dev-test",
       status: null,
       signal: "SIGTERM",
       timedOut: true,

@@ -1,4 +1,4 @@
-# @astravia/runtime-telemetry
+# @centfox/runtime-telemetry
 
 Minimal telemetry contract for runtime and host packages.
 
@@ -9,7 +9,7 @@ Minimal telemetry contract for runtime and host packages.
 - structured logger context shape
 - platform-neutral `RuntimeTracer` / `RuntimeObservation` interfaces
 - `RuntimeObservationPort` adapters for structured logs and flat tracer events
-- optional Langfuse exporter in `@astravia/runtime-telemetry/langfuse`
+- optional Langfuse exporter in `@centfox/runtime-telemetry/langfuse`
 
 ## What It Does Not Own
 
@@ -19,21 +19,21 @@ Minimal telemetry contract for runtime and host packages.
 ## Langfuse
 
 ```ts
-import { createLangfuseRuntimeTracerFromEnv } from "@astravia/runtime-telemetry/langfuse";
+import { createLangfuseRuntimeTracerFromEnv } from "@centfox/runtime-telemetry/langfuse";
 
 const tracer = createLangfuseRuntimeTracerFromEnv();
 ```
 
-Set `ASTRAVIA_TRACING=langfuse` plus Langfuse credentials (`LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, optional `LANGFUSE_BASE_URL`) to enable it.
+Set `CENTFOX_TRACING=langfuse` plus Langfuse credentials (`LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, optional `LANGFUSE_BASE_URL`) to enable it.
 
 ## Runtime Observation adapters
 
 ```ts
-import { RuntimeObservationHub } from "@astravia/runtime-core/observation";
+import { RuntimeObservationHub } from "@centfox/runtime-core/observation";
 import {
   createRuntimeObservationLoggerPort,
   createRuntimeObservationTracerPort,
-} from "@astravia/runtime-telemetry";
+} from "@centfox/runtime-telemetry";
 
 const hub = new RuntimeObservationHub();
 hub.attach(createRuntimeObservationLoggerPort({ logger }), { id: "log" });

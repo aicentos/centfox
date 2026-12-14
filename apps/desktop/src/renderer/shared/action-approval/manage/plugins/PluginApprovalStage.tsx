@@ -1,6 +1,6 @@
 import { classifyPluginIcon } from "@shared/lib/plugin-icon";
-import { StageDialogContent } from "@astravia-org/theme-ui/shared";
-import { cn } from "@astravia-org/ui/utils";
+import { StageDialogContent } from "@centfox-org/theme-ui/shared";
+import { cn } from "@centfox-org/ui/utils";
 import { Dialog } from "radix-ui";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../../../components/ui/button";

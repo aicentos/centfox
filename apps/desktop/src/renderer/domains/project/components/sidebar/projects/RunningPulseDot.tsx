@@ -1,1 +1,1 @@
-export { RunningPulseDot } from "@astravia-org/theme-ui/sidebar";
+export { RunningPulseDot } from "@centfox-org/theme-ui/sidebar";

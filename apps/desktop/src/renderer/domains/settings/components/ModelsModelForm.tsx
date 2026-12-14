@@ -1,10 +1,10 @@
-import { getReasoningPreset } from "@astravia/ai/reasoning-presets";
+import { getReasoningPreset } from "@centfox/ai/reasoning-presets";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@astravia-org/ui";
+import { Button } from "@centfox-org/ui";
 import { cn } from "@shared/lib/utils";
 import { CheckboxField } from "./McpSettings";
-import { InputField, SelectField } from "@astravia-org/theme-ui/settings";
+import { InputField, SelectField } from "@centfox-org/theme-ui/settings";
 import { CONTEXT_WINDOW_PICKS, MAX_OUTPUT_PICKS, NumberQuickPicks } from "./NumberQuickPicks";
 import { moveReasoningLevel } from "./reasoning-levels";
 import {
@@ -122,7 +122,7 @@ export function ModelsModelForm({
 }
 
 /** 拖拽载荷的自定义 MIME，避免与文件、会话等拖拽串台。 */
-const REASONING_LEVEL_DRAG_MIME = "application/x-astravia-reasoning-level";
+const REASONING_LEVEL_DRAG_MIME = "application/x-centfox-reasoning-level";
 
 /** 插入指示线：不可见时也占一行高度，避免落点切换时列表跳动。 */
 function DropLine({ visible }: { visible: boolean }): JSX.Element {

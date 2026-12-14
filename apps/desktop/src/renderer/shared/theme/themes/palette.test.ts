@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { ThemeColorTokens } from "@astravia-org/theme-sdk/appearance";
+import type { ThemeColorTokens } from "@centfox-org/theme-sdk/appearance";
 import { describe, expect, it } from "vitest";
 import type { ThemeDef } from "../tokens.js";
 import { beeTheme } from "./bee.js";

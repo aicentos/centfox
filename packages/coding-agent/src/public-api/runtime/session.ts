@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@astravia/agent-core";
-import type { ConversationDocument } from "@astravia/runtime-core/conversation";
+import type { AgentMessage } from "@centfox/agent-core";
+import type { ConversationDocument } from "@centfox/runtime-core/conversation";
 import {
 	CodingAgentResourceReloadHost,
 	type CodingAgentResourceReloadHostOptions,

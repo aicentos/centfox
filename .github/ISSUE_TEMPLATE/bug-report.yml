@@ -1,5 +1,5 @@
 name: Bug report
-description: Something is not working as expected in Open Astravia.
+description: Something is not working as expected in Open Centfox.
 title: "[Bug]: "
 labels: ["bug"]
 body:
@@ -42,7 +42,7 @@ body:
       label: Steps to reproduce
       description: Minimal steps that reliably reproduce the problem.
       placeholder: |
-        1. Open Open Astravia
+        1. Open Open Centfox
         2. …
         3. See error
     validations:
@@ -59,7 +59,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Open Astravia version
+      label: Open Centfox version
       description: Settings → General, or `apps/desktop/package.json` if you built from source.
       placeholder: e.g. 0.5.41
     validations:
@@ -70,9 +70,9 @@ body:
     attributes:
       label: How did you install it?
       options:
-        - Official installer (astravia.dev)
+        - Official installer (centfox.dev)
         - Built from source (lite)
-        - Built from source (full / ASTRAVIA_CLOUD_ENABLED)
+        - Built from source (full / CENTFOX_CLOUD_ENABLED)
         - Other
     validations:
       required: true

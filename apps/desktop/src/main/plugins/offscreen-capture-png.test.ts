@@ -95,7 +95,7 @@ vi.mock("../logger.js", () => ({
 vi.mock("./plugin-catalog.js", () => ({
 	listPlugins: () => [
 		{
-			id: "astravia-ui-design",
+			id: "centfox-ui-design",
 			enabled: true,
 			permissions: ["capture.offscreen"],
 			grantedPermissions: ["capture.offscreen"],
@@ -126,7 +126,7 @@ beforeEach(async () => {
 afterEach(() => service.destroyAllOffscreenSessions());
 
 function capturePng(sessionKey?: string) {
-	return service.capturePluginOffscreen("astravia-ui-design", {
+	return service.capturePluginOffscreen("centfox-ui-design", {
 		url: "http://127.0.0.1:7788/",
 		width: WIDTH,
 		height: HEIGHT,

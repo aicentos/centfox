@@ -1,4 +1,4 @@
-import type { DefaultSessionRowViewProps } from "@astravia-org/theme-ui/project";
+import type { DefaultSessionRowViewProps } from "@centfox-org/theme-ui/project";
 import type { DefaultConversationFilter, SessionInfo } from "@shared/store/atoms";
 import { sessionDisplayLabel } from "@shared/store/atoms";
 import { useTranslation } from "react-i18next";

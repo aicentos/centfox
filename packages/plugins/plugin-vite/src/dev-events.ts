@@ -1,9 +1,9 @@
-export const ASTRAVIA_PLUGIN_DEV_PROTOCOL_VERSION = 1;
+export const CENTFOX_PLUGIN_DEV_PROTOCOL_VERSION = 1;
 
-export type AstraviaPluginDevEvent =
+export type CentfoxPluginDevEvent =
 	| {
 			type: "ready";
-			protocolVersion: typeof ASTRAVIA_PLUGIN_DEV_PROTOCOL_VERSION;
+			protocolVersion: typeof CENTFOX_PLUGIN_DEV_PROTOCOL_VERSION;
 			pluginId: string;
 			entryUrl: string;
 			origin: string;
@@ -21,14 +21,14 @@ export type AstraviaPluginDevEvent =
 			message: string;
 		};
 
-type AstraviaPluginDevEventListener = (event: AstraviaPluginDevEvent) => void;
+type CentfoxPluginDevEventListener = (event: CentfoxPluginDevEvent) => void;
 
-let listener: AstraviaPluginDevEventListener | undefined;
+let listener: CentfoxPluginDevEventListener | undefined;
 
-export function setAstraviaPluginDevEventListener(nextListener: AstraviaPluginDevEventListener | undefined): void {
+export function setCentfoxPluginDevEventListener(nextListener: CentfoxPluginDevEventListener | undefined): void {
 	listener = nextListener;
 }
 
-export function emitAstraviaPluginDevEvent(event: AstraviaPluginDevEvent): void {
+export function emitCentfoxPluginDevEvent(event: CentfoxPluginDevEvent): void {
 	listener?.(event);
 }

@@ -2,9 +2,9 @@ import type {
 	ConversationDocument,
 	RuntimeDocumentParticipant,
 	RuntimeDocumentParticipantContext,
-} from "@astravia/runtime-core";
-import type { StoredSessionEvent } from "@astravia/runtime-core/kernel";
-import type { SubagentDeliveryMarker } from "@astravia/runtime-subagents";
+} from "@centfox/runtime-core";
+import type { StoredSessionEvent } from "@centfox/runtime-core/kernel";
+import type { SubagentDeliveryMarker } from "@centfox/runtime-subagents";
 import { z } from "zod";
 import type { CodingAgentSubagentSnapshot } from "../../runtime-contracts/index.js";
 import { createLocalSubagentId } from "./local-id.js";

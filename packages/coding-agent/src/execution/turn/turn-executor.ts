@@ -1,4 +1,4 @@
-import { readRuntimeFailure } from "@astravia/runtime-core";
+import { readRuntimeFailure } from "@centfox/runtime-core";
 import { isRetryableRuntimeError } from "../failure-classification.js";
 import type {
 	CodingAgentTurnExecutor,

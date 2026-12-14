@@ -1,24 +1,24 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ASTRAVIA_HOME_ENV } from "@astravia/action-rpc";
-import type { RuntimeHost, SessionEvent } from "@astravia/runtime-core";
+import { CENTFOX_HOME_ENV } from "@centfox/action-rpc";
+import type { RuntimeHost, SessionEvent } from "@centfox/runtime-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-/** Store paths are resolved at module load, so each case resets modules under its own ASTRAVIA_HOME. */
+/** Store paths are resolved at module load, so each case resets modules under its own CENTFOX_HOME. */
 let home = "";
 let previousHome: string | undefined;
 
 beforeEach(async () => {
-	previousHome = process.env[ASTRAVIA_HOME_ENV];
-	home = await mkdtemp(join(tmpdir(), "astravia-usage-report-"));
-	process.env[ASTRAVIA_HOME_ENV] = home;
+	previousHome = process.env[CENTFOX_HOME_ENV];
+	home = await mkdtemp(join(tmpdir(), "centfox-usage-report-"));
+	process.env[CENTFOX_HOME_ENV] = home;
 	vi.resetModules();
 });
 
 afterEach(async () => {
-	if (previousHome === undefined) delete process.env[ASTRAVIA_HOME_ENV];
-	else process.env[ASTRAVIA_HOME_ENV] = previousHome;
+	if (previousHome === undefined) delete process.env[CENTFOX_HOME_ENV];
+	else process.env[CENTFOX_HOME_ENV] = previousHome;
 	await rm(home, { recursive: true, force: true });
 });
 

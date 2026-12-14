@@ -1,4 +1,4 @@
-import type { AssistantMessage, Message, UserMessage } from "@astravia/ai";
+import type { AssistantMessage, Message, UserMessage } from "@centfox/ai";
 import { describe, expect, it } from "vitest";
 import {
 	applyConversationDocumentCommand,

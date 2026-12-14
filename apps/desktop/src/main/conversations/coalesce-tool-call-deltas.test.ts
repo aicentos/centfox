@@ -1,5 +1,5 @@
-import { createAssistantMessage } from "@astravia/ai";
-import type { AssistantSessionEvent, SessionEvent } from "@astravia/runtime-core";
+import { createAssistantMessage } from "@centfox/ai";
+import type { AssistantSessionEvent, SessionEvent } from "@centfox/runtime-core";
 import { describe, expect, it } from "vitest";
 import { createToolCallDeltaCoalescer } from "./coalesce-tool-call-deltas.js";
 
