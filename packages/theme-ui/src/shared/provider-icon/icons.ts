@@ -12,7 +12,10 @@ import qwenIcon from "@lobehub/icons-static-svg/icons/qwen-color.svg?url";
 import xiaomiMimoIcon from "@lobehub/icons-static-svg/icons/xiaomimimo.svg?url";
 import zaiIcon from "@lobehub/icons-static-svg/icons/zai.svg?url";
 import zhipuIcon from "@lobehub/icons-static-svg/icons/zhipu-color.svg?url";
-import aicentosIcon from "./aicentos.svg?url";
+// Aicentos/Centfox 品牌狐狸图标：源自应用图标 apps/desktop/build/icon.png
+// （与 website/public/favicon.png 同图），缩至 128px 供列表小尺寸渲染；
+// 橙色主体在深浅色背景上均可见，透明底不依赖主题。
+import aicentosIcon from "./aicentos.png?url";
 import magpieIcon from "./magpie.svg?url";
 
 type ProviderIconAppearance = "color" | "monochrome";

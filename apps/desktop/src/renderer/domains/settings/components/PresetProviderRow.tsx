@@ -2,6 +2,7 @@ import { ProviderIcon } from "@centfox-org/theme-ui/shared";
 import { PresetProviderRowView } from "@centfox-org/theme-ui/settings";
 import type { PresetProviderModelTestState } from "@centfox-org/theme-ui/settings";
 import { PresetProviderModelsList } from "./PresetProviderModelsList";
+import { resolveProviderIconSymbol } from "./provider-icon-symbol";
 import type {
 	PresetProviderRow as PresetProviderRowModel,
 	PresetProvidersSectionLabels,
@@ -68,7 +69,12 @@ export function PresetProviderRow({
 			onOpenManagedGuide={row.managedBy ? onOpenManagedGuide : undefined}
 			onRefreshModels={() => void onRefreshModels(row)}
 			onCopyApiKey={() => void onCopyApiKey(row)}
-			icon={<ProviderIcon symbol={row.icon} className="h-7 w-7 shrink-0" />}
+			icon={
+				<ProviderIcon
+					symbol={resolveProviderIconSymbol({ id: row.id, templateId: row.templateId, icon: row.icon })}
+					className="h-7 w-7 shrink-0"
+				/>
+			}
 			modelsList={
 				<PresetProviderModelsList
 					labels={labels}
