@@ -41,7 +41,7 @@ export function EnvironmentShellDialog({ model }: { model: EnvironmentShellModel
 							onClick={() => void actions.choose(candidate.path)}
 						>
 							<span className="flex items-center justify-between gap-2">
-								<span className="text-[13px] text-foreground">{candidate.name}</span>
+								<span className="text-[13px] text-foreground">{candidate.qualifier ?? candidate.name}</span>
 								{candidate.version && (
 									<span className="truncate text-[11px] text-muted-foreground">{candidate.version}</span>
 								)}
