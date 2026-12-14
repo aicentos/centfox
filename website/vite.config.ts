@@ -1,6 +1,7 @@
+import { readFileSync } from "node:fs";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Connect, type Plugin } from "vite";
-import { renderPage, resources } from "./discovery";
+import { renderPage, resources, type ChangelogEntry } from "./discovery";
 import { ROUTES, type RoutePath } from "./src/app/pages";
 
 function matchRoute(url: string): RoutePath | undefined {
@@ -8,13 +9,27 @@ function matchRoute(url: string): RoutePath | undefined {
 	return ROUTES.find((route) => route === path);
 }
 
+/** RSS 数据源：仓库根 CHANGELOG 的版本条目（标题行日期 + 首条要点作摘要）。 */
+function changelogEntries(): ChangelogEntry[] {
+	try {
+		const text = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
+		const entries: ChangelogEntry[] = [];
+		for (const match of text.matchAll(/^## \[([\d.]+)\] - (\d{4}-\d{2}-\d{2})\n\n- (.+)$/gm)) {
+			entries.push({ version: match[1], date: match[2], summary: match[3].replaceAll("`", "") });
+		}
+		return entries;
+	} catch {
+		return [];
+	}
+}
+
 function discoveryPlugin(): Plugin {
-	const files = resources();
+	const files = resources(changelogEntries());
 	const serve: Connect.NextHandleFunction = (req, res, next) => {
 		const path = (req.url ?? "/").split("?")[0];
 		const content = files.get(path);
 		if (!content) return next();
-		const type = path.endsWith(".xml") ? "application/xml" : path.endsWith(".md") ? "text/markdown" : "text/plain";
+		const type = path.endsWith("rss.xml") ? "application/rss+xml" : path.endsWith(".xml") ? "application/xml" : path.endsWith(".md") ? "text/markdown" : "text/plain";
 		res.setHeader("Content-Type", type + "; charset=utf-8");
 		res.end(content);
 	};

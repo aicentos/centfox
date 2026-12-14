@@ -41,6 +41,10 @@ export function renderPage(template: string, path: RoutePath) {
 		'<title>' + title + '</title>',
 		'<meta name="description" content="' + description + '">',
 		'<link rel="canonical" href="' + page.url + '">',
+		'<link rel="alternate" hreflang="zh-CN" href="' + page.url + '?lang=zh">',
+		'<link rel="alternate" hreflang="en" href="' + page.url + '?lang=en">',
+		'<link rel="alternate" hreflang="x-default" href="' + page.url + '">',
+		'<link rel="alternate" type="application/rss+xml" title="Centfox Changelog" href="' + SITE_URL + '/changelog/rss.xml">',
 		'<link rel="alternate" type="text/markdown" href="' + page.markdown + '">',
 		'<meta property="og:url" content="' + page.url + '">',
 		'<meta property="og:type" content="website">',
@@ -63,7 +67,13 @@ export function renderPage(template: string, path: RoutePath) {
 		.replace("<!-- page-summary -->", () => summary.join("\n"));
 }
 
-export function resources() {
+export interface ChangelogEntry {
+	version: string;
+	date: string;
+	summary: string;
+}
+
+export function resources(changelog: ChangelogEntry[] = [], lastmod = new Date().toISOString().slice(0, 10)) {
 	const docs = SITE_URL + "/docs";
 	const files = new Map<string, string>();
 	const index = ["# Centfox", "", "> Aicentos 桌面 AI Agent · Desktop AI agent by Aicentos", ""];
@@ -89,9 +99,28 @@ export function resources() {
 		"Sitemap: " + SITE_URL + "/sitemap.xml", "Sitemap: " + docs + "/sitemap.xml", ""].join("\n"));
 	files.set("/sitemap.xml", [
 		'<?xml version="1.0" encoding="UTF-8"?>',
-		'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-		...ROUTES.map((route) => "  <url><loc>" + SITE_URL + route + "</loc></url>"),
+		'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+		...ROUTES.map((route) =>
+			"  <url><loc>" + SITE_URL + route + "</loc><lastmod>" + lastmod + "</lastmod>" +
+			'<xhtml:link rel="alternate" hreflang="zh-CN" href="' + SITE_URL + route + '?lang=zh"/>' +
+			'<xhtml:link rel="alternate" hreflang="en" href="' + SITE_URL + route + '?lang=en"/>' +
+			'<xhtml:link rel="alternate" hreflang="x-default" href="' + SITE_URL + route + '"/></url>'),
 		"</urlset>", "",
+	].join("\n"));
+	files.set("/changelog/rss.xml", [
+		'<?xml version="1.0" encoding="UTF-8"?>',
+		'<rss version="2.0"><channel>',
+		"<title>Centfox Changelog</title>",
+		"<link>" + SITE_URL + "/download</link>",
+		"<description>Centfox 版本更新 / Release updates</description>",
+		"<language>zh-CN</language>",
+		...changelog.map((entry) =>
+			"<item><title>Centfox " + escape(entry.version) + "</title>" +
+			"<link>" + SITE_URL + "/download</link>" +
+			"<guid isPermaLink=\"false\">centfox-" + escape(entry.version) + "</guid>" +
+			"<pubDate>" + new Date(entry.date + "T00:00:00Z").toUTCString() + "</pubDate>" +
+			"<description>" + escape(entry.summary) + "</description></item>"),
+		"</channel></rss>", "",
 	].join("\n"));
 	return files;
 }

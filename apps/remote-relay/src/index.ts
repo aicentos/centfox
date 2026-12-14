@@ -25,6 +25,8 @@ const MAX_INVITE_BODY_BYTES = 16_384;
 const securityHeaders = {
 	"Cache-Control": "no-store",
 	"X-Content-Type-Options": "nosniff",
+	// 功能域不参与搜索收录（域名收敛 SEO 口径）。
+	"X-Robots-Tag": "noindex, nofollow",
 } as const;
 
 /**
