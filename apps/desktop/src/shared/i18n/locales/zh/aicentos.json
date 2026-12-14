@@ -1,0 +1,31 @@
+{
+	"import": {
+		"confirm": "导入",
+		"confirmMessage": "将把 aicentos.com 的 Key「{{name}}」（{{key}}）导入 Centfox，自动配置 Aicentos 与 Aicentos Claude 两个服务商并拉取模型列表。",
+		"confirmTitle": "导入 Aicentos Key",
+		"confirmUpdateMessage": "Aicentos 服务商已配置。将把 Key 更新为 aicentos.com 的「{{name}}」（{{key}}），并重新拉取模型列表，不会重复创建。",
+		"failedGeneric": "导入过程中出错，未保存任何配置，请重试。",
+		"failedModels": "用这把 Key 拉取 {{provider}} 模型列表失败，未保存任何配置。请确认 Key 已启用且有可用额度。",
+		"failedTitle": "导入失败",
+		"successMessage": "双服务商已启用，共拉取到 {{count}} 个模型。",
+		"successTitle": "Aicentos 已配置",
+		"unnamed": "未命名 Key",
+		"viewModels": "查看模型设置"
+	},
+	"inject": {
+		"failed": "导入失败，请重试",
+		"import": "导入到 Centfox",
+		"imported": "已发送到 Centfox",
+		"importing": "导入中…"
+	},
+	"toolbar": {
+		"back": "后退",
+		"failed": "页面加载失败，请检查网络后重试",
+		"forward": "前进",
+		"hint": "Aicentos 中转站：在「API Keys」页点「导入到 Centfox」即可一键配置模型",
+		"loading": "加载中…",
+		"openExternal": "在浏览器打开",
+		"reload": "刷新",
+		"retry": "重试"
+	}
+}
