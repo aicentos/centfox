@@ -12,6 +12,9 @@ export type Lang = "zh" | "en";
 const LANG_KEY = "centfox-lang";
 
 function readLang(): Lang {
+	// hreflang 入口：?lang=en|zh 显式指定优先于本地偏好，搜索引擎与分享链接可达英文版。
+	const query = new URLSearchParams(window.location.search).get("lang");
+	if (query === "zh" || query === "en") return query;
 	const stored = document.documentElement.dataset.lang;
 	if (stored === "zh" || stored === "en") return stored;
 	// 没有存过就跟随浏览器：中文环境给中文，其余一律英文

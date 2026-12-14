@@ -86,6 +86,12 @@ export function buildPageMetadata(input: PageMetadataInput): Metadata {
 		description,
 		alternates: {
 			canonical: path,
+			// 中英同 URL 靠 ?lang= 区分（与官网同口径），hreflang 指向语言变体。
+			languages: {
+				"zh-CN": `${path}?lang=zh`,
+				en: `${path}?lang=en`,
+				"x-default": path,
+			},
 			types: markdownPath ? { "text/markdown": markdownPath } : undefined,
 		},
 		openGraph: {
