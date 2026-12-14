@@ -1,4 +1,4 @@
-import { parsePairedDevice, type PairedDevice, type StorageLike } from "./storage";
+import { type PairedDevice, parsePairedDevice, type StorageLike } from "./storage";
 
 /**
  * 域名收敛迁移：app.aicentos.com → app.centfox.aicentos.com。
