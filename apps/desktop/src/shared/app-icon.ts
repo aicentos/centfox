@@ -17,9 +17,7 @@
 /**
  * 经典组：出厂图标与配色变体。
  *
- * `monogram-m` 是出厂图标（砖块字母 M），固定排在第一枚；`monogram-a` 是它的字母 A 同族。
- * 旧的 `default`（蓝底眼镜水滴）已退场：出厂图标换成了 M，留着它只会让经典组出现两枚同一张图，
- * 旧配置里的 `default` 由 `normalizeAppIconId` 回落到 `monogram-m`，选出来的还是同一张。
+ * 默认狐狸图标沿用 monogram-m 标识，兼容已有用户的选择和系统快捷方式。
  */
 export const CLASSIC_APP_ICON_IDS = ["monogram-m", "monogram-a", "red", "black", "light", "dark", "binary"] as const;
 
@@ -62,7 +60,7 @@ export const APP_ICON_GROUPS = [
 	{ id: "pixel", icons: PIXEL_APP_ICON_IDS },
 ] as const satisfies readonly { id: AppIconGroupId; icons: readonly AppIconId[] }[];
 
-/** 首次启动与未知配置的回落图标：砖块字母 M，与打包图标同一张。 */
+/** 首次启动与未知配置的回落图标：Centfox 狐狸，与打包图标同一张。 */
 export const APP_ICON_DEFAULT: AppIconId = "monogram-m";
 
 /**
