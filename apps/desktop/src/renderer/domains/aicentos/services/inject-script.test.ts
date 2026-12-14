@@ -50,15 +50,38 @@ async function flush(): Promise<void> {
 	});
 }
 
+// 注入脚本会挂 MutationObserver + 轮询 interval；记录下来在每个用例后清理，
+// 否则旧闭包的 scan 会跨用例删/加按钮（真实页面只有一个闭包）。
+const liveIntervals: number[] = [];
+const liveObservers: MutationObserver[] = [];
+const realSetInterval = window.setInterval.bind(window);
+const RealMutationObserver = window.MutationObserver;
+
 beforeEach(() => {
 	document.body.innerHTML = "";
 	window.history.replaceState(null, "", "/keys");
 	const win = window as GuestWindow;
 	win.__centfoxAicentosInjected = undefined;
 	win.__centfoxPendingImport = undefined;
+	vi.stubGlobal("setInterval", (handler: TimerHandler, timeout?: number, ...args: unknown[]) => {
+		const id = realSetInterval(handler, timeout, ...args);
+		liveIntervals.push(id);
+		return id;
+	});
+	vi.stubGlobal(
+		"MutationObserver",
+		class extends RealMutationObserver {
+			constructor(callback: MutationCallback) {
+				super(callback);
+				liveObservers.push(this);
+			}
+		},
+	);
 });
 
 afterEach(() => {
+	for (const id of liveIntervals.splice(0)) window.clearInterval(id);
+	for (const observer of liveObservers.splice(0)) observer.disconnect();
 	vi.unstubAllGlobals();
 	vi.restoreAllMocks();
 });
@@ -115,6 +138,100 @@ describe("aicentos 注入脚本", () => {
 		const keyCall = fetchMock.mock.calls.find(([path]) => String(path).includes("/key"));
 		expect(keyCall?.[0]).toBe("/api/token/3/key");
 		expect(JSON.stringify(keyCall)).not.toContain("fullkey3abcdef");
+	});
+
+	it("禁用/过期/欠费/无分组的行不注入按钮", async () => {
+		const past = Math.floor(Date.now() / 1000) - 3600;
+		stubFetch([
+			{ id: 1, name: "正常", key: "aaaa****1111", status: 1, remain_quota: 100, group: "default" },
+			{ id: 2, name: "已禁用", key: "bbbb****2222", status: 2, remain_quota: 100, group: "default" },
+			{
+				id: 3,
+				name: "已过期",
+				key: "cccc****3333",
+				status: 1,
+				expired_time: past,
+				remain_quota: 100,
+				group: "default",
+			},
+			{ id: 4, name: "欠费", key: "dddd****4444", status: 4, remain_quota: 0, group: "default" },
+			{ id: 5, name: "额度耗尽", key: "eeee****5555", status: 1, remain_quota: 0, group: "default" },
+			{ id: 6, name: "无分组", key: "ffff****6666", status: 1, remain_quota: 100, group: "" },
+			{
+				id: 7,
+				name: "无限额度",
+				key: "gggg****7777",
+				status: 1,
+				remain_quota: 0,
+				unlimited_quota: true,
+				group: "vip",
+			},
+		]);
+		const rows = [
+			["正常", "aaaa****1111"],
+			["已禁用", "bbbb****2222"],
+			["已过期", "cccc****3333"],
+			["欠费", "dddd****4444"],
+			["额度耗尽", "eeee****5555"],
+			["无分组", "ffff****6666"],
+			["无限额度", "gggg****7777"],
+		]
+			.map(([name, key]) => `<tr><td>${name}</td><td>sk-${key}</td><td><button>复制</button></td></tr>`)
+			.join("");
+		document.body.innerHTML = `<table><tbody>${rows}</tbody></table>`;
+		inject();
+		await flush();
+		await new Promise((resolve) => setTimeout(resolve, 500));
+		const ids = Array.from(document.querySelectorAll("[data-centfox-import-id]")).map((el) =>
+			el.getAttribute("data-centfox-import-id"),
+		);
+		expect(ids.sort()).toEqual(["1", "7"]);
+	});
+
+	it("同行已有多个残留按钮时只保留一个", async () => {
+		stubFetch([{ id: 1, name: "主力", key: "abcd****wxyz", status: 1, remain_quota: 100, group: "default" }]);
+		document.body.innerHTML = `
+			<table><tbody>
+				<tr><td>主力</td><td>sk-abcd****wxyz</td><td>
+					<button class="centfox-import-btn" data-centfox-import-id="1">导入到 Centfox</button>
+					<button class="centfox-import-btn" data-centfox-import-id="1">导入到 Centfox</button>
+					<button class="centfox-import-btn" data-centfox-import-id="99">导入到 Centfox</button>
+				</td></tr>
+			</tbody></table>`;
+		inject();
+		await new Promise((resolve) => setTimeout(resolve, 800));
+		expect(document.querySelectorAll("[data-centfox-import-id]")).toHaveLength(1);
+		expect(document.querySelector('[data-centfox-import-id="1"]')).not.toBeNull();
+	});
+
+	it("行节点被复用换数据后按钮绑定更新到新 token", async () => {
+		stubFetch([
+			{ id: 1, name: "旧行", key: "aaaa****1111", status: 1, remain_quota: 100, group: "default" },
+			{ id: 2, name: "新行", key: "bbbb****2222", status: 1, remain_quota: 100, group: "default" },
+		]);
+		document.body.innerHTML = `
+			<table><tbody>
+				<tr><td data-name>旧行</td><td data-key>sk-aaaa****1111</td><td><button>复制</button></td></tr>
+			</tbody></table>`;
+		inject();
+		await flush();
+		expect(document.querySelector('[data-centfox-import-id="1"]')).not.toBeNull();
+
+		// 模拟 React 复用同一 <tr> 渲染另一个 token（注入的按钮节点残留）。
+		const nameCell = document.querySelector("[data-name]");
+		const keyCell = document.querySelector("[data-key]");
+		if (nameCell) nameCell.textContent = "新行";
+		if (keyCell) keyCell.textContent = "sk-bbbb****2222";
+		await vi.waitFor(() => {
+			expect(document.querySelector('[data-centfox-import-id="2"]')).not.toBeNull();
+		});
+		expect(document.querySelectorAll("[data-centfox-import-id]")).toHaveLength(1);
+		expect(document.querySelector('[data-centfox-import-id="1"]')).toBeNull();
+
+		document.querySelector<HTMLButtonElement>('[data-centfox-import-id="2"]')?.click();
+		await vi.waitFor(() => {
+			expect((window as GuestWindow).__centfoxPendingImport).toMatchObject({ tokenId: 2, name: "新行" });
+		});
 	});
 
 	it("不在 /keys 页时不注入", async () => {
