@@ -28,6 +28,8 @@ on:
     branches: [main]
     paths:
       - "website/**"
+      - "apps/docs-site/**"
+      - "scripts/deploy/merge-docs-static.mjs"
       - ".github/workflows/deploy-website.yml"
   release:
     types: [published]
@@ -81,6 +83,20 @@ jobs:
           cd website
           bun install --frozen-lockfile
           bun run build
+
+      # 文档站静态导出合并进官网 dist 的 docs/ 子目录，同 Pages 项目部署。
+      # 此前 /docs 没有任何部署目标，被官网 SPA fallback 吞成 200 壳页面。
+      - name: Build docs (static export) & merge into website dist
+        shell: bash
+        env:
+          DOCS_STATIC_EXPORT: "1"
+          NEXT_PUBLIC_DOCS_STATIC_EXPORT: "1"
+        run: |
+          bun install --filter=@centfox/docs-site --frozen-lockfile
+          bun run --cwd apps/docs-site build
+          node scripts/deploy/merge-docs-static.mjs
+          test -f website/dist/docs/index.html
+          test -f website/dist/docs/en/index.html
 
       - name: Ensure Pages project exists
         shell: bash
@@ -192,7 +208,7 @@ jobs:
           # 站点的静态资源分布是公开的，用目录白名单而不是黑名单：安装包与插件挂在
           # app/、client-mobile/、plugins/ 下，这三个前缀干脆不进清理候选（代价是站点
           # 在那里的旧图不会被清掉）。下面每一行都对应 dist 里真实存在的目录。
-          MANAGED_RE='^(assets/|community/|download/|fonts/|mascot/|scene/|[^/]+$)'
+          MANAGED_RE='^(assets/|community/|docs/|download/|fonts/|mascot/|scene/|[^/]+$)'
           PROTECTED_RE='^(app|client-mobile|plugins)/'
           if [[ ! -f "${DIST}/index.html" ]]; then
             echo "::error::${DIST}/index.html 不存在，构建没有产出可上传的站点。" >&2
@@ -269,7 +285,7 @@ jobs:
         shell: bash
         run: |
           sleep 20
-          for url in "https://centfox-website.pages.dev" "https://centfox.aicentos.com"; do
+          for url in "https://centfox-website.pages.dev" "https://centfox.aicentos.com" "https://centfox.aicentos.com/docs/"; do
             status=$(curl -sI "$url" | head -1 || echo "FETCH_FAILED")
             echo "$url → $status"
           done

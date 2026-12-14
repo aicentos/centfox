@@ -1,3 +1,5 @@
+export const dynamic = "force-static";
+
 import { getGitLastModified } from "@/lib/seo/last-modified";
 import { buildSitemapEntries } from "@/lib/seo/sitemap";
 import { source } from "@/lib/source";

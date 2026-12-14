@@ -12,9 +12,9 @@ interface LayoutProps {
 	children: ReactNode;
 }
 
-// The visible URL is shared by both languages; render per request so a shared cache
-// cannot serve one locale's HTML to another locale.
-export const dynamic = "force-dynamic";
+// Both languages are prerendered (generateStaticParams); SSR middleware rewrites
+// the shared visible URL to the negotiated locale, static export serves zh at
+// /docs and en at /docs/en.
 
 export default async function Layout({ params, children }: LayoutProps) {
 	const { lang } = await params;
