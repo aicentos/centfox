@@ -1,12 +1,10 @@
 import { Icon, Link, ExternalLink } from "../app/ui";
 import { type LocalizedText, useLang } from "../app/lang";
 
-/** 关于页：参考站的排版是「标题段 + 四个编号长文段 + 收尾 CTA」，全文字，不放插图。 */
 type Section = {
 	num: string;
 	title: LocalizedText;
 	paras: LocalizedText[];
-	quote?: LocalizedText;
 };
 
 const SECTIONS: Section[] = [
@@ -19,10 +17,6 @@ const SECTIONS: Section[] = [
 				en: "Aicentos created Centfox to help you work directly with project files on your computer. Choose a folder and enter your Aicentos key to get started.",
 			},
 		],
-		quote: {
-			zh: "智能体的价值不在于展示它能回答什么，而在于真正完成工作中的复杂问题，并稳定地交付结果。",
-			en: "An agent is worth what it finishes, not what it can talk about.",
-		},
 	},
 	{
 		num: "02",
@@ -33,7 +27,6 @@ const SECTIONS: Section[] = [
 				en: "Centfox is a desktop AI agent for everyday work. Organize documents, analyze data and write code in one workspace, or schedule recurring tasks.",
 			},
 		],
-		quote: { zh: "你的数据，属于你。你的隐私，由你掌控。", en: "Your data belongs to you. Your privacy stays in your hands." },
 	},
 	{
 		num: "03",
@@ -51,19 +44,11 @@ const SECTIONS: Section[] = [
 	},
 	{
 		num: "04",
-		title: { zh: "我们要去的地方", en: "Where we are going" },
+		title: { zh: "哪些内容会发送给模型", en: "What reaches the model" },
 		paras: [
 			{
-				zh: "AI 正在改变每个人和每家企业的工作方式，但通用助手离「懂你的工作」还有距离。",
-				en: "AI is changing how people and companies work, but general-purpose assistants are still far from understanding your specific work.",
-			},
-			{
-				zh: "Centfox 想缩短这段距离：让每个用户、每家企业都能更快拥有贴合自身需求的 Agent——它理解你的工作方式，连接你的数据与工具，并始终运行在你可以掌控的边界之内。",
-				en: "Centfox closes that gap: every user and every company should get an agent that fits their own work sooner — one that understands how you operate, connects your data and tools, and stays inside boundaries you control.",
-			},
-			{
-				zh: "千人千个 Agent。这条路我们想和用户、开发者与企业一起走完。",
-				en: "A thousand people, a thousand agents. We want to walk that road with users, developers and companies together.",
+				zh: "工作区文件保存在你的电脑上。使用在线模型时，提示词和任务所需的文件内容会发送给模型服务。处理敏感项目之前，请先确认可共享的范围。",
+				en: "Workspace files stay on your computer. When you use an online model, prompts and relevant file contents go to the model service. Check what you can share before working with sensitive projects.",
 			},
 		],
 	},
@@ -80,12 +65,13 @@ export function AboutPage() {
 				<div className="hero__grid" aria-hidden="true" />
 				<div className="page-hero__glow" aria-hidden="true" />
 				<div className="wrap about-hero__inner">
+					<img className="about-portrait" src="/mascot/tea.webp" width="520" height="520" alt="" />
 					<p className="eyebrow reveal">{zh ? "关于 Centfox" : "About Centfox"}</p>
 					<h1 className="display about-hero__title reveal">{zh ? "大家好，我叫小狐狸。" : "Hi, I'm the little fox."}</h1>
 					<p className="about-hero__sub reveal">
 						{zh
-							? "我是住在你电脑里的 AI 伙伴。Centfox 是一个为真实工作而生的桌面 AI Agent——我陪你完成各类真实任务，把想法、资料与目标，一步步变成真正可交付的结果。"
-							: "I'm the AI companion living on your computer. Centfox is a desktop AI agent built for real work — I help you turn ideas, material and goals into results you can actually hand over."}
+							? "Centfox 是 Aicentos 打造的桌面 AI Agent。我住在你的工作区里，陪你读文件、写代码，也会在桌面上陪你喝杯茶。"
+							: "Centfox is a desktop AI agent by Aicentos. I help you read files and write code, and keep you company on your desktop during tea breaks."}
 					</p>
 					<div className="about-hero__actions reveal">
 						<Link to="/download" className="btn btn--solid btn--lg">
@@ -114,7 +100,7 @@ export function AboutPage() {
 										{t(para)}
 									</p>
 								))}
-								{section.quote ? <p className="story-quote">{t(section.quote)}</p> : null}
+
 							</div>
 						</article>
 					))}
@@ -123,12 +109,7 @@ export function AboutPage() {
 
 			<section className="about-vision">
 				<div className="wrap">
-					<h2 className="display display--md about-vision__title reveal">{zh ? "千人千个 Agent。" : "A thousand people, a thousand agents."}</h2>
-					<p className="lede reveal">
-						{zh
-							? "在这条通向 AI 未来的道路上，Centfox 希望与每一位用户、每一位开发者和每一家企业共同创造，也共同见证新的工作方式如何发生。"
-							: "On the road to that future, Centfox wants to build with every user, every developer and every company — and to see new ways of working take shape together."}
-					</p>
+					<h2 className="display display--md about-vision__title reveal">{zh ? "项目来源" : "Project origins"}</h2>
 					<p className="lede reveal">
 						{zh ? "Centfox 基于开源项目 " : "Centfox is based on the open-source project "}
 						<ExternalLink href="https://github.com/maomaochong-ai/open-astravia">Open Astravia</ExternalLink>

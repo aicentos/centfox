@@ -54,17 +54,6 @@ function useDownloadTarget(): DownloadTarget {
 	return target;
 }
 
-const PROVIDERS: [string, string][] = [
-	["openai", "OpenAI"],
-	["ollama", "Ollama"],
-	["kimi", "Kimi"],
-	["grok", "Grok"],
-	["mistral", "Mistral"],
-	["doubao", "豆包"],
-	["minimax", "MiniMax"],
-	["zai", "Z.ai"],
-];
-
 function Hero() {
 	const { lang } = useLang();
 	const zh = lang === "zh";
@@ -83,24 +72,19 @@ function Hero() {
 			<div className="hero__grid" aria-hidden="true" />
 			<div className="page-hero__glow" aria-hidden="true" />
 			<div className="wrap dl-hero__inner">
-				{/* 服务商图标排成一道弧线压在标题上方：参考站用这组图标当首屏的唯一装饰 */}
-				<ul className="dl-arc" aria-label={zh ? "支持的模型服务商" : "Supported model providers"}>
-					{PROVIDERS.map(([file, alt]) => (
-						<li key={alt}>
-							<img src={`/download/${file}.webp`} width="30" height="30" alt={alt} loading="lazy" />
-						</li>
-					))}
-				</ul>
-
+				<div className="installer-art" aria-hidden="true">
+					<img src="/banner-rounded.png" width="128" height="128" alt="" />
+				</div>
+				<p className="fox-label">Centfox <span>/</span> v{DOWNLOAD_VERSION}</p>
 				<h1 className="dl-hero__title reveal">{zh ? "下载" : "Download"}</h1>
 				<p className="dl-hero__sub reveal">
 					{zh
-						? "我们会检测你的设备并推荐合适的版本。点击即可下载，或通过箭头选择其他平台。"
-						: "We detect your device and suggest the right build. Click to download, or pick another platform below."}
+						? "已根据你的设备推荐安装方式。安装后，填入 Aicentos Key 即可开始。"
+						: "Here's our recommendation for your device. After installation, enter your Aicentos Key to get started."}
 				</p>
 
 				<div className="dl-hero__cta reveal">
-					<a className="dl-primary" id="dlPrimary" href={target.href} target="_blank" rel="noopener noreferrer">
+					<a className="dl-primary" id="dlPrimary" href={target.href} target={target.os === "mobile" ? undefined : "_blank"} rel="noopener noreferrer">
 						<Icon.Download size={15} />
 						<span id="dlPrimaryText">{primaryLabel}</span>
 						<span className="dl-primary__switch" aria-hidden="true">
@@ -111,7 +95,9 @@ function Hero() {
 						</span>
 					</a>
 					<p className="dl__version" id="dlPrimaryVersion">
-						{target.versionLabel}
+						{zh ? target.versionLabel : target.os === "mobile"
+							? "iOS 26+ · Android APK"
+							: target.versionLabel.replace("Intel 芯片请选「其他版本」", "For Intel, see Other builds")}
 					</p>
 
 					<button
@@ -119,6 +105,7 @@ function Hero() {
 						id="dlOthersToggle"
 						type="button"
 						aria-expanded={othersOpen}
+						aria-controls="dlOthers"
 						onClick={() => setOthersOpen(!othersOpen)}
 					>
 						{zh ? "其他版本" : "Other builds"}

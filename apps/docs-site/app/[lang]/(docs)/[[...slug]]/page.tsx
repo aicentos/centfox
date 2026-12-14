@@ -81,17 +81,17 @@ export default async function Page({ params }: PageProps) {
 						<DocsKicker className="mb-0">{sectionLabel}</DocsKicker>
 						<PageToolbar dateModified={dateModified} locale={language} />
 					</div>
-					<div className="mt-7 grid items-end gap-5 border-b border-fd-border pb-8 md:mt-9 md:grid-cols-[minmax(0,1.2fr)_minmax(12rem,0.8fr)] md:gap-10 md:pb-10">
-						<DocsTitle className="m-0 max-w-[18ch] font-display text-[2.35rem] font-semibold leading-[1.14] tracking-[-0.03em] text-pretty md:text-[3.35rem]">
+					<div className="mt-5 grid gap-3 border-b border-fd-border pb-6">
+						<DocsTitle className="m-0 font-display text-[clamp(1.85rem,3vw,2.55rem)] font-semibold leading-tight tracking-tight text-pretty">
 							{pageTitle}
 						</DocsTitle>
-						<DocsDescription className="m-0 max-w-[26rem] text-[0.95rem] leading-[1.7] text-fd-muted-foreground md:justify-self-end md:text-[1.02rem]">
+						<DocsDescription className="m-0 max-w-[46rem] text-base leading-7 text-fd-muted-foreground">
 							{pageDescription}
 						</DocsDescription>
 					</div>
 					<span className="-mb-px block h-0.5 w-14 bg-centfox-coral" aria-hidden="true" />
 				</header>
-				<DocsBody className="docs-article-body max-w-[54rem] pt-8">
+				<DocsBody className="docs-article-body min-w-0 max-w-[48rem] pt-6">
 					<MDX components={getMDXComponents(language)} />
 				</DocsBody>
 			</DocsPage>

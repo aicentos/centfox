@@ -67,7 +67,6 @@ export interface DocsMessages {
 	downloadApp: string;
 	website: string;
 	community: string;
-	homeProofAria: string;
 	optional: string;
 	websiteDescription: string;
 	downloadDescription: string;
@@ -79,8 +78,8 @@ export interface DocsMessages {
 export const messages = {
 	zh: {
 		documentation: "文档",
-		startWithOneTask: "从一次任务开始",
-		workspaceDescriptor: "本地工作区 · 可检查 · 可复用",
+		startWithOneTask: "快速开始",
+		workspaceDescriptor: "安装与模型配置",
 		updatedOn: "更新于",
 		openThisPage: "打开本页",
 		open: "OPEN / 打开",
@@ -96,17 +95,16 @@ export const messages = {
 		downloadApp: "下载客户端",
 		website: "官网",
 		community: "邮件反馈",
-		homeProofAria: "Centfox 核心特征",
 		optional: "可选入口",
 		websiteDescription: "产品介绍与下载",
 		downloadDescription: "Windows / macOS / Linux 安装包",
 		githubDescription: "上游项目 Open Astravia",
-		markdownDescription: "任意文档页可追加 `.md` 获取纯 Markdown，例如 `/product/models.md`",
+		markdownDescription: "将文档路径末尾的斜杠换成 `.md`，或发送 `Accept: text/markdown` 请求。",
 	},
 	en: {
 		documentation: "Documentation",
-		startWithOneTask: "Start with one task",
-		workspaceDescriptor: "Local workspace · Inspectable · Reusable",
+		startWithOneTask: "Quick start",
+		workspaceDescriptor: "Install and connect a model",
 		updatedOn: "Updated on",
 		openThisPage: "Open this page",
 		open: "OPEN",
@@ -122,12 +120,11 @@ export const messages = {
 		downloadApp: "Download app",
 		website: "Website",
 		community: "Email feedback",
-		homeProofAria: "Centfox core benefits",
 		optional: "Optional",
 		websiteDescription: "Product information and downloads",
 		downloadDescription: "Windows / macOS / Linux installers",
 		githubDescription: "Upstream project Open Astravia",
-		markdownDescription: "Append `.md` to any docs page to get Markdown, for example `/product/models.md`",
+		markdownDescription: "Replace the trailing slash with `.md` or request `Accept: text/markdown`.",
 	},
 } satisfies Record<DocsLanguage, DocsMessages>;
 

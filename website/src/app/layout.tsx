@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { type RoutePath, useRoutePath } from "./router";
 import { useTheme } from "./theme";
@@ -7,46 +8,14 @@ import { ExternalLink, Icon, Link, useReveal } from "./ui";
 type NavItem = {
 	path: RoutePath;
 	label: { zh: string; en: string };
-	icon: "grid" | "spark" | "download" | "info";
 };
 
 const NAV_ITEMS: NavItem[] = [
-	{ path: "/", label: { zh: "产品", en: "Product" }, icon: "grid" },
-	{ path: "/features", label: { zh: "功能", en: "Features" }, icon: "spark" },
-	{ path: "/download", label: { zh: "下载", en: "Download" }, icon: "download" },
-	{ path: "/about", label: { zh: "关于", en: "About" }, icon: "info" },
+	{ path: "/", label: { zh: "产品", en: "Product" } },
+	{ path: "/features", label: { zh: "功能", en: "Features" } },
+	{ path: "/download", label: { zh: "下载", en: "Download" } },
+	{ path: "/about", label: { zh: "关于", en: "About" } },
 ];
-
-const NAV_ICONS = {
-	grid: (
-		<>
-			<rect x="3" y="3" width="7" height="7" rx="1.6" />
-			<rect x="14" y="3" width="7" height="7" rx="1.6" />
-			<rect x="3" y="14" width="7" height="7" rx="1.6" />
-			<rect x="14" y="14" width="7" height="7" rx="1.6" />
-		</>
-	),
-	spark: (
-		<>
-			<path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z" />
-			<path d="m18.5 16 .9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z" />
-		</>
-	),
-	download: (
-		<>
-			<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-			<path d="m7 10 5 5 5-5" />
-			<path d="M12 15V3" />
-		</>
-	),
-	info: (
-		<>
-			<circle cx="12" cy="12" r="9" />
-			<path d="M12 11v5" />
-			<path d="M12 8h.01" />
-		</>
-	),
-};
 
 export function SiteHeader() {
 	const { theme, toggle } = useTheme();
@@ -92,22 +61,13 @@ export function SiteHeader() {
 							ariaCurrent={path === item.path}
 							onClick={() => setOpen(false)}
 						>
-							<svg
-								aria-hidden="true"
-								width="14"
-								height="14"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								strokeWidth="1.7"
-								strokeLinecap="round"
-								strokeLinejoin="round"
-							>
-								{NAV_ICONS[item.icon]}
-							</svg>
 							<span>{lang === "zh" ? item.label.zh : item.label.en}</span>
 						</Link>
 					))}
+					<a className="nav__link" href="https://centfox.aicentos.com/docs" onClick={() => setOpen(false)}>
+						<span>{lang === "zh" ? "文档" : "Docs"}</span>
+						<ArrowUpRight size={13} aria-hidden="true" />
+					</a>
 				</nav>
 
 				<div className="nav__actions">
@@ -146,6 +106,9 @@ export function SiteHeader() {
 							<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
 						</svg>
 					</button>
+					<Link to="/download" className="nav-install" onClick={() => setOpen(false)}>
+						{lang === "zh" ? "下载客户端" : "Get Centfox"}
+					</Link>
 					<button
 						className="nav__toggle"
 						ref={toggleRef}
@@ -180,8 +143,8 @@ export function SiteFooter() {
 						</Link>
 						<p className="footer__brand-desc">
 							{zh
-								? "本地优先的 AI Agent 工作台——模型与密钥自配，数据留在本机。"
-								: "A local-first AI agent workbench. Bring your own models and keys; your data stays on your machine."}
+								? "工作区保存在本机。在线模型会收到提示词和任务所需的内容。"
+								: "Workspace files are local. Online models receive prompts and relevant content."}
 						</p>
 						<ul className="footer__social" aria-label={zh ? "项目入口" : "Project links"}>
 							<li>
@@ -229,7 +192,7 @@ export function SiteFooter() {
 
 				<div className="footer__bottom">
 					<p>© {year} Centfox · Aicentos</p>
-					<p>{zh ? "一切跑在你自己的机器上。" : "Everything runs on your own machine."}</p>
+					<p>{zh ? "从文件整理到命令执行，一切跑在你自己的机器上。" : "File operations and commands run locally."}</p>
 				</div>
 			</div>
 		</footer>

@@ -72,9 +72,9 @@ Fumadocs 搜索索引由站点内容生成，因此需要通过构建后的站�
 
 - `/llms.txt`：文档索引，适合 Agent 发现页面。
 - `/llms-full.txt`：合并后的完整文档，适合一次性获取上下文。
-- `/*.md`：对应文档页的纯 Markdown，例如 `/product/models.md`。
+- `/*.md`：对应文档页的纯 Markdown，例如 `/product/models.md`。也可向原始页面发送 `Accept: text/markdown`，首页对应 `/index.md`。
 
-`llms.txt` 和 `llms-full.txt` 可使用 `?lang=en` 请求英文索引；页面 Markdown 会沿用当前自动识别的语言。
+`llms.txt` 和 `llms-full.txt` 可使用 `?lang=en` 请求英文索引；单页 Markdown 也可用同一参数指定语言。未指定时按 Cookie 和浏览器语言选择。响应通过 Link 头标明规范网页和对应语言目录，正文来源使用包含部署前缀的绝对地址。
 
 这些内容由 `content/docs/` 构建生成，不单独维护副本。
 

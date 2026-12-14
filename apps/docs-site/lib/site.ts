@@ -4,6 +4,7 @@ export const DEFAULT_DOCS_SITE_URL = "https://centfox.aicentos.com/docs";
 
 export const site = {
 	name: "Centfox",
+	publisher: { name: "Aicentos", url: "https://aicentos.com" },
 	title: "Centfox 文档",
 	description:
 		"Centfox 把模型、本地文件和本机工具放进同一个桌面 Agent 工作台。本站提供快速开始、实战示例，以及权限、批量、自动化、插件、主题与 SDK 指南。",

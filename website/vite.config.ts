@@ -1,108 +1,66 @@
-import { defineConfig, type Connect, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import { defineConfig, type Connect, type Plugin } from "vite";
+import { renderPage, resources } from "./discovery";
+import { ROUTES, type RoutePath } from "./src/app/pages";
 
-// Centfox 官网：Vite + React 的客户端应用。
-// 页面由 src/pages 组装、文案在 src/content，路由走 History API，
-// 所以 /features、/download、/about 都是同一个 index.html 渲染出来的。
-const ROOT = import.meta.dirname;
-
-/** 应用内路由；开发与预览服务器在找不到文件时回落到 index.html。 */
-export const ROUTES = ["", "features", "download", "about"] as const;
-
-/** 客户端路由需要服务器配合：这些路径没有对应文件，一律交给 index.html。 */
-function spaFallback(): Connect.NextHandleFunction {
-	return (req, _res, next) => {
-		const [path, query] = (req.url ?? "").split("?");
-		const route = path.replace(/^\/+|\/+$/g, "");
-		if (route && !route.includes(".") && (ROUTES as readonly string[]).includes(route)) {
-			req.url = `/index.html${query ? `?${query}` : ""}`;
-		}
-		next();
-	};
+function matchRoute(url: string): RoutePath | undefined {
+	const path = url.split("?")[0].replace(/\/+$/, "") || "/";
+	return ROUTES.find((route) => route === path);
 }
 
-function routesPlugin(): Plugin {
+function discoveryPlugin(): Plugin {
+	const files = resources();
+	const serve: Connect.NextHandleFunction = (req, res, next) => {
+		const path = (req.url ?? "/").split("?")[0];
+		const content = files.get(path);
+		if (!content) return next();
+		const type = path.endsWith(".xml") ? "application/xml" : path.endsWith(".md") ? "text/markdown" : "text/plain";
+		res.setHeader("Content-Type", type + "; charset=utf-8");
+		res.end(content);
+	};
+
 	return {
-		name: "centfox-routes",
+		name: "centfox-discovery",
 		configureServer(server) {
-			server.middlewares.use(spaFallback());
+			server.middlewares.use(serve);
 		},
 		configurePreviewServer(server) {
-			server.middlewares.use(spaFallback());
-		},
-	};
-}
-
-/** 站点域名：sitemap 与 robots 里的绝对地址都用它。 */
-const SITE_URL = "https://centfox.aicentos.com";
-
-/**
- * robots.txt 与 sitemap.xml 在构建时生成，不入库。
- * 两者都是部署产物的附属信息：入库会出现「源码里一份、dist 里一份」两个事实源，
- * 改了域名或路由容易只改一处。
- */
-function robotsPlugin(): Plugin {
-	const robots = `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`;
-	const sitemap = [
-		'<?xml version="1.0" encoding="UTF-8"?>',
-		'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-		...ROUTES.map((route) => `  <url><loc>${SITE_URL}/${route}</loc></url>`),
-		"</urlset>",
-		"",
-	].join("\n");
-
-	return {
-		name: "centfox-robots",
-		// 开发与预览时也能直接请求到，不依赖 dist
-		configureServer(server) {
-			server.middlewares.use((req, res, next) => {
-				const path = (req.url ?? "").split("?")[0];
-				if (path === "/robots.txt") {
-					res.setHeader("Content-Type", "text/plain; charset=utf-8");
-					res.end(robots);
-					return;
-				}
-				if (path === "/sitemap.xml") {
-					res.setHeader("Content-Type", "application/xml; charset=utf-8");
-					res.end(sitemap);
-					return;
-				}
+			server.middlewares.use(serve);
+			server.middlewares.use((req, _res, next) => {
+				const route = matchRoute(req.url ?? "/");
+				if (route && route !== "/") req.url = route + "/index.html";
 				next();
 			});
 		},
-		configurePreviewServer(server) {
-			server.middlewares.use((req, res, next) => {
-				const path = (req.url ?? "").split("?")[0];
-				if (path === "/robots.txt") {
-					res.setHeader("Content-Type", "text/plain; charset=utf-8");
-					res.end(robots);
-					return;
-				}
-				if (path === "/sitemap.xml") {
-					res.setHeader("Content-Type", "application/xml; charset=utf-8");
-					res.end(sitemap);
-					return;
-				}
-				next();
-			});
+		transformIndexHtml(html, ctx) {
+			// 开发时从原始请求定位页面，生产环境等入口资源带上哈希后再展开。
+			if (ctx.server) return renderPage(html, matchRoute(ctx.originalUrl ?? ctx.path) ?? "/");
+			return html;
 		},
-		// 构建时写进 dist/
-		generateBundle() {
-			this.emitFile({ type: "asset", fileName: "robots.txt", source: robots });
-			this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap });
+		generateBundle: {
+			order: "post",
+			handler(_, bundle) {
+				const entry = bundle["index.html"];
+				if (entry?.type !== "asset" || typeof entry.source !== "string") {
+					throw new Error("官网缺少 index.html 模板");
+				}
+				const template = entry.source;
+				for (const route of ROUTES) {
+					const source = renderPage(template, route);
+					if (route === "/") entry.source = source;
+					else this.emitFile({ type: "asset", fileName: route.slice(1) + "/index.html", source });
+				}
+				for (const [path, source] of files) {
+					this.emitFile({ type: "asset", fileName: path.slice(1), source });
+				}
+			},
 		},
 	};
 }
 
 export default defineConfig({
 	base: "/",
-	plugins: [react(), routesPlugin(), robotsPlugin()],
-	build: {
-		outDir: "dist",
-		emptyOutDir: true,
-		rollupOptions: {
-			input: { index: `${ROOT}/index.html` },
-		},
-	},
+	plugins: [react(), discoveryPlugin()],
+	build: { outDir: "dist", emptyOutDir: true },
 	preview: { port: 4173 },
 });

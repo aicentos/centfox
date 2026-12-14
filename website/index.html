@@ -3,11 +3,7 @@
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Centfox：Aicentos 桌面 AI Agent，写代码、做设计、处理文档</title>
-		<meta
-			name="description"
-			content="Centfox 是 Aicentos 的桌面 AI Agent 客户端，支持 macOS、Windows 和 Linux。粘贴 Aicentos Key 即用，双协议接入并自动拉取模型；它能读代码、跑命令、审阅改动、用 Git 提交，还能设计真实的 React 页面，并处理文档、表格与演示文稿。"
-		/>
+		<!-- page-meta -->
 		<meta name="theme-color" content="#000000" />
 		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 		<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png" />
@@ -15,16 +11,7 @@
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<link rel="preload" href="/fonts/hanken-grotesk-latin-var.woff2" as="font" type="font/woff2" crossorigin />
 		<link rel="preload" href="/fonts/ibm-plex-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin />
-		<meta property="og:title" content="Centfox：Aicentos 桌面 AI Agent，写代码、做设计、处理文档" />
-		<meta property="og:description" content="Centfox 是 Aicentos 的桌面 AI Agent 客户端，支持 macOS、Windows 和 Linux。粘贴 Aicentos Key 即用，双协议接入并自动拉取模型；它能读代码、跑命令、审阅改动、用 Git 提交，还能设计真实的 React 页面。" />
-		<meta property="og:image" content="/apple-touch-icon.png" />
-		<meta property="og:image:type" content="image/png" />
-		<meta property="og:image:width" content="180" />
-		<meta property="og:image:height" content="180" />
-		<meta name="twitter:card" content="summary" />
-		<meta name="twitter:title" content="Centfox：Aicentos 桌面 AI Agent，写代码、做设计、处理文档" />
-		<meta name="twitter:description" content="Centfox 是 Aicentos 的桌面 AI Agent 客户端，支持 macOS、Windows 和 Linux。粘贴 Aicentos Key 即用，双协议接入并自动拉取模型；它能读代码、跑命令、审阅改动、用 Git 提交，还能设计真实的 React 页面。" />
-		<meta name="twitter:image" content="/apple-touch-icon.png" />
+		<link rel="describedby" href="/llms.txt" />
 		<style>
 			/*
 			 * 首屏底板：样式表还没到、React 还没挂载时，浏览器会先按默认白底画一帧。
@@ -50,7 +37,7 @@
 		</script>
 	</head>
 	<body>
-		<div id="root"></div>
+		<div id="root"><!-- page-summary --></div>
 		<script type="module" src="/src/main.tsx"></script>
 	</body>
 </html>

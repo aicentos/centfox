@@ -18,14 +18,12 @@ import {
 	Layers,
 	Library,
 	ListChecks,
-	MonitorSmartphone,
 	PanelsTopLeft,
 	Plug,
 	Presentation,
 	Puzzle,
 	Search,
 	Server,
-	ServerCog,
 	ShieldCheck,
 	Sparkles,
 	SunMoon,
@@ -57,19 +55,11 @@ export function Glyph({
 	return <Component size={size} strokeWidth={ICON_STROKE} className={className} aria-hidden="true" />;
 }
 
-/** 首屏四条卖点。 */
-export const HERO_META_ICONS: Record<string, LucideIcon> = {
-	可扩展: GitBranch,
-	隐私优先: ShieldCheck,
-	私有化部署: ServerCog,
-	跨平台: MonitorSmartphone,
-};
-
 /** 应用截图下方的三条事实。 */
 export const APPSHOT_FACT_ICONS: Record<string, LucideIcon> = {
 	"同一个窗口：会话 / 文件 / 任务 / 面板": PanelsTopLeft,
 	"深浅主题随系统切换": SunMoon,
-	"全部在本机运行": HardDrive,
+	"工作区文件保存在本机": HardDrive,
 };
 
 /** 知识库三条特性。 */

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 290" fill="none">
+  <defs>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ffad67"/><stop offset="1" stop-color="#ffe3b4"/>
+    </linearGradient>
+    <linearGradient id="fur" x2=".25" y2="1">
+      <stop stop-color="#ff9d43"/><stop offset="1" stop-color="#ed541e"/>
+    </linearGradient>
+    <path id="pine" d="M0 0l-9 21h4l-10 19h8l-13 22h40L7 40h8L5 21h4z"/>
+  </defs>
+  <circle cx="241" cy="145" r="123" fill="url(#sun)"/>
+  <g stroke="#c77543" stroke-linecap="round" stroke-width="1.5">
+    <path d="M34 99h81m-56-8h92m156-27h108m-60 8h74M4 199h436m-358 9h375"/>
+    <path d="M131 45q9-3 15 5 1-9 11-13m-44 23q6-2 10 3 1-6 7-8"/>
+  </g>
+  <path fill="#e5a16e" d="m45 175 76-63 60 38 66-26 47 26 52-54 78 79z"/>
+  <path fill="#bd7750" d="m8 190 104-43 56 16 136 5 65-28 78 50z"/>
+  <g fill="#754338">
+    <use href="#pine" transform="translate(80 122) scale(1.2)"/>
+    <use href="#pine" transform="translate(46 157) scale(.6)"/>
+    <use href="#pine" transform="translate(382 111) scale(1.4)"/>
+    <use href="#pine" transform="translate(415 145) scale(.85)"/>
+  </g>
+  <ellipse cx="249" cy="251" rx="172" ry="13" fill="#8d4a2e" opacity=".18"/>
+  <g stroke="#422c2a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="url(#fur)" d="M269 220c24-64 71 6 126-66 22 89-64 119-131 85z"/>
+    <path fill="#fff1d3" d="M395 154q10 49-23 77l-6-23-11 7 2-23-13-4q34-8 51-34Z"/>
+    <path fill="url(#fur)" d="M147 219q-7-84 78-91 85 3 85 98z"/>
+    <path fill="url(#fur)" d="M143 119q-13-31-6-79 32 6 60 34 23-6 51 0 27-30 61-34 6 50-8 79l19 20-15 1 10 11q-89 77-185 0l11-11-16-1Z"/>
+    <path fill="#422c2a" d="M151 61q-1 27 7 39l20-18zm143 0q2 27-7 39l-20-18z"/>
+    <path fill="#fff1d3" stroke="none" d="M136 152q38-29 86 11 50-40 87-11-85 71-173 0Z"/>
+    <path d="M173 129q11 13 23 0m53 0q11 13 23 0m-62 36q6 5 12-2 6 7 12 2"/>
+    <path fill="#422c2a" d="M213 153q9-4 18 0l-9 9z"/>
+    <path fill="#344d50" d="m102 187 117 21 118-21-15 62-102 14-102-14z"/>
+    <path fill="#fffbec" d="M220 251q-43-20-95-13l-13-62q54-6 108 22 49-28 106-22l-12 62q-54-7-94 13Z"/>
+    <path d="M220 199v52m-96-62q43-1 82 17m28 0q46-21 80-17" stroke-width="1.8"/>
+    <path fill="#f3662a" d="M261 184v39l9-9 9 5v-40z"/>
+    <path fill="#fff1d3" d="M117 207c-23-1-17 33 9 27 20-5 5-26-9-27zm205 0c23-1 17 33-9 27-20-5-5-26 9-27z"/>
+  </g>
+</svg>

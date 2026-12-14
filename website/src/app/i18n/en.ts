@@ -19,11 +19,10 @@ export const EN: Record<string, string> = {
 	"跳到主要内容": "Skip to main content",
 
 	// ---------- 首页 · 首屏 ----------
-	"硬核": "A hardcore",
+	"硬核": "A powerful",
 	"平台，": "platform,",
-	"顺手到不想关。": "so good you won't close it.",
-	"跑在你自己的电脑上。指给它一个文件夹，说你想要什么，然后去泡杯咖啡。":
-		"Runs on your own computer. Point it at a folder, say what you want, then go make coffee.",
+	"顺手到不想关。": "built for daily work.",
+	"让 Centfox 在你的电脑上分析数据、整理文档、编写代码。": "Analyze data, organize documents and write code on your desktop with Centfox.",
 	"为真实工作而生。": "built for real work.",
 	"Centfox 面向工作与编程场景，提供个人与企业可定制、可扩展、可掌控的 AI Agent。":
 		"Centfox targets everyday work and programming. We build agents that people and companies can customise, extend and control.",
@@ -314,16 +313,14 @@ export const EN: Record<string, string> = {
 	// ---------- 首页 · 应用截图与收尾 ----------
 	桌面工作区: "Desktop workspace",
 	"在同一个工作区里对话和处理文件": "Chat and work with files in one workspace",
-	"会话、任务、文件与工具面板在同一个窗口里，深浅两套主题都自带。":
-		"Sessions, tasks, files and tool panels in one window, in both light and dark themes.",
+	"选一个任务，看看 Centfox 如何从你的要求出发，生成一份能用的文件。": "Choose an example to follow a request from the first instruction to the finished file.",
 	"同一个窗口：会话 / 文件 / 任务 / 面板": "One window: sessions / files / tasks / panels",
 	深浅主题随系统切换: "Light and dark follow the system",
-	全部在本机运行: "Everything runs on your machine",
+	工作区文件保存在本机: "Workspace files are stored locally",
 	"Centfox 品牌插图":
 		"Centfox brand illustration",
 	"你好，我叫小狐狸。": "Hi, I'm the little fox.",
-	"我是住在你电脑里的 AI 伙伴。在你自己的机器上开始——把想法、资料与目标，一步步变成真正可交付的结果。":
-		"I'm the AI companion living on your computer. Start on your own machine — and turn ideas, material and goals into results you can actually hand over.",
+	"下次打开项目时，试着问我「这周改了什么？」我可以把零散的改动整理成一份周报。": "Next time you open a project, ask me what changed this week. I can turn the changes into a weekly report.",
 	"认识 Centfox": "Meet Centfox",
 	"Centfox · 问答会话": "Centfox · Q&A session",
 	"问 Centfox…": "Ask Centfox…",
@@ -466,7 +463,7 @@ export const EN: Record<string, string> = {
 	"已加入清单": "Added to list",
 	"使用场景": "Use case",
 	"让 Centfox 协助你的日常工作": "Let Centfox take on your daily work",
-	"邮件处理、文档撰写、表格整理、日程与待办——Centfox Work 围绕你每天的真实事务构建，把重复工作交给可掌控的智能体，并在关键分叉主动向你确认，而不是替你瞎猜。": "Email, writing, spreadsheets, schedule and to-dos — Centfox Work is built around the tasks you actually do every day. Hand the repetitive part to an agent you control, and let it ask at the forks instead of guessing.",
+	"从收件箱里找出待办，把资料整理成文档，或安排下一次会议。选择下方场景，查看工作过程。": "Find action items in your inbox, organize documents, or schedule a meeting. Choose a task to see how it works.",
 	"工作场景": "Work scenarios",
 	"Centfox 擅长编程": "Centfox is good at code",
 	"编码能力围绕真实开发流程构建：内置 Git 审阅、并行工作流、可溯源的代码库引用，以及在关键分叉主动向你确认——而不是替你瞎猜。": "Coding is built around a real development loop: built-in Git review, parallel workflows, traceable references into the codebase, and a question at the forks instead of a guess.",

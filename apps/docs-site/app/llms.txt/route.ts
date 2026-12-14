@@ -1,15 +1,13 @@
-import { site } from "@/lib/site";
-import { getDocsMessages, getRequestLanguage, isDocsLanguage, type DocsLanguage } from "@/lib/i18n";
-import { source } from "@/lib/source";
-import { llms } from "fumadocs-core/source";
+import { getLLMIndex, markdownLanguage, markdownResponse } from "@/lib/get-llm-text";
+import { getDocsMessages } from "@/lib/i18n";
+import { site, toAbsoluteUrl } from "@/lib/site";
 
 export const revalidate = false;
 
-export function GET(request: Request): Response {
-	const requested = new URL(request.url).searchParams.get("lang");
-	const language: DocsLanguage = requested && isDocsLanguage(requested) ? requested : getRequestLanguage(request);
+export async function GET(request: Request): Promise<Response> {
+	const language = markdownLanguage(request);
 	const text = getDocsMessages(language);
-	const index = llms(source).index(language);
+	const index = await getLLMIndex(language);
 	const extras = [
 		"",
 		`## ${text.optional}`,
@@ -21,7 +19,5 @@ export function GET(request: Request): Response {
 		"",
 	].join("\n");
 
-	return new Response(`${index}${extras}`, {
-		headers: { "Content-Type": "text/markdown; charset=utf-8" },
-	});
+	return markdownResponse(`${index}${extras}`, language, toAbsoluteUrl("/"));
 }

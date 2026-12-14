@@ -1,0 +1,79 @@
+import type { Lang } from "./lang";
+
+export const SITE_URL = "https://centfox.aicentos.com";
+export const ROUTES = ["/", "/features", "/download", "/about"] as const;
+export type RoutePath = (typeof ROUTES)[number];
+
+type Meta = { title: string; description: string };
+
+/** 每个路由的两套标题与描述：切语言时一并换掉，否则标签页还停在旧语言。 */
+export const ROUTE_META: Record<RoutePath, Record<Lang, Meta>> = {
+	"/": {
+		zh: {
+			title: "Centfox：Aicentos 桌面 AI Agent，写代码、做设计、处理文档",
+			description:
+				"Centfox 是 Aicentos 的桌面 AI Agent 客户端，支持 macOS、Windows 和 Linux。粘贴 Aicentos Key 即用，双协议接入并自动拉取模型；它能读代码、跑命令、审阅改动、用 Git 提交，还能设计真实的 React 页面，并处理文档、表格与演示文稿。",
+		},
+		en: {
+			title: "Centfox: the Aicentos desktop AI agent for code, design and documents",
+			description:
+				"Centfox is the Aicentos desktop AI agent client for macOS, Windows and Linux. Paste your Aicentos key and go — both protocols, models loaded automatically. It reads code, runs commands, reviews diffs, commits with Git, designs real React pages, and works through documents, spreadsheets and decks.",
+		},
+	},
+	"/features": {
+		zh: {
+			title: "功能 · Centfox",
+			description: "日常事务、编程协作、多形态回答、批量任务、能力广场、并行工作流与主动澄清。",
+		},
+		en: {
+			title: "Features · Centfox",
+			description:
+				"Daily work, coding collaboration, rich answers, batch tasks, a capability marketplace, parallel workflows and proactive clarification.",
+		},
+	},
+	"/download": {
+		zh: {
+			title: "下载 · Centfox",
+			description: "macOS、Windows、Linux 桌面客户端与手机端，填入 Aicentos Key 即可使用。",
+		},
+		en: {
+			title: "Download · Centfox",
+			description: "Desktop clients for macOS, Windows and Linux, plus mobile. Get started with an Aicentos key.",
+		},
+	},
+	"/about": {
+		zh: {
+			title: "关于 · Centfox",
+			description: "了解 Aicentos 打造的 Centfox、工作区扩展、在线模型的数据访问范围和项目来源。",
+		},
+		en: {
+			title: "About · Centfox",
+			description: "Learn about Centfox by Aicentos, workspace extensions, data sent to online models and project origins.",
+		},
+	},
+};
+
+export function pageInfo(path: RoutePath, lang: Lang) {
+	const meta = ROUTE_META[path][lang];
+	const url = SITE_URL + path;
+	const markdown = SITE_URL + (path === "/" ? "/index.md" : path + ".md");
+	const app = SITE_URL + "/#software";
+	const publisher = SITE_URL + "/#organization";
+	const schema = JSON.stringify({
+		"@context": "https://schema.org",
+		"@graph": [
+			{ "@type": "Organization", "@id": publisher, name: "Aicentos", url: "https://aicentos.com" },
+			{
+				"@type": "SoftwareApplication", "@id": app, name: "Centfox", url: SITE_URL,
+				applicationCategory: "DeveloperApplication", operatingSystem: "Windows, macOS, Linux",
+				downloadUrl: SITE_URL + "/download", publisher: { "@id": publisher },
+			},
+			{
+				"@type": path === "/about" ? "AboutPage" : "WebPage",
+				"@id": url + "#page", url, name: meta.title, description: meta.description,
+				inLanguage: lang, about: { "@id": app },
+			},
+		],
+	}).replaceAll("<", "\\u003c");
+	return { ...meta, url, markdown, schema };
+}

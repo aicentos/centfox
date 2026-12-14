@@ -4,8 +4,8 @@
 
 ## 技术栈
 
-- **Vite 7 + React 19 + TypeScript**：四个页面是组件，不是四份 HTML
-- 客户端路由（History API）：一个 `index.html` 渲染 `/`、`/features`、`/download`、`/about`
+- **Vite 7 + React 19 + TypeScript**：四个页面共用组件和 HTML 模板
+- 客户端路由（History API）：每条路由提供独立 HTML 摘要，React 接管 `/`、`/features`、`/download`、`/about`
 - 样式集中在 `src/style.css`，用 CSS 变量做主题与尺度；没有 CSS 框架
 - 构建产物输出到 `website/dist`（仓库根 `.gitignore` 已忽略 `dist/`，不入库）
 
@@ -13,14 +13,15 @@
 
 | 路径 | 页面 | 内容 |
 | --- | --- | --- |
-| `/` | `pages/home.tsx` | 首屏（文案 + 角色）、**工作区介绍**（使用品牌占位图）、隐私承诺、真实任务走查（竖向时间线 + 应用窗口）、技能与插件生态、知识库、FAQ、收尾（自我介绍 + 五张角色拼贴） |
+| `/` | `pages/home.tsx` | 首屏可切换订单分析、会议纪要和代码修改示例、隐私承诺、真实任务走查（竖向时间线 + 应用窗口）、技能与插件生态、知识库、FAQ、收尾（自我介绍 + 五张角色拼贴） |
 | `/features` | `pages/features.tsx` | Work / Coding 两档切换（默认 Work）：工作场景 tab + 邮件 mock；Work 下有丰富回答/批量队列/能力广场；Coding 下有内置 Git/插件生态 + SDK；两档共用并行工作流、主动澄清、工具箱 |
-| `/download` | `pages/download.tsx` | 居中首屏：服务商图标弧 + 大字「下载」+ 描边胶囊 + 版本 + 其他版本；其下平台矩阵、手机端、安装说明 |
-| `/about` | `pages/about.tsx` | 「大家好，我叫小狐狸」开场 + 四个编号长文段（含行内引语）+ 千人千个 Agent + 收尾 CTA |
+| `/download` | `pages/download.tsx` | 按设备推荐安装包、其他版本、手机端与安装说明 |
+| `/about` | `pages/about.tsx` | 「大家好，我叫小狐狸」开场 + 工作区、扩展、数据范围和项目来源 + 收尾 CTA |
 | 文档 | 外链 | `https://centfox.aicentos.com/docs` |
 
-路由表、标题与描述集中在 `src/app/router.ts`；新增页面要同时登记 `ROUTES`（运行时校验）与
-`vite.config.ts` 的 `ROUTES`（开发与预览服务器回落）。
+路由和双语元数据集中在 `src/app/pages.ts`。新增路由时在 `discovery.ts` 补上对应指南和摘要。
+官网提供 `/robots.txt`、`/sitemap.xml`、`/llms.txt`、`/llms-full.txt` 和四页的双语 Markdown（首页用 `/index.md`，其余路径加 `.md`）。
+官网全文入口汇集四页产品说明。使用手册由 `/docs/llms.txt` 和 `/docs/llms-full.txt` 单独提供。
 
 ## 常用命令
 
@@ -38,49 +39,41 @@ bun run test       # 组件渲染契约 + 资源守卫
 ```text
 website/
 ├── index.html          # 唯一入口：主题预设 + <div id="root">
-├── vite.config.ts      # React 插件、单入口构建、无扩展名路由回落
+├── vite.config.ts      # React 插件、每页 HTML 与机器可读资源输出
 ├── public/             # 原样复制的静态资源（截图、插件图标、字体）
 ├── src/
 │   ├── main.tsx        # 挂载 + 按路由选页面
 │   ├── app/
-│   │   ├── router.ts   # 路由表、标题描述、navigate、useRoutePath
+│   │   ├── router.ts   # 站内导航、路由订阅与页面元数据更新
 │   │   ├── theme.ts    # 深浅主题（localStorage + 系统偏好）
 │   │   ├── ui.tsx      # Link / ExternalLink / 图标集 / 滚动显现
-│   │   └── layout.tsx  # 页头（胶囊导航）、页脚（链接）
+│   │   └── layout.tsx  # 页头（主导航和下载入口）、页脚（链接）
 │   ├── pages/          # home / features / download / about
 │   ├── lib/            # 下载平台解析、手机端链接（纯函数，便于单测）
 │   └── style.css       # 设计令牌与全部样式
 └── test/               # 渲染契约、路由、资源守卫
 ```
 
-新增页面：在 `pages/` 加组件 → 在 `router.ts` 的 `ROUTES` / `ROUTE_META` 登记 → 在 `main.tsx` 加分支 →
-在 `vite.config.ts` 的 `ROUTES` 同步。
+新增页面：在 `pages/` 加组件 → 在 `app/pages.ts` 的 `ROUTES` / `ROUTE_META` 登记 → 在 `main.tsx` 加分支 →
+在 `discovery.ts` 补上页面摘要与相关文档。
 
 ## 设计参考
 
-- 视觉语言：深色优先（`#0a0a0a` 底 + 近白正文），冷色半透明描边，卡片圆角 10–18px，四周一圈极淡环境光
-- 字阶：H1 52px / H2 36px / 小标题 14px，字重 600，行高 1.12；正文 16px / 28px；大标题下半段用渐变淡出（`background-clip: text`），避免整块死白压住版面
+- 首页以雪景和可切换的桌面工作区为主视觉，橙色用于狐狸标识与选中态。
+- 工作区由 `pages/work-preview.tsx` 渲染，桌面展示三栏，手机改为横排任务按钮和纵向内容。
 - 字体：标题 Hanken Grotesk（变量字重 300–800），代码与数字 IBM Plex Mono，两者都随包提供
 - 动效克制：滚动显现 14px 位移；分段切换只做 0.16s 淡入；首屏服务商条是 30s 循环跑马灯；`prefers-reduced-motion` 下全部关闭
 - 主题切换不做颜色过渡（半透明表面逐层插值会闪白）
 - **主题是站点级 store**：`app/theme.ts` 用 `useSyncExternalStore`，所有 `useTheme()` 共享同一份状态；切主题会同步 `data-theme`、`<meta name=theme-color>`、localStorage 与依赖主题的图片（走查里的产品截图）。新增主题相关图片时不要再各自 `useState`
-- 首页模块节奏对齐参考站：首屏 688px、承诺段两栏（文案 535 / 三列 681）、走查段左栏 284 + 右栏窗口 640、生态段左文案 + 中心角色 + 右三段面板、知识库右栏文件卡 + 角色、收尾左文右拼贴
-- 角色素材：原图是奶油底的工作室照片，**在生成阶段就抠成透明并裁掉留白**，页面上只负责加投影与背后一圈暖光；不要退回「整块奶油色卡片」的旧做法
-- 品牌图标：统一取 `brand-logo/v1/icon.png`（暗色星环 + 吉祥物），同样先裁掉透明留白再按 512/180/128/32 输出；导航、页脚、favicon、apple-touch-icon、聊天头像与轨道中心用同一张
-
 ## 内容维护
 
 - **文案**：改对应页面里的数据常量（如 `pages/home.tsx` 的 `JOURNEY` / `FAQ` / `PROMISES`），不要散落在 JSX 里
-- **角色素材**：`public/mascot/` 中使用 Centfox 品牌占位图，替换时保持文件名不变。
-  抠图流程（已在 1024 原尺寸上验证，不要再自己写颜色阀值）：
-  ① 上传到免登录的 [iloveimg 抠图](https://www.iloveimg.com/remove-background)（无登录、无水印、免费），拿回 1024 宽透明 PNG；
-  ② 本地用页内 canvas 找 alpha bbox → 加 2% 边距 → 按目标宽度缩成 webp。
-  为什么不自己算：影棚地面与石台都接近白底/深底，颜色阀值要么留下地板要么把石台削掉；模型抠图能分清半透明边、毛发与石台。
+- **角色素材**：`public/mascot/` 中使用原创小狐狸插画，替换时保持文件名不变。
   源图与脚本不落户仓库；新增或删除图片必须同步更新引用，`test/no-zombie-assets.test.ts` 会拦住没人用的图
 - **分段切换**：页面内用 `useState` 控制，只切内容不换路由；新增分段要同时更新可访问属性（`role="tab"` / `aria-selected`）
 - **品牌叙事（重要）**：Centfox 定位为 Aicentos 的桌面 AI Agent 客户端，官网引导用户阅读文档，不链接私有仓库；上游署名只在 about 页保留一处「基于 Open Astravia」链接，其余页面不出现上游仓库链接。这条由 `test/site-sections.test.ts` 的品牌口径用例守着
 - **品牌图标**：导航、页脚与站点图标使用 Centfox 品牌资源。
-- **收尾拼贴**：`3 + 2` 马赛克，`grid-template-rows` 必须写 px（用 1fr/auto 时 `img{height:100%}` 会退回自身 520px 把行撑开）；角色用 `object-fit: contain`，卡片底色是一圈暖光而不是实底
+- **收尾拼贴**：五种桌宠动作沿雪坡排列，小屏改为横排。
 - **升级版本号**（发版后）：由 `desktop-release` 自动跑 `scripts/release/bump-website-version.mjs`，改齐 4 个文件
   （`src/pages/download.tsx` 的 `DOWNLOAD_VERSION` 与产物链接、`package.json` 的 `version`、
   `test/download-target.test.ts` 的 `VERSION`）。只有手工补发时才需要自己跑（`--check` 可校对）
@@ -89,12 +82,12 @@ website/
 
 ## 部署
 
-静态产物目录为 `website/dist`，但**需要托管方把未知路径回落到 `index.html`**（SPA 必须）。
+静态产物目录为 `website/dist`，托管方应优先解析对应目录的 `index.html`，并将 `/docs` 和其子路径转发给文档站。
 自动化在 [.github/workflows/deploy-website.yml](../.github/workflows/deploy-website.yml)，一次构建投递到两个目标；
 启用 R2 镜像的四步清单、缓存档位与排错表在 [docs/deploy/website.md](../docs/deploy/website.md)：
 
 - **Cloudflare Pages**（当前对外域名）：构建命令 `cd website && bun install && bun run build`，输出目录 `website/dist`；
-  在 Pages 里配置 `/*  /index.html  200` 的重写规则，或直接在 `dist` 里放 `_redirects`（当前构建脚本尚未生成）。
+  不要将所有请求重写为根目录的首页，否则各页的摘要、规范链接和结构化数据会丢失。
 - **R2 镜像**（桶名默认为下载桶）：把构建产物 `rclone copy` 到桶根目录。桶名按 `r2_bucket` 输入 →
   仓库变量 `CENTFOX_WEBSITE_R2_BUCKET` → secret `CENTFOX_R2_BUCKET` 依次取值，都没有时这一步整体跳过。
   `assets/**` 缓存一年且不可变，`*.html` 不缓存，其余资源一小时；上一版遗留的哈希资源按清单差集删除。
