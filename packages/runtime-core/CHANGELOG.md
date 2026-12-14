@@ -6,6 +6,7 @@ All notable changes to `@centfox/runtime-core` are documented in this file.
 
 ### Fixed
 
+- 模型调用没报输入用量时（prompt tokens 为 0），上下文用量按未知处理：沿用上一次有效计量并加上之后新增内容的估算，上下文圆环不再跳回接近 0%。
 - 工具执行请求新增 `throwIfSuperseded`：异步检查或沙箱审批结束后、真正产生副作用之前调用，用户已插话时抛出 `ToolCallSupersededError`（自 `@centfox/agent-core` 转出），还没启动的工具不再执行；输入队列新增只探测不消费的 `hasPendingSteering`（openvetta/open-vetta#142）。
 - 上一轮断流等待自动重试期间直接发新消息时，现在先终结旧轮并取消其等待中的重试，旧轮补发的 `agent_end` 不再清掉新一轮的运行标记（回复生成中不再误显示为空闲、停止按钮不再消失）；重试回合已开始时新消息照常排队。
 - 「立即发送」「继续发送」、压缩后接力和后台通知唤醒等 Session 自启回合现在统一经过宿主接入的执行器：失败后会话回到空闲（不再一直显示停止按钮、点停止也清不掉），可重试错误同样自动重试；等待重试期间开新一轮会先终结旧轮并取消重试，点停止也会一并取消压着的后台续跑（openvetta/open-vetta#144）。
