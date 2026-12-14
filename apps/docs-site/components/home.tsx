@@ -1,3 +1,4 @@
+import { withBasePath } from "@/lib/base-path";
 import type { ReactNode } from "react";
 
 type Content = { children: ReactNode };
@@ -7,7 +8,7 @@ export function HomeHero({ children }: Content) {
 	return (
 		<header className="guide-cover">
 			<div>{children}</div>
-			<img src="/images/fox-guide.svg" alt="" width="460" height="290" fetchPriority="high" />
+			<img src={withBasePath("/images/fox-guide.svg")} alt="" width="460" height="290" fetchPriority="high" />
 		</header>
 	);
 }
@@ -19,7 +20,7 @@ export function HomeSteps({ children }: Content) {
 export function HomeStep({ href, title, description }: Guide) {
 	return (
 		<li>
-			<a href={href}>
+			<a href={withBasePath(href)}>
 				<strong>{title}</strong>
 				<span>{description}</span>
 			</a>
@@ -53,7 +54,7 @@ export function HomeIndexGroup({ icon, title, children }: Content & { icon: keyo
 
 export function HomeIndexLink({ href, title, description }: Guide) {
 	return (
-		<a className="guide-link" href={href}>
+		<a className="guide-link" href={withBasePath(href)}>
 			<strong>{title}</strong>
 			<span>{description}</span>
 			<span aria-hidden="true">↗</span>
@@ -72,4 +73,9 @@ export function HomeExamples({ children, title }: Content & { title: string }) {
 
 export function HomeFooter({ children }: Content) {
 	return <footer className="guide-footer">{children}</footer>;
+}
+
+/** MDX 里裸写的站内链接：补 basePath 前缀，两种部署形态都对。 */
+export function BaseLink({ href, children }: { href: string; children: ReactNode }) {
+	return <a href={withBasePath(href)}>{children}</a>;
 }

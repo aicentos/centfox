@@ -1,3 +1,4 @@
+import { withBasePath } from "@/lib/base-path";
 import { buildPageActionLinks } from "@/lib/page-actions";
 import { getDocsMessages, type DocsLanguage } from "@/lib/i18n";
 import { toAbsoluteUrl, toMarkdownPath } from "@/lib/site";
@@ -20,7 +21,7 @@ export function TocActions({ path, language = "zh" }: { path: string; language?:
 					<li key={link.id} className="border-b border-fd-border last:border-b-0">
 						<a
 							className="group flex items-baseline justify-between gap-2 py-2 text-[0.78rem] leading-[1.45] text-inherit no-underline transition-colors hover:text-centfox-coral"
-							href={link.href}
+							href={withBasePath(link.href)}
 							rel={link.external ? "noreferrer noopener" : undefined}
 							target={link.external ? "_blank" : undefined}
 						>

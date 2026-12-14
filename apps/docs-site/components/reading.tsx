@@ -1,3 +1,4 @@
+import { withBasePath } from "@/lib/base-path";
 import { cn } from "@/lib/cn";
 import { getDocsMessages, type DocsLanguage } from "@/lib/i18n";
 import { fieldNoteIsAlert, fieldNoteLabel, type FieldNoteTone } from "@/lib/reading";
@@ -86,7 +87,7 @@ export function Entry({
 
 	if (href) {
 		return (
-			<a className={className} href={href}>
+			<a className={className} href={withBasePath(href)}>
 				{body}
 			</a>
 		);
@@ -297,7 +298,7 @@ export function ContinueLink({ href, title, description }: { href: string; title
 	return (
 		<a
 			className="group grid min-h-[8.75rem] content-between border-e border-b border-fd-border p-5 text-inherit no-underline transition-colors hover:bg-centfox-coral/[0.08]"
-			href={href}
+			href={withBasePath(href)}
 		>
 			<span className="font-display text-[1.12rem] font-semibold leading-[1.3] text-pretty">{title}</span>
 			<span className="mt-8 flex items-end justify-between gap-3">
@@ -392,7 +393,7 @@ export function DocsCard({
 
 	if (href) {
 		return (
-			<a href={href} data-card className={classNames} {...props}>
+			<a href={withBasePath(href)} data-card className={classNames} {...props}>
 				{body}
 			</a>
 		);

@@ -1,3 +1,4 @@
+import { withBasePath } from "@/lib/base-path";
 import { cn } from "@/lib/cn";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -32,16 +33,22 @@ export function ThemeImage({
 	alt,
 	...props
 }: ComponentProps<"img"> & { darkSrc?: string }) {
-	const dark = darkSrc ?? (typeof src === "string" ? src.replace(/\.(webp|png|jpg|jpeg)$/i, "-dark.$1") : undefined);
-	if (!dark || !src) {
+	const resolvedSrc = typeof src === "string" ? withBasePath(src) : src;
+	const dark =
+		darkSrc !== undefined
+			? withBasePath(darkSrc)
+			: typeof resolvedSrc === "string"
+				? resolvedSrc.replace(/\.(webp|png|jpg|jpeg)$/i, "-dark.$1")
+				: undefined;
+	if (!dark || !resolvedSrc) {
 		// eslint-disable-next-line @next/next/no-img-element
-		return <img src={src} alt={alt} {...props} />;
+		return <img src={resolvedSrc} alt={alt} {...props} />;
 	}
 	return (
 		<span className="block">
 			{/* 用内联 style 控制显隐：MediaFrame 的 [&_img]:block 会压过 Tailwind 的 hidden 类 */}
 			{/* eslint-disable-next-line @next/next/no-img-element */}
-			<img src={src} alt={alt} style={{ display: "block" }} className="centfox-theme-light" {...props} />
+			<img src={resolvedSrc} alt={alt} style={{ display: "block" }} className="centfox-theme-light" {...props} />
 			{/* eslint-disable-next-line @next/next/no-img-element */}
 			<img src={dark} alt={alt} style={{ display: "none" }} className="centfox-theme-dark" {...props} />
 		</span>

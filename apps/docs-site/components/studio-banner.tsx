@@ -1,3 +1,4 @@
+import { withBasePath } from "@/lib/base-path";
 import { getDocsMessages, type DocsLanguage } from "@/lib/i18n";
 
 export function StudioBanner({ language = "zh" }: { language?: DocsLanguage }) {
@@ -6,10 +7,10 @@ export function StudioBanner({ language = "zh" }: { language?: DocsLanguage }) {
 	return (
 		<a
 			className="my-[0.15rem] mb-[0.35rem] grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-lg border border-fd-border bg-fd-card/70 px-3 py-[0.7rem] text-inherit no-underline transition-colors hover:border-centfox-coral/55 hover:bg-fd-card"
-			href="/getting-started/"
+			href={withBasePath("/getting-started/")}
 		>
 			<img
-				src="/images/centfox-app-icon.webp"
+				src={withBasePath("/images/centfox-app-icon.webp")}
 				alt=""
 				width="40"
 				height="40"
