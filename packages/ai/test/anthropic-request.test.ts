@@ -78,6 +78,45 @@ describe("Anthropic request parameters", () => {
 		expect(params.output_config).toEqual({ effort: "high" });
 	});
 
+	it("maps thinking off to adaptive low effort for adaptive-generation models", () => {
+		const params = buildAnthropicParams(
+			{ ...model, id: "claude-opus-5-5", baseUrl: "https://aicentos.com" },
+			context,
+			false,
+			{
+				thinkingEnabled: false,
+			},
+		);
+
+		expect(params.thinking).toEqual({ type: "adaptive" });
+		expect(params.output_config).toEqual({ effort: "low" });
+	});
+
+	it("keeps thinking disabled for older Claude models behind a relay", () => {
+		const params = buildAnthropicParams(
+			{ ...model, id: "claude-sonnet-4-5", baseUrl: "https://aicentos.com" },
+			context,
+			false,
+			{ thinkingEnabled: false },
+		);
+
+		expect(params.thinking).toEqual({ type: "disabled" });
+		expect(params.output_config).toBeUndefined();
+	});
+
+	it("keeps thinking disabled for non-Claude models behind a relay", () => {
+		const params = buildAnthropicParams(
+			{ ...model, id: "glm-4-6", baseUrl: "https://aicentos.com" },
+			context,
+			false,
+			{
+				thinkingEnabled: false,
+			},
+		);
+
+		expect(params.thinking).toEqual({ type: "disabled" });
+	});
+
 	it("uses a token budget for older reasoning models", () => {
 		const params = buildAnthropicParams({ ...model, id: "claude-sonnet-4-5" }, context, false, {
 			thinkingEnabled: true,
