@@ -64,7 +64,7 @@ describe("产品首页", () => {
 		for (const name of ["laptop", "headphones", "tea", "dumbbell", "sleep"]) {
 			expect(html).toContain(`/mascot/${name}.webp`);
 		}
-		expect(html).toContain("你好，我叫毛毛虫");
+		expect(html).toContain("你好，我叫小狐狸");
 		expect(html).toContain('href="/download"');
 		expect(html).toContain("github.com/aicentos/centfox");
 		expect(html).not.toContain("maomaochong-ai/open-astravia");
@@ -193,7 +193,7 @@ describe("下载页", () => {
 
 describe("关于页", () => {
 	it("是独立页面，四个编号段落都在", () => {
-		expect(about).toContain("大家好，我叫毛毛虫");
+		expect(about).toContain("大家好，我叫小狐狸");
 		expect(about).toContain("为真实工作而生的开源 AI Agent");
 		for (const num of ["01", "02", "03", "04"]) {
 			expect(about).toContain(`>${num}</span>`);

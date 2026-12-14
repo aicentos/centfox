@@ -33,8 +33,8 @@ export const EN: Record<string, string> = {
 	私有化部署: "Self-hosted",
 	跨平台: "Cross-platform",
 	"支持的模型服务商": "Supported model providers",
-	"Centfox 的伙伴毛毛虫：红色绒毛、米白围领、奶油色球鞋，双手交叠站在你面前":
-		"Centfox's caterpillar companion: red fur, cream collar, cream sneakers, hands folded in front",
+	"Centfox 标志":
+		"Centfox's little fox companion: red fur, cream collar, cream sneakers, hands folded in front",
 
 	// ---------- 首页 · Aicentos 接入 ----------
 	"Aicentos 接入": "Aicentos access",
@@ -121,7 +121,7 @@ export const EN: Record<string, string> = {
 	"发布前检查": "Pre-release check",
 
 	// 01 · 新会话
-	"你好，毛毛虫": "Hi, Caterpillar",
+	"你好，小狐狸": "Hi, little fox",
 	"我可以帮助你处理工作，有什么我可以帮你的吗？": "I can help you get work done — what can I do for you?",
 	"向 Centfox 提问，使用 / 唤出技能，@ 引用文件": "Ask Centfox — type / for skills, @ to reference files",
 	"品牌规范.md": "brand-guide.md",
@@ -321,7 +321,7 @@ export const EN: Record<string, string> = {
 	全部在本机运行: "Everything runs on your machine",
 	"Centfox 桌面应用真实界面：左侧会话与项目导航，右侧工作区与工具面板":
 		"The real Centfox desktop: sessions and projects on the left, workspace and tool panels on the right",
-	"你好，我叫毛毛虫。": "Hi, I'm the caterpillar.",
+	"你好，我叫小狐狸。": "Hi, I'm the little fox.",
 	"我是住在你电脑里的 AI 伙伴。在你自己的机器上开始——把想法、资料与目标，一步步变成真正可交付的结果。":
 		"I'm the AI companion living on your computer. Start on your own machine — and turn ideas, material and goals into results you can actually hand over.",
 	"认识 Centfox": "Meet Centfox",

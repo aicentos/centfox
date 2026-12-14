@@ -46,7 +46,7 @@ Centfox 把模型、项目文件、本机工具和可复用能力放进同一个
 | | 意味着什么 |
 |---|---|
 | **本地优先的工作区** | 项目、会话、文件和执行过程都留在你选择的环境中。 |
-| **自带模型** | 通过 BYOK 连接受支持的 Provider、OpenAI 兼容端点或本地推理服务。 |
+| **一把 Aicentos Key** | 填入 Aicentos API Key 即可使用平台全部模型，Claude 与 OpenAI 两种格式已预置；也可以连接其他 Provider 或本地推理服务。 |
 | **真实工具与产物** | 代码、文档、表格、媒体、命令和生成文件在同一条任务流里完成。 |
 | **过程可复核** | 工具调用、计划、权限、进度、结果和恢复路径始终可见。 |
 | **方法可复用** | 用技能、MCP、插件、主题、知识库、批量任务和自动化持续积累能力。 |
@@ -94,7 +94,7 @@ bun run dev
 不用离开会话，就能看清智能体改了什么、写好提交信息并提交。
 
 <p align="center">
-  <img src="docs/assets/git-graph.webp" alt="Centfox 的 Git 面板，左侧是对话，中间是按版本主线排列的提交，右侧是选中提交改动的文件">
+  <img src="docs/assets/git-graph.webp" alt="Centfox Git 面板">
 </p>
 
 - **AI 写提交信息。** 点提交框里的 ✨，Centfox 会按你的 diff 生成提交信息：先遵循项目里的 `AGENTS.md` / `CLAUDE.md`，其次是你自己的模板，并贴着最近几次提交的风格写。随时可以停下或改结果，用哪个模型在设置里选。它不会往侧栏里塞一个会话。
@@ -109,8 +109,8 @@ bun run dev
 装上 GitHub 工作台插件，不用离开 Centfox 就能处理 Issue 和 PR。它不是预装的：点侧栏的 **能力**，在能力市场里搜索 **GitHub 工作台**，添加即可。
 
 <p align="center">
-  <img src="docs/assets/github-workbench.webp" width="49%" alt="Centfox 的 GitHub 工作台页面，左侧是待我处理的 PR 与 Issue 队列，右侧是打开的 Issue 详情">
-  <img src="docs/assets/github-repository.webp" width="49%" alt="Centfox 项目里的 GitHub 标签页，显示仓库简介、星标与 fork 数、当前分支和未关闭的 Issue">
+  <img src="docs/assets/github-workbench.webp" width="49%" alt="Centfox GitHub 工作台">
+  <img src="docs/assets/github-repository.webp" width="49%" alt="Centfox GitHub 仓库">
 </p>
 
 - **一眼看到要处理的事。** 等你审阅的 PR、你自己 CI 失败或被要求修改的 PR、提到你的和分配给你的，都在一个列表里。
@@ -125,7 +125,7 @@ bun run dev
 把 SSH 主机上的一个目录当作项目打开。智能体的命令、文件编辑与搜索都在那台机器上跑，模型密钥与会话历史则留在你自己的电脑上。
 
 <p align="center">
-  <img src="docs/assets/remote-development.webp" alt="Centfox 的添加主机对话框，可填主机地址、端口、用户名、私钥文件与显示名称">
+  <img src="docs/assets/remote-development.webp" alt="Centfox 远程开发">
 </p>
 
 - **复用你现有的 SSH 配置。** 终端里 `ssh host` 能通，Centfox 就能连。可以从 `~/.ssh/config` 导入别名，跳板机照旧生效。
@@ -140,8 +140,8 @@ bun run dev
 设计画布内置在桌面应用里。说清你要哪些界面，Centfox 会把它们并排铺开；每个画框都是真实的 React 页面，而不是一张图。
 
 <p align="center">
-  <img src="docs/assets/design-gallery.webp" width="49%" alt="Centfox 设计画廊，展示可选的现成风格">
-  <img src="docs/assets/design-canvas.webp" width="49%" alt="Centfox 设计画布，左侧是对话，右侧选中了一个落地页画框">
+  <img src="docs/assets/design-gallery.webp" width="49%" alt="Centfox 设计画廊">
+  <img src="docs/assets/design-canvas.webp" width="49%" alt="Centfox 设计画布">
 </p>
 
 - **不只做 App 页面。** 手机、手表、桌面界面，落地页、幻灯片、海报都能做，尺寸可以混在同一份设计里。
@@ -159,15 +159,15 @@ bun run dev
 **手表**
 
 <p align="center">
-  <img src="docs/assets/design-watch-sleep.webp" width="49%" alt="用设计画布制作的手表睡眠概览页面">
-  <img src="docs/assets/design-watch-recorder.webp" width="49%" alt="用设计画布制作的手表会议录音页面">
+  <img src="docs/assets/design-watch-sleep.webp" width="49%" alt="Centfox 设计画布作品示例">
+  <img src="docs/assets/design-watch-recorder.webp" width="49%" alt="Centfox 设计画布作品示例">
 </p>
 
 **iPad 与 iPhone**
 
 <p align="center">
-  <img src="docs/assets/design-ipad-meeting.webp" width="72%" alt="Centfox 设计画布交互模式下的 iPad 学习工作台页面">
-  <img src="docs/assets/design-iphone-community.webp" width="25%" alt="用 Centfox 设计画布制作的 iPhone 学习应用首页">
+  <img src="docs/assets/design-ipad-meeting.webp" width="72%" alt="Centfox 设计画布作品示例">
+  <img src="docs/assets/design-iphone-community.webp" width="25%" alt="Centfox 设计画布作品示例">
 </p>
 
 ### Logo 设计
@@ -175,8 +175,8 @@ bun run dev
 Logo 和应用图标也可以用设计画布来做。
 
 <p align="center">
-  <img src="docs/assets/design-logo-play.webp" width="49%" alt="用设计画布制作的应用图标，蓝色渐变图形中间是白色播放符号">
-  <img src="docs/assets/design-logo-hexagon.webp" width="49%" alt="用设计画布制作的应用图标，蓝色六边形上是折带组成的白色字母 G">
+  <img src="docs/assets/design-logo-play.webp" width="49%" alt="Centfox 设计画布作品示例">
+  <img src="docs/assets/design-logo-hexagon.webp" width="49%" alt="Centfox 设计画布作品示例">
 </p>
 
 ## 自动化与批量任务
@@ -204,8 +204,8 @@ Logo 和应用图标也可以用设计画布来做。
 插件可以给 Centfox 增加新的页面、面板和 Agent 工具。点侧栏的 **能力** 就能找到，技能、MCP 连接器和套装也在这里。
 
 <p align="center">
-  <img src="docs/assets/abilities.webp" width="49%" alt="Centfox 能力页，列出可以添加的插件、技能和连接器">
-  <img src="docs/assets/plugin-detail.webp" width="49%" alt="小说工作室插件详情页，可以停用、重载、查看权限和移除">
+  <img src="docs/assets/abilities.webp" width="49%" alt="Centfox 能力页">
+  <img src="docs/assets/plugin-detail.webp" width="49%" alt="Centfox 插件详情">
 </p>
 
 - **不只扩展对话。** 插件可以增加整页视图、活动面板和底部面板、文件预览、消息卡片和顶栏按钮。
@@ -254,9 +254,7 @@ npx @centfox-org/plugin-cli init hub --name my-market \
 
 ## 数据与构建模式
 
-源码检出默认生成 **serv-less**（开源版）构建，不依赖 Centfox 运营的后端：不需要账号、订阅、远程管理，也不依赖托管市场。模型请求直达你配置的端点，凭据保存在本地凭据存储中。
-
-正式安装包可能开启可选的 Centfox Serv 集成，用于账号、订阅与托管市场。该集成在构建期选择，不会在 serv-less 构建里被悄悄打开。
+Centfox 是本地优先的桌面客户端，不需要注册账户、没有订阅：填入 Aicentos API Key 即可使用平台模型，也可以连接其他 Provider 或本地推理服务。模型请求直达你配置的端点，凭据保存在本地凭据存储中。
 
 本地优先不等于没有网络流量。模型 Provider、MCP 服务、插件、Webhook、IM 渠道和更新源各自形成自己的数据边界。请对照：
 

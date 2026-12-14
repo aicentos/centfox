@@ -39,7 +39,7 @@ Centfox brings models, project files, local tools, and reusable capabilities int
 It is more than a chat interface: Centfox can inspect a workspace, use tools with visible permission boundaries, produce real files, and keep the execution trail available for review.
 
 <p align="center">
-  <img src="docs/assets/screenshot-main.webp" alt="Centfox desktop workspace">
+  <img src="docs/assets/screenshot-main.webp" alt="Centfox 桌面工作区">
 </p>
 
 ## Why Centfox
@@ -47,7 +47,7 @@ It is more than a chat interface: Centfox can inspect a workspace, use tools wit
 | | What it means |
 |---|---|
 | **Local-first workspace** | Projects, sessions, files, and execution live in the environment you choose. |
-| **Bring your own models** | Connect supported providers, OpenAI-compatible endpoints, or local inference through BYOK. |
+| **One Aicentos key** | Paste your Aicentos API key and run every model on the platform — Claude and OpenAI formats are preset. Other providers and local inference still work too. |
 | **Real tools and artifacts** | Work with code, documents, spreadsheets, media, commands, and generated files in one task flow. |
 | **Reviewable execution** | Tool calls, plans, permissions, progress, results, and recovery paths remain visible. |
 | **Reusable workflows** | Extend the agent with skills, MCP servers, plugins, themes, knowledge, batch tasks, and automation. |
@@ -95,7 +95,7 @@ The public documentation has the current task guides and screenshots: [browse al
 Review what the agent changed, write the commit message, and commit without leaving the session.
 
 <p align="center">
-  <img src="docs/assets/git-graph.webp" alt="Git panel in Centfox with the conversation on the left, a release-version timeline of commits in the middle, and the selected commit's changed files on the right">
+  <img src="docs/assets/git-graph.webp" alt="Centfox Git 面板">
 </p>
 
 - **AI commit messages.** Click ✨ in the commit box and Centfox writes the message from your diff. It follows the rules in the project's `AGENTS.md` / `CLAUDE.md` first, then your own template, and matches the style of recent commits. Stop it at any time or edit the result, and pick the model it uses in settings. It never adds a session to your sidebar.
@@ -110,8 +110,8 @@ Staging only part of a file is not supported yet; use the built-in terminal for 
 The GitHub Workbench plugin lets you handle issues and pull requests without leaving Centfox. It is not preinstalled: open **Capabilities** in the sidebar, search for **GitHub Workbench**, and add it.
 
 <p align="center">
-  <img src="docs/assets/github-workbench.webp" width="49%" alt="GitHub Workbench page in Centfox with a queue of pull requests and issues that need you on the left and an open issue on the right">
-  <img src="docs/assets/github-repository.webp" width="49%" alt="GitHub tab in an Centfox project showing the repository summary, stars and forks, the current branch, and open issues">
+  <img src="docs/assets/github-workbench.webp" width="49%" alt="Centfox GitHub 工作台">
+  <img src="docs/assets/github-repository.webp" width="49%" alt="Centfox GitHub 仓库">
 </p>
 
 - **See what needs you.** Review requests, your own pull requests with failing CI or requested changes, mentions, and assignments, all in one list.
@@ -126,7 +126,7 @@ It needs Centfox 0.6.32 or later and the [GitHub CLI](https://cli.github.com/), 
 Open a folder on an SSH host as a project. The agent's commands, file edits, and searches run on that machine, while model keys and session history stay on your computer.
 
 <p align="center">
-  <img src="docs/assets/remote-development.webp" alt="Add SSH host dialog in Centfox with fields for host address, port, username, private key file, and display name">
+  <img src="docs/assets/remote-development.webp" alt="Centfox 远程开发">
 </p>
 
 - **Uses your existing SSH setup.** If `ssh host` works in your terminal, Centfox can connect. Import aliases from `~/.ssh/config`; jump hosts keep working.
@@ -141,8 +141,8 @@ Remote hosts need Linux or macOS; you can connect from macOS, Windows, or Linux.
 The design canvas is built into the desktop app. Describe the screens you need, and Centfox lays them out side by side. Every frame is a real React page rather than a picture.
 
 <p align="center">
-  <img src="docs/assets/design-gallery.webp" width="49%" alt="Design gallery in Centfox with ready-made styles">
-  <img src="docs/assets/design-canvas.webp" width="49%" alt="Design canvas in Centfox with the conversation on the left and a selected landing page frame on the right">
+  <img src="docs/assets/design-gallery.webp" width="49%" alt="Centfox 设计画廊">
+  <img src="docs/assets/design-canvas.webp" width="49%" alt="Centfox 设计画布">
 </p>
 
 - **Design more than app screens.** Make mobile, watch, and desktop interfaces, landing pages, slides, and posters, and mix sizes in one design.
@@ -160,15 +160,15 @@ The design canvas also covers multi-device work, with frames sized for each scre
 **Watch**
 
 <p align="center">
-  <img src="docs/assets/design-watch-sleep.webp" width="49%" alt="Sleep summary screen on a watch, made with the design canvas">
-  <img src="docs/assets/design-watch-recorder.webp" width="49%" alt="Meeting recorder screen on a watch, made with the design canvas">
+  <img src="docs/assets/design-watch-sleep.webp" width="49%" alt="Centfox 设计画布作品示例">
+  <img src="docs/assets/design-watch-recorder.webp" width="49%" alt="Centfox 设计画布作品示例">
 </p>
 
 **iPad & iPhone**
 
 <p align="center">
-  <img src="docs/assets/design-ipad-meeting.webp" width="72%" alt="Learning dashboard on an iPad in Centfox's design canvas interaction mode">
-  <img src="docs/assets/design-iphone-community.webp" width="25%" alt="Learning app home screen on an iPhone, made with the design canvas">
+  <img src="docs/assets/design-ipad-meeting.webp" width="72%" alt="Centfox 设计画布作品示例">
+  <img src="docs/assets/design-iphone-community.webp" width="25%" alt="Centfox 设计画布作品示例">
 </p>
 
 ### Logos
@@ -176,8 +176,8 @@ The design canvas also covers multi-device work, with frames sized for each scre
 The design canvas works for logos and app icons as well.
 
 <p align="center">
-  <img src="docs/assets/design-logo-play.webp" width="49%" alt="App icon with a white play symbol on a blue gradient shape, made with the design canvas">
-  <img src="docs/assets/design-logo-hexagon.webp" width="49%" alt="App icon with a white letter G made of folded strips on a blue hexagon, made with the design canvas">
+  <img src="docs/assets/design-logo-play.webp" width="49%" alt="Centfox 设计画布作品示例">
+  <img src="docs/assets/design-logo-hexagon.webp" width="49%" alt="Centfox 设计画布作品示例">
 </p>
 
 ## Automation and batch tasks
@@ -205,8 +205,8 @@ Automations run on your computer, so Centfox must be open and the computer awake
 Plugins add new pages, panels, and agent tools to Centfox. Find them under **Capabilities** in the sidebar, next to skills, MCP connectors, and bundles.
 
 <p align="center">
-  <img src="docs/assets/abilities.webp" width="49%" alt="Capabilities page in Centfox listing plugins, skills, and connectors to add">
-  <img src="docs/assets/plugin-detail.webp" width="49%" alt="Detail page of the novel studio plugin with buttons to disable, reload, review permissions, and remove it">
+  <img src="docs/assets/abilities.webp" width="49%" alt="Centfox 能力页">
+  <img src="docs/assets/plugin-detail.webp" width="49%" alt="Centfox 插件详情">
 </p>
 
 - **Change more than the chat.** A plugin can add a full page, an activity or bottom panel, file previews, message cards, and top bar buttons.
@@ -255,9 +255,7 @@ Plugins declare capabilities in `plugin.json`; privileged operations are authori
 
 ## Data and build modes
 
-A source checkout produces the **serv-less** build by default. It has no dependency on an Centfox-operated backend: no account, subscription, remote administration, or hosted marketplace is required. Model requests go to the endpoint you configure, and credentials remain in local credential storage.
-
-Official installers may enable the optional Centfox Serv integration for accounts, subscriptions, and a hosted marketplace. That integration is selected at build time; it is not silently enabled in a serv-less build.
+Centfox is a local-first desktop client with no Centfox account or subscription. Paste your Aicentos API key to run the platform models, or point it at another provider or local inference. Model requests go to the endpoint you configure, and credentials remain in local credential storage.
 
 Local-first does not mean zero network traffic. Model providers, MCP servers, plugins, webhooks, IM integrations, and update sources can each create their own data boundary. Review:
 
