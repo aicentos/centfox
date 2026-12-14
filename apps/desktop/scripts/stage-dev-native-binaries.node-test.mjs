@@ -16,7 +16,7 @@ test("sandbox release pins come from the CI action, not a second copy", async ()
 	const pins = readSandboxReleasePins(repoRoot);
 
 	assert.equal(pins.repository, "maomaochong-ai/codex");
-	assert.match(pins.tag, /^centfox-sandbox-v\d+\.\d+\.\d+$/);
+	assert.match(pins.tag, /^astravia-sandbox-v\d+\.\d+\.\d+$/);
 	assert.match(pins.commit, /^[0-9a-f]{40}$/);
 	assert.match(pins.archiveSha256, /^[0-9a-f]{64}$/);
 	assert.match(pins.archive, /\.zip$/);

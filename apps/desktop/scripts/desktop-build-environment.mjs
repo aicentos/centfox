@@ -203,7 +203,7 @@ function validateTelemetry(env, productionUrls, errors) {
 export function createOpenSourceBuildEnvironment(env = process.env) {
 	const next = { ...env, ...OPEN_SOURCE_BUILD_DEFAULTS };
 	next.CENTFOX_SERVER_URL = "";
-	next.CENTFOX_SITE_URL = "";
+	next.CENTFOX_SITE_URL = readValue(env, "CENTFOX_SITE_URL") || "";
 	for (const key of [
 		"CENTFOX_OPEN_MARKETPLACE_REPOSITORY",
 		"CENTFOX_OPEN_MARKETPLACE_REF",
@@ -262,7 +262,10 @@ export function validateDesktopBuildEnvironment({
 		}
 	} else if (cloudFlag === "false") {
 		if (readValue(env, "CENTFOX_SERVER_URL")) errors.push("CENTFOX_SERVER_URL must be empty for an open-source build");
-		if (readValue(env, "CENTFOX_SITE_URL")) errors.push("CENTFOX_SITE_URL must be empty for an open-source build");
+		// Centfox lite build still links to its public site (centfox.aicentos.com).
+		if (readValue(env, "CENTFOX_SITE_URL")) {
+			validateHttpUrl(env, "CENTFOX_SITE_URL", errors, { httpsOnly: productionUrls });
+		}
 		// 开源版默认从自己的 generic 源更新，但 fork 若把安装包发到自己的 GitHub Release，
 		// `github` 仍然是合法选择，因此不再限定 provider。
 	}
