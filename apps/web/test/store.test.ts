@@ -423,3 +423,108 @@ describe("AppStore 远程桌面订阅门控", () => {
 		expect(store.getState().screenStatus).toBeUndefined();
 	});
 });
+
+describe("AppStore 附件发送", () => {
+	class UploadConnection implements LinkConnection {
+		listener: ((event: RemoteConnectionEvent) => void) | undefined;
+		readonly calls: Array<{ method: string; payload?: unknown; sessionId?: string }> = [];
+		uploadCounter = 0;
+		promptError: Error | undefined;
+
+		onEvent(listener: (event: RemoteConnectionEvent) => void): () => void {
+			this.listener = listener;
+			return () => {
+				this.listener = undefined;
+			};
+		}
+		async connect(): Promise<void> {}
+		async close(): Promise<void> {}
+		async request(method: string, payload?: unknown, sessionId?: string): Promise<unknown> {
+			this.calls.push({ method, payload, sessionId });
+			if (method === "session.list") {
+				return {
+					sessions: [
+						{
+							id: "s1",
+							projectCwd: "/p",
+							projectName: "p",
+							title: "t",
+							updatedAt: 1,
+							status: "idle",
+							live: true,
+						},
+					],
+				};
+			}
+			if (method === "project.list") return { projects: [] };
+			if (method === "model.list") return { models: [] };
+			if (method === "session.history") return { entries: [], hasMore: false, state: { status: "idle" } };
+			if (method === "session.upload") return { uploadId: `up-${++this.uploadCounter}` };
+			if (method === "session.prompt") {
+				if (this.promptError) throw this.promptError;
+				return { accepted: true };
+			}
+			return {};
+		}
+		get lastEventSequence(): number {
+			return 0;
+		}
+	}
+
+	const attachment = {
+		id: "att-1",
+		kind: "image" as const,
+		name: "a.png",
+		mimeType: "image/png",
+		size: 3,
+		dataBase64: "AQID",
+		previewDataUrl: "data:image/png;base64,AQID",
+	};
+
+	async function onlineUploadStore() {
+		const connection = new UploadConnection();
+		const store = new AppStore({ createConnection: () => connection, createTabElection: () => undefined });
+		store.pair(device);
+		connection.listener?.({ type: "state", state: "online" });
+		await vi.waitFor(() => expect(store.getState().sessionsLoaded).toBe(true));
+		await store.openSession("s1");
+		connection.calls.length = 0;
+		return { store, connection };
+	}
+
+	it("先逐个 upload 再 prompt 带 attachments 引用", async () => {
+		const { store, connection } = await onlineUploadStore();
+		store.sendPrompt("看看这张图", [attachment, { ...attachment, id: "att-2", name: "b.png" }]);
+		await vi.waitFor(() => expect(store.getState().outbox).toHaveLength(0));
+		expect(connection.calls.map((c) => c.method)).toEqual(["session.upload", "session.upload", "session.prompt"]);
+		expect(connection.calls[0].payload).toEqual({
+			kind: "image",
+			name: "a.png",
+			mimeType: "image/png",
+			data: "AQID",
+		});
+		expect(connection.calls[0].sessionId).toBe("s1");
+		expect(connection.calls[2].payload).toEqual({ text: "看看这张图", attachments: ["up-1", "up-2"] });
+	});
+
+	it("prompt 失败重试重新 upload 拿新 id，不复用一次性的旧 id", async () => {
+		const { store, connection } = await onlineUploadStore();
+		connection.promptError = new Error("remote request timed out: session.prompt");
+		store.sendPrompt("看看这张图", [attachment]);
+		await vi.waitFor(() => expect(store.getState().outbox[0]?.status).toBe("failed"));
+		expect(store.getState().outbox[0]?.attachments).toHaveLength(1);
+
+		connection.promptError = undefined;
+		store.retryQueuedPrompt(store.getState().outbox[0].id);
+		await vi.waitFor(() => expect(store.getState().outbox).toHaveLength(0));
+		const prompts = connection.calls.filter((c) => c.method === "session.prompt");
+		expect(prompts.map((c) => (c.payload as { attachments: string[] }).attachments)).toEqual([["up-1"], ["up-2"]]);
+	});
+
+	it("纯附件无文字不发送（桌面要求 text 非空）", async () => {
+		const { store, connection } = await onlineUploadStore();
+		store.sendPrompt("   ", [attachment]);
+		expect(store.getState().outbox).toHaveLength(0);
+		expect(connection.calls).toHaveLength(0);
+	});
+});

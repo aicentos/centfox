@@ -3,6 +3,7 @@ import { ChevronRight, Download, ExternalLink, File, Folder, X } from "lucide-re
 import type { RemoteFileEntry, RemoteFileInfo } from "@centfox/remote-control";
 import {
 	breadcrumbs,
+	bytesToBase64,
 	type DownloadedFile,
 	FilePreviewError,
 	formatBytes,
@@ -214,6 +215,9 @@ function FilePreview({
 		setBlobUrl(url);
 		return () => URL.revokeObjectURL(url);
 	}, [file, kind]);
+	// 内联图片走 data:：CSP img-src 不放 blob:（实测会被拦），data: 在白名单内。
+	const imageDataUrl =
+		kind === "image" ? `data:${file.mimeType};base64,${bytesToBase64(file.bytes)}` : undefined;
 
 	const text = kind === "markdown" || kind === "text" ? new TextDecoder().decode(file.bytes) : undefined;
 	const isHtml = /\.html?$/i.test(info.name) || file.mimeType === "text/html";
@@ -233,7 +237,7 @@ function FilePreview({
 					<pre className="file-text">{text}</pre>
 				</>
 			) : null}
-			{kind === "image" && blobUrl ? <img className="file-image" src={blobUrl} alt={info.name} /> : null}
+			{kind === "image" && imageDataUrl ? <img className="file-image" src={imageDataUrl} alt={info.name} /> : null}
 			{kind === "pdf" ? <p className="muted">{t.filesBinaryNote}</p> : null}
 			{kind === "binary" ? <p className="muted">{t.filesBinaryNote}</p> : null}
 			<div className="file-actions">

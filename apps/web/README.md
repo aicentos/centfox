@@ -13,8 +13,10 @@
   自己的一次配对（连接码+密码，或粘贴配对链接），不能复用手机凭据。
 - relay-only：LAN 直连在 HTTPS 页面是 mixed content，浏览器直接拦。
 - 没有工具权限审批（协议里不存在这个概念），最接近的是 Agent 提问应答。
-- 二期再做：文件浏览/预览、附件上传、屏幕共享 viewer（WebRTC）、PWA、
-  多桌面切换。
+- 已有：文件浏览/只读预览、附件发送（粘贴/拖拽/选择图片与文件）、
+  WebRTC 远程桌面（只看+输入，ICE 只有 STUN 无 TURN）、PWA、
+  本地通知（页面开着时；非 Web Push，关页收不到）。
+- 未做：多桌面切换。
 
 ## 安全
 
@@ -39,8 +41,8 @@ bun run --cwd apps/web typecheck
 bun run --cwd apps/web build
 ```
 
-协议包与 markdown 走源码别名（`vite.config.ts` / `tsconfig.json` paths），
-不需要先构建 `packages/remote-control/dist`。本地联调需要桌面 Centfox
+协议包、远程桌面包与 markdown 走源码别名（`vite.config.ts` / `tsconfig.json` paths），
+不需要先构建 `packages/remote-control/dist` / `packages/remote-desktop/dist`。本地联调需要桌面 Centfox
 开启云端访问并生成连接码；relay 的 CORS 已放行 `http://localhost:*`。
 
 ## 部署
