@@ -47,7 +47,11 @@ describe("metadata", () => {
 			isHome: true,
 		});
 		expect(home.title).toEqual({ absolute: site.title });
-		expect(home.alternates).toEqual({ canonical: "/", types: undefined });
+		expect(home.alternates).toEqual({
+			canonical: "/",
+			types: undefined,
+			languages: { "zh-CN": "/?lang=zh", en: "/?lang=en", "x-default": "/" },
+		});
 		expect(home.openGraph).toMatchObject({ type: "website" });
 	});
 
@@ -64,6 +68,11 @@ describe("metadata", () => {
 		expect(metadata.alternates).toEqual({
 			canonical: "/product/models/",
 			types: { "text/markdown": "/product/models.md" },
+			languages: {
+				"zh-CN": "/product/models/?lang=zh",
+				en: "/product/models/?lang=en",
+				"x-default": "/product/models/",
+			},
 		});
 		expect(metadata.openGraph).toMatchObject({
 			type: "article",
@@ -97,9 +106,14 @@ describe("metadata", () => {
 		expect(metadata.alternates).toEqual({
 			canonical: "/product/models/",
 			types: { "text/markdown": "/product/models.md" },
+			languages: {
+				"zh-CN": "/product/models/?lang=zh",
+				en: "/product/models/?lang=en",
+				"x-default": "/product/models/",
+			},
 		});
 		expect(metadata.title).toEqual({ absolute: "Configure models | Centfox Documentation" });
-		expect(metadata.alternates).not.toHaveProperty("languages");
+		expect(metadata.alternates?.languages).toBeDefined();
 		expect(metadata.openGraph).toMatchObject({
 			locale: "en_US",
 			siteName: "Centfox Documentation",
