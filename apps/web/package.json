@@ -1,1 +1,29 @@
-{"dependencies":{"@centfox/markdown":"workspace:*","@centfox/remote-control":"workspace:*","lucide-react":"^1.27.0","react":"^19.1.1","react-dom":"^19.1.1"},"description":"Centfox Web 远程控制客户端 — 在浏览器里操控自己电脑上的桌面 Centfox","devDependencies":{"@types/react":"^19.1.0","@types/react-dom":"^19.1.0","@vitejs/plugin-react":"^5.0.0","typescript":"^5.9.2","vite":"^7.1.7"},"name":"@centfox/web","private":true,"scripts":{"build":"vite build","dev":"vite","preview":"vite preview","test":"bun ../../scripts/quality/run-vitest.mjs --run --config vitest.config.ts","typecheck":"tsc --noEmit"},"type":"module","version":"0.1.0"}
+{
+	"dependencies": {
+		"@centfox/markdown": "workspace:*",
+		"@centfox/remote-control": "workspace:*",
+		"lucide-react": "^1.27.0",
+		"react": "^19.1.1",
+		"react-dom": "^19.1.1"
+	},
+	"description": "Centfox Web 远程控制客户端 — 在浏览器里操控自己电脑上的桌面 Centfox",
+	"devDependencies": {
+		"@types/react": "^19.1.0",
+		"@types/react-dom": "^19.1.0",
+		"@vitejs/plugin-react": "^5.0.0",
+		"typescript": "^5.9.2",
+		"vite": "^7.1.7",
+		"wrangler": "^4.39.0"
+	},
+	"name": "@centfox/web",
+	"private": true,
+	"scripts": {
+		"build": "vite build",
+		"dev": "vite",
+		"preview": "vite preview",
+		"test": "bun ../../scripts/quality/run-vitest.mjs --run --config vitest.config.ts",
+		"typecheck": "tsc --noEmit"
+	},
+	"type": "module",
+	"version": "0.1.0"
+}
