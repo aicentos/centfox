@@ -26,7 +26,7 @@ const inviteUri = buildPairingUri({
 	desktopIdentityKey: toBase64Url(desktopIdentity.publicKey),
 	desktopName: "IBRAHIM 的 Mac",
 	lanEndpoints: ["192.168.1.10:43117"],
-	relayBaseUrl: "wss://relay.aicentos.com",
+	relayBaseUrl: "wss://relay.centfox.aicentos.com",
 });
 
 async function mailboxFetch(code: string, password: string): Promise<{ fetchFn: FetchLike; urls: string[] }> {
@@ -48,9 +48,9 @@ describe("claimInviteCode", () => {
 		const invite = await claimInviteCode({ code: "k7q2-9mxd", password: "123456", fetchFn });
 		expect(invite.pairingId).toBe("pairing-id-1234567890");
 		expect(invite.desktopName).toBe("IBRAHIM 的 Mac");
-		expect(invite.relayBaseUrl).toBe("wss://relay.aicentos.com");
+		expect(invite.relayBaseUrl).toBe("wss://relay.centfox.aicentos.com");
 		// 信箱走 https 且只带连接码哈希，不带码本身。
-		expect(urls[0]).toContain("https://relay.aicentos.com/v2/invite/");
+		expect(urls[0]).toContain("https://relay.centfox.aicentos.com/v2/invite/");
 		expect(urls[0]).not.toContain("K7Q29MXD");
 	});
 

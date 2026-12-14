@@ -217,7 +217,7 @@ const mainLog = getAppLogger("main");
 const startupTrace = createStartupTrace({ log: mainLog });
 startupTrace.mark("main-module-loaded");
 /** 项目自建的 Cloudflare 中继；用户可在配置里改成自己的部署。 */
-const DEFAULT_REMOTE_RELAY_BASE_URL = "wss://relay.aicentos.com";
+const DEFAULT_REMOTE_RELAY_BASE_URL = "wss://relay.centfox.aicentos.com";
 const rendererCdp = configureRendererCdp({
 	isCliMode,
 	isPackaged: app.isPackaged,

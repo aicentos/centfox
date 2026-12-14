@@ -16,7 +16,7 @@ import {
 import type { PairedDevice } from "./storage";
 
 /** Web 版默认 relay；桌面 QR/连接码省略 relay 参数时靠这个兜底，四端必须一致。 */
-export const DEFAULT_RELAY_BASE_URL = "wss://relay.aicentos.com";
+export const DEFAULT_RELAY_BASE_URL = "wss://relay.centfox.aicentos.com";
 
 export type PairingErrorCode =
 	| "invalid_code"

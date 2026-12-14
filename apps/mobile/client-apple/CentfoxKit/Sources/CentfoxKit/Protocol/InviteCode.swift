@@ -14,7 +14,7 @@ public enum InviteCode {
 	static let associatedData = "centfox-invite-v1"
 
 	/// The relay a desktop uses unless it was set up with its own.
-	public static let defaultRelayBaseUrl = "wss://relay.aicentos.com"
+	public static let defaultRelayBaseUrl = "wss://relay.centfox.aicentos.com"
 
 	/// Crockford base32: no I, L, O or U, so a code read aloud or retyped survives.
 	private static let alphabet = Set("0123456789ABCDEFGHJKMNPQRSTVWXYZ")
