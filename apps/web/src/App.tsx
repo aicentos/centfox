@@ -1,5 +1,21 @@
 import { lazy, Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { ArrowLeft, PanelLeftOpen } from "lucide-react";
 import { messages, type MessageKey } from "./lib/i18n";
+import {
+	backToList,
+	closeDrawer,
+	INITIAL_SIDEBAR_STATE,
+	isToggleSidebarShortcut,
+	type LayoutMode,
+	layoutModeForWidth,
+	loadSidebarCollapsed,
+	openSessionPane,
+	saveSidebarCollapsed,
+	type SidebarState,
+	sidebarStateOnModeChange,
+	sidebarVisibility,
+	toggleSidebar,
+} from "./lib/layout";
 import { AppStore } from "./lib/store";
 import { consumePairHash, type PairHashParams } from "./lib/pairing";
 import { loadLang, saveLang, type Lang } from "./lib/storage";
@@ -50,6 +66,12 @@ export function App() {
 	// 一键授权链接：启动即领取 fragment 参数并清除 hash，凭据不留地址栏/历史。
 	const [linkPair, setLinkPair] = useState<PairHashParams | undefined>(() => consumePairHash());
 	const [confirmLinkPair, setConfirmLinkPair] = useState(false);
+	// 自适应布局：断点模式 + 侧边栏状态（桌面收起偏好从 localStorage 恢复）。
+	const [mode, setMode] = useState<LayoutMode>(() => layoutModeForWidth(window.innerWidth));
+	const [sidebar, setSidebar] = useState<SidebarState>(() => ({
+		...INITIAL_SIDEBAR_STATE,
+		collapsed: loadSidebarCollapsed(),
+	}));
 	const t = messages(lang);
 
 	useEffect(() => {
@@ -83,6 +105,58 @@ export function App() {
 		if (online) preloadSessionView();
 	}, [online]);
 
+	// 视口跨档（缩放窗口/旋转屏幕）时切换布局模式并对齐侧边栏状态。
+	useEffect(() => {
+		let current = layoutModeForWidth(window.innerWidth);
+		const onResize = () => {
+			const next = layoutModeForWidth(window.innerWidth);
+			if (next === current) return;
+			current = next;
+			setMode(next);
+			setSidebar((prev) =>
+				sidebarStateOnModeChange(prev, next, Boolean(store.getState().activeSessionId)),
+			);
+		};
+		window.addEventListener("resize", onResize);
+		window.addEventListener("orientationchange", onResize);
+		return () => {
+			window.removeEventListener("resize", onResize);
+			window.removeEventListener("orientationchange", onResize);
+		};
+	}, [store]);
+
+	// 桌面收起偏好持久化；抽屉开合与移动面板不记（每次进入按模式默认）。
+	useEffect(() => {
+		saveSidebarCollapsed(sidebar.collapsed);
+	}, [sidebar.collapsed]);
+
+	// 会话被打开（选中/新建完成）后：移动切会话面板，抽屉收起。
+	const activeSessionId = state.activeSessionId;
+	useEffect(() => {
+		if (activeSessionId) setSidebar((prev) => openSessionPane(prev, mode));
+	}, [activeSessionId, mode]);
+
+	// Cmd/Ctrl+B 切换侧边栏；Esc 关抽屉。未配对时不拦截。
+	useEffect(() => {
+		if (!state.device) return;
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (isToggleSidebarShortcut(event)) {
+				event.preventDefault();
+				setSidebar((prev) => {
+					// 移动档没选会话时切到会话面板没有意义。
+					if (mode === "mobile" && prev.mobilePane === "list" && !store.getState().activeSessionId) {
+						return prev;
+					}
+					return toggleSidebar(prev, mode);
+				});
+			} else if (event.key === "Escape") {
+				setSidebar((prev) => closeDrawer(prev));
+			}
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, [state.device, mode, store]);
+
 	if (!state.device) {
 		return (
 			<>
@@ -98,14 +172,19 @@ export function App() {
 		);
 	}
 
+	const visibility = sidebarVisibility(sidebar, mode);
+	const showFloatingToggle =
+		visibility === "collapsed" || visibility === "drawer-closed" || visibility === "mobile-session";
+
 	return (
-		<div className="layout">
+		<div className={`layout sidebar-${visibility}${showFloatingToggle ? " has-floating-toggle" : ""}`}>
 			<Sidebar
 				t={t}
 				state={state}
 				onSelect={(sessionId) => {
 					// 与 session.open RPC 并行拉分包，不等历史回来才开始。
 					preloadSessionView();
+					setSidebar((prev) => openSessionPane(prev, mode));
 					void store.openSession(sessionId);
 				}}
 				onCreate={() => {
@@ -115,7 +194,43 @@ export function App() {
 				onReconnect={() => store.reconnectNow()}
 				onTakeoverTab={() => store.takeoverTab()}
 				onUnpair={() => setConfirmUnpair(true)}
+				onCollapse={
+					visibility === "inline" || visibility === "drawer-open"
+						? () => setSidebar((prev) => toggleSidebar(prev, mode))
+						: undefined
+				}
+				onToggleLang={() => setLang(lang === "zh" ? "en" : "zh")}
 			/>
+			{visibility === "drawer-open" ? (
+				<button
+					type="button"
+					className="drawer-mask"
+					aria-label={t.collapseSidebar}
+					onClick={() => setSidebar((prev) => closeDrawer(prev))}
+				/>
+			) : null}
+			{visibility === "mobile-session" ? (
+				<button
+					type="button"
+					className="floating-toggle back"
+					aria-label={t.backToSessions}
+					onClick={() => setSidebar((prev) => backToList(prev))}
+				>
+					<ArrowLeft size={17} aria-hidden />
+					<span>{t.sessions}</span>
+				</button>
+			) : showFloatingToggle ? (
+				<button
+					type="button"
+					className="floating-toggle"
+					aria-label={t.expandSidebar}
+					aria-expanded="false"
+					title={`${t.expandSidebar} (Ctrl/⌘+B)`}
+					onClick={() => setSidebar((prev) => toggleSidebar(prev, mode))}
+				>
+					<PanelLeftOpen size={17} aria-hidden />
+				</button>
+			) : null}
 			{state.activeSessionId ? (
 				<Suspense
 					fallback={
@@ -132,9 +247,6 @@ export function App() {
 					<p className="muted">{t.selectSession}</p>
 				</section>
 			)}
-			<button type="button" className="lang-toggle" onClick={() => setLang(lang === "zh" ? "en" : "zh")}>
-				{t.langToggle}
-			</button>
 			{state.notice ? (
 				<div className="notice" role="alert">
 					<span>

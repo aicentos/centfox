@@ -1,4 +1,4 @@
-import { MessageSquare, Pin, Plus, RefreshCw, Unplug } from "lucide-react";
+import { MessageSquare, PanelLeftClose, Pin, Plus, RefreshCw, Unplug } from "lucide-react";
 import type { MessageKey } from "../lib/i18n";
 import type { AppState } from "../lib/store";
 import type { LinkStatus } from "../lib/supervisor";
@@ -11,6 +11,10 @@ interface SidebarProps {
 	readonly onReconnect: () => void;
 	readonly onTakeoverTab: () => void;
 	readonly onUnpair: () => void;
+	/** 桌面内嵌/抽屉打开时传入：头部显示收起按钮；移动全屏列表不传。 */
+	readonly onCollapse?: () => void;
+	/** 语言切换放侧边栏底部，避免右上角浮层在窄屏遮挡会话头。 */
+	readonly onToggleLang?: () => void;
 }
 
 const STATUS_KEYS: Record<LinkStatus, MessageKey> = {
@@ -24,7 +28,17 @@ const STATUS_KEYS: Record<LinkStatus, MessageKey> = {
 	failed: "statusFailed",
 };
 
-export function Sidebar({ t, state, onSelect, onCreate, onReconnect, onTakeoverTab, onUnpair }: SidebarProps) {
+export function Sidebar({
+	t,
+	state,
+	onSelect,
+	onCreate,
+	onReconnect,
+	onTakeoverTab,
+	onUnpair,
+	onCollapse,
+	onToggleLang,
+}: SidebarProps) {
 	const { link, sessions, activeSessionId, device, deviceStatus, tabRole } = state;
 	const online = link.status === "online";
 	const otherTab = tabRole === "follower";
@@ -32,6 +46,18 @@ export function Sidebar({ t, state, onSelect, onCreate, onReconnect, onTakeoverT
 	return (
 		<aside className="sidebar">
 			<header className="sidebar-head">
+				{onCollapse ? (
+					<button
+						type="button"
+						className="icon-button sidebar-collapse"
+						onClick={onCollapse}
+						aria-label={t.collapseSidebar}
+						aria-expanded="true"
+						title={`${t.collapseSidebar} (Ctrl/⌘+B)`}
+					>
+						<PanelLeftClose size={17} aria-hidden />
+					</button>
+				) : null}
 				<div className="brand small">
 					<img src="/favicon-32.png" alt="" width={24} height={24} />
 					<strong>{t.appName}</strong>
@@ -111,6 +137,11 @@ export function Sidebar({ t, state, onSelect, onCreate, onReconnect, onTakeoverT
 				<button type="button" className="ghost danger" onClick={onUnpair}>
 					<Unplug size={14} aria-hidden /> {t.unpair}
 				</button>
+				{onToggleLang ? (
+					<button type="button" className="ghost lang-in-sidebar" onClick={onToggleLang}>
+						{t.langToggle}
+					</button>
+				) : null}
 			</footer>
 		</aside>
 	);
