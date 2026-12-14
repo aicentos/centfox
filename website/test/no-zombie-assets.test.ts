@@ -30,7 +30,12 @@ const sourceText = rawSourceText
 	.replace(/\/\*[\s\S]*?\*\//g, "")
 	.replace(/(^|[^:])\/\/[^\n]*/g, "$1")
 	.replace(/<!--[\s\S]*?-->/g, "");
-const css = readFileSync(join(ROOT, "src/style.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+// 全局表 + 已拆出的区块专属样式表（src 下全部 .css），类名守卫覆盖每一张
+const css = walk(join(ROOT, "src"))
+	.filter((path) => path.endsWith(".css"))
+	.map((path) => readFileSync(path, "utf8"))
+	.join("\n")
+	.replace(/\/\*[\s\S]*?\*\//g, "");
 
 /** 源码里以模板拼接方式引用的目录前缀，例如 `/download/${file}.webp` → `/download`。 */
 const dynamicDirs = new Set(

@@ -57,14 +57,21 @@ export function findNestedRules(css: string): string[] {
 }
 
 describe("样式表结构", () => {
+	// 全局表 + 已拆出的区块专属样式表，同一套结构守卫
+	const sheets = ["src/style.css", "src/pages/home-faq.css"];
+
 	it("没有把整条规则嵌进声明块里", () => {
-		const css = readFileSync(join(ROOT, "src", "style.css"), "utf8");
-		expect(findNestedRules(css)).toEqual([]);
+		for (const sheet of sheets) {
+			const css = readFileSync(join(ROOT, sheet), "utf8");
+			expect(findNestedRules(css), sheet).toEqual([]);
+		}
 	});
 
 	it("块级括号成对", () => {
-		const css = stripComments(readFileSync(join(ROOT, "src", "style.css"), "utf8"));
-		expect([...css].filter((c) => c === "{")).toHaveLength([...css].filter((c) => c === "}").length);
+		for (const sheet of sheets) {
+			const css = stripComments(readFileSync(join(ROOT, sheet), "utf8"));
+			expect([...css].filter((c) => c === "{"), sheet).toHaveLength([...css].filter((c) => c === "}").length);
+		}
 	});
 
 	it("检测器本身能抓住这类破坏", () => {
