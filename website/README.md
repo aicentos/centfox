@@ -48,7 +48,7 @@ website/
 │   │   ├── theme.ts    # 深浅主题（localStorage + 系统偏好）
 │   │   ├── ui.tsx      # Link / ExternalLink / 图标集 / 滚动显现
 │   │   └── layout.tsx  # 页头（主导航和下载入口）、页脚（链接）
-│   ├── pages/          # home / features / download / about；首页生态/FAQ 区块已拆为 home-ecosystem.tsx + home-ecosystem.css、home-faq.tsx + home-faq.css（数据/组件/专属样式同处）
+│   ├── pages/          # home / features / download / about；首页生态/FAQ/收尾区块已拆为 home-ecosystem.tsx + home-ecosystem.css、home-faq.tsx + home-faq.css、home-closing.tsx + home-closing.css（数据/组件/专属样式同处）
 │   ├── lib/            # 下载平台解析、手机端链接（纯函数，便于单测）
 │   └── style.css       # 设计令牌与全部样式
 └── test/               # 渲染契约、路由、资源守卫
