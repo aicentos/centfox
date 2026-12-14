@@ -235,7 +235,6 @@ jobs:
   # Centfox-arm64-v8a.apk）：href 固定，发新版本不用改页面。
   # android 可能因为没配签名凭据整条跳过，所以只要两边至少有一个成功就上传。
   publish-r2:
-    continue-on-error: true
     name: publish mobile installers → R2 client-mobile
     needs: [prepare, ios, android]
     if: |
