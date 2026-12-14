@@ -58,7 +58,7 @@ export function findNestedRules(css: string): string[] {
 
 describe("样式表结构", () => {
 	// 全局表 + 已拆出的区块专属样式表，同一套结构守卫
-	const sheets = ["src/style.css", "src/pages/home-faq.css"];
+	const sheets = ["src/style.css", "src/pages/home-ecosystem.css", "src/pages/home-faq.css"];
 
 	it("没有把整条规则嵌进声明块里", () => {
 		for (const sheet of sheets) {
