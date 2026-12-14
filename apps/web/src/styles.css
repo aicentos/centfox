@@ -928,6 +928,27 @@ select:focus {
 	overflow-wrap: anywhere;
 }
 
+.migration-banner {
+	position: fixed;
+	top: calc(1rem + env(safe-area-inset-top));
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 40;
+	background: var(--bg-raise);
+	border: 1px solid var(--accent, var(--border));
+	border-radius: var(--radius);
+	padding: 0.6rem 1rem;
+	display: flex;
+	gap: 0.8rem;
+	align-items: center;
+	max-width: min(640px, 92vw);
+}
+
+.migration-action {
+	text-decoration: none;
+	white-space: nowrap;
+}
+
 .notice {
 	position: fixed;
 	bottom: calc(1rem + env(safe-area-inset-bottom));

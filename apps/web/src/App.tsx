@@ -18,6 +18,13 @@ import {
 } from "./lib/layout";
 import type { ErrorKind } from "./lib/errors";
 import { AppStore } from "./lib/store";
+import {
+	buildMigrationUrl,
+	consumeMigrateHash,
+	loadMigrationDismissed,
+	saveMigrationDismissed,
+	shouldShowMigrationBanner,
+} from "./lib/migration";
 import { consumePairHash, type PairHashParams } from "./lib/pairing";
 import { loadLang, saveLang, type Lang } from "./lib/storage";
 import { preloadMarkdown } from "./components/LazyMarkdown";
@@ -78,6 +85,11 @@ export function App() {
 	// 一键授权链接：启动即领取 fragment 参数并清除 hash，凭据不留地址栏/历史。
 	const [linkPair, setLinkPair] = useState<PairHashParams | undefined>(() => consumePairHash());
 	const [confirmLinkPair, setConfirmLinkPair] = useState(false);
+	// 域名迁移：新域名启动领取 fragment 里的配对凭据并立即清除 hash；
+	// 旧域名已配对时显示迁移横幅（可关闭并记住）。
+	const [migratedDevice, setMigratedDevice] = useState(() => consumeMigrateHash());
+	const [confirmMigrate, setConfirmMigrate] = useState(false);
+	const [migrationDismissed, setMigrationDismissed] = useState(() => loadMigrationDismissed());
 	// 自适应布局：断点模式 + 侧边栏状态（桌面收起偏好从 localStorage 恢复）。
 	const [mode, setMode] = useState<LayoutMode>(() => layoutModeForWidth(window.innerWidth));
 	const [sidebar, setSidebar] = useState<SidebarState>(() => ({
@@ -104,6 +116,20 @@ export function App() {
 		// 已配对时打开授权链接不静默覆盖，先确认再解除旧配对走新领取。
 		if (linkPair && state.device) setConfirmLinkPair(true);
 	}, [linkPair, state.device]);
+
+	useEffect(() => {
+		if (!migratedDevice) return;
+		if (!state.device) {
+			// 未配对直接导入迁移凭据，无需重新配对。
+			store.pair(migratedDevice);
+			setMigratedDevice(undefined);
+		} else if (state.device.pairingId === migratedDevice.pairingId) {
+			setMigratedDevice(undefined);
+		} else {
+			// 已有不同配对不静默覆盖，先确认。
+			setConfirmMigrate(true);
+		}
+	}, [migratedDevice, state.device, store]);
 
 	useEffect(() => {
 		document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
@@ -260,6 +286,31 @@ export function App() {
 					<p className="muted">{t.selectSession}</p>
 				</section>
 			)}
+			{shouldShowMigrationBanner({
+				hostname: window.location.hostname,
+				paired: Boolean(state.device),
+				dismissed: migrationDismissed,
+			}) && state.device ? (
+				<div className="migration-banner" role="status">
+					<span>
+						<strong>{t.migrateTitle}</strong>
+						<small className="notice-detail">{t.migrateHint}</small>
+					</span>
+					<a className="primary migration-action" href={buildMigrationUrl(state.device)}>
+						{t.migrateAction}
+					</a>
+					<button
+						type="button"
+						className="ghost"
+						onClick={() => {
+							saveMigrationDismissed();
+							setMigrationDismissed(true);
+						}}
+					>
+						{t.migrateDismiss}
+					</button>
+				</div>
+			) : null}
 			{state.notice ? (
 				<div className="notice" role="alert">
 					<span>
@@ -289,6 +340,37 @@ export function App() {
 								onClick={() => {
 									setConfirmUnpair(false);
 									store.unpair();
+								}}
+							>
+								{t.confirm}
+							</button>
+						</div>
+					</div>
+				</div>
+			) : null}
+			{confirmMigrate && migratedDevice ? (
+				<div className="modal-backdrop" role="presentation">
+					<div className="modal" role="alertdialog" aria-modal="true" aria-label={t.migrateConfirmTitle}>
+						<strong>{t.migrateConfirmTitle}</strong>
+						<p className="muted">{t.migrateConfirm}</p>
+						<div className="modal-actions">
+							<button
+								type="button"
+								className="ghost"
+								onClick={() => {
+									setConfirmMigrate(false);
+									setMigratedDevice(undefined);
+								}}
+							>
+								{t.cancel}
+							</button>
+							<button
+								type="button"
+								className="primary"
+								onClick={() => {
+									setConfirmMigrate(false);
+									store.pair(migratedDevice);
+									setMigratedDevice(undefined);
 								}}
 							>
 								{t.confirm}
