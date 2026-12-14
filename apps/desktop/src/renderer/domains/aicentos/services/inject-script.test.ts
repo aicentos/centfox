@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { buildAicentosInjectScript } from "./inject-script";
+import { buildAicentosInjectScript, buildSetScanPausedScript } from "./inject-script";
 
 const LABELS = { import: "导入到 Centfox", importing: "导入中…", imported: "已发送", failed: "失败" };
 
@@ -63,6 +63,7 @@ beforeEach(() => {
 	const win = window as GuestWindow;
 	win.__centfoxAicentosInjected = undefined;
 	win.__centfoxPendingImport = undefined;
+	(window as unknown as { __centfoxScanPaused?: boolean }).__centfoxScanPaused = undefined;
 	vi.stubGlobal("setInterval", (handler: TimerHandler, timeout?: number, ...args: unknown[]) => {
 		const id = realSetInterval(handler, timeout, ...args);
 		liveIntervals.push(id);
@@ -241,6 +242,22 @@ describe("aicentos 注入脚本", () => {
 		inject();
 		await new Promise((resolve) => setTimeout(resolve, 500));
 		expect(document.querySelector("[data-centfox-import-id]")).toBeNull();
+	});
+
+	it("保活隐藏暂停扫描，恢复后立即补注入且不重复", async () => {
+		stubFetch([{ id: 1, name: "主力", key: "abcd****wxyz" }]);
+		document.body.innerHTML = `<table><tbody><tr><td>主力</td><td>sk-abcd****wxyz</td><td></td></tr></tbody></table>`;
+		// 隐藏期间注入+暂停：扫描不跑，按钮不出现。
+		inject();
+		// biome-ignore lint/security/noGlobalEval: 同 inject()，模拟宿主 executeJavaScript
+		window.eval(buildSetScanPausedScript(true));
+		await new Promise((resolve) => setTimeout(resolve, 600));
+		expect(document.querySelector("[data-centfox-import-id]")).toBeNull();
+		// 切回恢复：立即扫一轮补按钮，且只有一个。
+		// biome-ignore lint/security/noGlobalEval: 同 inject()，模拟宿主 executeJavaScript
+		window.eval(buildSetScanPausedScript(false));
+		await flush();
+		expect(document.querySelectorAll("[data-centfox-import-id]")).toHaveLength(1);
 	});
 
 	it("DOM 里找不到对应行时静默跳过", async () => {

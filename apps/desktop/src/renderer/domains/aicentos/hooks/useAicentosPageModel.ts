@@ -17,7 +17,11 @@ import {
 	parseImportRequest,
 	selectPresetIds,
 } from "../services/import-protocol";
-import { buildAicentosInjectScript, TAKE_PENDING_IMPORT_SCRIPT } from "../services/inject-script";
+import {
+	buildAicentosInjectScript,
+	buildSetScanPausedScript,
+	TAKE_PENDING_IMPORT_SCRIPT,
+} from "../services/inject-script";
 
 /** Electron <webview> 标签运行时方法的最小接口（仅声明本页用到的）。 */
 export interface AicentosWebviewElement extends HTMLElement {
@@ -35,6 +39,8 @@ export interface AicentosPageModel {
 	partition: string;
 	webviewRef: RefObject<AicentosWebviewElement | null>;
 	loading: boolean;
+	/** 首次加载完成前展示骨架占位，避免白屏；保活切回时已加载过，不再出现。 */
+	showSkeleton: boolean;
 	failed: boolean;
 	canBack: boolean;
 	canForward: boolean;
@@ -54,13 +60,18 @@ export interface AicentosPageModel {
 	onCancelImport: () => void;
 }
 
-export function useAicentosPageModel(): AicentosPageModel {
+/**
+ * active=false 表示保活隐藏中：暂停宿主轮询与 guest 注入扫描，
+ * 切回时恢复并补注入一轮；webview 本身不销毁、不重载。
+ */
+export function useAicentosPageModel(active = true): AicentosPageModel {
 	const { t } = useTranslation("aicentos");
 	const navigate = useNavigate();
 	const webviewRef = useRef<AicentosWebviewElement | null>(null);
 	const readyRef = useRef(false);
 	const importingRef = useRef(false);
 	const [loading, setLoading] = useState(false);
+	const [hasLoaded, setHasLoaded] = useState(false);
 	const [failed, setFailed] = useState(false);
 	const [canBack, setCanBack] = useState(false);
 	const [canForward, setCanForward] = useState(false);
@@ -78,8 +89,12 @@ export function useAicentosPageModel(): AicentosPageModel {
 			imported: t("inject.imported"),
 			failed: t("inject.failed"),
 		});
-		void el.executeJavaScript(script).catch(() => undefined);
-	}, [t]);
+		// 注入后同步暂停状态：guest 整页导航后暂停标志丢失，隐藏中导航回来也不能后台扫。
+		void el
+			.executeJavaScript(script)
+			.then(() => el.executeJavaScript(buildSetScanPausedScript(!active)))
+			.catch(() => undefined);
+	}, [active, t]);
 
 	const performImport = useCallback(
 		async (request: AicentosImportRequest, presetIds: readonly AicentosPresetId[]): Promise<void> => {
@@ -208,6 +223,7 @@ export function useAicentosPageModel(): AicentosPageModel {
 		};
 		const onStop = (): void => {
 			setLoading(false);
+			if (el.getURL() !== "about:blank") setHasLoaded(true);
 			syncNav();
 		};
 		const onReady = (): void => {
@@ -257,7 +273,9 @@ export function useAicentosPageModel(): AicentosPageModel {
 	}, [inject]);
 
 	// 轮询 guest 的待导入请求：取走即清，来源不是 aicentos.com 直接丢弃。
+	// 保活隐藏期间不轮询（导入按钮也点不到），切回再恢复。
 	useEffect(() => {
+		if (!active) return;
 		const timer = window.setInterval(() => {
 			const el = webviewRef.current;
 			if (!el || !readyRef.current || !isAicentosOrigin(el.getURL())) return;
@@ -272,12 +290,24 @@ export function useAicentosPageModel(): AicentosPageModel {
 				.catch(() => undefined);
 		}, 600);
 		return () => window.clearInterval(timer);
-	}, [handleImportRequest]);
+	}, [active, handleImportRequest]);
+
+	// 保活显隐切换：隐藏暂停 guest 扫描；切回恢复并补注入（隐藏期间的导航不丢按钮）。
+	useEffect(() => {
+		const el = webviewRef.current;
+		if (!el || !readyRef.current) return;
+		if (active) {
+			inject();
+		} else {
+			void el.executeJavaScript(buildSetScanPausedScript(true)).catch(() => undefined);
+		}
+	}, [active, inject]);
 
 	return {
 		partition: AICENTOS_PARTITION,
 		webviewRef,
 		loading,
+		showSkeleton: !hasLoaded && !failed,
 		failed,
 		canBack,
 		canForward,
