@@ -3,11 +3,11 @@ import { pauseHandlers, useAutoRotate } from "../app/auto-rotate";
 import { Icon, Link, ExternalLink } from "../app/ui";
 import { APPSHOT_FACT_ICONS, Glyph, KB_CHIP_ICONS } from "../app/icons";
 import { useTr } from "../app/i18n";
-import { SiteFooter } from "../app/layout";
 import { WorkPreview } from "./work-preview";
 import { Journey } from "./home-journey";
 import { Ecosystem } from "./home-ecosystem";
 import { Faq } from "./home-faq";
+import { Closing } from "./home-closing";
 
 export { Ecosystem, Faq };
 
@@ -88,14 +88,6 @@ const DROP_TILES = [
 	{ kind: "csv", ext: "CSV", name: "客户反馈导出", tilt: "7deg", lines: [] },
 	{ kind: "pdf", ext: "PDF", name: "研究报告", tilt: "-5deg", lines: [100, 88, 96, 90, 52] },
 	{ kind: "md", ext: "MD", name: "支持文档", tilt: "3deg", lines: [64, 100, 92, 100, 70] },
-];
-
-const COLLAGE = [
-	{ src: "/mascot/laptop.webp", slot: "a" },
-	{ src: "/mascot/headphones.webp", slot: "b" },
-	{ src: "/mascot/tea.webp", slot: "c" },
-	{ src: "/mascot/dumbbell.webp", slot: "d" },
-	{ src: "/mascot/sleep.webp", slot: "e" },
 ];
 
 /* ---------- 首屏 ---------- */
@@ -524,47 +516,6 @@ export function Knowledge() {
 					{t("整理过程你随时能看见")}
 				</p>
 			</div>
-		</section>
-	);
-}
-
-/* ---------- 收尾 ---------- */
-
-function Closing() {
-	const t = useTr();
-	return (
-		<section className="close-band close-band--art stage" data-section="closing">
-			<div className="scene scene--fade-top" aria-hidden="true" />
-			<div className="wrap close-band__inner close-band__inner--split stage__content">
-				<div className="close-copy reveal">
-					<h2 className="display display--md">{t("你好，我叫小狐狸。")}</h2>
-					<p className="lede">
-						{t("下次打开项目时，试着问我「这周改了什么？」我可以把零散的改动整理成一份周报。")}
-					</p>
-					<div className="close-actions">
-						<Link to="/download" className="btn btn--solid btn--lg">
-							<Icon.Download />
-							<span>{t("下载客户端")}</span>
-						</Link>
-						<ExternalLink href="https://centfox.aicentos.com/docs" className="link-arrow">
-							{t("阅读使用指南")}
-							<span>
-								<Icon.Arrow size={14} />
-							</span>
-						</ExternalLink>
-					</div>
-				</div>
-
-				<ul className="collage" aria-hidden="true">
-					{COLLAGE.map((frame) => (
-						<li className={`collage__frame collage__frame--${frame.slot}`} key={frame.slot}>
-							<img src={frame.src} width="520" height="520" alt="" decoding="async" />
-						</li>
-					))}
-				</ul>
-			</div>
-
-			<SiteFooter />
 		</section>
 	);
 }

@@ -12,9 +12,13 @@ import { renderPage } from "./render";
  */
 /** jsdom 环境下 import.meta.url 不是文件 URL，按 cwd 找样式表（仓库根或 website 目录启动都能跑）。 */
 function readCss(): string {
-	for (const rel of ["src/style.css", "website/src/style.css"]) {
-		const path = join(process.cwd(), rel);
-		if (existsSync(path)) return readFileSync(path, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+	// 收尾专属样式已拆到 home-closing.css，与全局表拼起来才是完整覆盖面
+	for (const base of ["src", "website/src"]) {
+		const global = join(process.cwd(), base, "style.css");
+		if (existsSync(global)) {
+			const closing = join(process.cwd(), base, "pages/home-closing.css");
+			return [global, closing].map((path) => readFileSync(path, "utf8")).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
+		}
 	}
 	throw new Error(`找不到 style.css（cwd: ${process.cwd()}）`);
 }
