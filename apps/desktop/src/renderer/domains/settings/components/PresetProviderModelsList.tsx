@@ -5,10 +5,8 @@ import {
 	type PresetProviderModelTestState,
 } from "@centfox-org/theme-ui/settings";
 import { useMemo, useState } from "react";
-import type {
-	PresetProviderRow,
-	PresetProvidersSectionLabels,
-} from "./usePresetProvidersSectionModel";
+import { useTranslation } from "react-i18next";
+import type { PresetProviderRow, PresetProvidersSectionLabels } from "./usePresetProvidersSectionModel";
 
 export function PresetProviderModelsList({
 	row,
@@ -25,6 +23,8 @@ export function PresetProviderModelsList({
 	/** 批量测试/一键启用/同步工具栏；未采纳时不给。 */
 	toolbar?: PresetProviderModelsToolbar;
 }): JSX.Element {
+	const { t } = useTranslation("settings");
+	const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
 	const [searchQuery, setSearchQuery] = useState("");
 	const normalizedQuery = searchQuery.trim().normalize("NFKC").toLocaleLowerCase();
 	const modelRows = useMemo(() => {
@@ -34,6 +34,19 @@ export function PresetProviderModelsList({
 			return searchable.includes(normalizedQuery);
 		});
 	}, [normalizedQuery, row.modelRows]);
+	// 搜索仅改变可见行，跨搜索保留勾选；同步移除的模型不计入本次测试。
+	const targets = [...new Set(row.modelRows.map(({ id }) => id).filter((id) => selected.has(id)))];
+	const testing = row.modelRows.some(({ id }) => testStates?.[id]?.status === "testing");
+	function select(ids: readonly string[], checked: boolean): void {
+		setSelected((previous) => {
+			const next = new Set(previous);
+			for (const id of ids) {
+				if (checked) next.add(id);
+				else next.delete(id);
+			}
+			return next;
+		});
+	}
 	const viewLabels: PresetProviderModelsListViewLabels = {
 		clearSearch: labels.clearModelSearch,
 		listLabel: labels.modelListLabel(row.displayName),
@@ -42,7 +55,10 @@ export function PresetProviderModelsList({
 		perMillionTokens: labels.perMillionTokens,
 		searchPlaceholder: labels.searchModels(row.displayName),
 		thinking: labels.thinking,
-		batchTest: labels.batchTestModels,
+		batchTest: t("testSelectedModels", { count: targets.length }),
+		selectVisible: normalizedQuery ? t("selectMatchingModels") : t("selectAllFetchedModels"),
+		clearSelection: t("clearTestSelection"),
+		selectModel: (id) => t("selectTestModel", { model: id }),
 		cancelTest: labels.cancelBatchTest,
 		enableAvailable: labels.enableAvailableModels,
 		syncModels: labels.syncChannelModels,
@@ -57,7 +73,27 @@ export function PresetProviderModelsList({
 			labels={viewLabels}
 			modelRows={testStates ? modelRows.map((model) => ({ ...model, test: testStates[model.id] })) : modelRows}
 			{...(onTestModel ? { onTestModel } : {})}
-			{...(toolbar ? { toolbar } : {})}
+			{...(toolbar
+				? {
+						toolbar: {
+							...toolbar,
+							canEnableAvailable:
+								targets.length === 0
+									? toolbar.canEnableAvailable
+									: targets.some((id) => {
+											const status = testStates?.[id]?.status;
+											return status === "ok" || status === "fail";
+										}),
+						},
+						selection: {
+							selected,
+							targets,
+							testing,
+							select,
+							clear: () => setSelected(new Set()),
+						},
+					}
+				: {})}
 			onSearchQueryChange={setSearchQuery}
 			searchQuery={searchQuery}
 			totalModelCount={row.modelRows.length}

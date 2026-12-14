@@ -119,12 +119,12 @@ export interface PresetProvidersSectionModel {
 	onTestModel: (rowId: string, model: string) => Promise<void>;
 	modelTestStates: Readonly<Record<string, PresetProviderModelTestState>>;
 	onRefreshModels: (row: PresetProviderRow) => Promise<void>;
-	/** 批量真实测试该服务商全部模型（受控并发，可取消）。 */
-	onBatchTestModels: (row: PresetProviderRow) => Promise<void>;
+	/** 批量真实测试该服务商勾选的模型（受控并发，可取消）。 */
+	onBatchTestModels: (row: PresetProviderRow, ids: readonly string[]) => Promise<void>;
 	onCancelBatchTest: () => void;
 	batchTestingId: string | null;
 	/** 按最近测试结果一键只启用通过的模型。 */
-	onEnableAvailableModels: (row: PresetProviderRow) => Promise<void>;
+	onEnableAvailableModels: (row: PresetProviderRow, ids?: readonly string[]) => Promise<void>;
 	onCopyApiKey: (row: PresetProviderRow) => Promise<void>;
 	/** 外部管理的行(Magpie)打开接入说明弹窗。 */
 	onOpenManagedGuide: () => void;
@@ -450,15 +450,18 @@ export function usePresetProvidersSectionModel({
 		[testOneModel],
 	);
 
-	/** 批量测试全部模型：4 并发，取消后不再调度新模型（在飞的等其结束）。 */
+	/** 批量测试勾选的模型：4 并发，取消后不再调度新模型（在飞的等其结束）。 */
 	const batchTestModels = useCallback(
-		async (row: PresetProviderRow): Promise<void> => {
-			if (batchTestingId) return;
+		async (row: PresetProviderRow, ids: readonly string[]): Promise<void> => {
+			if (batchTestingId || !row.adopted || !row.hasApiKey) return;
+			const selected = new Set(ids);
+			const targets = [...new Set(row.models.map((model) => model.id))].filter((id) => selected.has(id));
+			if (!targets.length) return;
 			batchCancelRef.current = false;
 			setBatchTestingId(row.id);
 			try {
 				await runWithConcurrency(
-					row.models.map((model) => model.id),
+					targets,
 					4,
 					async (modelId) => {
 						await testOneModel(row.id, modelId);
@@ -478,11 +481,13 @@ export function usePresetProvidersSectionModel({
 
 	/** 一键启用可用：按最近测试结果启停，没测过的保持原样。 */
 	const enableAvailableModels = useCallback(
-		async (row: PresetProviderRow): Promise<void> => {
+		async (row: PresetProviderRow, ids?: readonly string[]): Promise<void> => {
 			const provider = config.providers[row.id];
 			if (!provider?.models) return;
 			const results = new Map<string, boolean>();
+			const scope = ids?.length ? new Set(ids) : null;
 			for (const model of provider.models) {
+				if (scope && !scope.has(model.id)) continue;
 				const state = modelTestStates[`${row.id}/${model.id}`];
 				if (state?.status === "ok") results.set(model.id, true);
 				else if (state?.status === "fail") results.set(model.id, false);
