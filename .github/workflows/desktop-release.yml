@@ -488,6 +488,9 @@ jobs:
           CENTFOX_R2_ACCOUNT_ID: ${{ secrets.CENTFOX_R2_ACCOUNT_ID }}
           CENTFOX_R2_ACCESS_KEY_ID: ${{ secrets.CENTFOX_R2_ACCESS_KEY_ID }}
           CENTFOX_R2_SECRET_ACCESS_KEY: ${{ secrets.CENTFOX_R2_SECRET_ACCESS_KEY }}
+          CENTFOX_R2_BUCKET: ${{ secrets.CENTFOX_R2_BUCKET }}
+          CENTFOX_R2_PREFIX: ${{ needs.prepare.outputs.r2_prefix }}
+          CENTFOX_UPDATE_URL: ${{ needs.prepare.outputs.update_url }}
         run: node scripts/publish-update-artifacts-r2.mjs --stage-metadata
 
       # R2 是更新源，GitHub Release 是对外的下载入口和版本说明归档，两者同时发布；
