@@ -10,6 +10,11 @@ import {
 	refreshPresetModels,
 	startPresetModelsAutoSync,
 } from "../models/presets/sync.js";
+import {
+	applyProviderConfigImport,
+	exportProviderConfig,
+	previewProviderConfigImport,
+} from "../models/provider-config-transfer-service.js";
 import { testProviderModel } from "../models/test-model.js";
 
 export function readSettings(): Record<string, unknown> {
@@ -95,6 +100,31 @@ export function registerSettingsIpc(): () => void {
 	startLegacyMagpieMigration();
 	ipcMain.handle("centfox:models:take-magpie-handover-notice", () => takeMagpieHandoverNotice());
 
+	// 服务商配置导入/导出：文件读写与密钥处理都在主进程服务内，渲染层只传勾选。
+	ipcMain.handle("centfox:models:export-provider-config", async (_event, input: unknown) => {
+		const payload = (input ?? {}) as { providerIds?: unknown; includeApiKeys?: unknown };
+		const providerIds = Array.isArray(payload.providerIds)
+			? payload.providerIds.filter((id): id is string => typeof id === "string" && id.trim().length > 0)
+			: [];
+		return exportProviderConfig({ providerIds, includeApiKeys: payload.includeApiKeys === true });
+	});
+	ipcMain.handle("centfox:models:preview-provider-config-import", async () => previewProviderConfigImport());
+	ipcMain.handle("centfox:models:apply-provider-config-import", async (_event, input: unknown) => {
+		const payload = (input ?? {}) as { token?: unknown; providerIds?: unknown; importedNameSuffix?: unknown };
+		if (typeof payload.token !== "string" || !payload.token) throw new Error("Invalid import token");
+		const providerIds = Array.isArray(payload.providerIds)
+			? payload.providerIds.filter((id): id is string => typeof id === "string" && id.trim().length > 0)
+			: [];
+		return applyProviderConfigImport({
+			token: payload.token,
+			providerIds,
+			importedNameSuffix:
+				typeof payload.importedNameSuffix === "string" && payload.importedNameSuffix
+					? payload.importedNameSuffix
+					: " (imported)",
+		});
+	});
+
 	return () => {
 		stopPresetAutoSync();
 		stopModelsConfigWatcher();
@@ -105,6 +135,9 @@ export function registerSettingsIpc(): () => void {
 		ipcMain.removeHandler("centfox:models:refresh-preset-catalog");
 		ipcMain.removeHandler("centfox:models:refresh-preset-models");
 		ipcMain.removeHandler("centfox:models:test-model");
+		ipcMain.removeHandler("centfox:models:export-provider-config");
+		ipcMain.removeHandler("centfox:models:preview-provider-config-import");
+		ipcMain.removeHandler("centfox:models:apply-provider-config-import");
 		ipcMain.removeHandler("centfox:settings:get-model-transport");
 		ipcMain.removeHandler("centfox:settings:set-model-transport");
 	};

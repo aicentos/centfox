@@ -1,3 +1,16 @@
+import type {
+	ProviderConfigExportResult,
+	ProviderConfigImportPreview,
+	ProviderConfigImportResult,
+} from "../../shared/provider-config-transfer.js";
+
+export type {
+	ProviderConfigExportResult,
+	ProviderConfigImportPreview,
+	ProviderConfigImportPreviewEntry,
+	ProviderConfigImportResult,
+} from "../../shared/provider-config-transfer.js";
+
 export interface ModelsConfigData {
 	/** Default model identifier: "provider/modelId" */
 	defaultModel?: string;
@@ -190,4 +203,21 @@ export interface DesktopModelsApi {
 	/** 按 model id 查 models.dev 目录元数据；查不到返回 null。只读缓存，不碰网络。 */
 	lookupModelMetadata(modelId: string): Promise<ModelCatalogMeta | null>;
 	onChanged(handler: (event: { providerIds: string[] }) => void): () => void;
+	/**
+	 * 导出勾选服务商为 JSON 配置文件（原生保存对话框）。默认不含 API Key；
+	 * includeApiKeys 为 true 时主进程才把真实密钥写进文件，密钥不回渲染层。
+	 * 取消对话框或无可导出条目时返回 null。
+	 */
+	exportProviderConfig(input: {
+		providerIds: string[];
+		includeApiKeys: boolean;
+	}): Promise<ProviderConfigExportResult | null>;
+	/** 选文件并预览将导入的条目（不含密钥）；取消返回 null，畸形文件返回 ok:false。 */
+	previewProviderConfigImport(): Promise<ProviderConfigImportPreview | null>;
+	/** 按预览 token 与勾选落盘导入：冲突新增不覆盖。 */
+	applyProviderConfigImport(input: {
+		token: string;
+		providerIds: string[];
+		importedNameSuffix: string;
+	}): Promise<ProviderConfigImportResult>;
 }

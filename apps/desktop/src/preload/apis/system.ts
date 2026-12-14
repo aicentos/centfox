@@ -220,6 +220,9 @@ export function createSystemApi(
 			fetchProviderModels: (providerName) => ipc.invoke("centfox:models:fetch-provider-models", providerName),
 			lookupModelMetadata: (modelId) => ipc.invoke("centfox:models:lookup-model-metadata", modelId),
 			onChanged: (handler) => onIpcEvent(ipc, "centfox:models:changed", handler),
+			exportProviderConfig: (input) => ipc.invoke("centfox:models:export-provider-config", input),
+			previewProviderConfigImport: () => ipc.invoke("centfox:models:preview-provider-config-import"),
+			applyProviderConfigImport: (input) => ipc.invoke("centfox:models:apply-provider-config-import", input),
 		},
 		mcp: {
 			listTools: (serverName, cwd) => ipc.invoke("centfox:mcp:list-tools", serverName, cwd),

@@ -381,6 +381,23 @@ export class ModelSettingsService {
 		});
 	}
 
+	/**
+	 * 批量新增服务商（配置导入用）：只新增、永不覆盖——任一 id 已存在即整批拒绝，
+	 * 调用方应先按冲突规划好最终 id。apiKey 在此经 persist 进凭据库。
+	 */
+	async addProviders(providers: Record<string, ProviderConfig>): Promise<void> {
+		await this.runMutation(async () => {
+			await this.ensureLegacyCredentialsMigrated();
+			const config = await this.options.readConfig();
+			for (const providerId of Object.keys(providers)) {
+				if (config.providers[providerId]) {
+					throw new Error(`Refused to overwrite existing provider: ${providerId}`);
+				}
+			}
+			await this.persist({ ...config, providers: { ...config.providers, ...providers } }, config, "resolved");
+		});
+	}
+
 	async removeProvider(providerId: string): Promise<void> {
 		await this.runMutation(async () => {
 			await this.ensureLegacyCredentialsMigrated();

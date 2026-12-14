@@ -6,6 +6,7 @@ import { ModelTransportSettingsSection } from "./ModelTransportSettingsSection";
 import { ModelsDefaultModelSection } from "./ModelsDefaultModelSection";
 import { ModelsProvidersSection } from "./ModelsProvidersSection";
 import { PresetProvidersSection } from "./PresetProvidersSection";
+import { ProviderConfigTransferSection } from "./ProviderConfigTransferSection";
 import type { ModelTransportSettingsModel } from "./useModelTransportSettingsModel";
 import type { ModelsSettingsModel } from "./useModelsSettingsModel";
 
@@ -75,6 +76,7 @@ export function ModelsSettingsView({
 					<ModelsDefaultModelSection model={model} />
 					<PresetProvidersSection config={model.config} saveConfig={model.saveConfig} />
 					<ModelsProvidersSection model={model} />
+					<ProviderConfigTransferSection config={model.config} />
 					<ModelTransportSettingsSection model={transport} />
 				</>
 			)}
