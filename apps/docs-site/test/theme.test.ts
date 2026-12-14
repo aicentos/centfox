@@ -33,6 +33,16 @@ describe("docs theme tokens", () => {
 		expect(css).toContain(".dark #nd-sidebar");
 	});
 
+	it("keeps fumadocs overrides unlayered so they win the cascade", () => {
+		// fumadocs 的 .dark 变量/.shiki span 无 layer，utilities/prose 又在
+		// components layer 之后；覆盖规则放进 @layer 会静默失效。
+		expect(css).not.toContain("@layer components");
+		const base = css.slice(css.indexOf("@layer base"), css.indexOf("@keyframes"));
+		expect(base).not.toContain("--color-fd-background:");
+		expect(base).not.toContain(".dark #nd-sidebar");
+		expect(css.indexOf(".dark {")).toBeGreaterThan(css.indexOf(".dark .centfox-theme-dark"));
+	});
+
 	it("defines fumadocs semantic colors per theme", () => {
 		for (const token of ["--color-fd-info:", "--color-fd-warning:", "--color-fd-error:", "--color-fd-diff-add:"]) {
 			expect(css.split(token).length - 1, token).toBeGreaterThanOrEqual(2);
