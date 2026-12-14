@@ -235,8 +235,12 @@ jobs:
             --include "*.html" \
             --header-upload "Cache-Control: no-cache" \
             --transfers 8 --checkers 8
+          # Next 静态导出的 RSC 载荷（__next*.txt/index.txt）键名含 $ ! ( ) 等字符，
+          # R2 的 CopyObject 对这类键返回 501 NotImplemented；它们只服务客户端预取，
+          # Pages 主站照常提供，R2 镜像缺了也只是整页加载，故排除（llms*.txt 不受影响）。
           rclone copy "${DIST}" "r2:${BUCKET}" \
             --exclude "/assets/**" --exclude "*.html" \
+            --exclude "__next*.txt" --exclude "/docs/**/index.txt" \
             --header-upload "Cache-Control: public, max-age=3600" \
             --transfers 8 --checkers 8
 
