@@ -17,6 +17,13 @@ const NAV_ITEMS: NavItem[] = [
 	{ path: "/about", label: { zh: "关于", en: "About" } },
 ];
 
+/** 产品矩阵外链：header 只放最常用的两个，完整清单在 footer 分组。 */
+const NAV_EXTERNAL: { href: string; label: { zh: string; en: string } }[] = [
+	{ href: "https://centfox.aicentos.com/docs", label: { zh: "文档", en: "Docs" } },
+	{ href: "https://app.centfox.aicentos.com", label: { zh: "Web 版", en: "Web app" } },
+	{ href: "https://github.com/aicentos/centfox", label: { zh: "GitHub", en: "GitHub" } },
+];
+
 export function SiteHeader() {
 	const { theme, toggle } = useTheme();
 	const { lang, toggle: toggleLang } = useLang();
@@ -64,10 +71,19 @@ export function SiteHeader() {
 							<span>{lang === "zh" ? item.label.zh : item.label.en}</span>
 						</Link>
 					))}
-					<a className="nav__link" href="https://centfox.aicentos.com/docs" onClick={() => setOpen(false)}>
-						<span>{lang === "zh" ? "文档" : "Docs"}</span>
-						<ArrowUpRight size={13} aria-hidden="true" />
-					</a>
+					{NAV_EXTERNAL.map((item) => (
+						<a
+							key={item.href}
+							className="nav__link"
+							href={item.href}
+							target="_blank"
+							rel="noopener noreferrer"
+							onClick={() => setOpen(false)}
+						>
+							<span>{lang === "zh" ? item.label.zh : item.label.en}</span>
+							<ArrowUpRight size={13} aria-hidden="true" />
+						</a>
+					))}
 				</nav>
 
 				<div className="nav__actions">
@@ -155,13 +171,18 @@ export function SiteFooter() {
 							<p className="footer__link-heading">{zh ? "产品" : "Product"}</p>
 							<ul>
 								<li>
-									<Link to="/">{zh ? "产品" : "Product"}</Link>
+									<Link to="/">{zh ? "首页" : "Home"}</Link>
 								</li>
 								<li>
 									<Link to="/features">{zh ? "功能" : "Features"}</Link>
 								</li>
 								<li>
 									<Link to="/download">{zh ? "下载" : "Download"}</Link>
+								</li>
+								<li>
+									<ExternalLink href="https://app.centfox.aicentos.com">
+										{zh ? "Web 版" : "Web app"}
+									</ExternalLink>
 								</li>
 							</ul>
 						</div>
@@ -171,11 +192,30 @@ export function SiteFooter() {
 								<li>
 									<ExternalLink href="https://centfox.aicentos.com/docs">{zh ? "文档" : "Docs"}</ExternalLink>
 								</li>
+								<li>
+									<ExternalLink href="https://github.com/aicentos/centfox/releases">
+										{zh ? "更新日志" : "Changelog"}
+									</ExternalLink>
+								</li>
+								<li>
+									<a href="/changelog/rss.xml">RSS</a>
+								</li>
+								<li>
+									<a href="/llms.txt">llms.txt</a>
+								</li>
 							</ul>
 						</div>
 						<div className="footer__link-group">
-							<p className="footer__link-heading">{zh ? "关于" : "About"}</p>
+							<p className="footer__link-heading">{zh ? "生态" : "Ecosystem"}</p>
 							<ul>
+								<li>
+									<ExternalLink href="https://aicentos.com">
+										{zh ? "Aicentos 中转站" : "Aicentos relay"}
+									</ExternalLink>
+								</li>
+								<li>
+									<ExternalLink href="https://github.com/aicentos/centfox">GitHub</ExternalLink>
+								</li>
 								<li>
 									<Link to="/about">{zh ? "关于 Centfox" : "About Centfox"}</Link>
 								</li>
