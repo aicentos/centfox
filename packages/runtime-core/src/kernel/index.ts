@@ -1,3 +1,4 @@
+export { ToolCallSupersededError } from "@centfox/agent-core";
 export type {
 	RuntimeExecutionObservationEvent,
 	RuntimeMessageEnvelope,
