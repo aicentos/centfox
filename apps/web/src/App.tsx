@@ -1,11 +1,46 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { messages } from "./lib/i18n";
+import { lazy, Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { messages, type MessageKey } from "./lib/i18n";
 import { AppStore } from "./lib/store";
 import { consumePairHash, type PairHashParams } from "./lib/pairing";
 import { loadLang, saveLang, type Lang } from "./lib/storage";
+import { preloadMarkdown } from "./components/LazyMarkdown";
+// PairingView 不懒加载：未配对首屏就是它，懒加载只会给首屏加一次
+// 瀑布请求；它本身只有几 KB，且 pairing/storage 等依赖本就在首包。
 import { PairingView } from "./components/PairingView";
-import { SessionView } from "./components/SessionView";
 import { Sidebar } from "./components/Sidebar";
+
+/**
+ * 会话视图懒加载：未配对首屏、已配对但没选会话、次标签/离线时都不
+ * 需要下载它（连同 Markdown 分包）。Sidebar 常驻首包，连接状态与
+ * 会话列表先可用。加载失败（如打开期间发了新版）降级为刷新提示，
+ * 不让整页崩掉。
+ */
+const SessionView = lazy(() =>
+	import("./components/SessionView")
+		.then((module) => ({ default: module.SessionView }))
+		.catch(() => ({ default: SessionViewLoadFailed })),
+);
+
+function SessionViewLoadFailed({ t }: { readonly t: Record<MessageKey, string> }) {
+	return (
+		<section className="session-view empty">
+			<p className="muted">{t.viewLoadFailed}</p>
+			<button type="button" className="ghost" onClick={() => window.location.reload()}>
+				{t.reloadPage}
+			</button>
+		</section>
+	);
+}
+
+/**
+ * 并行预加载会话视图与 Markdown 两个分包：连接上线、选中/新建会话
+ * 时触发。两者同时起跑，避免 SessionView 渲染出消息后才开始拉
+ * Markdown 的双层 Suspense 瀑布。重复调用由模块缓存去重。
+ */
+function preloadSessionView(): void {
+	preloadMarkdown();
+	void import("./components/SessionView").catch(() => undefined);
+}
 
 export function App() {
 	const store = useMemo(() => new AppStore(), []);
@@ -41,6 +76,13 @@ export function App() {
 		saveLang(lang);
 	}, [lang]);
 
+	// 连接上线后用户大概率马上打开会话：后台并行预加载会话/Markdown
+	// 分包，点开时已就绪。离线/次标签不上线，不白下载。
+	const online = state.link.status === "online";
+	useEffect(() => {
+		if (online) preloadSessionView();
+	}, [online]);
+
 	if (!state.device) {
 		return (
 			<>
@@ -61,13 +103,35 @@ export function App() {
 			<Sidebar
 				t={t}
 				state={state}
-				onSelect={(sessionId) => void store.openSession(sessionId)}
-				onCreate={() => void store.createSession().catch(() => undefined)}
+				onSelect={(sessionId) => {
+					// 与 session.open RPC 并行拉分包，不等历史回来才开始。
+					preloadSessionView();
+					void store.openSession(sessionId);
+				}}
+				onCreate={() => {
+					preloadSessionView();
+					void store.createSession().catch(() => undefined);
+				}}
 				onReconnect={() => store.reconnectNow()}
 				onTakeoverTab={() => store.takeoverTab()}
 				onUnpair={() => setConfirmUnpair(true)}
 			/>
-			<SessionView t={t} state={state} store={store} />
+			{state.activeSessionId ? (
+				<Suspense
+					fallback={
+						<section className="session-view empty" aria-busy="true">
+							<p className="muted">{t.loadingSession}</p>
+						</section>
+					}
+				>
+					<SessionView t={t} state={state} store={store} />
+				</Suspense>
+			) : (
+				// 没选会话时不挂载懒加载视图，静态占位与 SessionView 空态一致。
+				<section className="session-view empty">
+					<p className="muted">{t.selectSession}</p>
+				</section>
+			)}
 			<button type="button" className="lang-toggle" onClick={() => setLang(lang === "zh" ? "en" : "zh")}>
 				{t.langToggle}
 			</button>
