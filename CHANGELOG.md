@@ -2,6 +2,14 @@
 
 Centfox 使用独立版本号，与上游 Open Astravia 的版本号不对应；每版在此记录对应的上游基线。
 
+## [0.1.3] - 2026-12-15
+
+- Centfox Web 版上线：app.centfox.aicentos.com 浏览器操控桌面（连接码/一键授权链接配对、会话/提问/模型切换、文件只读预览、PWA 安装、本地通知、WebRTC 远程桌面、附件发送、多标签防顶替、断线排队）。
+- 域名收敛：app/dl/relay.centfox.aicentos.com 双绑，旧域名保留兼容；四端默认中继切 relay.centfox.aicentos.com，存量配对不变（此前 relay 配过手机的请桌面与移动端同批升级）。
+- 内嵌 Aicentos 改进：页面保活+空闲预加载、导入按钮去重且不可用/分组已删 Key 不注入、预置占位折叠、品牌狐狸图标、侧边栏入口默认展示、服务商配置导入导出、错误提示人话化。
+- 修复 Claude 自适应思考模型关闭思考时报错（改发 adaptive+low，参数错误不再当限流重试）；已配对设备区分手机/浏览器并显示可读名称；relay 探活降频降额度消耗。
+- 文档站 /docs 真正上线（中文 /docs、英文 /docs/en、真 404、llms.txt），图片/内链补前缀、深浅色适配；官网 header/footer 产品导航、OG 分享图换 PNG、首页区块拆分。
+
 ## [0.1.2] - 2026-12-15
 
 - 内嵌 Aicentos 中转站：侧边栏入口在应用内打开 aicentos.com，API Keys 页一键导入 Key（可选择端点协议，新增配置不覆盖已有）。
