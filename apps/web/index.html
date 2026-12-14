@@ -2,7 +2,12 @@
 <html lang="zh-CN">
 	<head>
 		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<!-- viewport-fit=cover 让 safe-area-inset 生效；interactive-widget 让软键盘
+	     弹出时布局视口同步收缩（配合 100dvh），输入框贴底不被顶飞。 -->
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+		/>
 		<!-- csp-meta -->
 		<title>Centfox Web — 远程控制</title>
 		<meta name="description" content="在浏览器里操控自己电脑上的桌面 Centfox：看会话、发消息、回答 Agent 提问。" />
