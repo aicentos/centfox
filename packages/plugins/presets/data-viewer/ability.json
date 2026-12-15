@@ -1,0 +1,86 @@
+{
+	"detail": {
+		"blocks": [
+			{
+				"showcase": {
+					"assistant_reply": "Data Viewer 会把 CSV 渲染成表格，选中行后可以直接作为表格区域发送给 Agent。",
+					"canvas": "design",
+					"template": "chat-over-canvas",
+					"user_prompt": "打开这个 CSV，看看数据长什么样，挑几行发给 Agent 分析。"
+				},
+				"type": "showcase"
+			},
+			{
+				"items": [
+					{
+						"description": "CSV/TSV 表格预览，点选或 Shift 连选行后发送给 Agent。",
+						"icon": "solar:table-linear",
+						"title": "表格与选行"
+					},
+					{
+						"description": "HTML 在沙箱 iframe 中渲染并可切换源码；Mermaid 显示节点与连线。",
+						"icon": "solar:code-file-linear",
+						"title": "HTML 与 Mermaid"
+					},
+					{
+						"description": "zip/jar/apk/epub 只解析中央目录列出条目，不解压。",
+						"icon": "solar:archive-linear",
+						"title": "压缩包目录"
+					},
+					{
+						"description": "按单元格预览 markdown、代码与输出文本。",
+						"icon": "solar:notebook-linear",
+						"title": "Jupyter Notebook"
+					}
+				],
+				"title": "数据文件的专用预览",
+				"type": "feature-grid"
+			}
+		],
+		"i18n": {
+			"en": {
+				"blocks": [
+					{
+						"showcase": {
+							"assistant_reply": "Data Viewer renders the CSV as a table; selected rows can be sent to the Agent as a table region.",
+							"canvas": "design",
+							"template": "chat-over-canvas",
+							"user_prompt": "Open this CSV so I can see the data and send a few rows to the Agent."
+						},
+						"type": "showcase"
+					},
+					{
+						"items": [
+							{
+								"description": "CSV/TSV table preview; click or Shift-select rows and send them to the Agent.",
+								"icon": "solar:table-linear",
+								"title": "Tables with row selection"
+							},
+							{
+								"description": "HTML renders in a sandboxed iframe with a source toggle; Mermaid shows nodes and edges.",
+								"icon": "solar:code-file-linear",
+								"title": "HTML and Mermaid"
+							},
+							{
+								"description": "zip/jar/apk/epub entries are listed from the central directory, without extracting.",
+								"icon": "solar:archive-linear",
+								"title": "Archive listings"
+							},
+							{
+								"description": "Preview markdown, code and output text cell by cell.",
+								"icon": "solar:notebook-linear",
+								"title": "Jupyter notebooks"
+							}
+						],
+						"title": "A dedicated preview for data files",
+						"type": "feature-grid"
+					}
+				]
+			}
+		}
+	},
+	"schemaVersion": 1,
+	"slug": "data-viewer",
+	"type": "plugin",
+	"version": "0.1.0"
+}

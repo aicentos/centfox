@@ -77,6 +77,35 @@ export default definePlugin({
 
 禁止：只 `catch (() => setError("失败"))` 且不传 `error`——用户与 agent 都无法拿到堆栈。
 
+### 统一预览框架（能力声明 / 优先级 / Agent 上下文）
+
+所有入口（对话附件、Agent 产物、文件管理器、活动面板）共用同一分发：宿主按扩展名+MIME 识别文件，
+候选排序为「用户默认打开方式 > MIME 精确匹配 > `priority`（越大越优先，官方预装为 10）> 注册顺序」。
+新增格式只需注册插件，无须改宿主。本地文件本地处理，不上传第三方。
+
+```tsx
+ctx.ui.registerFilePreview({
+  id: "my-format",
+  extensions: ["xyz"],
+  mimeTypes: ["application/x-xyz"],       // 可选，支持 type/* 通配
+  priority: 0,
+  capabilities: { fullscreen: true, download: true, copy: true, externalOpen: true, zoom: true, selectionContext: true },
+  toolbarActions: [{ id: "export", label: "导出", onInvoke: (file) => {} }],
+  loadComponent: () => import("./XyzPreview"), // 重型依赖懒加载，与 component 二选一
+  // thumbnailComponent: XyzThumbnail,        // 可选缩略图
+});
+
+function XyzPreview({ file, host }: PluginFilePreviewProps) {
+  // file.watch(cb) 订阅磁盘变更自动刷新；保留阅读位置由组件自行恢复 scrollTop
+  // 选中内容发送给 Agent（按格式能力，调用前 feature-detect）：
+  // host?.sendToAgent?.({ kind: "selection", text: selectedText })
+  // kind 还可为 file / table-region / image-region / time-range
+}
+```
+
+工具栏由宿主按 `capabilities` 统一渲染；单个预览插件崩溃被隔离，不影响应用。
+不支持的格式宿主会提示并推荐对应插件（如 CAD/3D/PSD/SQLite/EPUB 走插件市场按需安装）。
+
 ## 全局浮层 registerGlobalSlot
 
 在 App 根部渲染一个组件（全局浮层 / 对话框 / 常驻 UI）。
