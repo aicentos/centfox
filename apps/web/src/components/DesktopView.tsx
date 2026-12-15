@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Keyboard, Maximize, Monitor, RotateCcw, X } from "lucide-react";
-import type { RemoteInputCommand } from "@centfox/remote-desktop";
+import type { RemoteConnectionKind, RemoteInputCommand } from "@centfox/remote-desktop";
 import type { MessageKey } from "../lib/i18n";
 import {
 	desktopViewerUrl,
@@ -48,6 +48,7 @@ export function DesktopView({ t, state, store, onClose }: DesktopViewProps) {
 	const [attempt, setAttempt] = useState(0);
 	const [inputReady, setInputReady] = useState(false);
 	const [hasPicture, setHasPicture] = useState(false);
+	const [connectionKind, setConnectionKind] = useState<RemoteConnectionKind>("unknown");
 	const videoRef = useRef<HTMLVideoElement>(null);
 	const frameRef = useRef<HTMLDivElement>(null);
 	const keyInputRef = useRef<HTMLTextAreaElement>(null);
@@ -106,6 +107,7 @@ export function DesktopView({ t, state, store, onClose }: DesktopViewProps) {
 		if (screenState !== "streaming" && screenState !== "stopped") return;
 		setPhase("connecting");
 		setHasPicture(false);
+		setConnectionKind("unknown");
 		const session = new ScreenSession({
 			target: desktopViewerUrl(device.relayBaseUrl, device.pairingId, device.mobileSecret),
 			sessionId: device.pairingId,
@@ -116,6 +118,7 @@ export function DesktopView({ t, state, store, onClose }: DesktopViewProps) {
 				void video.play().catch(() => undefined);
 			},
 			onPhase: setPhase,
+			onConnectionKind: setConnectionKind,
 		});
 		sessionRef.current = session;
 		void session.start();
@@ -259,7 +262,9 @@ export function DesktopView({ t, state, store, onClose }: DesktopViewProps) {
 						{device ? ` · ${state.deviceStatus?.deviceName ?? device.desktopName}` : ""}
 					</strong>
 					<span className="muted small" role="status">
-						{phase === "connected" && hasPicture ? t.desktopLive : (overlayText ?? t.desktopConnecting)}
+						{phase === "connected" && hasPicture
+						? `${t.desktopLive}${connectionKind === "direct" ? ` · ${t.desktopDirect}` : connectionKind === "relay" ? ` · ${t.desktopRelay}` : ""}`
+						: (overlayText ?? t.desktopConnecting)}
 					</span>
 				</div>
 				{showRetry ? (
