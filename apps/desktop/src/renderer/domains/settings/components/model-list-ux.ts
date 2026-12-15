@@ -14,7 +14,24 @@ export function latencyTier(durationMs: number): LatencyTier {
 	return "slow";
 }
 
-const FAMILY_RULES: ReadonlyArray<{ key: string; pattern: RegExp }> = [
+/** 模型系列语义键，与 i18n `modelFamily.*` 一一对应；新增系列须同步补文案。 */
+export type ModelFamily =
+	| "fable"
+	| "opus"
+	| "sonnet"
+	| "haiku"
+	| "gpt"
+	| "gemini"
+	| "deepseek"
+	| "qwen"
+	| "kimi"
+	| "glm"
+	| "grok"
+	| "llama"
+	| "mistral"
+	| "other";
+
+const FAMILY_RULES: ReadonlyArray<{ key: Exclude<ModelFamily, "other">; pattern: RegExp }> = [
 	{ key: "fable", pattern: /fable/i },
 	{ key: "opus", pattern: /opus/i },
 	{ key: "sonnet", pattern: /sonnet/i },
@@ -30,10 +47,10 @@ const FAMILY_RULES: ReadonlyArray<{ key: string; pattern: RegExp }> = [
 	{ key: "mistral", pattern: /mistral|mixtral|codestral/i },
 ];
 
-export const MODEL_FAMILY_ORDER: readonly string[] = [...FAMILY_RULES.map((rule) => rule.key), "other"];
+export const MODEL_FAMILY_ORDER: readonly ModelFamily[] = [...FAMILY_RULES.map((rule) => rule.key), "other"];
 
 /** 按模型 id 归系列；认不出的进 other。 */
-export function modelFamily(modelId: string): string {
+export function modelFamily(modelId: string): ModelFamily {
 	for (const rule of FAMILY_RULES) {
 		if (rule.pattern.test(modelId)) return rule.key;
 	}
@@ -59,7 +76,7 @@ export interface ModelListViewOptions {
 export function arrangeModelRows<T extends ModelListRowLike>(
 	rows: readonly T[],
 	options: ModelListViewOptions,
-): Array<{ row: T; family: string }> {
+): Array<{ row: T; family: ModelFamily }> {
 	const visible = rows.filter((row) => {
 		if (options.onlyEnabled && row.disabled) return false;
 		if (options.collapseDisabled && row.disabled) return false;
