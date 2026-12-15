@@ -7,8 +7,9 @@ import { useTranslation } from "react-i18next";
 import { PluginI18nBoundary } from "../../plugins/runtime/plugin-i18n";
 import { PluginFilePreview } from "../components/PluginFilePreview";
 import { TextPreviewRenderer } from "../components/TextPreviewRenderer";
-import { downloadItem, isPreviewSupported, isTextExtension } from "../preview-utils";
+import { downloadItem, isPreviewSupported } from "../preview-utils";
 import { recommendedPluginFor, resolvePreviewRenderer } from "../preview-registry";
+import { invalidatePreviewSource, loadHostPreviewText } from "../services/preview-content-service";
 
 type LoadState =
 	| { status: "loading" }
@@ -44,30 +45,44 @@ export function usePreviewBodyModel(
 	const itemKey = itemPath ?? itemUrl ?? item.name;
 	const prevKeyRef = useRef<string | null>(null);
 
+	// 手动刷新（refreshNonce 变化）先失效缓存再重读；插件预览靠 key 重挂载，
+	// 但内容缓存是跨挂载的，不失效会把旧内容喂给新挂载的插件。
+	const prevRefreshNonceRef = useRef(refreshNonce);
+	useEffect(() => {
+		if (prevRefreshNonceRef.current === refreshNonce) return;
+		prevRefreshNonceRef.current = refreshNonce;
+		invalidatePreviewSource({ path: itemPath, url: itemUrl });
+	}, [refreshNonce, itemPath, itemUrl]);
+
 	useEffect(() => {
 		if (pluginPreview || !canLoad) return;
-		let cancelled = false;
+		const controller = new AbortController();
 		const isNewItem = prevKeyRef.current !== itemKey;
 		prevKeyRef.current = itemKey;
 		if (isNewItem) setState({ status: "loading" });
 
-		void loadItem(itemPath, itemUrl, ext, supported)
+		void loadHostPreviewText({
+			source: { path: itemPath, url: itemUrl, size: item.size },
+			extension: ext,
+			declaredTextFormat: supported,
+			signal: controller.signal,
+		})
 			.then((result) => {
-				if (!cancelled) setState(result);
+				if (!controller.signal.aborted) setState(result);
 			})
 			.catch((err: Error) => {
-				if (!cancelled) {
-					const message = err.message?.includes("too large")
-						? t("fileEditor.errorPreviewTooLarge")
-						: t("fileEditor.errorRead");
-					setState({ status: "error", message });
-				}
+				if (controller.signal.aborted || err.name === "AbortError") return;
+				const message = err.message?.includes("too large")
+					? t("fileEditor.errorPreviewTooLarge")
+					: t("fileEditor.errorRead");
+				setState({ status: "error", message });
 			});
 
 		return () => {
-			cancelled = true;
+			// 真正取消底层 fetch/分段读，而不只是忽略结果。
+			controller.abort();
 		};
-	}, [itemPath, itemUrl, ext, supported, canLoad, pluginPreview, itemKey, watchTick, refreshNonce, t]);
+	}, [itemPath, itemUrl, item.size, ext, supported, canLoad, pluginPreview, itemKey, watchTick, refreshNonce, t]);
 
 	useEffect(() => {
 		const path = itemPath;
@@ -76,7 +91,10 @@ export function usePreviewBodyModel(
 		const dir = slash > 0 ? path.slice(0, slash) : path;
 		void window.centfox.fs.watchDir(dir);
 		const unsub = window.centfox.fs.onDirChanged((changed) => {
-			if (changed === dir) setWatchTick((t) => t + 1);
+			if (changed !== dir) return;
+			// 文件变更：先失效内容缓存，watchTick 触发的重读才会读到新内容。
+			invalidatePreviewSource({ path });
+			setWatchTick((t) => t + 1);
 		});
 		return () => {
 			unsub();
@@ -141,43 +159,3 @@ export function usePreviewBodyModel(
 	};
 }
 
-async function loadItem(
-	path: string | undefined,
-	url: string | undefined,
-	ext: string,
-	declaredTextFormat: boolean,
-): Promise<Extract<LoadState, { status: "loaded" | "unsupported" }>> {
-	if (path) {
-		if (declaredTextFormat) {
-			const result = await window.centfox.fs.readFile(path);
-			return { status: "loaded", content: result.content, extension: ext };
-		}
-		const result = await window.centfox.fs.readTextPreviewFile(path);
-		return result.status === "text"
-			? { status: "loaded", content: result.content, extension: "" }
-			: { status: "unsupported" };
-	}
-	if (!url) {
-		throw new Error("FILE_PREVIEW_NO_SOURCE");
-	}
-	if (!declaredTextFormat) return { status: "unsupported" };
-	const res = await fetch(url);
-	if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-	if (isTextExtension(ext)) {
-		const text = await res.text();
-		return { status: "loaded", content: text, extension: ext };
-	}
-	const buf = await res.arrayBuffer();
-	return { status: "loaded", content: arrayBufferToBase64(buf), extension: ext };
-}
-
-function arrayBufferToBase64(buf: ArrayBuffer): string {
-	const bytes = new Uint8Array(buf);
-	let binary = "";
-	const chunk = 0x8000;
-	for (let i = 0; i < bytes.length; i += chunk) {
-		binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
-	}
-	return btoa(binary);
-}

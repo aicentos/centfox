@@ -282,26 +282,55 @@ export function recommendedPluginFor(name: string, mime?: string): RecommendedPr
 	return RECOMMENDED_PREVIEW_PLUGINS.find((p) => p.extensions.includes(extension)) ?? null;
 }
 
+export interface PreviewContentCacheStats {
+	entries: number;
+	bytes: number;
+	maxBytes: number;
+	hits: number;
+	misses: number;
+	evictions: number;
+	disposed: boolean;
+}
+
 /**
  * 预览内容缓存（LRU，字节上限）：大文件分段/重复打开不重复读盘。
  * 仅缓存宿主已读入的文本/字节引用，释放时不持有外部资源。
+ * key 由调用方带上版本信息（path/url + mtime/size），文件变更时用
+ * delete/invalidate 主动失效；dispose 后 get 恒 miss、set 为 no-op。
  */
 export class PreviewContentCache<V> {
 	private readonly entries = new Map<string, { value: V; bytes: number }>();
 	private totalBytes = 0;
+	private hits = 0;
+	private misses = 0;
+	private evictions = 0;
+	private disposedFlag = false;
 
 	constructor(private readonly maxBytes = 64 * 1024 * 1024) {}
 
 	get(key: string): V | undefined {
-		const entry = this.entries.get(key);
-		if (!entry) return undefined;
+		const entry = this.disposedFlag ? undefined : this.entries.get(key);
+		if (!entry) {
+			this.misses++;
+			return undefined;
+		}
+		this.hits++;
 		this.entries.delete(key);
 		this.entries.set(key, entry);
 		return entry.value;
 	}
 
+	/** 只看不刷新 LRU 顺序，也不计 hit/miss。 */
+	peek(key: string): V | undefined {
+		return this.disposedFlag ? undefined : this.entries.get(key)?.value;
+	}
+
+	has(key: string): boolean {
+		return !this.disposedFlag && this.entries.has(key);
+	}
+
 	set(key: string, value: V, bytes: number): void {
-		if (bytes > this.maxBytes) return;
+		if (this.disposedFlag || bytes > this.maxBytes) return;
 		const existing = this.entries.get(key);
 		if (existing) {
 			this.totalBytes -= existing.bytes;
@@ -312,14 +341,54 @@ export class PreviewContentCache<V> {
 			const evicted = this.entries.get(oldest);
 			if (evicted) this.totalBytes -= evicted.bytes;
 			this.entries.delete(oldest);
+			this.evictions++;
 		}
 		this.entries.set(key, { value, bytes });
 		this.totalBytes += bytes;
 	}
 
+	delete(key: string): boolean {
+		const existing = this.entries.get(key);
+		if (!existing) return false;
+		this.totalBytes -= existing.bytes;
+		this.entries.delete(key);
+		return true;
+	}
+
+	/** 删除所有 key 命中谓词的条目，返回删除数（文件变更失效用）。 */
+	invalidate(predicate: (key: string) => boolean): number {
+		let removed = 0;
+		for (const key of [...this.entries.keys()]) {
+			if (predicate(key) && this.delete(key)) removed++;
+		}
+		return removed;
+	}
+
 	clear(): void {
 		this.entries.clear();
 		this.totalBytes = 0;
+	}
+
+	/** 释放全部条目并停用：之后 get 恒 miss、set 不再写入。 */
+	dispose(): void {
+		this.clear();
+		this.disposedFlag = true;
+	}
+
+	get disposed(): boolean {
+		return this.disposedFlag;
+	}
+
+	stats(): PreviewContentCacheStats {
+		return {
+			entries: this.entries.size,
+			bytes: this.totalBytes,
+			maxBytes: this.maxBytes,
+			hits: this.hits,
+			misses: this.misses,
+			evictions: this.evictions,
+			disposed: this.disposedFlag,
+		};
 	}
 
 	get size(): number {

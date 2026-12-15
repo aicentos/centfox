@@ -50,4 +50,28 @@ describe("PreviewContentCache", () => {
 		cache.set("huge", "H", 11);
 		expect(cache.get("huge")).toBeUndefined();
 	});
+
+	it("supports delete/invalidate/stats/dispose", () => {
+		const cache = new PreviewContentCache<string>(100);
+		cache.set("path:/a@1:3#bytes", "A", 3);
+		cache.set("path:/a@1:3#host-text", "A", 6);
+		cache.set("path:/b@1:3#bytes", "B", 3);
+		expect(cache.get("path:/a@1:3#bytes")).toBe("A");
+		expect(cache.get("missing")).toBeUndefined();
+		expect(cache.stats()).toMatchObject({ entries: 3, bytes: 12, hits: 1, misses: 1 });
+
+		expect(cache.invalidate((key) => key.startsWith("path:/a@"))).toBe(2);
+		expect(cache.has("path:/a@1:3#bytes")).toBe(false);
+		expect(cache.delete("path:/b@1:3#bytes")).toBe(true);
+		expect(cache.delete("path:/b@1:3#bytes")).toBe(false);
+		expect(cache.stats()).toMatchObject({ entries: 0, bytes: 0 });
+
+		cache.set("x", "X", 1);
+		cache.dispose();
+		expect(cache.disposed).toBe(true);
+		expect(cache.get("x")).toBeUndefined();
+		cache.set("y", "Y", 1);
+		expect(cache.has("y")).toBe(false);
+		expect(cache.stats()).toMatchObject({ entries: 0, disposed: true });
+	});
 });

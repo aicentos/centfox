@@ -58,6 +58,60 @@ export interface RegisteredFilePreview extends PluginFilePreviewContribution {
  */
 export const pluginFilePreviewsAtom = atom<RegisteredFilePreview[]>([]);
 
+/**
+ * 用户为某扩展名选定的默认预览渲染器，落盘键 `centfox.preview.default.<ext>`
+ * （值 = 贡献 id，缺省贡献用 pluginId）。usePreviewBodyModel 读同一约定键；
+ * 本 atom 是它的响应式镜像：选择器写入后所有已打开的预览即时跟随，
+ * 不必等重挂载再读 localStorage。
+ */
+export const PREVIEW_DEFAULT_RENDERER_KEY_PREFIX = "centfox.preview.default.";
+
+export function previewDefaultRendererKey(extension: string): string {
+	return `${PREVIEW_DEFAULT_RENDERER_KEY_PREFIX}${extension.trim().toLowerCase().replace(/^\./, "")}`;
+}
+
+function loadPreviewDefaultRenderers(): Record<string, string> {
+	const defaults: Record<string, string> = {};
+	try {
+		for (let i = 0; i < localStorage.length; i++) {
+			const key = localStorage.key(i);
+			if (!key?.startsWith(PREVIEW_DEFAULT_RENDERER_KEY_PREFIX)) continue;
+			const extension = key.slice(PREVIEW_DEFAULT_RENDERER_KEY_PREFIX.length);
+			const rendererId = localStorage.getItem(key);
+			if (extension && rendererId) defaults[extension] = rendererId;
+		}
+	} catch {
+		// private mode / 无 localStorage：内存态仍可用
+	}
+	return defaults;
+}
+
+const previewDefaultRenderersBaseAtom = atom<Record<string, string>>(loadPreviewDefaultRenderers());
+
+/** ext（小写无点）→ 默认渲染器 id。写入 `{ extension, rendererId }`，`rendererId: null` 清除。 */
+export const previewDefaultRenderersAtom = atom(
+	(get) => get(previewDefaultRenderersBaseAtom),
+	(get, set, update: { extension: string; rendererId: string | null }) => {
+		const extension = update.extension.trim().toLowerCase().replace(/^\./, "");
+		if (!extension) return;
+		const prev = get(previewDefaultRenderersBaseAtom);
+		if ((prev[extension] ?? null) === update.rendererId) return;
+		const next = { ...prev };
+		if (update.rendererId) next[extension] = update.rendererId;
+		else delete next[extension];
+		set(previewDefaultRenderersBaseAtom, next);
+		try {
+			if (update.rendererId) {
+				localStorage.setItem(previewDefaultRendererKey(extension), update.rendererId);
+			} else {
+				localStorage.removeItem(previewDefaultRendererKey(extension));
+			}
+		} catch {
+			// 配额 / private mode：内存态已更新，本次会话内仍生效
+		}
+	},
+);
+
 export interface RegisteredFileExplorerContextMenuAction extends PluginFileExplorerContextMenuContribution {
 	pluginId: string;
 	actionId: string;

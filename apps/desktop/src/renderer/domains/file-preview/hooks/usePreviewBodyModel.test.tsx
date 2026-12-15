@@ -15,6 +15,7 @@ vi.mock("react-i18next", () => ({
 	useTranslation: () => ({ t: translations.t }),
 }));
 
+import { disposePreviewContentCache } from "../services/preview-content-service";
 import { usePreviewBodyModel } from "./usePreviewBodyModel";
 
 function createWrapper(store = createStore()) {
@@ -26,19 +27,28 @@ function createWrapper(store = createStore()) {
 describe("usePreviewBodyModel", () => {
 	let readFile: ReturnType<typeof vi.fn>;
 	let readTextPreviewFile: ReturnType<typeof vi.fn>;
+	let stat: ReturnType<typeof vi.fn>;
+	let dirChangedHandler: ((dir: string) => void) | undefined;
 
 	beforeEach(() => {
+		disposePreviewContentCache();
 		readFile = vi.fn();
 		readTextPreviewFile = vi.fn();
+		stat = vi.fn(async () => ({ size: 3, modifiedAt: 1, createdAt: 1 }));
+		dirChangedHandler = undefined;
 		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: {
 				fs: {
 					readFile,
 					readTextPreviewFile,
+					stat,
 					watchDir: vi.fn(async () => undefined),
 					unwatchDir: vi.fn(async () => undefined),
-					onDirChanged: vi.fn(() => () => undefined),
+					onDirChanged: vi.fn((handler: (dir: string) => void) => {
+						dirChangedHandler = handler;
+						return () => undefined;
+					}),
 				},
 			} as unknown as DesktopApi,
 		});
@@ -120,5 +130,69 @@ describe("usePreviewBodyModel", () => {
 		act(() => rerender({ refreshNonce: 1 }));
 
 		await waitFor(() => expect(readTextPreviewFile).toHaveBeenCalledTimes(2));
+	});
+
+	it("serves a reopened file from cache without re-reading content", async () => {
+		readFile.mockResolvedValue({ content: "# cached", encoding: "utf8" });
+		const item = { name: "notes.md", path: "C:\\workspace\\notes.md" };
+		const first = renderHook(() => usePreviewBodyModel(item), { wrapper: createWrapper() });
+		await waitFor(() => expect(first.result.current.state.status).toBe("content"));
+		first.unmount();
+
+		const second = renderHook(() => usePreviewBodyModel(item), { wrapper: createWrapper() });
+		await waitFor(() => expect(second.result.current.state.status).toBe("content"));
+		expect(readFile).toHaveBeenCalledTimes(1);
+		expect(stat).toHaveBeenCalledTimes(2);
+	});
+
+	it("invalidates the cache when the watched directory changes", async () => {
+		readFile.mockResolvedValue({ content: "one", encoding: "utf8" });
+		const { result } = renderHook(
+			() => usePreviewBodyModel({ name: "notes.md", path: "C:\\workspace\\notes.md" }),
+			{ wrapper: createWrapper() },
+		);
+		await waitFor(() => expect(result.current.state.status).toBe("content"));
+		expect(readFile).toHaveBeenCalledTimes(1);
+
+		readFile.mockResolvedValue({ content: "two", encoding: "utf8" });
+		act(() => dirChangedHandler?.("C:\\workspace"));
+
+		await waitFor(() => expect(readFile).toHaveBeenCalledTimes(2));
+		await waitFor(() => {
+			if (result.current.state.status !== "content") throw new Error("Expected content preview");
+			expect(result.current.state.content).toMatchObject({ props: { content: "two" } });
+		});
+	});
+
+	it("aborts the remote fetch on unmount", async () => {
+		let fetchSignal: AbortSignal | undefined;
+		const fetchMock = vi.fn(
+			(_url: string, init?: RequestInit) =>
+				new Promise<Response>((_resolve, reject) => {
+					fetchSignal = init?.signal ?? undefined;
+					fetchSignal?.addEventListener("abort", () => {
+						const error = new Error("aborted");
+						error.name = "AbortError";
+						reject(error);
+					});
+				}),
+		);
+		vi.stubGlobal("fetch", fetchMock);
+		try {
+			const { unmount } = renderHook(
+				() =>
+					usePreviewBodyModel({
+						name: "remote.md",
+						url: "https://example.test/remote.md",
+						size: 10,
+					}),
+				{ wrapper: createWrapper() },
+			);
+			await waitFor(() => expect(fetchSignal).toBeDefined());
+			unmount();
+			await waitFor(() => expect(fetchSignal?.aborted).toBe(true));
+		} finally {
+			vi.unstubAllGlobals();
+		}
 	});
 });
