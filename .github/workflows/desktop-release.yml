@@ -214,7 +214,7 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version-file: apps/im-gateway/go.mod
-          cache: false
+          cache-dependency-path: apps/im-gateway/go.sum
 
       - name: Test IM gateway sidecar
         working-directory: apps/im-gateway
@@ -295,7 +295,7 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version-file: apps/im-gateway/go.mod
-          cache: false
+          cache-dependency-path: apps/im-gateway/go.sum
 
       - name: Install dependencies
         uses: ./.github/actions/install-bun-dependencies
