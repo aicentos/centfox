@@ -309,4 +309,49 @@ describe("official plugin source service", () => {
 		await expect(service.install("model3d-viewer")).rejects.toThrow(/sha256 mismatch/);
 		expect(installArchive).not.toHaveBeenCalled();
 	});
+
+	it("cachedOnly serves cache without network, empty catalog when no cache", async () => {
+		let online = true;
+		const fetchFn = vi.fn(async () => {
+			if (!online) throw new Error("offline");
+			return Response.json(catalogRaw());
+		});
+		const service = new OfficialPluginSourceService({
+			fetchFn: fetchFn as typeof fetch,
+			cacheDir: await tempCache(),
+			installedVersions: () => new Map(),
+		});
+		expect((await service.list(false, true)).plugins).toHaveLength(0);
+		await service.list();
+		online = false;
+		const cached = await service.list(false, true);
+		expect(cached.plugins[0].id).toBe("model3d-viewer");
+		expect(fetchFn).toHaveBeenCalledTimes(1);
+	});
+
+	it("force refresh bypasses TTL and cache-busts CDN/raw urls", async () => {
+		const calls: string[] = [];
+		const fetchFn = vi.fn(async (url: string) => {
+			calls.push(url);
+			return Response.json(catalogRaw());
+		});
+		const service = new OfficialPluginSourceService({
+			fetchFn: fetchFn as typeof fetch,
+			cacheDir: await tempCache(),
+			now: () => 123456,
+			installedVersions: () => new Map(),
+		});
+		await service.list();
+		const forced = await service.list(true);
+		expect(calls).toHaveLength(2);
+		expect(calls[1]).toBe(`${OFFICIAL_PLUGIN_CATALOG_URLS[0]}?t=123456`);
+		expect(forced.fetchedFrom).toBe(OFFICIAL_PLUGIN_CATALOG_URLS[0]);
+	});
+
+	it("drops unknown permissions from catalog entries", () => {
+		const raw = catalogRaw();
+		(raw.plugins[0] as Record<string, unknown>).permissions = ["ui.slot.file-preview", "evil.permission"];
+		const catalog = parseOfficialPluginCatalog(raw, new Map(), null, false);
+		expect(catalog.plugins[0].permissions).toEqual(["ui.slot.file-preview"]);
+	});
 });

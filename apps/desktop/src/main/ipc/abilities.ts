@@ -166,8 +166,8 @@ export function registerAbilitiesIpc(): () => void {
 		};
 		return openMarketplace.prepareMcp(requireString(slug, "slug"), resolvedSourceId, progress);
 	});
-	ipcMain.handle("centfox:abilities:list-official-plugins", (_event, force: unknown) =>
-		getOfficialPluginSourceService().list(force === true),
+	ipcMain.handle("centfox:abilities:list-official-plugins", (_event, force: unknown, cachedOnly: unknown) =>
+		getOfficialPluginSourceService().list(force === true, cachedOnly === true),
 	);
 	ipcMain.handle("centfox:abilities:install-official-plugin", (_event, id: unknown, version: unknown) =>
 		getOfficialPluginSourceService().install(

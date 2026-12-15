@@ -585,7 +585,12 @@
 			"update": "Update",
 			"rollback": "Roll back",
 			"rollbackVersion": "Select rollback version",
-			"stale": "Network unavailable; showing the last cached official plugin catalog"
+			"stale": "Network unavailable; showing the last cached official plugin catalog",
+			"checkUpdates": "Check for updates",
+			"checking": "Checking…",
+			"updateAll": "Update all ({{count}})",
+			"updateBadge": "{{count}} updates",
+			"newVersion": "v{{version}} available"
 		}
 	}
 }

@@ -585,7 +585,12 @@
 			"update": "更新",
 			"rollback": "回滚",
 			"rollbackVersion": "选择回滚版本",
-			"stale": "网络不可用，正在显示上次缓存的官方插件目录"
+			"stale": "网络不可用，正在显示上次缓存的官方插件目录",
+			"checkUpdates": "检查更新",
+			"checking": "检查中…",
+			"updateAll": "全部更新 ({{count}})",
+			"updateBadge": "{{count}} 个更新",
+			"newVersion": "新版 v{{version}}"
 		}
 	}
 }
