@@ -28,15 +28,21 @@ import { markCatalogFailed, markCatalogLoading, setDesignSystems } from "./regis
  * 且**每一跳重定向都会重新校验**，所以会跳转的地址要把跳转目标也声明上）。
  */
 export const DESIGN_CATALOG_SOURCES: readonly string[] = [
-	"https://raw.githubusercontent.com/maomaochong-ai/centfox-design-system-templates/main/.centfox/design-templates.json",
-	"https://cdn.jsdelivr.net/gh/maomaochong-ai/centfox-design-system-templates@main/.centfox/design-templates.json",
+	// 自有镜像优先（R2，dl.centfox.aicentos.com/design-templates/ 下与上游仓库同构：
+	// design-templates.json + templates/<slug>/...）。镜像未上传时 404 自动落到下面两源。
+	// 镜像同步步骤见 docs/design-catalog-mirror.md。
+	"https://dl.centfox.aicentos.com/design-templates/design-templates.json",
+	// 上游原仓库（改名时曾误改成 centfox-design-system-templates/.centfox，实测 404；
+	// 真实仓库仍是 astravia 名与 .astravia 路径）。
+	"https://raw.githubusercontent.com/maomaochong-ai/astravia-design-system-templates/main/.astravia/design-templates.json",
+	"https://cdn.jsdelivr.net/gh/maomaochong-ai/astravia-design-system-templates@main/.astravia/design-templates.json",
 ];
 
 /** 上一次成功拉取到的清单原文，存插件私有 storage。 */
 const CACHE_KEY = "design-catalog/latest.json";
 
-/** 清单在资源仓库中的固定位置。 */
-const CATALOG_PATH_IN_REPO = ".centfox/design-templates.json";
+/** 清单在资源仓库中的固定位置（上游 .astravia/，自有镜像根目录）。 */
+const CATALOG_PATHS_IN_REPO = [".astravia/design-templates.json", ".centfox/design-templates.json", "design-templates.json"];
 
 /**
  * 由清单地址推出仓库根地址。
@@ -45,8 +51,8 @@ const CATALOG_PATH_IN_REPO = ".centfox/design-templates.json";
  * 是相对清单所在目录解析的——直接拿清单地址当 base 会多出一段 `.centfox/`。
  */
 export function repoRootUrl(catalogUrl: string): string {
-	if (catalogUrl.endsWith(CATALOG_PATH_IN_REPO)) {
-		return catalogUrl.slice(0, catalogUrl.length - CATALOG_PATH_IN_REPO.length);
+	for (const path of CATALOG_PATHS_IN_REPO) {
+		if (catalogUrl.endsWith(path)) return catalogUrl.slice(0, catalogUrl.length - path.length);
 	}
 	try {
 		return new URL("./", catalogUrl).toString();

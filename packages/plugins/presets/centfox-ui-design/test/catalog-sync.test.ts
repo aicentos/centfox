@@ -176,7 +176,7 @@ describe("refreshDesignCatalog 的请求预算", () => {
 
 	it("首选源失败时回落到下一个源", async () => {
 		const { ctx, requests } = fakeCtx({
-			responses: [null, { ok: true, status: 200, body: catalogOf(["from-fallback"]) }],
+			responses: [null, null, { ok: true, status: 200, body: catalogOf(["from-fallback"]) }],
 		});
 		await refreshDesignCatalog(ctx, NOW);
 		expect(requests.map((request) => request.url)).toEqual([...DESIGN_CATALOG_SOURCES]);
@@ -270,20 +270,22 @@ describe("refreshDesignCatalog 的回退链", () => {
 });
 
 describe("源顺序", () => {
-	it("raw 排首位：jsDelivr 对 @main 的解析缓存 purge 不掉，最长会晚 12 小时", () => {
-		expect(DESIGN_CATALOG_SOURCES[0]).toContain("raw.githubusercontent.com");
-		expect(DESIGN_CATALOG_SOURCES[1]).toContain("cdn.jsdelivr.net");
+	it("自有镜像排首位，其次 raw，jsDelivr 兜底（对 @main 解析缓存 purge 不掉）", () => {
+		expect(DESIGN_CATALOG_SOURCES[0]).toContain("dl.centfox.aicentos.com");
+		expect(DESIGN_CATALOG_SOURCES[1]).toContain("raw.githubusercontent.com");
+		expect(DESIGN_CATALOG_SOURCES[2]).toContain("cdn.jsdelivr.net");
 	});
 });
 
 describe("repoRootUrl", () => {
 	it("剥掉清单自身的路径，得到仓库根", () => {
 		// 资源地址是相对仓库根的；直接拿清单地址当 base 会多出一段 .centfox/。
-		expect(repoRootUrl(DESIGN_CATALOG_SOURCES[0])).toBe(
-			"https://raw.githubusercontent.com/maomaochong-ai/centfox-design-system-templates/main/",
-		);
+		expect(repoRootUrl(DESIGN_CATALOG_SOURCES[0])).toBe("https://dl.centfox.aicentos.com/design-templates/");
 		expect(repoRootUrl(DESIGN_CATALOG_SOURCES[1])).toBe(
-			"https://cdn.jsdelivr.net/gh/maomaochong-ai/centfox-design-system-templates@main/",
+			"https://raw.githubusercontent.com/maomaochong-ai/astravia-design-system-templates/main/",
+		);
+		expect(repoRootUrl(DESIGN_CATALOG_SOURCES[2])).toBe(
+			"https://cdn.jsdelivr.net/gh/maomaochong-ai/astravia-design-system-templates@main/",
 		);
 	});
 
