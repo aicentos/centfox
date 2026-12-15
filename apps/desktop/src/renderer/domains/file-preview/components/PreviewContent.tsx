@@ -22,7 +22,7 @@ import {
 	matchMarketplacePreviewPlugin,
 	type MarketplacePreviewCandidate,
 	matchOfficialPreviewPlugin,
-	recommendedPluginFor,
+	previewPluginDiscoveryFor,
 	type RecommendedPreviewPlugin,
 	resolvePreviewRenderer,
 } from "../preview-registry";
@@ -49,7 +49,8 @@ export { PreviewThumbnail } from "./PreviewThumbnail";
  * （工具栏「打开方式」切换即时生效，不等 hooks 层重读 localStorage）；
  * 设为默认写 previewDefaultRenderersAtom → localStorage
  * `centfox.preview.default.<ext>`，usePreviewBodyModel 读同一约定。
- * 无候选且有推荐插件时出推荐条，一键跳插件市场（能力页发现区）。
+ * 无候选且格式可发现（已知专业格式或任意带扩展名/MIME 的未知格式）
+ * 时出动态推荐条，查官方源与市场后一键安装并打开。
  */
 export function PreviewBody({
 	item,
@@ -70,6 +71,14 @@ export function PreviewBody({
 				preferredRendererId: defaultRenderers[extension],
 			}),
 		[pluginPreviews, item.name, item.mime, defaultRenderers, extension],
+	);
+
+	// 无已装候选时才做动态发现：已知专业格式用预设标签/关键词，
+	// 任意未知格式（有扩展名或 MIME）同样查官方源+市场，不再依赖预设列表。
+	// memo 保证合成的发现目标引用稳定，不会因重渲染重复发起查询。
+	const discovery = useMemo(
+		() => (candidates.length === 0 ? previewPluginDiscoveryFor(item.name, item.mime) : null),
+		[candidates.length, item.name, item.mime],
 	);
 
 	// 本次打开的临时选择；换文件 / 换扩展名自动失效（key 不匹配即忽略）。
@@ -112,11 +121,10 @@ export function PreviewBody({
 		);
 	}
 
-	const recommended = candidates.length === 0 ? recommendedPluginFor(item.name, item.mime) : null;
-	if (recommended && !isPreviewSupported(item.name)) {
+	if (discovery && !isPreviewSupported(item.name)) {
 		return (
 			<div className="flex min-h-0 flex-1 flex-col">
-				<RecommendedPluginBar recommended={recommended} extension={extension} mime={item.mime} />
+				<RecommendedPluginBar recommended={discovery} extension={extension} mime={item.mime} />
 				<ReadonlyPreviewBody item={item} refreshNonce={refreshNonce} />
 			</div>
 		);

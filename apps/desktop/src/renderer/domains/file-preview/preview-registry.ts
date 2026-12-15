@@ -306,6 +306,52 @@ export function recommendedPluginFor(name: string, mime?: string): RecommendedPr
 	return RECOMMENDED_PREVIEW_PLUGINS.find((p) => p.extensions.includes(extension)) ?? null;
 }
 
+/** 无信息量的 MIME：查了也匹配不到声明，不值得发起动态查询。 */
+const GENERIC_MIME_TYPES = new Set([
+	"application/octet-stream",
+	"application/x-directory",
+	"inode/directory",
+	"text/directory",
+]);
+
+function meaningfulMime(mime?: string): string | null {
+	const normalized = mime?.split(";")[0]?.trim().toLowerCase() ?? "";
+	if (!/^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*$/.test(normalized)) return null;
+	return GENERIC_MIME_TYPES.has(normalized) ? null : normalized;
+}
+
+/**
+ * 动态插件发现目标：取消对预设推荐列表的依赖。
+ * 已知专业格式沿用预设（标签 + 市场关键词）；任意未知格式只要有
+ * 有意义的扩展名或 MIME，就合成发现目标去查官方源声明匹配 + 市场；
+ * 无扩展名且无有效 MIME、目录、Dockerfile/Makefile 等已知文本名
+ * 返回 null，避免无意义查询。本地已装分发与内置支持格式的拦截
+ * 由调用方（PreviewContent）先行处理。
+ */
+export function previewPluginDiscoveryFor(name: string, mime?: string): RecommendedPreviewPlugin | null {
+	const base = name.split(/[\\/]/).pop() ?? name;
+	if (!base || /[\\/]$/.test(name)) return null;
+	const lowerBase = base.toLowerCase();
+	if (lowerBase === "dockerfile" || lowerBase === "makefile") return null;
+	const rawMime = mime?.split(";")[0]?.trim().toLowerCase() ?? "";
+	// 明确是目录：即便名字带扩展名也不查；通用二进制则仍可按扩展名查。
+	if (rawMime !== "application/octet-stream" && GENERIC_MIME_TYPES.has(rawMime)) return null;
+	const mimeType = meaningfulMime(mime);
+	const recommended = recommendedPluginFor(name, mime);
+	if (recommended) return recommended;
+	const extension = extensionOf(name);
+	const meaningfulExtension = /^[a-z0-9][a-z0-9+-]*$/.test(extension) ? extension : "";
+	if (!meaningfulExtension && !mimeType) return null;
+	const label = meaningfulExtension ? `.${meaningfulExtension}` : (mimeType as string);
+	return {
+		extensions: meaningfulExtension ? [meaningfulExtension] : [],
+		labelZh: label,
+		labelEn: label,
+		kind: "unknown",
+		searchTerms: [meaningfulExtension, mimeType ?? ""].filter(Boolean),
+	};
+}
+
 /** 能力市场目录条目的最小形状（与 preload OpenMarketplaceAbility 对齐）。 */
 export interface MarketplacePreviewCandidate {
 	slug: string;
@@ -329,7 +375,8 @@ export function matchMarketplacePreviewPlugin(
 	recommended: RecommendedPreviewPlugin,
 	extension: string,
 ): MarketplacePreviewCandidate | null {
-	const terms = new Set([extension.toLowerCase(), ...recommended.searchTerms]);
+	// 空扩展名（仅 MIME 发现）不能进 terms："" 是任何字符串的子串，会误报匹配。
+	const terms = new Set([extension.toLowerCase(), ...recommended.searchTerms].filter((term) => term.length > 0));
 	const scored = abilities
 		.filter(
 			(a) =>
@@ -377,13 +424,13 @@ export function matchOfficialPreviewPlugin<T extends OfficialPreviewCandidate>(
 	mime?: string,
 ): T | null {
 	const ext = extension.toLowerCase().replace(/^\./, "");
-	const mimeLower = mime?.toLowerCase();
+	const mimeLower = mime?.split(";")[0]?.trim().toLowerCase();
 	return (
 		plugins.find(
 			(plugin) =>
 				plugin.permissions.includes("ui.slot.file-preview") &&
-				(plugin.capabilities.extensions.includes(ext) ||
-					(mimeLower !== undefined && plugin.capabilities.mimeTypes.includes(mimeLower))),
+				((ext.length > 0 && plugin.capabilities.extensions.includes(ext)) ||
+					(mimeLower !== undefined && mimeLower.length > 0 && plugin.capabilities.mimeTypes.includes(mimeLower))),
 		) ?? null
 	);
 }

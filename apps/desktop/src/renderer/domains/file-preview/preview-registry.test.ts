@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
 	identifyFile,
 	matchMarketplacePreviewPlugin,
+	matchOfficialPreviewPlugin,
 	PreviewContentCache,
+	previewPluginDiscoveryFor,
 	recommendedPluginFor,
 	resolvePreviewRenderer,
 } from "./preview-registry";
@@ -94,6 +96,75 @@ describe("recommendedPluginFor + dynamic marketplace matching", () => {
 		const cad = recommendedPluginFor("a.dwg");
 		if (!cad) throw new Error("expected cad recommendation");
 		expect(matchMarketplacePreviewPlugin(abilities, cad, "dwg")).toBeNull();
+	});
+});
+
+describe("previewPluginDiscoveryFor 未知格式发现", () => {
+	it("未知扩展名合成发现目标，不依赖预设列表", () => {
+		const discovery = previewPluginDiscoveryFor("drawing.xyz123");
+		expect(discovery).toMatchObject({
+			extensions: ["xyz123"],
+			labelZh: ".xyz123",
+			labelEn: ".xyz123",
+			kind: "unknown",
+		});
+		expect(discovery?.searchTerms).toContain("xyz123");
+	});
+
+	it("无扩展名但有 MIME 时按 MIME 发现", () => {
+		const discovery = previewPluginDiscoveryFor("blob", "application/x-xyz123");
+		expect(discovery?.extensions).toEqual([]);
+		expect(discovery?.labelEn).toBe("application/x-xyz123");
+		expect(discovery?.searchTerms).toContain("application/x-xyz123");
+	});
+
+	it("已知专业格式沿用预设标签与关键词", () => {
+		expect(previewPluginDiscoveryFor("a.glb")).toBe(recommendedPluginFor("a.glb"));
+		expect(previewPluginDiscoveryFor("a.dwg")?.labelZh).toBe("CAD 图纸预览");
+	});
+
+	it("无扩展名无有效 MIME / 目录 / 已知文本名不发起无意义查询", () => {
+		expect(previewPluginDiscoveryFor("README")).toBeNull();
+		expect(previewPluginDiscoveryFor("blob", "application/octet-stream")).toBeNull();
+		expect(previewPluginDiscoveryFor("folder", "inode/directory")).toBeNull();
+		expect(previewPluginDiscoveryFor("folder.xyz123", "inode/directory")).toBeNull();
+		expect(previewPluginDiscoveryFor("Dockerfile")).toBeNull();
+		expect(previewPluginDiscoveryFor("Makefile")).toBeNull();
+		expect(previewPluginDiscoveryFor(".gitignore")).toBeNull();
+	});
+
+	it("未知格式可匹配官方源声明与市场标签，未匹配为 null", () => {
+		const official = [
+			{
+				id: "xyz-viewer",
+				name: { zh: "XYZ 预览", en: "XYZ Viewer" },
+				permissions: ["ui.slot.file-preview"],
+				capabilities: { extensions: ["xyz123"], mimeTypes: ["application/x-xyz123"] },
+				installedVersion: null,
+			},
+		];
+		expect(matchOfficialPreviewPlugin(official, "xyz123")?.id).toBe("xyz-viewer");
+		expect(matchOfficialPreviewPlugin(official, "", "application/x-xyz123")?.id).toBe("xyz-viewer");
+		expect(matchOfficialPreviewPlugin(official, "nope999")).toBeNull();
+
+		const discovery = previewPluginDiscoveryFor("drawing.xyz123");
+		if (!discovery) throw new Error("expected discovery");
+		const abilities = [
+			{
+				slug: "xyz-viewer",
+				type: "plugin",
+				name: "XYZ Viewer",
+				description: "Preview xyz123 files",
+				tags: ["xyz123"],
+				config: { permissions: ["ui.slot.file-preview"] },
+			},
+		];
+		expect(matchMarketplacePreviewPlugin(abilities, discovery, "xyz123")?.slug).toBe("xyz-viewer");
+		expect(matchMarketplacePreviewPlugin([], discovery, "xyz123")).toBeNull();
+		// 仅 MIME 发现（空扩展名）不得因空字符串子串误报市场匹配。
+		const mimeOnly = previewPluginDiscoveryFor("blob", "application/x-unknown999");
+		if (!mimeOnly) throw new Error("expected mime discovery");
+		expect(matchMarketplacePreviewPlugin(abilities, mimeOnly, "")).toBeNull();
 	});
 });
 

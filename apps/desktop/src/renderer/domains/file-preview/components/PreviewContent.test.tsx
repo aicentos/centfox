@@ -37,10 +37,10 @@ function renderer(pluginId: string, label: string, priority = 0): RegisteredFile
 	};
 }
 
-function renderPreview(store: ReturnType<typeof createStore>, name = "data.csv") {
+function renderPreview(store: ReturnType<typeof createStore>, name = "data.csv", mime?: string) {
 	return render(
 		<Provider store={store}>
-			<PreviewBody item={{ name, path: `/tmp/${name}` }} />
+			<PreviewBody item={{ name, path: `/tmp/${name}`, mime }} />
 		</Provider>,
 	);
 }
@@ -157,5 +157,68 @@ describe("PreviewBody 动态推荐插件", () => {
 		expect(mocks.grantPermissions).toHaveBeenCalledWith("model3d-viewer", ["ui.slot.file-preview"]);
 		expect(mocks.setEnabled).toHaveBeenCalledWith("model3d-viewer", true);
 		expect(mocks.reload).toHaveBeenCalledWith("model3d-viewer");
+	});
+
+	it("未知扩展名触发官方源+市场查询，catalog 声明匹配时推荐安装", async () => {
+		const user = userEvent.setup();
+		const centfox = (window as unknown as { centfox: Record<string, unknown> }).centfox;
+		const listOfficialPlugins = vi.fn(async () => ({
+			plugins: [
+				{
+					id: "xyz-viewer",
+					name: { zh: "XYZ 预览", en: "XYZ Viewer" },
+					permissions: ["ui.slot.file-preview"],
+					capabilities: { extensions: ["xyz123"], mimeTypes: [] },
+					installedVersion: null,
+				},
+			],
+		}));
+		const listOpenMarketplaces = vi.fn(async () => ({ abilities: [] }));
+		const installOfficialPlugin = vi.fn(async () => ({ id: "xyz-viewer", version: "1.0.0" }));
+		const grantPermissions = vi.fn(async () => ({}));
+		const setEnabled = vi.fn(async () => {});
+		const reload = vi.fn(async () => ({}));
+		centfox.abilities = { listOfficialPlugins, listOpenMarketplaces, installOfficialPlugin };
+		centfox.plugins = { grantPermissions, setEnabled, reload };
+		const store = createStore();
+		store.set(pluginFilePreviewsAtom, []);
+		renderPreview(store, "drawing.xyz123");
+		const button = await screen.findByRole("button", { name: /previewPluginInstallAndOpen/ });
+		expect(listOfficialPlugins).toHaveBeenCalled();
+		expect(listOpenMarketplaces).toHaveBeenCalled();
+		expect(screen.getByText(/previewPluginAvailable:XYZ 预览,\.xyz123/)).toBeTruthy();
+		await user.click(button);
+		expect(installOfficialPlugin).toHaveBeenCalledWith("xyz-viewer");
+		expect(grantPermissions).toHaveBeenCalledWith("xyz-viewer", ["ui.slot.file-preview"]);
+		expect(setEnabled).toHaveBeenCalledWith("xyz-viewer", true);
+		expect(reload).toHaveBeenCalledWith("xyz-viewer");
+	});
+
+	it("未知扩展名两边都未匹配时诚实提示暂不支持", async () => {
+		const centfox = (window as unknown as { centfox: Record<string, unknown> }).centfox;
+		const listOfficialPlugins = vi.fn(async () => ({ plugins: [] }));
+		const listOpenMarketplaces = vi.fn(async () => ({ abilities: [] }));
+		centfox.abilities = { listOfficialPlugins, listOpenMarketplaces };
+		const store = createStore();
+		store.set(pluginFilePreviewsAtom, []);
+		renderPreview(store, "drawing.xyz123");
+		expect((await screen.findAllByText(/fileEditor\.previewPluginUnavailable/)).length).toBeGreaterThan(0);
+		expect(listOfficialPlugins).toHaveBeenCalled();
+		expect(listOpenMarketplaces).toHaveBeenCalled();
+		expect(screen.queryByRole("button", { name: /previewPluginInstallAndOpen/ })).toBeNull();
+	});
+
+	it("无扩展名且无 MIME 时不发起动态查询", async () => {
+		const centfox = (window as unknown as { centfox: Record<string, unknown> }).centfox;
+		const listOfficialPlugins = vi.fn(async () => ({ plugins: [] }));
+		const listOpenMarketplaces = vi.fn(async () => ({ abilities: [] }));
+		centfox.abilities = { listOfficialPlugins, listOpenMarketplaces };
+		const store = createStore();
+		store.set(pluginFilePreviewsAtom, []);
+		renderPreview(store, "README");
+		// 给 effect 一个机会跑完，确认确实没有查询而非还没查。
+		await screen.findByText(/fileEditor\.unsupported/);
+		expect(listOfficialPlugins).not.toHaveBeenCalled();
+		expect(listOpenMarketplaces).not.toHaveBeenCalled();
 	});
 });

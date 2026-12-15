@@ -15,6 +15,25 @@ const CATALOG_TTL_MS = 6 * 60 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 15_000;
 const MAX_PACKAGE_BYTES = 512 * 1024 * 1024;
 
+/**
+ * GitHub API 渠道专用头：contents 接口默认返回 base64 JSON，
+ * raw Accept 头让它直接返回文件字节（catalog JSON 与 .centfoxpkg 通用）。
+ * 非 api.github.com 地址不加，避免把 API 头漏给 CDN/raw/Release。
+ */
+export function githubApiHeaders(url: string): Record<string, string> | undefined {
+	let hostname: string;
+	try {
+		hostname = new URL(url).hostname;
+	} catch {
+		return undefined;
+	}
+	if (hostname !== "api.github.com") return undefined;
+	return {
+		Accept: "application/vnd.github.raw+json",
+		"X-GitHub-Api-Version": "2022-11-28",
+	};
+}
+
 export interface OfficialPluginSourceDeps {
 	fetchFn?: typeof fetch;
 	cacheDir?: string;
@@ -33,8 +52,8 @@ interface CachedCatalog {
 }
 
 /**
- * 官方可选插件源（centfox-plugins）：catalog 双源拉取（jsDelivr 主、raw 备）、
- * 本地缓存降级；包下载双源 + sha256 校验后走既有插件安装管线。
+ * 官方可选插件源（centfox-plugins）：catalog 三渠道拉取（jsDelivr 主、raw 备、GitHub API 兜底）、
+ * 本地缓存降级；包下载多源 + sha256 校验后走既有插件安装管线。
  * 缓存只存可重建的 catalog 快照（ApplicationCacheService 独立 namespace）。
  */
 export class OfficialPluginSourceService {
@@ -112,12 +131,15 @@ export class OfficialPluginSourceService {
 	}
 
 	private async fetchJson(url: string): Promise<unknown> {
-		const response = await this.fetchFn(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+		const response = await this.fetchFn(url, {
+			signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+			headers: githubApiHeaders(url),
+		});
 		if (!response.ok) throw new Error(`catalog fetch failed: ${response.status} ${url}`);
 		return response.json();
 	}
 
-	/** 双源拉取 catalog；TTL 内用缓存，网络全失败时降级到过期缓存，无缓存才抛错。 */
+	/** 三渠道依次拉取 catalog；TTL 内用缓存，网络全失败时降级到过期缓存，无缓存才抛错。 */
 	async list(force = false): Promise<OfficialPluginCatalog> {
 		const cached = await this.readCache();
 		if (!force && cached && this.now() - cached.fetchedAt < CATALOG_TTL_MS) {
@@ -141,7 +163,7 @@ export class OfficialPluginSourceService {
 		throw lastError instanceof Error ? lastError : new Error("official plugin catalog unavailable");
 	}
 
-	/** 下载（双源依次尝试）+ sha256 校验 + 安装；version 缺省 latest，可传历史版本回滚。 */
+	/** 下载（多源依次尝试）+ sha256 校验 + 安装；version 缺省 latest，可传历史版本回滚。 */
 	async install(id: string, version?: string): Promise<{ id: string; version: string }> {
 		const catalog = await this.list(false);
 		const plugin = catalog.plugins.find((p) => p.id === id);
@@ -151,7 +173,10 @@ export class OfficialPluginSourceService {
 		let lastError: unknown = null;
 		for (const url of officialPluginDownloadUrls(target)) {
 			try {
-				const response = await this.fetchFn(url, { signal: AbortSignal.timeout(120_000) });
+				const response = await this.fetchFn(url, {
+					signal: AbortSignal.timeout(120_000),
+					headers: githubApiHeaders(url),
+				});
 				if (!response.ok) throw new Error(`download failed: ${response.status} ${url}`);
 				const buffer = Buffer.from(await response.arrayBuffer());
 				if (buffer.length > MAX_PACKAGE_BYTES) throw new Error("plugin package exceeds size limit");
