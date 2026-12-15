@@ -1,0 +1,68 @@
+---
+title: "One Key for Every Major Model: Connecting Aicentos to Centfox"
+description: A complete Aicentos-to-Centfox tutorial — one API key for both Claude and OpenAI protocol presets, embedded one-click key import, and batch model testing and enabling for your desktop Agent.
+---
+
+<Takeaways>
+  <li>One Aicentos key works for both Claude and OpenAI formats</li>
+  <li>Embedded aicentos.com one-click import, no copy-paste</li>
+  <li>Batch-test and batch-enable models, then start working</li>
+</Takeaways>
+
+The annoying part of a desktop Agent is rarely the prompting; it is model setup. Every provider means another account, another key, another Base URL, and one misplaced `/v1` breaks everything. Centfox collapses this into a single path: get one Aicentos key, import it, batch-test and enable models, and start. This tutorial walks that path using the features as they ship.
+
+## Dual-protocol presets: one key, two formats
+
+In Centfox preset providers, the two Aicentos presets come first. They differ only in protocol format and share the same key:
+
+<Plate no="01" title="Aicentos dual-protocol presets">
+
+| Preset | Protocol format | Base URL |
+| --- | --- | --- |
+| Aicentos Claude | Claude format | `https://aicentos.com` (no `/v1`) |
+| Aicentos | OpenAI format | `https://aicentos.com/v1` |
+
+</Plate>
+
+One rule keeps you out of trouble: **the Claude format has no `/v1`; the OpenAI format has `/v1`**. Pick the preset that matches the models and toolchain you want, or add both — they share one key, and the model list is pulled automatically from what your account can actually use, with no manual model IDs to register.
+
+## Import the key: one click, or paste it yourself
+
+<Steps>
+  <Step>
+    ### Get a key
+
+    Create an API key on [aicentos.com](https://aicentos.com). If you do not have Centfox yet, install the desktop app from the [download page](https://centfox.aicentos.com/download) first.
+  </Step>
+  <Step>
+    ### One-click import
+
+    Centfox embeds the aicentos.com site. Sign in there and use one-click import: the key is written straight into your model configuration, you choose which protocol format to import, and the import always adds a new entry instead of overwriting providers you already configured. Whichever protocol actually has models is the one that gets saved.
+  </Step>
+  <Step>
+    ### Or add it manually
+
+    Open **Settings → Model configuration**, choose **Aicentos Claude** or **Aicentos** from the preset providers, and paste the same key. Centfox pulls the model list your account can use automatically.
+  </Step>
+</Steps>
+
+## Batch-test and enable models
+
+Importing a key is only step one; models still need to prove they work. Centfox can batch-test a provider's models in one run, so you can see at a glance which ones respond, then batch-enable the ones that pass and set your most-used model as the default. New sessions can then pick a working model immediately, with no trial and error per model. If a model is temporarily unavailable later, switch to another enabled one instead of reconfiguring anything.
+
+<Checklist title="Before your first task">
+  <li>At least one model is enabled and set as the default.</li>
+  <li>A new session can select that model and complete a short message.</li>
+  <li>The Base URL rule is right: Claude format `https://aicentos.com`, OpenAI format `https://aicentos.com/v1`.</li>
+  <li>The key lives only in the credential settings, never in prompts, project files, or issue reports.</li>
+</Checklist>
+
+## When something fails
+
+If models do not load or tests fail, check three things first: whether the key is valid, whether the chosen protocol matches the model, and whether the `/v1` in the Base URL is the right way round. See [Configure models](/product/models/) for full provider setup and verification, and the [quick start](/getting-started/) for the complete first-run flow. Once models are ready, the [Centfox Web guide](/guides/centfox-web-remote-control/) shows how to drive the Agent away from your desk; if you are still choosing a tool, start with [how to choose a desktop Agent](/guides/centfox-vs-cursor-claude-code/).
+
+<Continue>
+  <ContinueLink href="/product/models/" title="Configure models" description="Preset and custom providers, thinking levels, and verification." />
+  <ContinueLink href="/getting-started/first-task/" title="Run your first task" description="Pick a working directory and submit a verifiable task." />
+  <ContinueLink href="/guides/centfox-web-remote-control/" title="Drive your desktop Agent from a browser" description="Take over sessions anywhere with Centfox Web." />
+</Continue>

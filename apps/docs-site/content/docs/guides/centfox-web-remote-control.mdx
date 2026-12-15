@@ -1,0 +1,62 @@
+---
+title: 浏览器远程操控桌面 Agent：Centfox Web 使用指南
+description: Centfox Web 远程控制指南：在浏览器打开 app.centfox.aicentos.com，用连接码配对或一键授权链接连接桌面 Agent，远程查看会话、只读预览文件、操作远程桌面并发送附件。
+---
+
+<Takeaways>
+  <li>浏览器打开 app.centfox.aicentos.com 即可接管桌面会话</li>
+  <li>连接码配对与一键授权链接，两种方式连上你的电脑</li>
+  <li>文件只读预览、远程桌面、附件、PWA，离开工位不断线</li>
+</Takeaways>
+
+长任务跑到一半要出门，是桌面 Agent 最常见的尴尬：活在电脑上，人却不在电脑前。Centfox Web 就是为这个场景准备的——它把桌面端的会话搬进浏览器，你在任何一台能打开网页的设备上，都能查看进度、继续追问、回答 Agent 的提问，甚至直接操作远程桌面。本文按真实功能走一遍连接与使用流程。
+
+## 连接你的电脑
+
+前提是桌面端正在运行。还没有安装的话，先到[下载页](https://centfox.aicentos.com/download)装好 Centfox，并按[快速开始](/getting-started/)配好模型；Web 端操控的是这台电脑上的 Agent，电脑离线时自然无从连接。
+
+<Steps>
+  <Step>
+    ### 打开 Web 端
+
+    在浏览器访问 [app.centfox.aicentos.com](https://app.centfox.aicentos.com)，进入配对界面。
+  </Step>
+  <Step>
+    ### 连接码配对
+
+    在桌面端打开远程连接设置，拿到连接码，在 Web 端输入完成配对。配对材料只交给自己的浏览器，不要发到聊天或截图里。
+  </Step>
+  <Step>
+    ### 或一键授权链接
+
+    桌面端也可以生成一键授权链接，在浏览器打开链接即可完成授权连接，省去手输连接码，适合在自己的设备间快速接通。
+  </Step>
+  <Step>
+    ### 确认会话列表
+
+    连接成功后，Web 端会列出桌面端的项目与会话，包括正在跑的任务。能拉到会话列表、能新建会话，才算真正接通。
+  </Step>
+</Steps>
+
+## 在浏览器里能做什么
+
+连接之后，Web 端不是只读看板，而是完整的遥控器：你可以继续追问、回答 Agent 弹出的提问、新建会话；可以发送附件，把图片或文件交给桌面上的 Agent 处理；项目文件支持只读预览，先看清文件内容再决定下一步指令，不用为了瞄一眼产物跑回工位。需要图形界面时，还可以打开远程桌面，直接查看并操作电脑屏幕，处理那些必须点按钮的环节。
+
+Web 端支持 PWA，可以把 [app.centfox.aicentos.com](https://app.centfox.aicentos.com) 添加到手机或电脑的主屏幕，像原生应用一样一键打开。手机场景的另一种选择是原生移动端配对，见[远程连接与移动端](/product/remote-control/)；两者操控的都是同一台电脑上的会话，按习惯选即可。
+
+<Checklist title="出门前确认">
+  <li>桌面端 Centfox 保持运行，电脑没有休眠或关机。</li>
+  <li>已用连接码或一键授权链接完成配对，并实际拉到过会话列表。</li>
+  <li>只保留一个 Web 标签页连接同一台电脑，避免多个标签互相顶替。</li>
+  <li>连接码与授权链接没有发给任何人，也没有留在截图里。</li>
+</Checklist>
+
+## 连不上时先查什么
+
+先看桌面端是否还在运行、电脑是否休眠；再确认连接码没有过期，过期就重新生成，不要复用旧码；如果会话列表拉取超时，关掉多余的 Web 标签页，只留一个重新连接。模型本身的问题（Key、协议、Base URL）则回到[配置模型](/product/models/)排查，或看[一把 Key 跑遍所有大模型](/guides/aicentos-one-key/)的接入路径。更多产品信息见 [Centfox 官网](https://centfox.aicentos.com)。
+
+<Continue>
+  <ContinueLink href="/product/remote-control/" title="远程连接与移动端" description="手机扫码或连接码配对，继续会话并操作桌面。" />
+  <ContinueLink href="/guides/aicentos-one-key/" title="一把 Key 跑遍所有大模型" description="Aicentos 双协议预置与一键导入 Key 教程。" />
+  <ContinueLink href="/troubleshooting/" title="故障排查" description="连接、模型与其他常见问题的排查表。" />
+</Continue>
