@@ -27,6 +27,15 @@ export interface TurnCredentialsBody {
 	readonly iceServers: IceServer[];
 	readonly expiresAt?: number;
 	readonly error?: string;
+	/** 上游 CF 状态码（仅诊断用，不含任何凭据/响应体）。 */
+	readonly upstreamStatus?: number;
+}
+
+/** 上游失败时携带状态码，502 响应透出便于区分 401（secret 不对）/404（key id 不对）/5xx。 */
+class TurnUpstreamError extends Error {
+	constructor(readonly upstreamStatus: number) {
+		super(`cloudflare turn credentials ${upstreamStatus}`);
+	}
 }
 
 const CREDENTIAL_TTL_SECONDS = 3_600;
@@ -38,8 +47,14 @@ let cache: { body: TurnCredentialsBody; expiresAt: number } | undefined;
 let inflight: Promise<TurnCredentialsBody> | undefined;
 const rateBuckets = new Map<string, { windowStart: number; count: number }>();
 
+/** secret 粘贴时常带首尾空格/换行，CF 会直接 401；统一 trim 后再用。 */
+function trimmed(value: string | undefined): string | undefined {
+	const result = value?.trim();
+	return result ? result : undefined;
+}
+
 export function turnConfigured(env: TurnEnv): boolean {
-	return Boolean(env.TURN_KEY_ID && (env.TURN_API_TOKEN ?? env.TURN_KEY_API_TOKEN));
+	return Boolean(trimmed(env.TURN_KEY_ID) && (trimmed(env.TURN_API_TOKEN) ?? trimmed(env.TURN_KEY_API_TOKEN)));
 }
 
 function rateLimited(request: Request, now: number): boolean {
@@ -76,18 +91,18 @@ function parseCloudflareIceServers(value: unknown): IceServer[] {
 }
 
 async function generateCredentials(env: TurnEnv, fetchImpl: typeof fetch): Promise<TurnCredentialsBody> {
-	const token = env.TURN_API_TOKEN ?? env.TURN_KEY_API_TOKEN;
+	const token = trimmed(env.TURN_API_TOKEN) ?? trimmed(env.TURN_KEY_API_TOKEN);
 	const response = await fetchImpl(
-		`https://rtc.live.cloudflare.com/v1/turn/keys/${env.TURN_KEY_ID}/credentials/generate-ice-servers`,
+		`https://rtc.live.cloudflare.com/v1/turn/keys/${trimmed(env.TURN_KEY_ID)}/credentials/generate-ice-servers`,
 		{
 			method: "POST",
 			headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
 			body: JSON.stringify({ ttl: CREDENTIAL_TTL_SECONDS }),
 		},
 	);
-	if (!response.ok) throw new Error(`cloudflare turn credentials ${response.status}`);
+	if (!response.ok) throw new TurnUpstreamError(response.status);
 	const iceServers = parseCloudflareIceServers(await response.json());
-	if (iceServers.length === 0) throw new Error("cloudflare turn credentials empty");
+	if (iceServers.length === 0) throw new TurnUpstreamError(response.status);
 	return { configured: true, iceServers, expiresAt: Date.now() + CREDENTIAL_TTL_SECONDS * 1_000 };
 }
 
@@ -118,10 +133,18 @@ export async function handleTurnCredentials(
 		});
 	try {
 		return { status: 200, body: await inflight };
-	} catch {
+	} catch (error) {
 		// 上游失败不缓存，客户端降级直连；旧缓存若还在有效期内优先给旧的。
 		if (cache && cache.expiresAt > now) return { status: 200, body: cache.body };
-		return { status: 502, body: { configured: true, iceServers: [], error: "turn_unavailable" } };
+		return {
+			status: 502,
+			body: {
+				configured: true,
+				iceServers: [],
+				error: "turn_unavailable",
+				...(error instanceof TurnUpstreamError ? { upstreamStatus: error.upstreamStatus } : {}),
+			},
+		};
 	}
 }
 
