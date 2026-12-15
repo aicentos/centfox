@@ -49,12 +49,29 @@ export type PreviewFileKind =
 	| "unknown";
 
 const MIME_BY_EXTENSION: Record<string, string> = {
-	png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif",
-	webp: "image/webp", ico: "image/x-icon", svg: "image/svg+xml", bmp: "image/bmp",
-	avif: "image/avif", tif: "image/tiff", tiff: "image/tiff",
-	mp3: "audio/mpeg", wav: "audio/wav", ogg: "audio/ogg", flac: "audio/flac",
-	m4a: "audio/mp4", aac: "audio/aac", opus: "audio/ogg",
-	mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime", m4v: "video/x-m4v", ogv: "video/ogg",
+	png: "image/png",
+	jpg: "image/jpeg",
+	jpeg: "image/jpeg",
+	gif: "image/gif",
+	webp: "image/webp",
+	ico: "image/x-icon",
+	svg: "image/svg+xml",
+	bmp: "image/bmp",
+	avif: "image/avif",
+	tif: "image/tiff",
+	tiff: "image/tiff",
+	mp3: "audio/mpeg",
+	wav: "audio/wav",
+	ogg: "audio/ogg",
+	flac: "audio/flac",
+	m4a: "audio/mp4",
+	aac: "audio/aac",
+	opus: "audio/ogg",
+	mp4: "video/mp4",
+	webm: "video/webm",
+	mov: "video/quicktime",
+	m4v: "video/x-m4v",
+	ogv: "video/ogg",
 	pdf: "application/pdf",
 	doc: "application/msword",
 	docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -65,18 +82,40 @@ const MIME_BY_EXTENSION: Record<string, string> = {
 	ods: "application/vnd.oasis.opendocument.spreadsheet",
 	ppt: "application/vnd.ms-powerpoint",
 	pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-	csv: "text/csv", tsv: "text/tab-separated-values",
-	html: "text/html", htm: "text/html", xml: "application/xml",
-	json: "application/json", jsonc: "application/json", md: "text/markdown",
-	md_x: "text/markdown", mdx: "text/markdown", txt: "text/plain", log: "text/plain",
-	zip: "application/zip", jar: "application/java-archive", apk: "application/vnd.android.package-archive",
-	tar: "application/x-tar", gz: "application/gzip", "7z": "application/x-7z-compressed", rar: "application/vnd.rar",
-	ipynb: "application/x-ipynb+json", epub: "application/epub+zip",
-	sqlite: "application/vnd.sqlite3", db: "application/vnd.sqlite3",
+	csv: "text/csv",
+	tsv: "text/tab-separated-values",
+	html: "text/html",
+	htm: "text/html",
+	xml: "application/xml",
+	json: "application/json",
+	jsonc: "application/json",
+	md: "text/markdown",
+	md_x: "text/markdown",
+	mdx: "text/markdown",
+	txt: "text/plain",
+	log: "text/plain",
+	zip: "application/zip",
+	jar: "application/java-archive",
+	apk: "application/vnd.android.package-archive",
+	tar: "application/x-tar",
+	gz: "application/gzip",
+	"7z": "application/x-7z-compressed",
+	rar: "application/vnd.rar",
+	ipynb: "application/x-ipynb+json",
+	epub: "application/epub+zip",
+	sqlite: "application/vnd.sqlite3",
+	db: "application/vnd.sqlite3",
 	psd: "image/vnd.adobe.photoshop",
-	glb: "model/gltf-binary", gltf: "model/gltf+json", obj: "model/obj", stl: "model/stl",
-	dwg: "image/vnd.dwg", dxf: "image/vnd.dxf", step: "model/step", stp: "model/step",
-	mermaid: "text/vnd.mermaid", mmd: "text/vnd.mermaid",
+	glb: "model/gltf-binary",
+	gltf: "model/gltf+json",
+	obj: "model/obj",
+	stl: "model/stl",
+	dwg: "image/vnd.dwg",
+	dxf: "image/vnd.dxf",
+	step: "model/step",
+	stp: "model/step",
+	mermaid: "text/vnd.mermaid",
+	mmd: "text/vnd.mermaid",
 };
 
 const KIND_BY_EXTENSION: Record<string, PreviewFileKind> = {};
@@ -164,9 +203,7 @@ export function resolvePreviewRenderer<T extends PreviewRendererCandidate>(
 			const byExtension = candidate.extensions.some(
 				(ext) => ext.trim().toLowerCase().replace(/^\./, "") === identified.extension,
 			);
-			const byMime = (candidate.mimeTypes ?? []).some((pattern) =>
-				mimeMatches(pattern, identified.mime),
-			);
+			const byMime = (candidate.mimeTypes ?? []).some((pattern) => mimeMatches(pattern, identified.mime));
 			if (!byExtension && !byMime) return null;
 			return { candidate, index, byMime, priority: candidate.priority ?? 0 };
 		})
@@ -179,9 +216,7 @@ export function resolvePreviewRenderer<T extends PreviewRendererCandidate>(
 		.map((entry) => entry.candidate);
 
 	const preferred = options.preferredRendererId
-		? matched.find(
-				(c) => c.pluginId === options.preferredRendererId || c.id === options.preferredRendererId,
-			)
+		? matched.find((c) => c.pluginId === options.preferredRendererId || c.id === options.preferredRendererId)
 		: undefined;
 	return { selected: preferred ?? matched[0] ?? null, candidates: matched, identified };
 }
@@ -197,13 +232,49 @@ export interface RecommendedPreviewPlugin {
 
 export const RECOMMENDED_PREVIEW_PLUGINS: RecommendedPreviewPlugin[] = [
 	{ extensions: ["dwg", "dxf"], pluginId: "cad-viewer", labelZh: "CAD 图纸预览", labelEn: "CAD viewer", kind: "cad" },
-	{ extensions: ["step", "stp", "iges", "igs"], pluginId: "cad-viewer", labelZh: "CAD 模型预览", labelEn: "CAD model viewer", kind: "cad" },
-	{ extensions: ["glb", "gltf", "obj", "stl", "fbx", "ply"], pluginId: "model3d-viewer", labelZh: "3D 模型预览", labelEn: "3D model viewer", kind: "model3d" },
+	{
+		extensions: ["step", "stp", "iges", "igs"],
+		pluginId: "cad-viewer",
+		labelZh: "CAD 模型预览",
+		labelEn: "CAD model viewer",
+		kind: "cad",
+	},
+	{
+		extensions: ["glb", "gltf", "obj", "stl", "fbx", "ply"],
+		pluginId: "model3d-viewer",
+		labelZh: "3D 模型预览",
+		labelEn: "3D model viewer",
+		kind: "model3d",
+	},
 	{ extensions: ["psd"], pluginId: "psd-viewer", labelZh: "PSD 预览", labelEn: "PSD viewer", kind: "design" },
-	{ extensions: ["sqlite", "sqlite3", "db"], pluginId: "sqlite-viewer", labelZh: "SQLite 数据库预览", labelEn: "SQLite viewer", kind: "database" },
-	{ extensions: ["epub", "mobi"], pluginId: "epub-viewer", labelZh: "电子书预览", labelEn: "E-book viewer", kind: "ebook" },
-	{ extensions: ["parquet", "avro"], pluginId: "dataframe-viewer", labelZh: "数据文件预览", labelEn: "Data file viewer", kind: "data" },
-	{ extensions: ["tar", "tgz", "gz", "7z", "rar", "bz2", "xz"], pluginId: "archive-viewer", labelZh: "压缩包预览", labelEn: "Archive viewer", kind: "archive" },
+	{
+		extensions: ["sqlite", "sqlite3", "db"],
+		pluginId: "sqlite-viewer",
+		labelZh: "SQLite 数据库预览",
+		labelEn: "SQLite viewer",
+		kind: "database",
+	},
+	{
+		extensions: ["epub", "mobi"],
+		pluginId: "epub-viewer",
+		labelZh: "电子书预览",
+		labelEn: "E-book viewer",
+		kind: "ebook",
+	},
+	{
+		extensions: ["parquet", "avro"],
+		pluginId: "dataframe-viewer",
+		labelZh: "数据文件预览",
+		labelEn: "Data file viewer",
+		kind: "data",
+	},
+	{
+		extensions: ["tar", "tgz", "gz", "7z", "rar", "bz2", "xz"],
+		pluginId: "archive-viewer",
+		labelZh: "压缩包预览",
+		labelEn: "Archive viewer",
+		kind: "archive",
+	},
 ];
 
 export function recommendedPluginFor(name: string, mime?: string): RecommendedPreviewPlugin | null {

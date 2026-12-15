@@ -327,8 +327,7 @@ export function createPluginUiApi({
 		if (extensions.length === 0) {
 			throw new Error("File preview must declare at least one extension");
 		}
-		const hasComponent =
-			typeof contribution.component === "function" || typeof contribution.component === "object";
+		const hasComponent = typeof contribution.component === "function" || typeof contribution.component === "object";
 		if (!hasComponent && typeof contribution.loadComponent !== "function") {
 			throw new Error("File preview component is invalid");
 		}
