@@ -36,32 +36,57 @@ export function PairingView({ t, onPaired, initialPair }: PairingViewProps) {
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState<string | undefined>();
 
-	async function submit(event: FormEvent) {
-		event.preventDefault();
-		if (busy) return;
+	const busyRef = useRef(false);
+	// 旧邀请领取中又来新链接：先记下，当前请求结束后立刻领新的，
+	// 不能让新邀请被 busy 吞掉、表单停在已过期的旧码上。
+	const pendingPairRef = useRef<PairHashParams | undefined>(undefined);
+
+	async function claim(claimInvite: () => ReturnType<typeof claimInviteCode>) {
+		if (busyRef.current) return;
+		busyRef.current = true;
 		setBusy(true);
 		setError(undefined);
 		try {
-			const invite =
-				mode === "code"
-					? await claimInviteCode({ code, password })
-					: await claimPastedText({ text: pasted });
+			const invite = await claimInvite();
 			onPaired(deviceFromInvite(invite, { remember }));
 		} catch (caught) {
 			const key = caught instanceof PairingError ? ERROR_KEYS[caught.code] : undefined;
 			setError(key ? t[key] : t.errGeneric);
 		} finally {
+			busyRef.current = false;
 			setBusy(false);
+			const pending = pendingPairRef.current;
+			pendingPairRef.current = undefined;
+			if (pending) void claim(() => claimInviteCode(pending));
 		}
 	}
 
-	const autoSubmitted = useRef(false);
+	async function submit(event: FormEvent) {
+		event.preventDefault();
+		await claim(() =>
+			mode === "code" ? claimInviteCode({ code, password }) : claimPastedText({ text: pasted }),
+		);
+	}
+
+	const autoSubmittedKey = useRef<string | undefined>(undefined);
 	useEffect(() => {
-		if (!initialPair || autoSubmitted.current) return;
-		autoSubmitted.current = true;
-		void submit({ preventDefault: () => undefined } as FormEvent);
-		// 只在挂载时自动领取一次；失败后表单已预填，用户可改后手动重试。
-	}, []);
+		if (!initialPair) return;
+		const key = `${initialPair.code}:${initialPair.password}`;
+		if (autoSubmittedKey.current === key) return;
+		autoSubmittedKey.current = key;
+		// 新邀请覆盖表单旧值与旧错误并自动领取；同一邀请只自动领一次，
+		// 失败后表单预填新码，用户可改后手动重试。
+		setMode("code");
+		setCode(initialPair.code);
+		setPassword(initialPair.password);
+		setError(undefined);
+		if (busyRef.current) {
+			pendingPairRef.current = initialPair;
+		} else {
+			void claim(() => claimInviteCode(initialPair));
+		}
+		// claim 读的是当次渲染的 remember/t；新邀请到达时以最新渲染为准即可。
+	}, [initialPair]);
 
 	const steps = [
 		{ title: t.pairStep1Title, body: t.pairStep1Body },

@@ -16,6 +16,7 @@ import {
 	type FetchLike,
 	PairingError,
 	parsePairHash,
+	subscribePairHash,
 } from "../src/lib/pairing";
 
 const desktopIdentity = generateIdentityKeyPair();
@@ -150,5 +151,43 @@ describe("一键授权链接 hash", () => {
 		expect(replaced).toEqual(["/x?a=1"]);
 		expect(consumePairHash({ hash: "", pathname: "/", search: "" }, history)).toBeUndefined();
 		expect(replaced).toHaveLength(1);
+	});
+
+	it("不清除迁移 hash，留给 consumeMigrateHash 领取", () => {
+		const replaced: string[] = [];
+		const history = { replaceState: (_d: unknown, _u: string, url?: string) => replaced.push(url ?? "") };
+		expect(consumePairHash({ hash: "#migrate=abc", pathname: "/", search: "" }, history)).toBeUndefined();
+		expect(replaced).toEqual([]);
+	});
+
+	it("页面已打开时新授权链接只改 hash 也能领取并清除", () => {
+		// 回归：旧邀请失败后停留在配对页，桌面再发一键链接只触发 hashchange、
+		// 不重载页面；不监听的话表单仍是旧码且 hash 里的凭据留在地址栏。
+		const loc = { hash: "", pathname: "/", search: "" };
+		const replaced: string[] = [];
+		const history = {
+			replaceState: (_d: unknown, _u: string, url?: string) => {
+				replaced.push(url ?? "");
+				loc.hash = "";
+			},
+		};
+		let listener: (() => void) | undefined;
+		const target = {
+			addEventListener: (_type: string, fn: () => void) => {
+				listener = fn;
+			},
+			removeEventListener: (_type: string, fn: () => void) => {
+				if (listener === fn) listener = undefined;
+			},
+		};
+		const received: unknown[] = [];
+		const unsubscribe = subscribePairHash((params) => received.push(params), target, loc, history);
+		loc.hash = "#pair=ABCD-EFGH&pw=123456";
+		listener?.();
+		expect(received).toEqual([{ code: "ABCD-EFGH", password: "123456" }]);
+		expect(replaced).toEqual(["/"]);
+		expect(loc.hash).toBe("");
+		unsubscribe();
+		expect(listener).toBeUndefined();
 	});
 });

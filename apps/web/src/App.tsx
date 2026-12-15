@@ -25,7 +25,7 @@ import {
 	saveMigrationDismissed,
 	shouldShowMigrationBanner,
 } from "./lib/migration";
-import { consumePairHash, type PairHashParams } from "./lib/pairing";
+import { consumePairHash, type PairHashParams, subscribePairHash } from "./lib/pairing";
 import { loadLang, saveLang, type Lang } from "./lib/storage";
 import {
 	diffSessionAlerts,
@@ -147,6 +147,10 @@ export function App() {
 			window.removeEventListener("online", wake);
 		};
 	}, [store]);
+
+	// 页面已打开时再点一键授权链接只改 hash、不重载：监听领取新邀请，
+	// 覆盖配对表单里的旧码（或已配对时走下面的确认弹窗）。
+	useEffect(() => subscribePairHash(setLinkPair), []);
 
 	useEffect(() => {
 		// 已配对时打开授权链接不静默覆盖，先确认再解除旧配对走新领取。
