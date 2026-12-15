@@ -48,7 +48,7 @@
 			"id": "abilities",
 			"source": "apps/desktop/src/renderer/domains/abilities",
 			"status": "complete",
-			"pages": ["/product/abilities/", "/product/mcp/", "/plugins/overview/"]
+			"pages": ["/product/abilities/", "/product/file-preview/", "/product/mcp/", "/plugins/overview/"]
 		},
 		{
 			"id": "knowledge-base",
@@ -151,6 +151,13 @@
 			"platforms": ["android", "ios"],
 			"pages": ["/product/remote-control/", "/reference/compatibility/"],
 			"note": "iPhone 需要 iOS 26 起。两端都缓存最近会话；解除配对后 iPhone 清缓存，Android 保留只读记录。"
+		},
+		{
+			"id": "file-preview",
+			"source": ["apps/desktop/src/renderer/domains/file-preview", "apps/desktop/src/main/abilities/official-plugin-source", "packages/plugins/presets/media-viewer", "packages/plugins/presets/office-viewer", "packages/plugins/presets/svg-viewer", "packages/plugins/presets/data-viewer"],
+			"status": "complete",
+			"pages": ["/product/file-preview/", "/product/abilities/", "/plugins/extension-points/"],
+			"note": "统一预览注册表、核心预装四插件、打开方式/缓存/分段/缩略图/选区发送 Agent、centfox-plugins 官方可选源（三渠道、检查更新/角标/全部更新/回滚）与 model3d-viewer 0.1.2。"
 		},
 		{
 			"id": "plugin-capabilities",

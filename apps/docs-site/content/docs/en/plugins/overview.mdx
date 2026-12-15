@@ -26,6 +26,11 @@ The extension surface falls into four groups:
 
 The host no longer provides a settings slot, so a plugin renders and persists its own configuration surface.
 
+## Two ways official plugins ship
+
+- **Preinstalled core plugins** ship with the client. The four core file-preview plugins — media viewer (`media-viewer`), Office viewer (`office-viewer`), SVG Viewer (`svg-viewer`), and Data Viewer (`data-viewer`) — all plug into the unified preview registry (`registerFilePreview`); see [file preview](/product/file-preview/).
+- **Official optional plugins** are developed and released independently in [`aicentos/centfox-plugins`](https://github.com/aicentos/centfox-plugins); the client has this source built in and installs on demand. The catalog and packages are fetched over jsDelivr / raw with the GitHub API as a third channel, SHA-256 is verified before install, and the Capability sources dialog supports check-for-updates, update badges, update-all, and rollback to historical versions. The first optional plugin is model3d-viewer (0.1.2, 3D model preview). Opening a file with no local renderer dynamically recommends a match by declared extension / MIME type and offers install-and-open.
+
 Choose a [skill](/product/abilities/) for instructions and workflows, [MCP](/product/mcp/) for an external tool or data service, and a plugin only when you need the Desktop host, UI, or full lifecycle.
 
 Continue with [plugin setup](/plugins/getting-started/), the [extension points](/plugins/extension-points/), and the [capability reference](/plugins/capabilities/).

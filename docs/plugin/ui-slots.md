@@ -104,17 +104,34 @@ function XyzPreview({ file, host }: PluginFilePreviewProps) {
 ```
 
 工具栏由宿主按 `capabilities` 统一渲染；单个预览插件崩溃被隔离，不影响应用。
-不支持的格式宿主会提示并推荐对应插件（如 CAD/3D/PSD/SQLite/EPUB 走插件市场按需安装）。
 
-**官方可选插件源（centfox-plugins）**：核心预装插件随客户端发布；可选官方插件在独立仓库
-[aicentos/centfox-plugins](https://github.com/aicentos/centfox-plugins) 开发与独立发版，客户端内置该源：
-catalog 经 jsDelivr（主）/ raw.githubusercontent.com（备）双源拉取并本地缓存降级，条目声明
-`permissions` 与 `capabilities.extensions/mimeTypes` 后，打开对应格式时宿主按声明精确匹配并出
-「安装并打开」（官方源优先于能力市场关键词匹配，同 id 去重）；包下载同为双源（Release 兜底），
-安装前强制校验 catalog 中的 SHA-256 并核对插件 id/版本。已装可选插件在「能力来源」对话框可查看
-更新状态、一键更新或回滚到 `versions[]` 中任一历史版本；官方源可整体停用。catalog 中无校验和
-或无 https 下载源的条目会被丢弃，宿主绝不引导安装不存在或不可校验的插件。
-补充（0.1.5 完善）：`file.readText/readBytes(options)` 支持 `{signal, maxBytes, offset, limit}` 分段/限额/取消读，宿主带 LRU 内容缓存（文件变更失效）；贡献可声明 `thumbnail` 回调与 `viewState: true`，宿主提供 `host.createThumbnail/saveViewState/restoreViewState`，自动刷新保留滚动/页码/缩放/播放进度；候选渲染器多于一个时用户可「打开方式」切换并设为扩展名默认（持久化）；多段选区分次 `sendToAgent` 时宿主累积合并而非覆盖；不支持的专业格式（CAD/3D/PSD/SQLite/EPUB 等）推荐条可跳转插件市场。新增格式只需插件注册，无须改宿主。
+**核心预装四插件**：媒体查看器（`media-viewer`，图片/音视频）、Office 查看器
+（`office-viewer`，PDF/DOCX/PPTX/电子表格）、SVG Viewer（`svg-viewer`）、Data Viewer
+（`data-viewer`，CSV/TSV/HTML/Markdown/Mermaid/压缩包/EPUB/Notebook）随客户端发布，
+都经统一注册表接入（`priority: 10`、`loadComponent` 懒加载）。
+
+**缓存 / 分段 / 缩略图 / 打开方式 / 选区**：`file.readText/readBytes(options)` 支持
+`{signal, maxBytes, offset, limit}` 分段/限额/取消读，宿主带 LRU 内容缓存（文件变更失效）；
+贡献可声明 `thumbnail` 回调或 `thumbnailComponent`（配 `capabilities.thumbnail`，都没有时宿主
+生成器兜底图片/PDF 首页/视频截帧并缓存）与 `viewState: true`，宿主提供
+`host.createThumbnail/saveViewState/restoreViewState`，自动刷新保留滚动/页码/缩放/播放进度；
+候选渲染器多于一个时用户可「打开方式」切换并设为扩展名默认（持久化，排序最优先）；
+多段选区分次 `sendToAgent` 时宿主累积合并而非覆盖。新增格式只需插件注册，无须改宿主。
+
+**动态推荐与官方可选插件源（centfox-plugins）**：本地没有已装渲染器时，任意带扩展名或
+MIME 的未知格式都会动态查询（无扩展名、目录与已知文本名不查）：官方可选插件源按声明
+精确匹配优先，能力市场关键词匹配次之，同 id 去重；匹配到真实插件才出「安装并打开」
+（安装、启用并打开当前文件），无匹配诚实提示暂不支持，绝不引导安装不存在的插件。
+可选官方插件在独立仓库 [aicentos/centfox-plugins](https://github.com/aicentos/centfox-plugins)
+开发与独立发版，客户端内置该源：catalog 经 jsDelivr（主）/ raw.githubusercontent.com（备）
+双源加 GitHub API 第三渠道拉取并本地缓存（打开「能力来源」对话框先展示缓存、后台刷新，
+网络不可用时降级显示上次缓存）；包下载依次尝试 jsDelivr → raw → GitHub API → GitHub
+Release，安装前强制校验 catalog 中的 SHA-256 并核对插件 id/版本。条目须声明 `permissions`
+（含 `ui.slot.file-preview`）与 `capabilities.extensions/mimeTypes` 才会被推荐；catalog 中无
+校验和或无 https 下载源的条目会被丢弃。已装可选插件在「能力来源」对话框可**检查更新**
+（绕过 CDN 缓存强制刷新）、看更新角标（单插件「新版」角标 + 区块更新总数）、一键更新
+单个或**全部更新**、回滚到 `versions[]` 中任一历史版本；官方源可整体停用。
+首个官方可选插件是 model3d-viewer（0.1.2，GLB/GLTF/OBJ/STL/FBX/PLY 三维模型预览）。
 
 
 ## 全局浮层 registerGlobalSlot
@@ -315,7 +332,7 @@ ctx.ui.setSidebarCollapsed?.(true);   // 收起；false 为展开
 按**文件扩展名**贡献预览组件，渲染在活动面板的文件预览区。
 
 - 权限：`ui.slot.file-preview`（缺权限 **warn+noop**）
-- **优先级=仅补空白**：内置已支持的扩展名（image / audio / pdf / docx / markdown / json / 常见文本）插件**抢不到**；只有内置不认、本会掉进文本兜底的扩展名才查插件注册表，**首个匹配胜**。
+- **统一注册表分发**：所有入口（对话附件、Agent 产物、文件管理器、活动面板）共用同一注册表，宿主按扩展名+MIME 识别，候选排序为「用户默认打开方式 > MIME 精确匹配 > `priority`（越大越优先，官方预装为 10，内置兜底渲染器在 0 以下）> 注册顺序」。候选多于一个时用户可在「打开方式」里切换并设为扩展名默认。详见上文「统一预览框架」。
 - 组件收到 `file` prop —— 宿主**不**预读、不替你猜编码。
 - **布局边界（面板内）**：预览组件必须把 UI 限制在预览壳内。禁止 `fixed` / 视口级定位、禁止超高 `z-index` 抢宿主 chrome、禁止 `createPortal` 到 `document.body`。面板内浮层用根节点 `relative` + 子节点 `absolute`。全局浮层走 [`registerGlobalSlot`](#全局浮层-registerglobalslot)；错误/提示走 [`notify`](#全局通知-notify)。宿主会对 file-preview 壳做 fixed containing block + overflow 裁剪作为兜底——**仍须按规范写**。细则与正反例见 [styling-and-pitfalls.md → 面板类 slot 布局边界](./styling-and-pitfalls.md#面板类-slot-布局边界禁止-viewport-级浮层)。
 
@@ -326,8 +343,8 @@ interface PluginPreviewFile {
   extension: string;       // 小写、不含点
   mime: string;
   size: number;            // 字节；未知时可能为 0——不要假定很小
-  readText(): Promise<string>;
-  readBytes(): Promise<ArrayBuffer>;
+  readText(options?: PluginPreviewReadOptions): Promise<string>;   // {signal, maxBytes, offset, limit} 分段/限额/取消
+  readBytes(options?: PluginPreviewReadOptions): Promise<ArrayBuffer>;
   getUrl(options?: { mediaKind?: "audio" | "video" }): string; // Range 流式 URL
   /** 磁盘变更时回调（防抖）；无真实 path 时为 no-op。返回 Disposable。 */
   watch(listener: () => void): Disposable;
@@ -340,7 +357,7 @@ interface PluginPreviewFile {
 ctx.ui.registerFilePreview({ extensions: ["svg"], component: SvgPreview });
 ```
 
-完整示例见 `packages/plugins/presets/svg-viewer`、`media-viewer`、`office-viewer`。
+完整示例见核心预装四插件 `packages/plugins/presets/media-viewer`、`office-viewer`、`svg-viewer`、`data-viewer`。
 
 ### 内容访问：三种 API 怎么选
 

@@ -72,6 +72,11 @@ Centfox 插件用于扩展桌面客户端的界面、文件浏览器、对话和
 
 宿主已不再提供设置页配置槽，插件的配置界面由插件自己渲染、自己持久化。
 
+## 官方插件的两种交付方式
+
+- **核心预装**：随客户端发布。文件预览的四个核心插件——媒体查看器（`media-viewer`）、Office 查看器（`office-viewer`）、SVG Viewer（`svg-viewer`）、Data Viewer（`data-viewer`）——都通过统一预览注册表（`registerFilePreview`）接入，见[文件预览](/product/file-preview/)。
+- **官方可选**：在独立仓库 [`aicentos/centfox-plugins`](https://github.com/aicentos/centfox-plugins) 开发与独立发版，客户端内置该源、按需安装。目录与插件包经 jsDelivr / raw 双源加 GitHub API 第三渠道拉取，安装前校验 SHA-256；「能力来源」对话框支持检查更新、更新角标、一键更新全部与历史版本回滚。首个可选插件是 model3d-viewer（0.1.2，三维模型预览）。打开无本地渲染器的文件时，宿主会按目录中声明的扩展名 / MIME 动态推荐并提供「安装并打开」。
+
 <Continue>
   <ContinueLink href="/plugins/getting-started/" title="创建第一个插件" description="从最小项目结构到构建、安装与开发调试。" />
   <ContinueLink href="/plugins/manifest-and-permissions/" title="清单与权限" description="声明身份、入口、样式、权限和发布检查。" />

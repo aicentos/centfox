@@ -39,6 +39,22 @@ Components use the host's shared React runtime and design tokens. Registration f
 
 Panel-style slots (file preview, activity tab, workspace view) must not use viewport-filling fixed overlays, which cover the host's own chrome.
 
+### File preview: the unified registry
+
+`registerFilePreview` registers a renderer into the host's unified preview registry. Chat attachments, Agent artifacts, the file manager, and the activity panel share one dispatch: the host identifies files by extension and MIME type, and candidates rank by "the user's per-extension default > exact MIME match > `priority` (higher wins; official preinstalled plugins use 10) > registration order". A new format needs only a plugin registration, no host change. The four preinstalled core preview plugins (`media-viewer`, `office-viewer`, `svg-viewer`, `data-viewer`) use this same path; see [file preview](/product/file-preview/) for the user-facing guide.
+
+What the contribution declares and the host provides:
+
+- **Capability declarations (`capabilities`).** Fullscreen, copy, download, external open, zoom, search, thumbnail, view state, selection context, and more. The host renders the toolbar and entry points from these declarations — declare only what the component actually implements.
+- **Lazy loading (`loadComponent`).** Mutually exclusive with `component`; heavy rendering libraries load only when a matching file is first previewed.
+- **Open with.** When several renderers match, the user can switch renderers and set one as the per-extension default (persisted, ranked first).
+- **Cache and chunked reads.** `file.readText` / `file.readBytes` accept `{ signal, maxBytes, offset, limit }` for chunked, size-limited, cancellable reads; the host caches content and invalidates it on file change. Prefer streaming via `file.getUrl()` for binary or large files.
+- **Thumbnails.** A contribution may provide a `thumbnail` callback or `thumbnailComponent` with `capabilities.thumbnail` declared; without either, the host generator falls back (image, PDF first page, video frame) with caching. Components can also ask the host via `host.createThumbnail`.
+- **View state.** Declare `viewState: true` (or `capabilities.viewState`) and persist page, zoom, and other internal state through `host.saveViewState` / `host.restoreViewState`; scroll and media playback position are maintained by the host, so auto-refresh on file change keeps the user's place.
+- **Send selections to the Agent.** Declare `selectionContext` / `tableRegion` / `imageRegion` / `timeRange` (or the `selection` master switch) and call `host.sendToAgent({ kind, ... })` with a text selection, table region, image region, or time range (`kind` may also be `file`). Selections sent in several rounds accumulate and merge instead of overwriting. Feature-detect `host` first; older hosts may not provide it.
+
+Formats with no installed renderer get a dynamic recommendation: the host queries the official optional plugin source (`centfox-plugins`, exact match on declared extensions / MIME types, preferred) and the capability marketplace (keyword match), and only offers install-and-open for a real listed plugin. An optional official plugin must therefore declare `permissions` (including `ui.slot.file-preview`) and `capabilities.extensions` / `mimeTypes` in its catalog entry, or it will never be recommended. The first official optional plugin, model3d-viewer (0.1.2), integrates this way.
+
 ## File explorer
 
 `ctx.fileExplorer` is its own group, and reading the workspace is a different permission from decorating it:

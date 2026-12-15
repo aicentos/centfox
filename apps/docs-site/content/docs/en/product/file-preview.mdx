@@ -1,0 +1,63 @@
+---
+title: File preview
+description: Open images, media, Office documents, SVG, and data files through one unified preview system, switch renderers, and send selections to the Agent.
+---
+
+<Takeaways>
+  <li>Every preview entry point shares one registry dispatch</li>
+  <li>Four core preview plugins ship with the client and work out of the box</li>
+  <li>Formats without a local renderer get a dynamic recommendation for a real listed plugin, with install-and-open</li>
+</Takeaways>
+
+File previews in chat attachments, Agent artifacts, the file manager, and the activity panel all go through one **unified preview system**: the host identifies a file by extension and MIME type, then picks a renderer from the preview registry. Candidates rank by "your per-extension default > exact MIME match > renderer priority > registration order". Previews render locally — file contents are not uploaded to third parties — and a crashing preview plugin is isolated so it cannot take down the app.
+
+## The four preinstalled core preview plugins
+
+These four official plugins ship with the client. Their heavy rendering libraries load lazily, only when a matching file is first previewed, so they do not slow down startup.
+
+| Plugin | Formats | Notes |
+| --- | --- | --- |
+| Media viewer (`media-viewer`) | Images `png` / `jpg` / `jpeg` / `gif` / `webp` / `ico`; audio `mp3` / `wav` / `ogg` / `flac` / `m4a` / `aac` / `opus` / `webm`; video `mp4` / `webm` / `ogv` / `mov` / `m4v` | Zoom, fit, fullscreen; box-select an image region or mark an audio/video time range to send to the Agent |
+| Office viewer (`office-viewer`) | `pdf` / `docx` / `pptx`, spreadsheets `xls` / `xlsx` / `xlsm` / `xlsb` / `ods` | Offline local rendering; drag-select a spreadsheet cell range to send to the Agent |
+| SVG Viewer (`svg-viewer`) | `svg` | Rendered and source modes, zoom over a checkerboard backdrop; box-select a region or select source text to send to the Agent |
+| Data Viewer (`data-viewer`) | `csv` / `tsv` / `html` / `htm` / `md` / `markdown` / `mermaid` / `mmd` / `zip` / `jar` / `apk` / `epub` / `ipynb` | Tables, sandboxed HTML (external resources blocked), typeset Markdown, Mermaid rendered as real SVG, archive listings, EPUB chapter reading, Jupyter Notebook cells |
+
+The host renders one consistent toolbar from each plugin's declared capabilities (fullscreen, copy, download, open externally, send to Agent, and more), so controls stay in the same place across formats.
+
+## Open with
+
+When several renderers match a format (for example after installing a third-party preview plugin), the preview offers an **Open with** picker to switch renderers for this file, and you can set one renderer as the default for that extension. The default is persisted and ranks first in registry dispatch.
+
+## Cache, chunked loading, thumbnails, and state restore
+
+- **Content cache.** Preview content is cached for fast reopening; when the file changes on disk the cache is invalidated and the preview refreshes.
+- **Chunked loading.** Large files load in cancellable, size-limited chunks instead of being read into memory whole; streaming formats use Range requests.
+- **Thumbnails.** Thumbnails in file lists and grids are generated and cached (the host generates image, PDF first-page, and video-frame thumbnails; plugins can provide their own).
+- **State restore.** When a file change auto-refreshes the preview, scroll position, page, zoom, and media playback position are kept instead of jumping back to the start.
+
+## Send a selection to the Agent
+
+A preview is more than viewing: part of a file can be attached to the composer as structured context for follow-up questions or edits. The available context types depend on the format:
+
+| Type | Example |
+| --- | --- |
+| Whole file | The toolbar's send-to-Agent action |
+| Text selection | Drag-selected text in Data Viewer or SVG Viewer |
+| Table region | Multi-segment CSV rows, or a drag-selected spreadsheet range |
+| Image region | A box-selected area on an image or SVG |
+| Time range | A marked start–end segment of audio or video |
+
+Selections sent in several rounds **accumulate and merge** instead of overwriting each other — for example, picking CSV rows in a few passes merges into a single send to the Agent.
+
+## No renderer yet: dynamic recommendation and install-and-open
+
+Opening a file with no installed renderer does not end at "unsupported". For any file with an extension or MIME type — not just a preset list of known formats — Centfox dynamically checks:
+
+1. The **official optional plugin source** (`centfox-plugins`) for a plugin whose declared extensions / MIME types match exactly; these are recommended first.
+2. The **capability marketplace** for keyword-matched preview plugins (deduplicated against the official source by id).
+
+When a real listed plugin matches, a recommendation bar appears in the preview: **Install and open** installs and enables the plugin and immediately opens the current file with it. If neither source has one, Centfox says so honestly instead of pointing at plugins that do not exist. Files without an extension and directories do not trigger this lookup.
+
+The first official optional plugin is **model3d-viewer (0.1.2)**, previewing `glb` / `gltf` / `obj` / `stl` / `fbx` / `ply` 3D models: local Three.js rendering (loaded on demand) with orbit / zoom / pan, auto-centering, wireframe and grid toggles, animation playback, model statistics, thumbnails, and viewport screenshots, plus sending the model with its current camera view to the Agent. File changes refresh the preview while keeping your viewpoint.
+
+Install, update, and rollback of official optional plugins are managed from the Sources dialog on the [Capabilities](/product/abilities/) page. To build your own preview plugin, see [plugin extension points](/plugins/extension-points/).

@@ -576,7 +576,7 @@
 		"error": "操作失败：{{error}}",
 		"official": {
 			"title": "Centfox 官方可选插件源",
-			"description": "centfox-plugins · jsDelivr / raw 双源，安装前校验 SHA-256",
+			"description": "centfox-plugins · jsDelivr / raw / GitHub API 多源，安装前校验 SHA-256",
 			"toggle": "启用官方可选插件源",
 			"loadFailed": "官方插件源加载或安装失败，请稍后重试",
 			"installed": "已装 v{{installed}} · 最新 v{{latest}}",
