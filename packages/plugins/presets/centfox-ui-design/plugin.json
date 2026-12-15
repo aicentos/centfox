@@ -1,7 +1,7 @@
 {
 	"id": "centfox-ui-design",
 	"name": "%plugin.name%",
-	"version": "0.7.8",
+	"version": "0.7.9",
 	"icon": "icon.png",
 	"defaultLocale": "zh",
 	"pluginApiVersion": "^2.11.0",
@@ -49,6 +49,7 @@
 	"network": {
 		"allowedHosts": [
 			"cdn.jsdelivr.net",
+			"dl.centfox.aicentos.com",
 			"raw.githubusercontent.com"
 		]
 	},
