@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"type": "plugin",
 	"slug": "centfox-ui-design",
-	"version": "0.7.10",
+	"version": "0.7.11",
 	"detail": {
 		"blocks": [
 			{
