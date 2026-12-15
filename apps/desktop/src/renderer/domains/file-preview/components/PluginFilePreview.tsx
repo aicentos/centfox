@@ -113,15 +113,29 @@ export function PluginFilePreview({
 			const instruction = `用户从文件预览中发送了上下文：文件 ${item.path ?? item.name}（${ctx.kind}）。${clipped ? `\n${clipped}` : ""}`;
 			// 多段选区分次发送时累积而非覆盖（同文件预览上下文合并，异源则替换）。
 			setPromptAttachment((prev) => {
+				const prevContext = prev?.context;
+				const prevPayload = prevContext?.payload as
+					| { filePath?: string | null; fileName?: string; details?: string[]; detail?: string }
+					| undefined;
 				const sameSource =
-					prev?.context?.schema === "centfox.file-preview.context" &&
-					(prev.context.payload as { filePath?: string | null; fileName?: string })?.fileName === item.name;
-				if (prev && sameSource) {
-					const payload = prev.context?.payload as { details?: string[]; detail?: string };
-					const details = [...(payload.details ?? (payload.detail ? [payload.detail] : [])), clipped].slice(-20);
+					prevContext?.schema === "centfox.file-preview.context" &&
+					prevPayload?.fileName === item.name;
+				if (prev && prevContext && prevPayload && sameSource) {
+					const details = [
+						...(prevPayload.details ?? (prevPayload.detail ? [prevPayload.detail] : [])),
+						clipped,
+					].slice(-20);
 					return {
 						...prev,
-						context: { ...prev.context, payload: { ...payload, kind: ctx.kind, detail: details.join("\n---\n"), details } },
+						context: {
+							...prevContext,
+							payload: {
+								...prevPayload,
+								kind: ctx.kind,
+								detail: details.join("\n---\n"),
+								details,
+							},
+						},
 						instructions: [...(prev.instructions ?? []), instruction].slice(-20),
 					};
 				}
