@@ -3,6 +3,7 @@ import { ComposerPluginActions } from "../../components/input-bar/ComposerPlugin
 import { TeamModelSelector } from "./TeamModelSelector";
 import { type InputSegment, isImagePath, parseInputSegments, segmentsToText } from "@shared/lib/input-tokens";
 import { persistBase64Images } from "@shared/lib/persist-input-images";
+import { prepareLocalAttachments } from "@shared/lib/remote-attachments";
 import { pathBasename, toCentfoxFileUrl } from "@shared/lib/utils";
 import { filePreviewAtom } from "@shared/store/file-preview-atoms";
 import { appshotAttachmentAtom, browserCapturesAtom, pluginConversationOverrideAtom, promptAttachmentAtom } from "@shared/store/atoms";
@@ -392,8 +393,11 @@ export function TeamComposerConnector({
 			.map((file) => window.centfox.fs.pathForFile(file))
 			.filter((path): path is string => Boolean(path))
 			.map(attachmentFromPath);
-		if (additions.length > 0) actions.addAttachments(additions);
-	}, [actions, detectDragKind, model.editorEnabled]);
+		if (additions.length === 0) return;
+		void prepareLocalAttachments(additions, { cwd: model.projectCwd, sessionId: model.activeSessionId }).then(
+			actions.addAttachments,
+		);
+	}, [actions, detectDragKind, model.activeSessionId, model.editorEnabled, model.projectCwd]);
 
 	const routing = useMemo<InputBarModel["routing"]>(() => {
 		const defaultRole = model.labels.memberRoleFallback;
@@ -487,6 +491,7 @@ export function TeamComposerConnector({
 			history: model.history,
 			onValueChange: actions.setDraft,
 			persistenceId: model.activeSessionId,
+			cwd: model.projectCwd,
 		},
 		commands: {
 			slashOpen: trigger.slashOpen,
