@@ -12,5 +12,8 @@
 	"spreadsheet.error": "无法读取电子表格文件",
 	"toolbar.fitWidth": "适应宽度",
 	"state.loading": "加载中…",
-	"state.errorHint": "文件可能已损坏、受密码保护或包含暂不支持的内容"
+	"state.errorHint": "文件可能已损坏、受密码保护或包含暂不支持的内容",
+	"spreadsheet.sendSelection": "发送选区给 Agent",
+	"spreadsheet.clearSelection": "清除",
+	"spreadsheet.sent": "已发送"
 }

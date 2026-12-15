@@ -1,15 +1,27 @@
-import { type PluginAudioMetadata, type PluginPreviewFile, useTranslation } from "@centfox-org/plugin-sdk";
+import {
+	type PluginAudioMetadata,
+	type PluginFilePreviewHost,
+	type PluginPreviewFile,
+	useTranslation,
+} from "@centfox-org/plugin-sdk";
 import { Slider } from "@centfox-org/ui";
 import { motion } from "motion/react";
 import type { JSX } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { TimeRangeControls } from "./TimeRangeControls";
 import { cn, formatTime, versionedUrl } from "./utils";
 
 const DISC_SPEED = 45;
 const PLAYBACK_RATES = [1, 1.25, 1.5, 2, 0.5, 0.75];
 const VISUALIZER_BARS = 48;
 
-export function AudioPreview({ file }: { file: PluginPreviewFile }): JSX.Element {
+export function AudioPreview({
+	file,
+	host,
+}: {
+	file: PluginPreviewFile;
+	host?: PluginFilePreviewHost;
+}): JSX.Element {
 	const { t } = useTranslation();
 	const isLocal = !!file.path;
 	const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -344,6 +356,13 @@ export function AudioPreview({ file }: { file: PluginPreviewFile }): JSX.Element
 					/>
 				</div>
 			</div>
+
+			<TimeRangeControls
+				host={host}
+				currentTime={currentTime}
+				duration={duration}
+				resetKey={`${file.name}:${version}`}
+			/>
 		</div>
 	);
 }

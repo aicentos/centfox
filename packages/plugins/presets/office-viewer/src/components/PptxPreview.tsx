@@ -1,10 +1,8 @@
-import {
+import type {
 	PptxViewer,
-	buildPresentation,
-	parseZip,
-	type PresentationData,
-	type SlideHandle,
-	type ZipParseLimits,
+	PresentationData,
+	SlideHandle,
+	ZipParseLimits,
 } from "@aiden0z/pptx-renderer";
 import { type PluginFilePreviewProps, useTranslation } from "@centfox-org/plugin-sdk";
 import { useCallback, useEffect, useRef, useState, type JSX } from "react";
@@ -46,6 +44,8 @@ export function PptxPreview({ file }: PluginFilePreviewProps): JSX.Element {
 				if (cancelled) return;
 
 				setStatus("parsing");
+				// Renderer is heavy; fetch it only for actual .pptx files.
+				const { buildPresentation, parseZip } = await import("@aiden0z/pptx-renderer");
 				const parsed = await parseZip(buf, ZIP_LIMITS);
 				if (cancelled) return;
 				const presentation = await buildPresentation(parsed);
@@ -112,6 +112,8 @@ export function PptxPreview({ file }: PluginFilePreviewProps): JSX.Element {
 
 		async function initViewer() {
 			try {
+				const { PptxViewer } = await import("@aiden0z/pptx-renderer");
+				if (cancelled) return;
 				slideHandleRef.current?.dispose();
 				slideHandleRef.current = null;
 				for (const handle of thumbnailHandlesRef.current.values()) handle.dispose();

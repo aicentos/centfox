@@ -19,5 +19,15 @@
 	"fullscreen.enter": "Fullscreen",
 	"fullscreen.exit": "Exit fullscreen",
 	"view.reset": "Fit",
-	"view.resetTitle": "Fit to window"
+	"view.resetTitle": "Fit to window",
+	"timeRange.setStart": "Set start",
+	"timeRange.setEnd": "Set end",
+	"timeRange.send": "Send segment to Agent",
+	"timeRange.sendRange": "Send {{start}}–{{end}} to Agent",
+	"timeRange.clear": "Clear",
+	"timeRange.sent": "Sent",
+	"image.selectRegion": "Select region",
+	"image.sendRegion": "Send region to Agent",
+	"image.clearRegion": "Clear region",
+	"image.regionSent": "Sent"
 }

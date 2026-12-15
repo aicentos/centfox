@@ -3,7 +3,7 @@
 		"blocks": [
 			{
 				"showcase": {
-					"assistant_reply": "Data Viewer 会把 CSV 渲染成表格，选中行后可以直接作为表格区域发送给 Agent。",
+					"assistant_reply": "Data Viewer 会把 CSV 渲染成表格，多段选中行合并为一次发送给 Agent，不会互相覆盖。",
 					"canvas": "design",
 					"template": "chat-over-canvas",
 					"user_prompt": "打开这个 CSV，看看数据长什么样，挑几行发给 Agent 分析。"
@@ -13,22 +13,22 @@
 			{
 				"items": [
 					{
-						"description": "CSV/TSV 表格预览，点选或 Shift 连选行后发送给 Agent。",
+						"description": "CSV/TSV 表格预览，点选或 Shift 连选多段行，合并为一次发送给 Agent；也可拖选文本发送。",
 						"icon": "solar:table-linear",
 						"title": "表格与选行"
 					},
 					{
-						"description": "HTML 在沙箱 iframe 中渲染并可切换源码；Mermaid 显示节点与连线。",
+						"description": "HTML 在沙箱 iframe 中渲染（阻断外链资源）；Markdown 渲染排版；Mermaid 真渲染为 SVG，失败降级为节点/连线文本。",
 						"icon": "solar:code-file-linear",
 						"title": "HTML 与 Mermaid"
 					},
 					{
-						"description": "zip/jar/apk/epub 只解析中央目录列出条目，不解压。",
+						"description": "zip/jar/apk 以目录树列出条目并可搜索；EPUB 按 spine 章节顺序阅读正文。",
 						"icon": "solar:archive-linear",
 						"title": "压缩包目录"
 					},
 					{
-						"description": "按单元格预览 markdown、代码与输出文本。",
+						"description": "按单元格预览渲染后的 markdown、代码，以及图片/HTML/文本输出。",
 						"icon": "solar:notebook-linear",
 						"title": "Jupyter Notebook"
 					}
@@ -42,7 +42,7 @@
 				"blocks": [
 					{
 						"showcase": {
-							"assistant_reply": "Data Viewer renders the CSV as a table; selected rows can be sent to the Agent as a table region.",
+							"assistant_reply": "Data Viewer renders the CSV as a table; multi-segment row selections are merged into one send to the Agent.",
 							"canvas": "design",
 							"template": "chat-over-canvas",
 							"user_prompt": "Open this CSV so I can see the data and send a few rows to the Agent."
@@ -52,22 +52,22 @@
 					{
 						"items": [
 							{
-								"description": "CSV/TSV table preview; click or Shift-select rows and send them to the Agent.",
+								"description": "CSV/TSV table preview; click or Shift-select multiple row segments, merged into one Agent send; drag-selected text can be sent too.",
 								"icon": "solar:table-linear",
 								"title": "Tables with row selection"
 							},
 							{
-								"description": "HTML renders in a sandboxed iframe with a source toggle; Mermaid shows nodes and edges.",
+								"description": "HTML renders in a sandboxed iframe (external resources blocked); Markdown is typeset; Mermaid renders as real SVG with a text fallback.",
 								"icon": "solar:code-file-linear",
 								"title": "HTML and Mermaid"
 							},
 							{
-								"description": "zip/jar/apk/epub entries are listed from the central directory, without extracting.",
+								"description": "zip/jar/apk entries show as a searchable directory tree; EPUB chapters read in spine order.",
 								"icon": "solar:archive-linear",
 								"title": "Archive listings"
 							},
 							{
-								"description": "Preview markdown, code and output text cell by cell.",
+								"description": "Preview rendered markdown, code, and image/HTML/text outputs cell by cell.",
 								"icon": "solar:notebook-linear",
 								"title": "Jupyter notebooks"
 							}

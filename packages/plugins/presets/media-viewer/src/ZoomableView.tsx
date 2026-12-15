@@ -1,10 +1,16 @@
 import {
+	type PluginFilePreviewHost,
 	type PluginShortcutBinding,
 	usePluginShortcutScope,
 	useTranslation,
 } from "@centfox-org/plugin-sdk";
 import type { JSX, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+	imageRegionToViewportRect,
+	type NormalizedRegion,
+	viewportRectToImageRegion,
+} from "./agent-context";
 import { getRegisterShortcutScope } from "./plugin-ui";
 import { PreviewToolbar } from "./PreviewToolbar";
 import { ToolbarButton } from "./ToolbarButton";
@@ -28,9 +34,11 @@ interface ZoomableViewProps {
 	/** Natural pixel size of the content; used for fit + absolute transform scale. */
 	naturalSize: Size | null;
 	children: ReactNode;
+	/** When provided, box-select mode can send an image-region to the Agent. */
+	host?: PluginFilePreviewHost;
 }
 
-export function ZoomableView({ naturalSize, children }: ZoomableViewProps): JSX.Element {
+export function ZoomableView({ naturalSize, children, host }: ZoomableViewProps): JSX.Element {
 	const { t } = useTranslation();
 	const containerRef = useRef<HTMLDivElement>(null);
 	const viewportRef = useRef<HTMLDivElement>(null);
@@ -41,6 +49,13 @@ export function ZoomableView({ naturalSize, children }: ZoomableViewProps): JSX.
 	const [isPanning, setIsPanning] = useState(false);
 	const [isFullscreen, setIsFullscreen] = useState(false);
 	const [autoFit, setAutoFit] = useState(true);
+	const [selectMode, setSelectMode] = useState(false);
+	const [region, setRegion] = useState<NormalizedRegion | null>(null);
+	const [dragRect, setDragRect] = useState<{ x: number; y: number; width: number; height: number } | null>(
+		null,
+	);
+	const [regionSent, setRegionSent] = useState(false);
+	const selectModeRef = useRef(false);
 
 	const scaleRef = useRef(scale);
 	const offsetRef = useRef(offset);
@@ -85,6 +100,8 @@ export function ZoomableView({ naturalSize, children }: ZoomableViewProps): JSX.
 	}, []);
 
 	useEffect(() => {
+		setRegion(null);
+		setRegionSent(false);
 		natRef.current = naturalSize;
 		if (naturalSize) {
 			autoFitRef.current = true;
@@ -196,6 +213,53 @@ export function ZoomableView({ naturalSize, children }: ZoomableViewProps): JSX.
 			if (e.button !== 0) return;
 			if ((e.target as HTMLElement).closest("button")) return;
 
+			if (selectModeRef.current) {
+				const container = containerRef.current;
+				const nat = natRef.current;
+				if (!container || !nat) return;
+				e.preventDefault();
+				e.stopPropagation();
+				const rect = container.getBoundingClientRect();
+				const start = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+				setRegionSent(false);
+				const onMove = (ev: PointerEvent) => {
+					const current = { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
+					setDragRect({
+						x: Math.min(start.x, current.x),
+						y: Math.min(start.y, current.y),
+						width: Math.abs(current.x - start.x),
+						height: Math.abs(current.y - start.y),
+					});
+				};
+				const onUp = (ev: PointerEvent) => {
+					document.removeEventListener("pointermove", onMove);
+					document.removeEventListener("pointerup", onUp);
+					document.removeEventListener("pointercancel", onUp);
+					const current = { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
+					const next = viewportRectToImageRegion(
+						{
+							x: Math.min(start.x, current.x),
+							y: Math.min(start.y, current.y),
+							width: Math.abs(current.x - start.x),
+							height: Math.abs(current.y - start.y),
+						},
+						offsetRef.current,
+						scaleRef.current,
+						nat,
+					);
+					setDragRect(null);
+					if (next) {
+						setRegion(next);
+						selectModeRef.current = false;
+						setSelectMode(false);
+					}
+				};
+				document.addEventListener("pointermove", onMove);
+				document.addEventListener("pointerup", onUp);
+				document.addEventListener("pointercancel", onUp);
+				return;
+			}
+
 			e.preventDefault();
 			e.stopPropagation();
 
@@ -293,7 +357,7 @@ export function ZoomableView({ naturalSize, children }: ZoomableViewProps): JSX.
 			<div
 				ref={viewportRef}
 				className="relative min-h-0 flex-1 overflow-hidden"
-				style={{ cursor: isPanning ? "grabbing" : "grab" }}
+				style={{ cursor: selectMode ? "crosshair" : isPanning ? "grabbing" : "grab" }}
 			>
 				<div
 					style={{
@@ -310,6 +374,21 @@ export function ZoomableView({ naturalSize, children }: ZoomableViewProps): JSX.
 				>
 					{children}
 				</div>
+				{(() => {
+					const rect =
+						dragRect ??
+						(region && naturalSize
+							? imageRegionToViewportRect(region, offset, scale, naturalSize)
+							: null);
+					if (!rect) return null;
+					return (
+						<div
+							aria-hidden
+							className="pointer-events-none absolute border-2 border-[var(--primary)] bg-[color-mix(in_srgb,var(--primary)_15%,transparent)]"
+							style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }}
+						/>
+					);
+				})()}
 			</div>
 
 			<PreviewToolbar>
@@ -339,6 +418,40 @@ export function ZoomableView({ naturalSize, children }: ZoomableViewProps): JSX.
 					title={isFullscreen ? t("fullscreen.exit") : t("fullscreen.enter")}
 					onClick={toggleFullscreen}
 				/>
+				{host?.sendToAgent && (
+					<>
+						<div className="mx-0.5 h-4 w-px bg-[var(--border)]" />
+						<ToolbarButton
+							icon="icon-[mdi--crop]"
+							title={t("image.selectRegion")}
+							onClick={() => {
+								const next = !selectMode;
+								selectModeRef.current = next;
+								setSelectMode(next);
+							}}
+						/>
+						{region && (
+							<>
+								<ToolbarButton
+									label={regionSent ? t("image.regionSent") : t("image.sendRegion")}
+									onClick={() => {
+										void Promise.resolve(host.sendToAgent?.({ kind: "image-region", region })).then(
+											() => setRegionSent(true),
+										);
+									}}
+								/>
+								<ToolbarButton
+									icon="icon-[mdi--close]"
+									title={t("image.clearRegion")}
+									onClick={() => {
+										setRegion(null);
+										setRegionSent(false);
+									}}
+								/>
+							</>
+						)}
+					</>
+				)}
 				{!autoFit && (
 					<>
 						<div className="mx-0.5 h-4 w-px bg-[var(--border)]" />

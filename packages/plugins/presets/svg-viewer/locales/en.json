@@ -7,5 +7,10 @@
 	"action.resetZoom": "Reset zoom",
 	"action.zoomIn": "Zoom in",
 	"state.loading": "Loading…",
-	"error.read": "Failed to read this SVG file"
+	"error.read": "Failed to read this SVG file",
+	"action.selectRegion": "Select region",
+	"action.sendRegion": "Send region to Agent",
+	"action.clearRegion": "Clear region",
+	"action.regionSent": "Sent",
+	"action.sendSelection": "Send selection ({{count}} chars) to Agent"
 }

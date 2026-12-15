@@ -8,6 +8,11 @@
 		"check": "bunx tsc --noEmit",
 		"test": "bun ../../../../scripts/quality/run-vitest.mjs --run"
 	},
+	"dependencies": {
+		"mermaid": "^12.0.0",
+		"react-markdown": "^10.1.0",
+		"remark-gfm": "^4.0.1"
+	},
 	"devDependencies": {
 		"@tailwindcss/vite": "^4.1.12",
 		"@types/node": "^22.10.5",

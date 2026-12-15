@@ -11,17 +11,17 @@
 				"items": [
 					{
 						"title": "图片",
-						"description": "查看常见图片格式，并使用缩放、适应窗口和全屏操作。",
+						"description": "查看常见图片格式，缩放/适应/全屏，并可框选区域发送给 Agent。",
 						"icon": "solar:gallery-linear"
 					},
 					{
 						"title": "视频",
-						"description": "在文件预览区域直接播放视频内容。",
+						"description": "在文件预览区域直接播放视频，并可标记起止点发送时间段给 Agent。",
 						"icon": "solar:video-frame-play-horizontal-linear"
 					},
 					{
 						"title": "音频",
-						"description": "播放音频并控制进度、倍速、循环和静音。",
+						"description": "播放音频并控制进度、倍速、循环和静音，可发送选定时间段给 Agent。",
 						"icon": "solar:music-note-slider-2-linear"
 					},
 					{
@@ -41,17 +41,17 @@
 						"items": [
 							{
 								"title": "Images",
-								"description": "View common image formats with zoom, fit, and fullscreen controls.",
+								"description": "View common image formats with zoom, fit, fullscreen, and box-select region sending to the Agent.",
 								"icon": "solar:gallery-linear"
 							},
 							{
 								"title": "Video",
-								"description": "Play video directly in the file preview surface.",
+								"description": "Play video in the preview surface and mark a segment to send to the Agent.",
 								"icon": "solar:video-frame-play-horizontal-linear"
 							},
 							{
 								"title": "Audio",
-								"description": "Control progress, speed, looping, and mute while listening.",
+								"description": "Control progress, speed, looping, and mute; send a chosen segment to the Agent.",
 								"icon": "solar:music-note-slider-2-linear"
 							},
 							{

@@ -8,6 +8,10 @@ Features:
 - Rendered / source toggle
 - Zoom controls over a checkerboard backdrop
 - Renders via a `data:` URL (scripts inside the SVG do not execute)
+- Box-select a region of the rendered SVG and send it to the Agent as an
+  `image-region` (normalized coordinates + viewBox-unit description), or
+  select source text and send it as a `selection` with line/column range
+- Entry is a `loadComponent` stub; the preview loads on first `.svg` file
 
 `svg` is intentionally removed from the host's built-in image preview set so this
 plugin can claim it (the file preview slot is "fill the blanks" only — plugins

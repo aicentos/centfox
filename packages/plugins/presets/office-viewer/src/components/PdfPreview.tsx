@@ -1,14 +1,36 @@
 import { type PluginFilePreviewProps, useTranslation } from "@centfox-org/plugin-sdk";
-import * as pdfjsLib from "pdfjs-dist";
-import workerSource from "pdfjs-dist/build/pdf.worker.min.mjs?raw";
+import type * as pdfjsLib from "pdfjs-dist";
 import { useCallback, useEffect, useRef, useState, type JSX } from "react";
 import { PreviewToolbar } from "./PreviewToolbar";
 import { ErrorState, LoadingState, type LoadState } from "./PreviewState";
 import { ToolbarButton } from "./ToolbarButton";
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(
-	new Blob([workerSource], { type: "text/javascript" }),
-);
+/**
+ * pdf.js + its worker are the heaviest part of this plugin; both are
+ * dynamically imported the first time a PDF is opened (module-level cache,
+ * worker blob URL created once) instead of riding in the entry chunk.
+ */
+let pdfjsPromise: Promise<typeof pdfjsLib> | null = null;
+function loadPdfjs(): Promise<typeof pdfjsLib> {
+	pdfjsPromise ??= Promise.all([
+		import("pdfjs-dist"),
+		import("pdfjs-dist/build/pdf.worker.min.mjs?raw"),
+	]).then(([pdfjs, worker]) => {
+		pdfjs.GlobalWorkerOptions.workerSrc = URL.createObjectURL(
+			new Blob([worker.default], { type: "text/javascript" }),
+		);
+		return pdfjs;
+	}).catch((error: unknown) => {
+		// Don't cache a failed load; the next PDF open should retry.
+		pdfjsPromise = null;
+		throw error;
+	});
+	return pdfjsPromise;
+}
+
+function isRenderCancelled(error: unknown): boolean {
+	return error instanceof Error && error.name === "RenderingCancelledException";
+}
 
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 3;
@@ -85,9 +107,15 @@ export function PdfPreview({ file }: PluginFilePreviewProps): JSX.Element {
 		setScale(1);
 		renderedScaleRef.current = 0;
 		autoFitRef.current = true;
-		const task = pdfjsLib.getDocument({ url: file.getUrl() });
-		void task.promise
+		let task: ReturnType<typeof pdfjsLib.getDocument> | null = null;
+		void loadPdfjs()
+			.then((pdfjs) => {
+				if (cancelled) return null;
+				task = pdfjs.getDocument({ url: file.getUrl() });
+				return task.promise;
+			})
 			.then(async (pdf) => {
+				if (!pdf) return;
 				if (cancelled) {
 					await pdf.destroy();
 					return;
@@ -101,7 +129,7 @@ export function PdfPreview({ file }: PluginFilePreviewProps): JSX.Element {
 				if (!cancelled) setStatus("ready");
 			})
 			.catch((error: unknown) => {
-				if (!cancelled && !(error instanceof pdfjsLib.RenderingCancelledException)) setStatus("error");
+				if (!cancelled && !isRenderCancelled(error)) setStatus("error");
 			});
 
 		return () => {
@@ -110,7 +138,7 @@ export function PdfPreview({ file }: PluginFilePreviewProps): JSX.Element {
 			renderTaskRef.current?.cancel();
 			renderTaskRef.current = null;
 			documentRef.current = null;
-			void task.destroy();
+			void task?.destroy();
 		};
 	}, [file, renderAllPages, computeFitScale]);
 
@@ -118,7 +146,7 @@ export function PdfPreview({ file }: PluginFilePreviewProps): JSX.Element {
 	useEffect(() => {
 		if (status !== "ready" || scale === renderedScaleRef.current) return;
 		void renderAllPages(scale).catch((error: unknown) => {
-			if (!(error instanceof pdfjsLib.RenderingCancelledException)) setStatus("error");
+			if (!isRenderCancelled(error)) setStatus("error");
 		});
 	}, [scale, status, renderAllPages]);
 

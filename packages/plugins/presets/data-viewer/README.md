@@ -2,25 +2,41 @@
 
 A trusted Centfox **system plugin** (ADR-0024) that previews data files in the
 activity panel file preview, via the **file preview slot**
-(`ui.slot.file-preview`). It is deliberately dependency-free: every parser is
-hand-rolled in `src/parsers.ts` and unit-tested in `src/parsers.test.ts`.
+(`ui.slot.file-preview`). Parsers are hand-rolled in `src/parsers.ts` and
+unit-tested in `src/parsers.test.ts`; the only runtime dependencies are
+`mermaid`, `react-markdown` and `remark-gfm`, each dynamically imported in
+its own chunk so they load only when a diagram/markdown file is shown. The
+entry itself is a `loadComponent` stub.
 
 Registered extensions (priority 100, above the built-in text fallback so
 `html`/`htm` open rendered instead of as source):
 
 - `csv` / `tsv` — table preview (quoted fields, row/column caps with a
-  truncation notice). Click rows to select (Shift-click for a range); when the
-  host provides `host.sendToAgent`, selected rows are sent as `table-region`
-  contexts (one per contiguous run, TSV text with the header row).
+  truncation notice). Click rows to select (Shift-click for a range, multiple
+  non-contiguous segments allowed); when the host provides
+  `host.sendToAgent`, all segments are merged into ONE `table-region` send
+  (bounding-box range + TSV text with per-segment row markers and a unique
+  selection id) so segments cannot overwrite each other in the host's single
+  pending context. Drag-selected cell text can be sent as a `selection`.
 - `html` / `htm` — rendered in an `<iframe sandbox="">` via `srcDoc` (no
-  scripts, forms, popups or same-origin access), with a source toggle.
-  Relative subresources do not resolve inside `srcDoc`.
-- `mermaid` / `mmd` — textual degradation (no mermaid library): diagram type,
-  node list and edge list extracted from the source, plus a source toggle.
-- `zip` / `jar` / `apk` / `epub` — entry listing parsed from the ZIP central
-  directory only (incl. ZIP64 sizes); nothing is decompressed. Filterable.
-- `ipynb` — Jupyter cells: markdown / code / raw source, execution count, and
-  stream / result / error output text (image outputs shown as a placeholder).
+  scripts, forms, popups or same-origin access) with an injected CSP that
+  also blocks external subresources, plus a source toggle (source text
+  selection can be sent to the Agent with its line/column range).
+- `md` / `markdown` — rendered markdown (GFM tables/task lists, mermaid
+  fences rendered as diagrams, raw HTML not rendered, remote images not
+  fetched), with a source toggle and text-selection sending.
+- `mermaid` / `mmd` — real rendering via the `mermaid` library
+  (dynamically imported, `securityLevel: "strict"`, host dark/light theme),
+  degrading to the node/edge text summary plus source on failure.
+- `zip` / `jar` / `apk` — directory-tree listing parsed from the ZIP central
+  directory (incl. ZIP64), with search that prunes the tree to matches and
+  their ancestors.
+- `epub` — container.xml → OPF manifest/spine; chapters extracted on demand
+  (stored/deflate via `DecompressionStream`, size-capped) and read as text in
+  spine order with a chapter list.
+- `ipynb` — Jupyter cells: rendered markdown, code / raw source, execution
+  count, and stream (stderr highlighted) / result / error / image / HTML
+  (sandboxed iframe) / markdown outputs.
 
 The preview watches the file and re-reads on disk changes, restoring the
 scroll position of the content container after each reload.

@@ -1,5 +1,4 @@
 import { type PluginFilePreviewProps, useTranslation } from "@centfox-org/plugin-sdk";
-import { renderAsync } from "docx-preview";
 import { useCallback, useEffect, useRef, useState, type JSX } from "react";
 import { fetchFileBytes } from "../utils/file";
 import { PreviewToolbar } from "./PreviewToolbar";
@@ -36,8 +35,8 @@ export function DocxPreview({ file }: PluginFilePreviewProps): JSX.Element {
 		container.replaceChildren();
 		setStatus("loading");
 		autoFitRef.current = true;
-		void fetchFileBytes(file)
-			.then((bytes) =>
+		void Promise.all([fetchFileBytes(file), import("docx-preview")])
+			.then(([bytes, { renderAsync }]) =>
 				renderAsync(bytes, container, container, {
 					inWrapper: true,
 					breakPages: true,
