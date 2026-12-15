@@ -39,6 +39,22 @@ description: 按产品目标选择界面、文件、Agent、Provider 或 App Act
 
 面板类槽位（文件预览、活动 Tab、工作区视图）禁止使用铺满视口的固定定位浮层，它们会盖住宿主自己的界面。
 
+### 文件预览：统一注册表
+
+`registerFilePreview` 把渲染器注册进宿主的统一预览注册表，对话附件、Agent 产物、文件管理器与活动面板共用同一分发：宿主按扩展名与 MIME 识别文件，候选排序为「用户为该扩展名设的默认打开方式 > MIME 精确匹配 > `priority`（越大越优先，官方预装为 10）> 注册顺序」。新增格式只需注册插件，无须改宿主。核心预装的四个预览插件（`media-viewer`、`office-viewer`、`svg-viewer`、`data-viewer`）走的也是这条路径，用户侧说明见[文件预览](/product/file-preview/)。
+
+贡献里声明、宿主负责的部分：
+
+- **能力声明 `capabilities`**：全屏、复制、下载、外部打开、缩放、搜索、缩略图、视图状态、选区上下文等。宿主据此统一渲染工具栏与入口；声明了就必须真的实现。
+- **懒加载 `loadComponent`**：与 `component` 二选一，重型渲染库在第一次打开匹配文件时才加载。
+- **打开方式**：候选渲染器多于一个时，用户可切换渲染器并设为扩展名默认（持久化，排序最优先）。
+- **缓存与分段读**：`file.readText` / `file.readBytes` 支持 `{ signal, maxBytes, offset, limit }` 分段、限额与取消读；宿主带内容缓存，文件变更自动失效。二进制或大文件优先 `file.getUrl()` 流式读取。
+- **缩略图**：贡献可给 `thumbnail` 回调或 `thumbnailComponent` 并声明 `capabilities.thumbnail`；都不给时宿主生成器兜底（图片 / PDF 首页 / 视频截帧），结果带缓存。组件内也可经 `host.createThumbnail` 请宿主生成。
+- **视图状态**：声明 `viewState: true`（或 `capabilities.viewState`），组件经 `host.saveViewState` / `host.restoreViewState` 保存页码、缩放等内部状态；滚动与媒体播放进度宿主自动维护，文件变更刷新不丢位置。
+- **选区发送 Agent**：声明 `selectionContext` / `tableRegion` / `imageRegion` / `timeRange`（或总开关 `selection`），组件经 `host.sendToAgent({ kind, ... })` 发送文本选区、表格区域、图片区域或时间段（`kind` 还可为 `file`）；多段选区分次发送时宿主累积合并，不互相覆盖。调用前先判空，旧宿主可能不提供 `host`。
+
+本地没有已装渲染器的格式会被动态推荐：宿主查询官方可选插件源（`centfox-plugins`，按目录声明的扩展名 / MIME 精确匹配、优先）与能力市场（关键词匹配），匹配到真实插件才出「安装并打开」。因此可选官方插件必须在目录条目中声明 `permissions`（含 `ui.slot.file-preview`）与 `capabilities.extensions` / `mimeTypes`，否则不会被推荐。首个官方可选插件 model3d-viewer（0.1.2）即按此接入。
+
 ## 文件浏览器扩展点
 
 `ctx.fileExplorer` 单独成组，读取工作区结构与写入界面装饰是两类权限：

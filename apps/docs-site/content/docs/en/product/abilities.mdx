@@ -77,6 +77,19 @@ Import only trusted sources. If an external repository fails to sync, the app ma
 
 The official Centfox plugin marketplace (`aicentos/centfox-official-marketplace`) ships with the app as a built-in source: it is always enabled and cannot be disabled or removed. Sources you add yourself can be disabled or removed at any time.
 
+## Official optional plugin source (centfox-plugins)
+
+Core plugins ship preinstalled with the client; optional official plugins are developed and released independently in [`aicentos/centfox-plugins`](https://github.com/aicentos/centfox-plugins) and install on demand through a source built into the client. On the Capabilities page, select **Sources** to open the Capability sources dialog and manage the "Centfox official optional plugins" section:
+
+- **Three-channel fetch.** The plugin catalog is fetched from jsDelivr (primary) and raw.githubusercontent.com (backup), with the GitHub API as a third fallback channel; package downloads try jsDelivr → raw → GitHub API → GitHub Release in order. The catalog is cached locally: the dialog renders the cached catalog instantly while refreshing in the background, and shows the last cache with a notice when the network is unavailable.
+- **Verified before install.** Every version is SHA-256 verified, and the plugin id and version are checked; catalog entries without a checksum or an https download source are dropped, so you are never prompted to install an unverifiable package.
+- **Check for updates and badges.** **Check for updates** force-refreshes the catalog past CDN caches; plugins with a newer version carry a "vX.Y.Z available" badge, and the section header shows a total update-count badge.
+- **One-click updates.** Update a single plugin with **Update**, or use **Update all** when several updates are available.
+- **Rollback.** For an installed plugin, pick any historical version and select **Roll back** to return to it.
+- **Disable entirely.** The official source can be switched off as a whole; while off, it is neither queried nor recommended.
+
+The first official optional plugin is **model3d-viewer (0.1.2)**, previewing `glb` / `gltf` / `obj` / `stl` / `fbx` / `ply` 3D models. Opening a file with no local renderer also dynamically matches this source (exact match on declared extensions / MIME types, ahead of marketplace keyword matches) and offers install-and-open; see [file preview](/product/file-preview/).
+
 ## Management and troubleshooting
 
 - **Disable** keeps the installation but stops using it.

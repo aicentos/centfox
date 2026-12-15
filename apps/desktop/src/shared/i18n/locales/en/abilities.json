@@ -576,7 +576,7 @@
 		"error": "Operation failed: {{error}}",
 		"official": {
 			"title": "Centfox official optional plugins",
-			"description": "centfox-plugins · jsDelivr / raw dual source, SHA-256 verified before install",
+			"description": "centfox-plugins · jsDelivr / raw / GitHub API multi-source, SHA-256 verified before install",
 			"toggle": "Enable official optional plugin source",
 			"loadFailed": "Failed to load or install from the official plugin source; retry later",
 			"installed": "Installed v{{installed}} · latest v{{latest}}",

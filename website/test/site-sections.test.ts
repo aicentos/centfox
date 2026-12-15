@@ -46,7 +46,7 @@ describe("产品首页", () => {
 		const html = section(home, "ecosystem");
 		expect(html).toContain('class="eco__hub reveal"');
 		expect(html).toContain("/mascot/icon.webp");
-		for (const name of ["研究", "数据智能", "自动化", "内置插件", "社区插件", "自定义插件"]) {
+		for (const name of ["研究", "数据智能", "自动化", "内置插件", "官方可选插件", "社区与自定义"]) {
 			expect(html).toContain(name);
 		}
 	});
@@ -96,14 +96,16 @@ describe("产品首页", () => {
 		expect(html).toContain('aria-pressed="true"');
 	});
 
-	it("扩展区是三段面板 + 连接图 + 11 个预装插件", () => {
+	it("扩展区是三段面板 + 连接图 + 12 个预装插件", () => {
 		const html = section(home, "ecosystem");
 		expect([...html.matchAll(/class="rail-panel[ "]/g)]).toHaveLength(3);
 		expect(html).toContain("构建技能");
 		expect(html).toContain("用插件扩展");
 		expect(html).toContain("连接工具");
 		expect(html).toContain("SKILL.md");
-		expect([...html.matchAll(/src="\/plugins\/[^"]+"/g)]).toHaveLength(11);
+		expect([...html.matchAll(/src="\/plugins\/[^"]+"/g)]).toHaveLength(12);
+		expect(html).toContain("/plugins/data-viewer.png");
+		expect(html).toContain("centfox-plugins");
 		expect(html).toContain('class="orbit__links"');
 	});
 
@@ -153,6 +155,12 @@ describe("功能页", () => {
 		expect(features).toContain("丰富的回答");
 		expect(features).toContain("上百个任务一次交给 Centfox");
 		expect(features).toContain("能力广场");
+	});
+
+	it("共用区块包含统一文件预览与官方可选插件", () => {
+		for (const text of ["统一文件预览", "四款官方预装预览插件", "没有渲染器时，动态推荐安装", "centfox-plugins", "model3d-viewer"]) {
+			expect(features).toContain(text);
+		}
 	});
 
 	it("共用区块：并行工作流、主动澄清、工具箱", () => {

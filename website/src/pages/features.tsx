@@ -120,6 +120,25 @@ const PILLARS: [string, string, string][] = [
 	["lock", "权限即契约", "每项能力在 plugin.json 里声明、由宿主单独授权、运行时逐次校验。用户清楚知道插件能碰什么，越权即拒。"],
 ];
 
+const PREVIEW_PILLARS: [string, string][] = [
+	[
+		"四款官方预装预览插件",
+		"Office 查看器（PDF、DOCX、PPTX 与电子表格）、媒体查看器（图片、视频、音频）、SVG 查看器与数据查看器（CSV/TSV、HTML、Markdown、Mermaid、压缩包、EPUB、Jupyter Notebook）随应用提供，全部在本机解析。",
+	],
+	[
+		"打开方式由你定",
+		"同一格式有多个渲染器时可以切换，并设为该扩展名的默认。预览带缓存与缩略图，大文件分段加载；文件变更后自动刷新，滚动、页码、缩放与播放进度都保留。",
+	],
+	[
+		"没有渲染器时，动态推荐安装",
+		"本地没有已装插件能预览某个格式时，Centfox 会按插件声明的扩展名与 MIME，去官方插件源和能力市场找真实上架的预览插件，提供「安装并打开」；两边都没有，就如实提示暂不支持，不引导安装不存在的插件。",
+	],
+	[
+		"官方可选插件：centfox-plugins",
+		"可选官方插件在独立仓库 centfox-plugins 发版、按需安装，不塞进安装包。首个是 model3d-viewer：GLB、GLTF、OBJ、STL、FBX、PLY 在本机渲染，可旋转、缩放、播放动画，视角截图可发送给 Agent。安装前校验 SHA-256，更新与回滚在「能力来源」里管理，官方源也可整体停用。",
+	],
+];
+
 const TOOLBOX = [
 	["多模型", "十余家 Provider 一键切换"],
 	["OS 级沙箱", "隔离读写、网络与进程"],
@@ -132,7 +151,7 @@ const TOOLBOX = [
 	["任务清单", "结构化计划可视化"],
 	["记忆与知识库", "长会话不丢上下文"],
 	["操作审批", "敏感操作逐项把关"],
-	["文件预览", "PDF / Office 预览与 OCR"],
+	["文件预览", "统一预览：文档、媒体、数据与 3D"],
 	["内置浏览器", "工作台内直接看网页"],
 	["插件与 SDK", "可扩展面板、卡片与工具"],
 	["定时调度", "cron 定时触发任务"],
@@ -532,14 +551,14 @@ export function FeaturesPage() {
 
 							<div className="marketplace__copy reveal">
 								<p className="eyebrow">{t("能力广场")}</p>
-								<h2 className="display display--sm">{t("内置插件、Skill 与 MCP，都在一个广场里")}</h2>
+								<h2 className="display display--sm">{t("内置插件、官方可选插件、Skill 与 MCP")}</h2>
 								<p className="lede">
-									{t("能力广场汇集了各式各样的 Skill 与 MCP：写作、表格、演示文稿、网页检索、语音合成……按需一键启用。它同时兼容你电脑里已有的通用 Agent Skill。")}
+									{t("核心插件随应用预装；官方可选插件来自 centfox-plugins 仓库，按需安装、独立更新。能力广场汇集 Skill 与 MCP：写作、表格、演示文稿、网页检索、语音合成……按需一键启用，也兼容你电脑里已有的通用 Agent Skill。")}
 								</p>
 								<ul className="bullet-list">
 									{[
 										["一个入口，按需启用", "按你想完成的事挑选能力，不必关心背后用的是什么技术"],
-										["Skill 与 MCP 都能装", "内置能力、第三方 MCP 服务、自定义能力，统一在同一个列表里管理"],
+										["Skill、插件与 MCP 都能装", "内置能力、官方可选插件、第三方 MCP 与自定义能力，统一管理"],
 										["兼容本机通用 Skill", "自动识别你电脑中已有的通用 Agent Skill，无需改写即可直接使用"],
 										["零成本迁移", "沿用你已经习惯的工作方式，把工作偏好平滑迁到 Centfox"],
 									].map(([title, desc]) => (
@@ -604,7 +623,7 @@ export function FeaturesPage() {
 							<SectionHead
 								eyebrow={t("插件生态")}
 								title={t("一个可以被你重写的工作台")}
-								sub="插件不是几个配置开关，而是与宿主共享同一份运行时的一等扩展。往界面任意位置插入自己的面板、卡片和文件预览，注册工具、驾驶对话、聚合 MCP——全部由细粒度权限门控。"
+								sub={t("插件不是几个配置开关，而是与宿主共享同一份运行时的一等扩展。往界面任意位置插入自己的面板、卡片和文件预览，注册工具、驾驶对话、聚合 MCP——全部由细粒度权限门控。核心插件随应用发布，可选官方插件在 centfox-plugins 仓库独立发版、按需安装。")}
 							/>
 							<div className="pillar-grid">
 								{PILLARS.map(([ico, title, desc]) => (
@@ -693,6 +712,24 @@ export function FeaturesPage() {
 					</section>
 				</>
 			)}
+
+			<section className="band band--tight">
+				<div className="wrap">
+					<SectionHead
+						eyebrow={t("统一文件预览")}
+						title={t("文件不用离开工作台，就能看清")}
+						sub={t("对话附件、Agent 产物、文件管理器与活动面板共用同一套预览分发：按扩展名与 MIME 识别文件，渲染器按你的默认打开方式、精确匹配与优先级排序。选中的文字、表格区域、图片区域或视频时间段，可以直接发送给 Agent 继续处理。")}
+					/>
+					<div className="pillar-grid">
+						{PREVIEW_PILLARS.map(([title, desc]) => (
+							<article className="pillar reveal" key={title}>
+								<h3 className="pillar__title">{t(title)}</h3>
+								<p className="pillar__desc">{t(desc)}</p>
+							</article>
+						))}
+					</div>
+				</div>
+			</section>
 
 			<section className="band">
 				<div className="wrap">

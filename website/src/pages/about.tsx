@@ -37,8 +37,8 @@ const SECTIONS: Section[] = [
 				en: "Save a workflow as a skill, add panels and tools with plugins, or connect services through MCP.",
 			},
 			{
-				zh: "可以从社区插件市场安装扩展，也可以添加自己的仓库。安装前，请先核对来源和所需权限。",
-				en: "Install extensions from the community plugin marketplace or add your own repository. Check the source and permissions before installing.",
+				zh: "核心插件随应用预装；官方可选插件从 centfox-plugins 仓库按需安装，社区扩展从能力市场安装，也可以添加自己的仓库。安装前，请先核对来源和所需权限。",
+				en: "Core plugins ship with the app. Optional official plugins install on demand from the centfox-plugins repository, community extensions come from the marketplace, and you can add your own repository. Check the source and permissions before installing.",
 			},
 		],
 	},

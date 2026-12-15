@@ -17,6 +17,7 @@ const PLUGINS = [
 	{ src: "/plugins/office-viewer.png", alt: "Office 查看器" },
 	{ src: "/plugins/media-viewer.png", alt: "媒体查看器" },
 	{ src: "/plugins/svg-viewer.png", alt: "SVG Viewer" },
+	{ src: "/plugins/data-viewer.png", alt: "数据查看器" },
 	{ src: "/plugins/git.png", alt: "Git" },
 	{ src: "/plugins/plugin-workbench.png", alt: "制作插件" },
 	{ src: "/plugins/centfox-actions.png", alt: "Centfox Actions" },
@@ -54,9 +55,9 @@ const SKILL_NODES = [
 ];
 
 const PLUGIN_NODES = [
-	["official", "内置插件", "随应用提供"],
-	["community", "社区插件", "由社区开发者提供"],
-	["custom", "自定义插件", "用 SDK 构建你自己的扩展"],
+	["official", "内置插件", "核心插件随应用预装"],
+	["community", "官方可选插件", "centfox-plugins · 按需安装"],
+	["custom", "社区与自定义", "市场安装，或用 SDK 自己构建"],
 ];
 
 type HubView = { w: number; h: number; paths: string[] };
@@ -265,7 +266,7 @@ export function Ecosystem() {
 							<span className="rail-panel__num">02</span>
 						</div>
 						<h3 className="rail-panel__title">{t("用插件扩展")}</h3>
-						<p className="rail-panel__desc">{t("从社区插件市场选择扩展。")}</p>
+						<p className="rail-panel__desc">{t("官方可选插件按需安装，也能从能力市场选社区扩展。")}</p>
 						<div className="rail-scene">
 							<ul className="rail-install" aria-hidden="true">
 								{["Git", "浏览器", "图表"].map((label, index) => (

@@ -2,6 +2,12 @@
 
 Centfox 使用独立版本号，与上游 Open Astravia 的版本号不对应；每版在此记录对应的上游基线。
 
+## [0.1.5] - 2026-12-15
+
+- 统一文件预览体系：附件/Agent 产物/文件管理器/活动面板共用注册表分发（扩展名+MIME、打开方式与默认、缓存/分段取消读/缩略图/状态恢复、选区发送 Agent），新增官方预装 data-viewer（CSV/HTML/Mermaid 真渲染/压缩包/Notebook/EPUB）。
+- 官方可选插件源 centfox-plugins：独立仓库按需安装，catalog jsDelivr/raw/GitHub API 三渠道、包下载多源容灾+SHA-256 校验、动态推荐「安装并打开」（任意格式查官方源与市场，无匹配诚实提示）、检查更新/更新角标/一键更新全部/历史回滚。
+- 首个官方可选插件 model3d-viewer（GLB/GLTF/OBJ/STL/FBX/PLY，Three.js 按需加载、主题舞台/毛玻璃工具栏/截图发送 Agent），插件独立发版不随客户端。
+
 ## [0.1.4] - 2026-12-15
 
 - 设计画廊风格库恢复并切自有仓库 aicentos/centfox-design-system-templates 的 centfox 分支（R2 镜像优先、上游兜底）；能力市场内置来源切自有仓库 aicentos/centfox-official-marketplace，存量配置自动迁移。
