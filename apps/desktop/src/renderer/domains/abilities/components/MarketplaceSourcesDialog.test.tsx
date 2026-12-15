@@ -120,14 +120,14 @@ describe("MarketplaceSourcesDialog", () => {
 		await user.click(screen.getByText("abilities:sources.actions.add"));
 		await user.type(
 			screen.getByPlaceholderText("abilities:sources.form.repositoryPlaceholder"),
-			"maomaochong-ai/centfox-official-marketplace",
+			"aicentos/centfox-official-marketplace",
 		);
 		await user.type(screen.getByPlaceholderText("abilities:sources.form.credentialPlaceholder"), "github-token");
 		await user.click(screen.getByText("abilities:sources.form.submitAdd"));
 
 		await waitFor(() =>
 			expect(onAdd).toHaveBeenCalledWith({
-				repository: "maomaochong-ai/centfox-official-marketplace",
+				repository: "aicentos/centfox-official-marketplace",
 				ref: "main",
 				credential: "github-token",
 		}),

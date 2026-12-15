@@ -23,7 +23,7 @@ Desktop 的市场来源 ref 配置为 gh-pages，无需另建注册服务或启�
 
 Centfox 使用 GitHub 社区插件市场，支持配置多个来源。
 发行方可以通过 `CENTFOX_OPEN_MARKETPLACE_REPOSITORY` 替换其仓库；
-未配置时使用 第三方维护的 `maomaochong-ai/centfox-official-marketplace`。分支由 `CENTFOX_OPEN_MARKETPLACE_REF` 指定；社区仓库省略时使用
+未配置时使用 Centfox 官方维护的 `aicentos/centfox-official-marketplace`。分支由 `CENTFOX_OPEN_MARKETPLACE_REF` 指定；社区仓库省略时使用
 `gh-pages`，自定义仓库省略时保留 `main` 兼容行为。归档 URL 可单独配置，否则从仓库与分支推导。
 
 在「能力 → 市场来源」可添加多个仓库，分别设置启用、自动更新和分支，并单独刷新。
