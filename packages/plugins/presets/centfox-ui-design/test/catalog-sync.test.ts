@@ -176,7 +176,7 @@ describe("refreshDesignCatalog 的请求预算", () => {
 
 	it("首选源失败时回落到下一个源", async () => {
 		const { ctx, requests } = fakeCtx({
-			responses: [null, null, { ok: true, status: 200, body: catalogOf(["from-fallback"]) }],
+			responses: [null, null, null, { ok: true, status: 200, body: catalogOf(["from-fallback"]) }],
 		});
 		await refreshDesignCatalog(ctx, NOW);
 		expect(requests.map((request) => request.url)).toEqual([...DESIGN_CATALOG_SOURCES]);
@@ -270,10 +270,15 @@ describe("refreshDesignCatalog 的回退链", () => {
 });
 
 describe("源顺序", () => {
-	it("自有镜像排首位，其次 raw，jsDelivr 兜底（对 @main 解析缓存 purge 不掉）", () => {
+	it("自有镜像排首位，其次自有仓库 raw/jsDelivr，上游 raw 兜底", () => {
 		expect(DESIGN_CATALOG_SOURCES[0]).toContain("dl.centfox.aicentos.com");
-		expect(DESIGN_CATALOG_SOURCES[1]).toContain("raw.githubusercontent.com");
-		expect(DESIGN_CATALOG_SOURCES[2]).toContain("cdn.jsdelivr.net");
+		expect(DESIGN_CATALOG_SOURCES[1]).toBe(
+			"https://raw.githubusercontent.com/aicentos/centfox-design-system-templates/main/.astravia/design-templates.json",
+		);
+		expect(DESIGN_CATALOG_SOURCES[2]).toBe(
+			"https://cdn.jsdelivr.net/gh/aicentos/centfox-design-system-templates@main/.astravia/design-templates.json",
+		);
+		expect(DESIGN_CATALOG_SOURCES[3]).toContain("maomaochong-ai/astravia-design-system-templates");
 	});
 });
 
@@ -282,10 +287,13 @@ describe("repoRootUrl", () => {
 		// 资源地址是相对仓库根的；直接拿清单地址当 base 会多出一段 .centfox/。
 		expect(repoRootUrl(DESIGN_CATALOG_SOURCES[0])).toBe("https://dl.centfox.aicentos.com/design-templates/");
 		expect(repoRootUrl(DESIGN_CATALOG_SOURCES[1])).toBe(
-			"https://raw.githubusercontent.com/maomaochong-ai/astravia-design-system-templates/main/",
+			"https://raw.githubusercontent.com/aicentos/centfox-design-system-templates/main/",
 		);
 		expect(repoRootUrl(DESIGN_CATALOG_SOURCES[2])).toBe(
-			"https://cdn.jsdelivr.net/gh/maomaochong-ai/astravia-design-system-templates@main/",
+			"https://cdn.jsdelivr.net/gh/aicentos/centfox-design-system-templates@main/",
+		);
+		expect(repoRootUrl(DESIGN_CATALOG_SOURCES[3])).toBe(
+			"https://raw.githubusercontent.com/maomaochong-ai/astravia-design-system-templates/main/",
 		);
 	});
 
