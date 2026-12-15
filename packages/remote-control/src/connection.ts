@@ -96,6 +96,7 @@ export class RemoteConnection {
 	private lastRttMs: number | undefined;
 	private lastErrorCode: RemoteError["code"] | undefined;
 	private requestCounter = 0;
+	private peerActivityAt: number | undefined;
 	/**
 	 * Sealed frames that arrived before our own handshake completed. A relay
 	 * acknowledges both ends in one step, so the peer's first sealed frame can
@@ -177,6 +178,15 @@ export class RemoteConnection {
 		this.keys = undefined;
 		this.peerAuthenticated = false;
 		await this.transport.close();
+	}
+
+	/**
+	 * When the peer last sent this connection something of its own: a handshake or a sealed
+	 * frame. A phone talks on the link it is using, so among several links that all look
+	 * online the most recently active one is the one it still listens on.
+	 */
+	lastPeerActivityAt(): number | undefined {
+		return this.peerActivityAt;
 	}
 
 	/** After host authorization, join the device's shared journal before delivering business events. */
@@ -279,6 +289,9 @@ export class RemoteConnection {
 		} catch (error) {
 			this.protocolViolation(error instanceof Error ? error.message : "invalid frame");
 			return;
+		}
+		if (safeFrame.type === "hello" || safeFrame.type === "hello_ack" || safeFrame.type === "sealed") {
+			this.peerActivityAt = this.now();
 		}
 		switch (safeFrame.type) {
 			case "hello":
@@ -655,6 +668,7 @@ export class RemoteConnection {
 
 	private handleClose(reason?: string, code?: number): void {
 		if (this.state === "closed") return;
+		this.emit({ type: "transport-closed", reason, code });
 		this.reconnectCount += 1;
 		this.keys = undefined;
 		this.peerAuthenticated = false;
@@ -663,6 +677,7 @@ export class RemoteConnection {
 			deviceId: this.options.deviceId,
 			connectionId: this.connectionId,
 			reason,
+			code,
 			reconnectCount: this.reconnectCount,
 		});
 		if (this.state !== "failed") this.setState("reconnecting", code, reason);

@@ -230,6 +230,7 @@ export interface RemoteTransport {
 
 export interface RemoteTransportHandlers {
 	onFrame(frame: RemoteFrame): void;
+	/** `code` is the WebSocket close code where the transport has one. */
 	onClose(reason?: string, code?: number): void;
 }
 
@@ -315,4 +316,6 @@ export type RemoteConnectionEvent =
 	| { readonly type: "remote-request"; readonly request: RemoteRequest }
 	| { readonly type: "remote-event"; readonly event: RemoteEvent }
 	| { readonly type: "peer-status"; readonly online: boolean }
+	/** The transport under this connection ended; `code` is its WebSocket close code, if any. */
+	| { readonly type: "transport-closed"; readonly reason?: string; readonly code?: number }
 	| { readonly type: "error"; readonly error: RemoteError };
