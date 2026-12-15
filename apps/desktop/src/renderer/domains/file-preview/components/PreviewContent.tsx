@@ -18,8 +18,10 @@ import { PluginI18nBoundary } from "../../plugins/runtime/plugin-i18n";
 import { usePreviewBodyModel } from "../hooks/usePreviewBodyModel";
 import { downloadItem, isPreviewSupported, isTextExtension } from "../preview-utils";
 import {
+	isOfficialPluginSourceEnabled,
 	matchMarketplacePreviewPlugin,
 	type MarketplacePreviewCandidate,
+	matchOfficialPreviewPlugin,
 	recommendedPluginFor,
 	type RecommendedPreviewPlugin,
 	resolvePreviewRenderer,
@@ -114,7 +116,7 @@ export function PreviewBody({
 	if (recommended && !isPreviewSupported(item.name)) {
 		return (
 			<div className="flex min-h-0 flex-1 flex-col">
-				<RecommendedPluginBar recommended={recommended} extension={extension} />
+				<RecommendedPluginBar recommended={recommended} extension={extension} mime={item.mime} />
 				<ReadonlyPreviewBody item={item} refreshNonce={refreshNonce} />
 			</div>
 		);
@@ -123,22 +125,29 @@ export function PreviewBody({
 	return <ReadonlyPreviewBody item={item} refreshNonce={refreshNonce} />;
 }
 
+type PreviewPluginMatch =
+	| { kind: "official"; id: string; name: string }
+	| { kind: "marketplace"; candidate: MarketplacePreviewCandidate };
+
 /**
- * 动态推荐条：本地没有已装渲染器时查能力市场目录，匹配到真实上架的
- * 文件预览插件才出「安装并打开」（安装 + 授予文件预览权限 + 启用，
- * 插件注册后预览自动切换）；市场没有匹配则诚实提示暂不支持。
- * 不硬编码任何插件 ID。
+ * 动态推荐条：本地没有已装渲染器时并行查官方可选插件源与能力市场，
+ * 官方源精确匹配优先（同 id 去重），匹配到真实插件才出「安装并打开」
+ * （下载校验 + 安装 + 授予文件预览权限 + 启用，注册后预览自动切换）；
+ * 两边都没有则诚实提示暂不支持。不硬编码任何插件 ID。
  */
 function RecommendedPluginBar({
 	recommended,
 	extension,
+	mime,
 }: {
 	recommended: RecommendedPreviewPlugin;
 	extension: string;
+	mime?: string;
 }): JSX.Element {
 	const { t, i18n } = useTranslation("chat");
-	const label = i18n.language?.startsWith("zh") ? recommended.labelZh : recommended.labelEn;
-	const [match, setMatch] = useState<MarketplacePreviewCandidate | null | undefined>(undefined);
+	const zh = i18n.language?.startsWith("zh");
+	const label = zh ? recommended.labelZh : recommended.labelEn;
+	const [match, setMatch] = useState<PreviewPluginMatch | null | undefined>(undefined);
 	const [installing, setInstalling] = useState(false);
 	const [failed, setFailed] = useState(false);
 
@@ -146,40 +155,67 @@ function RecommendedPluginBar({
 		let cancelled = false;
 		setMatch(undefined);
 		const abilities = window.centfox?.abilities;
-		if (!abilities?.listOpenMarketplaces) {
+		if (!abilities) {
 			setMatch(null);
 			return;
 		}
-		abilities
-			.listOpenMarketplaces()
-			.then((catalog) => {
-				if (!cancelled) {
-					setMatch(matchMarketplacePreviewPlugin(catalog.abilities, recommended, extension));
-				}
-			})
-			.catch(() => {
-				if (!cancelled) setMatch(null);
-			});
+		const official =
+			isOfficialPluginSourceEnabled() && abilities.listOfficialPlugins
+				? abilities
+						.listOfficialPlugins()
+						.then((catalog) => matchOfficialPreviewPlugin(catalog.plugins, extension, mime))
+						.catch(() => null)
+				: Promise.resolve(null);
+		const marketplace = abilities.listOpenMarketplaces
+			? abilities
+					.listOpenMarketplaces()
+					.then((catalog) => matchMarketplacePreviewPlugin(catalog.abilities, recommended, extension))
+					.catch(() => null)
+			: Promise.resolve(null);
+		void Promise.all([official, marketplace]).then(([officialPlugin, marketplacePlugin]) => {
+			if (cancelled) return;
+			if (officialPlugin) {
+				setMatch({
+					kind: "official",
+					id: officialPlugin.id,
+					name: zh ? officialPlugin.name.zh : officialPlugin.name.en,
+				});
+			} else if (marketplacePlugin) {
+				setMatch({ kind: "marketplace", candidate: marketplacePlugin });
+			} else {
+				setMatch(null);
+			}
+		});
 		return () => {
 			cancelled = true;
 		};
-	}, [recommended, extension]);
+	}, [recommended, extension, mime, zh]);
 
 	const installAndOpen = async () => {
 		if (!match || installing) return;
 		setInstalling(true);
 		setFailed(false);
 		try {
-			await window.centfox.abilities.installOpenAbility("plugin", match.slug, match.origin?.sourceId);
-			await window.centfox.plugins.grantPermissions(match.slug, ["ui.slot.file-preview"]);
-			await window.centfox.plugins.setEnabled(match.slug, true);
-			await window.centfox.plugins.reload(match.slug);
+			const pluginId = match.kind === "official" ? match.id : match.candidate.slug;
+			if (match.kind === "official") {
+				await window.centfox.abilities.installOfficialPlugin(match.id);
+			} else {
+				await window.centfox.abilities.installOpenAbility(
+					"plugin",
+					match.candidate.slug,
+					match.candidate.origin?.sourceId,
+				);
+			}
+			await window.centfox.plugins.grantPermissions(pluginId, ["ui.slot.file-preview"]);
+			await window.centfox.plugins.setEnabled(pluginId, true);
+			await window.centfox.plugins.reload(pluginId);
 		} catch {
 			setFailed(true);
 		} finally {
 			setInstalling(false);
 		}
 	};
+	const matchName = match ? (match.kind === "official" ? match.name : match.candidate.name) : "";
 
 	return (
 		<div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border/60 bg-muted/40 px-3 py-2">
@@ -188,7 +224,7 @@ function RecommendedPluginBar({
 				{match === undefined
 					? t("fileEditor.previewPluginChecking")
 					: match
-						? t("fileEditor.previewPluginAvailable", { plugin: match.name, format: label })
+						? t("fileEditor.previewPluginAvailable", { plugin: matchName, format: label })
 						: t("fileEditor.previewPluginUnavailable")}
 				{failed ? ` ${t("fileEditor.previewPluginInstallFailed")}` : ""}
 			</span>

@@ -30,6 +30,8 @@ export function createAbilitiesApi(ipc: IpcRenderer): Pick<DesktopApi, "abilitie
 			getOpenMcpSetupStatus: () => ipc.invoke("centfox:abilities:get-open-mcp-setup-status"),
 			removeOpenMcpRuntime: (slug, sourceId) =>
 				ipc.invoke("centfox:abilities:remove-open-mcp-runtime", slug, sourceId),
+			listOfficialPlugins: (force) => ipc.invoke("centfox:abilities:list-official-plugins", force),
+			installOfficialPlugin: (id, version) => ipc.invoke("centfox:abilities:install-official-plugin", id, version),
 		},
 	};
 }

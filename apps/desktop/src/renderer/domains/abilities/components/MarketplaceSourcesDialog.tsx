@@ -17,6 +17,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MarketplaceSourceForm, type MarketplaceSourceFormValue } from "./MarketplaceSourceForm";
 import { MarketplaceSourceRow } from "./MarketplaceSourceRow";
+import { OfficialPluginSourceSection } from "./OfficialPluginSourceSection";
 
 type Editing = { kind: "none" } | { kind: "add" } | { kind: "edit"; id: string };
 
@@ -101,6 +102,10 @@ export function MarketplaceSourcesDialog({
 					<DialogTitle>{t("abilities:sources.dialog.title")}</DialogTitle>
 					<DialogDescription>{t("abilities:sources.dialog.description")}</DialogDescription>
 				</DialogHeader>
+
+				<div className="mt-4">
+					<OfficialPluginSourceSection />
+				</div>
 
 				<div className="mt-4 flex max-h-[52vh] flex-col gap-2 overflow-y-auto">
 					{sources.length === 0 ? (

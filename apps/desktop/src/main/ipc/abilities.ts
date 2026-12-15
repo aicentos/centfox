@@ -7,6 +7,7 @@ import type {
 	UpdateMarketplaceSourceInput,
 } from "../../preload/api-types/abilities.js";
 import { readAbilityLedger, recordAbilityInstall } from "../abilities/ability-ledger.js";
+import { getOfficialPluginSourceService } from "../abilities/official-plugin-source/official-plugin-source-service.js";
 import { DEFAULT_MARKETPLACE_SOURCE_ID } from "../abilities/open-marketplace/official-marketplace-source.js";
 import { getOpenMarketplaceManager } from "../abilities/open-marketplace/open-marketplace-manager.js";
 import { listLocalAbilityPresentations } from "../abilities/presentation/local-ability-presentations.js";
@@ -165,6 +166,15 @@ export function registerAbilitiesIpc(): () => void {
 		};
 		return openMarketplace.prepareMcp(requireString(slug, "slug"), resolvedSourceId, progress);
 	});
+	ipcMain.handle("centfox:abilities:list-official-plugins", (_event, force: unknown) =>
+		getOfficialPluginSourceService().list(force === true),
+	);
+	ipcMain.handle("centfox:abilities:install-official-plugin", (_event, id: unknown, version: unknown) =>
+		getOfficialPluginSourceService().install(
+			requireString(id, "id"),
+			version === undefined ? undefined : requireString(version, "version"),
+		),
+	);
 	ipcMain.handle("centfox:abilities:get-open-mcp-setup-status", () => openMarketplace.mcpSetupStatus());
 	ipcMain.handle("centfox:abilities:remove-open-mcp-runtime", (_event, slug: unknown, sourceId: unknown) => {
 		const resolvedSourceId =
