@@ -177,6 +177,17 @@ export interface PluginPreviewUrlOptions {
  * pre-read or guess encoding — the plugin decides whether to read text or
  * bytes. `path` is also exposed for plugins that prefer native fetch.
  */
+/** 分段/限额/取消读取选项（宿主实现，大文件不整读入内存）。 */
+export interface PluginPreviewReadOptions {
+	signal?: AbortSignal;
+	/** 超限抛错而非静默截断。 */
+	maxBytes?: number;
+	/** 字节偏移（分段读）。 */
+	offset?: number;
+	/** 本段最多读取字节数。 */
+	limit?: number;
+}
+
 export interface PluginPreviewFile {
 	path: string | null;
 	name: string;
@@ -184,9 +195,9 @@ export interface PluginPreviewFile {
 	mime: string;
 	size: number;
 	/** Read the file as a UTF-8 string. */
-	readText(): Promise<string>;
+	readText(options?: PluginPreviewReadOptions): Promise<string>;
 	/** Read the raw file bytes. */
-	readBytes(): Promise<ArrayBuffer>;
+	readBytes(options?: PluginPreviewReadOptions): Promise<ArrayBuffer>;
 	/** A fetchable streaming URL for the file (Range-capable). */
 	getUrl(options?: PluginPreviewUrlOptions): string;
 	/**
@@ -262,13 +273,89 @@ export type PluginPreviewAgentContext =
  * 与 {@link PluginFilePreviewContribution.toolbarActions}），插件组件只负责
  * 内容区，不要再自绘一条与宿主重复的工具栏。
  */
+/**
+ * 一次预览的视图状态：文件在磁盘上变化触发自动刷新、或预览被重挂载时，
+ * 宿主据此恢复用户刚才看到的位置，而不是跳回开头。
+ *
+ * 宿主自动保存 / 恢复它能观察到的部分（容器内滚动位置、音视频播放进度）；
+ * 插件内部才知道的部分（页码、缩放、工作表、相机位姿…）由插件经
+ * {@link PluginFilePreviewHost.saveViewState} 写入、挂载时经
+ * {@link PluginFilePreviewHost.restoreViewState} 读回。全部字段可选，
+ * 只写自己用到的；`custom` 放插件私有状态，必须 JSON 可序列化且保持小
+ * （宿主会截断 / 丢弃不可序列化或过大的值，恢复时拿到什么就用什么）。
+ */
+export interface PluginPreviewViewState {
+	/** 主滚动容器的纵向滚动位置（CSS 像素）。宿主自动维护，插件一般不用写。 */
+	scrollTop?: number;
+	/** 主滚动容器的横向滚动位置（CSS 像素）。宿主自动维护，插件一般不用写。 */
+	scrollLeft?: number;
+	/** 缩放倍率（1 = 100%）。 */
+	zoom?: number;
+	/** 当前页码，1-based（PDF / 文档 / 幻灯片类）。 */
+	page?: number;
+	/** 音视频播放进度（秒）。宿主对原生 `<video>` / `<audio>` 自动维护。 */
+	currentTimeSec?: number;
+	/** 刷新前是否正在播放；恢复时宿主 / 插件据此决定是否续播。 */
+	playing?: boolean;
+	/** 插件私有状态（JSON 可序列化）。键名请带插件自己的语义，避免与宿主字段混淆。 */
+	custom?: Record<string, unknown>;
+}
+
+/** 宿主向插件索取缩略图时给的目标尺寸（CSS 像素，均为正数）。 */
+export interface PluginPreviewThumbnailRequest {
+	width: number;
+	height: number;
+}
+
+/**
+ * 插件自定义缩略图的返回值：`data:image/...` URL，或带实际尺寸的对象。
+ * 返回 `null` 表示「这个文件我生成不了」，宿主回退到自己的生成器
+ * （图片 / PDF 首页 / 视频截帧）或格式图标。
+ */
+export type PluginPreviewThumbnailResult =
+	| string
+	| { dataUrl: string; width?: number; height?: number }
+	| null;
+
+/**
+ * 插件自定义缩略图回调（见 {@link PluginFilePreviewContribution.thumbnail}）。
+ * 保持便宜：文件列表里可能并发调用很多次；重活请自己缓存。抛错 / reject
+ * 与返回 `null` 同效（宿主回退），不会让列表崩掉。
+ */
+export type PluginPreviewThumbnailProvider = (
+	file: PluginPreviewFile,
+	request: PluginPreviewThumbnailRequest,
+) => Promise<PluginPreviewThumbnailResult> | PluginPreviewThumbnailResult;
+
 export interface PluginFilePreviewHost {
 	/**
 	 * 把一份预览上下文发送给 Agent（挂到当前会话的输入区 / 上下文区）。
-	 * 对应能力需先在 `capabilities` 里声明（`selectionContext` /
+	 * 对应能力需先在 `capabilities` 里声明（`selection` / `selectionContext` /
 	 * `tableRegion` / `imageRegion` / `timeRange`），宿主据此决定是否露出入口。
 	 */
 	sendToAgent?(context: PluginPreviewAgentContext): void | Promise<void>;
+	/**
+	 * 保存当前视图状态（页码 / 缩放 / 播放进度 / 私有状态），文件变更刷新
+	 * 或预览重挂载后经 {@link PluginFilePreviewHost.restoreViewState} 恢复。
+	 * 是合并写：只覆盖传入的字段，未传字段保留。状态变化时随时调用即可，
+	 * 宿主负责节流与落盘；卸载时宿主还会把滚动 / 播放进度一并 flush。
+	 * 对应声明：`capabilities.viewState` 或贡献上的 `viewState: true`
+	 * （未声明时宿主仍可提供本方法，声明只是让宿主 / 市场知道你支持恢复）。
+	 */
+	saveViewState?(state: PluginPreviewViewState): void;
+	/**
+	 * 读回上次保存的视图状态；从未保存过返回 `null`。挂载后尽早调用
+	 * （内容渲染前），把页码 / 缩放 / 进度设回原位。同步返回，不必等 Promise。
+	 */
+	restoreViewState?(): PluginPreviewViewState | null;
+	/** 清除本文件的视图状态（下次打开从头开始）。 */
+	clearViewState?(): void;
+	/**
+	 * 请宿主为当前文件生成一张缩略图（图片缩放 / PDF 首页 / 视频截帧，
+	 * 带缓存）。生成不了返回 `null`。插件自己有更好画法时改走贡献上的
+	 * `thumbnail` 回调 / `thumbnailComponent`，不要在这里绕。
+	 */
+	createThumbnail?(request: PluginPreviewThumbnailRequest): Promise<string | null>;
 }
 
 export interface PluginFilePreviewProps {
@@ -319,8 +406,25 @@ export interface PluginFilePreviewCapabilities {
 	copy?: boolean;
 	/** 允许用系统默认应用打开，宿主在工具栏出外部打开按钮。 */
 	externalOpen?: boolean;
-	/** 能渲染缩略图（见 {@link PluginFilePreviewContribution.thumbnailComponent}）。 */
+	/**
+	 * 能渲染缩略图：贡献上给了 `thumbnail` 回调或 `thumbnailComponent` 时声明。
+	 * 两者都没给也声明了，宿主会用自己的生成器（图片 / PDF / 视频）兜底。
+	 */
 	thumbnail?: boolean;
+	/**
+	 * 支持视图状态保存 / 恢复（滚动 / 缩放 / 页码 / 播放进度），文件变更
+	 * 自动刷新不丢位置。实现走 `host.saveViewState` / `host.restoreViewState`；
+	 * 滚动与原生媒体进度宿主自动维护，声明了主要是承诺页码 / 缩放这类
+	 * 插件内部状态也会恢复。
+	 */
+	viewState?: boolean;
+	/**
+	 * 支持选区上下文（文本选区 / 表格区域 / 图片区域 / 时间段任一），是
+	 * `selectionContext` / `tableRegion` / `imageRegion` / `timeRange` 的
+	 * 总开关式简写：只声明它时宿主按「能发选区给 Agent」露出入口，具体
+	 * 哪一种仍由 `sendToAgent` 的 `kind` 决定。细粒度声明优先于本字段。
+	 */
+	selection?: boolean;
 	/** 支持在预览内搜索（文本 / 文档类）。 */
 	search?: boolean;
 	/** 能把文本选区发送给 Agent（`selection` 上下文）。 */
@@ -353,6 +457,8 @@ export interface PluginFilePreviewThumbnailProps {
 	file: PluginPreviewFile;
 	width?: number;
 	height?: number;
+	/** Host capabilities; absent on older hosts — feature-detect before use. */
+	host?: PluginFilePreviewHost;
 }
 
 /**
@@ -363,6 +469,20 @@ export interface PluginFilePreviewThumbnailProps {
  * `component` 与 `loadComponent` **二选一**：前者是已加载的组件，后者是
  * 懒加载工厂（重型渲染库不必在插件激活时就进包）。两个都给时宿主优先
  * `component`；两个都不给则该贡献不可用，宿主应跳过并告警。
+ *
+ * 能力声明一致性（新格式只写插件、不改宿主的约定）：`capabilities` 是
+ * 声明、贡献字段是实现，两边要对得上——
+ *
+ * | 声明 | 实现 |
+ * | --- | --- |
+ * | `capabilities.thumbnail` | `thumbnail` 回调或 `thumbnailComponent`（都没有则宿主生成器兜底） |
+ * | `capabilities.viewState` / `viewState: true` | 组件内 `host.saveViewState` + `host.restoreViewState` |
+ * | `capabilities.selection`（或细粒度 `selectionContext` 等） | 组件内 `host.sendToAgent({ kind: "selection" \| ... })` |
+ * | `capabilities.zoom` / `search` | 组件内部真的能缩放 / 搜索（宿主只按声明露入口） |
+ * | `capabilities.fullscreen` / `copy` / `download` / `externalOpen` | 宿主工具栏按钮，组件无事可做 |
+ *
+ * 全部新字段可选、缺省即旧行为：老插件不改代码照常工作，新插件按上表
+ * 逐项声明 + 实现即可接入打开方式选择、缩略图与刷新恢复。
  */
 export interface PluginFilePreviewContribution {
 	/**
@@ -415,6 +535,24 @@ export interface PluginFilePreviewContribution {
 	 * `capabilities.thumbnail`; keep it cheap — it may mount many at once.
 	 */
 	thumbnailComponent?: ComponentType<PluginFilePreviewThumbnailProps>;
+	/**
+	 * 自定义缩略图回调：返回 `data:image/...` URL（或 `null` 回退宿主生成器）。
+	 * 与 {@link PluginFilePreviewContribution.thumbnailComponent} 二选一即可：
+	 * 能画成一张图就用回调（宿主可缓存、跨列表复用），需要活的 DOM 才用组件。
+	 * 两者都给时宿主优先组件。配 `capabilities.thumbnail` 声明。
+	 */
+	thumbnail?: PluginPreviewThumbnailProvider;
+	/**
+	 * 声明本渲染器支持视图状态恢复（等价于 `capabilities.viewState`，
+	 * 写在贡献上更靠近实现）。宿主自动恢复滚动 / 播放进度；页码 / 缩放
+	 * 由组件经 `host.saveViewState` / `host.restoreViewState` 维护。
+	 */
+	viewState?: boolean;
+	/**
+	 * 声明本渲染器支持选区上下文（等价于 `capabilities.selection`）。
+	 * 实现是组件内调用 `host.sendToAgent` 并带上选区 / 区域 / 时间段。
+	 */
+	selection?: boolean;
 }
 
 /**
@@ -1155,7 +1293,10 @@ export interface PluginUiApi {
 	 * Register a preview component keyed by file extension (and optionally
 	 * MIME type). The host dispatches registered previews before its built-in
 	 * fallback renderers; on conflict the higher `priority` wins, ties keep
-	 * registration order (first registrant wins, as before).
+	 * registration order (first registrant wins, as before). When several
+	 * renderers match, the user can switch between them （打开方式） and pin
+	 * one as the default for that extension; the pinned choice outranks
+	 * `priority`. Declare `id` + `label` so the picker can tell yours apart.
 	 */
 	registerFilePreview(contribution: PluginFilePreviewContribution): Disposable;
 	/**
