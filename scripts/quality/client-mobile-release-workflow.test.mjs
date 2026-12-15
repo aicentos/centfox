@@ -29,7 +29,8 @@ describe("Mobile release workflow contracts", () => {
 			expect(desktopJobs).not.toHaveProperty(name);
 		}
 		// 也不能反过来靠 Release 事件接力：GITHUB_TOKEN 创建的 Release 不会触发 workflow。
-		expect(parsed.on).toHaveProperty("push");
+		// Centfox 一期停用 tag 自动触发（省 Actions 分钟），只保留手动 dispatch。
+		expect(parsed.on).not.toHaveProperty("push");
 		expect(parsed.on).toHaveProperty("workflow_dispatch");
 		expect(parsed.on.workflow_dispatch.inputs.tag.required).toBe(true);
 	});
