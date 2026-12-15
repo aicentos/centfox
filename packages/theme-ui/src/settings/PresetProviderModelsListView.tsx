@@ -12,14 +12,26 @@ export interface PresetProviderModelRowView {
 	readonly reasoningLevels?: readonly string[];
 	/** 连通测试状态；宿主不提供测试时留空，整颗按钮不渲染。 */
 	readonly test?: PresetProviderModelTestState;
-	/** 模型级停用：行内显示已禁用徽标。 */
+	/** 模型级停用：行内显示已禁用徽标，整行置灰且不显示测试通过状态。 */
 	readonly disabled?: boolean;
+	/** 当前默认模型：行内打标。 */
+	readonly isDefault?: boolean;
+	/** 系列分组名（宿主已本地化）；与上一行不同时渲染分组头。 */
+	readonly groupLabel?: string;
+	/** 上次测试时间文案（宿主格式化）；无测试记录时留空。 */
+	readonly testedAtLabel?: string;
 }
 
 export type PresetProviderModelTestState =
 	| { readonly status: "testing" }
-	| { readonly status: "ok"; readonly message?: string; readonly durationMs?: number }
-	| { readonly status: "fail"; readonly message?: string; readonly detail?: string; readonly durationMs?: number };
+	| { readonly status: "ok"; readonly message?: string; readonly durationMs?: number; readonly testedAt?: number }
+	| {
+			readonly status: "fail";
+			readonly message?: string;
+			readonly detail?: string;
+			readonly durationMs?: number;
+			readonly testedAt?: number;
+	  };
 
 /** 模型列表上方工具栏：批量测试 / 一键启用可用 / 同步渠道模型。宿主不提供时不渲染。 */
 export interface PresetProviderModelsToolbar {
@@ -31,6 +43,19 @@ export interface PresetProviderModelsToolbar {
 	readonly onCancelBatchTest: () => void;
 	readonly onEnableAvailable: (ids?: readonly string[]) => void;
 	readonly onSyncModels: () => void;
+	/** 上次批量操作结果文案（宿主拼装）；没有时不渲染。 */
+	readonly lastResult?: string;
+}
+
+/** 列表过滤/排序控件状态；宿主不提供时不渲染。 */
+export interface PresetProviderModelsListControls {
+	readonly onlyEnabled: boolean;
+	readonly onOnlyEnabledChange: (value: boolean) => void;
+	readonly collapseDisabled: boolean;
+	readonly onCollapseDisabledChange: (value: boolean) => void;
+	readonly disabledCount: number;
+	readonly sortByLatency: boolean;
+	readonly onSortByLatencyChange: (value: boolean) => void;
 }
 
 export interface PresetProviderModelsListViewLabels {
@@ -53,6 +78,11 @@ export interface PresetProviderModelsListViewLabels {
 	readonly syncModels: string;
 	readonly syncingModels: string;
 	readonly modelDisabled: string;
+	readonly defaultModelBadge: string;
+	readonly onlyEnabled: string;
+	readonly collapseDisabled: (count: number) => string;
+	readonly expandDisabled: (count: number) => string;
+	readonly sortByLatency: string;
 }
 
 export interface PresetProviderModelsListViewProps {
@@ -64,6 +94,7 @@ export interface PresetProviderModelsListViewProps {
 	readonly searchQuery: string;
 	readonly totalModelCount: number;
 	readonly toolbar?: PresetProviderModelsToolbar;
+	readonly controls?: PresetProviderModelsListControls;
 	readonly selection?: {
 		readonly selected: ReadonlySet<string>;
 		readonly targets: readonly string[];
@@ -81,9 +112,10 @@ export function PresetProviderModelsListView({
 	searchQuery,
 	totalModelCount,
 	toolbar,
+	controls,
 	selection,
 }: PresetProviderModelsListViewProps): JSX.Element {
-	const visibleIds = modelRows.map(({ id }) => id);
+	const visibleIds = modelRows.filter((model) => !model.disabled).map(({ id }) => id);
 	const allChecked = visibleIds.length > 0 && visibleIds.every((id) => selection?.selected.has(id));
 	return (
 		<div className="border-t border-border bg-secondary/30">
@@ -130,6 +162,45 @@ export function PresetProviderModelsListView({
 						/>
 						{toolbar.syncing ? labels.syncingModels : labels.syncModels}
 					</button>
+				</div>
+			)}
+			{toolbar?.lastResult && (
+				<div aria-live="polite" className="px-5 pt-1.5 pl-12 text-[11px] text-muted-foreground">
+					{toolbar.lastResult}
+				</div>
+			)}
+			{controls && totalModelCount > 0 && (
+				<div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 pt-2 pl-12 text-[11px] text-muted-foreground">
+					<label className="flex cursor-pointer items-center gap-1.5">
+						<input
+							type="checkbox"
+							className="accent-primary"
+							checked={controls.onlyEnabled}
+							onChange={(event) => controls.onOnlyEnabledChange(event.currentTarget.checked)}
+						/>
+						{labels.onlyEnabled}
+					</label>
+					{controls.disabledCount > 0 && (
+						<button
+							type="button"
+							aria-expanded={!controls.collapseDisabled}
+							onClick={() => controls.onCollapseDisabledChange(!controls.collapseDisabled)}
+							className="transition-colors hover:text-foreground"
+						>
+							{controls.collapseDisabled
+								? labels.expandDisabled(controls.disabledCount)
+								: labels.collapseDisabled(controls.disabledCount)}
+						</button>
+					)}
+					<label className="flex cursor-pointer items-center gap-1.5">
+						<input
+							type="checkbox"
+							className="accent-primary"
+							checked={controls.sortByLatency}
+							onChange={(event) => controls.onSortByLatencyChange(event.currentTarget.checked)}
+						/>
+						{labels.sortByLatency}
+					</label>
 				</div>
 			)}
 			{totalModelCount > 0 && (
@@ -196,23 +267,38 @@ export function PresetProviderModelsListView({
 						{totalModelCount > 0 ? labels.noMatchingModels : labels.noModels}
 					</div>
 				)}
-				{modelRows.map((model) => (
+				{modelRows.map((model, index) => (
+					<div key={model.id}>
+						{model.groupLabel && model.groupLabel !== modelRows[index - 1]?.groupLabel && (
+							<div className="px-5 pt-2.5 pb-0.5 pl-12 text-[10px] font-medium tracking-wide text-muted-foreground/80 uppercase">
+								{model.groupLabel}
+							</div>
+						)}
 					<div
-						key={model.id}
-						className="flex items-start gap-2 border-b border-border/50 px-5 py-2 pl-12 last:border-b-0"
+						className={cn(
+							"flex items-start gap-2 border-b border-border/50 px-5 py-2 pl-12 last:border-b-0",
+							model.disabled && "opacity-55",
+						)}
 					>
 						{selection && (
 							<input
 								type="checkbox"
 								className="mt-0.5 shrink-0 accent-primary"
 								aria-label={labels.selectModel(model.id)}
-								checked={selection.selected.has(model.id)}
-								disabled={toolbar?.batchTesting}
+								checked={!model.disabled && selection.selected.has(model.id)}
+								disabled={toolbar?.batchTesting || model.disabled}
 								onChange={(event) => selection.select([model.id], event.currentTarget.checked)}
 							/>
 						)}
 						<div className="min-w-0 flex-1">
-							<div className="truncate text-[12px] text-foreground">{model.name}</div>
+							<div className="flex min-w-0 items-center gap-1.5">
+								<span className="truncate text-[12px] text-foreground">{model.name}</span>
+								{model.isDefault && (
+									<span className="shrink-0 rounded bg-primary/10 px-1 py-0.5 text-[9px] text-primary">
+										{labels.defaultModelBadge}
+									</span>
+								)}
+							</div>
 							{model.name !== model.id && (
 								<div className="truncate text-[10px] text-muted-foreground/70">{model.id}</div>
 							)}
@@ -223,9 +309,10 @@ export function PresetProviderModelsListView({
 										{labels.modelDisabled}
 									</span>
 								)}
-								{model.test?.status === "ok" && model.test.durationMs != null && (
-									<span className="text-emerald-600">{model.test.durationMs}ms</span>
+								{!model.disabled && model.test?.status === "ok" && model.test.durationMs != null && (
+									<span className={latencyClassName(model.test.durationMs)}>{model.test.durationMs}ms</span>
 								)}
+								{!model.disabled && model.testedAtLabel && <span>{model.testedAtLabel}</span>}
 								{model.test?.status === "fail" && model.test.message && (
 									<span className="max-w-[16rem] truncate text-amber-600" title={model.test.detail ?? model.test.message}>
 										{model.test.message}
@@ -263,6 +350,7 @@ export function PresetProviderModelsListView({
 							/>
 						)}
 					</div>
+					</div>
 				))}
 			</div>
 		</div>
@@ -299,7 +387,7 @@ function ModelTestButton({
 			aria-busy={testing}
 			className="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-60"
 		>
-			{state?.status === "ok" ? (
+			{state?.status === "ok" && !model.disabled ? (
 				<span aria-hidden="true" className="icon-[mdi--check-circle] size-3.5 text-emerald-500" />
 			) : state?.status === "fail" ? (
 				<span aria-hidden="true" className="icon-[solar--danger-triangle-linear] size-3.5 text-amber-500" />
@@ -308,4 +396,11 @@ function ModelTestButton({
 			)}
 		</button>
 	);
+}
+
+/** 延迟分档色：<1.5s 绿、<3s 黄、其余红。 */
+function latencyClassName(durationMs: number): string {
+	if (durationMs < 1500) return "text-emerald-600";
+	if (durationMs < 3000) return "text-amber-600";
+	return "text-destructive";
 }

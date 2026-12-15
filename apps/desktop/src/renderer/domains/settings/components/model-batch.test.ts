@@ -8,6 +8,7 @@ describe("diffSyncModels", () => {
 		const diff = diffSyncModels(local, fetched);
 		expect(diff.addedIds).toEqual(["c"]);
 		expect(diff.removedIds).toEqual(["gone"]);
+		expect(diff.keptDisabledIds).toEqual(["b"]);
 		expect(diff.merged).toEqual([{ id: "a", name: "A" }, { id: "b", disabled: true }, { id: "c" }]);
 	});
 

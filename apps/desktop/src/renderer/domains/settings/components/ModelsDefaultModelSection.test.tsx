@@ -45,9 +45,18 @@ vi.mock("@shared/components/ModelSelect", () => ({
 
 const { ModelsDefaultModelSection } = await import("./ModelsDefaultModelSection.js");
 
-function model(overrides: { defaultModel?: string; onChangeDefaultModel?: (key: string | null) => Promise<void> } = {}) {
+function model(
+	overrides: {
+		defaultModel?: string;
+		onChangeDefaultModel?: (key: string | null) => Promise<void>;
+		providers?: Record<string, unknown>;
+	} = {},
+) {
 	return {
-		config: { defaultModel: overrides.defaultModel } as unknown as ModelsSettingsModel["config"],
+		config: {
+			defaultModel: overrides.defaultModel,
+			providers: overrides.providers ?? {},
+		} as unknown as ModelsSettingsModel["config"],
 		onChangeDefaultModel: overrides.onChangeDefaultModel ?? vi.fn(async () => {}),
 	} as unknown as ModelsSettingsModel;
 }
@@ -82,5 +91,28 @@ describe("默认模型选择器", () => {
 		expect(screen.getByTestId("reasoning").textContent).toBe("low");
 		await userEvent.click(screen.getByRole("button", { name: "set-high" }));
 		expect(store.get(reasoningByModelAtom)).toEqual({ "openai/gpt-5": "high" });
+	}, 20_000);
+
+	it("默认模型不可用时警告并可一键切换到可用模型", async () => {
+		const onChangeDefaultModel = vi.fn(async () => {});
+		render(
+			<ModelsDefaultModelSection
+				model={model({
+					defaultModel: "aicentos/claude-haiku-4-5",
+					onChangeDefaultModel,
+					providers: {
+						aicentos: {
+							displayName: "Aicentos",
+							models: [{ id: "claude-fable-5.1" }, { id: "claude-haiku-4-5", disabled: true }],
+						},
+					},
+				})}
+			/>,
+		);
+		expect(screen.getByText("defaultModelSection.unavailable.model-disabled")).toBeTruthy();
+		await userEvent.click(
+			screen.getByRole("button", { name: "defaultModelSection.switchToAvailable" }),
+		);
+		expect(onChangeDefaultModel).toHaveBeenCalledWith("aicentos/claude-fable-5.1");
 	}, 20_000);
 });

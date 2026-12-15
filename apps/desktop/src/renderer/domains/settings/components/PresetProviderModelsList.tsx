@@ -4,8 +4,9 @@ import {
 	type PresetProviderModelsToolbar,
 	type PresetProviderModelTestState,
 } from "@centfox-org/theme-ui/settings";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { arrangeModelRows, pruneDisabledSelection } from "./model-list-ux";
 import type { PresetProviderRow, PresetProvidersSectionLabels } from "./usePresetProvidersSectionModel";
 
 export function PresetProviderModelsList({
@@ -14,6 +15,7 @@ export function PresetProviderModelsList({
 	onTestModel,
 	testStates,
 	toolbar,
+	defaultModel,
 }: {
 	row: PresetProviderRow;
 	labels: PresetProvidersSectionLabels;
@@ -22,26 +24,57 @@ export function PresetProviderModelsList({
 	testStates?: Readonly<Record<string, PresetProviderModelTestState>>;
 	/** 批量测试/一键启用/同步工具栏；未采纳时不给。 */
 	toolbar?: PresetProviderModelsToolbar;
+	/** 当前默认模型 key（provider/modelId），用于行内打标。 */
+	defaultModel?: string;
 }): JSX.Element {
-	const { t } = useTranslation("settings");
+	const { t, i18n } = useTranslation("settings");
 	const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
 	const [searchQuery, setSearchQuery] = useState("");
+	const [onlyEnabled, setOnlyEnabled] = useState(false);
+	const [collapseDisabled, setCollapseDisabled] = useState(true);
+	const [sortByLatency, setSortByLatency] = useState(false);
+	// 已禁用模型自动取消勾选，避免「已禁用+勾选+绿勾」的状态矛盾。
+	useEffect(() => {
+		setSelected((previous) => pruneDisabledSelection(previous, row.modelRows));
+	}, [row.modelRows]);
 	const normalizedQuery = searchQuery.trim().normalize("NFKC").toLocaleLowerCase();
-	const modelRows = useMemo(() => {
+	const searched = useMemo(() => {
 		if (!normalizedQuery) return row.modelRows;
 		return row.modelRows.filter((model) => {
 			const searchable = `${model.name}\n${model.id}`.normalize("NFKC").toLocaleLowerCase();
 			return searchable.includes(normalizedQuery);
 		});
 	}, [normalizedQuery, row.modelRows]);
-	// 搜索仅改变可见行，跨搜索保留勾选；同步移除的模型不计入本次测试。
-	const targets = [...new Set(row.modelRows.map(({ id }) => id).filter((id) => selected.has(id)))];
+	const latencyById = useMemo(() => {
+		const map: Record<string, number | undefined> = {};
+		for (const model of row.modelRows) {
+			const state = testStates?.[model.id];
+			if (state && state.status !== "testing") map[model.id] = state.durationMs;
+		}
+		return map;
+	}, [row.modelRows, testStates]);
+	const arranged = useMemo(
+		() =>
+			arrangeModelRows(searched, {
+				onlyEnabled,
+				collapseDisabled: collapseDisabled && !onlyEnabled,
+				sortByLatency,
+				latencyById,
+			}),
+		[searched, onlyEnabled, collapseDisabled, sortByLatency, latencyById],
+	);
+	const disabledCount = searched.filter((model) => model.disabled).length;
+	// 搜索仅改变可见行，跨搜索保留勾选；同步移除/已禁用的模型不计入本次测试。
+	const targets = [
+		...new Set(row.modelRows.filter((model) => !model.disabled && selected.has(model.id)).map(({ id }) => id)),
+	];
 	const testing = row.modelRows.some(({ id }) => testStates?.[id]?.status === "testing");
 	function select(ids: readonly string[], checked: boolean): void {
+		const disabledIds = new Set(row.modelRows.filter((model) => model.disabled).map((model) => model.id));
 		setSelected((previous) => {
 			const next = new Set(previous);
 			for (const id of ids) {
-				if (checked) next.add(id);
+				if (checked && !disabledIds.has(id)) next.add(id);
 				else next.delete(id);
 			}
 			return next;
@@ -67,12 +100,44 @@ export function PresetProviderModelsList({
 		testModel: labels.testModel,
 		testOk: labels.testOk,
 		testFailed: labels.testFailed,
+		defaultModelBadge: t("defaultModelBadge"),
+		onlyEnabled: t("onlyEnabledModels"),
+		collapseDisabled: (count) => t("collapseDisabledModels", { count }),
+		expandDisabled: (count) => t("expandDisabledModels", { count }),
+		sortByLatency: t("sortModelsByLatency"),
 	};
 	return (
 		<PresetProviderModelsListView
 			labels={viewLabels}
-			modelRows={testStates ? modelRows.map((model) => ({ ...model, test: testStates[model.id] })) : modelRows}
+			modelRows={arranged.map(({ row: model, family }) => {
+				const test = testStates?.[model.id];
+				return {
+					...model,
+					groupLabel: t(`modelFamily.${family}`),
+					isDefault: defaultModel === `${row.id}/${model.id}`,
+					...(test ? { test } : {}),
+					...(test && test.status !== "testing" && test.testedAt
+						? {
+								testedAtLabel: t("modelTestedAt", {
+									time: new Date(test.testedAt).toLocaleTimeString(i18n.language, {
+										hour: "2-digit",
+										minute: "2-digit",
+									}),
+								}),
+							}
+						: {}),
+				};
+			})}
 			{...(onTestModel ? { onTestModel } : {})}
+			controls={{
+				onlyEnabled,
+				onOnlyEnabledChange: setOnlyEnabled,
+				collapseDisabled,
+				onCollapseDisabledChange: setCollapseDisabled,
+				disabledCount,
+				sortByLatency,
+				onSortByLatencyChange: setSortByLatency,
+			}}
 			{...(toolbar
 				? {
 						toolbar: {

@@ -126,4 +126,64 @@ describe("PresetProviderModelsList", () => {
 		expect(region.className).toContain("max-h-[min(24rem,50vh)]");
 		expect(region.className).toContain("overflow-y-auto");
 	});
+
+	it("已禁用默认折叠、展开后不可勾选无延迟；默认打标、系列分组、上次结果", async () => {
+		const user = userEvent.setup();
+		const claudeRow: PresetProviderRow = {
+			...row,
+			id: "aicentos-claude",
+			displayName: "Aicentos Claude",
+			adopted: true,
+			enabled: true,
+			hasApiKey: true,
+			modelRows: [
+				{ id: "claude-haiku-4-5", name: "claude-haiku-4-5", hasVision: false, hasReasoning: true, price: null },
+				{ id: "claude-fable-5.1", name: "claude-fable-5.1", hasVision: false, hasReasoning: true, price: null },
+				{
+					id: "claude-haiku-4-5-20251001",
+					name: "claude-haiku-4-5-20251001",
+					hasVision: false,
+					hasReasoning: true,
+					price: null,
+					disabled: true,
+				},
+			],
+		};
+		render(
+			<PresetProviderModelsList
+				row={claudeRow}
+				labels={labels}
+				defaultModel="aicentos-claude/claude-fable-5.1"
+				testStates={{
+					"claude-fable-5.1": { status: "ok", durationMs: 1842, testedAt: Date.now() },
+					"claude-haiku-4-5-20251001": { status: "ok", durationMs: 3225, testedAt: Date.now() },
+				}}
+				toolbar={{
+					batchTesting: false,
+					canEnableAvailable: true,
+					syncing: false,
+					onBatchTest: () => {},
+					onCancelBatchTest: () => {},
+					onEnableAvailable: () => {},
+					onSyncModels: () => {},
+					lastResult: "Last test 10:00: 2/2 passed",
+				}}
+			/>,
+		);
+		expect(screen.getByText("modelFamily.fable")).toBeTruthy();
+		expect(screen.getByText("defaultModelBadge")).toBeTruthy();
+		expect(screen.getByText("Last test 10:00: 2/2 passed")).toBeTruthy();
+		expect(screen.getByText("1842ms")).toBeTruthy();
+		expect(screen.queryByText("claude-haiku-4-5-20251001")).toBeNull();
+		await user.click(screen.getByRole("button", { name: /expandDisabledModels/ }));
+		expect(screen.getByText("claude-haiku-4-5-20251001")).toBeTruthy();
+		const disabledCheckbox = screen
+			.getAllByRole("checkbox", { name: "selectTestModel" })
+			.find((el) => (el as HTMLInputElement).disabled) as HTMLInputElement;
+		expect(disabledCheckbox.disabled).toBe(true);
+		expect(disabledCheckbox.checked).toBe(false);
+		expect(screen.queryByText("3225ms")).toBeNull();
+		await user.click(screen.getByRole("checkbox", { name: "onlyEnabledModels" }));
+		expect(screen.queryByText("claude-haiku-4-5-20251001")).toBeNull();
+	});
 });
