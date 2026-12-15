@@ -61,8 +61,12 @@ export class SshConnectionManager {
 			throw new SshTransportError(`Unknown SSH host: ${hostId}`, hostId, "");
 		}
 		// 主机种类决定传输：本机 WSL 发行版与 ssh 主机共用同一套远端语义，只换 transport。
+		const onReachabilityChanged = (status: "connected" | "unverifiable"): void => {
+			if (this.connections.get(hostId) !== connection) return;
+			this.setStatus(hostId, status);
+		};
 		const connection = isWslHost(host)
-			? new WslConnection({ id: host.id, label: host.label, distro: host.target })
+			? new WslConnection({ id: host.id, label: host.label, distro: host.target }, { onReachabilityChanged })
 			: new SshConnection(host, {
 					runner: this.options.runner,
 					controlPath:
@@ -72,6 +76,7 @@ export class SshConnectionManager {
 					env: await this.options.resolveEnv?.(hostId),
 					onTrace: this.options.onTrace,
 					helper: this.options.helper,
+					onReachabilityChanged,
 				});
 		this.connections.set(hostId, connection);
 		return connection;
