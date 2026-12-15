@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-	PreviewContentCache,
-	identifyFile,
-	recommendedPluginFor,
-	resolvePreviewRenderer,
-} from "./preview-registry";
+import { identifyFile, PreviewContentCache, recommendedPluginFor, resolvePreviewRenderer } from "./preview-registry";
 
 describe("identifyFile", () => {
 	it("identifies by extension and mime", () => {

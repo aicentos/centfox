@@ -1,7 +1,7 @@
 import type { PluginPreviewFile } from "@centfox-org/plugin-sdk";
-import { mimeForExtension } from "../preview-registry";
 import type { FilePreviewItem } from "@centfox-org/theme-ui/file-preview";
 import { useMemo } from "react";
+import { mimeForExtension } from "../preview-registry";
 
 function base64ToArrayBuffer(base64: string): ArrayBuffer {
 	const binary = atob(base64);
@@ -14,10 +14,7 @@ function base64ToText(base64: string): string {
 	return new TextDecoder().decode(new Uint8Array(base64ToArrayBuffer(base64)));
 }
 
-export function usePluginFilePreviewModel(
-	item: FilePreviewItem,
-	ext: string,
-): { file: PluginPreviewFile } {
+export function usePluginFilePreviewModel(item: FilePreviewItem, ext: string): { file: PluginPreviewFile } {
 	const file = useMemo<PluginPreviewFile>(() => {
 		const readRaw = async (): Promise<{ content: string; encoding: "utf8" | "base64" }> => {
 			if (item.path) return await window.centfox.fs.readFile(item.path);
