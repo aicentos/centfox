@@ -528,3 +528,36 @@ describe("AppStore 附件发送", () => {
 		expect(connection.calls).toHaveLength(0);
 	});
 });
+
+describe("AppStore session.open 超时降级", () => {
+	it("open 两次超时仍拉历史展示，notice 报 timeout", async () => {
+		class OpenTimeoutConnection extends FakeConnection {
+			openCalls = 0;
+			override async request(method: string, payload?: unknown, sessionId?: string): Promise<unknown> {
+				if (method === "session.open") {
+					this.openCalls += 1;
+					throw new Error("remote request timed out: session.open");
+				}
+				if (method === "session.history") {
+					return {
+						entries: [{ kind: "user", id: "u1", text: "梳理架构", at: 1 }],
+						hasMore: false,
+						state: { status: "idle" },
+					};
+				}
+				return super.request(method, payload, sessionId);
+			}
+		}
+		const connection = new OpenTimeoutConnection();
+		const store = new AppStore({ createConnection: () => connection, createTabElection: () => undefined });
+		store.pair(device);
+		connection.listener?.({ type: "state", state: "online" });
+		await vi.waitFor(() => expect(store.getState().sessionsLoaded).toBe(true));
+		await store.openSession("s1");
+		// 幂等重试一次 + 降级拉历史：转写可见，不对着空白会话。
+		expect(connection.openCalls).toBe(2);
+		expect(store.getState().transcript.entries).toHaveLength(1);
+		expect(store.getState().notice).toMatchObject({ kind: "timeout" });
+		expect(store.getState().historyLoading).toBe(false);
+	});
+});

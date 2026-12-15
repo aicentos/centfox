@@ -594,3 +594,29 @@ it("adopts the authorized device journal only after the peer proves its identity
 	await phone.close();
 	await host.close();
 });
+
+it("per-request timeout overrides the connection default and carries the error code", async () => {
+	const { mobileTransport, desktopTransport } = directPair();
+	const phone = mobile(mobileTransport, { requestTimeoutMs: 30 });
+	const host = desktop(desktopTransport, { onHello: () => ({ kind: "approve" }) });
+	host.onEvent((event) => {
+		if (event.type !== "remote-request") return;
+		// Answer slower than the 30ms default, faster than the override.
+		setTimeout(() => {
+			void host.respond(event.request.requestId, { success: true, payload: { ok: true } });
+		}, 80);
+	});
+	await host.connect();
+	await phone.connect();
+	await settle();
+	await expect(phone.request("session.open", undefined, "s1", { timeoutMs: 1_000 })).resolves.toEqual({
+		ok: true,
+	});
+	// Without the override the same slow answer times out, with the wire code attached.
+	await expect(phone.request("session.open", undefined, "s1")).rejects.toMatchObject({
+		code: "request_timeout",
+		retryable: true,
+	});
+	await phone.close();
+	await host.close();
+});

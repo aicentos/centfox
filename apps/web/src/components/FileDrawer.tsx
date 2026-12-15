@@ -9,6 +9,7 @@ import {
 	formatBytes,
 	previewKind,
 } from "../lib/files";
+import { classifyError } from "../lib/errors";
 import type { MessageKey } from "../lib/i18n";
 import type { AppStore } from "../lib/store";
 import { LazyMarkdown } from "./LazyMarkdown";
@@ -34,6 +35,7 @@ export function FileDrawer({ t, store, initialPath, onClose }: FileDrawerProps) 
 	const [view, setView] = useState<View | undefined>();
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | undefined>();
+	const retryRef = useRef<(() => void) | undefined>(undefined);
 	const [progress, setProgress] = useState<{ received: number; total: number } | undefined>();
 	const abortRef = useRef<AbortController | undefined>(undefined);
 	const browsePathRef = useRef("");
@@ -55,8 +57,9 @@ export function FileDrawer({ t, store, initialPath, onClose }: FileDrawerProps) 
 					a.isDirectory === b.isDirectory ? a.name.localeCompare(b.name) : a.isDirectory ? -1 : 1,
 				);
 				setView({ kind: "browse", path: result.path, entries });
-			} catch {
-				setError(t.filesReadFailed);
+			} catch (err) {
+				retryRef.current = () => void browse(path);
+				setError(fileErrorText(t, err));
 			} finally {
 				setLoading(false);
 			}
@@ -93,7 +96,10 @@ export function FileDrawer({ t, store, initialPath, onClose }: FileDrawerProps) 
 				setView({ kind: "preview", info, file });
 			} catch (err) {
 				if (err instanceof FilePreviewError && err.code === "cancelled") return;
-				setError(err instanceof FilePreviewError && err.code === "too_large" ? t.filesTooLarge : t.filesReadFailed);
+				retryRef.current = () => void preview(path);
+				setError(
+					err instanceof FilePreviewError && err.code === "too_large" ? t.filesTooLarge : fileErrorText(t, err),
+				);
 			} finally {
 				if (abortRef.current === controller) setLoading(false);
 				setProgress(undefined);
@@ -163,6 +169,11 @@ export function FileDrawer({ t, store, initialPath, onClose }: FileDrawerProps) 
 							<p className="error" role="alert">
 								{error}
 							</p>
+							{retryRef.current ? (
+								<button type="button" className="ghost" onClick={() => retryRef.current?.()}>
+									{t.retry}
+								</button>
+							) : null}
 							<button type="button" className="ghost" onClick={() => void browse(browsePathRef.current)}>
 								{t.backToFiles}
 							</button>
@@ -274,4 +285,15 @@ function DownloadButton({
 			<Download size={14} aria-hidden /> {t.filesDownload}
 		</button>
 	);
+}
+
+/** 超时/断线别报「文件被删」：按错误分类给文案，只有桌面明确 not_found 才说不存在。 */
+function fileErrorText(t: Record<MessageKey, string>, err: unknown): string {
+	const kind = classifyError(err).kind;
+	if (kind === "timeout" || kind === "transport-closed" || kind === "link-not-ready" || kind === "peer-offline") {
+		return t.filesTimeout;
+	}
+	if (kind === "not-found") return t.filesNotFound;
+	if (kind === "file-unavailable") return t.filesUnavailable;
+	return t.filesReadFailed;
 }

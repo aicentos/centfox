@@ -42,6 +42,10 @@ export function keyForPath(path: string): string {
 
 export function toTranscript(history: readonly HistoryEntry[]): RemoteTranscriptEntry[] {
 	const entries: RemoteTranscriptEntry[] = [];
+	// toolCallId → entry index, so attaching each tool result is O(1). The
+	// backward scan this replaces made a tool-heavy transcript quadratic on
+	// the desktop's main thread, stalling every other remote request.
+	const toolEntryIndex = new Map<string, number>();
 	let counter = 0;
 	const nextId = (prefix: string): string => `${prefix}-${++counter}`;
 	for (const entry of history) {
@@ -88,6 +92,7 @@ export function toTranscript(history: readonly HistoryEntry[]): RemoteTranscript
 				else if (part.type === "toolCall")
 					toolCalls.push({ toolCallId: part.id, toolName: part.name, args: preview(part.arguments) });
 			}
+			for (const call of toolCalls) toolEntryIndex.set(call.toolCallId, entries.length);
 			entries.push({
 				kind: "assistant",
 				id: entry.entryId ?? nextId("a"),
@@ -100,22 +105,20 @@ export function toTranscript(history: readonly HistoryEntry[]): RemoteTranscript
 			continue;
 		}
 		if (message.role === "toolResult") {
-			for (let index = entries.length - 1; index >= 0; index -= 1) {
-				const candidate = entries[index];
-				if (candidate?.kind !== "assistant") continue;
-				const call = candidate.toolCalls.find((item) => item.toolCallId === message.toolCallId);
-				if (!call) continue;
-				const updated: RemoteToolCallSummary = {
-					...call,
-					result: preview(textOf(message.content)),
-					isError: message.isError,
-				};
-				entries[index] = {
-					...candidate,
-					toolCalls: candidate.toolCalls.map((item) => (item === call ? updated : item)),
-				};
-				break;
-			}
+			const index = toolEntryIndex.get(message.toolCallId);
+			const candidate = index === undefined ? undefined : entries[index];
+			if (index === undefined || candidate?.kind !== "assistant") continue;
+			const call = candidate.toolCalls.find((item) => item.toolCallId === message.toolCallId);
+			if (!call) continue;
+			const updated: RemoteToolCallSummary = {
+				...call,
+				result: previewText(message.content),
+				isError: message.isError,
+			};
+			entries[index] = {
+				...candidate,
+				toolCalls: candidate.toolCalls.map((item) => (item === call ? updated : item)),
+			};
 		}
 	}
 	return entries;
@@ -258,6 +261,18 @@ export function modelLabel(model: unknown): string | undefined {
 	if (typeof record.name === "string" && record.name) return record.name;
 	if (typeof record.id === "string" && record.id) return record.id;
 	return undefined;
+}
+
+/** Preview of message content without joining a huge tool result first. */
+function previewText(content: Message["content"]): string {
+	if (typeof content === "string") return preview(content);
+	let text = "";
+	for (const part of content) {
+		if (part.type !== "text") continue;
+		text += part.text.slice(0, PREVIEW_CHARS + 1 - text.length);
+		if (text.length > PREVIEW_CHARS) break;
+	}
+	return preview(text);
 }
 
 export function preview(value: unknown): string {

@@ -177,6 +177,15 @@ export class DesktopRemoteMirror {
 	private readonly unsubscribes: Array<() => void> = [];
 	private listTimer: ReturnType<typeof setTimeout> | undefined;
 	private summariesCache: { at: number; sessions: RemoteSessionSummary[] } | undefined;
+	/** One catalog scan at a time: list/project/open/refresh arriving together share it. */
+	private listInFlight: Promise<RemoteSessionSummary[]> | undefined;
+	/** Concurrent opens of one session (session.open + model.list) share the runtime load. */
+	private readonly opening = new Map<string, Promise<TrackedSession>>();
+	/** Converted transcript per session, keyed by history shape; history pages reuse it. */
+	private readonly transcriptCache = new Map<
+		string,
+		{ length: number; tailId: string; entries: RemoteTranscriptEntry[] }
+	>();
 	private readonly coalesceMs: number;
 	private readonly listRefreshMs: number;
 	private readonly now: () => number;
@@ -224,6 +233,9 @@ export class DesktopRemoteMirror {
 		if (this.listTimer) clearTimeout(this.listTimer);
 		this.listTimer = undefined;
 		this.summariesCache = undefined;
+		this.listInFlight = undefined;
+		this.opening.clear();
+		this.transcriptCache.clear();
 	}
 
 	async handleRequest(request: RemoteRequest): Promise<unknown> {
@@ -288,12 +300,12 @@ export class DesktopRemoteMirror {
 				const title = typeof payload.title === "string" ? payload.title.trim().slice(0, MAX_TITLE_LENGTH) : "";
 				if (!title) throw new RemoteOperationError("invalid_frame", "title is required");
 				await this.options.sessionCommands.rename(handle.path, title);
-				return { session: await this.summaryFor(handle) };
+				return { session: await this.summaryFor(handle, true) };
 			}
 			case "session.pin": {
 				const handle = this.requireHandle(request.sessionId);
 				this.options.pins.set(handle.path, asRecord(request.payload).pinned === true);
-				return { session: await this.summaryFor(handle) };
+				return { session: await this.summaryFor(handle, true) };
 			}
 			case "session.delete": {
 				const handle = this.requireHandle(request.sessionId);
@@ -390,6 +402,16 @@ export class DesktopRemoteMirror {
 	private async listSessions(): Promise<RemoteSessionSummary[]> {
 		const cached = this.summariesCache;
 		if (cached && this.now() - cached.at < 1_500) return cached.sessions;
+		// A scan walks every project's session files; concurrent callers
+		// (session.list + project.list + session.open's summary) must not each
+		// pay it on the main thread while the phone's request clock runs.
+		this.listInFlight ??= this.scanSessions().finally(() => {
+			this.listInFlight = undefined;
+		});
+		return this.listInFlight;
+	}
+
+	private async scanSessions(): Promise<RemoteSessionSummary[]> {
 		const projects = await this.options.listProjects();
 		const roots: RemoteMirrorProject[] = [
 			{ cwd: this.options.conversationCwd, name: this.options.conversationLabel },
@@ -441,9 +463,15 @@ export class DesktopRemoteMirror {
 		};
 	}
 
-	private async summaryFor(handle: SessionHandle): Promise<RemoteSessionSummary> {
-		this.summariesCache = undefined;
-		const sessions = await this.listSessions();
+	/**
+	 * Summary for one session. The default reuses the last catalog scan —
+	 * session.open must not invalidate it and rescan every project just to
+	 * name the session the phone already listed. Mutations (rename/pin/create)
+	 * pass `fresh` because their whole point is the changed field.
+	 */
+	private async summaryFor(handle: SessionHandle, fresh = false): Promise<RemoteSessionSummary> {
+		if (fresh) this.summariesCache = undefined;
+		const sessions = fresh || !this.summariesCache ? await this.listSessions() : this.summariesCache.sessions;
 		const found = sessions.find((session) => session.id === handle.key);
 		if (found) return found;
 		const state = this.stateFor(handle);
@@ -525,7 +553,7 @@ export class DesktopRemoteMirror {
 		const handle = this.registerHandle(session.sessionPath, session.cwd, root);
 		this.adopt(handle, session, true);
 		this.scheduleListRefresh();
-		return await this.summaryFor(handle);
+		return await this.summaryFor(handle, true);
 	}
 
 	private async ensureOpen(handle: SessionHandle, pinned: boolean): Promise<TrackedSession> {
@@ -534,8 +562,19 @@ export class DesktopRemoteMirror {
 			if (pinned) current.pinned = true;
 			return current;
 		}
-		const session = await this.options.conversations.openSession(handle.path, undefined, "interactive");
-		return this.adopt(handle, session, pinned);
+		// session.open, model.list and a prompt can land together for a cold
+		// session; loading it into the runtime once is enough for all three.
+		let opening = this.opening.get(handle.key);
+		if (!opening) {
+			opening = this.options.conversations
+				.openSession(handle.path, undefined, "interactive")
+				.then((session) => this.adopt(handle, session, pinned))
+				.finally(() => this.opening.delete(handle.key));
+			this.opening.set(handle.key, opening);
+		}
+		const tracked = await opening;
+		if (pinned) tracked.pinned = true;
+		return tracked;
 	}
 
 	private adopt(handle: SessionHandle, session: DesktopConversationSession, pinned: boolean): TrackedSession {
@@ -992,7 +1031,19 @@ export class DesktopRemoteMirror {
 	}
 
 	private historyFor(handle: SessionHandle): RemoteTranscriptEntry[] {
-		return toTranscript(this.readHistory(handle));
+		const history = this.readHistory(handle);
+		// Converting the whole transcript is the expensive part of a history
+		// page; paging older entries re-asks with the same history, so reuse
+		// the conversion until the history grows or its tail changes.
+		const tail = history[history.length - 1];
+		// A streaming tail grows in place under the same id and length, so the
+		// fingerprint includes its content size, not just its identity.
+		const tailId = tail ? `${"entryId" in tail ? (tail.entryId ?? "") : ""}:${historyTailSize(tail)}` : "";
+		const cached = this.transcriptCache.get(handle.key);
+		if (cached && cached.length === history.length && cached.tailId === tailId) return cached.entries;
+		const entries = toTranscript(history);
+		this.transcriptCache.set(handle.key, { length: history.length, tailId, entries });
+		return entries;
 	}
 
 	private readHistory(handle: SessionHandle): HistoryEntry[] {
@@ -1031,6 +1082,20 @@ export class DesktopRemoteMirror {
 		});
 		return pending ? { ...payload, status: "waiting_input", pendingQuestion: toRemoteQuestion(pending) } : payload;
 	}
+}
+
+/** Cheap size fingerprint of a history tail entry, without serializing it. */
+function historyTailSize(entry: HistoryEntry): number {
+	if (entry.type !== "message") return 0;
+	const content = entry.message.content;
+	if (typeof content === "string") return content.length;
+	let size = 0;
+	for (const part of content) {
+		if (part.type === "text") size += part.text.length;
+		else if (part.type === "thinking") size += part.thinking.length;
+		else if (part.type === "toolCall") size += part.id.length;
+	}
+	return size;
 }
 
 function modelState(

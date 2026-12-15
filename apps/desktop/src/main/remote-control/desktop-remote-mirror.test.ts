@@ -171,19 +171,26 @@ function harness() {
 						},
 					]
 				: [];
-	const open = async (path: string): Promise<DesktopConversationSession> => ({
-		sessionId: sessionIds.get(path) ?? "rt-new",
-		sessionPath: path,
-		cwd: path.startsWith(PROJECT_CWD) ? PROJECT_CWD : CONVERSATION_CWD,
-		listCwd: path.startsWith(PROJECT_CWD) ? PROJECT_CWD : CONVERSATION_CWD,
-		source: "interactive",
-	});
+	const counts = { list: 0, open: 0 };
+	const open = async (path: string): Promise<DesktopConversationSession> => {
+		counts.open += 1;
+		return {
+			sessionId: sessionIds.get(path) ?? "rt-new",
+			sessionPath: path,
+			cwd: path.startsWith(PROJECT_CWD) ? PROJECT_CWD : CONVERSATION_CWD,
+			listCwd: path.startsWith(PROJECT_CWD) ? PROJECT_CWD : CONVERSATION_CWD,
+			source: "interactive",
+		};
+	};
 	const skillScopes: Array<string | undefined> = [];
 	const fileCalls: Array<{ method: string; cwd: string; payload: unknown }> = [];
 	const mirror = new DesktopRemoteMirror({
 		runtime,
 		conversations: {
-			listSessions: async (cwd) => entries(cwd),
+			listSessions: async (cwd) => {
+				counts.list += 1;
+				return entries(cwd);
+			},
 			openSession: open,
 			createSession: async (config) => {
 				const path = `${config?.cwd ?? CONVERSATION_CWD}/.centfox/sessions/new.jsonl`;
@@ -273,6 +280,7 @@ function harness() {
 		changeCatalog,
 		skillScopes,
 		fileCalls,
+		counts,
 	};
 }
 
@@ -687,5 +695,24 @@ describe("DesktopRemoteMirror", () => {
 		runtime.setRunning(PROJECT_PATH, "rt-work", true);
 		await flush();
 		expect(emitted).toEqual([]);
+	});
+});
+
+describe("DesktopRemoteMirror 打开会话减负", () => {
+	it("并发 session.open + model.list 只加载一次，open 摘要不重扫目录", async () => {
+		const { mirror, request, counts } = harness();
+		await mirror.start();
+		await request("session.list");
+		const listAfterCatalog = counts.list;
+		const key = keyForPath(CONVERSATION_PATH);
+		const [opened] = await Promise.all([
+			request("session.open", undefined, key),
+			request("model.list", undefined, key),
+			request("session.open", undefined, key),
+		]);
+		expect((opened as { session: { title: string } }).session.title).toBe("整理周报");
+		expect(counts.open).toBe(1);
+		expect(counts.list).toBe(listAfterCatalog);
+		mirror.stop();
 	});
 });

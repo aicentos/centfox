@@ -20,6 +20,10 @@ export type ErrorKind =
 	| "revoked"
 	/** 桌面明确返回的业务错误（remote request failed 等）。 */
 	| "remote"
+	/** 桌面明确说不存在（文件/会话已被删），与超时是两回事。 */
+	| "not-found"
+	/** 文件超出可预览范围或太大。 */
+	| "file-unavailable"
 	| "unknown";
 
 export interface ClassifiedError {
@@ -36,6 +40,22 @@ export interface ClassifiedError {
 export function classifyError(error: unknown): ClassifiedError {
 	const detail = error instanceof Error ? error.message : String(error);
 	const text = detail.toLowerCase();
+	// 协议层把 wire 错误码挂在 error.code 上：有码先按码分，
+	// 超时别报成「文件被删」，不存在也别报成超时。
+	const code =
+		typeof error === "object" && error !== null && "code" in error && typeof error.code === "string"
+			? error.code
+			: undefined;
+	if (code === "request_timeout") return { kind: "timeout", detail, definitelyNotSent: false };
+	if (code === "not_found") return { kind: "not-found", detail, definitelyNotSent: false };
+	if (code === "forbidden" || code === "too_large" || code === "file_changed") {
+		return { kind: "file-unavailable", detail, definitelyNotSent: false };
+	}
+	if (code === "transport_closed") return { kind: "transport-closed", detail, definitelyNotSent: false };
+	if (code === "unauthorized" || code === "approval_rejected") {
+		return { kind: "revoked", detail, definitelyNotSent: true };
+	}
+	if (code) return { kind: "remote", detail, definitelyNotSent: false };
 
 	// supervisor 的门控：没上线根本没发出去。
 	const linkGate = /^link is (\S+)$/.exec(text);

@@ -45,6 +45,22 @@ interface PendingRequest {
 	readonly timeout: ReturnType<typeof setTimeout>;
 }
 
+/**
+ * A request the peer answered with an error, or that timed out locally.
+ * `code` is the wire error code, so callers classify (not_found vs timeout)
+ * without matching on message text.
+ */
+export class RemoteRequestError extends Error {
+	constructor(
+		readonly code: RemoteError["code"],
+		message: string,
+		readonly retryable: boolean,
+	) {
+		super(message);
+		this.name = "RemoteRequestError";
+	}
+}
+
 const SEALED_ASSOCIATED_DATA = `centfox-remote-v${REMOTE_PROTOCOL_VERSION}`;
 const EARLY_SEALED_LIMIT = 32;
 
@@ -169,7 +185,12 @@ export class RemoteConnection {
 		this.journal = journal;
 	}
 
-	async request(method: RemoteRequest["method"], payload?: unknown, sessionId?: string): Promise<unknown> {
+	async request(
+		method: RemoteRequest["method"],
+		payload?: unknown,
+		sessionId?: string,
+		options?: { readonly timeoutMs?: number },
+	): Promise<unknown> {
 		if (this.state !== "online") throw new Error(`remote connection is ${this.state}`);
 		const request: RemoteRequest = {
 			type: "request",
@@ -181,11 +202,14 @@ export class RemoteConnection {
 		return await new Promise((resolve, reject) => {
 			const timeout = setTimeout(() => {
 				this.pending.delete(request.requestId);
-				const error = new Error(`remote request timed out: ${method}`);
+				const error = new RemoteRequestError("request_timeout", `remote request timed out: ${method}`, true);
 				this.lastErrorCode = "request_timeout";
-				this.emit({ type: "error", error: { code: "request_timeout", message: error.message, retryable: true } });
+				this.emit({
+					type: "error",
+					error: { code: "request_timeout", message: error.message, retryable: true },
+				});
 				reject(error);
-			}, this.requestTimeoutMs);
+			}, options?.timeoutMs ?? this.requestTimeoutMs);
 			this.pending.set(request.requestId, { request, resolve, reject, startedAt: this.now(), timeout });
 			void this.sendSealed(request).catch((error: unknown) => {
 				clearTimeout(timeout);
@@ -556,7 +580,11 @@ export class RemoteConnection {
 		if (frame.success) pending.resolve(frame.payload);
 		else {
 			this.lastErrorCode = frame.error?.code ?? "internal_error";
-			const error = new Error(frame.error?.message ?? "remote request failed");
+			const error = new RemoteRequestError(
+				frame.error?.code ?? "internal_error",
+				frame.error?.message ?? "remote request failed",
+				frame.error?.retryable ?? false,
+			);
 			this.emit({
 				type: "error",
 				error: frame.error ?? { code: "internal_error", message: error.message, retryable: false },

@@ -275,6 +275,23 @@ export class AppStore {
 		}
 	}
 
+	/**
+	 * 幂等读请求超时自动重试一次：桌面忙（扫目录/加载大会话）时首请求
+	 * 可能只是排队，重试时桌面多半已把活干完。非超时错误不重试。
+	 */
+	private async requestIdempotent(
+		method: "session.open" | "session.history" | "file.list" | "file.stat",
+		payload: unknown,
+		sessionId?: string,
+	): Promise<unknown> {
+		try {
+			return await this.supervisor.request(method, payload, sessionId);
+		} catch (error) {
+			if (classifyError(error).kind !== "timeout") throw error;
+			return this.supervisor.request(method, payload, sessionId);
+		}
+	}
+
 	async openSession(sessionId: string): Promise<void> {
 		const sameSession = this.state.activeSessionId === sessionId;
 		this.setState({
@@ -287,7 +304,7 @@ export class AppStore {
 			historyLoading: true,
 		});
 		try {
-			const opened = await this.supervisor.request("session.open", undefined, sessionId);
+			const opened = await this.requestIdempotent("session.open", undefined, sessionId);
 			if (this.state.activeSessionId !== sessionId) return;
 			const state = readSessionState((opened as { state?: unknown } | undefined)?.state);
 			this.setState({ sessionState: state, question: state.pendingQuestion });
@@ -296,6 +313,13 @@ export class AppStore {
 				.request("model.list", undefined, sessionId)
 				.then((payload) => this.setState({ models: readModelOptions(payload) }))
 				.catch(() => undefined);
+		} catch (error) {
+			// open 超时/失败不等于会话看不了：历史走文件读、不依赖 runtime
+			// 加载，降级继续拉历史，别让用户对着空白会话干等。
+			this.notice(error);
+			if (this.state.activeSessionId !== sessionId) return;
+		}
+		try {
 			await this.loadHistory(sessionId);
 		} catch (error) {
 			this.notice(error);
@@ -310,7 +334,7 @@ export class AppStore {
 		if (!sessionId || !first || this.state.historyLoading) return;
 		this.setState({ historyLoading: true });
 		try {
-			const payload = await this.supervisor.request("session.history", { limit: 120, before: first.id }, sessionId);
+			const payload = await this.requestIdempotent("session.history", { limit: 120, before: first.id }, sessionId);
 			if (this.state.activeSessionId !== sessionId) return;
 			const record = payload as { hasMore?: unknown } | undefined;
 			this.setState({
@@ -477,7 +501,7 @@ export class AppStore {
 	async listFiles(path?: string): Promise<{ path: string; entries: RemoteFileEntry[] } | undefined> {
 		const sessionId = this.state.activeSessionId;
 		if (!sessionId || this.state.deviceStatus?.fileRead !== true) return undefined;
-		const payload = await this.supervisor.request("file.list", path ? { path } : undefined, sessionId);
+		const payload = await this.requestIdempotent("file.list", path ? { path } : undefined, sessionId);
 		const record = payload as { path?: unknown } | undefined;
 		return {
 			path: typeof record?.path === "string" ? record.path : (path ?? ""),
@@ -489,7 +513,7 @@ export class AppStore {
 	async statFile(path: string): Promise<RemoteFileInfo | undefined> {
 		const sessionId = this.state.activeSessionId;
 		if (!sessionId || this.state.deviceStatus?.fileRead !== true) return undefined;
-		const payload = await this.supervisor.request("file.stat", { path }, sessionId);
+		const payload = await this.requestIdempotent("file.stat", { path }, sessionId);
 		return readFileInfo(payload);
 	}
 
@@ -589,7 +613,7 @@ export class AppStore {
 	}
 
 	private async loadHistory(sessionId: string): Promise<void> {
-		const payload = await this.supervisor.request("session.history", { limit: 240 }, sessionId);
+		const payload = await this.requestIdempotent("session.history", { limit: 240 }, sessionId);
 		if (this.state.activeSessionId !== sessionId) return;
 		const record = payload as { hasMore?: unknown; state?: unknown } | undefined;
 		const state = readSessionState(record?.state);
