@@ -8,7 +8,7 @@ const ENABLED_KEY = "centfox.officialPluginSource.enabled";
 
 /**
  * 官方可选插件源（centfox-plugins）区块：启停、已装/最新版本、
- * 一键更新与历史版本回滚。数据来自主进程双源 catalog（jsDelivr/raw）。
+ * 一键更新与历史版本回滚。数据来自主进程三渠道 catalog（jsDelivr/raw/GitHub API）。
  */
 export function OfficialPluginSourceSection(): JSX.Element {
 	const { t, i18n } = useTranslation(["abilities", "common"]);

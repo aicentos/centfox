@@ -4,10 +4,15 @@ import type {
 	OfficialPluginVersion,
 } from "../../../preload/api-types/abilities.js";
 
-/** 官方可选插件源：jsDelivr 主、raw 备（与 centfox-plugins catalog.sources 约定一致）。 */
+/**
+ * 官方可选插件源三渠道：jsDelivr 主、raw 备、GitHub API 兜底。
+ * API 渠道走 contents 接口 + raw Accept 头（见 service 的 headers），
+ * 前两源被 CDN/域名层拦截时仍可达。
+ */
 export const OFFICIAL_PLUGIN_CATALOG_URLS = [
 	"https://cdn.jsdelivr.net/gh/aicentos/centfox-plugins@main/catalog.json",
 	"https://raw.githubusercontent.com/aicentos/centfox-plugins/main/catalog.json",
+	"https://api.github.com/repos/aicentos/centfox-plugins/contents/catalog.json?ref=main",
 ] as const;
 
 export const OFFICIAL_PLUGIN_SOURCE_ID = "centfox-plugins";
@@ -38,7 +43,7 @@ function parseVersion(value: unknown): OfficialPluginVersion | null {
 	const sha256 = str(value.sha256).toLowerCase();
 	const downloadRaw = isRecord(value.download) ? value.download : {};
 	const download: OfficialPluginVersion["download"] = {};
-	for (const key of ["jsdelivr", "raw", "release"] as const) {
+	for (const key of ["jsdelivr", "raw", "githubApi", "release"] as const) {
 		const url = str(downloadRaw[key]);
 		if (url.startsWith("https://")) download[key] = url;
 	}
@@ -158,11 +163,63 @@ export function matchOfficialPreviewPlugin(
 	);
 }
 
-/** 包下载顺序：jsDelivr → raw → GitHub Release。 */
+/**
+ * 从 jsDelivr / raw 的 centfox-plugins 包地址推导 GitHub contents API 地址。
+ * 只认官方仓库且路径含 releases/<id>/<file> 的地址；其余（第三方仓库、
+ * 非 releases 路径、坏 URL）返回 null，不臆造下载源。
+ */
+export function deriveGithubApiDownloadUrl(url: string | undefined): string | null {
+	if (!url) return null;
+	let parsed: URL;
+	try {
+		parsed = new URL(url);
+	} catch {
+		return null;
+	}
+	if (parsed.protocol !== "https:") return null;
+	let segments: string[];
+	try {
+		segments = parsed.pathname.split("/").filter(Boolean).map(decodeURIComponent);
+	} catch {
+		return null;
+	}
+	let ref: string | null = null;
+	let rest: string[] = [];
+	if (parsed.hostname === "cdn.jsdelivr.net") {
+		// /gh/aicentos/centfox-plugins@<ref>/releases/<id>/<file>
+		const repoAtRef = segments[2] ?? "";
+		const at = repoAtRef.lastIndexOf("@");
+		if (segments[0] !== "gh" || segments[1] !== "aicentos" || at <= 0) return null;
+		if (repoAtRef.slice(0, at) !== "centfox-plugins") return null;
+		ref = repoAtRef.slice(at + 1);
+		rest = segments.slice(3);
+	} else if (parsed.hostname === "raw.githubusercontent.com") {
+		// /aicentos/centfox-plugins/<ref>/releases/<id>/<file>
+		if (segments[0] !== "aicentos" || segments[1] !== "centfox-plugins") return null;
+		ref = segments[2] ?? null;
+		rest = segments.slice(3);
+	} else {
+		return null;
+	}
+	if (!ref || rest[0] !== "releases" || rest.length < 3 || rest.some((s) => s === "." || s === "..")) {
+		return null;
+	}
+	const path = rest.map(encodeURIComponent).join("/");
+	return `https://api.github.com/repos/aicentos/centfox-plugins/contents/${path}?ref=${encodeURIComponent(ref)}`;
+}
+
+/**
+ * 包下载顺序：jsDelivr → raw → GitHub API → GitHub Release。
+ * catalog 未声明 githubApi 时从 jsDelivr/raw 地址推导兜底，
+ * 这样旧 catalog 也能走第三渠道；显式声明优先且不重复。
+ */
 export function officialPluginDownloadUrls(version: OfficialPluginVersion): string[] {
-	return [version.download.jsdelivr, version.download.raw, version.download.release].filter(
+	const { jsdelivr, raw, githubApi, release } = version.download;
+	const apiUrl = githubApi ?? deriveGithubApiDownloadUrl(jsdelivr) ?? deriveGithubApiDownloadUrl(raw);
+	const urls = [jsdelivr, raw, apiUrl ?? undefined, release].filter(
 		(url): url is string => typeof url === "string" && url.length > 0,
 	);
+	return [...new Set(urls)];
 }
 
 export function resolveOfficialPluginVersion(

@@ -263,14 +263,14 @@ export interface OpenMarketplaceCatalog {
 	failedSourceIds: string[];
 }
 
-/** 官方可选插件源（centfox-plugins）catalog 条目；双源下载，sha256 必校验。 */
+/** 官方可选插件源（centfox-plugins）catalog 条目；多源下载（jsDelivr/raw/GitHub API/Release），sha256 必校验。 */
 export interface OfficialPluginVersion {
 	version: string;
 	tag: string;
 	status: string;
 	releasedAt: string | null;
 	releaseUrl: string;
-	download: { jsdelivr?: string; raw?: string; release?: string };
+	download: { jsdelivr?: string; raw?: string; githubApi?: string; release?: string };
 	sha256: string;
 	size: number;
 }
@@ -297,7 +297,7 @@ export interface OfficialPluginEntry {
 export interface OfficialPluginCatalog {
 	name: string;
 	updatedAt: string | null;
-	/** 本次实际命中的 catalog 地址（jsDelivr 主 / raw 备）；用缓存时为缓存来源。 */
+	/** 本次实际命中的 catalog 地址（jsDelivr 主 / raw 备 / GitHub API 兜底）；用缓存时为缓存来源。 */
 	fetchedFrom: string | null;
 	stale: boolean;
 	plugins: OfficialPluginEntry[];
@@ -359,8 +359,8 @@ export interface DesktopAbilitiesApi {
 	getOpenMcpSetupStatus(): Promise<Record<string, boolean>>;
 	/** 删除受管 MCP 的版本化运行文件；data/cache 目录按设计保留。 */
 	removeOpenMcpRuntime(slug: string, sourceId?: string): Promise<void>;
-	/** 官方可选插件源 catalog（双源拉取 + 缓存降级），含已装版本与更新状态。 */
+	/** 官方可选插件源 catalog（三渠道拉取 + 缓存降级），含已装版本与更新状态。 */
 	listOfficialPlugins(force?: boolean): Promise<OfficialPluginCatalog>;
-	/** 从官方源下载 .centfoxpkg（双源）、校验 sha256 后安装；version 缺省 latest，可传历史版本回滚。 */
+	/** 从官方源下载 .centfoxpkg（多源容灾）、校验 sha256 后安装；version 缺省 latest，可传历史版本回滚。 */
 	installOfficialPlugin(id: string, version?: string): Promise<{ id: string; version: string }>;
 }
