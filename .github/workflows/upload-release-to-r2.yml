@@ -106,8 +106,7 @@ jobs:
       - name: Install rclone
         shell: bash
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq rclone
+          curl -fsSL https://rclone.org/install.sh | sudo bash
           rclone version
 
       - name: Configure R2 remote

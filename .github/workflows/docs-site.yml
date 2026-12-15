@@ -56,5 +56,14 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/install-bun-dependencies
 
+      - name: Cache Next build
+        uses: actions/cache@v4
+        with:
+          path: apps/docs-site/.next/cache
+          key: ${{ runner.os }}-docs-next-${{ hashFiles('bun.lock') }}-${{ hashFiles('apps/docs-site/**') }}
+          restore-keys: |
+            ${{ runner.os }}-docs-next-${{ hashFiles('bun.lock') }}-
+            ${{ runner.os }}-docs-next-
+
       - name: Build
         run: bun run build:docs

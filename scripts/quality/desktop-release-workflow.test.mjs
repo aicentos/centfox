@@ -29,7 +29,7 @@ describe("Desktop release workflow contracts", () => {
 		expect(workflow).not.toContain("prepare-desktop-resources");
 		for (const job of [jobs.quality, jobs.build]) {
 			const setupGo = job.steps.find((step) => step.uses === "actions/setup-go@v5");
-			expect(setupGo.with.cache).toBe(false);
+			expect(setupGo.with["cache-dependency-path"]).toBe("apps/im-gateway/go.sum");
 		}
 	});
 
