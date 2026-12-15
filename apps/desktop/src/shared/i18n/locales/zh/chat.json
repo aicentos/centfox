@@ -332,7 +332,17 @@
 		"refresh": "刷新",
 		"close": "关闭",
 		"locate": "在文件树中定位",
-		"recommendedPlugin": "可在插件市场安装「{{plugin}}」预览此格式"
+		"recommendedPlugin": "可在插件市场安装「{{plugin}}」预览此格式",
+		"fullscreen": "全屏",
+		"copyPath": "复制路径",
+		"openExternal": "外部打开",
+		"sendToAgent": "发送给 Agent",
+		"openWith": "打开方式",
+		"defaultRenderer": "默认",
+		"setDefaultRenderer": "设为 .{{ext}} 的默认打开方式",
+		"clearDefaultRenderer": "取消 .{{ext}} 的默认打开方式",
+		"openPluginMarketplace": "去插件市场安装",
+		"thumbnailUnavailable": "无法生成 {{name}} 的缩略图"
 	},
 	"appshot": {
 		"errorSelfCapture": "Appshot 已忽略：前台窗口是 Centfox 自身",

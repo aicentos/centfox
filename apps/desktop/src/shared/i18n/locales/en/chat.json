@@ -332,7 +332,17 @@
 		"refresh": "Refresh",
 		"close": "Close",
 		"locate": "Reveal in file tree",
-		"recommendedPlugin": "Install \"{{plugin}}\" from the plugin marketplace to preview this format"
+		"recommendedPlugin": "Install \"{{plugin}}\" from the plugin marketplace to preview this format",
+		"fullscreen": "Fullscreen",
+		"copyPath": "Copy path",
+		"openExternal": "Open externally",
+		"sendToAgent": "Send to Agent",
+		"openWith": "Open with",
+		"defaultRenderer": "Default",
+		"setDefaultRenderer": "Set as default for .{{ext}}",
+		"clearDefaultRenderer": "Clear default for .{{ext}}",
+		"openPluginMarketplace": "Get it in the plugin marketplace",
+		"thumbnailUnavailable": "No thumbnail available for {{name}}"
 	},
 	"appshot": {
 		"errorSelfCapture": "Appshot skipped: the frontmost window is Centfox itself",

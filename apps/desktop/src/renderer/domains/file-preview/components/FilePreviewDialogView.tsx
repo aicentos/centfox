@@ -1,9 +1,9 @@
 import type { FilePreviewContext, FilePreviewItem } from "@centfox-org/theme-ui/file-preview";
-import { FilePreviewDialogView as ThemeFilePreviewDialogView, ThumbnailView } from "@centfox-org/theme-ui/file-preview/FilePreviewDialogView";
-import { useImageSrc } from "../hooks/useLightboxImageModel";
+import { FilePreviewDialogView as ThemeFilePreviewDialogView } from "@centfox-org/theme-ui/file-preview/FilePreviewDialogView";
 import { LightboxImage } from "./LightboxImage";
 import { PreviewBody } from "./PreviewContent";
 import { PreviewErrorBoundary } from "./PreviewErrorBoundary";
+import { PreviewThumbnail } from "./PreviewThumbnail";
 
 export interface FilePreviewDialogViewLabels {
 	readonly close: string;
@@ -81,6 +81,10 @@ export function FilePreviewDialogView({
 	);
 }
 
+/**
+ * 缩略图条单格：走宿主缩略图生成 + 缓存（下采样 data URL），
+ * 不再为 64px 格子整图读盘。插件缩略图 / PDF / 视频同样可用。
+ */
 function ThumbnailHost({
 	item,
 	active,
@@ -90,6 +94,16 @@ function ThumbnailHost({
 	active: boolean;
 	onClick: () => void;
 }): JSX.Element {
-	const { src, error } = useImageSrc(item);
-	return <ThumbnailView src={src} error={error} name={item.name} active={active} onClick={onClick} />;
+	return (
+		<button
+			type="button"
+			onClick={onClick}
+			aria-label={item.name}
+			className={`h-16 w-16 shrink-0 overflow-hidden rounded-md transition-opacity ${
+				active ? "ring-1 ring-inset ring-border" : "opacity-60 hover:opacity-100"
+			}`}
+		>
+			<PreviewThumbnail item={item} width={128} height={128} />
+		</button>
+	);
 }
