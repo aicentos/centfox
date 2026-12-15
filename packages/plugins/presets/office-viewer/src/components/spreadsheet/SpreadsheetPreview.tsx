@@ -7,7 +7,7 @@ import { SheetTabs } from "./SheetTabs";
 import type { SheetModel } from "./types";
 import { VirtualSheet } from "./VirtualSheet";
 
-export function SpreadsheetPreview({ file }: PluginFilePreviewProps): JSX.Element {
+export function SpreadsheetPreview({ file, host }: PluginFilePreviewProps): JSX.Element {
 	const { t } = useTranslation();
 	const [status, setStatus] = useState<LoadState>("loading");
 	const [sheets, setSheets] = useState<SheetModel[]>([]);
@@ -35,7 +35,9 @@ export function SpreadsheetPreview({ file }: PluginFilePreviewProps): JSX.Elemen
 	const sheet = sheets[activeSheet];
 	return (
 		<div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[var(--background)]">
-			{status === "ready" && sheet && <VirtualSheet sheet={sheet} />}
+			{status === "ready" && sheet && (
+				<VirtualSheet key={`${activeSheet}:${sheet.name}`} sheet={sheet} host={host} />
+			)}
 			{status === "ready" && sheets.length > 0 && (
 				<SheetTabs sheets={sheets} activeSheet={activeSheet} onSelect={setActiveSheet} />
 			)}

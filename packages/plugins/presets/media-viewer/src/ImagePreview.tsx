@@ -1,4 +1,8 @@
-import { type PluginPreviewFile, useTranslation } from "@centfox-org/plugin-sdk";
+import {
+	type PluginFilePreviewHost,
+	type PluginPreviewFile,
+	useTranslation,
+} from "@centfox-org/plugin-sdk";
 import type { JSX } from "react";
 import { useEffect, useState } from "react";
 import { versionedUrl } from "./utils";
@@ -9,7 +13,13 @@ interface Size {
 	height: number;
 }
 
-export function ImagePreview({ file }: { file: PluginPreviewFile }): JSX.Element {
+export function ImagePreview({
+	file,
+	host,
+}: {
+	file: PluginPreviewFile;
+	host?: PluginFilePreviewHost;
+}): JSX.Element {
 	const { t } = useTranslation();
 	const [version, setVersion] = useState(0);
 	const [failed, setFailed] = useState(false);
@@ -74,7 +84,7 @@ export function ImagePreview({ file }: { file: PluginPreviewFile }): JSX.Element
 
 	return (
 		<div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-			<ZoomableView naturalSize={natural}>
+			<ZoomableView naturalSize={natural} host={host}>
 				<img
 					src={readySrc}
 					alt={file.name}

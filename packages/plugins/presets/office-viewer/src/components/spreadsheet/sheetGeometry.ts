@@ -1,6 +1,18 @@
-import { COLUMN_HEADER_HEIGHT, ROW_HEADER_WIDTH } from "./constants";
-import { getColumnWidth, getRowHeight } from "./parseWorkbook";
+import {
+	COLUMN_HEADER_HEIGHT,
+	DEFAULT_COLUMN_WIDTH,
+	DEFAULT_ROW_HEIGHT,
+	ROW_HEADER_WIDTH,
+} from "./constants";
 import type { SheetModel, VisibleRange } from "./types";
+
+export function getRowHeight(sheet: SheetModel, row: number): number {
+	return sheet.rowHeights.get(row) ?? DEFAULT_ROW_HEIGHT;
+}
+
+export function getColumnWidth(sheet: SheetModel, column: number): number {
+	return sheet.columnWidths.get(column) ?? DEFAULT_COLUMN_WIDTH;
+}
 
 export function getRowTop(sheet: SheetModel, row: number): number {
 	let top = COLUMN_HEADER_HEIGHT;

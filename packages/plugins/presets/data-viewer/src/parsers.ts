@@ -126,6 +126,101 @@ export function rowsToTsv(rows: string[][]): string {
 		.join("\n");
 }
 
+export interface MergedTableSelection {
+	/** Bounding box over every selected run (0-based, inclusive). */
+	range: { startRow: number; startColumn: number; endRow: number; endColumn: number };
+	/** Contiguous runs of selected data rows, ascending. */
+	runs: [number, number][];
+	rowCount: number;
+	/**
+	 * One payload carrying every run. The host keeps a single pending
+	 * preview context per file, so sending one `table-region` per run made
+	 * each call overwrite the previous segment; merging into a single call
+	 * (with a unique selection id in the header line) is the plugin-side fix.
+	 * Unselected rows inside the bounding box are NOT in `text`.
+	 */
+	text: string;
+}
+
+/**
+ * Merge a possibly non-contiguous row selection into ONE agent payload.
+ * `rows[0]` is the header; selected indices are data-row indices into
+ * `rows` (1 = first data row). Returns null for an empty/invalid selection.
+ */
+export function buildMergedTableSelection(
+	rows: string[][],
+	selected: Iterable<number>,
+	selectionId: string,
+): MergedTableSelection | null {
+	const header = rows[0];
+	if (!header) return null;
+	const sorted = [...new Set(selected)]
+		.filter((row) => Number.isInteger(row) && row >= 1 && row < rows.length)
+		.sort((a, b) => a - b);
+	if (sorted.length === 0) return null;
+	const runs: [number, number][] = [];
+	for (const row of sorted) {
+		const last = runs[runs.length - 1];
+		if (last && row === last[1] + 1) last[1] = row;
+		else runs.push([row, row]);
+	}
+	const runLabel = runs.map(([from, to]) => (from === to ? `${from}` : `${from}-${to}`)).join(",");
+	const lines = [
+		`<!-- centfox:table-selection id=${selectionId} rows=${runLabel} -->`,
+		rowsToTsv([header]),
+	];
+	for (const [from, to] of runs) {
+		lines.push(`# rows ${from === to ? from : `${from}-${to}`}`);
+		lines.push(rowsToTsv(rows.slice(from, to + 1)));
+	}
+	return {
+		range: {
+			startRow: sorted[0],
+			startColumn: 0,
+			endRow: sorted[sorted.length - 1],
+			endColumn: Math.max(0, header.length - 1),
+		},
+		runs,
+		rowCount: sorted.length,
+		text: lines.join("\n"),
+	};
+}
+
+/** 1-based line/column range for a character-offset selection in `text`. */
+export function computeTextRange(
+	text: string,
+	startOffset: number,
+	endOffset: number,
+): {
+	startLine: number;
+	startColumn: number;
+	endLine: number;
+	endColumn: number;
+	startOffset: number;
+	endOffset: number;
+} {
+	const clamp = (value: number) => Math.max(0, Math.min(text.length, Math.trunc(value)));
+	let start = clamp(startOffset);
+	let end = clamp(endOffset);
+	if (end < start) [start, end] = [end, start];
+	const locate = (offset: number) => {
+		const before = text.slice(0, offset);
+		const line = before.split("\n").length;
+		const column = offset - before.lastIndexOf("\n");
+		return { line, column };
+	};
+	const from = locate(start);
+	const to = locate(end);
+	return {
+		startLine: from.line,
+		startColumn: from.column,
+		endLine: to.line,
+		endColumn: to.column,
+		startOffset: start,
+		endOffset: end,
+	};
+}
+
 // ---------------------------------------------------------------------------
 // ZIP central directory (zip / jar / apk / epub)
 // ---------------------------------------------------------------------------
@@ -138,6 +233,12 @@ export interface ZipEntry {
 	compressedSize: number;
 	/** ISO timestamp from the DOS date/time fields, or null when unset. */
 	modified: string | null;
+	/** Compression method: 0 = stored, 8 = deflate; others are not extractable here. */
+	method: number;
+	/** General-purpose bit flags (bit 0 = encrypted, bit 11 = UTF-8 name). */
+	flags: number;
+	/** Byte offset of the local file header, for on-demand extraction. */
+	localHeaderOffset: number;
 }
 
 export interface ZipDirectory {
@@ -221,6 +322,8 @@ export function parseZipDirectory(
 			throw new Error("invalid zip archive: central directory is truncated");
 		}
 		const flags = view.getUint16(offset + 8, true);
+		const method = view.getUint16(offset + 10, true);
+		let localHeaderOffset: number = view.getUint32(offset + 42, true);
 		const modified = dosDateTime(view.getUint16(offset + 14, true), view.getUint16(offset + 12, true));
 		let compressedSize: number = view.getUint32(offset + 20, true);
 		let size: number = view.getUint32(offset + 24, true);
@@ -234,7 +337,11 @@ export function parseZipDirectory(
 
 		// ZIP64 extra field (0x0001) carries 8-byte sizes for sentinel fields,
 		// in the order: uncompressed, compressed, local offset, disk.
-		if (size === 0xffffffff || compressedSize === 0xffffffff) {
+		if (
+			size === 0xffffffff ||
+			compressedSize === 0xffffffff ||
+			localHeaderOffset === 0xffffffff
+		) {
 			let extra = extraStart;
 			const extraEnd = extraStart + extraLength;
 			while (extra + 4 <= extraEnd) {
@@ -248,6 +355,10 @@ export function parseZipDirectory(
 					}
 					if (compressedSize === 0xffffffff) {
 						compressedSize = Number(view.getBigUint64(cursor, true));
+						cursor += 8;
+					}
+					if (localHeaderOffset === 0xffffffff) {
+						localHeaderOffset = Number(view.getBigUint64(cursor, true));
 					}
 					break;
 				}
@@ -265,6 +376,9 @@ export function parseZipDirectory(
 				size,
 				compressedSize,
 				modified,
+				method,
+				flags,
+				localHeaderOffset,
 			});
 		}
 		offset = next;
@@ -278,13 +392,369 @@ export function parseZipDirectory(
 	};
 }
 
+const LOCAL_SIGNATURE = 0x04034b50;
+
+/**
+ * Extract one entry on demand (stored or deflate via the platform
+ * `DecompressionStream` — no zip library). Refuses encrypted entries,
+ * unknown methods and entries whose declared uncompressed size exceeds
+ * `maxBytes` (zip-bomb guard; the inflated stream is also capped).
+ */
+export async function extractZipEntry(
+	input: ArrayBuffer | Uint8Array,
+	entry: ZipEntry,
+	options: { maxBytes?: number } = {},
+): Promise<Uint8Array> {
+	const maxBytes = options.maxBytes ?? 16 * 1024 * 1024;
+	if (entry.isDirectory) return new Uint8Array(0);
+	if (entry.flags & 0x1) throw new Error(`zip entry is encrypted: ${entry.name}`);
+	if (entry.size > maxBytes) {
+		throw new Error(`zip entry too large to extract: ${entry.name} (${entry.size} bytes)`);
+	}
+	const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
+	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const offset = entry.localHeaderOffset;
+	if (offset + 30 > bytes.byteLength || view.getUint32(offset, true) !== LOCAL_SIGNATURE) {
+		throw new Error(`invalid zip archive: local header missing for ${entry.name}`);
+	}
+	const nameLength = view.getUint16(offset + 26, true);
+	const extraLength = view.getUint16(offset + 28, true);
+	const dataStart = offset + 30 + nameLength + extraLength;
+	const dataEnd = dataStart + entry.compressedSize;
+	if (dataEnd > bytes.byteLength) {
+		throw new Error(`invalid zip archive: entry data truncated for ${entry.name}`);
+	}
+	const compressed = bytes.subarray(dataStart, dataEnd);
+	if (entry.method === 0) return compressed.slice();
+	if (entry.method !== 8) {
+		throw new Error(`unsupported zip compression method ${entry.method}: ${entry.name}`);
+	}
+	if (typeof DecompressionStream === "undefined") {
+		throw new Error("deflate decompression is not available in this runtime");
+	}
+	const stream = new Blob([compressed.slice().buffer as ArrayBuffer])
+		.stream()
+		.pipeThrough(new DecompressionStream("deflate-raw"));
+	const reader = stream.getReader();
+	const chunks: Uint8Array[] = [];
+	let total = 0;
+	for (;;) {
+		const { done, value } = await reader.read();
+		if (done) break;
+		total += value.byteLength;
+		if (total > maxBytes) {
+			await reader.cancel();
+			throw new Error(`zip entry too large to extract: ${entry.name}`);
+		}
+		chunks.push(value);
+	}
+	const out = new Uint8Array(total);
+	let cursor = 0;
+	for (const chunk of chunks) {
+		out.set(chunk, cursor);
+		cursor += chunk.byteLength;
+	}
+	return out;
+}
+
+export async function extractZipText(
+	input: ArrayBuffer | Uint8Array,
+	entry: ZipEntry,
+	options: { maxBytes?: number } = {},
+): Promise<string> {
+	return new TextDecoder("utf-8").decode(await extractZipEntry(input, entry, options));
+}
+
+// ---------------------------------------------------------------------------
+// Archive directory tree
+// ---------------------------------------------------------------------------
+
+export interface ArchiveTreeNode {
+	/** Last path segment ("" for the root). */
+	name: string;
+	/** Full archive path; directories end with "/". */
+	path: string;
+	isDirectory: boolean;
+	size: number;
+	compressedSize: number;
+	modified: string | null;
+	/** Files anywhere below this node (1 for a file). */
+	fileCount: number;
+	/** Sum of uncompressed sizes below this node. */
+	totalSize: number;
+	children: ArchiveTreeNode[];
+}
+
+/** Fold a flat central-directory listing into a sorted directory tree. */
+export function buildArchiveTree(entries: ZipEntry[]): ArchiveTreeNode {
+	const root: ArchiveTreeNode = {
+		name: "",
+		path: "",
+		isDirectory: true,
+		size: 0,
+		compressedSize: 0,
+		modified: null,
+		fileCount: 0,
+		totalSize: 0,
+		children: [],
+	};
+	const directories = new Map<string, ArchiveTreeNode>([["", root]]);
+	const ensureDirectory = (path: string): ArchiveTreeNode => {
+		const existing = directories.get(path);
+		if (existing) return existing;
+		const parentPath = path.slice(0, path.lastIndexOf("/", path.length - 2) + 1);
+		const parent = ensureDirectory(parentPath);
+		const node: ArchiveTreeNode = {
+			name: path.slice(parentPath.length, -1),
+			path,
+			isDirectory: true,
+			size: 0,
+			compressedSize: 0,
+			modified: null,
+			fileCount: 0,
+			totalSize: 0,
+			children: [],
+		};
+		parent.children.push(node);
+		directories.set(path, node);
+		return node;
+	};
+	for (const entry of entries) {
+		const clean = entry.name.replace(/^\/+/, "");
+		if (clean === "") continue;
+		if (entry.isDirectory) {
+			const node = ensureDirectory(clean.endsWith("/") ? clean : `${clean}/`);
+			node.modified = entry.modified;
+			continue;
+		}
+		const slash = clean.lastIndexOf("/");
+		const parent = ensureDirectory(slash >= 0 ? clean.slice(0, slash + 1) : "");
+		parent.children.push({
+			name: clean.slice(slash + 1),
+			path: clean,
+			isDirectory: false,
+			size: entry.size,
+			compressedSize: entry.compressedSize,
+			modified: entry.modified,
+			fileCount: 1,
+			totalSize: entry.size,
+			children: [],
+		});
+	}
+	const finish = (node: ArchiveTreeNode): void => {
+		node.children.sort((a, b) =>
+			a.isDirectory === b.isDirectory
+				? a.name.localeCompare(b.name)
+				: a.isDirectory
+					? -1
+					: 1,
+		);
+		for (const child of node.children) {
+			finish(child);
+			if (node !== child) {
+				node.fileCount += child.isDirectory ? child.fileCount : 1;
+				node.totalSize += child.totalSize;
+			}
+		}
+	};
+	finish(root);
+	return root;
+}
+
+/**
+ * Keep only branches whose path matches `query` (case-insensitive substring),
+ * preserving ancestors of matches. Empty query returns the tree unchanged.
+ */
+export function pruneArchiveTree(
+	node: ArchiveTreeNode,
+	query: string,
+): ArchiveTreeNode | null {
+	const needle = query.trim().toLowerCase();
+	if (needle === "") return node;
+	const children = node.children
+		.map((child) => pruneArchiveTree(child, needle))
+		.filter((child): child is ArchiveTreeNode => child !== null);
+	if (children.length === 0 && !node.path.toLowerCase().includes(needle)) return null;
+	return { ...node, children };
+}
+
+// ---------------------------------------------------------------------------
+// EPUB (zip + container.xml + OPF manifest/spine)
+// ---------------------------------------------------------------------------
+
+export interface EpubChapter {
+	id: string;
+	href: string;
+	title: string;
+	text: string;
+}
+
+export interface EpubBook {
+	title: string | null;
+	creator: string | null;
+	language: string | null;
+	chapters: EpubChapter[];
+	totalChapters: number;
+	truncated: boolean;
+}
+
+function xmlAttributes(tag: string): Map<string, string> {
+	const attrs = new Map<string, string>();
+	for (const match of tag.matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
+		attrs.set(match[1].toLowerCase(), decodeXmlEntities(match[2] ?? match[3] ?? ""));
+	}
+	return attrs;
+}
+
+export function decodeXmlEntities(text: string): string {
+	return text
+		.replace(/&#x([0-9a-fA-F]+);/g, (_, hex: string) =>
+			String.fromCodePoint(Number.parseInt(hex, 16)),
+		)
+		.replace(/&#(\d+);/g, (_, dec: string) => String.fromCodePoint(Number(dec)))
+		.replace(/&quot;/g, '"')
+		.replace(/&apos;/g, "'")
+		.replace(/&lt;/g, "<")
+		.replace(/&gt;/g, ">")
+		.replace(/&nbsp;/g, " ")
+		.replace(/&amp;/g, "&");
+}
+
+/** XHTML chapter markup -> readable plain text (scripts/styles dropped). */
+export function xhtmlToText(markup: string): string {
+	const withoutBlocks = markup
+		.replace(/<(script|style|head)[\s\S]*?<\/\1\s*>/gi, " ")
+		.replace(/<!--[\s\S]*?-->/g, " ")
+		.replace(/<br\s*\/?>/gi, "\n")
+		.replace(/<\/(p|div|section|article|li|tr|h[1-6]|blockquote|pre)\s*>/gi, "\n\n")
+		.replace(/<[^>]+>/g, " ");
+	return decodeXmlEntities(withoutBlocks)
+		.split("\n")
+		.map((line) => line.replace(/[ \t\f\v]+/g, " ").trim())
+		.join("\n")
+		.replace(/\n{3,}/g, "\n\n")
+		.trim();
+}
+
+function resolveArchivePath(baseDir: string, href: string): string {
+	const clean = decodeURIComponent(href.split("#")[0] ?? "");
+	const parts = (baseDir + clean).split("/");
+	const out: string[] = [];
+	for (const part of parts) {
+		if (part === "" || part === ".") continue;
+		if (part === "..") out.pop();
+		else out.push(part);
+	}
+	return out.join("/");
+}
+
+function firstTagText(xml: string, localName: string): string | null {
+	const match = new RegExp(
+		`<(?:[\\w.-]+:)?${localName}(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[\\w.-]+:)?${localName}\\s*>`,
+		"i",
+	).exec(xml);
+	if (!match) return null;
+	const text = xhtmlToText(match[1]);
+	return text === "" ? null : text;
+}
+
+/**
+ * Read an EPUB: container.xml -> OPF -> manifest + spine, then extract each
+ * spine chapter's text in reading order. Chapters past the caps are counted
+ * in `totalChapters` but not materialised.
+ */
+export async function parseEpub(
+	input: ArrayBuffer | Uint8Array,
+	options: { maxChapters?: number; maxChapterChars?: number } = {},
+): Promise<EpubBook> {
+	const maxChapters = options.maxChapters ?? 100;
+	const maxChapterChars = options.maxChapterChars ?? 50_000;
+	const directory = parseZipDirectory(input, { maxEntries: 10_000 });
+	const byName = new Map(directory.entries.map((entry) => [entry.name, entry]));
+	const containerEntry = byName.get("META-INF/container.xml");
+	if (!containerEntry) throw new Error("not an epub: META-INF/container.xml missing");
+	const containerXml = await extractZipText(input, containerEntry, { maxBytes: 1024 * 1024 });
+	const rootfile = /<rootfile\b[^>]*>/i.exec(containerXml)?.[0];
+	const opfPath = rootfile ? xmlAttributes(rootfile).get("full-path") : undefined;
+	if (!opfPath) throw new Error("not an epub: container.xml has no rootfile");
+	const opfEntry = byName.get(opfPath);
+	if (!opfEntry) throw new Error(`not an epub: OPF missing at ${opfPath}`);
+	const opf = await extractZipText(input, opfEntry, { maxBytes: 4 * 1024 * 1024 });
+	const opfDir = opfPath.includes("/") ? opfPath.slice(0, opfPath.lastIndexOf("/") + 1) : "";
+
+	const manifest = new Map<string, { href: string; mediaType: string }>();
+	for (const match of opf.matchAll(/<item\b[^>]*>/gi)) {
+		const attrs = xmlAttributes(match[0]);
+		const id = attrs.get("id");
+		const href = attrs.get("href");
+		if (id && href) {
+			manifest.set(id, { href, mediaType: attrs.get("media-type") ?? "" });
+		}
+	}
+	const spineIds = [...opf.matchAll(/<itemref\b[^>]*>/gi)]
+		.map((match) => xmlAttributes(match[0]).get("idref"))
+		.filter((id): id is string => typeof id === "string" && manifest.has(id));
+
+	const chapters: EpubChapter[] = [];
+	for (const id of spineIds.slice(0, maxChapters)) {
+		const item = manifest.get(id);
+		if (!item) continue;
+		const path = resolveArchivePath(opfDir, item.href);
+		const entry = byName.get(path);
+		if (!entry) continue;
+		const markup = await extractZipText(input, entry, { maxBytes: 8 * 1024 * 1024 });
+		const text = xhtmlToText(markup);
+		const heading =
+			firstTagText(markup, "title") ??
+			/<h[1-3]\b[^>]*>([\s\S]*?)<\/h[1-3]\s*>/i.exec(markup)?.[1];
+		chapters.push({
+			id,
+			href: path,
+			title: heading ? xhtmlToText(heading) || path : path,
+			text: text.length > maxChapterChars ? `${text.slice(0, maxChapterChars)}\n…` : text,
+		});
+	}
+	return {
+		title: firstTagText(opf, "title"),
+		creator: firstTagText(opf, "creator"),
+		language: firstTagText(opf, "language"),
+		chapters,
+		totalChapters: spineIds.length,
+		truncated: spineIds.length > chapters.length,
+	};
+}
+
+// ---------------------------------------------------------------------------
+// HTML sandbox document
+// ---------------------------------------------------------------------------
+
+/**
+ * Wrap untrusted HTML for an `<iframe sandbox="">`: a CSP meta additionally
+ * blocks every external subresource (tracking pixels, remote CSS/fonts)
+ * while keeping inline styles and data:/blob: images working.
+ */
+export function buildSandboxedHtmlDocument(html: string): string {
+	const csp =
+		'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob:; media-src data: blob:; style-src \'unsafe-inline\'; font-src data:">';
+	const headOpen = /<head\b[^>]*>/i.exec(html);
+	if (headOpen) {
+		const at = headOpen.index + headOpen[0].length;
+		return `${html.slice(0, at)}${csp}${html.slice(at)}`;
+	}
+	return `${csp}${html}`;
+}
+
 // ---------------------------------------------------------------------------
 // Jupyter notebook (.ipynb)
 // ---------------------------------------------------------------------------
 
 export interface NotebookOutput {
-	kind: "stream" | "result" | "error" | "image" | "html";
+	kind: "stream" | "result" | "error" | "image" | "html" | "markdown";
 	text: string;
+	/** stdout / stderr for stream outputs. */
+	streamName?: string;
+	/** data: URL for image outputs (png/jpeg), ready for an <img>. */
+	imageDataUrl?: string;
 }
 
 export interface NotebookCell {
@@ -358,6 +828,7 @@ export function parseNotebook(
 					outputs.push({
 						kind: "stream",
 						text: truncateText(asText(output.text), maxOutputChars),
+						streamName: typeof output.name === "string" ? output.name : undefined,
 					});
 				} else if (output.output_type === "error") {
 					const headline = [output.ename, output.evalue]
@@ -377,17 +848,32 @@ export function parseNotebook(
 						typeof output.data === "object" && output.data !== null
 							? (output.data as Record<string, unknown>)
 							: {};
-					if (typeof data["image/png"] === "string" || typeof data["image/jpeg"] === "string") {
-						outputs.push({ kind: "image", text: asText(data["text/plain"]) });
+					const png = asText(data["image/png"]).replace(/\s+/g, "");
+					const jpeg = asText(data["image/jpeg"]).replace(/\s+/g, "");
+					if (png !== "" || jpeg !== "") {
+						outputs.push({
+							kind: "image",
+							text: asText(data["text/plain"]),
+							imageDataUrl: png
+								? `data:image/png;base64,${png}`
+								: `data:image/jpeg;base64,${jpeg}`,
+						});
+					} else if (asText(data["text/markdown"]) !== "") {
+						outputs.push({
+							kind: "markdown",
+							text: truncateText(asText(data["text/markdown"]), maxOutputChars),
+						});
+					} else if (asText(data["text/html"]) !== "") {
+						// Rich HTML (e.g. pandas tables) beats its text/plain twin;
+						// the view renders it in the same sandbox as .html files.
+						outputs.push({
+							kind: "html",
+							text: truncateText(asText(data["text/html"]), maxOutputChars),
+						});
 					} else if (asText(data["text/plain"]) !== "") {
 						outputs.push({
 							kind: "result",
 							text: truncateText(asText(data["text/plain"]), maxOutputChars),
-						});
-					} else if (asText(data["text/html"]) !== "") {
-						outputs.push({
-							kind: "html",
-							text: truncateText(asText(data["text/html"]), maxOutputChars),
 						});
 					}
 				}

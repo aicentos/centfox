@@ -1,11 +1,20 @@
 import { describe, expect, it } from "vitest";
 import {
+	buildArchiveTree,
+	buildMergedTableSelection,
+	buildSandboxedHtmlDocument,
+	computeTextRange,
+	extractZipEntry,
+	extractZipText,
 	formatBytes,
 	parseDelimited,
+	parseEpub,
 	parseMermaid,
 	parseNotebook,
 	parseZipDirectory,
+	pruneArchiveTree,
 	rowsToTsv,
+	xhtmlToText,
 } from "./parsers";
 
 describe("parseDelimited", () => {
@@ -146,6 +155,9 @@ describe("parseZipDirectory", () => {
 				size: 0,
 				compressedSize: 0,
 				modified: "1980-01-01T00:00:00.000Z",
+				method: 0,
+				flags: 0x800,
+				localHeaderOffset: 0,
 			},
 			{
 				name: "docs/readme.txt",
@@ -153,6 +165,9 @@ describe("parseZipDirectory", () => {
 				size: 5,
 				compressedSize: 5,
 				modified: "1980-01-01T00:00:00.000Z",
+				method: 0,
+				flags: 0x800,
+				localHeaderOffset: 35,
 			},
 			{
 				name: "图片.png",
@@ -160,6 +175,9 @@ describe("parseZipDirectory", () => {
 				size: 7,
 				compressedSize: 7,
 				modified: "1980-01-01T00:00:00.000Z",
+				method: 0,
+				flags: 0x800,
+				localHeaderOffset: 85,
 			},
 		]);
 	});
@@ -229,7 +247,7 @@ describe("parseNotebook", () => {
 		});
 		expect(notebook.cells[1].executionCount).toBe(3);
 		expect(notebook.cells[1].outputs).toEqual([
-			{ kind: "stream", text: "1\n" },
+			{ kind: "stream", text: "1\n", streamName: "stdout" },
 			{ kind: "result", text: "2" },
 		]);
 		expect(notebook.cells[2].outputs).toEqual([{ kind: "error", text: "ValueError: bad" }]);
@@ -327,5 +345,221 @@ describe("formatBytes", () => {
 		expect(formatBytes(512)).toBe("512 B");
 		expect(formatBytes(2048)).toBe("2.0 KB");
 		expect(formatBytes(5 * 1024 * 1024)).toBe("5.0 MB");
+	});
+});
+
+describe("buildMergedTableSelection (P0-3)", () => {
+	const rows = [
+		["name", "age"],
+		["Ada", "36"],
+		["Bo", "4"],
+		["Cy", "9"],
+		["Di", "7"],
+	];
+
+	it("merges non-contiguous segments into ONE payload with a unique id", () => {
+		const merged = buildMergedTableSelection(rows, [4, 1, 2, 2], "sel-1");
+		expect(merged).not.toBeNull();
+		expect(merged?.runs).toEqual([
+			[1, 2],
+			[4, 4],
+		]);
+		expect(merged?.rowCount).toBe(3);
+		expect(merged?.range).toEqual({ startRow: 1, startColumn: 0, endRow: 4, endColumn: 1 });
+		// Header once, every segment present, unselected row 3 absent.
+		expect(merged?.text).toContain("id=sel-1 rows=1-2,4");
+		expect(merged?.text).toContain("name\tage");
+		expect(merged?.text).toContain("# rows 1-2\nAda\t36\nBo\t4");
+		expect(merged?.text).toContain("# rows 4\nDi\t7");
+		expect(merged?.text).not.toContain("Cy");
+	});
+
+	it("returns null for empty or out-of-range selections", () => {
+		expect(buildMergedTableSelection(rows, [], "x")).toBeNull();
+		expect(buildMergedTableSelection(rows, [0, 99], "x")).toBeNull();
+		expect(buildMergedTableSelection([], [1], "x")).toBeNull();
+	});
+});
+
+describe("computeTextRange", () => {
+	it("maps offsets to 1-based line/column and normalises order", () => {
+		expect(computeTextRange("ab\ncde\nf", 4, 1)).toEqual({
+			startLine: 1,
+			startColumn: 2,
+			endLine: 2,
+			endColumn: 2,
+			startOffset: 1,
+			endOffset: 4,
+		});
+	});
+});
+
+describe("zip extraction + archive tree", () => {
+	it("extracts a stored entry by local header offset", async () => {
+		const zip = buildZip([{ name: "a/b.txt", content: "hello zip" }]);
+		const [entry] = parseZipDirectory(zip).entries;
+		expect(await extractZipText(zip, entry)).toBe("hello zip");
+		await expect(extractZipEntry(zip, entry, { maxBytes: 4 })).rejects.toThrow(/too large/);
+	});
+
+	it("extracts a deflated entry", async () => {
+		const content = "deflate me ".repeat(50);
+		const compressed = new Uint8Array(
+			await new Response(
+				new Blob([content]).stream().pipeThrough(new CompressionStream("deflate-raw")),
+			).arrayBuffer(),
+		);
+		// Rebuild a zip whose single entry carries the deflated payload.
+		const name = new TextEncoder().encode("big.txt");
+		const local = new DataView(new ArrayBuffer(30));
+		local.setUint32(0, 0x04034b50, true);
+		local.setUint16(8, 8, true);
+		local.setUint32(18, compressed.length, true);
+		local.setUint32(22, content.length, true);
+		local.setUint16(26, name.length, true);
+		const central = new DataView(new ArrayBuffer(46));
+		central.setUint32(0, 0x02014b50, true);
+		central.setUint16(8, 0x800, true);
+		central.setUint16(10, 8, true);
+		central.setUint16(14, 0x21, true);
+		central.setUint32(20, compressed.length, true);
+		central.setUint32(24, content.length, true);
+		central.setUint16(28, name.length, true);
+		const directoryOffset = 30 + name.length + compressed.length;
+		const eocd = new DataView(new ArrayBuffer(22));
+		eocd.setUint32(0, 0x06054b50, true);
+		eocd.setUint16(8, 1, true);
+		eocd.setUint16(10, 1, true);
+		eocd.setUint32(12, 46 + name.length, true);
+		eocd.setUint32(16, directoryOffset, true);
+		const zip = new Uint8Array(directoryOffset + 46 + name.length + 22);
+		let at = 0;
+		for (const chunk of [
+			new Uint8Array(local.buffer),
+			name,
+			compressed,
+			new Uint8Array(central.buffer),
+			name,
+			new Uint8Array(eocd.buffer),
+		]) {
+			zip.set(chunk, at);
+			at += chunk.length;
+		}
+		const [entry] = parseZipDirectory(zip).entries;
+		expect(entry.method).toBe(8);
+		expect(await extractZipText(zip, entry)).toBe(content);
+	});
+
+	it("builds a sorted tree with rollups and prunes by search", () => {
+		const zip = buildZip([
+			{ name: "src/b.ts", content: "1234" },
+			{ name: "src/deep/a.ts", content: "12" },
+			{ name: "README.md", content: "123" },
+		]);
+		const tree = buildArchiveTree(parseZipDirectory(zip).entries);
+		expect(tree.fileCount).toBe(3);
+		expect(tree.totalSize).toBe(9);
+		expect(tree.children.map((child) => child.name)).toEqual(["src", "README.md"]);
+		const src = tree.children[0];
+		expect(src.fileCount).toBe(2);
+		expect(src.children.map((child) => child.name)).toEqual(["deep", "b.ts"]);
+		const pruned = pruneArchiveTree(tree, "deep/a");
+		expect(pruned?.children.map((child) => child.name)).toEqual(["src"]);
+		expect(pruned?.children[0].children.map((child) => child.name)).toEqual(["deep"]);
+		expect(pruneArchiveTree(tree, "nope")).toBeNull();
+		expect(pruneArchiveTree(tree, "")).toBe(tree);
+	});
+});
+
+describe("parseEpub", () => {
+	it("reads container -> OPF -> spine chapters in reading order", async () => {
+		const zip = buildZip([
+			{ name: "mimetype", content: "application/epub+zip" },
+			{
+				name: "META-INF/container.xml",
+				content:
+					'<?xml version="1.0"?><container><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
+			},
+			{
+				name: "OEBPS/content.opf",
+				content: [
+					'<package><metadata><dc:title>My &amp; Book</dc:title><dc:creator>Ada</dc:creator><dc:language>en</dc:language></metadata>',
+					'<manifest><item id="c2" href="ch2.xhtml" media-type="application/xhtml+xml"/><item id="c1" href="ch1.xhtml" media-type="application/xhtml+xml"/></manifest>',
+					'<spine><itemref idref="c1"/><itemref idref="c2"/></spine></package>',
+				].join(""),
+			},
+			{
+				name: "OEBPS/ch1.xhtml",
+				content:
+					"<html><head><title>Chapter One</title><style>p{}</style></head><body><h1>Start</h1><p>Hello &lt;world&gt;.</p><script>alert(1)</script></body></html>",
+			},
+			{
+				name: "OEBPS/ch2.xhtml",
+				content: "<html><body><h2>Next</h2><p>Second&nbsp;chapter.</p></body></html>",
+			},
+		]);
+		const book = await parseEpub(zip);
+		expect(book.title).toBe("My & Book");
+		expect(book.creator).toBe("Ada");
+		expect(book.language).toBe("en");
+		expect(book.totalChapters).toBe(2);
+		expect(book.chapters.map((chapter) => chapter.title)).toEqual(["Chapter One", "Next"]);
+		expect(book.chapters[0].text).toContain("Hello <world>.");
+		expect(book.chapters[0].text).not.toContain("alert");
+		expect(book.chapters[1].text).toContain("Second chapter.");
+	});
+
+	it("rejects a plain zip without container.xml", async () => {
+		await expect(parseEpub(buildZip([{ name: "a.txt", content: "x" }]))).rejects.toThrow(
+			/not an epub/,
+		);
+	});
+
+	it("xhtmlToText strips markup and decodes entities", () => {
+		expect(xhtmlToText("<p>A<br/>B</p><p>C &#8212; D</p>")).toBe("A\nB\n\nC — D");
+	});
+});
+
+describe("notebook rich outputs + html sandbox", () => {
+	it("keeps image data URLs, markdown and html outputs", () => {
+		const notebook = parseNotebook(
+			JSON.stringify({
+				cells: [
+					{
+						cell_type: "code",
+						source: "plot()",
+						outputs: [
+							{
+								output_type: "display_data",
+								data: { "image/png": "aGVs\nbG8=", "text/plain": "<Figure>" },
+							},
+							{
+								output_type: "execute_result",
+								data: { "text/html": "<table></table>", "text/plain": "plain" },
+							},
+							{ output_type: "display_data", data: { "text/markdown": "**bold**" } },
+							{ output_type: "stream", name: "stderr", text: "warn" },
+						],
+					},
+				],
+			}),
+		);
+		const outputs = notebook.cells[0].outputs;
+		expect(outputs[0]).toMatchObject({
+			kind: "image",
+			imageDataUrl: "data:image/png;base64,aGVsbG8=",
+		});
+		expect(outputs[1]).toMatchObject({ kind: "html", text: "<table></table>" });
+		expect(outputs[2]).toMatchObject({ kind: "markdown", text: "**bold**" });
+		expect(outputs[3]).toMatchObject({ kind: "stream", streamName: "stderr" });
+	});
+
+	it("injects a CSP that blocks external subresources", () => {
+		const doc = buildSandboxedHtmlDocument(
+			"<html><head><title>x</title></head><body>hi</body></html>",
+		);
+		expect(doc).toContain("Content-Security-Policy");
+		expect(doc.indexOf("Content-Security-Policy")).toBeLessThan(doc.indexOf("<title>"));
+		expect(buildSandboxedHtmlDocument("<p>hi</p>")).toMatch(/^<meta http-equiv=/);
 	});
 });

@@ -30,7 +30,7 @@
 					},
 					{
 						"title": "电子表格",
-						"description": "读取工作表并在应用内浏览表格数据。",
+						"description": "读取工作表并浏览表格数据，拖选单元格区域可发送给 Agent。",
 						"icon": "solar:table-2-linear"
 					},
 					{
@@ -69,7 +69,7 @@
 							},
 							{
 								"title": "Spreadsheets",
-								"description": "Read worksheets and browse tabular data in the app.",
+								"description": "Read worksheets, browse tabular data, and drag-select a cell range to send to the Agent.",
 								"icon": "solar:table-2-linear"
 							},
 							{

@@ -11,7 +11,7 @@
 					"template": "chat-over-canvas",
 					"canvas": "design",
 					"user_prompt": "打开这个 SVG，我想同时检查渲染结果和源码。",
-					"assistant_reply": "SVG Viewer 会在文件预览中提供渲染与源码两种视图，并支持缩放检查细节。"
+					"assistant_reply": "SVG Viewer 提供渲染与源码两种视图，支持缩放、框选区域发送给 Agent。"
 				}
 			},
 			{
@@ -25,7 +25,7 @@
 					},
 					{
 						"title": "缩放检查",
-						"description": "在棋盘格背景上放大、缩小或重置视图。",
+						"description": "在棋盘格背景上缩放，并可框选区域或选源码文本发送给 Agent。",
 						"icon": "solar:magnifer-zoom-in-linear"
 					}
 				]
@@ -40,7 +40,7 @@
 							"template": "chat-over-canvas",
 							"canvas": "design",
 							"user_prompt": "Open this SVG so I can inspect both the rendered result and its source.",
-							"assistant_reply": "SVG Viewer provides rendered and source modes in file preview, with zoom controls for detailed inspection."
+							"assistant_reply": "SVG Viewer provides rendered and source modes with zoom and box-select region sending to the Agent."
 						}
 					},
 					{
@@ -54,7 +54,7 @@
 							},
 							{
 								"title": "Zoom inspection",
-								"description": "Zoom or reset the view over a checkerboard backdrop.",
+								"description": "Zoom over a checkerboard backdrop; box-select a region or select source text to send to the Agent.",
 								"icon": "solar:magnifer-zoom-in-linear"
 							}
 						]

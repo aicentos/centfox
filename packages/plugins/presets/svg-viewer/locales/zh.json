@@ -7,5 +7,10 @@
 	"action.resetZoom": "重置缩放",
 	"action.zoomIn": "放大",
 	"state.loading": "加载中…",
-	"error.read": "无法读取此 SVG 文件"
+	"error.read": "无法读取此 SVG 文件",
+	"action.selectRegion": "框选区域",
+	"action.sendRegion": "发送框选区域给 Agent",
+	"action.clearRegion": "清除框选",
+	"action.regionSent": "已发送",
+	"action.sendSelection": "发送选区（{{count}} 字）给 Agent"
 }

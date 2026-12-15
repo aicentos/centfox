@@ -1,8 +1,7 @@
 import type { JSX } from "react";
-import * as XLSX from "xlsx";
 import { COLUMN_HEADER_HEIGHT, ROW_HEADER_WIDTH } from "./constants";
-import { getColumnWidth, getRowHeight } from "./parseWorkbook";
-import { getColumnLeft, getRowTop } from "./sheetGeometry";
+import { encodeColumnLabel } from "./cellKeys";
+import { getColumnLeft, getColumnWidth, getRowHeight, getRowTop } from "./sheetGeometry";
 import type { SheetModel, SheetViewport, VisibleRange } from "./types";
 
 export function SheetHeaders({
@@ -48,7 +47,7 @@ function ColumnHeaders({
 						height: COLUMN_HEADER_HEIGHT,
 					}}
 				>
-					{XLSX.utils.encode_col(column)}
+					{encodeColumnLabel(column)}
 				</div>
 			))}
 		</>

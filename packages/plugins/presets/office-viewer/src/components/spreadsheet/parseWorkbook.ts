@@ -1,18 +1,23 @@
-import * as XLSX from "xlsx";
-import { DEFAULT_COLUMN_WIDTH, DEFAULT_ROW_HEIGHT, MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH } from "./constants";
+import type * as XLSX from "xlsx";
+import { MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH } from "./constants";
 import { createCellKey } from "./cellKeys";
 import type { SheetCell, SheetMerge, SheetModel } from "./types";
 
 const MIN_ROW_COUNT = 100;
 const MIN_COLUMN_COUNT = 26;
 
-export function parseWorkbook(bytes: ArrayBuffer): SheetModel[] {
+/**
+ * SheetJS is heavy and only needed once a spreadsheet is opened, so it is
+ * dynamically imported here instead of riding in the plugin entry chunk.
+ */
+export async function parseWorkbook(bytes: ArrayBuffer): Promise<SheetModel[]> {
+	const XLSX = await import("xlsx");
 	const workbook = XLSX.read(bytes, { type: "array", cellDates: true, cellStyles: true });
 	return workbook.SheetNames.map((name) => {
 		const worksheet = workbook.Sheets[name];
 		const range = worksheet["!ref"] ? XLSX.utils.decode_range(worksheet["!ref"]) : null;
 		const merges = parseMerges(worksheet);
-		const cells = parseCells(worksheet, merges);
+		const cells = parseCells(XLSX, worksheet, merges);
 		const coveredCells = parseCoveredCells(merges);
 		return {
 			name,
@@ -27,11 +32,15 @@ export function parseWorkbook(bytes: ArrayBuffer): SheetModel[] {
 	});
 }
 
-function parseCells(worksheet: XLSX.WorkSheet, merges: SheetMerge[]): Map<string, SheetCell> {
+function parseCells(
+	xlsx: typeof XLSX,
+	worksheet: XLSX.WorkSheet,
+	merges: SheetMerge[],
+): Map<string, SheetCell> {
 	const cells = new Map<string, SheetCell>();
 	for (const address of Object.keys(worksheet)) {
 		if (address.startsWith("!")) continue;
-		const position = XLSX.utils.decode_cell(address);
+		const position = xlsx.utils.decode_cell(address);
 		const sourceCell = worksheet[address];
 		const value = formatCellValue(sourceCell);
 		if (value.length === 0) continue;
@@ -115,10 +124,3 @@ function isMergeOrigin(merge: SheetMerge, row: number, column: number): boolean 
 	return merge.startRow === row && merge.startColumn === column;
 }
 
-export function getRowHeight(sheet: SheetModel, row: number): number {
-	return sheet.rowHeights.get(row) ?? DEFAULT_ROW_HEIGHT;
-}
-
-export function getColumnWidth(sheet: SheetModel, column: number): number {
-	return sheet.columnWidths.get(column) ?? DEFAULT_COLUMN_WIDTH;
-}

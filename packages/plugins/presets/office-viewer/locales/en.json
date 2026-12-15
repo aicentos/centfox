@@ -12,5 +12,8 @@
 	"spreadsheet.error": "Failed to read the spreadsheet file",
 	"toolbar.fitWidth": "Fit width",
 	"state.loading": "Loading…",
-	"state.errorHint": "The file may be corrupted, password-protected, or contain unsupported content"
+	"state.errorHint": "The file may be corrupted, password-protected, or contain unsupported content",
+	"spreadsheet.sendSelection": "Send selection to Agent",
+	"spreadsheet.clearSelection": "Clear",
+	"spreadsheet.sent": "Sent"
 }
