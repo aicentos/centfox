@@ -203,8 +203,78 @@ export interface PluginPreviewFile {
 	getAudioMetadata?(): Promise<PluginAudioMetadata | null>;
 }
 
+/** 文本选区在文件中的位置。行 / 列为 1-based，offset 为 0-based 字符偏移。 */
+export interface PluginPreviewTextRange {
+	startLine?: number;
+	startColumn?: number;
+	endLine?: number;
+	endColumn?: number;
+	startOffset?: number;
+	endOffset?: number;
+}
+
+/**
+ * 表格区域。行 / 列均为 0-based（含端点），与多数表格库的索引一致；
+ * `sheetName` 仅多工作表文件（xlsx 等）需要，单表文件省略。
+ */
+export interface PluginPreviewTableRange {
+	sheetName?: string;
+	startRow: number;
+	startColumn: number;
+	endRow: number;
+	endColumn: number;
+}
+
+/**
+ * 图片区域。缺省 `unit: "normalized"`，x / y / width / height 均为相对
+ * 图片宽高的 0–1 比例（与缩放、DPR 无关）；`"pixel"` 时为原始像素坐标。
+ */
+export interface PluginPreviewImageRegion {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+	unit?: "normalized" | "pixel";
+}
+
+/**
+ * 预览里「发送给 Agent」的一份上下文。宿主已经知道当前预览的是哪个文件，
+ * 所以这里只描述文件内的哪一部分、以及附带什么文本，不重复带文件引用。
+ *
+ * - `file`：整个文件，`text` 可选（摘录 / 说明）；
+ * - `selection`：文本选区，`text` 为选中的原文，`range` 定位它在文件中的位置；
+ * - `table-region`：表格的一块区域，`text` 可选（建议 TSV / Markdown 渲染）；
+ * - `image-region`：图片的一块区域，`text` 可选（OCR 结果 / 描述）；
+ * - `time-range`：音视频的一段时间，`startSec` / `endSec` 为秒，`text` 可选（字幕摘录）。
+ */
+export type PluginPreviewAgentContext =
+	| { kind: "file"; text?: string }
+	| { kind: "selection"; text: string; range?: PluginPreviewTextRange }
+	| { kind: "table-region"; text?: string; range: PluginPreviewTableRange }
+	| { kind: "image-region"; text?: string; region: PluginPreviewImageRegion }
+	| { kind: "time-range"; text?: string; startSec: number; endSec: number };
+
+/**
+ * 宿主注入预览组件的能力。全部可选：旧宿主、缩略图等嵌入场景可能不提供，
+ * 调用前先判断是否存在，缺失时隐藏对应入口而不是报错。
+ *
+ * 工具栏本身由宿主渲染（见 {@link PluginFilePreviewContribution.capabilities}
+ * 与 {@link PluginFilePreviewContribution.toolbarActions}），插件组件只负责
+ * 内容区，不要再自绘一条与宿主重复的工具栏。
+ */
+export interface PluginFilePreviewHost {
+	/**
+	 * 把一份预览上下文发送给 Agent（挂到当前会话的输入区 / 上下文区）。
+	 * 对应能力需先在 `capabilities` 里声明（`selectionContext` /
+	 * `tableRegion` / `imageRegion` / `timeRange`），宿主据此决定是否露出入口。
+	 */
+	sendToAgent?(context: PluginPreviewAgentContext): void | Promise<void>;
+}
+
 export interface PluginFilePreviewProps {
 	file: PluginPreviewFile;
+	/** Host capabilities; absent on older hosts — feature-detect before use. */
+	host?: PluginFilePreviewHost;
 }
 
 /**
@@ -232,10 +302,119 @@ export interface PluginPreviewFileRef {
 	size?: number;
 }
 
+/**
+ * 预览能力声明（全为布尔，省略 = 未声明）。这是**声明**而非实现：宿主据此
+ * 渲染工具栏按钮 / 决定露出哪些入口，组件内部仍要真的支持对应行为
+ * （如声明 `zoom` 就要能缩放）。声明了但组件做不到，用户点下去只会得到
+ * 一个无效按钮。
+ */
+export interface PluginFilePreviewCapabilities {
+	/** 支持缩放（图片 / PDF / 图纸类）。 */
+	zoom?: boolean;
+	/** 支持全屏查看。 */
+	fullscreen?: boolean;
+	/** 允许下载原文件，宿主在工具栏出下载按钮。 */
+	download?: boolean;
+	/** 允许复制内容（文本 / 图片），宿主在工具栏出复制按钮。 */
+	copy?: boolean;
+	/** 允许用系统默认应用打开，宿主在工具栏出外部打开按钮。 */
+	externalOpen?: boolean;
+	/** 能渲染缩略图（见 {@link PluginFilePreviewContribution.thumbnailComponent}）。 */
+	thumbnail?: boolean;
+	/** 支持在预览内搜索（文本 / 文档类）。 */
+	search?: boolean;
+	/** 能把文本选区发送给 Agent（`selection` 上下文）。 */
+	selectionContext?: boolean;
+	/** 能把表格区域发送给 Agent（`table-region` 上下文）。 */
+	tableRegion?: boolean;
+	/** 能把图片区域发送给 Agent（`image-region` 上下文）。 */
+	imageRegion?: boolean;
+	/** 能把音视频时间段发送给 Agent（`time-range` 上下文）。 */
+	timeRange?: boolean;
+}
+
+/**
+ * 宿主工具栏里的一枚插件自定义动作。工具栏由宿主统一渲染（与内置按钮
+ * 同排、同风格），插件只声明动作本身，不自绘按钮。
+ */
+export interface PluginFilePreviewToolbarAction {
+	/** Unique within this contribution. */
+	id: string;
+	/** Button label / tooltip. Supports `%catalogKey%` i18n lookup. */
+	label: string;
+	/** Button icon as a React node. Omit to inherit the plugin's `plugin.json#icon`. */
+	icon?: ReactNode;
+	/** 点击时执行，拿到当前预览的文件。抛错 / reject 由宿主以 toast 呈现。 */
+	onInvoke(file: PluginPreviewFile): void | Promise<void>;
+}
+
+/** 缩略图组件的 props。`width` / `height` 为宿主给的目标尺寸（CSS 像素）。 */
+export interface PluginFilePreviewThumbnailProps {
+	file: PluginPreviewFile;
+	width?: number;
+	height?: number;
+}
+
+/**
+ * A file-preview renderer contributed by a plugin. The host dispatches by
+ * extension (and, when declared, MIME type) before its built-in fallback
+ * renderers.
+ *
+ * `component` 与 `loadComponent` **二选一**：前者是已加载的组件，后者是
+ * 懒加载工厂（重型渲染库不必在插件激活时就进包）。两个都给时宿主优先
+ * `component`；两个都不给则该贡献不可用，宿主应跳过并告警。
+ */
 export interface PluginFilePreviewContribution {
-	/** Lower-case extensions without the dot, e.g. ["svg"]. */
+	/**
+	 * Unique within the plugin; the host namespaces it as `${pluginId}:${id}`.
+	 * Omit for the legacy shape — the host then identifies the contribution
+	 * only by its extensions. Declare it when one plugin registers several
+	 * previews for the same extension and they need telling apart.
+	 */
+	id?: string;
+	/** Display name in previewer menus. Supports `%catalogKey%` i18n lookup. */
+	label?: string;
+	/**
+	 * Lower-case extensions without the dot, e.g. ["svg"]. May be empty when
+	 * dispatch is purely by {@link mimeTypes}.
+	 */
 	extensions: string[];
-	component: ComponentType<PluginFilePreviewProps>;
+	/**
+	 * MIME types this preview handles, lower-case, e.g. `["image/svg+xml"]`;
+	 * a `type/*` wildcard (e.g. `"image/*"`) matches the whole family.
+	 * Complements `extensions` for files whose extension is missing or
+	 * misleading; either match dispatches to this preview.
+	 */
+	mimeTypes?: string[];
+	/**
+	 * Dispatch priority when several previews match the same file: higher
+	 * wins, defaults to 0, ties keep registration order (the legacy
+	 * first-registrant-wins behaviour). Built-in renderers sit below 0, so
+	 * any registered preview still beats the fallback as before.
+	 */
+	priority?: number;
+	/** Capability declarations driving the host-rendered toolbar. */
+	capabilities?: PluginFilePreviewCapabilities;
+	/** Extra actions the host renders into the preview toolbar. */
+	toolbarActions?: PluginFilePreviewToolbarAction[];
+	/**
+	 * Eagerly-loaded preview component. Mutually exclusive with
+	 * {@link loadComponent} — provide exactly one of the two. Optional only
+	 * so the lazy form type-checks; existing contributions that pass
+	 * `component` are unaffected.
+	 */
+	component?: ComponentType<PluginFilePreviewProps>;
+	/**
+	 * Lazy form of {@link component}: called the first time a matching file
+	 * is previewed, resolving to the component as the module default
+	 * (`() => import("./Preview.js")`). Mutually exclusive with `component`.
+	 */
+	loadComponent?: () => Promise<{ default: ComponentType<PluginFilePreviewProps> }>;
+	/**
+	 * Small static rendering for file lists / grids. Pair with
+	 * `capabilities.thumbnail`; keep it cheap — it may mount many at once.
+	 */
+	thumbnailComponent?: ComponentType<PluginFilePreviewThumbnailProps>;
 }
 
 /**
@@ -973,9 +1152,10 @@ export interface PluginUiApi {
 	 */
 	setWorkspaceViewHeader(viewId: string, header: PluginWorkspaceViewHeader | null): void;
 	/**
-	 * Register a preview component keyed by file extension. The host dispatches
-	 * registered extensions before its built-in fallback renderers; first
-	 * registrant wins on conflict.
+	 * Register a preview component keyed by file extension (and optionally
+	 * MIME type). The host dispatches registered previews before its built-in
+	 * fallback renderers; on conflict the higher `priority` wins, ties keep
+	 * registration order (first registrant wins, as before).
 	 */
 	registerFilePreview(contribution: PluginFilePreviewContribution): Disposable;
 	/**

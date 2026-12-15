@@ -331,7 +331,8 @@
 		"downloadShort": "Download",
 		"refresh": "Refresh",
 		"close": "Close",
-		"locate": "Reveal in file tree"
+		"locate": "Reveal in file tree",
+		"recommendedPlugin": "Install \"{{plugin}}\" from the plugin marketplace to preview this format"
 	},
 	"appshot": {
 		"errorSelfCapture": "Appshot skipped: the frontmost window is Centfox itself",

@@ -161,7 +161,10 @@ function SvgPreview({ file }: PluginFilePreviewProps) {
 export default definePlugin({
 	activate(ctx) {
 		ctx.ui.registerFilePreview({
+			id: "svg",
 			extensions: ["svg"],
+			priority: 10,
+			capabilities: { fullscreen: true, download: true, copy: true, externalOpen: true, zoom: true },
 			component: SvgPreview,
 		});
 	},
