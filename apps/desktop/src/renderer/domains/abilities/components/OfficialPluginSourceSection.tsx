@@ -23,6 +23,8 @@ export function OfficialPluginSourceSection(): JSX.Element {
 	const [catalog, setCatalog] = useState<OfficialPluginCatalog | null>(null);
 	const [loadFailed, setLoadFailed] = useState(false);
 	const [busyId, setBusyId] = useState<string | null>(null);
+	const [checking, setChecking] = useState(false);
+	const [updatingAll, setUpdatingAll] = useState(false);
 	const [rollbackVersion, setRollbackVersion] = useState<Record<string, string>>({});
 
 	const load = useCallback(async (force = false) => {
@@ -34,9 +36,32 @@ export function OfficialPluginSourceSection(): JSX.Element {
 		}
 	}, []);
 
+	// 先展示缓存目录，后台强制刷新，避免打开弹窗等网络。
 	useEffect(() => {
-		if (enabled) void load();
+		if (!enabled) return;
+		let cancelled = false;
+		void (async () => {
+			try {
+				const cached = await window.centfox.abilities.listOfficialPlugins(false, true);
+				if (!cancelled && cached.plugins.length > 0) setCatalog(cached);
+			} catch {
+				// 无缓存时直接走后台刷新。
+			}
+			if (!cancelled) await load(true);
+		})();
+		return () => {
+			cancelled = true;
+		};
 	}, [enabled, load]);
+
+	const checkUpdates = async () => {
+		setChecking(true);
+		try {
+			await load(true);
+		} finally {
+			setChecking(false);
+		}
+	};
 
 	const toggle = (next: boolean) => {
 		setEnabled(next);
@@ -47,18 +72,40 @@ export function OfficialPluginSourceSection(): JSX.Element {
 		}
 	};
 
+	const installOne = async (plugin: OfficialPluginEntry, version?: string) => {
+		await window.centfox.abilities.installOfficialPlugin(plugin.id, version);
+		await window.centfox.plugins.grantPermissions(plugin.id, plugin.permissions);
+		await window.centfox.plugins.setEnabled(plugin.id, true);
+		await window.centfox.plugins.reload(plugin.id);
+	};
+
 	const install = async (plugin: OfficialPluginEntry, version?: string) => {
 		setBusyId(plugin.id);
 		try {
-			await window.centfox.abilities.installOfficialPlugin(plugin.id, version);
-			await window.centfox.plugins.grantPermissions(plugin.id, plugin.permissions);
-			await window.centfox.plugins.setEnabled(plugin.id, true);
-			await window.centfox.plugins.reload(plugin.id);
+			await installOne(plugin, version);
 			await load(true);
 		} catch {
 			setLoadFailed(true);
 		} finally {
 			setBusyId(null);
+		}
+	};
+
+	const updatable = catalog?.plugins.filter((plugin) => plugin.updateAvailable) ?? [];
+
+	const updateAll = async () => {
+		setUpdatingAll(true);
+		try {
+			for (const plugin of updatable) {
+				setBusyId(plugin.id);
+				await installOne(plugin);
+			}
+			await load(true);
+		} catch {
+			setLoadFailed(true);
+		} finally {
+			setBusyId(null);
+			setUpdatingAll(false);
 		}
 	};
 
@@ -72,6 +119,21 @@ export function OfficialPluginSourceSection(): JSX.Element {
 						{t("abilities:sources.official.description")}
 					</p>
 				</div>
+				{enabled && updatable.length > 0 ? (
+					<span className="shrink-0 rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+						{t("abilities:sources.official.updateBadge", { count: updatable.length })}
+					</span>
+				) : null}
+				{enabled ? (
+					<Button type="button" size="sm" variant="ghost" disabled={checking || updatingAll} onClick={() => void checkUpdates()}>
+						{checking ? t("abilities:sources.official.checking") : t("abilities:sources.official.checkUpdates")}
+					</Button>
+				) : null}
+				{enabled && updatable.length > 1 ? (
+					<Button type="button" size="sm" disabled={updatingAll || checking} onClick={() => void updateAll()}>
+						{t("abilities:sources.official.updateAll", { count: updatable.length })}
+					</Button>
+				) : null}
 				<Switch size="sm" checked={enabled} onCheckedChange={toggle} aria-label={t("abilities:sources.official.toggle")} />
 			</div>
 			{enabled && loadFailed ? (
@@ -86,6 +148,11 @@ export function OfficialPluginSourceSection(): JSX.Element {
 							<div key={plugin.id} className="flex flex-wrap items-center gap-2 text-[12px]">
 								<span className="min-w-0 flex-1 truncate">
 									{zh ? plugin.name.zh : plugin.name.en}
+									{plugin.updateAvailable ? (
+										<span className="ml-2 rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+											{t("abilities:sources.official.newVersion", { version: plugin.latest.version })}
+										</span>
+									) : null}
 									<span className="ml-2 text-muted-foreground/70">
 										{plugin.installedVersion
 											? t("abilities:sources.official.installed", {

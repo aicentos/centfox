@@ -139,19 +139,38 @@ export class OfficialPluginSourceService {
 		return response.json();
 	}
 
-	/** 三渠道依次拉取 catalog；TTL 内用缓存，网络全失败时降级到过期缓存，无缓存才抛错。 */
-	async list(force = false): Promise<OfficialPluginCatalog> {
+	/**
+	 * 三渠道依次拉取 catalog；TTL 内用缓存，网络全失败时降级到过期缓存，无缓存才抛错。
+	 * force 绕过本地 TTL 并给 CDN/raw 加 cache-bust，避免 jsDelivr 边缘缓存喂旧目录；
+	 * cachedOnly 只读缓存（先展示、后台再 force 刷新），无缓存返回空目录不抛错。
+	 */
+	async list(force = false, cachedOnly = false): Promise<OfficialPluginCatalog> {
 		const cached = await this.readCache();
+		if (cachedOnly) {
+			if (!cached) {
+				return { name: "centfox-plugins", updatedAt: null, fetchedFrom: null, stale: true, plugins: [] };
+			}
+			return parseOfficialPluginCatalog(
+				cached.raw,
+				this.installedVersions(),
+				cached.fetchedFrom,
+				this.now() - cached.fetchedAt >= CATALOG_TTL_MS,
+			);
+		}
 		if (!force && cached && this.now() - cached.fetchedAt < CATALOG_TTL_MS) {
 			return parseOfficialPluginCatalog(cached.raw, this.installedVersions(), cached.fetchedFrom, false);
 		}
 		let lastError: unknown = null;
-		for (const url of OFFICIAL_PLUGIN_CATALOG_URLS) {
+		for (const baseUrl of OFFICIAL_PLUGIN_CATALOG_URLS) {
+			const url =
+				force && !baseUrl.startsWith("https://api.github.com/")
+					? `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}t=${this.now()}`
+					: baseUrl;
 			try {
 				const raw = await this.fetchJson(url);
 				// 先校验再缓存，避免坏数据毒化缓存。
-				const catalog = parseOfficialPluginCatalog(raw, this.installedVersions(), url, false);
-				await this.writeCache({ fetchedAt: this.now(), fetchedFrom: url, raw });
+				const catalog = parseOfficialPluginCatalog(raw, this.installedVersions(), baseUrl, false);
+				await this.writeCache({ fetchedAt: this.now(), fetchedFrom: baseUrl, raw });
 				return catalog;
 			} catch (error) {
 				lastError = error;

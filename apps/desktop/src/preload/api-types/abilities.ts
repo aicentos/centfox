@@ -1,3 +1,4 @@
+import type { PluginPermission } from "@centfox-org/plugin-sdk";
 import type { McpServerConfigData } from "./mcp.js";
 
 /**
@@ -282,7 +283,7 @@ export interface OfficialPluginEntry {
 	category: string;
 	version: string;
 	pluginApiVersion: string;
-	permissions: string[];
+	permissions: PluginPermission[];
 	capabilities: { extensions: string[]; mimeTypes: string[]; features: string[] };
 	icon?: string;
 	source?: string;
@@ -360,7 +361,7 @@ export interface DesktopAbilitiesApi {
 	/** 删除受管 MCP 的版本化运行文件；data/cache 目录按设计保留。 */
 	removeOpenMcpRuntime(slug: string, sourceId?: string): Promise<void>;
 	/** 官方可选插件源 catalog（三渠道拉取 + 缓存降级），含已装版本与更新状态。 */
-	listOfficialPlugins(force?: boolean): Promise<OfficialPluginCatalog>;
+	listOfficialPlugins(force?: boolean, cachedOnly?: boolean): Promise<OfficialPluginCatalog>;
 	/** 从官方源下载 .centfoxpkg（多源容灾）、校验 sha256 后安装；version 缺省 latest，可传历史版本回滚。 */
 	installOfficialPlugin(id: string, version?: string): Promise<{ id: string; version: string }>;
 }

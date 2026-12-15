@@ -1,3 +1,4 @@
+import { PLUGIN_PERMISSIONS, type PluginPermission } from "@centfox-org/plugin-sdk";
 import type {
 	OfficialPluginCatalog,
 	OfficialPluginEntry,
@@ -78,7 +79,9 @@ function parseEntry(value: unknown): Omit<OfficialPluginEntry, "installedVersion
 		category: str(value.category),
 		version: str(value.version) || latest.version,
 		pluginApiVersion: str(value.pluginApiVersion),
-		permissions: strList(value.permissions),
+		permissions: strList(value.permissions).filter((p): p is PluginPermission =>
+			(PLUGIN_PERMISSIONS as readonly string[]).includes(p),
+		),
 		capabilities: {
 			extensions: strList(capabilities.extensions).map((e) => e.toLowerCase().replace(/^\./, "")),
 			mimeTypes: strList(capabilities.mimeTypes).map((m) => m.toLowerCase()),
