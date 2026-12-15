@@ -210,11 +210,7 @@ export function PluginGlobalSlotHost(): JSX.Element | null {
 	// While hostLoading, skip empty publishes so dispose/reload does not flash UI.
 	useEffect(() => {
 		const previews: RegisteredFilePreview[] = plugins.flatMap((plugin) =>
-			plugin.filePreviews.map((preview) => ({
-				pluginId: plugin.id,
-				extensions: preview.extensions,
-				component: preview.component,
-			})),
+			plugin.filePreviews.map((preview) => ({ ...preview, pluginId: plugin.id })),
 		);
 		if (previews.length > 0 || !hostLoading) setFilePreviews(previews);
 	}, [plugins, revision, hostLoading, setFilePreviews]);

@@ -47,12 +47,9 @@ export interface RegisteredAbilityDetailSlot extends PluginAbilityDetailSlotCont
 export const pluginAbilityDetailSlotsAtom = atom<RegisteredAbilityDetailSlot[]>([]);
 
 /** A file-preview contribution registered by a loaded plugin. */
-export interface RegisteredFilePreview {
+export interface RegisteredFilePreview extends PluginFilePreviewContribution {
 	/** Owning plugin id, for dedup/debugging. */
 	pluginId: string;
-	/** Lower-case extensions (no dot) this preview handles. */
-	extensions: string[];
-	component: PluginFilePreviewContribution["component"];
 }
 
 /**

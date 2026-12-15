@@ -6,7 +6,10 @@ import "./style.css";
 export default definePlugin({
 	activate(ctx) {
 		ctx.ui.registerFilePreview({
+			id: "office",
 			extensions: OFFICE_EXTENSIONS,
+			priority: 10,
+			capabilities: { fullscreen: true, download: true, copy: true, externalOpen: true, search: true },
 			component: OfficePreview,
 		});
 	},

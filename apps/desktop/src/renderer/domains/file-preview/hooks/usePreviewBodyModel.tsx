@@ -8,6 +8,7 @@ import { PluginI18nBoundary } from "../../plugins/runtime/plugin-i18n";
 import { PluginFilePreview } from "../components/PluginFilePreview";
 import { TextPreviewRenderer } from "../components/TextPreviewRenderer";
 import { downloadItem, isPreviewSupported, isTextExtension } from "../preview-utils";
+import { recommendedPluginFor, resolvePreviewRenderer } from "../preview-registry";
 
 type LoadState =
 	| { status: "loading" }
@@ -22,12 +23,19 @@ export function usePreviewBodyModel(
 	const ext = useMemo(() => getExtension(item.name), [item.name]);
 	const supported = isPreviewSupported(item.name);
 	const canLoad = supported || Boolean(item.path);
-	const { t } = useTranslation("chat");
+	const { t, i18n } = useTranslation("chat");
 	const pluginPreviews = useAtomValue(pluginFilePreviewsAtom);
-	const pluginPreview = useMemo(
-		() => pluginPreviews.find((p) => p.extensions.includes(ext)),
-		[pluginPreviews, ext],
-	);
+	const pluginPreview = useMemo(() => {
+		let preferred: string | undefined;
+		try {
+			preferred = localStorage.getItem(`centfox.preview.default.${ext}`) ?? undefined;
+		} catch {
+			preferred = undefined;
+		}
+		return resolvePreviewRenderer(pluginPreviews, item.name, item.mime, {
+			preferredRendererId: preferred,
+		}).selected;
+	}, [pluginPreviews, ext, item.name, item.mime]);
 
 	const [state, setState] = useState<LoadState>({ status: "loading" });
 	const [watchTick, setWatchTick] = useState(0);
@@ -76,8 +84,11 @@ export function usePreviewBodyModel(
 		};
 	}, [itemPath, canLoad, pluginPreview]);
 
+	const recommended = recommendedPluginFor(item.name, item.mime);
 	const labels = {
-		unsupported: t("fileEditor.unsupported"),
+		unsupported: recommended
+			? `${t("fileEditor.unsupported")} · ${t("fileEditor.recommendedPlugin", { plugin: i18n.language?.startsWith("zh") ? recommended.labelZh : recommended.labelEn })}`
+			: t("fileEditor.unsupported"),
 		download: t("fileEditor.download"),
 	};
 
@@ -91,7 +102,7 @@ export function usePreviewBodyModel(
 							key={`${itemKey}-${refreshNonce}`}
 							item={item}
 							ext={ext}
-							component={pluginPreview.component}
+							contribution={pluginPreview}
 						/>
 					</PluginI18nBoundary>
 				),

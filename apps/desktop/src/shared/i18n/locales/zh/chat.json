@@ -331,7 +331,8 @@
 		"downloadShort": "下载",
 		"refresh": "刷新",
 		"close": "关闭",
-		"locate": "在文件树中定位"
+		"locate": "在文件树中定位",
+		"recommendedPlugin": "可在插件市场安装「{{plugin}}」预览此格式"
 	},
 	"appshot": {
 		"errorSelfCapture": "Appshot 已忽略：前台窗口是 Centfox 自身",

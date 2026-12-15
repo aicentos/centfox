@@ -1,44 +1,7 @@
-import type { PluginFilePreviewContribution, PluginPreviewFile } from "@centfox-org/plugin-sdk";
+import type { PluginPreviewFile } from "@centfox-org/plugin-sdk";
+import { mimeForExtension } from "../preview-registry";
 import type { FilePreviewItem } from "@centfox-org/theme-ui/file-preview";
 import { useMemo } from "react";
-
-const MIME_BY_EXTENSION: Record<string, string> = {
-	png: "image/png",
-	jpg: "image/jpeg",
-	jpeg: "image/jpeg",
-	gif: "image/gif",
-	webp: "image/webp",
-	ico: "image/x-icon",
-	svg: "image/svg+xml",
-	mp3: "audio/mpeg",
-	wav: "audio/wav",
-	ogg: "audio/ogg",
-	flac: "audio/flac",
-	m4a: "audio/mp4",
-	aac: "audio/aac",
-	opus: "audio/ogg",
-	webm: "audio/webm",
-	mp4: "video/mp4",
-	m4v: "video/x-m4v",
-	mov: "video/quicktime",
-	ogv: "video/ogg",
-	drawio: "application/xml",
-	xml: "application/xml",
-	json: "application/json",
-	pdf: "application/pdf",
-	docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-	xls: "application/vnd.ms-excel",
-	xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-	xlsm: "application/vnd.ms-excel.sheet.macroEnabled.12",
-	xlsb: "application/vnd.ms-excel.sheet.binary.macroEnabled.12",
-	ods: "application/vnd.oasis.opendocument.spreadsheet",
-	ppt: "application/vnd.ms-powerpoint",
-	pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-};
-
-function mimeForExtension(ext: string, fallback?: string): string {
-	return fallback ?? MIME_BY_EXTENSION[ext] ?? "application/octet-stream";
-}
 
 function base64ToArrayBuffer(base64: string): ArrayBuffer {
 	const binary = atob(base64);
@@ -54,11 +17,7 @@ function base64ToText(base64: string): string {
 export function usePluginFilePreviewModel(
 	item: FilePreviewItem,
 	ext: string,
-	component: PluginFilePreviewContribution["component"],
-): {
-	file: PluginPreviewFile;
-	component: PluginFilePreviewContribution["component"];
-} {
+): { file: PluginPreviewFile } {
 	const file = useMemo<PluginPreviewFile>(() => {
 		const readRaw = async (): Promise<{ content: string; encoding: "utf8" | "base64" }> => {
 			if (item.path) return await window.centfox.fs.readFile(item.path);
@@ -81,7 +40,7 @@ export function usePluginFilePreviewModel(
 			path: item.path ?? null,
 			name: item.name,
 			extension: ext,
-			mime: mimeForExtension(ext, item.mime),
+			mime: item.mime ?? mimeForExtension(ext),
 			size: item.size ?? 0,
 			readText: async () => {
 				const { content, encoding } = await readRaw();
@@ -122,5 +81,5 @@ export function usePluginFilePreviewModel(
 		};
 	}, [item, ext]);
 
-	return { file, component };
+	return { file };
 }

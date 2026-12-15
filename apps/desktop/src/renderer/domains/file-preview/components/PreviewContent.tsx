@@ -5,6 +5,7 @@ import type { FilePreviewItem } from "@centfox-org/theme-ui/file-preview";
 import { useAtomValue } from "jotai";
 import { usePreviewBodyModel } from "../hooks/usePreviewBodyModel";
 import { downloadItem, isPreviewSupported, isTextExtension } from "../preview-utils";
+import { resolvePreviewRenderer } from "../preview-registry";
 import { EditableTextFileView } from "./EditableTextFileView";
 
 export {
@@ -32,7 +33,7 @@ export function PreviewBody({
 }): JSX.Element {
 	const extension = getExtension(item.name);
 	const pluginPreviews = useAtomValue(pluginFilePreviewsAtom);
-	const pluginOwnsPreview = pluginPreviews.some((preview) => preview.extensions.includes(extension));
+	const pluginOwnsPreview = resolvePreviewRenderer(pluginPreviews, item.name, item.mime).selected !== null;
 	if (editable && item.path && isTextExtension(extension) && !pluginOwnsPreview) {
 		return (
 			<EditableTextFileView
