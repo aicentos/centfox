@@ -1,5 +1,4 @@
 import {
-	filePreviewContextReadonlyAtom,
 	pluginFilePreviewsAtom,
 	previewDefaultRenderersAtom,
 } from "@shared/store/atoms";
@@ -12,14 +11,19 @@ import {
 } from "@centfox-org/theme-ui/file-preview/types";
 import { PreviewBodyView } from "@centfox-org/theme-ui/file-preview/PreviewBodyView";
 import type { FilePreviewItem } from "@centfox-org/theme-ui/file-preview";
-import { useNavigate } from "@tanstack/react-router";
 import { useAtomValue, useSetAtom } from "jotai";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PluginI18nBoundary } from "../../plugins/runtime/plugin-i18n";
 import { usePreviewBodyModel } from "../hooks/usePreviewBodyModel";
 import { downloadItem, isPreviewSupported, isTextExtension } from "../preview-utils";
-import { recommendedPluginFor, resolvePreviewRenderer } from "../preview-registry";
+import {
+	matchMarketplacePreviewPlugin,
+	type MarketplacePreviewCandidate,
+	recommendedPluginFor,
+	type RecommendedPreviewPlugin,
+	resolvePreviewRenderer,
+} from "../preview-registry";
 import { EditableTextFileView } from "./EditableTextFileView";
 import { PluginFilePreview } from "./PluginFilePreview";
 import { previewFileIdentity, rendererIdOf } from "./preview-host";
@@ -110,11 +114,7 @@ export function PreviewBody({
 	if (recommended && !isPreviewSupported(item.name)) {
 		return (
 			<div className="flex min-h-0 flex-1 flex-col">
-				<RecommendedPluginBar
-					pluginId={recommended.pluginId}
-					labelZh={recommended.labelZh}
-					labelEn={recommended.labelEn}
-				/>
+				<RecommendedPluginBar recommended={recommended} extension={extension} />
 				<ReadonlyPreviewBody item={item} refreshNonce={refreshNonce} />
 			</div>
 		);
@@ -123,41 +123,88 @@ export function PreviewBody({
 	return <ReadonlyPreviewBody item={item} refreshNonce={refreshNonce} />;
 }
 
-/** 不支持格式的推荐插件条：说明 + 跳插件市场（能力页发现区，预填搜索）。 */
+/**
+ * 动态推荐条：本地没有已装渲染器时查能力市场目录，匹配到真实上架的
+ * 文件预览插件才出「安装并打开」（安装 + 授予文件预览权限 + 启用，
+ * 插件注册后预览自动切换）；市场没有匹配则诚实提示暂不支持。
+ * 不硬编码任何插件 ID。
+ */
 function RecommendedPluginBar({
-	pluginId,
-	labelZh,
-	labelEn,
+	recommended,
+	extension,
 }: {
-	pluginId: string;
-	labelZh: string;
-	labelEn: string;
+	recommended: RecommendedPreviewPlugin;
+	extension: string;
 }): JSX.Element {
 	const { t, i18n } = useTranslation("chat");
-	const navigate = useNavigate();
-	const closeDialog = useSetAtom(filePreviewContextReadonlyAtom);
-	const label = i18n.language?.startsWith("zh") ? labelZh : labelEn;
+	const label = i18n.language?.startsWith("zh") ? recommended.labelZh : recommended.labelEn;
+	const [match, setMatch] = useState<MarketplacePreviewCandidate | null | undefined>(undefined);
+	const [installing, setInstalling] = useState(false);
+	const [failed, setFailed] = useState(false);
+
+	useEffect(() => {
+		let cancelled = false;
+		setMatch(undefined);
+		const abilities = window.centfox?.abilities;
+		if (!abilities?.listOpenMarketplaces) {
+			setMatch(null);
+			return;
+		}
+		abilities
+			.listOpenMarketplaces()
+			.then((catalog) => {
+				if (!cancelled) {
+					setMatch(matchMarketplacePreviewPlugin(catalog.abilities, recommended, extension));
+				}
+			})
+			.catch(() => {
+				if (!cancelled) setMatch(null);
+			});
+		return () => {
+			cancelled = true;
+		};
+	}, [recommended, extension]);
+
+	const installAndOpen = async () => {
+		if (!match || installing) return;
+		setInstalling(true);
+		setFailed(false);
+		try {
+			await window.centfox.abilities.installOpenAbility("plugin", match.slug, match.origin?.sourceId);
+			await window.centfox.plugins.grantPermissions(match.slug, ["ui.slot.file-preview"]);
+			await window.centfox.plugins.setEnabled(match.slug, true);
+			await window.centfox.plugins.reload(match.slug);
+		} catch {
+			setFailed(true);
+		} finally {
+			setInstalling(false);
+		}
+	};
+
 	return (
 		<div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border/60 bg-muted/40 px-3 py-2">
 			<span className="icon-[mdi--puzzle-outline] h-4 w-4 shrink-0 text-muted-foreground" />
 			<span className="min-w-0 flex-1 text-[12px] text-muted-foreground">
-				{t("fileEditor.recommendedPlugin", { plugin: label })}
+				{match === undefined
+					? t("fileEditor.previewPluginChecking")
+					: match
+						? t("fileEditor.previewPluginAvailable", { plugin: match.name, format: label })
+						: t("fileEditor.previewPluginUnavailable")}
+				{failed ? ` ${t("fileEditor.previewPluginInstallFailed")}` : ""}
 			</span>
-			<button
-				type="button"
-				onClick={() => {
-					// 先关全局预览对话框，否则它会盖住跳过去的市场页
-					closeDialog(null);
-					void navigate({
-						to: "/abilities",
-						search: { q: pluginId, scope: "discover" },
-					});
-				}}
-				className="flex h-7 shrink-0 items-center gap-1 rounded-md bg-primary px-2.5 text-[12px] text-primary-foreground transition-opacity hover:opacity-90"
-			>
-				<span className="icon-[mdi--storefront-outline] h-3.5 w-3.5" />
-				{t("fileEditor.openPluginMarketplace")}
-			</button>
+			{match ? (
+				<button
+					type="button"
+					disabled={installing}
+					onClick={() => void installAndOpen()}
+					className="flex h-7 shrink-0 items-center gap-1 rounded-md bg-primary px-2.5 text-[12px] text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+				>
+					<span className="icon-[mdi--storefront-outline] h-3.5 w-3.5" />
+					{installing
+						? t("fileEditor.previewPluginInstalling")
+						: t("fileEditor.previewPluginInstallAndOpen")}
+				</button>
+			) : null}
 		</div>
 	);
 }

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { identifyFile, PreviewContentCache, recommendedPluginFor, resolvePreviewRenderer } from "./preview-registry";
+import {
+	identifyFile,
+	matchMarketplacePreviewPlugin,
+	PreviewContentCache,
+	recommendedPluginFor,
+	resolvePreviewRenderer,
+} from "./preview-registry";
 
 describe("identifyFile", () => {
 	it("identifies by extension and mime", () => {
@@ -32,11 +38,62 @@ describe("resolvePreviewRenderer", () => {
 	});
 });
 
-describe("recommendedPluginFor", () => {
-	it("recommends professional plugins without builtin implementation", () => {
-		expect(recommendedPluginFor("a.dwg")?.pluginId).toBe("cad-viewer");
-		expect(recommendedPluginFor("a.psd")?.pluginId).toBe("psd-viewer");
+describe("recommendedPluginFor + dynamic marketplace matching", () => {
+	it("catalog carries no hardcoded plugin ids", () => {
+		expect(recommendedPluginFor("a.glb")?.kind).toBe("model3d");
+		expect(recommendedPluginFor("a.dwg")?.kind).toBe("cad");
+		// epub 已由官方预装 data-viewer 实现，不进推荐目录
+		expect(recommendedPluginFor("a.epub")).toBeNull();
 		expect(recommendedPluginFor("a.txt")).toBeNull();
+		for (const entry of [recommendedPluginFor("a.glb"), recommendedPluginFor("a.psd")]) {
+			expect(entry).not.toHaveProperty("pluginId");
+		}
+	});
+
+	it("matches only listed file-preview plugins hitting extension/terms", () => {
+		const recommended = recommendedPluginFor("a.glb");
+		if (!recommended) throw new Error("expected recommendation");
+		const abilities = [
+			{
+				slug: "skill-3d",
+				type: "skill",
+				name: "3D skill",
+				description: "glb",
+				tags: ["glb"],
+				config: { permissions: ["ui.slot.file-preview"] },
+			},
+			{
+				slug: "no-perm",
+				type: "plugin",
+				name: "GLB viewer",
+				description: "glb",
+				tags: ["glb"],
+				config: { permissions: [] },
+			},
+			{
+				slug: "unlisted",
+				type: "plugin",
+				name: "GLB viewer",
+				description: "glb",
+				tags: ["glb"],
+				listed: false,
+				config: { permissions: ["ui.slot.file-preview"] },
+			},
+			{
+				slug: "model3d-viewer",
+				type: "plugin",
+				name: "3D Model Viewer",
+				description: "Preview GLB models",
+				tags: ["3d", "glb"],
+				config: { permissions: ["ui.slot.file-preview"] },
+				origin: { sourceId: "official" },
+			},
+		];
+		expect(matchMarketplacePreviewPlugin(abilities, recommended, "glb")?.slug).toBe("model3d-viewer");
+		expect(matchMarketplacePreviewPlugin([], recommended, "glb")).toBeNull();
+		const cad = recommendedPluginFor("a.dwg");
+		if (!cad) throw new Error("expected cad recommendation");
+		expect(matchMarketplacePreviewPlugin(abilities, cad, "dwg")).toBeNull();
 	});
 });
 

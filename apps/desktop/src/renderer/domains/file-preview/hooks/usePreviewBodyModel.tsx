@@ -105,7 +105,7 @@ export function usePreviewBodyModel(
 	const recommended = recommendedPluginFor(item.name, item.mime);
 	const labels = {
 		unsupported: recommended
-			? `${t("fileEditor.unsupported")} · ${t("fileEditor.recommendedPlugin", { plugin: i18n.language?.startsWith("zh") ? recommended.labelZh : recommended.labelEn })}`
+			? `${t("fileEditor.unsupported")} · ${t("fileEditor.previewPluginUnavailable")}`
 			: t("fileEditor.unsupported"),
 		download: t("fileEditor.download"),
 	};

@@ -111,17 +111,51 @@ describe("PreviewBody 打开方式（P1-5）", () => {
 	});
 });
 
-describe("PreviewBody 推荐插件（P1-11）", () => {
-	it("不支持格式出推荐条，点击跳插件市场并预填搜索", async () => {
-		const user = userEvent.setup();
+describe("PreviewBody 动态推荐插件", () => {
+	function mockMarketplace(abilities: unknown[]) {
+		const centfox = (window as unknown as { centfox: Record<string, unknown> }).centfox;
+		const installOpenAbility = vi.fn(async () => {});
+		const grantPermissions = vi.fn(async () => ({}));
+		const setEnabled = vi.fn(async () => {});
+		const reload = vi.fn(async () => ({}));
+		centfox.abilities = {
+			listOpenMarketplaces: vi.fn(async () => ({ abilities })),
+			installOpenAbility,
+		};
+		centfox.plugins = { grantPermissions, setEnabled, reload };
+		return { installOpenAbility, grantPermissions, setEnabled, reload };
+	}
+
+	it("市场无匹配时诚实提示暂不支持，不出安装按钮", async () => {
+		mockMarketplace([]);
 		const store = createStore();
 		store.set(pluginFilePreviewsAtom, []);
 		renderPreview(store, "drawing.dwg");
-		expect(screen.getByText(/fileEditor\.recommendedPlugin/)).toBeTruthy();
-		await user.click(screen.getByRole("button", { name: /fileEditor\.openPluginMarketplace/ }));
-		expect(navigate).toHaveBeenCalledWith({
-			to: "/abilities",
-			search: { q: "cad-viewer", scope: "discover" },
-		});
+		expect((await screen.findAllByText(/fileEditor\.previewPluginUnavailable/)).length).toBeGreaterThan(0);
+		expect(screen.queryByRole("button", { name: /previewPluginInstallAndOpen/ })).toBeNull();
+	});
+
+	it("市场有匹配时出安装并打开，点击走安装+授权+启用+重载", async () => {
+		const user = userEvent.setup();
+		const mocks = mockMarketplace([
+			{
+				slug: "model3d-viewer",
+				type: "plugin",
+				name: "3D Model Viewer",
+				description: "Preview GLB models",
+				tags: ["3d", "glb"],
+				config: { permissions: ["ui.slot.file-preview"] },
+				origin: { sourceId: "official" },
+			},
+		]);
+		const store = createStore();
+		store.set(pluginFilePreviewsAtom, []);
+		renderPreview(store, "robot.glb");
+		const button = await screen.findByRole("button", { name: /previewPluginInstallAndOpen/ });
+		await user.click(button);
+		expect(mocks.installOpenAbility).toHaveBeenCalledWith("plugin", "model3d-viewer", "official");
+		expect(mocks.grantPermissions).toHaveBeenCalledWith("model3d-viewer", ["ui.slot.file-preview"]);
+		expect(mocks.setEnabled).toHaveBeenCalledWith("model3d-viewer", true);
+		expect(mocks.reload).toHaveBeenCalledWith("model3d-viewer");
 	});
 });
