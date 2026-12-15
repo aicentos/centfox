@@ -105,6 +105,8 @@ function XyzPreview({ file, host }: PluginFilePreviewProps) {
 
 工具栏由宿主按 `capabilities` 统一渲染；单个预览插件崩溃被隔离，不影响应用。
 不支持的格式宿主会提示并推荐对应插件（如 CAD/3D/PSD/SQLite/EPUB 走插件市场按需安装）。
+补充（0.1.5 完善）：`file.readText/readBytes(options)` 支持 `{signal, maxBytes, offset, limit}` 分段/限额/取消读，宿主带 LRU 内容缓存（文件变更失效）；贡献可声明 `thumbnail` 回调与 `viewState: true`，宿主提供 `host.createThumbnail/saveViewState/restoreViewState`，自动刷新保留滚动/页码/缩放/播放进度；候选渲染器多于一个时用户可「打开方式」切换并设为扩展名默认（持久化）；多段选区分次 `sendToAgent` 时宿主累积合并而非覆盖；不支持的专业格式（CAD/3D/PSD/SQLite/EPUB 等）推荐条可跳转插件市场。新增格式只需插件注册，无须改宿主。
+
 
 ## 全局浮层 registerGlobalSlot
 
