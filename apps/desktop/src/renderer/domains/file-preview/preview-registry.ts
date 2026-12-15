@@ -1,0 +1,257 @@
+/**
+ * 统一文件预览注册表（纯逻辑，可单测）。
+ *
+ * 所有入口（AI 对话附件、Agent 产物、文件管理器、活动面板文件页、插件
+ * previewFile）最终都经 PreviewBody 分发；分发规则集中在这里：
+ * 文件识别（扩展名 + MIME）→ 候选渲染器排序（用户默认 > MIME 精确匹配 >
+ * priority > 注册顺序）→ 冲突时保留候选列表供「打开方式」切换。
+ * 不支持的格式给出推荐插件（专业格式只声明，不内置实现）。
+ */
+
+export interface PreviewRendererCandidate {
+	pluginId: string;
+	/** 贡献 id，缺省用 pluginId。 */
+	id?: string;
+	label?: string;
+	extensions: string[];
+	mimeTypes?: string[];
+	/** 越大越优先，缺省 0。官方预装插件用 10，用户插件默认 0 即可覆盖需更高值。 */
+	priority?: number;
+}
+
+export interface IdentifiedFile {
+	name: string;
+	extension: string;
+	mime: string;
+	kind: PreviewFileKind;
+}
+
+export type PreviewFileKind =
+	| "text"
+	| "code"
+	| "markdown"
+	| "json"
+	| "image"
+	| "audio"
+	| "video"
+	| "document"
+	| "spreadsheet"
+	| "presentation"
+	| "pdf"
+	| "archive"
+	| "data"
+	| "notebook"
+	| "model3d"
+	| "cad"
+	| "design"
+	| "database"
+	| "ebook"
+	| "unknown";
+
+const MIME_BY_EXTENSION: Record<string, string> = {
+	png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif",
+	webp: "image/webp", ico: "image/x-icon", svg: "image/svg+xml", bmp: "image/bmp",
+	avif: "image/avif", tif: "image/tiff", tiff: "image/tiff",
+	mp3: "audio/mpeg", wav: "audio/wav", ogg: "audio/ogg", flac: "audio/flac",
+	m4a: "audio/mp4", aac: "audio/aac", opus: "audio/ogg",
+	mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime", m4v: "video/x-m4v", ogv: "video/ogg",
+	pdf: "application/pdf",
+	doc: "application/msword",
+	docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+	xls: "application/vnd.ms-excel",
+	xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+	xlsm: "application/vnd.ms-excel.sheet.macroEnabled.12",
+	xlsb: "application/vnd.ms-excel.sheet.binary.macroEnabled.12",
+	ods: "application/vnd.oasis.opendocument.spreadsheet",
+	ppt: "application/vnd.ms-powerpoint",
+	pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+	csv: "text/csv", tsv: "text/tab-separated-values",
+	html: "text/html", htm: "text/html", xml: "application/xml",
+	json: "application/json", jsonc: "application/json", md: "text/markdown",
+	md_x: "text/markdown", mdx: "text/markdown", txt: "text/plain", log: "text/plain",
+	zip: "application/zip", jar: "application/java-archive", apk: "application/vnd.android.package-archive",
+	tar: "application/x-tar", gz: "application/gzip", "7z": "application/x-7z-compressed", rar: "application/vnd.rar",
+	ipynb: "application/x-ipynb+json", epub: "application/epub+zip",
+	sqlite: "application/vnd.sqlite3", db: "application/vnd.sqlite3",
+	psd: "image/vnd.adobe.photoshop",
+	glb: "model/gltf-binary", gltf: "model/gltf+json", obj: "model/obj", stl: "model/stl",
+	dwg: "image/vnd.dwg", dxf: "image/vnd.dxf", step: "model/step", stp: "model/step",
+	mermaid: "text/vnd.mermaid", mmd: "text/vnd.mermaid",
+};
+
+const KIND_BY_EXTENSION: Record<string, PreviewFileKind> = {};
+function declareKind(kind: PreviewFileKind, extensions: string[]): void {
+	for (const ext of extensions) KIND_BY_EXTENSION[ext] = kind;
+}
+declareKind("markdown", ["md", "mdx", "markdown"]);
+declareKind("json", ["json", "jsonc", "json5"]);
+declareKind("image", ["png", "jpg", "jpeg", "gif", "webp", "ico", "svg", "bmp", "avif", "tif", "tiff"]);
+declareKind("audio", ["mp3", "wav", "ogg", "flac", "m4a", "aac", "opus"]);
+declareKind("video", ["mp4", "webm", "mov", "m4v", "ogv"]);
+declareKind("pdf", ["pdf"]);
+declareKind("document", ["doc", "docx", "odt", "rtf"]);
+declareKind("spreadsheet", ["xls", "xlsx", "xlsm", "xlsb", "ods", "csv", "tsv"]);
+declareKind("presentation", ["ppt", "pptx", "odp"]);
+declareKind("archive", ["zip", "jar", "apk", "tar", "gz", "tgz", "7z", "rar", "bz2", "xz"]);
+declareKind("notebook", ["ipynb"]);
+declareKind("ebook", ["epub", "mobi"]);
+declareKind("database", ["sqlite", "sqlite3", "db"]);
+declareKind("design", ["psd", "ai", "sketch", "fig"]);
+declareKind("model3d", ["glb", "gltf", "obj", "stl", "fbx", "ply"]);
+declareKind("cad", ["dwg", "dxf", "step", "stp", "iges", "igs"]);
+declareKind("data", ["parquet", "avro", "proto"]);
+
+export function extensionOf(name: string): string {
+	const base = name.split(/[\\/]/).pop() ?? name;
+	const dot = base.lastIndexOf(".");
+	if (dot <= 0) {
+		// 无扩展名的知名文本文件
+		const lower = base.toLowerCase();
+		if (lower === "dockerfile" || lower === "makefile") return lower;
+		return "";
+	}
+	return base.slice(dot + 1).toLowerCase();
+}
+
+export function mimeForExtension(extension: string): string {
+	return MIME_BY_EXTENSION[extension.toLowerCase()] ?? "application/octet-stream";
+}
+
+export function identifyFile(name: string, mime?: string): IdentifiedFile {
+	const extension = extensionOf(name);
+	const resolvedMime = mime?.split(";")[0]?.trim().toLowerCase() || mimeForExtension(extension);
+	let kind = KIND_BY_EXTENSION[extension] ?? "unknown";
+	if (kind === "unknown") {
+		if (resolvedMime.startsWith("image/")) kind = "image";
+		else if (resolvedMime.startsWith("audio/")) kind = "audio";
+		else if (resolvedMime.startsWith("video/")) kind = "video";
+		else if (resolvedMime === "application/pdf") kind = "pdf";
+		else if (resolvedMime === "application/json") kind = "json";
+		else if (resolvedMime.startsWith("text/")) kind = "text";
+	}
+	return { name, extension, mime: resolvedMime, kind };
+}
+
+function mimeMatches(pattern: string, mime: string): boolean {
+	const p = pattern.toLowerCase();
+	if (p === mime) return true;
+	if (p.endsWith("/*")) return mime.startsWith(p.slice(0, -1));
+	return false;
+}
+
+export interface ResolveOptions {
+	/** 用户为该扩展名选定的默认渲染器 id（pluginId 或贡献 id）。 */
+	preferredRendererId?: string;
+}
+
+export interface ResolveResult<T extends PreviewRendererCandidate> {
+	/** 选中的渲染器；无候选为 null（走内置文本/不支持降级）。 */
+	selected: T | null;
+	/** 全部候选（已排序），>1 即存在冲突，可供「打开方式」切换。 */
+	candidates: T[];
+	identified: IdentifiedFile;
+}
+
+export function resolvePreviewRenderer<T extends PreviewRendererCandidate>(
+	candidates: readonly T[],
+	name: string,
+	mime?: string,
+	options: ResolveOptions = {},
+): ResolveResult<T> {
+	const identified = identifyFile(name, mime);
+	const matched = candidates
+		.map((candidate, index) => {
+			const byExtension = candidate.extensions.some(
+				(ext) => ext.trim().toLowerCase().replace(/^\./, "") === identified.extension,
+			);
+			const byMime = (candidate.mimeTypes ?? []).some((pattern) =>
+				mimeMatches(pattern, identified.mime),
+			);
+			if (!byExtension && !byMime) return null;
+			return { candidate, index, byMime, priority: candidate.priority ?? 0 };
+		})
+		.filter((entry): entry is NonNullable<typeof entry> => entry !== null)
+		.sort((a, b) => {
+			if (a.byMime !== b.byMime) return a.byMime ? -1 : 1;
+			if (a.priority !== b.priority) return b.priority - a.priority;
+			return a.index - b.index;
+		})
+		.map((entry) => entry.candidate);
+
+	const preferred = options.preferredRendererId
+		? matched.find(
+				(c) => c.pluginId === options.preferredRendererId || c.id === options.preferredRendererId,
+			)
+		: undefined;
+	return { selected: preferred ?? matched[0] ?? null, candidates: matched, identified };
+}
+
+/** 专业格式推荐插件目录：架构扩展点，插件市场按需安装，不内置实现。 */
+export interface RecommendedPreviewPlugin {
+	extensions: string[];
+	pluginId: string;
+	labelZh: string;
+	labelEn: string;
+	kind: PreviewFileKind;
+}
+
+export const RECOMMENDED_PREVIEW_PLUGINS: RecommendedPreviewPlugin[] = [
+	{ extensions: ["dwg", "dxf"], pluginId: "cad-viewer", labelZh: "CAD 图纸预览", labelEn: "CAD viewer", kind: "cad" },
+	{ extensions: ["step", "stp", "iges", "igs"], pluginId: "cad-viewer", labelZh: "CAD 模型预览", labelEn: "CAD model viewer", kind: "cad" },
+	{ extensions: ["glb", "gltf", "obj", "stl", "fbx", "ply"], pluginId: "model3d-viewer", labelZh: "3D 模型预览", labelEn: "3D model viewer", kind: "model3d" },
+	{ extensions: ["psd"], pluginId: "psd-viewer", labelZh: "PSD 预览", labelEn: "PSD viewer", kind: "design" },
+	{ extensions: ["sqlite", "sqlite3", "db"], pluginId: "sqlite-viewer", labelZh: "SQLite 数据库预览", labelEn: "SQLite viewer", kind: "database" },
+	{ extensions: ["epub", "mobi"], pluginId: "epub-viewer", labelZh: "电子书预览", labelEn: "E-book viewer", kind: "ebook" },
+	{ extensions: ["parquet", "avro"], pluginId: "dataframe-viewer", labelZh: "数据文件预览", labelEn: "Data file viewer", kind: "data" },
+	{ extensions: ["tar", "tgz", "gz", "7z", "rar", "bz2", "xz"], pluginId: "archive-viewer", labelZh: "压缩包预览", labelEn: "Archive viewer", kind: "archive" },
+];
+
+export function recommendedPluginFor(name: string, mime?: string): RecommendedPreviewPlugin | null {
+	const { extension } = identifyFile(name, mime);
+	return RECOMMENDED_PREVIEW_PLUGINS.find((p) => p.extensions.includes(extension)) ?? null;
+}
+
+/**
+ * 预览内容缓存（LRU，字节上限）：大文件分段/重复打开不重复读盘。
+ * 仅缓存宿主已读入的文本/字节引用，释放时不持有外部资源。
+ */
+export class PreviewContentCache<V> {
+	private readonly entries = new Map<string, { value: V; bytes: number }>();
+	private totalBytes = 0;
+
+	constructor(private readonly maxBytes = 64 * 1024 * 1024) {}
+
+	get(key: string): V | undefined {
+		const entry = this.entries.get(key);
+		if (!entry) return undefined;
+		this.entries.delete(key);
+		this.entries.set(key, entry);
+		return entry.value;
+	}
+
+	set(key: string, value: V, bytes: number): void {
+		if (bytes > this.maxBytes) return;
+		const existing = this.entries.get(key);
+		if (existing) {
+			this.totalBytes -= existing.bytes;
+			this.entries.delete(key);
+		}
+		while (this.totalBytes + bytes > this.maxBytes && this.entries.size > 0) {
+			const oldest = this.entries.keys().next().value as string;
+			const evicted = this.entries.get(oldest);
+			if (evicted) this.totalBytes -= evicted.bytes;
+			this.entries.delete(oldest);
+		}
+		this.entries.set(key, { value, bytes });
+		this.totalBytes += bytes;
+	}
+
+	clear(): void {
+		this.entries.clear();
+		this.totalBytes = 0;
+	}
+
+	get size(): number {
+		return this.entries.size;
+	}
+}
