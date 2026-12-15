@@ -1,106 +1,90 @@
 ---
 title: 快速开始
-description: 安装 Centfox、完成首次引导、配置模型，并为第一个可验证任务准备工作区。
+description: 安装 Centfox 后，点侧边栏 Aicentos 登录，导入 API 密钥，一键配置模型并开始对话。
 ---
 
 <Takeaways>
   <li>与当前系统匹配的桌面端</li>
-  <li>至少一个可用的默认模型</li>
-  <li>能打开项目并创建会话</li>
+  <li>一个 Aicentos 账号</li>
+  <li>导入一个 Key 即可选模型开工</li>
 </Takeaways>
 
-完成本页后，你会得到一个有可用模型、能够创建项目的 Centfox 桌面工作区。在模型配置里填入 Aicentos Key 即可，无需注册 Centfox 账户。整个过程通常只需一次，之后可以从项目或「对话」开始任务。
+Centfox 已内置 Aicentos 中转站：安装后不用手动填 Base URL 和密钥，在应用里登录 Aicentos、点一下「导入到 Centfox」，模型就配置好了。一把 Key，跑遍所有大模型。整个过程通常只需一次。
 
-如果你是升级现有安装、需要更换设备或从源码运行，请先阅读[安装、升级与数据迁移](/getting-started/installation-and-updates/)，再回到本页完成首次配置。
+升级现有安装、更换设备或从源码运行，请先阅读[安装、升级与数据迁移](/getting-started/installation-and-updates/)。
+
+## 第一步：下载并安装
+
+从 [Centfox 官网下载区](https://centfox.aicentos.com/download)获取适合当前操作系统和处理器架构的安装包（Windows / macOS / Linux，以下载区实际发布包为准），完成安装后启动 Centfox。首次启动按引导选择界面语言与外观（macOS 需完成系统权限），进入主界面。
+
+## 第二步：点侧边栏「Aicentos」
+
+主界面侧边栏有 **Aicentos** 入口，点击进入内置的 Aicentos 站点，无需另开浏览器。
 
 <MediaFrame>
-  <ThemeImage src="/images/product/workspace.webp" alt="Centfox" width="1920" height="1080" />
-  <figcaption>准备完成后，即可在项目中创建会话并提交任务。</figcaption>
+  <ThemeImage src="/images/getting-started/aicentos-sidebar.webp" alt="Centfox 主界面侧边栏的 Aicentos 入口" width="1600" height="1000" />
+  <figcaption>侧边栏「Aicentos」进入内置中转站；顶部提示条说明导入方式。</figcaption>
 </MediaFrame>
 
-## 准备工作
+## 第三步：登录或注册 Aicentos
 
-<Kit>
-  <KitItem index="01" title="计算机">
-    支持 Windows / macOS / Linux，以[官网下载区](https://centfox.aicentos.com/download)实际发布包为准。
-  </KitItem>
-  <KitItem index="02" title="密钥">
-    准备 Aicentos Key，或使用其他服务商提供的密钥。
-  </KitItem>
-  <KitItem index="03" title="模型服务">
-    组织提供的远程模型，或在「设置 → 模型配置」自行添加的服务商与密钥。
-  </KitItem>
-</Kit>
+在内置页面登录你的 Aicentos 账号；没有账号点「注册」先创建，也可用 GitHub 继续。注册、充值、分组说明等细节见 [Aicentos 快速开始](https://docs.aicentos.com/quickstart)。
 
-## 安装与首次启动
+<MediaFrame>
+  <ThemeImage src="/images/getting-started/aicentos-login.webp" alt="内置 Aicentos 登录页" width="1600" height="1000" />
+  <figcaption>在 Centfox 内完成 Aicentos 登录，登录状态会保留，下次打开不用重新登录。</figcaption>
+</MediaFrame>
 
-<Steps>
-  <Step>
-    ### 下载并安装
+## 第四步：在「API 密钥」里导入 Key
 
-    从 [Centfox 官网下载区](https://centfox.aicentos.com/download)获取适合当前操作系统和处理器架构的安装包，完成安装后启动 Centfox。官网下载区没有列出的平台或架构表示当前没有可用制品，不要使用其他平台安装包替代。
-  </Step>
-  <Step>
-    ### 完成首次引导
+登录后点左侧菜单 **API 密钥**，在列表里找到**合适分组**的 Key（分组决定可用模型与倍率，不确定时看 [Aicentos 快速开始](https://docs.aicentos.com/quickstart) 的分组说明），点该行右侧的 **导入到 Centfox**。没有 Key 时先点「创建 API 密钥」新建一个，再导入。
 
-    首次启动会进入引导流程，主要包括：
+<MediaFrame>
+  <ThemeImage src="/images/getting-started/aicentos-api-keys.webp" alt="Aicentos API 密钥列表与导入到 Centfox 按钮" width="1600" height="1000" />
+  <figcaption>每个可导入的 Key 行右侧都有「导入到 Centfox」按钮。</figcaption>
+</MediaFrame>
 
-    1. **语言与外观**：选择界面语言（跟随系统 / 中文 / English）和外观偏好。
-    2. **系统权限**（仅 macOS）：按提示完成应用所需权限。
-    3. **欢迎页**：引导结束进入主界面。
+## 第五步：选择协议格式并确认
 
-    之后可在「设置 → 通用设置」中通过 **启动 App 引导** 重新打开该流程。
-  </Step>
-</Steps>
+弹窗里选择要导入的端点协议，可多选：
 
-## 配置模型
+- **Claude 格式**：`https://aicentos.com`（不带 `/v1`），走 Anthropic 协议的模型用这个。
+- **OpenAI 格式**：`https://aicentos.com/v1`，走 OpenAI 协议的模型用这个。
 
-使用 Aicentos 时，选择 Claude 或 OpenAI 预设，填入同一个 Aicentos Key 即可。手动配置时，Claude 的 Base URL 为 `https://aicentos.com`，OpenAI 为 `https://aicentos.com/v1`。
+不确定就两个都勾。点 **导入** 后 Centfox 会拉取模型列表：**哪种协议有可用模型就保存哪种**，没有模型的那种会自动跳过并提示。
 
-打开 **设置 → 模型配置**（侧栏也可进入模型相关入口）：
+<MediaFrame>
+  <ThemeImage src="/images/getting-started/aicentos-import-protocol.webp" alt="导入 Aicentos Key 时选择 Claude 或 OpenAI 协议格式" width="1600" height="1000" />
+  <figcaption>导入确认弹窗：选择协议格式（可多选）后点「导入」。</figcaption>
+</MediaFrame>
+
+## 第六步：选模型开工
+
+导入完成后回到「对话」，在输入框右下角选择刚导入的模型，即可开始提问或执行任务。常用模型可在 **设置 → 模型配置** 里设为默认模型，新会话会自动使用。
+
+## 注意事项
 
 <Beats>
-  <li>在 **预设服务商** 中选择已支持的服务商（如 Claude、OpenAI、DeepSeek、Z.ai (GLM)、Kimi、Grok、Qwen、Gemini 等），填写 API Key。</li>
-  <li>使用 **从接口拉取** 获取模型列表并勾选添加，或手动 **添加模型**。</li>
-  <li>将常用模型 **设为默认模型**。</li>
-  <li>可选：调整全局 **思考** 档位（关闭 / 极低 / 低 / 中 / 高 / 极高）；模型不支持时会自动降级。</li>
+  <li>**新增不覆盖**：每次导入都新增一条配置，已有配置原样保留。导入多个 Key、或同一 Key 分两次导入不同协议，都互不影响。</li>
+  <li>**没有导入按钮的行**：Key 已禁用、已过期、额度耗尽，或所属分组已被删除时，该行不显示导入按钮。先在 Aicentos 站点处理 Key 状态，或换一个 Key 导入。</li>
+  <li>**双协议自动取舍**：同时勾选两种协议时，只保存能拉到模型的那种；提示里会说明跳过了哪种。</li>
+  <li>**密钥安全**：导入过程在应用内完成，Key 不经过剪贴板。不要把密钥写入提示词、项目文件或问题报告。</li>
 </Beats>
 
-没有预设时，使用 **添加服务商** 配置自定义名称、API 类型、Base URL 与 API Key。
+## 其他配置方式
 
-<Callout title="密钥安全" type="warn">
-  访问密钥只应填写在凭据配置界面。支持 `sk-...`、`env:MY_API_KEY` 等形式。不要把密钥写入提示词、项目文件或问题报告。配置落在本机 `~/.centfox/agent/models.json`。
-</Callout>
-
-## 主界面入口
-
-<Panel>
-  <PanelGroup title="侧栏主区">
-    <PanelItem title="新会话 / 项目区">在工作目录中创建会话并执行任务</PanelItem>
-    <PanelItem title="自动化">按计划单次或周期执行任务</PanelItem>
-    <PanelItem title="知识库">导入并整理可长期检索的资料（界面可能带 BETA 标识）</PanelItem>
-    <PanelItem title="能力">技能、MCP、插件、套装</PanelItem>
-  </PanelGroup>
-  <PanelGroup title="更多菜单">
-    <PanelItem title="批量任务">同一提示处理多个文件夹</PanelItem>
-    <PanelItem title="模型设置">跳转到设置中的模型配置</PanelItem>
-    <PanelItem title="Agent 设置">跳转到 Agent 配置</PanelItem>
-    <PanelItem title="外观">跳转到外观设置</PanelItem>
-  </PanelGroup>
-</Panel>
-
-完整设置（Claw、知识库后台、应用环境、消息推送、Centfox 桌宠 等）从侧栏 **设置** 进入。
+不用 Aicentos 时，也可在 **设置 → 模型配置** 里手动添加其他服务商：选择预设（Claude、OpenAI、DeepSeek、Z.ai (GLM)、Kimi、Grok、Qwen、Gemini 等）填写 API Key 并拉取模型，或用「添加服务商」配置自定义 Base URL。手动配置 Aicentos 时，Claude 格式 Base URL 为 `https://aicentos.com`，OpenAI 格式为 `https://aicentos.com/v1`，同一个 Key 通用。详见[配置模型](/product/models/)。
 
 ## 确认准备完成
 
 <Checklist title="开始第一个任务前">
-  <li>「设置 → 模型配置」至少有一个模型，并已设为默认模型。</li>
-  <li>新建会话页能够选择该模型，没有显示凭证或连接错误。</li>
+  <li>已导入至少一个 Key，新建会话能选到模型，没有凭证或连接错误。</li>
+  <li>常用模型已设为默认模型（可选）。</li>
   <li>需要处理本地文件时，已经创建或打开正确的项目目录。</li>
   <li>已理解新会话的执行模式是「沙盒受限」还是「完全访问」。</li>
 </Checklist>
 
-如果模型测试失败，先处理配置问题，不要在任务中反复重试。参见[配置模型](/product/models/)和[故障排查](/troubleshooting/)。
+导入或模型测试失败时，先处理 Key 与分组问题，不要在任务中反复重试。参见[配置模型](/product/models/)和[故障排查](/troubleshooting/)。
 
 <Continue>
   <ContinueLink href="/getting-started/first-task/" title="运行第一个任务" description="选择工作目录、编写目标并核对执行结果。" />
