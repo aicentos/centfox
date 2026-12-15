@@ -54,7 +54,7 @@ export {
 	readToolEvent,
 	readTranscriptEntries,
 } from "./api.js";
-export { diagnosticsFromSnapshot, RemoteConnection } from "./connection.js";
+export { diagnosticsFromSnapshot, RemoteConnection, RemoteRequestError } from "./connection.js";
 export type { DeriveSessionKeysInput, RemoteRandomBytes, RemoteSessionKeys, SealOptions } from "./crypto.js";
 export {
 	bytesEqual,

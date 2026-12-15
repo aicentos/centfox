@@ -44,7 +44,12 @@ export interface LinkConnection {
 	onEvent(listener: (event: RemoteConnectionEvent) => void): () => void;
 	connect(): Promise<void>;
 	close(): Promise<void>;
-	request(method: RemoteRequestMethod, payload?: unknown, sessionId?: string): Promise<unknown>;
+	request(
+		method: RemoteRequestMethod,
+		payload?: unknown,
+		sessionId?: string,
+		options?: { readonly timeoutMs?: number },
+	): Promise<unknown>;
 	readonly lastEventSequence: number;
 }
 
@@ -65,6 +70,21 @@ export interface SupervisorOptions {
 
 const KEEPALIVE_INTERVAL_MS = 25_000;
 const REQUEST_TIMEOUT_MS = 20_000;
+/**
+ * 桌面要扫会话目录/加载会话/转换大转写/读文件的方法：20s 在大工作区
+ * 不够，超时还会让后续请求排队陪跑。给足 60s，其余保持 20s 快速失败。
+ */
+const SLOW_REQUEST_TIMEOUT_MS = 60_000;
+const SLOW_METHODS: ReadonlySet<RemoteRequestMethod> = new Set([
+	"project.list",
+	"session.list",
+	"session.open",
+	"session.history",
+	"file.list",
+	"file.stat",
+	"file.read",
+	"tool.result",
+]);
 
 /** userAgent 可注入便于测试，默认读 navigator.userAgent 生成设备名。 */
 export function createRelayConnection(device: PairedDevice, resumeFrom: number, userAgent?: string): LinkConnection {
@@ -89,7 +109,7 @@ export function createRelayConnection(device: PairedDevice, resumeFrom: number, 
 		onEvent: (listener) => connection.onEvent(listener),
 		connect: () => connection.connect(),
 		close: () => connection.close(),
-		request: (method, payload, sessionId) => connection.request(method, payload, sessionId),
+		request: (method, payload, sessionId, options) => connection.request(method, payload, sessionId, options),
 		get lastEventSequence() {
 			return connection.getSnapshot().lastEventSequence;
 		},
@@ -182,7 +202,12 @@ export class LinkSupervisor {
 		if (!this.connection || this.status !== "online") {
 			throw new Error(`link is ${this.status}`);
 		}
-		return this.connection.request(method, payload, sessionId);
+		return this.connection.request(
+			method,
+			payload,
+			sessionId,
+			SLOW_METHODS.has(method) ? { timeoutMs: SLOW_REQUEST_TIMEOUT_MS } : undefined,
+		);
 	}
 
 	private async connectOnce(): Promise<void> {

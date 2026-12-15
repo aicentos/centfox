@@ -79,6 +79,8 @@ const NOTICE_KEYS: Record<ErrorKind, MessageKey> = {
 	replaced: "errReplaced",
 	revoked: "errRevoked",
 	remote: "errRemote",
+	"not-found": "errNotFound",
+	"file-unavailable": "errFileUnavailable",
 	unknown: "errUnknown",
 };
 

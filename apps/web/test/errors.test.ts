@@ -43,6 +43,15 @@ describe("classifyError 人话化分类", () => {
 		expect(classifyError(new Error("remote connection is connecting")).kind).toBe("link-not-ready");
 	});
 
+	it("wire 错误码优先分类：超时不报不存在，不存在不报超时", () => {
+		const coded = (code: string, message: string) => Object.assign(new Error(message), { code });
+		expect(classifyError(coded("request_timeout", "remote request timed out: file.list")).kind).toBe("timeout");
+		expect(classifyError(coded("not_found", "File was not found")).kind).toBe("not-found");
+		expect(classifyError(coded("forbidden", "This file cannot be viewed")).kind).toBe("file-unavailable");
+		expect(classifyError(coded("too_large", "too large")).kind).toBe("file-unavailable");
+		expect(classifyError(coded("busy", "busy")).kind).toBe("remote");
+	});
+
 	it("桌面业务错误与未知错误保留原文细节", () => {
 		expect(classifyError(new Error("remote request failed"))).toMatchObject({ kind: "remote" });
 		expect(classifyError(new Error("something odd"))).toMatchObject({
