@@ -25,7 +25,13 @@ export function PresetProvidersSectionView({ model }: { model: PresetProvidersSe
 	// 勾选后仍可显示并手动填 Key。划分口径见 preset-row-visibility。
 	const { alwaysVisible, foldable: extras, supersededPlaceholderIds } = partitionPresetRows(model.rows);
 	const alwaysVisibleIds = new Set(alwaysVisible.map((row) => row.id));
-	const visibleRows = model.rows.filter((row) => alwaysVisibleIds.has(row.id) || visibleExtras.has(row.id));
+	// 已配置（已采纳/有 Key）置顶，其余保持原序。
+	const configuredFirst = <T extends { adopted: boolean; hasApiKey: boolean }>(rows: readonly T[]): T[] =>
+		[...rows].sort((a, b) => Number(b.adopted || b.hasApiKey) - Number(a.adopted || a.hasApiKey));
+	const visibleRows = configuredFirst(
+		model.rows.filter((row) => alwaysVisibleIds.has(row.id) || visibleExtras.has(row.id)),
+	);
+	const sortedExtras = configuredFirst(extras);
 
 	function toggleVisibility(id: string, visible: boolean): void {
 		const next = new Set(visibleExtras);
@@ -56,24 +62,51 @@ export function PresetProvidersSectionView({ model }: { model: PresetProvidersSe
 								{t("morePresetProviders")}
 							</summary>
 							<p className="my-2 text-muted-foreground">{t("presetVisibilityHint")}</p>
-							<div className="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-2 pb-1">
-								{extras.map((row) => (
-									<label key={row.id} className="flex min-w-0 cursor-pointer items-center gap-2">
-										<input
-											type="checkbox"
-											className="accent-primary"
-											checked={visibleExtras.has(row.id)}
-											disabled={model.batchTestingId === row.id}
-											onChange={(event) => toggleVisibility(row.id, event.currentTarget.checked)}
-										/>
-										<span className="truncate" title={row.displayName}>
-											{row.displayName}
-											{supersededPlaceholderIds.has(row.id) && (
-												<span className="text-muted-foreground"> {t("presetPlaceholderSuperseded")}</span>
-											)}
-										</span>
-									</label>
-								))}
+							<div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-2 pb-1">
+								{sortedExtras.map((row) => {
+									const shown = visibleExtras.has(row.id);
+									const configured = row.adopted || row.hasApiKey;
+									return (
+										<div key={row.id} className="flex min-w-0 items-center gap-2">
+											<button
+												type="button"
+												role="switch"
+												aria-checked={shown}
+												aria-label={t(shown ? "hidePresetProvider" : "showPresetProvider", {
+													provider: row.displayName,
+												})}
+												disabled={model.batchTestingId === row.id}
+												onClick={() => toggleVisibility(row.id, !shown)}
+												className={
+													"relative h-4 w-7 shrink-0 rounded-full transition-colors disabled:opacity-50 " +
+													(shown ? "bg-primary" : "bg-muted-foreground/30")
+												}
+											>
+												<span
+													aria-hidden="true"
+													className={
+														"absolute top-0.5 size-3 rounded-full bg-background transition-all " +
+														(shown ? "left-3.5" : "left-0.5")
+													}
+												/>
+											</button>
+											<span className="min-w-0 truncate" title={row.displayName}>
+												{row.displayName}
+												{configured && (
+													<span className="ml-1.5 rounded bg-primary/10 px-1 py-0.5 text-[9px] text-primary">
+														{t("presetConfigured")}
+													</span>
+												)}
+												{supersededPlaceholderIds.has(row.id) && (
+													<span className="text-muted-foreground"> {t("presetPlaceholderSuperseded")}</span>
+												)}
+											</span>
+											<span className="shrink-0 text-muted-foreground">
+												{t(shown ? "presetShown" : "presetHidden")}
+											</span>
+										</div>
+									);
+								})}
 							</div>
 						</details>
 					)}
@@ -100,6 +133,10 @@ export function PresetProvidersSectionView({ model }: { model: PresetProvidersSe
 							batchTesting={model.batchTestingId === row.id}
 							batchBusy={model.batchTestingId !== null}
 							onEnableAvailableModels={model.onEnableAvailableModels}
+							{...(model.defaultModel ? { defaultModel: model.defaultModel } : {})}
+							{...(model.lastBatchResults[row.id]
+								? { lastBatchResult: model.lastBatchResults[row.id] }
+								: {})}
 						/>
 					))}
 				</>

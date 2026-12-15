@@ -127,6 +127,10 @@ export interface PresetProvidersSectionModel {
 	/** 按最近测试结果一键只启用通过的模型。 */
 	onEnableAvailableModels: (row: PresetProviderRow, ids?: readonly string[]) => Promise<void>;
 	onCopyApiKey: (row: PresetProviderRow) => Promise<void>;
+	/** 当前默认模型 key，模型行打标用。 */
+	defaultModel?: string;
+	/** 每行上次批量操作结果文案（测试/启用/同步），工具栏下方展示。 */
+	lastBatchResults: Readonly<Record<string, string>>;
 	/** 外部管理的行(Magpie)打开接入说明弹窗。 */
 	onOpenManagedGuide: () => void;
 	/** 手动重拉公共目录(models.dev)。 */
@@ -155,6 +159,10 @@ export function usePresetProvidersSectionModel({
 	const [refreshingId, setRefreshingId] = useState<string | null>(null);
 	const [modelsErrors, setModelsErrors] = useState<Record<string, string>>({});
 	const [refreshingCatalog, setRefreshingCatalog] = useState(false);
+	const [lastBatchResults, setLastBatchResults] = useState<Record<string, string>>({});
+	const noteBatchResult = useCallback((rowId: string, message: string): void => {
+		setLastBatchResults((prev) => ({ ...prev, [rowId]: message }));
+	}, []);
 
 	const load = useCallback(async () => {
 		setLoading(true);
@@ -344,32 +352,67 @@ export function usePresetProvidersSectionModel({
 				}
 				if (result.models.length === 0) return;
 				const diff = diffSyncModels(provider.models ?? [], result.models);
-				try {
-					await saveConfig({
-						...config,
-						providers: {
-							...config.providers,
-							[row.id]: { ...provider, models: diff.merged, modelsSyncedAt: new Date().toISOString() },
-						},
+				const applySync = async (): Promise<void> => {
+					try {
+						await saveConfig({
+							...config,
+							providers: {
+								...config.providers,
+								[row.id]: { ...provider, models: diff.merged, modelsSyncedAt: new Date().toISOString() },
+							},
+						});
+					} catch (err) {
+						notifySaveFailed(row.displayName, err, t);
+						return;
+					}
+					noteBatchResult(
+						row.id,
+						t("lastSyncResult", {
+							time: formatClockTime(i18n.language),
+							added: diff.addedIds.length,
+							removed: diff.removedIds.length,
+							total: diff.merged.length,
+						}),
+					);
+					showToast({
+						variant: "success",
+						message: t("modelsSynced", {
+							provider: row.displayName,
+							added: diff.addedIds.length,
+							removed: diff.removedIds.length,
+							total: diff.merged.length,
+						}),
 					});
-				} catch (err) {
-					notifySaveFailed(row.displayName, err, t);
-					return;
-				}
-				showToast({
-					variant: "success",
-					message: t("modelsSynced", {
-						provider: row.displayName,
+				};
+				// 同步先出 diff 预览再确认：新增/移除/保留禁用一目了然，取消则不落盘。
+				const previewLines = [
+					t("syncPreviewSummary", {
 						added: diff.addedIds.length,
 						removed: diff.removedIds.length,
+						keptDisabled: diff.keptDisabledIds.length,
 						total: diff.merged.length,
 					}),
+					...(diff.addedIds.length ? [t("syncPreviewAdded", { models: previewModelList(diff.addedIds) })] : []),
+					...(diff.removedIds.length
+						? [t("syncPreviewRemoved", { models: previewModelList(diff.removedIds) })]
+						: []),
+					...(diff.keptDisabledIds.length
+						? [t("syncPreviewKeptDisabled", { models: previewModelList(diff.keptDisabledIds) })]
+						: []),
+				];
+				setConfirm({
+					title: t("syncPreviewTitle", { provider: row.displayName }),
+					message: previewLines.join("\n"),
+					confirmLabel: t("syncPreviewConfirm"),
+					onConfirm: () => {
+						void applySync();
+					},
 				});
 			} finally {
 				setRefreshingId(null);
 			}
 		},
-		[config, saveConfig, t],
+		[config, i18n.language, noteBatchResult, saveConfig, setConfirm, t],
 	);
 
 	/** 手动重拉公共目录:清冷却强制重试,失败把原文打进控制台并显示出来。 */
@@ -442,8 +485,13 @@ export function usePresetProvidersSectionModel({
 				setModelTestStates((prev) => ({
 					...prev,
 					[key]: result.ok
-						? { status: "ok", durationMs: result.durationMs }
-						: { status: "fail", durationMs: result.durationMs, ...translateModelTestError(result, t) },
+						? { status: "ok", durationMs: result.durationMs, testedAt: Date.now() }
+						: {
+								status: "fail",
+								durationMs: result.durationMs,
+								testedAt: Date.now(),
+								...translateModelTestError(result, t),
+							},
 				}));
 				return result.ok;
 			} catch (err) {
@@ -451,6 +499,7 @@ export function usePresetProvidersSectionModel({
 					...prev,
 					[key]: {
 						status: "fail",
+						testedAt: Date.now(),
 						...translateModelTestError(
 							{ errorCode: "network", error: err instanceof Error ? err.message : String(err) },
 							t,
@@ -495,6 +544,15 @@ export function usePresetProvidersSectionModel({
 				setBatchTestingId(null);
 			}
 			const cancelled = targets.length - ok - fail;
+			noteBatchResult(
+				row.id,
+				t("lastBatchTestResult", {
+					time: formatClockTime(i18n.language),
+					ok,
+					fail,
+					total: targets.length,
+				}),
+			);
 			showToast({
 				variant: fail === 0 && cancelled === 0 ? "success" : ok === 0 && cancelled === 0 ? "error" : "warning",
 				message:
@@ -504,7 +562,7 @@ export function usePresetProvidersSectionModel({
 				durationMs: 6000,
 			});
 		},
-		[batchTestingId, t, testOneModel],
+		[batchTestingId, i18n.language, noteBatchResult, t, testOneModel],
 	);
 
 	const cancelBatchTest = useCallback((): void => {
@@ -542,6 +600,14 @@ export function usePresetProvidersSectionModel({
 				notifySaveFailed(row.displayName, err, t);
 				return;
 			}
+			noteBatchResult(
+				row.id,
+				t("lastEnableAvailableResult", {
+					time: formatClockTime(i18n.language),
+					enabled: enabledCount,
+					total: models.length,
+				}),
+			);
 			showToast({
 				variant: "success",
 				message: t("enableAvailableDone", {
@@ -551,7 +617,7 @@ export function usePresetProvidersSectionModel({
 				}),
 			});
 		},
-		[config, modelTestStates, saveConfig, t],
+		[config, i18n.language, modelTestStates, noteBatchResult, saveConfig, t],
 	);
 
 	const toggleEnabled = useCallback(
@@ -656,6 +722,8 @@ export function usePresetProvidersSectionModel({
 		batchTestingId,
 		onEnableAvailableModels: enableAvailableModels,
 		onCopyApiKey: copyApiKey,
+		defaultModel: config.defaultModel,
+		lastBatchResults,
 		onOpenManagedGuide: () => setMagpieHandoverDialog({ reason: "guide" }),
 		refreshingCatalog,
 		onRefreshCatalog: refreshCatalog,
@@ -759,4 +827,14 @@ function formatPrice(cost: ModelCost | undefined, t: (key: CostLabelKey) => stri
 	if (cost.output) parts.push(`${t("costOutput")} $${num(cost.output)}`);
 	if (parts.length === 0) return null;
 	return parts.join(" · ");
+}
+
+function formatClockTime(locale: string): string {
+	return new Date().toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+}
+
+/** diff 预览里列模型名，超过 8 个折叠计数，避免弹窗被刷屏。 */
+function previewModelList(ids: readonly string[]): string {
+	const shown = ids.slice(0, 8).join(", ");
+	return ids.length > 8 ? `${shown} … (+${ids.length - 8})` : shown;
 }

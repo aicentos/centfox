@@ -12,6 +12,8 @@ export interface ModelSyncDiff {
 	merged: ProviderModels;
 	addedIds: string[];
 	removedIds: string[];
+	/** 同步后仍保留本地禁用选择的模型（diff 预览展示用）。 */
+	keptDisabledIds: string[];
 }
 
 /**
@@ -31,6 +33,7 @@ export function diffSyncModels(local: ProviderModels, fetched: ProviderModels): 
 		merged,
 		addedIds: fetched.filter((model) => !localById.has(model.id)).map((model) => model.id),
 		removedIds: local.filter((model) => !fetchedIds.has(model.id)).map((model) => model.id),
+		keptDisabledIds: merged.filter((model) => model.disabled).map((model) => model.id),
 	};
 }
 

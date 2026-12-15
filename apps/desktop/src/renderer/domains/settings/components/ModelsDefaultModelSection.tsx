@@ -5,6 +5,7 @@ import { useAtom } from "jotai";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { SETTINGS_SECTION } from "../registry";
+import { firstAvailableModelKey, resolveDefaultModelStatus } from "./model-list-ux";
 import type { ModelsSettingsModel } from "./useModelsSettingsModel";
 
 /**
@@ -28,6 +29,9 @@ export function ModelsDefaultModelSection({ model }: { model: ModelsSettingsMode
 		[defaultModel, reasoningByModel, setReasoningByModel],
 	);
 
+	const status = resolveDefaultModelStatus(model.config);
+	const fallbackKey = status.kind === "unavailable" ? firstAvailableModelKey(model.config) : null;
+
 	return (
 		<SettingSection
 			title={t("section_models-default")}
@@ -48,6 +52,36 @@ export function ModelsDefaultModelSection({ model }: { model: ModelsSettingsMode
 					ariaLabel={t("defaultModelSection.rowTitle")}
 				/>
 			</SettingRow>
+			{status.kind !== "unset" && (
+				<div className="px-5 pb-3 text-xs" aria-live="polite">
+					{status.kind === "ok" ? (
+						<span className="text-muted-foreground">
+							{t("defaultModelSection.providerStatus", {
+								provider: status.providerName,
+								model: status.modelId,
+							})}
+						</span>
+					) : (
+						<span className="flex flex-wrap items-center gap-2 text-amber-600">
+							<span>
+								{t(`defaultModelSection.unavailable.${status.reason}`, {
+									provider: status.providerName,
+									model: status.modelId,
+								})}
+							</span>
+							{fallbackKey && (
+								<button
+									type="button"
+									className="rounded-md border border-border px-2 py-0.5 text-foreground transition-colors hover:bg-accent"
+									onClick={() => void model.onChangeDefaultModel(fallbackKey)}
+								>
+									{t("defaultModelSection.switchToAvailable", { model: fallbackKey })}
+								</button>
+							)}
+						</span>
+					)}
+				</div>
+			)}
 		</SettingSection>
 	);
 }

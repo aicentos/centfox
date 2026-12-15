@@ -174,6 +174,7 @@ export type {
 export { PetSettingsView } from "./PetSettingsView";
 export type {
 	PresetProviderModelRowView,
+	PresetProviderModelsListControls,
 	PresetProviderModelsListViewLabels,
 	PresetProviderModelsListViewProps,
 	PresetProviderModelsToolbar,

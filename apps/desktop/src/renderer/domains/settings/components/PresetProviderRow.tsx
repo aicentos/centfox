@@ -29,6 +29,8 @@ export function PresetProviderRow({
 	batchTesting,
 	batchBusy,
 	onEnableAvailableModels,
+	defaultModel,
+	lastBatchResult,
 }: {
 	row: PresetProviderRowModel;
 	draftKey: string;
@@ -50,6 +52,8 @@ export function PresetProviderRow({
 	batchTesting: boolean;
 	batchBusy?: boolean;
 	onEnableAvailableModels: (row: PresetProviderRowModel, ids?: readonly string[]) => Promise<void>;
+	defaultModel?: string;
+	lastBatchResult?: string;
 }): JSX.Element {
 	const hasTestResults = Object.entries(testStates).some(
 		([key, state]) => key.startsWith(`${row.id}/`) && (state.status === "ok" || state.status === "fail"),
@@ -79,6 +83,7 @@ export function PresetProviderRow({
 				<PresetProviderModelsList
 					labels={labels}
 					row={row}
+					{...(defaultModel ? { defaultModel } : {})}
 					{...(row.adopted && row.hasApiKey
 						? {
 								toolbar: {
@@ -90,6 +95,7 @@ export function PresetProviderRow({
 									onCancelBatchTest,
 									onEnableAvailable: (ids) => void onEnableAvailableModels(row, ids),
 									onSyncModels: () => void onRefreshModels(row),
+									...(lastBatchResult ? { lastResult: lastBatchResult } : {}),
 								},
 							}
 						: {})}
