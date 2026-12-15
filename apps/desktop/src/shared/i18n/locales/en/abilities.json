@@ -573,6 +573,19 @@
 			"submitAdd": "Add and sync",
 			"submitEdit": "Save"
 		},
-		"error": "Operation failed: {{error}}"
+		"error": "Operation failed: {{error}}",
+		"official": {
+			"title": "Centfox official optional plugins",
+			"description": "centfox-plugins · jsDelivr / raw dual source, SHA-256 verified before install",
+			"toggle": "Enable official optional plugin source",
+			"loadFailed": "Failed to load or install from the official plugin source; retry later",
+			"installed": "Installed v{{installed}} · latest v{{latest}}",
+			"notInstalled": "Not installed · latest v{{latest}}",
+			"install": "Install",
+			"update": "Update",
+			"rollback": "Roll back",
+			"rollbackVersion": "Select rollback version",
+			"stale": "Network unavailable; showing the last cached official plugin catalog"
+		}
 	}
 }

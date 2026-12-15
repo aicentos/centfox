@@ -350,6 +350,44 @@ export function matchMarketplacePreviewPlugin(
 	return scored[0]?.a ?? null;
 }
 
+/** 官方可选插件源条目的最小形状（与 preload OfficialPluginEntry 对齐）。 */
+export interface OfficialPreviewCandidate {
+	id: string;
+	name: { zh: string; en: string };
+	permissions: string[];
+	capabilities: { extensions: string[]; mimeTypes: string[] };
+	installedVersion: string | null;
+}
+
+/** 官方源开关的 localStorage 约定（能力来源对话框与推荐条共用）。 */
+export const OFFICIAL_PLUGIN_SOURCE_ENABLED_KEY = "centfox.officialPluginSource.enabled";
+
+export function isOfficialPluginSourceEnabled(): boolean {
+	try {
+		return localStorage.getItem(OFFICIAL_PLUGIN_SOURCE_ENABLED_KEY) !== "false";
+	} catch {
+		return true;
+	}
+}
+
+/** 在官方源 catalog 里按扩展名/MIME 精确匹配文件预览插件（声明驱动，不靠关键词猜）。 */
+export function matchOfficialPreviewPlugin<T extends OfficialPreviewCandidate>(
+	plugins: T[],
+	extension: string,
+	mime?: string,
+): T | null {
+	const ext = extension.toLowerCase().replace(/^\./, "");
+	const mimeLower = mime?.toLowerCase();
+	return (
+		plugins.find(
+			(plugin) =>
+				plugin.permissions.includes("ui.slot.file-preview") &&
+				(plugin.capabilities.extensions.includes(ext) ||
+					(mimeLower !== undefined && plugin.capabilities.mimeTypes.includes(mimeLower))),
+		) ?? null
+	);
+}
+
 export interface PreviewContentCacheStats {
 	entries: number;
 	bytes: number;

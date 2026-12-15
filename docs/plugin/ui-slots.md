@@ -105,6 +105,15 @@ function XyzPreview({ file, host }: PluginFilePreviewProps) {
 
 工具栏由宿主按 `capabilities` 统一渲染；单个预览插件崩溃被隔离，不影响应用。
 不支持的格式宿主会提示并推荐对应插件（如 CAD/3D/PSD/SQLite/EPUB 走插件市场按需安装）。
+
+**官方可选插件源（centfox-plugins）**：核心预装插件随客户端发布；可选官方插件在独立仓库
+[aicentos/centfox-plugins](https://github.com/aicentos/centfox-plugins) 开发与独立发版，客户端内置该源：
+catalog 经 jsDelivr（主）/ raw.githubusercontent.com（备）双源拉取并本地缓存降级，条目声明
+`permissions` 与 `capabilities.extensions/mimeTypes` 后，打开对应格式时宿主按声明精确匹配并出
+「安装并打开」（官方源优先于能力市场关键词匹配，同 id 去重）；包下载同为双源（Release 兜底），
+安装前强制校验 catalog 中的 SHA-256 并核对插件 id/版本。已装可选插件在「能力来源」对话框可查看
+更新状态、一键更新或回滚到 `versions[]` 中任一历史版本；官方源可整体停用。catalog 中无校验和
+或无 https 下载源的条目会被丢弃，宿主绝不引导安装不存在或不可校验的插件。
 补充（0.1.5 完善）：`file.readText/readBytes(options)` 支持 `{signal, maxBytes, offset, limit}` 分段/限额/取消读，宿主带 LRU 内容缓存（文件变更失效）；贡献可声明 `thumbnail` 回调与 `viewState: true`，宿主提供 `host.createThumbnail/saveViewState/restoreViewState`，自动刷新保留滚动/页码/缩放/播放进度；候选渲染器多于一个时用户可「打开方式」切换并设为扩展名默认（持久化）；多段选区分次 `sendToAgent` 时宿主累积合并而非覆盖；不支持的专业格式（CAD/3D/PSD/SQLite/EPUB 等）推荐条可跳转插件市场。新增格式只需插件注册，无须改宿主。
 
 
