@@ -23,7 +23,8 @@ export interface ModelSyncDiff {
 export function diffSyncModels(local: ProviderModels, fetched: ProviderModels): ModelSyncDiff {
 	const localById = new Map(local.map((model) => [model.id, model]));
 	const fetchedIds = new Set(fetched.map((model) => model.id));
-	const merged = fetched.map((model) => {
+	// 显式标注元素类型：去掉 disabled 的分支是 Omit 类型，联合上访问 .disabled 会报错。
+	const merged: ProviderModels = fetched.map((model) => {
 		const existing = localById.get(model.id);
 		if (existing?.disabled) return { ...model, disabled: true };
 		const { disabled: _ignored, ...rest } = model;
