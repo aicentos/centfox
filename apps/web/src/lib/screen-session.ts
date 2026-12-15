@@ -1,8 +1,11 @@
 import {
-	REMOTE_DESKTOP_ICE_SERVERS,
+	connectionKindFromStats,
+	fetchRemoteIceServers,
+	type RemoteConnectionKind,
 	type RemoteDesktopSignal,
 	RemoteDesktopViewer,
 	type RemoteInputCommand,
+	relayHttpBaseFromSignalingUrl,
 	WebSocketRemoteDesktopSignaling,
 } from "@centfox/remote-desktop";
 
@@ -13,9 +16,10 @@ import {
  * DataChannel 转发。
  *
  * viewer 类不暴露连接状态回调，只有 connectionState getter，所以
- * 这里轮询它判定 ICE 成败。ICE 只有 STUN、没有 TURN（包内
- * REMOTE_DESKTOP_ICE_SERVERS 的既定口径）：对称 NAT 等网络下直连
- * 会失败，必须如实报 ice-failed 并给重试，不假装还在连。
+ * 这里轮询它判定 ICE 成败。建连前向 relay 拉 TURN 短期凭据与内置
+ * STUN 合并（严格 NAT 经中转兜底）；relay 未配置 TURN 或拉取失败
+ * 降级纯 STUN，对称 NAT 下仍会失败，必须如实报 ice-failed 并给
+ * 重试，不假装还在连。
  *
  * 注意 relay 一房间一 viewer：连上信令即接管这个配对的画面，
  * 手机端正在看的画面会被顶掉；断开信令时 relay 也会关 host 的
@@ -37,6 +41,7 @@ export interface ScreenViewerLike {
 	sendInput(message: RemoteInputCommand): Promise<void>;
 	close(): void;
 	readonly connectionState: RTCPeerConnectionState;
+	getStats?(): Promise<RTCStatsReport>;
 }
 
 export interface ScreenSignalingLike {
@@ -52,11 +57,16 @@ export interface ScreenSessionOptions {
 	readonly sessionId: string;
 	readonly onStream: (stream: MediaStream) => void;
 	readonly onPhase: (phase: ScreenPhase) => void;
+	/** 连通后实际走直连还是 TURN 中转（getStats 候选类型判定）。 */
+	readonly onConnectionKind?: (kind: RemoteConnectionKind) => void;
 	readonly createSignaling?: (target: string) => ScreenSignalingLike;
 	readonly createViewer?: (
 		sendSignal: (signal: RemoteDesktopSignal) => Promise<void>,
 		onStream: (stream: MediaStream) => void,
+		iceServers: readonly RTCIceServer[],
 	) => ScreenViewerLike;
+	/** 测试注入 TURN 拉取；默认向 relay /v2/turn-credentials 拉。 */
+	readonly fetchIceServers?: () => Promise<readonly RTCIceServer[]>;
 	/** 等 offer 的上限；host 不在线时 offer 永不到，超时报 no-offer。 */
 	readonly offerTimeoutMs?: number;
 	readonly pollMs?: number;
@@ -71,7 +81,9 @@ const DEFAULT_DISCONNECT_GRACE_MS = 10_000;
 
 export class ScreenSession {
 	private readonly signaling: ScreenSignalingLike;
-	private readonly viewer: ScreenViewerLike;
+	private viewer: ScreenViewerLike | undefined;
+	private readonly pendingSignals: RemoteDesktopSignal[] = [];
+	private kindReported = false;
 	private phase: ScreenPhase = "connecting";
 	private closed = false;
 	private offerReceived = false;
@@ -87,23 +99,6 @@ export class ScreenSession {
 		this.signaling = (options.createSignaling ?? ((target) => new WebSocketRemoteDesktopSignaling(target)))(
 			options.target,
 		);
-		this.viewer = (
-			options.createViewer ??
-			((sendSignal, onStream) =>
-				new RemoteDesktopViewer(
-					{
-						sessionId: options.sessionId,
-						rtcConfiguration: { iceServers: [...REMOTE_DESKTOP_ICE_SERVERS] },
-					},
-					sendSignal,
-					onStream,
-				))
-		)(
-			(signal) => this.signaling.send(signal),
-			(stream) => {
-				if (!this.closed) this.options.onStream(stream);
-			},
-		);
 	}
 
 	get currentPhase(): ScreenPhase {
@@ -116,6 +111,25 @@ export class ScreenSession {
 	}
 
 	async start(): Promise<void> {
+		const iceServers = await (this.options.fetchIceServers?.() ??
+			fetchRemoteIceServers(relayHttpBaseFromSignalingUrl(this.options.target)));
+		if (this.closed) return;
+		this.viewer = (
+			this.options.createViewer ??
+			((sendSignal, onStream, servers) =>
+				new RemoteDesktopViewer(
+					{ sessionId: this.options.sessionId, rtcConfiguration: { iceServers: [...servers] } },
+					sendSignal,
+					onStream,
+				))
+		)(
+			(signal) => this.signaling.send(signal),
+			(stream) => {
+				if (!this.closed) this.options.onStream(stream);
+			},
+			iceServers,
+		);
+		for (const signal of this.pendingSignals.splice(0)) this.deliverSignal(signal);
 		this.pollTimer = setInterval(() => this.poll(), this.options.pollMs ?? DEFAULT_POLL_MS);
 		this.offerTimer = setTimeout(() => {
 			if (!this.closed && !this.offerReceived && this.phase === "connecting") this.setPhase("no-offer");
@@ -125,9 +139,7 @@ export class ScreenSession {
 				onSignal: (signal) => {
 					if (signal.type === "offer") this.offerReceived = true;
 					if (signal.type === "end" && !this.closed) this.setPhase("ended");
-					void this.viewer.acceptSignal(signal).catch(() => {
-						if (!this.closed && this.phase === "connecting") this.setPhase("signaling-failed");
-					});
+					this.deliverSignal(signal);
 				},
 				onClose: () => {
 					if (this.closed) return;
@@ -147,7 +159,7 @@ export class ScreenSession {
 	 */
 	sendInput(command: RemoteInputCommand): void {
 		if (!this.canSendInput) return;
-		void this.viewer.sendInput(command).catch(() => {
+		void this.viewer?.sendInput(command).catch(() => {
 			this.inputReady = false;
 		});
 	}
@@ -160,7 +172,7 @@ export class ScreenSession {
 		this.pollTimer = undefined;
 		this.offerTimer = undefined;
 		try {
-			this.viewer.close();
+			this.viewer?.close();
 		} catch {
 			// peer 已关。
 		}
@@ -179,12 +191,23 @@ export class ScreenSession {
 		this.options.onPhase(phase);
 	}
 
+	private deliverSignal(signal: RemoteDesktopSignal): void {
+		if (!this.viewer) {
+			this.pendingSignals.push(signal);
+			return;
+		}
+		void this.viewer.acceptSignal(signal).catch(() => {
+			if (!this.closed && this.phase === "connecting") this.setPhase("signaling-failed");
+		});
+	}
+
 	private poll(): void {
-		if (this.closed) return;
+		if (this.closed || !this.viewer) return;
 		const state = this.viewer.connectionState;
 		if (state === "connected") {
 			this.disconnectedSince = undefined;
 			this.setPhase("connected");
+			this.reportConnectionKind();
 			this.probeInput();
 			return;
 		}
@@ -214,9 +237,9 @@ export class ScreenSession {
 	 * 最终会在通道打开时送达，桌面忽略即可。
 	 */
 	private probeInput(): void {
-		if (this.inputReady || this.inputProbing || this.closed) return;
+		if (this.inputReady || this.inputProbing || this.closed || !this.viewer) return;
 		this.inputProbing = true;
-		const probe = this.viewer.sendInput({ type: "heartbeat", sentAt: this.now() });
+		const probe = this.viewer?.sendInput({ type: "heartbeat", sentAt: this.now() });
 		const timeout = new Promise<"timeout">((resolve) => setTimeout(() => resolve("timeout"), 2_000));
 		void Promise.race([probe.then(() => "ok" as const), timeout])
 			.then((result) => {
@@ -226,6 +249,17 @@ export class ScreenSession {
 			.finally(() => {
 				this.inputProbing = false;
 			});
+	}
+
+	private reportConnectionKind(): void {
+		if (this.kindReported || !this.viewer?.getStats || !this.options.onConnectionKind) return;
+		this.kindReported = true;
+		void this.viewer
+			.getStats()
+			.then((report) => {
+				if (!this.closed) this.options.onConnectionKind?.(connectionKindFromStats(report));
+			})
+			.catch(() => undefined);
 	}
 
 	/** startedAt 供诊断/测试确认超时口径。 */

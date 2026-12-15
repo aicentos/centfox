@@ -15,6 +15,7 @@ Cloudflare Worker and Durable Object implementation for relaying the Centfox rem
 - `GET /health` returns `{ status, protocolVersion: 2 }`.
 - `GET /v2/relay/:pairingId/:role` upgrades the control WebSocket. `role` is `desktop` or `mobile`.
 - `GET /v2/desktop/:pairingId/:role` upgrades the independent WebRTC signaling channel. `role` is `host` or `viewer`; the pair room vouches for the credential, so the desktop must have registered the room over the control route first.
+- `GET /v2/turn-credentials` issues 1-hour Cloudflare Calls TURN credentials for the WebRTC screen path when `TURN_KEY_ID`/`TURN_API_TOKEN` secrets are set (strict-NAT fallback); unconfigured it returns `configured:false` and clients degrade to STUN-only direct. See [docs/turn-setup.md](docs/turn-setup.md).
 - `GET|PUT|DELETE /v2/invite/:boxId` is the connection-code mailbox (ADR-0136). `boxId` is a SHA-256 of the code; the body is an invite sealed with the code and password, which the relay cannot open. `PUT` and `DELETE` need the desktop's `X-Centfox-Invite-Token`; an invite lasts at most 10 minutes and 10 reads.
 
 Control clients offer:

@@ -188,7 +188,9 @@ const zh = {
 		"只能看、不能操作：请在 Mac 的「系统设置 → 隐私与安全性 → 辅助功能」里允许 Centfox，鼠标和键盘才会生效。",
 	desktopInputUnsupported: "只能看、不能操作：这台电脑不支持远程操作。",
 	desktopIceFailed:
-		"没能与电脑直连（当前网络无法打洞，且没有中转服务器兜底）。聊天不受影响；换一个网络，或确认电脑与浏览器不在严格 NAT 后面，再重试。",
+		"没能连上电脑画面（当前网络无法打洞，中转也未连通）。聊天不受影响；换一个网络，或确认电脑与浏览器不在严格 NAT 后面，再重试。",
+	desktopDirect: "直连",
+	desktopRelay: "中转",
 	desktopNoOffer: "桌面没有响应画面请求。确认电脑开机、Centfox 在运行且云端访问已开启，再重试。",
 	desktopSignalingFailed: "连不上画面的信令通道（可能已在别处打开，或桌面离线）。关掉别处的画面后重试。",
 	desktopEnded: "桌面已结束画面共享。",
@@ -416,7 +418,9 @@ const en: Record<MessageKey, string> = {
 		"View only: mouse and keyboard won't reach the computer until Centfox is allowed in System Settings → Privacy & Security → Accessibility on the Mac.",
 	desktopInputUnsupported: "View only: this computer can't be operated remotely.",
 	desktopIceFailed:
-		"Couldn't connect directly to your computer (this network blocks peer-to-peer, and there is no relay fallback). Chats still work; try another network, or check that neither side sits behind a strict NAT, then retry.",
+		"Couldn't reach your computer's screen (this network blocks peer-to-peer and the relay path failed too). Chats still work; try another network, or check that neither side sits behind a strict NAT, then retry.",
+	desktopDirect: "Direct",
+	desktopRelay: "Relayed",
 	desktopNoOffer:
 		"The desktop didn't answer the screen request. Make sure the computer is on, Centfox is running, and cloud access is enabled, then retry.",
 	desktopSignalingFailed:

@@ -30,6 +30,14 @@ export type {
 	RemoteDesktopWebSocketFactory,
 } from "./signaling.js";
 export { WebSocketRemoteDesktopSignaling } from "./signaling.js";
+export type { FetchRemoteIceServersOptions, RemoteConnectionKind, TurnCredentialsResult } from "./turn.js";
+export {
+	connectionKindFromStats,
+	fetchRemoteIceServers,
+	mergeIceServers,
+	parseTurnCredentialsResponse,
+	relayHttpBaseFromSignalingUrl,
+} from "./turn.js";
 export type {
 	RemoteDesktopRole,
 	RemoteDesktopSignal,

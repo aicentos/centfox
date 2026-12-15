@@ -472,6 +472,10 @@ export class RemoteDesktopViewer {
 		return this.peer.connectionState;
 	}
 
+	getStats(): Promise<RTCStatsReport> {
+		return this.peer.getStats();
+	}
+
 	private async addIce(candidate: RTCIceCandidateInit): Promise<void> {
 		if (!this.peer.remoteDescription) {
 			this.pendingIce.push(candidate);

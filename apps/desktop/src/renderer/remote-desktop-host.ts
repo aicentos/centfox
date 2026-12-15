@@ -1,7 +1,9 @@
 import type { RemoteDesktopSignal } from "@centfox/remote-desktop";
 import {
-	REMOTE_DESKTOP_ICE_SERVERS,
+	connectionKindFromStats,
+	fetchRemoteIceServers,
 	RemoteDesktopHost,
+	relayHttpBaseFromSignalingUrl,
 	SCREEN_TARGET_FPS,
 	WebSocketRemoteDesktopSignaling,
 	watchScreenStream,
@@ -121,12 +123,12 @@ try {
 }
 
 const stream = onDemand ? undefined : await navigator.mediaDevices.getDisplayMedia(SCREEN_CAPTURE);
+// STUN 打洞 + TURN 中转兜底：向 relay 拉短期凭据，失败/未配置降级纯 STUN。
+const iceServers = await fetchRemoteIceServers(relayHttpBaseFromSignalingUrl(target));
 host = new RemoteDesktopHost(
 	{
 		sessionId,
-		// Without STUN this machine offered only its local addresses, so a phone on
-		// another network had to find it from its own checks alone.
-		rtcConfiguration: { iceServers: [...REMOTE_DESKTOP_ICE_SERVERS] },
+		rtcConfiguration: { iceServers },
 		logger: {
 			debug: (message, fields) => console.debug(line(message, fields)),
 			info: (message, fields) => console.info(line(message, fields)),
@@ -155,6 +157,12 @@ await host.start(stream, {
 	// With signaling away no phone can tell this page the session ended, so a connection
 	// that is gone for good starts over here.
 	onConnectionStateChange: (state) => {
+		if (state === "connected") {
+			void host
+				?.getStats()
+				.then((report) => console.info(line("remote desktop connected", { kind: connectionKindFromStats(report) })))
+				.catch(() => undefined);
+		}
 		if ((state === "failed" || state === "closed") && !signaling.connected) restart(`peer ${state}`);
 	},
 });

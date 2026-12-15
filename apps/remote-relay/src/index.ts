@@ -12,8 +12,9 @@ import { relayInfo, relayWarn } from "./relay-log.js";
 import { RemoteDesktopRoom } from "./remote-desktop-room.js";
 import { RemoteInviteBox } from "./remote-invite-box.js";
 import { RemotePairRoom } from "./remote-pair-room.js";
+import { handleTurnCredentials, type TurnEnv } from "./turn-credentials.js";
 
-interface Env {
+interface Env extends TurnEnv {
 	readonly REMOTE_PAIR_ROOM: DurableObjectNamespace<RemotePairRoom>;
 	readonly REMOTE_DESKTOP_ROOM: DurableObjectNamespace<RemoteDesktopRoom>;
 	readonly REMOTE_INVITE_BOX: DurableObjectNamespace<RemoteInviteBox>;
@@ -71,6 +72,12 @@ export default {
 			if (request.method === "GET") {
 				return withCors(request, json({ status: "ok", protocolVersion: REMOTE_PROTOCOL_VERSION }));
 			}
+		}
+		if (url.pathname === "/v2/turn-credentials") {
+			if (request.method === "OPTIONS") return withCors(request, new Response(null, { status: 204 }));
+			if (request.method !== "GET") return withCors(request, json({ error: "method_not_allowed" }, 405));
+			const { status, body } = await handleTurnCredentials(request, env);
+			return withCors(request, json(body, status));
 		}
 		const inviteRoute = parseInviteRoute(url.pathname);
 		if (inviteRoute) {
