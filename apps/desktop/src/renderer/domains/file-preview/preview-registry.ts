@@ -221,65 +221,133 @@ export function resolvePreviewRenderer<T extends PreviewRendererCandidate>(
 	return { selected: preferred ?? matched[0] ?? null, candidates: matched, identified };
 }
 
-/** 专业格式推荐插件目录：架构扩展点，插件市场按需安装，不内置实现。 */
+/**
+ * 专业格式预览目录（审计口径）：只描述「这类格式可由插件预览」与市场
+ * 匹配关键词，**不硬编码任何插件 ID**——旧目录里的 cad-viewer /
+ * psd-viewer / sqlite-viewer / epub-viewer / dataframe-viewer /
+ * archive-viewer 均无真实实现或上架记录，已全部移除；epub 实际由
+ * 官方预装 data-viewer 实现，不进此目录。
+ *
+ * 动态推荐流程（宿主实现）：本地已装插件注册了渲染器 → 直接预览；
+ * 未装 → 查能力市场目录，用 {@link matchMarketplacePreviewPlugin} 按
+ * 文件预览权限 + 扩展名/关键词匹配真实上架插件 → 找到才出「安装并
+ * 打开」；市场没有 → 诚实提示暂不支持。
+ */
 export interface RecommendedPreviewPlugin {
 	extensions: string[];
-	pluginId: string;
 	labelZh: string;
 	labelEn: string;
 	kind: PreviewFileKind;
+	/** 市场匹配关键词（扩展名之外），小写。 */
+	searchTerms: string[];
 }
 
 export const RECOMMENDED_PREVIEW_PLUGINS: RecommendedPreviewPlugin[] = [
-	{ extensions: ["dwg", "dxf"], pluginId: "cad-viewer", labelZh: "CAD 图纸预览", labelEn: "CAD viewer", kind: "cad" },
+	{
+		extensions: ["dwg", "dxf"],
+		labelZh: "CAD 图纸预览",
+		labelEn: "CAD viewer",
+		kind: "cad",
+		searchTerms: ["cad", "dwg", "dxf"],
+	},
 	{
 		extensions: ["step", "stp", "iges", "igs"],
-		pluginId: "cad-viewer",
 		labelZh: "CAD 模型预览",
 		labelEn: "CAD model viewer",
 		kind: "cad",
+		searchTerms: ["cad", "step", "iges"],
 	},
 	{
 		extensions: ["glb", "gltf", "obj", "stl", "fbx", "ply"],
-		pluginId: "model3d-viewer",
 		labelZh: "3D 模型预览",
 		labelEn: "3D model viewer",
 		kind: "model3d",
+		searchTerms: ["3d", "model", "glb", "gltf", "obj", "stl", "fbx", "ply"],
 	},
-	{ extensions: ["psd"], pluginId: "psd-viewer", labelZh: "PSD 预览", labelEn: "PSD viewer", kind: "design" },
+	{
+		extensions: ["psd"],
+		labelZh: "PSD 预览",
+		labelEn: "PSD viewer",
+		kind: "design",
+		searchTerms: ["psd", "photoshop"],
+	},
 	{
 		extensions: ["sqlite", "sqlite3", "db"],
-		pluginId: "sqlite-viewer",
 		labelZh: "SQLite 数据库预览",
 		labelEn: "SQLite viewer",
 		kind: "database",
+		searchTerms: ["sqlite", "database"],
 	},
 	{
-		extensions: ["epub", "mobi"],
-		pluginId: "epub-viewer",
+		extensions: ["mobi"],
 		labelZh: "电子书预览",
 		labelEn: "E-book viewer",
 		kind: "ebook",
+		searchTerms: ["mobi", "ebook", "e-book"],
 	},
 	{
 		extensions: ["parquet", "avro"],
-		pluginId: "dataframe-viewer",
 		labelZh: "数据文件预览",
 		labelEn: "Data file viewer",
 		kind: "data",
+		searchTerms: ["parquet", "avro", "dataframe"],
 	},
 	{
 		extensions: ["tar", "tgz", "gz", "7z", "rar", "bz2", "xz"],
-		pluginId: "archive-viewer",
 		labelZh: "压缩包预览",
 		labelEn: "Archive viewer",
 		kind: "archive",
+		searchTerms: ["archive", "tar", "7z", "rar"],
 	},
 ];
 
 export function recommendedPluginFor(name: string, mime?: string): RecommendedPreviewPlugin | null {
 	const { extension } = identifyFile(name, mime);
 	return RECOMMENDED_PREVIEW_PLUGINS.find((p) => p.extensions.includes(extension)) ?? null;
+}
+
+/** 能力市场目录条目的最小形状（与 preload OpenMarketplaceAbility 对齐）。 */
+export interface MarketplacePreviewCandidate {
+	slug: string;
+	type: string;
+	name: string;
+	description: string;
+	tags?: string[];
+	listed?: boolean;
+	config?: { permissions?: string[] };
+	origin?: { sourceId?: string };
+}
+
+/**
+ * 在市场目录里为某扩展名匹配真实上架的文件预览插件：必须是 plugin、
+ * 已上架、声明了 `ui.slot.file-preview` 权限，且 tags/name/description
+ * 命中扩展名或目录关键词。无匹配返回 null（宿主据此诚实提示暂不支持，
+ * 不得臆造插件 ID 引导安装）。
+ */
+export function matchMarketplacePreviewPlugin(
+	abilities: MarketplacePreviewCandidate[],
+	recommended: RecommendedPreviewPlugin,
+	extension: string,
+): MarketplacePreviewCandidate | null {
+	const terms = new Set([extension.toLowerCase(), ...recommended.searchTerms]);
+	const scored = abilities
+		.filter(
+			(a) =>
+				a.type === "plugin" && a.listed !== false && (a.config?.permissions ?? []).includes("ui.slot.file-preview"),
+		)
+		.map((a) => {
+			const tags = (a.tags ?? []).map((t) => t.toLowerCase());
+			const haystack = `${a.slug} ${a.name} ${a.description}`.toLowerCase();
+			let score = 0;
+			for (const term of terms) {
+				if (tags.includes(term)) score += 3;
+				else if (haystack.includes(term)) score += 1;
+			}
+			return { a, score };
+		})
+		.filter((entry) => entry.score > 0)
+		.sort((x, y) => y.score - x.score);
+	return scored[0]?.a ?? null;
 }
 
 export interface PreviewContentCacheStats {
