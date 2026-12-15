@@ -1,0 +1,54 @@
+---
+title: "Centfox vs Cursor / Claude Code: How to Choose a Desktop Agent"
+description: A desktop Agent comparison — Centfox, Cursor, and Claude Code on form factor, model choice, local file execution, and remote control, so you can pick the AI coding and office Agent that fits how you work.
+---
+
+<Takeaways>
+  <li>Cursor is IDE-embedded, Claude Code is a terminal CLI, Centfox is a desktop Agent</li>
+  <li>Model freedom means bringing your own key and switching providers</li>
+  <li>Remote control decides whether work continues when you leave your desk</li>
+</Takeaways>
+
+When people choose an AI Agent tool, they usually compare models and prices first, and skip the more fundamental question: what shape does this tool take in your workflow? Shape decides which files it can touch, which commands it can run, and whether it keeps working when you are away from your computer. This guide compares only verifiable dimensions — form factor, model choice, local file execution, and remote control — with no pricing or benchmark claims; each vendor's official site is the source of truth for features and plans.
+
+## Three shapes, three ways of working
+
+**Cursor** is IDE-embedded: the Agent lives inside the editor, completing, rewriting, and chatting around the codebase you have open. If nearly all your work happens in an editor and is mostly code, that closeness is hard to replace.
+
+**Claude Code** is a terminal CLI: the Agent lives on the command line, reading code, editing files, and running commands inside a repository, close to your existing terminal habits and scripts. The trade-off is that it assumes a developer who is comfortable in a terminal; non-code work and visual review are not its home ground.
+
+**Centfox** is a desktop Agent: a standalone desktop app that puts models, local files, and machine tools in one workspace. It is not tied to a particular editor and does not ask you to open a terminal first; projects, sessions, batch tasks, automation, and a knowledge base share one interface, so coding and document work follow the same flow.
+
+## Four verifiable dimensions
+
+| Dimension | Cursor (IDE-embedded) | Claude Code (terminal CLI) | Centfox (desktop Agent) |
+| --- | --- | --- | --- |
+| Form factor | Inside the editor | Command line | Standalone desktop app (Windows / macOS / Linux) |
+| Model choice | Per its platform models and accounts | Per its official models and accounts | Bring your own key, switch providers freely |
+| Local execution | Centered on the open workspace | Terminal directory and local commands | Project directory plus local tools, sandboxed or full-access modes |
+| Remote control | Per each product's current public capabilities | Per each product's current public capabilities | Phone pairing and browser-based Web control of desktop sessions |
+
+Model freedom is the most practical difference. Centfox ships dual-protocol Aicentos presets — the Claude format uses `https://aicentos.com` (no `/v1`), the OpenAI format uses `https://aicentos.com/v1`, and the same key works for both — alongside presets for Claude, OpenAI, DeepSeek, Kimi, Qwen, Gemini, and custom providers. Switching models does not mean switching tools, and if one provider is down you can move to another and keep working.
+
+For local execution, a Centfox session binds directly to a local project directory: it reads and writes files, calls local tools, and makes the permission boundary explicit with sandboxed and full-access modes, pausing for your approval when an action needs it. Remote control extends the desktop shape: while a task runs on your computer, you can check progress, follow up, and answer questions from your phone or browser, as covered in the [Centfox Web guide](/guides/centfox-web-remote-control/).
+
+## How to choose
+
+<Checklist title="Match the tool to how you work">
+  <li>Your work lives in the editor and centers on completion and local edits: start with the IDE-embedded shape.</li>
+  <li>You live in the terminal, work repository by repository, and want the Agent inside your scripts: start with the terminal CLI shape.</li>
+  <li>Your work spans code, documents, and research, you want your own key and free model switching, and you want to take over tasks away from your desk: start with the Centfox desktop Agent.</li>
+  <li>The three are not mutually exclusive; write code in your editor and run long or batch tasks in a desktop Agent.</li>
+</Checklist>
+
+To verify it yourself, see the [Centfox website](https://centfox.aicentos.com), install the desktop app from the [download page](https://centfox.aicentos.com/download), and run a first task with the [quick start](/getting-started/). For the low-friction model path, read [One key for every major model](/guides/aicentos-one-key/).
+
+<Callout title="Note" type="info">
+  This comparison reflects each product's public positioning, and features change quickly. For Cursor and Claude Code capabilities, models, and pricing, check their official sites.
+</Callout>
+
+<Continue>
+  <ContinueLink href="/guides/aicentos-one-key/" title="One key for every major model" description="Aicentos dual-protocol presets and one-click key import." />
+  <ContinueLink href="/getting-started/" title="Quick start" description="Install Centfox and run your first verifiable task." />
+  <ContinueLink href="/product/models/" title="Configure models" description="Preset providers, custom providers, and verification." />
+</Continue>

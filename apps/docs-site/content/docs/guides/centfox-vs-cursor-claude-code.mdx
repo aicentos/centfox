@@ -1,0 +1,54 @@
+---
+title: Centfox vs Cursor / Claude Code：桌面 Agent 怎么选
+description: 桌面 Agent 选型对比：Centfox、Cursor 与 Claude Code 在形态、模型自由度、本地执行和远程操控上的差异，按工作方式选对 AI Agent。
+---
+
+<Takeaways>
+  <li>Cursor 是 IDE 内嵌，Claude Code 是终端 CLI，Centfox 是桌面 Agent</li>
+  <li>模型自由度取决于能否自带 Key、自由切换服务商</li>
+  <li>远程操控决定你离开电脑后任务还能不能继续</li>
+</Takeaways>
+
+选 AI Agent 工具时，很多人先比模型、比价格，却忽略了更根本的问题：它以什么形态存在于你的工作流里。形态决定了它能碰哪些文件、跑什么命令、你不在电脑前时还能不能干活。本文只比较可核实的维度——形态、模型选择自由度、本地文件执行、远程操控——不涉及价格与跑分，具体以各产品官网为准。
+
+## 三种形态，三种工作方式
+
+**Cursor** 是 IDE 内嵌形态：Agent 长在编辑器里，围绕打开的代码库补全、改写和对话。工作几乎全在编辑器内、以写代码为主时，这种贴身感很难替代。
+
+**Claude Code** 是终端 CLI 形态：Agent 活在命令行里，在仓库目录中读代码、改文件、跑命令，与终端习惯和脚本流水线结合紧密。代价是它面向会用终端的开发者，非代码任务不是它的主场。
+
+**Centfox** 是桌面 Agent 形态：独立的桌面应用，把模型、本地文件和本机工具放进同一个工作台，不绑定编辑器、也不要求先开终端。项目、会话、批量任务、自动化、知识库都在一个界面里，代码与文档任务用同一套流程。
+
+## 可核实的四个维度
+
+| 维度 | Cursor（IDE 内嵌） | Claude Code（终端 CLI） | Centfox（桌面 Agent） |
+| --- | --- | --- | --- |
+| 形态 | 编辑器内嵌 | 命令行 | 独立桌面应用（Windows / macOS / Linux） |
+| 模型选择 | 以其平台提供的模型与账号体系为准 | 以其官方模型与账号体系为准 | 自带 Key 接入多家服务商，可自由切换 |
+| 本地文件执行 | 以编辑器打开的工作区为主 | 终端所在目录与本机命令 | 项目目录 + 本机工具，沙盒与完全访问两种执行模式 |
+| 远程操控 | 以各产品当前公开能力为准 | 以各产品当前公开能力为准 | 手机配对与浏览器 Web 远程操控桌面会话 |
+
+模型自由度是最实际的差别。Centfox 内置 Aicentos 双协议预置——Claude 格式走 `https://aicentos.com`（不带 `/v1`），OpenAI 格式走 `https://aicentos.com/v1`，同一把 Key 通用——也可添加 Claude、OpenAI、DeepSeek、Kimi、Qwen、Gemini 等预设或自定义服务商。换模型不用换工具，某家不可用时切到另一家继续。
+
+本地执行方面，Centfox 会话直接绑定项目目录，读写文件、调用本机工具，并以「沙盒受限」与「完全访问」两种模式明示权限边界，需要确认时停下来等你。远程操控是桌面形态的延伸：任务在电脑上跑，你可用手机或浏览器看进度、追问、回答提问，见 [Centfox Web 使用指南](/guides/centfox-web-remote-control/)。
+
+## 怎么选
+
+<Checklist title="按工作方式对号入座">
+  <li>工作全在编辑器里、以补全和局部改写为主：优先 IDE 内嵌形态。</li>
+  <li>习惯终端、任务以仓库为单位：优先终端 CLI 形态。</li>
+  <li>任务横跨代码与文档，想自带 Key 自由换模型、离开电脑也能接管：优先考虑 Centfox。</li>
+  <li>三者并不互斥：编辑器里写代码，桌面 Agent 里跑长任务与批量任务。</li>
+</Checklist>
+
+想亲自验证，从 [Centfox 官网](https://centfox.aicentos.com) 了解产品，或到[下载页](https://centfox.aicentos.com/download)装上桌面端，按[快速开始](/getting-started/)跑第一个任务；模型接入见[一把 Key 跑遍所有大模型](/guides/aicentos-one-key/)。
+
+<Callout title="说明" type="info">
+  本文基于各产品公开的形态定位；Cursor 与 Claude Code 的具体能力与资费以其官网为准。
+</Callout>
+
+<Continue>
+  <ContinueLink href="/guides/aicentos-one-key/" title="一把 Key 跑遍所有大模型" description="Aicentos 双协议预置与一键导入 Key 教程。" />
+  <ContinueLink href="/getting-started/" title="快速开始" description="安装 Centfox 并跑通第一个可验证任务。" />
+  <ContinueLink href="/product/models/" title="配置模型" description="预设服务商、自定义服务商与验证方式。" />
+</Continue>

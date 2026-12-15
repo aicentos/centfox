@@ -1,0 +1,62 @@
+---
+title: "Drive Your Desktop Agent from a Browser: Centfox Web Guide"
+description: The Centfox Web remote-control guide — open app.centfox.aicentos.com in a browser, pair with a connection code or one-click authorization link, then follow sessions, preview files read-only, use the remote desktop, and send attachments.
+---
+
+<Takeaways>
+  <li>Open app.centfox.aicentos.com in a browser to take over desktop sessions</li>
+  <li>Pair with a connection code or a one-click authorization link</li>
+  <li>Read-only file preview, remote desktop, attachments, and PWA install</li>
+</Takeaways>
+
+A long task is halfway done and you have to leave: that is the classic desktop Agent dilemma, with the work on your computer and you nowhere near it. Centfox Web exists for exactly this moment. It brings your desktop sessions into the browser, so on any device that can open a web page you can check progress, follow up, answer the Agent's questions, and even operate the remote desktop. This guide walks through connecting and using it, based on the features as they ship.
+
+## Connect your computer
+
+The desktop app needs to be running. If it is not installed yet, get Centfox from the [download page](https://centfox.aicentos.com/download) and configure a model with the [quick start](/getting-started/) first; the Web client controls the Agent on that computer, so an offline machine has nothing to connect to.
+
+<Steps>
+  <Step>
+    ### Open the Web client
+
+    Visit [app.centfox.aicentos.com](https://app.centfox.aicentos.com) in your browser to reach the pairing screen.
+  </Step>
+  <Step>
+    ### Pair with a connection code
+
+    Open the remote connection settings on the desktop, get a connection code, and enter it in the Web client to pair. Keep pairing material to your own browser; never paste it into chats or screenshots.
+  </Step>
+  <Step>
+    ### Or use a one-click authorization link
+
+    The desktop can also generate a one-click authorization link. Opening it in the browser completes the authorized connection without typing a code, which is handy between your own devices.
+  </Step>
+  <Step>
+    ### Confirm the session list
+
+    Once connected, the Web client lists the desktop projects and sessions, including tasks that are still running. Being able to load the session list and create a new session is the real sign that the connection works.
+  </Step>
+</Steps>
+
+## What you can do in the browser
+
+The Web client is a full remote control, not a read-only dashboard. You can follow up in a session, answer questions the Agent raises, and start new sessions. You can send attachments, handing images or files to the Agent on your desktop. Project files support read-only preview, so you can inspect an artifact before deciding the next instruction instead of walking back to your desk. When a graphical interface is unavoidable, open the remote desktop to view and operate the computer screen directly.
+
+Centfox Web is also a PWA: add [app.centfox.aicentos.com](https://app.centfox.aicentos.com) to your phone or computer home screen and open it like a native app. On phones, the alternative is native mobile pairing, covered in [Remote connection and mobile](/product/remote-control/); both control sessions on the same computer, so pick whichever fits your habits.
+
+<Checklist title="Before you head out">
+  <li>The Centfox desktop app is running and the computer will not sleep or shut down.</li>
+  <li>Pairing is done via connection code or authorization link, and the session list has actually loaded once.</li>
+  <li>Only one Web tab is connected to the same computer, so tabs do not kick each other off.</li>
+  <li>Connection codes and authorization links have not been shared or left in screenshots.</li>
+</Checklist>
+
+## If it will not connect
+
+First check that the desktop app is still running and the computer has not slept. Then confirm the connection code has not expired; generate a fresh one instead of reusing an old code. If the session list times out, close extra Web tabs and reconnect with a single tab. Model problems — key, protocol, Base URL — belong in [Configure models](/product/models/) or the [one-key Aicentos guide](/guides/aicentos-one-key/). More about the product is on the [Centfox website](https://centfox.aicentos.com).
+
+<Continue>
+  <ContinueLink href="/product/remote-control/" title="Remote connection and mobile" description="Pair your phone by QR code or connection code and operate the desktop." />
+  <ContinueLink href="/guides/aicentos-one-key/" title="One key for every major model" description="Aicentos dual-protocol presets and one-click key import." />
+  <ContinueLink href="/troubleshooting/" title="Troubleshooting" description="Connection, model, and other common issues in one table." />
+</Continue>

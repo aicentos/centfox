@@ -1,0 +1,68 @@
+---
+title: 一把 Key 跑遍所有大模型：Aicentos 接入 Centfox 教程
+description: Aicentos 接入 Centfox 完整教程：同一把 API Key 覆盖 Claude 与 OpenAI 双协议预置，内嵌一键导入 Key，模型批量测试与启用，快速跑通桌面 Agent 的第一个任务。
+---
+
+<Takeaways>
+  <li>同一把 Aicentos Key，Claude 与 OpenAI 两种协议都能用</li>
+  <li>内嵌 aicentos.com 一键导入，不用手动复制粘贴</li>
+  <li>模型批量测试、批量启用，配好就能开跑</li>
+</Takeaways>
+
+用桌面 Agent 时最烦的不是写提示词，而是配模型：每个服务商一个账号、一把 Key、一套 Base URL，填错一个 `/v1` 就报错。Centfox 把这件事收敛成一条路径：准备一把 Aicentos Key，导入，批量测试并启用模型，然后开跑。本文按真实功能走一遍这条路径。
+
+## 双协议预置：一把 Key，两种格式
+
+Centfox 的预设服务商里，Aicentos 双预置排在最前，区别只是协议格式，Key 是同一把：
+
+<Plate no="01" title="Aicentos 双协议预置">
+
+| 预置 | 协议格式 | Base URL |
+| --- | --- | --- |
+| Aicentos Claude | Claude 格式 | `https://aicentos.com`（不带 `/v1`） |
+| Aicentos | OpenAI 格式 | `https://aicentos.com/v1` |
+
+</Plate>
+
+记住一个口径就不会填错：**Claude 格式不带 `/v1`，OpenAI 格式带 `/v1`**。按你要用的模型与工具链选其一即可，两个都添加也没问题——它们共用同一个 Key，模型列表按账号实际可用范围自动拉取，无需手动登记模型 ID。
+
+## 导入 Key：内嵌一键导入，或手动粘贴
+
+<Steps>
+  <Step>
+    ### 拿到 Key
+
+    在 [aicentos.com](https://aicentos.com) 注册并创建一把 API Key。还没有 Centfox 的话，先到[下载页](https://centfox.aicentos.com/download)安装桌面端。
+  </Step>
+  <Step>
+    ### 一键导入
+
+    Centfox 内嵌了 aicentos.com 页面，在页面里登录后点一键导入，Key 会直接写进模型配置，并让你选择导入的协议格式；导入总是新增一条配置，不会覆盖你已有的服务商设置。哪种协议下有可用模型，就保存哪种。
+  </Step>
+  <Step>
+    ### 或手动添加
+
+    也可以打开**设置 → 模型配置**，在预设服务商中选 **Aicentos Claude** 或 **Aicentos**，粘贴同一把 Key，客户端会自动拉取该账号可用的模型列表。
+  </Step>
+</Steps>
+
+## 批量测试与启用模型
+
+Key 导入只是第一步，模型能不能用要实测。Centfox 支持对服务商的模型做批量测试：一次跑完列表里的模型，哪些通、哪些不通一目了然；再批量启用通过测试的模型，并把最常用的设为默认模型。这样新会话打开就能选，不用逐个模型点开试。之后某个模型临时不可用时，换一个已启用的模型继续即可，不必重新配置。
+
+<Checklist title="开跑前确认">
+  <li>模型配置里至少有一个已启用模型，并已设为默认模型。</li>
+  <li>新建会话能显式选择该模型，并完成一条短消息。</li>
+  <li>Base URL 口径正确：Claude 格式 `https://aicentos.com`，OpenAI 格式 `https://aicentos.com/v1`。</li>
+  <li>Key 只填在凭据配置界面，没有写进提示词、项目文件或问题报告。</li>
+</Checklist>
+
+## 常见问题
+
+模型拉不到或测试失败，先查三件事：Key 是否有效、选的协议与模型是否匹配、Base URL 的 `/v1` 有没有写反。更完整的服务商配置与验证方式见[配置模型](/product/models/)，第一次使用 Centfox 的完整流程见[快速开始](/getting-started/)。配好之后，如果你还想离开电脑也能指挥 Agent，继续看 [Centfox Web 使用指南](/guides/centfox-web-remote-control/)；还没决定用哪个工具的话，先读[桌面 Agent 怎么选](/guides/centfox-vs-cursor-claude-code/)。
+
+<Continue>
+  <ContinueLink href="/product/models/" title="配置模型" description="预设与自定义服务商、思考档位与验证方式。" />
+  <ContinueLink href="/getting-started/first-task/" title="运行第一个任务" description="选好工作目录，提交一个可验证的任务。" />
+  <ContinueLink href="/guides/centfox-web-remote-control/" title="浏览器远程操控桌面 Agent" description="用 Centfox Web 在任何地方接管会话。" />
+</Continue>
