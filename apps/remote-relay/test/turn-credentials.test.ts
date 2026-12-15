@@ -62,11 +62,29 @@ describe("handleTurnCredentials", () => {
 		const result = await handleTurnCredentials(request(), env, { fetchImpl: failing });
 		expect(result).toEqual({
 			status: 502,
-			body: { configured: true, iceServers: [], error: "turn_unavailable" },
+			body: { configured: true, iceServers: [], error: "turn_unavailable", upstreamStatus: 500 },
 		});
 
 		const ok = vi.fn(async () => Response.json(cfBody)) as unknown as typeof fetch;
 		expect((await handleTurnCredentials(request(), env, { fetchImpl: ok })).status).toBe(200);
+	});
+
+	it("trims pasted secrets and surfaces upstream 401 status", async () => {
+		const fetchImpl = vi.fn(async () => Response.json(cfBody)) as unknown as typeof fetch;
+		const result = await handleTurnCredentials(
+			request(),
+			{ TURN_KEY_ID: " key-id\n", TURN_API_TOKEN: " key-secret " },
+			{ fetchImpl },
+		);
+		expect(result.status).toBe(200);
+		expect(fetchImpl).toHaveBeenCalledWith(
+			"https://rtc.live.cloudflare.com/v1/turn/keys/key-id/credentials/generate-ice-servers",
+			expect.objectContaining({ headers: expect.objectContaining({ Authorization: "Bearer key-secret" }) }),
+		);
+
+		resetTurnCredentialsStateForTest();
+		const unauthorized = vi.fn(async () => new Response("no", { status: 401 })) as unknown as typeof fetch;
+		expect((await handleTurnCredentials(request(), env, { fetchImpl: unauthorized })).body.upstreamStatus).toBe(401);
 	});
 
 	it("rate limits per IP", async () => {
