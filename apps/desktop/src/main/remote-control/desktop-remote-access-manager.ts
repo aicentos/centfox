@@ -41,6 +41,7 @@ import {
 	RemoteInviteMailboxError,
 } from "./remote-invite-mailbox.js";
 import { listLanEndpoints } from "./remote-lan-endpoints.js";
+import { watchNetworkChanges } from "./remote-network-watch.js";
 import { probeRemoteRelay, type RemoteRelayProbeResult } from "./remote-relay-probe.js";
 import { RemoteScreenShare, type ScreenSharePermissions } from "./remote-screen-share.js";
 
@@ -173,7 +174,9 @@ export interface DesktopRemoteAccessManagerOptions {
 	/** Test seam: replaces relay links. */
 	readonly createRelayLink?: (
 		options: ConstructorParameters<typeof DesktopRemoteRelayLink>[0],
-	) => Pick<DesktopRemoteRelayLink, "start" | "stop">;
+	) => Pick<DesktopRemoteRelayLink, "start" | "stop" | "reconnectNow">;
+	/** Test seam: replaces watching this machine's addresses; returns the unsubscribe. */
+	readonly watchNetwork?: (onChange: () => void) => () => void;
 	readonly hubGraceMs?: number;
 }
 
@@ -203,7 +206,8 @@ export class DesktopRemoteAccessManager {
 	private currentConfig: RemoteControlConfig = { cloudEnabled: true, devices: [] };
 	private identityCache: RemoteIdentityKeyPair | undefined;
 	private lanServer: Pick<DesktopRemoteLanServer, "start" | "stop" | "listeningPort"> | undefined;
-	private readonly relayLinks = new Map<string, Pick<DesktopRemoteRelayLink, "start" | "stop">>();
+	private readonly relayLinks = new Map<string, Pick<DesktopRemoteRelayLink, "start" | "stop" | "reconnectNow">>();
+	private stopNetworkWatch: (() => void) | undefined;
 	private readonly desktopHosts = new Map<string, DesktopRemoteDesktopHostHandle>();
 	private readonly desktopHostStarts = new Set<string>();
 	private readonly desktopHostStops = new Map<string, Promise<void>>();
@@ -370,6 +374,26 @@ export class DesktopRemoteAccessManager {
 		};
 	}
 
+	/**
+	 * The machine woke up or changed networks: relay sockets opened before are most likely
+	 * dead without knowing it, so reopen them now rather than after the silence timeout.
+	 */
+	reconnectRelays(): void {
+		for (const link of this.relayLinks.values()) link.reconnectNow();
+	}
+
+	/** Phones also need this desktop's new LAN addresses to find it on the new network. */
+	private networkChanged(): void {
+		log.info("remote network changed; reopening relay links");
+		this.reconnectRelays();
+		for (const device of this.config.devices) {
+			const pairingId = pairingIdOf(device);
+			if (!this.hub.isOnline(pairingId)) continue;
+			void this.hub.emit(pairingId, "device.status", this.deviceStatus(pairingId)).catch(() => undefined);
+		}
+		this.stateChanged();
+	}
+
 	/** Loads persisted devices and brings up transports only if any exist. */
 	async restore(): Promise<void> {
 		this.config = await this.options.store.restorePairings();
@@ -396,6 +420,8 @@ export class DesktopRemoteAccessManager {
 		this.mirror = undefined;
 		for (const link of this.relayLinks.values()) await link.stop();
 		this.relayLinks.clear();
+		this.stopNetworkWatch?.();
+		this.stopNetworkWatch = undefined;
 		for (const host of this.desktopHosts.values()) await host.stop().catch(() => undefined);
 		this.desktopHosts.clear();
 		this.desktopHostStarts.clear();
@@ -687,12 +713,15 @@ export class DesktopRemoteAccessManager {
 		const pairings = this.pairings();
 		const needed = pairings.length > 0;
 		if (!needed) {
+			this.stopNetworkWatch?.();
+			this.stopNetworkWatch = undefined;
 			for (const link of this.relayLinks.values()) await link.stop();
 			this.relayLinks.clear();
 			await this.lanServer?.stop();
 			this.lanServer = undefined;
 			return;
 		}
+		this.stopNetworkWatch ??= (this.options.watchNetwork ?? watchNetworkChanges)(() => this.networkChanged());
 		if (!this.lanServer) {
 			const server = (this.options.createLanServer ?? ((opts) => new DesktopRemoteLanServer(opts)))({
 				identity: this.identity(),
