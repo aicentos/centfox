@@ -1,5 +1,42 @@
 import { pageInfo, ROUTES, ROUTE_META, SITE_URL, type RoutePath } from "./src/app/pages";
 
+/**
+ * IndexNow 所有权验证 key：官网根目录的同名 .txt 文件内容即 key 本身，
+ * 搜索引擎抓取该文件确认提交方有权推送本站 URL。轮换时同步改
+ * website/public/<key>.txt、本常量与 scripts/ops/indexnow-ping.mjs。
+ */
+export const INDEXNOW_KEY = "d462dbff87ee9a535026c26a0004dd8a";
+export const INDEXNOW_KEY_LOCATION = SITE_URL + "/d462dbff87ee9a535026c26a0004dd8a.txt";
+
+/** 长尾深度指南：预渲染快照与 llms.txt 都内链到这三篇，sitemap 由 docs 站自动收录。 */
+export const LONG_GUIDES = [
+	{
+		slug: "centfox-vs-cursor-claude-code",
+		zh: "Centfox vs Cursor / Claude Code：桌面 Agent 怎么选",
+		en: "Centfox vs Cursor and Claude Code: choosing a desktop agent",
+		zhDescription: "对比 IDE 内嵌、终端 CLI 与桌面 Agent 三种形态，以及模型选择自由度、本地文件执行和远程操控的差异。",
+		enDescription: "IDE-embedded, terminal CLI and desktop agent compared: model choice, local file execution and remote control.",
+	},
+	{
+		slug: "aicentos-one-key",
+		zh: "一把 Aicentos Key 接入所有大模型",
+		en: "One Aicentos key for every major model",
+		zhDescription: "同一把 Key 双协议接入：Claude 格式走 https://aicentos.com，OpenAI 格式走 https://aicentos.com/v1，模型自动拉取。",
+		enDescription: "One key, both protocols: Claude format at https://aicentos.com, OpenAI format at https://aicentos.com/v1, models loaded automatically.",
+	},
+	{
+		slug: "centfox-web-remote-control",
+		zh: "Centfox Web 版远程控制桌面 Agent",
+		en: "Driving your desktop Centfox agent from the web",
+		zhDescription: "在浏览器里配对并远程操控桌面上的 Centfox，离开电脑也能查看会话、新建任务并跟进进度。",
+		enDescription: "Pair from a browser and remotely drive Centfox on your desktop: check sessions, start tasks and follow progress away from your computer.",
+	},
+] as const;
+
+export function longGuideUrl(slug: string) {
+	return SITE_URL + "/docs/guides/" + slug + "/";
+}
+
 const guides: Record<RoutePath, [string, string, string]> = {
 	"/": [
 		"getting-started/",
@@ -28,8 +65,162 @@ function guide(path: RoutePath) {
 	return { zh, en, href: SITE_URL + "/docs/" + slug };
 }
 
+type Snapshot = {
+	zh: { paragraphs: string[]; points: string[] };
+	en: { paragraphs: string[]; points: string[] };
+};
+
+/**
+ * 每路由的预渲染正文快照：写进静态 HTML 的 #root，爬虫与无 JS 环境直接读到
+ * 真实产品文案；JS 加载后 React 挂载即整体替换，不做隐藏处理，避免隐藏文本。
+ * 文案口径与官网页面一致，改产品说法时两处一起改。
+ */
+const SNAPSHOTS: Record<RoutePath, Snapshot> = {
+	"/": {
+		zh: {
+			paragraphs: [
+				"Centfox 是 Aicentos 打造的桌面 AI Agent 客户端，支持 macOS、Windows 和 Linux。在客户端里粘贴你的 Aicentos Key 即可开工：双协议预置已经配好，连接后自动拉取可用模型列表，不用手动填端点、协议细节，也不用逐个手填模型名；你也可以继续连接自己的模型与端点。",
+				"Work 模式处理日常事务：整理会议纪要、分析表格、撰写文档与演示文稿、处理邮件与日程。Coding 模式面向真实项目：读代码、修改文件、运行命令与测试、审阅 Git 差异并提交，还能设计真实的 React 页面。",
+				"工作区保存在本机，PDF、笔记、表格与导出文件可以原样加入知识库，不必先整理好文件夹。用 Skill 保存常用步骤，用插件添加面板和工具，或通过 MCP 连接已有服务。离开电脑时，还可以在浏览器里打开 Web 版，远程操控桌面上的 Centfox。",
+			],
+			points: [
+				"一把 Aicentos Key 双协议接入：Claude 格式 https://aicentos.com，OpenAI 格式 https://aicentos.com/v1",
+				"连接后自动拉取模型列表，选好模型就能开始",
+				"Work 与 Coding 双模式：文档、表格、演示文稿与代码项目一处处理",
+				"审阅 Git 差异、运行测试并提交改动",
+				"Skill、插件与 MCP 扩展工作台",
+				"Web 版远程控制：浏览器配对桌面客户端",
+			],
+		},
+		en: {
+			paragraphs: [
+				"Centfox is the desktop AI agent client by Aicentos, available for macOS, Windows and Linux. Paste your Aicentos key and go: both protocol presets are preconfigured and the available models load automatically, so there are no endpoints to fill in and no model names to type by hand. You can also keep connecting your own models and endpoints.",
+				"Work mode handles everyday tasks — meeting notes, spreadsheets, documents, decks, email and schedules. Coding mode works on real projects: it reads code, edits files, runs commands and tests, reviews Git diffs and commits, and can design real React pages.",
+				"Workspaces stay on your machine, and PDFs, notes, tables and exported files can join the knowledge base as they are. Save repeatable steps as Skills, add panels and tools with plugins, or connect existing services over MCP. Away from your computer, open the web app to drive the desktop client remotely.",
+			],
+			points: [
+				"One Aicentos key, both protocols: Claude format at https://aicentos.com, OpenAI format at https://aicentos.com/v1",
+				"Models load automatically after connecting",
+				"Work and Coding modes for documents, spreadsheets, decks and code projects",
+				"Review Git diffs, run tests and commit changes",
+				"Extend the workspace with Skills, plugins and MCP",
+				"Web remote control: pair the desktop client from a browser",
+			],
+		},
+	},
+	"/features": {
+		zh: {
+			paragraphs: [
+				"Centfox 的功能围绕真实工作展开。日常事务里，它能做收件摘要与回复草稿、从提纲到成稿撰写文档、清洗汇总与核对表格、把约定和提醒落到日历与清单，并生成图表等多种形态的回答，而不只是返回一段文字。",
+				"编程协作时，Coding 模式会读项目代码、修改文件、运行命令与测试，再把 Git 差异摊开给你审阅，确认后提交。批量任务可以排队持续运行，跑完为止；运行中随时暂停或接管，每个任务的状态实时可见，也能并行推进多个工作流。",
+				"能力广场与扩展机制让工作台按你的习惯生长：用 Skill 保存常用步骤，用插件添加面板、工具和回答组件，或通过 MCP 连接已有服务。信息不足时，Centfox 会主动澄清再动手，而不是猜错了重来。",
+			],
+			points: [
+				"日常事务：邮件摘要、文档撰写、表格整理、日程与待办",
+				"编程协作：改文件、跑测试、审阅 Git 差异并提交",
+				"多形态回答：图表、卡片与插件渲染的组件",
+				"批量任务：队列持续运行，可暂停、可接管、状态实时可见",
+				"能力广场与并行工作流",
+				"主动澄清：信息不足先确认，再执行",
+			],
+		},
+		en: {
+			paragraphs: [
+				"Centfox features are built around real work. For daily tasks it summarizes your inbox and drafts replies, writes documents from outline to final draft, cleans and reconciles spreadsheets, turns commitments into calendar entries and checklists, and answers with charts and other rich formats instead of plain text alone.",
+				"For coding, Coding mode reads your project, edits files, runs commands and tests, then lays out the Git diff for your review before committing. Batch tasks queue up and run to completion; you can pause or take over at any time, every task's status stays visible, and several workflows can proceed in parallel.",
+				"The capability marketplace and extension system let the workspace grow around your habits: save repeatable steps as Skills, add panels, tools and answer components with plugins, or connect existing services over MCP. When information is missing, Centfox asks first instead of guessing wrong and starting over.",
+			],
+			points: [
+				"Daily work: email summaries, document writing, spreadsheet cleanup, schedules and to-dos",
+				"Coding collaboration: edit files, run tests, review Git diffs and commit",
+				"Rich answers: charts, cards and plugin-rendered components",
+				"Batch tasks: queued, pausable, observable, run to completion",
+				"Capability marketplace and parallel workflows",
+				"Proactive clarification before acting on missing information",
+			],
+		},
+	},
+	"/download": {
+		zh: {
+			paragraphs: [
+				"Centfox 桌面客户端支持 macOS、Windows 和 Linux，另有手机端。下载页会根据你的设备推荐安装方式：Mac 可在「其他版本」中选择 Apple Silicon 或 Intel 的 DMG / ZIP，Windows 提供 x64 的 Inno Setup、MSI 与 ZIP，Linux 提供 x64 的 AppImage、DEB 与 RPM。",
+				"安装后填入 Aicentos Key，再选择工作区即可开始。双协议预置已经配好：Claude 格式使用 https://aicentos.com，OpenAI 格式使用 https://aicentos.com/v1，同一把 Key 两种格式都能用，连接后模型自动拉取。",
+				"暂时不想安装时，可以直接打开 Web 版在浏览器里配对桌面客户端，远程查看会话、新建任务并跟进进度。安装与更新的细节见使用指南，版本更新记录也会同步发布。",
+			],
+			points: [
+				"macOS：Apple Silicon 与 Intel，DMG / ZIP",
+				"Windows x64：Inno Setup、MSI、ZIP",
+				"Linux x64：AppImage、DEB、RPM",
+				"另有手机端，填入 Aicentos Key 即可使用",
+				"双协议预置与模型自动拉取，粘贴 Key 即用",
+				"Web 版免安装：浏览器远程控制桌面客户端",
+			],
+		},
+		en: {
+			paragraphs: [
+				"The Centfox desktop client runs on macOS, Windows and Linux, with mobile apps as well. The download page suggests an installer for your device: on Mac, choose Apple Silicon or Intel DMG / ZIP under Other builds; Windows offers x64 Inno Setup, MSI and ZIP; Linux offers x64 AppImage, DEB and RPM.",
+				"After installing, enter your Aicentos key and choose a workspace. Both protocol presets are preconfigured — Claude format at https://aicentos.com and OpenAI format at https://aicentos.com/v1 — so one key works for both, and models load automatically once connected.",
+				"If you would rather not install yet, open the web app to pair with the desktop client from your browser and remotely check sessions, start tasks and follow progress. See the guide for installation and update details; release notes are published with each version.",
+			],
+			points: [
+				"macOS: Apple Silicon and Intel, DMG / ZIP",
+				"Windows x64: Inno Setup, MSI, ZIP",
+				"Linux x64: AppImage, DEB, RPM",
+				"Mobile apps included; get started with an Aicentos key",
+				"Both protocol presets preconfigured, models loaded automatically",
+				"No-install web app: remote control from a browser",
+			],
+		},
+	},
+	"/about": {
+		zh: {
+			paragraphs: [
+				"Centfox 由 Aicentos 打造，是一台跑在你自己电脑上的桌面 AI Agent：连接自己的模型、工具与数据，始终由你掌控。它基于开源项目二次开发，上游项目采用 Apache-2.0 许可；Aicentos 在此之上加入双协议预置、一键导入 Key、模型自动拉取与 Web 远程控制。",
+				"工作台可以按你的习惯扩展：用 Skill 保存常用步骤，用插件添加面板和工具，或通过 MCP 连接已有服务。工作区保存在本机，PDF、笔记、表格与导出文件可以原样加入，不必先整理好文件夹。",
+				"数据范围说清楚：使用在线模型时，提示词与任务相关的文件内容会发送给模型服务；工作区本身保存在本机。连接自己的模型与端点时，数据流向由你选择的服务决定。",
+			],
+			points: [
+				"Aicentos 打造的桌面 AI Agent，基于 Apache-2.0 开源项目二次开发",
+				"双协议预置、一键导入 Aicentos Key、模型自动拉取",
+				"Skill、插件与 MCP 扩展工作台",
+				"工作区保存在本机，文件原样加入知识库",
+				"在线模型只接收提示词与任务相关的文件内容",
+				"Web 版远程控制，离开电脑也能跟进任务",
+			],
+		},
+		en: {
+			paragraphs: [
+				"Centfox is a desktop AI agent by Aicentos that runs on your own computer: connect your own models, tools and data, and stay in control. It is built on an open-source project under the Apache-2.0 license, with Aicentos adding both protocol presets, one-click key import, automatic model loading and web remote control.",
+				"The workspace extends around your habits: save repeatable steps as Skills, add panels and tools with plugins, or connect existing services over MCP. Workspaces are stored locally, and PDFs, notes, tables and exported files can join as they are, without reorganizing folders first.",
+				"The data boundary is explicit: with online models, prompts and the file contents relevant to a task are sent to the model service, while the workspace itself stays on your machine. When you connect your own models and endpoints, where data flows is decided by the services you choose.",
+			],
+			points: [
+				"Desktop AI agent by Aicentos, built on an Apache-2.0 open-source project",
+				"Both protocol presets, one-click Aicentos key import, automatic model loading",
+				"Extend the workspace with Skills, plugins and MCP",
+				"Workspaces stored locally; files join the knowledge base as they are",
+				"Online models receive only prompts and task-relevant file contents",
+				"Web remote control to follow tasks away from your computer",
+			],
+		},
+	},
+};
+
 function escape(text: string) {
 	return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
+}
+
+function snapshotSection(lang: "zh" | "en", heading: string | null, snapshot: Snapshot, extra: string) {
+	const { paragraphs, points } = snapshot[lang];
+	return [
+		'<section lang="' + (lang === "zh" ? "zh-CN" : "en") + '">',
+		...(heading ? ["<h2>" + escape(heading) + "</h2>"] : []),
+		...paragraphs.map((paragraph) => "<p>" + escape(paragraph) + "</p>"),
+		"<p>" + escape(extra) + "</p>",
+		(lang === "zh" ? "<h2>功能要点</h2>" : "<h3>Highlights</h3>"),
+		"<ul>" + points.map((point) => "<li>" + escape(point) + "</li>").join("") + "</ul>",
+		"</section>",
+	];
 }
 
 export function renderPage(template: string, path: RoutePath) {
@@ -63,10 +254,23 @@ export function renderPage(template: string, path: RoutePath) {
 	];
 	const links = ROUTES.map((route) => '<a href="' + route + '">' + escape(ROUTE_META[route].zh.title) + '</a>');
 	const details = guide(path);
+	const snapshot = SNAPSHOTS[path];
+	const guideLinks = LONG_GUIDES.map(
+		(item) =>
+			'<li><a href="' + longGuideUrl(item.slug) + '">' + escape(item.zh) + "</a> · " +
+			'<a href="' + longGuideUrl(item.slug) + '" lang="en">' + escape(item.en) + "</a></li>",
+	);
 	const summary = [
 		'<main><h1>' + title + '</h1>',
-		'<p>' + description + '</p><p>' + escape(details.zh) + '</p>',
-		'<nav>' + links.join(" · ") + ' · <a href="' + details.href + '">使用指南</a></nav></main>',
+		'<p>' + description + '</p>',
+		...snapshotSection("zh", null, snapshot, details.zh),
+		...snapshotSection("en", ROUTE_META[path].en.title, snapshot, details.en),
+		"<section><h2>深度指南 / Guides</h2><ul>" + guideLinks.join("") + "</ul></section>",
+		'<nav>' + links.join(" · ") +
+			' · <a href="/download">下载 Centfox</a>' +
+			' · <a href="' + SITE_URL + '/docs">使用文档</a>' +
+			' · <a href="' + details.href + '">使用指南</a>' +
+			' · <a href="https://app.centfox.aicentos.com">Web 版</a></nav></main>',
 	];
 	return template.replace("<!-- page-meta -->", () => metadata.join("\n"))
 		.replace("<!-- page-summary -->", () => summary.join("\n"));
@@ -95,6 +299,10 @@ export function resources(changelog: ChangelogEntry[] = [], lastmod = new Date()
 		pages.push(content);
 		index.push("- [" + title + "](" + markdown + "): " + description);
 	}
+	index.push("", "## 深度指南 / Guides", "",
+		...LONG_GUIDES.map((item) =>
+			"- [" + item.zh + "](" + longGuideUrl(item.slug) + "): " + item.zhDescription +
+			" / [" + item.en + "](" + longGuideUrl(item.slug) + "): " + item.enDescription));
 	index.push("", "## 文档 / Documentation", "", "- [产品说明](" + SITE_URL + "/llms-full.txt)",
 		"- [文档目录](" + docs + "/llms.txt)", "- [English docs](" + docs + "/llms.txt?lang=en)",
 		"- [文档全文](" + docs + "/llms-full.txt)", "");
