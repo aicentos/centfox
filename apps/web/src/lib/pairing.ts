@@ -168,6 +168,36 @@ export function consumePairHash(
 	history: { replaceState: (data: unknown, unused: string, url?: string) => void } = window.history,
 ): PairHashParams | undefined {
 	const params = parsePairHash(loc.hash);
-	if (loc.hash) history.replaceState(null, "", `${loc.pathname}${loc.search}`);
+	// 只清带配对凭据的 hash：#migrate= 是域名迁移凭据，要留给
+	// consumeMigrateHash 领取，无差别清除会让迁移链接在启动时失效。
+	const raw = loc.hash.startsWith("#") ? loc.hash.slice(1) : loc.hash;
+	const search = new URLSearchParams(raw);
+	if (search.has("pair") || search.has("pw")) {
+		history.replaceState(null, "", `${loc.pathname}${loc.search}`);
+	}
 	return params;
+}
+
+interface PairHashTarget {
+	addEventListener(type: "hashchange", listener: () => void): void;
+	removeEventListener(type: "hashchange", listener: () => void): void;
+}
+
+/**
+ * 页面已打开时再点一键授权链接，浏览器只改 hash、不重载页面：
+ * 必须监听 hashchange 领取新邀请，否则表单停留在上一次失败的旧码、
+ * 新凭据还留在地址栏。返回退订函数。
+ */
+export function subscribePairHash(
+	onPair: (params: PairHashParams) => void,
+	target: PairHashTarget = window,
+	loc: { hash: string; pathname: string; search: string } = window.location,
+	history: { replaceState: (data: unknown, unused: string, url?: string) => void } = window.history,
+): () => void {
+	const listener = () => {
+		const params = consumePairHash(loc, history);
+		if (params) onPair(params);
+	};
+	target.addEventListener("hashchange", listener);
+	return () => target.removeEventListener("hashchange", listener);
 }
