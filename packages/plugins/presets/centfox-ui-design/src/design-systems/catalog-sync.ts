@@ -32,10 +32,10 @@ export const DESIGN_CATALOG_SOURCES: readonly string[] = [
 	// design-templates.json + templates/<slug>/...）。镜像未上传时 404 自动落到下面两源。
 	// 镜像同步步骤见 docs/design-catalog-mirror.md。
 	"https://dl.centfox.aicentos.com/design-templates/design-templates.json",
-	// 自有仓库（fork 自上游，清单仍在 .astravia/ 路径）：风格库的源头在自己手里，
-	// 可加自有风格，不依赖上游存活。raw 优先于 jsDelivr 的理由见上。
-	"https://raw.githubusercontent.com/aicentos/centfox-design-system-templates/main/.astravia/design-templates.json",
-	"https://cdn.jsdelivr.net/gh/aicentos/centfox-design-system-templates@main/.astravia/design-templates.json",
+	// 自有仓库 centfox 分支（品牌化分支，清单在 .centfox/ 路径）：风格库的源头在
+	// 自己手里，可加自有风格，不依赖上游存活。raw 优先于 jsDelivr 的理由见上。
+	"https://raw.githubusercontent.com/aicentos/centfox-design-system-templates/centfox/.centfox/design-templates.json",
+	"https://cdn.jsdelivr.net/gh/aicentos/centfox-design-system-templates@centfox/.centfox/design-templates.json",
 	// 上游原仓库兜底（改名时曾误改成 centfox-design-system-templates/.centfox，实测 404；
 	// 真实仓库仍是 astravia 名与 .astravia 路径）。
 	"https://raw.githubusercontent.com/maomaochong-ai/astravia-design-system-templates/main/.astravia/design-templates.json",
@@ -44,7 +44,7 @@ export const DESIGN_CATALOG_SOURCES: readonly string[] = [
 /** 上一次成功拉取到的清单原文，存插件私有 storage。 */
 const CACHE_KEY = "design-catalog/latest.json";
 
-/** 清单在资源仓库中的固定位置（上游 .astravia/，自有镜像根目录）。 */
+/** 清单在资源仓库中的固定位置（自有仓库 .centfox/、上游 .astravia/、自有镜像根目录）。 */
 const CATALOG_PATHS_IN_REPO = [".astravia/design-templates.json", ".centfox/design-templates.json", "design-templates.json"];
 
 /**
