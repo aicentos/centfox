@@ -1,6 +1,7 @@
 import type { SessionDropZoneViewProps } from "@centfox-org/theme-ui/chat";
 import { recordInputFilesAdded } from "@shared/lib/app-monitor-events";
 import { isImagePath } from "@shared/lib/input-tokens";
+import { prepareLocalAttachments } from "@shared/lib/remote-attachments";
 import { isSubPath, pathBasename } from "@shared/lib/utils";
 import { activeSessionAtom, type MentionedFile, mentionedFilesAtom } from "@shared/store/atoms";
 import { useAtomValue } from "jotai";
@@ -170,7 +171,12 @@ export function useSessionDropZoneModel(cwdOverride?: string): SessionDropZoneMo
 				const paths = await persistImageFiles(imageFiles, activeSession?.runtimeId ?? null, "drop");
 				for (const path of paths) insertImageToken(path);
 			}
-			pushMentioned(otherEntries);
+			pushMentioned(
+				await prepareLocalAttachments(otherEntries, {
+					cwd: rootDirectory,
+					sessionId: activeSession?.runtimeId,
+				}),
+			);
 		},
 		[activeSession?.runtimeId, enabled, pushMentioned, resetDrag, rootDirectory],
 	);

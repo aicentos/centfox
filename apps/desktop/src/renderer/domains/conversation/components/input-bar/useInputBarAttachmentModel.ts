@@ -1,5 +1,6 @@
 import { recordInputFilesAdded } from "@shared/lib/app-monitor-events";
 import { isImagePath } from "@shared/lib/input-tokens";
+import { prepareLocalAttachments } from "@shared/lib/remote-attachments";
 import { pathBasename } from "@shared/lib/utils";
 import type { MentionedFile } from "@shared/store/atoms";
 import type { FilePreviewContext, FilePreviewItem } from "@shared/store/file-preview-atoms";
@@ -45,12 +46,18 @@ export function useInputBarAttachmentModel({
 
 	const handleSelectFiles = useCallback(async () => {
 		if (!hasSession) return;
-		const paths = await window.centfox.dialog.selectFiles(effectiveCwd || undefined);
-		if (paths.length === 0) {
+		const selected = await window.centfox.dialog.selectFiles(effectiveCwd || undefined);
+		if (selected.length === 0) {
 			// 取消选择：没有可插入的内容，不必再抢焦点。
 			focusInputEditor();
 			return;
 		}
+		// 远程项目里本机文件先复制进会话缓存，远端工具才读得到；本地项目原样返回。
+		const prepared = await prepareLocalAttachments(
+			selected.map((path) => ({ path })),
+			{ cwd: effectiveCwd, sessionId: activeRuntimeId },
+		);
+		const paths = prepared.map((entry) => entry.path);
 		// 先并发把尺寸读完，再顺序插 token。
 		// 之前是「插入 → await 读尺寸 → 插入 → await …」：每多选一个文件就多一次串行 IPC 往返，
 		// 选几十个文件时光读尺寸就要好几秒。插入必须先后的（每次都改文档），但读尺寸可以并行。
@@ -69,7 +76,7 @@ export function useInputBarAttachmentModel({
 		}
 		if (additions.length > 0) recordInputFilesAdded("file-dialog", additions);
 		focusInputEditor();
-	}, [effectiveCwd, hasSession]);
+	}, [activeRuntimeId, effectiveCwd, hasSession]);
 
 	const openImagePreview = useCallback(
 		(index: number) => setFilePreview({ items: [...imageAttachments], index }),
