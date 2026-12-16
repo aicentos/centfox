@@ -110,6 +110,8 @@
 | `cap.domain.centfox.model.provider.remove` | domain | command | 1 |
 | `cap.domain.centfox.model.owned-providers.replace` | domain | command | 1 |
 | `cap.domain.centfox.model.owned-providers.list` | domain | query | 1 |
+| `cap.domain.centfox.model.gateway-providers.list` | domain | query | 1 |
+| `cap.domain.centfox.model.provider-gateway.set` | domain | command | 1 |
 | `cap.domain.centfox.navigation.open-hosted-route` | domain | command | 1 |
 | `cap.domain.centfox.project.list` | domain | query | 1 |
 | `cap.domain.centfox.project.create` | domain | command | 1 |
