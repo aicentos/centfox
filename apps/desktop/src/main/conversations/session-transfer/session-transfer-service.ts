@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { getCentfoxHomePath } from "@centfox/action-rpc";
@@ -12,6 +12,7 @@ import {
 import { dialog } from "electron";
 import {
 	buildSessionExportFile,
+	buildSessionExportPackage,
 	type ExternalSessionImportItemResult,
 	type ExternalSessionImportResult,
 	type ExternalSessionMeta,
@@ -19,11 +20,17 @@ import {
 	type ExternalSessionSource,
 	isRecord,
 	normalizeTransferMessage,
+	type PackageSessionEntry,
 	parseSessionExportFile,
+	parseSessionExportPackage,
 	renderSessionMarkdown,
 	type SessionExportFormat,
 	type SessionExportResult,
 	type SessionFileImportResult,
+	type SessionImportConflictStrategy,
+	type SessionPackageExportResult,
+	type SessionPackageImportItemResult,
+	type SessionPackageImportResult,
 	type TransferMessage,
 } from "../../../shared/session-transfer.js";
 import {
@@ -35,13 +42,18 @@ import {
 import { getAppLogger } from "../../logger.js";
 import { emitConversationListChanged } from "../conversation-list-events.js";
 import { resolveDesktopRuntimeSessionRoots } from "../session-catalog-roots.js";
-import { parseExternalSessionLines } from "./external-session-parser.js";
+import {
+	type ParsedExternalSession,
+	parseExternalSessionLines,
+	parseGeminiDocument,
+} from "./external-session-parser.js";
 import {
 	assertExternalSessionPath,
 	defaultExternalSessionRoots,
 	type ExternalSessionRoots,
 	scanExternalSessions,
 } from "./external-session-scanner.js";
+import { loadOpenCodeSession } from "./opencode-session-reader.js";
 
 const log = getAppLogger("session-transfer");
 const PREVIEW_MESSAGE_LIMIT = 30;
@@ -57,7 +69,17 @@ interface ImportLedgerEntry {
 
 interface ImportLedger {
 	version: 1;
+	/** 外部会话去重：`<source>:<sourceSessionId>` → 导入结果。 */
 	imports: Record<string, ImportLedgerEntry>;
+	/** 内容指纹去重：包导入/单文件导入与外部导入共用，防换机重复导入。 */
+	fingerprints: Record<string, ImportLedgerEntry>;
+}
+
+export interface ExternalImportItem {
+	source: ExternalSessionSource;
+	sourcePath: string;
+	sourceSessionId?: string;
+	projectDir?: string;
 }
 
 export interface SessionTransferServiceDeps {
@@ -91,11 +113,16 @@ export class SessionTransferService {
 		return scanExternalSessions(this.roots, keys);
 	}
 
-	async previewExternal(source: ExternalSessionSource, sourcePath: string): Promise<ExternalSessionPreview> {
+	async previewExternal(
+		source: ExternalSessionSource,
+		sourcePath: string,
+		sourceSessionIdHint?: string,
+	): Promise<ExternalSessionPreview> {
 		const realPath = await assertExternalSessionPath(this.roots, source, sourcePath);
-		const parsed = parseExternalSessionLines(source, await readLines(realPath));
+		const parsed = await this.loadExternal(source, realPath, sourceSessionIdHint);
 		const info = await stat(realPath);
-		const sourceSessionId = parsed.sourceSessionId ?? basename(realPath).replace(/\.jsonl$/i, "");
+		const sourceSessionId =
+			parsed.sourceSessionId ?? sourceSessionIdHint ?? basename(realPath).replace(/\.(jsonl|json)$/i, "");
 		const ledger = await this.readLedger();
 		const meta: ExternalSessionMeta = {
 			id: `${source}:${sourceSessionId}`,
@@ -121,12 +148,10 @@ export class SessionTransferService {
 		};
 	}
 
-	async importExternal(
-		items: readonly { source: ExternalSessionSource; sourcePath: string }[],
-	): Promise<ExternalSessionImportResult> {
+	async importExternal(items: readonly ExternalImportItem[]): Promise<ExternalSessionImportResult> {
 		const results: ExternalSessionImportItemResult[] = [];
 		for (const item of items) {
-			results.push(await this.importOneExternal(item.source, item.sourcePath));
+			results.push(await this.importOneExternal(item));
 		}
 		return {
 			results,
@@ -136,15 +161,14 @@ export class SessionTransferService {
 		};
 	}
 
-	private async importOneExternal(
-		source: ExternalSessionSource,
-		sourcePath: string,
-	): Promise<ExternalSessionImportItemResult> {
+	private async importOneExternal(item: ExternalImportItem): Promise<ExternalSessionImportItemResult> {
+		const { source, sourcePath } = item;
 		let title = basename(sourcePath);
 		try {
 			const realPath = await assertExternalSessionPath(this.roots, source, sourcePath);
-			const parsed = parseExternalSessionLines(source, await readLines(realPath));
-			const sourceSessionId = parsed.sourceSessionId ?? basename(realPath).replace(/\.jsonl$/i, "");
+			const parsed = await this.loadExternal(source, realPath, item.sourceSessionId);
+			const sourceSessionId =
+				parsed.sourceSessionId ?? item.sourceSessionId ?? basename(realPath).replace(/\.(jsonl|json)$/i, "");
 			const id = `${source}:${sourceSessionId}`;
 			title = parsed.title ?? sourceSessionId;
 			if (parsed.messages.length === 0) {
@@ -165,16 +189,18 @@ export class SessionTransferService {
 				title,
 				messages: parsed.messages,
 				createdAt: parsed.createdAt ?? Date.now(),
-				projectDir: parsed.projectDir,
+				projectDir: parsed.projectDir ?? item.projectDir,
 				sourceLabel: id,
 				sourcePath: realPath,
 			});
-			ledger.imports[id] = {
+			const entry: ImportLedgerEntry = {
 				sessionPath: published.sessionPath,
 				cwd: published.cwd,
 				title,
 				importedAt: Date.now(),
 			};
+			ledger.imports[id] = entry;
+			ledger.fingerprints[sessionFingerprint(parsed.messages)] = entry;
 			await this.writeLedger(ledger);
 			log.info("external session imported", { source, sourceSessionId, cwd: published.cwd });
 			return {
@@ -194,6 +220,23 @@ export class SessionTransferService {
 				error: error instanceof Error ? error.message : String(error),
 			};
 		}
+	}
+
+	private async loadExternal(
+		source: ExternalSessionSource,
+		realPath: string,
+		sourceSessionIdHint?: string,
+	): Promise<ParsedExternalSession> {
+		if (source === "opencode") {
+			if (!sourceSessionIdHint) throw new Error("OpenCode import requires a session id.");
+			return loadOpenCodeSession(realPath, sourceSessionIdHint);
+		}
+		if (source === "gemini-cli" && realPath.toLowerCase().endsWith(".json")) {
+			const info = await stat(realPath);
+			if (info.size > MAX_IMPORT_FILE_BYTES) throw new Error("External session file is too large to import.");
+			return parseGeminiDocument(await readFile(realPath, "utf8"));
+		}
+		return parseExternalSessionLines(source, await readLines(realPath));
 	}
 
 	/**
@@ -286,52 +329,150 @@ export class SessionTransferService {
 		return { path: target, format, messageCount: own.messages.length };
 	}
 
-	async importSessionFile(): Promise<SessionFileImportResult | null> {
+	async importSessionFile(conflict: SessionImportConflictStrategy = "skip"): Promise<SessionFileImportResult | null> {
+		const result = await this.importPackageFile(conflict);
+		if (!result) return null;
+		const first = result.results[0];
+		if (!first || first.status === "failed") {
+			throw new Error(first?.error ?? "Import failed.");
+		}
+		return {
+			sessionPath: first.sessionPath as string,
+			cwd: first.cwd as string,
+			title: first.title,
+			messageCount: first.messageCount ?? 0,
+		};
+	}
+
+	/** 批量导出完整包：多会话 + 元数据，换机迁移用。 */
+	async exportPackage(sessionPaths: readonly string[]): Promise<SessionPackageExportResult | null> {
+		if (sessionPaths.length === 0) throw new Error("No sessions selected for export.");
+		const sessions: PackageSessionEntry[] = [];
+		for (const sessionPath of sessionPaths) {
+			const own = await readOwnSession(await assertOwnSessionPath(sessionPath));
+			if (own.messages.length === 0) continue;
+			sessions.push({
+				...(own.name ? { name: own.name } : {}),
+				...(own.cwd ? { cwd: own.cwd } : {}),
+				createdAt: own.createdAt,
+				...(own.source ? { source: own.source } : {}),
+				messageCount: own.messages.length,
+				messages: own.messages,
+			});
+		}
+		if (sessions.length === 0) throw new Error("Selected sessions have no messages to export.");
+		const date = new Date().toISOString().slice(0, 10);
+		const target = await this.chooseSavePath(`centfox-sessions-${date}.json`, "json");
+		if (!target) return null;
+		const pkg = buildSessionExportPackage({ sessions, exportedAt: new Date().toISOString() });
+		await writeFile(target, `${JSON.stringify(pkg, null, "\t")}\n`, "utf8");
+		return {
+			path: target,
+			sessionCount: sessions.length,
+			messageCount: sessions.reduce((sum, session) => sum + session.messages.length, 0),
+		};
+	}
+
+	/**
+	 * 导入完整包（也兼容单会话导出文件）。内容指纹去重：同指纹已存在时
+	 * 按冲突策略跳过或另存副本；逐会话失败不影响其余会话。
+	 */
+	async importPackageFile(
+		conflict: SessionImportConflictStrategy = "skip",
+	): Promise<SessionPackageImportResult | null> {
 		const sourcePath = await this.chooseOpenPath();
 		if (!sourcePath) return null;
 		const info = await stat(sourcePath);
 		if (!info.isFile() || info.size > MAX_IMPORT_FILE_BYTES) {
 			throw new Error("Import file is too large or not a file.");
 		}
-		const parsed = parseSessionExportFile(await readFile(sourcePath, "utf8"));
-		if (!parsed.ok) throw new Error(`Invalid session export file (${parsed.code}).`);
-		const title = parsed.file.session.name ?? "Imported session";
-		const published = await this.publishImportedSession({
-			title,
-			messages: parsed.file.messages,
-			createdAt: parsed.file.session.createdAt || Date.now(),
-			projectDir: parsed.file.session.cwd,
-			sourceLabel: parsed.file.session.source ?? "centfox-export",
-		});
+		const text = await readFile(sourcePath, "utf8");
+		let entries: PackageSessionEntry[];
+		const pkg = parseSessionExportPackage(text);
+		if (pkg.ok) {
+			entries = pkg.pkg.sessions;
+		} else {
+			const single = parseSessionExportFile(text);
+			if (!single.ok) throw new Error(`Invalid session export file (${single.code}).`);
+			entries = [
+				{
+					...(single.file.session.name ? { name: single.file.session.name } : {}),
+					...(single.file.session.cwd ? { cwd: single.file.session.cwd } : {}),
+					createdAt: single.file.session.createdAt,
+					...(single.file.session.source ? { source: single.file.session.source } : {}),
+					messageCount: single.file.messages.length,
+					messages: single.file.messages,
+				},
+			];
+		}
+		const ledger = await this.readLedger();
+		const results: SessionPackageImportItemResult[] = [];
+		for (const entry of entries) {
+			const title = entry.name ?? "Imported session";
+			try {
+				const fingerprint = sessionFingerprint(entry.messages);
+				const existing = ledger.fingerprints[fingerprint];
+				if (conflict === "skip" && existing && (await pathExists(existing.sessionPath))) {
+					results.push({
+						title,
+						status: "duplicate",
+						sessionPath: existing.sessionPath,
+						cwd: existing.cwd,
+						messageCount: entry.messages.length,
+					});
+					continue;
+				}
+				const published = await this.publishImportedSession({
+					title,
+					messages: entry.messages,
+					createdAt: entry.createdAt || Date.now(),
+					projectDir: entry.cwd,
+					sourceLabel: entry.source ?? "centfox-export",
+				});
+				ledger.fingerprints[fingerprint] = {
+					sessionPath: published.sessionPath,
+					cwd: published.cwd,
+					title,
+					importedAt: Date.now(),
+				};
+				results.push({
+					title,
+					status: "imported",
+					sessionPath: published.sessionPath,
+					cwd: published.cwd,
+					messageCount: entry.messages.length,
+				});
+			} catch (error) {
+				results.push({
+					title,
+					status: "failed",
+					error: error instanceof Error ? error.message : String(error),
+				});
+			}
+		}
+		await this.writeLedger(ledger);
 		return {
-			sessionPath: published.sessionPath,
-			cwd: published.cwd,
-			title,
-			messageCount: parsed.file.messages.length,
+			results,
+			importedCount: results.filter((r) => r.status === "imported").length,
+			duplicateCount: results.filter((r) => r.status === "duplicate").length,
+			failedCount: results.filter((r) => r.status === "failed").length,
 		};
 	}
 
 	private async readLedger(): Promise<ImportLedger> {
 		try {
 			const raw = JSON.parse(await readFile(this.ledgerPath, "utf8")) as unknown;
-			if (isRecord(raw) && isRecord(raw.imports)) {
-				const imports: Record<string, ImportLedgerEntry> = {};
-				for (const [key, value] of Object.entries(raw.imports)) {
-					if (isRecord(value) && typeof value.sessionPath === "string" && typeof value.cwd === "string") {
-						imports[key] = {
-							sessionPath: value.sessionPath,
-							cwd: value.cwd,
-							title: typeof value.title === "string" ? value.title : key,
-							importedAt: typeof value.importedAt === "number" ? value.importedAt : 0,
-						};
-					}
-				}
-				return { version: 1, imports };
+			if (isRecord(raw)) {
+				return {
+					version: 1,
+					imports: parseLedgerEntries(raw.imports),
+					fingerprints: parseLedgerEntries(raw.fingerprints),
+				};
 			}
 		} catch {
 			// 台账缺失/损坏按空处理：最坏是重复导入提示失效，不阻断功能。
 		}
-		return { version: 1, imports: {} };
+		return { version: 1, imports: {}, fingerprints: {} };
 	}
 
 	private async writeLedger(ledger: ImportLedger): Promise<void> {
@@ -344,6 +485,34 @@ let sharedService: SessionTransferService | undefined;
 export function getSessionTransferService(): SessionTransferService {
 	sharedService ??= new SessionTransferService();
 	return sharedService;
+}
+
+function parseLedgerEntries(raw: unknown): Record<string, ImportLedgerEntry> {
+	const entries: Record<string, ImportLedgerEntry> = {};
+	if (!isRecord(raw)) return entries;
+	for (const [key, value] of Object.entries(raw)) {
+		if (isRecord(value) && typeof value.sessionPath === "string" && typeof value.cwd === "string") {
+			entries[key] = {
+				sessionPath: value.sessionPath,
+				cwd: value.cwd,
+				title: typeof value.title === "string" ? value.title : key,
+				importedAt: typeof value.importedAt === "number" ? value.importedAt : 0,
+			};
+		}
+	}
+	return entries;
+}
+
+/** 内容指纹：归一化消息的稳定哈希，跨机/跨格式同内容判重。 */
+export function sessionFingerprint(messages: readonly TransferMessage[]): string {
+	const normalized = messages.map((message) => {
+		if (message.role === "user") {
+			return { role: message.role, content: message.content };
+		}
+		if (message.role === "assistant") return { role: message.role, content: message.content };
+		return { role: message.role, toolName: message.toolName, content: message.content, isError: message.isError };
+	});
+	return createHash("sha256").update(JSON.stringify(normalized)).digest("hex");
 }
 
 /** TransferMessage → 落盘消息（assistant 补零 usage，满足原生 schema）。 */

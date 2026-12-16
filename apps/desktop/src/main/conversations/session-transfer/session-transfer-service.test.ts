@@ -38,6 +38,8 @@ describe("SessionTransferService", () => {
 	let root: string;
 	let claudeDir: string;
 	let codexDir: string;
+	let geminiDir: string;
+	let openclawDir: string;
 	let projDir: string;
 
 	beforeEach(async () => {
@@ -45,9 +47,52 @@ describe("SessionTransferService", () => {
 		state.home = root;
 		claudeDir = join(root, "claude-projects");
 		codexDir = join(root, "codex-sessions");
+		geminiDir = join(root, "gemini-tmp");
+		openclawDir = join(root, "openclaw-agents");
 		projDir = join(root, "proj");
 		await mkdir(join(claudeDir, "-tmp-proj"), { recursive: true });
 		await mkdir(join(codexDir, "2026", "12", "02"), { recursive: true });
+		await mkdir(join(geminiDir, "proj-slug", "chats"), { recursive: true });
+		await mkdir(join(openclawDir, "main", "sessions"), { recursive: true });
+		await writeFile(join(geminiDir, "proj-slug", ".project_root"), join(root, "proj"));
+		await writeFile(
+			join(geminiDir, "proj-slug", "chats", "session-2026-12-03T08-00-gem1.jsonl"),
+			[
+				JSON.stringify({ sessionId: "gem-1", startTime: "2026-12-03T08:00:00.000Z", kind: "main" }),
+				JSON.stringify({
+					id: "m1",
+					timestamp: "2026-12-03T08:00:01.000Z",
+					type: "user",
+					content: [{ text: "Gemini 的问题" }],
+				}),
+				JSON.stringify({
+					id: "m2",
+					timestamp: "2026-12-03T08:00:02.000Z",
+					type: "gemini",
+					model: "gemini-2.5-pro",
+					content: [{ text: "Gemini 的回答" }],
+				}),
+			].join("\n"),
+		);
+		await writeFile(
+			join(openclawDir, "main", "sessions", "claw-1.jsonl"),
+			[
+				JSON.stringify({
+					type: "session",
+					version: 3,
+					id: "claw-1",
+					timestamp: "2026-12-04T10:00:00.000Z",
+					cwd: join(root, "proj"),
+				}),
+				JSON.stringify({
+					type: "message",
+					id: "e1",
+					parentId: null,
+					timestamp: "2026-12-04T10:00:01.000Z",
+					message: { role: "user", content: [{ type: "text", text: "OpenClaw 的问题" }], timestamp: 1 },
+				}),
+			].join("\n"),
+		);
 		await mkdir(projDir, { recursive: true });
 		await writeFile(
 			join(claudeDir, "-tmp-proj", "claude-1.jsonl"),
@@ -95,15 +140,22 @@ describe("SessionTransferService", () => {
 
 	function service(overrides: Partial<ConstructorParameters<typeof SessionTransferService>[0]> = {}) {
 		return new SessionTransferService({
-			roots: { claudeProjectsDir: claudeDir, codexSessionsDir: codexDir },
+			roots: {
+				claudeProjectsDir: claudeDir,
+				codexSessionsDir: codexDir,
+				geminiTmpDir: geminiDir,
+				opencodeDbPath: join(root, "opencode.db"),
+				openclawAgentsDirs: [openclawDir],
+			},
 			ledgerPath: join(root, "session-imports.json"),
 			...overrides,
 		});
 	}
 
-	it("scans both sources with metadata", async () => {
+	it("scans all sources with metadata", async () => {
 		const metas = await service().scanExternal();
-		expect(metas).toHaveLength(2);
+		expect(metas.map((m) => m.source).sort()).toEqual(["claude-code", "codex", "gemini-cli", "openclaw"]);
+		expect(metas.find((m) => m.source === "gemini-cli")?.projectDir).toBe(projDir);
 		const claude = metas.find((m) => m.source === "claude-code");
 		expect(claude).toMatchObject({ title: "你好，继续昨天的活", projectDir: projDir, messageCount: 2 });
 		expect(metas.find((m) => m.source === "codex")?.alreadyImported).toBe(false);
@@ -166,5 +218,41 @@ describe("SessionTransferService", () => {
 		const restored = await reimporter.importSessionFile();
 		expect(restored?.messageCount).toBe(2);
 		expect(restored?.cwd).toBe(projDir);
+	});
+
+	it("exports a batch package and imports it with fingerprint dedupe/conflict", async () => {
+		const svc = service({ chooseSavePath: async (name) => join(root, name) });
+		const metas = await svc.scanExternal();
+		const claude = metas.find((m) => m.source === "claude-code") as NonNullable<(typeof metas)[number]>;
+		const gemini = metas.find((m) => m.source === "gemini-cli") as NonNullable<(typeof metas)[number]>;
+		const imported = await svc.importExternal([
+			{
+				source: claude.source,
+				sourcePath: claude.sourcePath,
+				sourceSessionId: claude.sourceSessionId,
+				projectDir: claude.projectDir,
+			},
+			{
+				source: gemini.source,
+				sourcePath: gemini.sourcePath,
+				sourceSessionId: gemini.sourceSessionId,
+				projectDir: gemini.projectDir,
+			},
+		]);
+		expect(imported.importedCount).toBe(2);
+		const paths = imported.results.map((r) => r.sessionPath as string);
+
+		const pkg = await svc.exportPackage(paths);
+		expect(pkg?.sessionCount).toBe(2);
+		expect(pkg?.messageCount).toBe(4);
+
+		// 同机再导入：指纹命中，skip 全跳过；copy 另存副本。
+		const skipper = service({ chooseOpenPath: async () => pkg?.path as string });
+		const skipped = await skipper.importPackageFile("skip");
+		expect(skipped?.duplicateCount).toBe(2);
+		expect(skipped?.importedCount).toBe(0);
+		const copier = service({ chooseOpenPath: async () => pkg?.path as string });
+		const copied = await copier.importPackageFile("copy");
+		expect(copied?.importedCount).toBe(2);
 	});
 });

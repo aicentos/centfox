@@ -1,7 +1,7 @@
 /**
  * 会话迁移的共享合同：外部 Agent 会话扫描/导入、自有会话导出/导入。
  *
- * 安全口径：扫描只读本机 Claude Code / Codex 的会话目录，永不改写源文件；
+ * 安全口径：扫描只读本机 Claude Code / Codex / Gemini CLI / OpenCode / OpenClaw 的会话存储，永不改写源文件；
  * 渲染层只拿到元数据与预览文本，导入时回传的源路径由主进程按扫描根目录
  * 做包含校验后才读取。导出文件是用户自己的会话内容，落盘走系统保存对话框。
  */
@@ -12,16 +12,26 @@ export const SESSION_TRANSFER_CHANNELS = {
 	importExternal: "centfox:session-transfer:import-external",
 	exportSession: "centfox:session-transfer:export-session",
 	importSessionFile: "centfox:session-transfer:import-session-file",
+	exportPackage: "centfox:session-transfer:export-package",
+	importPackage: "centfox:session-transfer:import-package",
 } as const;
 
-export type ExternalSessionSource = "claude-code" | "codex";
+export type ExternalSessionSource = "claude-code" | "codex" | "gemini-cli" | "opencode" | "openclaw";
+
+export const EXTERNAL_SESSION_SOURCES: readonly ExternalSessionSource[] = [
+	"claude-code",
+	"codex",
+	"gemini-cli",
+	"opencode",
+	"openclaw",
+];
 
 export interface ExternalSessionMeta {
 	/** 列表内稳定 id：`<source>:<源会话 id>`。 */
 	id: string;
 	source: ExternalSessionSource;
 	sourceSessionId: string;
-	/** 源 JSONL 绝对路径；导入时回传，主进程校验必须落在对应扫描根内。 */
+	/** 源文件绝对路径（OpenCode 为数据库路径）；导入时回传，主进程校验必须落在对应扫描根内。 */
 	sourcePath: string;
 	title: string;
 	/** 原项目目录（源会话记录的 cwd），未知时缺省。 */
@@ -302,6 +312,103 @@ function safeJson(value: unknown): string {
 	} catch {
 		return "{}";
 	}
+}
+
+export const SESSION_PACKAGE_FORMAT = "centfox-session-package";
+export const SESSION_PACKAGE_VERSION = 1;
+
+/** 批量完整包：换机迁移用，一包多会话，含每会话元数据。 */
+export interface SessionExportPackage {
+	format: typeof SESSION_PACKAGE_FORMAT;
+	version: typeof SESSION_PACKAGE_VERSION;
+	exportedAt: string;
+	sessions: PackageSessionEntry[];
+}
+
+export interface PackageSessionEntry {
+	name?: string;
+	cwd?: string;
+	createdAt: number;
+	source?: string;
+	messageCount: number;
+	messages: TransferMessage[];
+}
+
+export function buildSessionExportPackage(input: {
+	sessions: readonly PackageSessionEntry[];
+	exportedAt: string;
+}): SessionExportPackage {
+	return {
+		format: SESSION_PACKAGE_FORMAT,
+		version: SESSION_PACKAGE_VERSION,
+		exportedAt: input.exportedAt,
+		sessions: input.sessions.map((session) => ({ ...session, messageCount: session.messages.length })),
+	};
+}
+
+export type SessionPackageParseResult =
+	| { ok: true; pkg: SessionExportPackage }
+	| { ok: false; code: "invalid-json" | "invalid-format" | "unsupported-version" | "empty" };
+
+export function parseSessionExportPackage(text: string): SessionPackageParseResult {
+	let raw: unknown;
+	try {
+		raw = JSON.parse(text) as unknown;
+	} catch {
+		return { ok: false, code: "invalid-json" };
+	}
+	if (!isRecord(raw) || raw.format !== SESSION_PACKAGE_FORMAT) return { ok: false, code: "invalid-format" };
+	if (raw.version !== SESSION_PACKAGE_VERSION) return { ok: false, code: "unsupported-version" };
+	if (!Array.isArray(raw.sessions)) return { ok: false, code: "invalid-format" };
+	const sessions: PackageSessionEntry[] = [];
+	for (const item of raw.sessions) {
+		if (!isRecord(item) || !Array.isArray(item.messages)) continue;
+		const messages = item.messages.map(normalizeTransferMessage).filter((m): m is TransferMessage => m !== undefined);
+		if (messages.length === 0) continue;
+		sessions.push({
+			...(typeof item.name === "string" && item.name ? { name: item.name } : {}),
+			...(typeof item.cwd === "string" && item.cwd ? { cwd: item.cwd } : {}),
+			createdAt: typeof item.createdAt === "number" ? item.createdAt : 0,
+			...(typeof item.source === "string" && item.source ? { source: item.source } : {}),
+			messageCount: messages.length,
+			messages,
+		});
+	}
+	if (sessions.length === 0) return { ok: false, code: "empty" };
+	return {
+		ok: true,
+		pkg: {
+			format: SESSION_PACKAGE_FORMAT,
+			version: SESSION_PACKAGE_VERSION,
+			exportedAt: typeof raw.exportedAt === "string" ? raw.exportedAt : new Date(0).toISOString(),
+			sessions,
+		},
+	};
+}
+
+/** 导入冲突策略：同指纹会话已存在时跳过，或另存一份副本。 */
+export type SessionImportConflictStrategy = "skip" | "copy";
+
+export interface SessionPackageImportItemResult {
+	title: string;
+	status: "imported" | "duplicate" | "failed";
+	sessionPath?: string;
+	cwd?: string;
+	messageCount?: number;
+	error?: string;
+}
+
+export interface SessionPackageImportResult {
+	results: SessionPackageImportItemResult[];
+	importedCount: number;
+	duplicateCount: number;
+	failedCount: number;
+}
+
+export interface SessionPackageExportResult {
+	path: string;
+	sessionCount: number;
+	messageCount: number;
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {

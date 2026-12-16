@@ -37,6 +37,9 @@ import type {
 } from "../../shared/mcp-interaction.js";
 import type { DesktopMcpTask, DesktopMcpTasksChangedEvent } from "../../shared/mcp-task.js";
 import type { DesktopSessionHistoryInfo } from "../../shared/session-access.js";
+
+export type { DesktopSessionHistoryInfo } from "../../shared/session-access.js";
+
 import type { DesktopSessionSearchEvent, DesktopSessionSearchRequest } from "../../shared/session-search.js";
 import type {
 	ExternalSessionImportResult,
@@ -46,6 +49,9 @@ import type {
 	SessionExportFormat,
 	SessionExportResult,
 	SessionFileImportResult,
+	SessionImportConflictStrategy,
+	SessionPackageExportResult,
+	SessionPackageImportResult,
 } from "../../shared/session-transfer.js";
 
 export type {
@@ -77,6 +83,9 @@ export type {
 	SessionExportFormat,
 	SessionExportResult,
 	SessionFileImportResult,
+	SessionImportConflictStrategy,
+	SessionPackageExportResult,
+	SessionPackageImportResult,
 } from "../../shared/session-transfer.js";
 
 /**
@@ -363,12 +372,25 @@ export interface DesktopSessionApi {
 	subscribeViewer(path: string, handler: (delta: HistoryDelta) => void): Promise<() => void>;
 	/** 扫描本机 Claude Code / Codex 会话（只读），返回可导入列表。 */
 	scanExternalSessions(): Promise<ExternalSessionMeta[]>;
-	previewExternalSession(source: ExternalSessionSource, sourcePath: string): Promise<ExternalSessionPreview>;
+	previewExternalSession(
+		source: ExternalSessionSource,
+		sourcePath: string,
+		sourceSessionId?: string,
+	): Promise<ExternalSessionPreview>;
 	importExternalSessions(
-		items: readonly { source: ExternalSessionSource; sourcePath: string }[],
+		items: readonly {
+			source: ExternalSessionSource;
+			sourcePath: string;
+			sourceSessionId?: string;
+			projectDir?: string;
+		}[],
 	): Promise<ExternalSessionImportResult>;
 	/** 导出自有会话为 Markdown/JSON（系统保存对话框）；取消返回 null。 */
 	exportSession(sessionPath: string, format: SessionExportFormat): Promise<SessionExportResult | null>;
 	/** 导入 Centfox 导出的会话 JSON（系统打开对话框）；取消返回 null。 */
-	importSessionFile(): Promise<SessionFileImportResult | null>;
+	importSessionFile(conflict?: SessionImportConflictStrategy): Promise<SessionFileImportResult | null>;
+	/** 批量导出完整包（多会话+元数据）；取消返回 null。 */
+	exportSessionPackage(sessionPaths: readonly string[]): Promise<SessionPackageExportResult | null>;
+	/** 导入完整包/单会话文件，指纹去重，冲突按策略跳过或另存副本。 */
+	importSessionPackage(conflict?: SessionImportConflictStrategy): Promise<SessionPackageImportResult | null>;
 }
