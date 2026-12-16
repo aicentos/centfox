@@ -108,7 +108,7 @@ describe("readCurrentReleaseNote", () => {
 		mkdirSync(join(repo, "apps", "desktop"), { recursive: true });
 		const imageBytes = "RIFF";
 		writeFileSync(join(notesDir, "assets", "v1.2.3", "whats-new-zh.webp"), imageBytes);
-		const remote = "https://raw.githubusercontent.com/maomaochong-ai/open-centfox/dev/assets/v1.2.3/remote.webp";
+		const remote = "https://raw.githubusercontent.com/aicentos/centfox/dev/assets/v1.2.3/remote.webp";
 		writeFileSync(
 			join(notesDir, "v1.2.3.md"),
 			[

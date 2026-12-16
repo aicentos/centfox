@@ -123,7 +123,7 @@ describe("useUpdateRestartDialogModel", () => {
 		expect(result.current.model.earlierTitle).toBe("updateDialog.earlierTitle");
 		expect(result.current.model.viewAll?.label).toBe("updateDialog.viewAll");
 		act(() => result.current.model.viewAll?.onClick());
-		expect(shell.openExternal).toHaveBeenCalledWith("https://github.com/maomaochong-ai/open-centfox/releases");
+		expect(shell.openExternal).toHaveBeenCalledWith("https://github.com/aicentos/centfox/releases");
 	});
 
 	it("只跨一个版本时不显示更早的版本和完整记录入口", () => {
@@ -203,7 +203,7 @@ describe("useUpdateRestartDialogModel", () => {
 		const lastScope = () => useShortcutScope.mock.calls.at(-1)?.[0] as { id: string; active: boolean };
 		expect(lastScope()).toMatchObject({ id: "modal:update-restart", active: true });
 
-		const src = "https://github.com/opencentfox/open-centfox/releases/download/v0.6.34/whats-new-zh.webp";
+		const src = "https://github.com/aicentos/centfox/releases/download/v0.6.34/whats-new-zh.webp";
 		act(() => result.current.model.onOpenImage?.({ src, alt: "本版介绍" }));
 
 		expect(result.current.preview).toEqual({ name: "whats-new-zh.webp", url: src, kind: "image" });

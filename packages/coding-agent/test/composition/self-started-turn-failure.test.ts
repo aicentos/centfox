@@ -8,7 +8,7 @@ import type { CodingAgentRuntimeModelSource } from "../../src/public-api/host-se
 import { createCodingAgentRuntimeComposition } from "../fixtures/conversation-persistence.js";
 
 /**
- * maomaochong-ai/open-centfox#144：Session 自行启动的轮次（立即发送、继续发送、压缩后接力、后台续跑）
+ * maomaochong-ai/open-astravia#144：Session 自行启动的轮次（立即发送、继续发送、压缩后接力、后台续跑）
  * 不经过 turnControl.prompt。它们失败后同样必须终结，否则宿主的运行列表永远留着这条会话，
  * 输入栏一直显示停止按钮，而 kernel 早已空闲，停止也清不掉。
  */
