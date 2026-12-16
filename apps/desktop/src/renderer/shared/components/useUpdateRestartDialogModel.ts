@@ -1,5 +1,5 @@
 import type { ReleaseNoteImageTarget } from "@centfox-org/theme-ui/overlays";
-import { openCentfoxGithub } from "@shared/github";
+import { openCentfoxGithub } from "@shared/centfox-links";
 import { openReleaseNotePreview } from "@shared/lib/open-release-note";
 import { useShortcutScope } from "@shared/shortcuts";
 import { updaterCurrentNotesDialogOpenAtom, updaterRestartDialogOpenAtom, updaterStateAtom } from "@shared/store/atoms";
@@ -20,6 +20,8 @@ export function releaseNoteImagePreviewItem(image: ReleaseNoteImageTarget): File
 }
 
 const BANNER_SRC = "./update-banner.webp";
+// GitHub 的发布列表只带最近约 10 版说明，落后更多版本时由这里看完整记录。
+const RELEASES_URL = "https://github.com/aicentos/centfox/releases";
 
 /**
  * 更新对话框的数据：同一个视图承载两种内容。
@@ -85,7 +87,7 @@ export function useUpdateRestartDialogModel(): UpdateRestartDialogModel {
 	const base = {
 		bannerSrc: BANNER_SRC,
 		closeLabel: t("updateDialog.close"),
-		githubStar: { label: t("githubStar.label"), onClick: openCentfoxDocs },
+		githubStar: { label: t("githubStar.label"), onClick: openCentfoxGithub },
 		onClose: close,
 		onOpenImage: (image: ReleaseNoteImageTarget) => setFilePreview(releaseNoteImagePreviewItem(image)),
 		overlayRef,
@@ -123,7 +125,7 @@ export function useUpdateRestartDialogModel(): UpdateRestartDialogModel {
 				earlierTitle: t("updateDialog.earlierTitle"),
 				viewAll: {
 					label: t("updateDialog.viewAll"),
-					onClick: () => void window.centfox.shell.openExternal(CENTFOX_DOWNLOAD_URL),
+					onClick: () => void window.centfox.shell.openExternal(RELEASES_URL),
 				},
 			}
 		: {};

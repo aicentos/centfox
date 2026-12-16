@@ -1,5 +1,5 @@
 import { fetchUsageSeries, type UsageSeriesPoint } from "@shared/lib/api";
-import { authSignedInAtom } from "@shared/store/auth-atoms";
+import { authTokenAtom } from "@shared/store/auth-atoms";
 import { useAtomValue } from "jotai";
 import { useEffect, useState } from "react";
 
@@ -7,17 +7,18 @@ import { useEffect, useState } from "react";
 const USAGE_SERIES_DAYS = 365;
 
 /**
- * 同一份 /usage/me/series 被活动图和用量统计同时消费，用单飞 promise 缓存
- * 保证两个组件同时挂载时只发一次请求；登出后清空，避免下一个账号看到旧数据。
+ * 同一份 /usage/me/series 被活动图和用量统计同时消费，用 token 维度的 promise 缓存
+ * 保证两个组件同时挂载时只发一次请求。
  */
-let inflight: Promise<UsageSeriesPoint[]> | null = null;
+const inflight = new Map<string, Promise<UsageSeriesPoint[]>>();
 
-function loadSeries(): Promise<UsageSeriesPoint[]> {
-	if (inflight) return inflight;
-	const pending = fetchUsageSeries(USAGE_SERIES_DAYS)
+function loadSeries(token: string): Promise<UsageSeriesPoint[]> {
+	const hit = inflight.get(token);
+	if (hit) return hit;
+	const pending = fetchUsageSeries(token, USAGE_SERIES_DAYS)
 		.then((series) => series.points ?? [])
 		.catch(() => [] as UsageSeriesPoint[]);
-	inflight = pending;
+	inflight.set(token, pending);
 	return pending;
 }
 
@@ -26,20 +27,19 @@ export interface UsageSeriesState {
 	points: UsageSeriesPoint[];
 }
 
-export function useUsageSeries(): UsageSeriesState & { signedIn: boolean } {
-	const signedIn = useAtomValue(authSignedInAtom);
+export function useUsageSeries(): UsageSeriesState & { token: string | null } {
+	const token = useAtomValue(authTokenAtom);
 	const [points, setPoints] = useState<UsageSeriesPoint[]>([]);
 	const [loading, setLoading] = useState(false);
 
 	useEffect(() => {
-		if (!signedIn) {
-			inflight = null;
+		if (!token) {
 			setPoints([]);
 			return;
 		}
 		let stale = false;
 		setLoading(true);
-		void loadSeries()
+		void loadSeries(token)
 			.then((next) => {
 				if (!stale) setPoints(next);
 			})
@@ -49,7 +49,7 @@ export function useUsageSeries(): UsageSeriesState & { signedIn: boolean } {
 		return () => {
 			stale = true;
 		};
-	}, [signedIn]);
+	}, [token]);
 
-	return { loading, points, signedIn };
+	return { loading, points, token };
 }

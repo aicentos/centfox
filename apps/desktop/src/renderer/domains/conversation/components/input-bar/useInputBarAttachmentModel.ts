@@ -57,12 +57,6 @@ export function useInputBarAttachmentModel({
 			focusInputEditor();
 			return;
 		}
-		// 远程项目里本机文件先复制进会话缓存，远端工具才读得到；本地项目原样返回。
-		const prepared = await prepareLocalAttachments(
-			selected.map((path) => ({ path })),
-			{ cwd: effectiveCwd, sessionId: activeRuntimeId },
-		);
-		const paths = prepared.map((entry) => entry.path);
 		// 先并发把尺寸读完，再顺序插 token。
 		// 之前是「插入 → await 读尺寸 → 插入 → await …」：每多选一个文件就多一次串行 IPC 往返，
 		// 选几十个文件时光读尺寸就要好几秒。插入必须先后的（每次都改文档），但读尺寸可以并行。

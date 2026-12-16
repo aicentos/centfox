@@ -43,17 +43,6 @@ function mergeProbed(previous: readonly ShellCandidate[], probed: readonly Shell
 }
 
 /**
- * 把补探测回来的版本并进已渲染的候选表。
- *
- * 只按路径对齐、保持原有顺序：候选顺序是「推荐顺序」，补版本不能让它重排。
- * 探测失败的候选在 `probed` 里可能仍是同一个对象（没有版本），合并结果与原来一致。
- */
-function mergeProbed(previous: readonly ShellCandidate[], probed: readonly ShellCandidate[]): ShellCandidate[] {
-	const byPath = new Map(probed.map((candidate) => [candidate.path.toLowerCase(), candidate]));
-	return previous.map((candidate) => byPath.get(candidate.path.toLowerCase()) ?? candidate);
-}
-
-/**
  * 命令 Shell 的设置模型。
  *
  * 「当前值」不是从候选列表里挑的：用户可能填了一个不在 PATH 上的绝对路径，那时它仍要

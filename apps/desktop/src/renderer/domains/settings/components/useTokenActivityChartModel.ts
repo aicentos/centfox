@@ -7,7 +7,8 @@ export type TokenActivityChartModel = TokenActivityChartViewProps | null;
 
 export function useTokenActivityChartModel(): TokenActivityChartModel {
 	const { t, i18n } = useTranslation("settings");
-	const { loading, points, signedIn } = useUsageSeries();
+	const { loading, points, token } = useUsageSeries();
+	const signedIn = token !== null;
 
 	const labels = useMemo(
 		() => ({

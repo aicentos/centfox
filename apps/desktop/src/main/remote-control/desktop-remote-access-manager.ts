@@ -9,7 +9,6 @@ import {
 	inviteBoxId,
 	inviteBoxUrl,
 	normalizeRelayBaseUrl,
-	type RemoteClientKind,
 	RemoteConnection,
 	type RemoteDevicePaired,
 	type RemoteDeviceStatus,
@@ -31,7 +30,6 @@ import { DesktopRemoteDeviceHub } from "./desktop-remote-device-hub.js";
 import { DesktopRemoteLanServer, type LanAcceptedLink, type LanDeviceCredential } from "./desktop-remote-lan-server.js";
 import type { DesktopRemoteMirror } from "./desktop-remote-mirror.js";
 import { DesktopRemoteRelayLink } from "./desktop-remote-relay-link.js";
-import { resolveRemoteClientKind } from "./remote-device-kind.js";
 import { pairingIdOf } from "./remote-device-pairings.js";
 import type { RemoteDeviceStore } from "./remote-device-store.js";
 import { RemoteOperationError, toRemoteError } from "./remote-error-mapping.js";
@@ -48,8 +46,6 @@ import { RemoteScreenShare, type ScreenSharePermissions } from "./remote-screen-
 export interface RemoteAccessDeviceView {
 	readonly id: string;
 	readonly name: string;
-	/** Phone app or browser; legacy records resolve by name heuristic. */
-	readonly clientKind: RemoteClientKind;
 	readonly claimed: boolean;
 	readonly online: boolean;
 	readonly channels: readonly RemoteChannel[];
@@ -102,7 +98,6 @@ interface InviteCode {
 export interface RemoteAccessApprovalView {
 	readonly id: string;
 	readonly deviceName: string;
-	readonly clientKind: RemoteClientKind;
 	readonly code: string;
 	readonly requestedAt: number;
 }
@@ -177,6 +172,44 @@ export interface DesktopRemoteAccessManagerOptions {
 	readonly createRelayLink?: (
 		options: ConstructorParameters<typeof DesktopRemoteRelayLink>[0],
 	) => Pick<DesktopRemoteRelayLink, "start" | "stop" | "reconnectNow">;
+	/**
+	 * Relays this build used by default before. Phones paired then are also waited for
+	 * there until they have learned the current one; empty once that move is long past.
+	 */
+	readonly legacyRelayBaseUrls?: readonly string[];
+	/** Test seam: replaces watching this machine's addresses; returns the unsubscribe. */
+	readonly watchNetwork?: (onChange: () => void) => () => void;
+	readonly hubGraceMs?: number;
+}
+
+interface PendingApproval {
+	readonly id: string;
+	readonly hello: RemoteHello;
+	readonly code: string;
+	readonly requestedAt: number;
+	readonly resolve: (approved: boolean) => void;
+}
+
+const log = getAppLogger("remote-access");
+const DEFAULT_INVITE_TTL_MS = 10 * 60_000;
+/** How long the settings page keeps saying another Centfox took the relay after the last time it did. */
+const RELAY_CONFLICT_NOTICE_MS = 10 * 60_000;
+const MANUAL_LINK_LINGER_MS = 3_000;
+
+/**
+ * Owns everything about paired phones on the desktop side and enforces the
+ * "no phone, no cost" rule: with no paired device and no outstanding invite
+ * it holds no port, no relay socket and no runtime subscription. The LAN
+ * server and relay links come up only for devices that exist; the session
+ * mirror comes up only while a phone is actually online.
+ */
+export class DesktopRemoteAccessManager {
+	/** Runtime resources follow pairing IDs; public device IDs survive credential rotation. */
+	private readonly hub: DesktopRemoteDeviceHub;
+	private mirror: DesktopRemoteMirror | undefined;
+	private currentConfig: RemoteControlConfig = { cloudEnabled: true, devices: [] };
+	private identityCache: RemoteIdentityKeyPair | undefined;
+	private lanServer: Pick<DesktopRemoteLanServer, "start" | "stop" | "listeningPort"> | undefined;
 	/** Keyed by `relayLinkKey`: a pairing has a link on the current relay, and maybe old ones. */
 	private readonly relayLinks = new Map<string, Pick<DesktopRemoteRelayLink, "start" | "stop" | "reconnectNow">>();
 	private relayConflictTimer: ReturnType<typeof setTimeout> | undefined;
@@ -241,7 +274,7 @@ export interface DesktopRemoteAccessManagerOptions {
 			emit: (deviceId, status) => void this.hub.emit(deviceId, "screen.status", status).catch(() => undefined),
 			notifyMissing: (deviceId, missing) =>
 				this.options.notifications.screenPermissionMissing?.({
-					deviceName: this.deviceForPairing(deviceId)?.name || "远程设备",
+					deviceName: this.deviceForPairing(deviceId)?.name || "手机",
 					...missing,
 				}),
 			pollMs: options.screenPermissionPollMs,
@@ -319,7 +352,6 @@ export interface DesktopRemoteAccessManagerOptions {
 			devices: this.config.devices.map((device) => ({
 				id: device.id,
 				name: device.name,
-				clientKind: resolveRemoteClientKind(device.clientKind, device.name),
 				claimed: device.mobileIdentityKey !== undefined,
 				online: this.hub.isOnline(pairingIdOf(device)),
 				channels: this.hub.onlineChannels(pairingIdOf(device)),
@@ -333,7 +365,6 @@ export interface DesktopRemoteAccessManagerOptions {
 			approvals: [...this.approvals.values()].map((approval) => ({
 				id: approval.id,
 				deviceName: approval.hello.deviceName,
-				clientKind: resolveRemoteClientKind(approval.hello.clientKind, approval.hello.deviceName),
 				code: approval.code,
 				requestedAt: approval.requestedAt,
 			})),
@@ -368,6 +399,42 @@ export interface DesktopRemoteAccessManagerOptions {
 		this.stateChanged();
 	}
 
+	private relayReplaced(): void {
+		if (this.relayConflictTimer) clearTimeout(this.relayConflictTimer);
+		this.relayConflictTimer = setTimeout(() => {
+			this.relayConflictTimer = undefined;
+			this.stateChanged();
+		}, RELAY_CONFLICT_NOTICE_MS);
+		this.relayConflictTimer.unref?.();
+		this.stateChanged();
+	}
+
+	/** Loads persisted devices and brings up transports only if any exist. */
+	async restore(): Promise<void> {
+		this.config = await this.options.store.restorePairings();
+		await this.cleanupRetiredPairings();
+		if (this.config.devices.length === 0) return;
+		await this.reconcile();
+	}
+
+	async shutdown(): Promise<void> {
+		await this.pairingMutation;
+		for (const timer of this.pendingTimers.values()) clearTimeout(timer);
+		this.pendingTimers.clear();
+		for (const connections of this.pendingLinks.values()) {
+			for (const connection of connections) await connection.close().catch(() => undefined);
+		}
+		this.pendingLinks.clear();
+		if (this.invite) clearTimeout(this.invite.timer);
+		this.invite = undefined;
+		for (const approval of this.approvals.values()) approval.resolve(false);
+		this.approvals.clear();
+		this.screenShare.stop();
+		await this.hub.dropAll();
+		this.mirror?.stop();
+		this.mirror = undefined;
+		for (const link of this.relayLinks.values()) await link.stop();
+		this.relayLinks.clear();
 		if (this.relayConflictTimer) clearTimeout(this.relayConflictTimer);
 		this.relayConflictTimer = undefined;
 		this.stopNetworkWatch?.();
@@ -837,7 +904,7 @@ export interface DesktopRemoteAccessManagerOptions {
 			const snapshot = link.connection.getSnapshot();
 			if (!snapshot.peerIdentityKey) return;
 			admitting = true;
-			void this.claim(pairingId, snapshot.peerIdentityKey, snapshot.peerDeviceName, snapshot.peerClientKind)
+			void this.claim(pairingId, snapshot.peerIdentityKey, snapshot.peerDeviceName)
 				.then(async () => {
 					const device = this.deviceForPairing(pairingId);
 					const current = link.connection.getSnapshot();
@@ -885,17 +952,12 @@ export interface DesktopRemoteAccessManagerOptions {
 			: this.requireMirror().handleRequest(request);
 	}
 
-	private claim(
-		pairingId: string,
-		identityKey: string,
-		name: string | undefined,
-		clientKind?: RemoteClientKind,
-	): Promise<void> {
+	private claim(pairingId: string, identityKey: string, name: string | undefined): Promise<void> {
 		const active = this.deviceClaims.get(pairingId);
 		if (active) return active;
 		const claim = this.mutatePairings(async () => {
 			if (this.deviceForPairing(pairingId)) return;
-			const result = await this.options.store.completePairing(pairingId, identityKey, name, this.now(), clientKind);
+			const result = await this.options.store.completePairing(pairingId, identityKey, name, this.now());
 			this.config = result.config;
 			clearTimeout(this.pendingTimers.get(pairingId));
 			this.pendingTimers.delete(pairingId);
@@ -1044,10 +1106,6 @@ export interface DesktopRemoteAccessManagerOptions {
 				{
 					lastSeenAt: this.now(),
 					...(name && name !== device.name ? { name } : {}),
-					// A client that now reports its kind upgrades a legacy record.
-					...(snapshot.peerClientKind && snapshot.peerClientKind !== device.clientKind
-						? { clientKind: snapshot.peerClientKind }
-						: {}),
 				},
 				deviceId,
 			);
@@ -1073,7 +1131,7 @@ export interface DesktopRemoteAccessManagerOptions {
 	private async handleDeviceOnline(deviceId: string, channel: RemoteChannel): Promise<void> {
 		const device = this.deviceForPairing(deviceId);
 		if (!device) return;
-		this.options.notifications.deviceConnected({ id: device.id, name: device?.name || "远程设备", channel });
+		this.options.notifications.deviceConnected({ id: device.id, name: device?.name || "手机", channel });
 		if (!this.mirror) {
 			this.mirror = this.options.createMirror(
 				(name, payload, sessionId) => this.hub.broadcast(name, payload, sessionId),

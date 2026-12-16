@@ -4,7 +4,18 @@ import { readAgentSettingsDocument, updateAgentSettingsDocument } from "../agent
 import { DEFAULT_SERVER_URL, DEFAULT_SITE_URL } from "../constants.js";
 import { startLegacyMagpieMigration, takeMagpieHandoverNotice } from "../models/magpie-handover.js";
 import { startModelsConfigWatcher } from "../models/model-settings-host.js";
-import { listPresetProviders, refreshPresetCatalog, refreshPresetModels } from "../models/presets/sync.js";
+import {
+	listPresetProviders,
+	refreshPresetCatalog,
+	refreshPresetModels,
+	startPresetModelsAutoSync,
+} from "../models/presets/sync.js";
+import {
+	applyProviderConfigImport,
+	exportProviderConfig,
+	previewProviderConfigImport,
+} from "../models/provider-config-transfer-service.js";
+import { testProviderModel } from "../models/test-model.js";
 
 export function readSettings(): Record<string, unknown> {
 	return readAgentSettingsDocument();
@@ -81,6 +92,7 @@ export function registerSettingsIpc(): () => void {
 	});
 
 	// Magpie 这类外部程序会直接改 models.json，盯住它，免得要重启才看得到。
+	const stopPresetAutoSync = startPresetModelsAutoSync();
 	const stopModelsConfigWatcher = startModelsConfigWatcher();
 	// Magpie 改为在其 Agents 页接入:旧版在 Centfox 里启用的条目升级后删掉,界面加载好后领取提示弹一次。
 	startLegacyMagpieMigration();
@@ -112,6 +124,7 @@ export function registerSettingsIpc(): () => void {
 	});
 
 	return () => {
+		stopPresetAutoSync();
 		stopModelsConfigWatcher();
 		ipcMain.removeHandler("centfox:settings:get-server-url");
 		ipcMain.removeHandler("centfox:settings:get-site-url");

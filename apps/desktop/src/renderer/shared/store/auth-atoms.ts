@@ -19,6 +19,8 @@ localStorage.removeItem("centfox-refresh-token");
 
 export const authTokenAtom = atom<string | null>(null);
 export const authUserAtom = atom<AuthUser | null>(null);
+/** lite 版无云端账号：恒未登录（上游新代码以此判断云端功能可用性）。 */
+export const authSignedInAtom = atom<boolean>(false);
 export const loginPopoverOpenAtom = atom<boolean>(false);
 
 /**
@@ -40,6 +42,7 @@ export const cloudLogoutAtom = atom(null, (get, set) => {
 		.finally(() => window.centfox.settings.setServerRefreshToken(undefined));
 	set(authTokenAtom, null);
 	set(authUserAtom, null);
+	set(authSignedInAtom, false);
 	void window.centfox.settings.setServerToken(undefined);
 	set(remoteProvidersAtom, {});
 	get(sseClientAtom).disconnect();
