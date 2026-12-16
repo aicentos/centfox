@@ -2,25 +2,35 @@ import { useEffect, useState } from "react";
 
 import { DESKTOP_DOWNLOAD_BASE, resolveDownloadTarget, type DownloadTarget } from "../lib/download-target";
 import { resolveMobileInstall, resolveMobilePlatform } from "../lib/mobile-install";
+import {
+	fallbackReleases,
+	fetchLatestVersion,
+	fetchReleaseHistoryResult,
+	RELEASES_PAGE_URL,
+	type ReleaseAsset,
+	type ReleaseInfo,
+} from "../lib/release-info";
 import { Icon } from "../app/ui";
 import { type LocalizedText, useLang } from "../app/lang";
 
-// R2 上的安装包以文件名区分版本，上传完成后再更新这里。
+// 构建时版本只作首屏与离线回退；页面打开后从更新源 latest 清单实时同步。
 export const DOWNLOAD_VERSION = "0.1.6";
 
 /** 产物标签里只有「平台 / 架构 / 格式」这类专有名词，中英一致，只有少数带说明的才需要译。 */
-const OTHERS: { label: LocalizedText; href: string; rec?: boolean }[] = [
-	{ label: { zh: "macOS Apple Silicon · DMG", en: "macOS Apple Silicon · DMG" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${DOWNLOAD_VERSION}-arm64.dmg`, rec: true },
-	{ label: { zh: "macOS Apple Silicon · ZIP", en: "macOS Apple Silicon · ZIP" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${DOWNLOAD_VERSION}-arm64-mac.zip` },
-	{ label: { zh: "macOS Intel · DMG", en: "macOS Intel · DMG" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${DOWNLOAD_VERSION}.dmg` },
-	{ label: { zh: "macOS Intel · ZIP", en: "macOS Intel · ZIP" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${DOWNLOAD_VERSION}-mac.zip` },
-	{ label: { zh: "Windows x64 · Inno Setup", en: "Windows x64 · Inno Setup" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${DOWNLOAD_VERSION}-win-x64.exe`, rec: true },
-	{ label: { zh: "Windows x64 · MSI", en: "Windows x64 · MSI" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${DOWNLOAD_VERSION}-win-x64.msi` },
-	{ label: { zh: "Windows x64 · ZIP", en: "Windows x64 · ZIP" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${DOWNLOAD_VERSION}-win-x64.zip` },
-	{ label: { zh: "Linux x64 · AppImage", en: "Linux x64 · AppImage" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${DOWNLOAD_VERSION}.AppImage`, rec: true },
-	{ label: { zh: "Linux x64 · DEB", en: "Linux x64 · DEB" }, href: `${DESKTOP_DOWNLOAD_BASE}/centfox_${DOWNLOAD_VERSION}_amd64.deb` },
-	{ label: { zh: "Linux x64 · RPM", en: "Linux x64 · RPM" }, href: `${DESKTOP_DOWNLOAD_BASE}/centfox-${DOWNLOAD_VERSION}.x86_64.rpm` },
-];
+function buildOthers(version: string): { label: LocalizedText; href: string; rec?: boolean }[] {
+	return [
+		{ label: { zh: "macOS Apple Silicon · DMG", en: "macOS Apple Silicon · DMG" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${version}-arm64.dmg`, rec: true },
+		{ label: { zh: "macOS Apple Silicon · ZIP", en: "macOS Apple Silicon · ZIP" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${version}-arm64-mac.zip` },
+		{ label: { zh: "macOS Intel · DMG", en: "macOS Intel · DMG" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${version}.dmg` },
+		{ label: { zh: "macOS Intel · ZIP", en: "macOS Intel · ZIP" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${version}-mac.zip` },
+		{ label: { zh: "Windows x64 · Inno Setup", en: "Windows x64 · Inno Setup" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${version}-win-x64.exe`, rec: true },
+		{ label: { zh: "Windows x64 · MSI", en: "Windows x64 · MSI" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${version}-win-x64.msi` },
+		{ label: { zh: "Windows x64 · ZIP", en: "Windows x64 · ZIP" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${version}-win-x64.zip` },
+		{ label: { zh: "Linux x64 · AppImage", en: "Linux x64 · AppImage" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${version}.AppImage`, rec: true },
+		{ label: { zh: "Linux x64 · DEB", en: "Linux x64 · DEB" }, href: `${DESKTOP_DOWNLOAD_BASE}/centfox_${version}_amd64.deb` },
+		{ label: { zh: "Linux x64 · RPM", en: "Linux x64 · RPM" }, href: `${DESKTOP_DOWNLOAD_BASE}/centfox-${version}.x86_64.rpm` },
+	];
+}
 
 type UserAgentData = { getHighEntropyValues?: (hints: readonly string[]) => Promise<{ architecture?: string }> };
 
@@ -29,12 +39,10 @@ function uaData(): UserAgentData | undefined {
 }
 
 /** 按设备给出推荐产物；Chromium 能报真实架构，拿不到时先按 Apple 芯片落地。 */
-function useDownloadTarget(): DownloadTarget {
+function useDownloadTarget(version: string): DownloadTarget {
 	const userAgent = navigator.userAgent;
 	const canReadArch = typeof uaData()?.getHighEntropyValues === "function";
-	const [target, setTarget] = useState<DownloadTarget>(() =>
-		resolveDownloadTarget({ userAgent }, { version: DOWNLOAD_VERSION, intelHint: !canReadArch }),
-	);
+	const [architectureHint, setArchitectureHint] = useState<string | undefined>(undefined);
 
 	useEffect(() => {
 		if (!canReadArch) return;
@@ -42,22 +50,25 @@ function useDownloadTarget(): DownloadTarget {
 		uaData()
 			?.getHighEntropyValues?.(["architecture"])
 			.then((values) => {
-				if (!alive) return;
-				setTarget(resolveDownloadTarget({ userAgent, architectureHint: values?.architecture }, { version: DOWNLOAD_VERSION }));
+				if (alive) setArchitectureHint(values?.architecture);
 			})
 			.catch(() => undefined);
 		return () => {
 			alive = false;
 		};
-	}, [canReadArch, userAgent]);
+	}, [canReadArch]);
 
-	return target;
+	return resolveDownloadTarget(
+		{ userAgent, architectureHint },
+		{ version, intelHint: !canReadArch && architectureHint === undefined },
+	);
 }
 
-function Hero() {
+function Hero({ version }: { version: string }) {
 	const { lang } = useLang();
 	const zh = lang === "zh";
-	const target = useDownloadTarget();
+	const target = useDownloadTarget(version);
+	const others = buildOthers(version);
 	const [othersOpen, setOthersOpen] = useState(false);
 
 	// 下载目标文案随语言切换：lib 里的标签是中文的，英文时在这里覆盖。
@@ -75,7 +86,7 @@ function Hero() {
 				<div className="installer-art" aria-hidden="true">
 					<img src="/banner-rounded.png" width="128" height="128" alt="" />
 				</div>
-				<p className="fox-label">Centfox <span>/</span> v{DOWNLOAD_VERSION}</p>
+				<p className="fox-label">Centfox <span>/</span> v{version}</p>
 				<h1 className="dl-hero__title reveal">{zh ? "下载" : "Download"}</h1>
 				<p className="dl-hero__sub reveal">
 					{zh
@@ -113,7 +124,7 @@ function Hero() {
 					</button>
 					<div className={othersOpen ? "dl__others is-open" : "dl__others"} id="dlOthers">
 						<ul className="dl__others-list">
-							{OTHERS.map((item) => (
+							{others.map((item) => (
 								<li key={item.href}>
 									<a className="dl__others-item" href={item.href} target="_blank" rel="noopener noreferrer">
 										<span>
@@ -220,15 +231,180 @@ function Mobile() {
 	);
 }
 
+const INSTALLER_PATTERN = /\.(?:dmg|zip|exe|msi|appimage|deb|rpm|apk|ipa)$/i;
+
+function assetOrder(name: string): number {
+	const lower = name.toLowerCase();
+	if (lower.includes("arm64") && lower.endsWith(".dmg")) return 0;
+	if (lower.includes("arm64") && lower.endsWith(".zip")) return 1;
+	if (lower.endsWith(".dmg")) return 2;
+	if (lower.includes("-mac.zip")) return 3;
+	if (lower.endsWith(".exe")) return 4;
+	if (lower.endsWith(".msi")) return 5;
+	if (lower.includes("win") && lower.endsWith(".zip")) return 6;
+	if (lower.endsWith(".appimage")) return 7;
+	if (lower.endsWith(".deb")) return 8;
+	if (lower.endsWith(".rpm")) return 9;
+	if (lower.endsWith(".apk")) return 10;
+	if (lower.endsWith(".ipa")) return 11;
+	return 12;
+}
+
+function assetLabel(asset: ReleaseAsset): string {
+	const name = asset.name;
+	const lower = name.toLowerCase();
+	if (lower.includes("arm64") && lower.endsWith(".dmg")) return "macOS Apple Silicon · DMG";
+	if (lower.includes("arm64") && lower.endsWith(".zip")) return "macOS Apple Silicon · ZIP";
+	if (lower.endsWith(".dmg")) return "macOS Intel · DMG";
+	if (lower.includes("-mac.zip")) return "macOS Intel · ZIP";
+	if (lower.endsWith(".exe")) return "Windows x64 · Inno Setup";
+	if (lower.endsWith(".msi")) return "Windows x64 · MSI";
+	if (lower.includes("win") && lower.endsWith(".zip")) return "Windows x64 · ZIP";
+	if (lower.endsWith(".appimage")) return "Linux x64 · AppImage";
+	if (lower.endsWith(".deb")) return "Linux x64 · DEB";
+	if (lower.endsWith(".rpm")) return "Linux x64 · RPM";
+	if (lower.endsWith(".apk")) return "Android · APK";
+	if (lower.endsWith(".ipa")) return "iOS · IPA";
+	return name;
+}
+
+function formatAssetSize(size: number | undefined): string | undefined {
+	if (size === undefined) return undefined;
+	if (size < 1024) return `${size} B`;
+	const units = ["KB", "MB", "GB"] as const;
+	let value = size / 1024;
+	for (const unit of units) {
+		if (value < 1024 || unit === "GB") return `${value >= 100 ? value.toFixed(0) : value.toFixed(1)} ${unit}`;
+		value /= 1024;
+	}
+	return undefined;
+}
+
+function installerAssets(release: ReleaseInfo): ReleaseAsset[] {
+	return release.assets
+		.filter((asset) => INSTALLER_PATTERN.test(asset.name))
+		.sort((a, b) => assetOrder(a.name) - assetOrder(b.name) || a.name.localeCompare(b.name));
+}
+
+function History({ currentVersion }: { currentVersion: string }) {
+	const { lang } = useLang();
+	const zh = lang === "zh";
+	const [releases, setReleases] = useState<ReleaseInfo[]>(() => fallbackReleases(currentVersion));
+	const [remoteLoaded, setRemoteLoaded] = useState(false);
+
+	useEffect(() => {
+		const controller = new AbortController();
+		fetchReleaseHistoryResult(currentVersion, { signal: controller.signal }).then((history) => {
+			if (controller.signal.aborted) return;
+			setReleases(history.releases);
+			setRemoteLoaded(history.remote);
+		});
+		return () => controller.abort();
+		// currentVersion 只用于首屏回退；实时版本随后变化时由下面的回退同步处理。
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, []);
+
+	useEffect(() => {
+		if (!remoteLoaded) setReleases(fallbackReleases(currentVersion));
+	}, [currentVersion, remoteLoaded]);
+
+	return (
+		<section className="band band--tight" id="dlHistory">
+			<div className="wrap">
+				<header className="section-head reveal">
+					<p className="eyebrow">{zh ? "历史版本" : "Previous versions"}</p>
+					<h2 className="display display--sm">{zh ? "需要旧版本时，在这里下载" : "Download an earlier release"}</h2>
+					<p className="lede">
+						{zh
+							? "展开任一版本，即可下载对应平台的安装包。历史版本不再获得更新，建议优先使用当前版本。"
+							: "Expand any release to download its platform installers. Older releases no longer receive updates, so the current version is recommended."}
+					</p>
+				</header>
+
+				<div className="dl-history__list reveal">
+					{releases.map((release, index) => {
+						const assets = installerAssets(release);
+						const published = release.publishedAt
+							? new Intl.DateTimeFormat(zh ? "zh-CN" : "en-US", { dateStyle: "medium" }).format(
+									new Date(release.publishedAt),
+								)
+							: undefined;
+						return (
+							<details className="dl-history__release" key={release.version} open={index === 0}>
+								<summary className="dl-history__summary">
+									<span className="dl-history__version">v{release.version}</span>
+									{release.version === currentVersion ? (
+										<span className="dl-rec">{zh ? "当前版本" : "Current"}</span>
+									) : null}
+									<span className="dl-history__meta">
+										{published ? <span>{published}</span> : null}
+										<span>
+											{zh ? `${assets.length} 个安装包` : `${assets.length} installers`}
+										</span>
+									</span>
+									<Icon.Chevron className="ico-chevron" />
+								</summary>
+								{assets.length > 0 ? (
+									<ul className="dl-history__assets">
+										{assets.map((asset) => {
+											const size = formatAssetSize(asset.size);
+											return (
+												<li key={`${asset.name}-${asset.url}`}>
+													<a className="dl-history__asset" href={asset.url} target="_blank" rel="noopener noreferrer">
+														<span className="dl-history__asset-main">
+															<span>{assetLabel(asset)}</span>
+															<small>{asset.name}</small>
+														</span>
+														{size ? <span className="dl-history__size">{size}</span> : null}
+													</a>
+												</li>
+											);
+										})}
+									</ul>
+								) : (
+									<p className="dl-history__empty">
+										{zh ? "该版本暂未列出安装包，" : "No installers are listed for this release. "}
+										<a href={release.htmlUrl} target="_blank" rel="noopener noreferrer">
+											{zh ? "在 GitHub 查看" : "View it on GitHub"}
+										</a>
+										{zh ? "。" : "."}
+									</p>
+								)}
+							</details>
+						);
+					})}
+				</div>
+
+				<p className="dl-history__all">
+					<a href={RELEASES_PAGE_URL} target="_blank" rel="noopener noreferrer">
+						{zh ? "在 GitHub 查看全部版本与发布说明" : "See all releases and notes on GitHub"}
+					</a>
+				</p>
+			</div>
+		</section>
+	);
+}
+
 export function DownloadPage() {
 	const { lang } = useLang();
 	const zh = lang === "zh";
+	const [version, setVersion] = useState(DOWNLOAD_VERSION);
+
+	useEffect(() => {
+		const controller = new AbortController();
+		fetchLatestVersion(DOWNLOAD_VERSION, { signal: controller.signal }).then((latest) => {
+			if (!controller.signal.aborted) setVersion(latest);
+		});
+		return () => controller.abort();
+	}, []);
 
 	return (
 		<>
-			<Hero />
+			<Hero version={version} />
 
 			<Mobile />
+
+			<History currentVersion={version} />
 
 			<section className="band band--tight">
 				<div className="wrap">
@@ -266,7 +442,7 @@ export function DownloadPage() {
 							<h3 className="dl-faq__title">{zh ? "版本从哪来" : "Where builds come from"}</h3>
 							<dl className="dl-faq__list">
 								<div>
-									<dt>{zh ? `当前 v${DOWNLOAD_VERSION}` : `Current v${DOWNLOAD_VERSION}`}</dt>
+									<dt>{zh ? `当前 v${version}` : `Current v${version}`}</dt>
 									<dd>{zh ? "请从本页下载适合你系统的安装包。" : "Choose the installer for your system on this page."}</dd>
 								</div>
 							</dl>
