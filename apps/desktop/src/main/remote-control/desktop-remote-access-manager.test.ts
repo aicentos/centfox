@@ -210,8 +210,6 @@ function harness(
 		manager.reconnectRelays();
 		expect(relayLinks[0]?.reconnects).toBe(1);
 		await manager.shutdown();
-<<<<<<< HEAD
-=======
 		expect(manager.getState().relayConflict).toBeUndefined();
 	});
 

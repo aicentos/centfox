@@ -64,8 +64,6 @@ describe("RuntimeContextUsageTracker", () => {
 		expect(tracker.readUsage(100).tokens).toBe(80);
 	});
 
-<<<<<<< HEAD
-=======
 	it("drops the composition report once a compaction lands in the document", () => {
 		const tracker = new RuntimeContextUsageTracker({ estimateDocumentTokens: () => 0 });
 		let document = createEmptyConversationDocument({ sessionId: "session-1", createdAt: 0 });

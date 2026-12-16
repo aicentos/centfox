@@ -1143,8 +1143,6 @@ describe("AgentCoreTurnEngine", () => {
 		]);
 	});
 
-<<<<<<< HEAD
-=======
 	it("advances the frame's user input revision only for messages the user sent", async () => {
 		const queue = new SessionInputQueue();
 		const revisions: unknown[] = [];
