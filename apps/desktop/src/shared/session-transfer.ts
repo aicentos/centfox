@@ -276,7 +276,8 @@ export function renderSessionMarkdown(file: SessionExportFile): string {
 			lines.push(`## Assistant${when}`, "");
 			for (const block of message.content) {
 				if (block.type === "text") lines.push(block.text, "");
-				else if (block.type === "thinking") lines.push("<details><summary>Thinking</summary>", "", block.thinking, "", "</details>", "");
+				else if (block.type === "thinking")
+					lines.push("<details><summary>Thinking</summary>", "", block.thinking, "", "</details>", "");
 				else if (block.type === "toolCall") {
 					lines.push(`**Tool call: ${block.name}**`, "", "```json", safeJson(block.arguments), "```", "");
 				} else lines.push("[image]", "");

@@ -19,8 +19,7 @@ vi.mock("../../config/desktop-config-store.js", () => ({
 		return join(state.home, "conversation", ".centfox", "sessions");
 	},
 	readConfigSync: () => ({ projects: [], archivedProjects: [] }),
-	updateDesktopConfig: async (update: (c: unknown) => unknown) =>
-		update({ projects: [], archivedProjects: [] }),
+	updateDesktopConfig: async (update: (c: unknown) => unknown) => update({ projects: [], archivedProjects: [] }),
 }));
 vi.mock("../session-catalog-roots.js", () => ({
 	resolveDesktopRuntimeSessionRoots: () => [

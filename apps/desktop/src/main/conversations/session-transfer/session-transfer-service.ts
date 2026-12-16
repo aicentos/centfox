@@ -12,15 +12,15 @@ import {
 import { dialog } from "electron";
 import {
 	buildSessionExportFile,
-	isRecord,
-	normalizeTransferMessage,
-	parseSessionExportFile,
-	renderSessionMarkdown,
 	type ExternalSessionImportItemResult,
 	type ExternalSessionImportResult,
 	type ExternalSessionMeta,
 	type ExternalSessionPreview,
 	type ExternalSessionSource,
+	isRecord,
+	normalizeTransferMessage,
+	parseSessionExportFile,
+	renderSessionMarkdown,
 	type SessionExportFormat,
 	type SessionExportResult,
 	type SessionFileImportResult,
@@ -39,8 +39,8 @@ import { parseExternalSessionLines } from "./external-session-parser.js";
 import {
 	assertExternalSessionPath,
 	defaultExternalSessionRoots,
-	scanExternalSessions,
 	type ExternalSessionRoots,
+	scanExternalSessions,
 } from "./external-session-scanner.js";
 
 const log = getAppLogger("session-transfer");
@@ -436,9 +436,7 @@ async function assertOwnSessionPath(sessionPath: string): Promise<string> {
 
 async function ensureProjectRegistered(projectDir: string): Promise<void> {
 	const config = readConfigSync();
-	const known = [...config.projects, ...config.archivedProjects].some(
-		(entry) => resolve(entry.path) === projectDir,
-	);
+	const known = [...config.projects, ...config.archivedProjects].some((entry) => resolve(entry.path) === projectDir);
 	if (known) return;
 	await updateDesktopConfig((current) => {
 		if ([...current.projects, ...current.archivedProjects].some((entry) => resolve(entry.path) === projectDir)) {
@@ -487,9 +485,7 @@ async function defaultChooseSavePath(defaultName: string, format: SessionExportF
 		title: "Export Session",
 		defaultPath: defaultName,
 		filters:
-			format === "markdown"
-				? [{ name: "Markdown", extensions: ["md"] }]
-				: [{ name: "JSON", extensions: ["json"] }],
+			format === "markdown" ? [{ name: "Markdown", extensions: ["md"] }] : [{ name: "JSON", extensions: ["json"] }],
 	});
 	return result.canceled || !result.filePath ? null : result.filePath;
 }

@@ -55,9 +55,10 @@ describe("session export file", () => {
 			ok: false,
 			code: "invalid-format",
 		});
-		expect(
-			parseSessionExportFile(JSON.stringify({ format: "centfox-session", version: 99, messages })),
-		).toEqual({ ok: false, code: "unsupported-version" });
+		expect(parseSessionExportFile(JSON.stringify({ format: "centfox-session", version: 99, messages }))).toEqual({
+			ok: false,
+			code: "unsupported-version",
+		});
 		expect(parseSessionExportFile(JSON.stringify({ format: "centfox-session", version: 1, messages: [] }))).toEqual({
 			ok: false,
 			code: "empty",

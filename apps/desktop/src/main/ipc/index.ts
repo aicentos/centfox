@@ -39,6 +39,7 @@ import { registerRuntimeConfigurationIpc } from "./runtime-configuration.js";
 import { registerRuntimesIpc } from "./runtimes.js";
 import { registerSessionIpc } from "./session.js";
 import { registerSessionPinsIpc } from "./session-pins.js";
+import { registerSessionTransferIpc } from "./session-transfer.js";
 import { registerSettingsIpc } from "./settings.js";
 import { registerSkillsIpc } from "./skills.js";
 import { registerSpacesIpc } from "./spaces.js";
@@ -100,6 +101,7 @@ interface IpcTeardown {
 	teardownOnboarding: () => void;
 	teardownRemotePairing: () => void;
 	teardownStorage: () => void;
+	teardownSessionTransfer: () => void;
 }
 
 export function registerAllIpc(
@@ -159,6 +161,7 @@ export function registerAllIpc(
 		teardownOnboarding: registerOnboardingIpc(),
 		teardownRemotePairing: registerRemotePairingIpc(options.remoteAccessManager),
 		teardownStorage: registerStorageIpc(),
+		teardownSessionTransfer: registerSessionTransferIpc(),
 	};
 }
 
@@ -210,6 +213,7 @@ export function teardownAllIpc(teardown: IpcTeardown): void {
 	teardown.teardownOnboarding();
 	teardown.teardownRemotePairing();
 	teardown.teardownStorage();
+	teardown.teardownSessionTransfer();
 }
 
 export { registerBatchTasksIpc } from "./batch-tasks.js";

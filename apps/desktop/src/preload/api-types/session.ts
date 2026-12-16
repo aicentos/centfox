@@ -38,6 +38,15 @@ import type {
 import type { DesktopMcpTask, DesktopMcpTasksChangedEvent } from "../../shared/mcp-task.js";
 import type { DesktopSessionHistoryInfo } from "../../shared/session-access.js";
 import type { DesktopSessionSearchEvent, DesktopSessionSearchRequest } from "../../shared/session-search.js";
+import type {
+	ExternalSessionImportResult,
+	ExternalSessionMeta,
+	ExternalSessionPreview,
+	ExternalSessionSource,
+	SessionExportFormat,
+	SessionExportResult,
+	SessionFileImportResult,
+} from "../../shared/session-transfer.js";
 
 export type {
 	DesktopMcpAppAttachment,
@@ -60,6 +69,15 @@ export type {
 	DesktopSessionSearchResult,
 	DesktopSessionSearchSourceKind,
 } from "../../shared/session-search.js";
+export type {
+	ExternalSessionImportResult,
+	ExternalSessionMeta,
+	ExternalSessionPreview,
+	ExternalSessionSource,
+	SessionExportFormat,
+	SessionExportResult,
+	SessionFileImportResult,
+} from "../../shared/session-transfer.js";
 
 /**
  * 工作模式 id（agent_mode 轴）。会话创建时固化，会话内不可变。
@@ -343,4 +361,14 @@ export interface DesktopSessionApi {
 	 * function — caller MUST call it on unmount to release the fs.watch.
 	 */
 	subscribeViewer(path: string, handler: (delta: HistoryDelta) => void): Promise<() => void>;
+	/** 扫描本机 Claude Code / Codex 会话（只读），返回可导入列表。 */
+	scanExternalSessions(): Promise<ExternalSessionMeta[]>;
+	previewExternalSession(source: ExternalSessionSource, sourcePath: string): Promise<ExternalSessionPreview>;
+	importExternalSessions(
+		items: readonly { source: ExternalSessionSource; sourcePath: string }[],
+	): Promise<ExternalSessionImportResult>;
+	/** 导出自有会话为 Markdown/JSON（系统保存对话框）；取消返回 null。 */
+	exportSession(sessionPath: string, format: SessionExportFormat): Promise<SessionExportResult | null>;
+	/** 导入 Centfox 导出的会话 JSON（系统打开对话框）；取消返回 null。 */
+	importSessionFile(): Promise<SessionFileImportResult | null>;
 }
