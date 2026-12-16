@@ -558,3 +558,10 @@
 	height: 0.72rem;
 	border: 1px solid var(--centfox-coral);
 }
+
+/* 顶栏链接（下载客户端 / 官网）不换行、不被搜索框挤压 */
+#nd-nav a,
+#nd-subnav a {
+	white-space: nowrap;
+	flex-shrink: 0;
+}
