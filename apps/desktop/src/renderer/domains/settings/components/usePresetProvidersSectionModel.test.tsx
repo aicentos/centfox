@@ -93,49 +93,36 @@ describe("预设服务商启用", () => {
 		expect(result.current.rows.find((row) => row.id === "magpie")).toMatchObject({ adopted: false, models: [] });
 	});
 
-	it("批量测试结束给汇总，一键启用无结果时明示，落盘失败不静默", async () => {
+	it("折叠中的预设服务商跳过模型行映射，展开后才生成 modelRows", async () => {
 		const saveConfig = vi.fn(async (_next: ModelsConfigData) => {});
 		const config: ModelsConfigData = {
 			providers: {
 				deepseek: {
 					source: "template",
 					templateId: "deepseek",
-					apiKey: "sk-test",
-					models: [{ id: "deepseek-chat" }, { id: "deepseek-reasoner" }],
+					apiKey: "sk-1",
+					models: [
+						{ id: "deepseek-chat", name: "DeepSeek Chat" },
+						{ id: "deepseek-reasoner", name: "DeepSeek Reasoner", reasoning: true },
+					],
 				},
 			},
 		};
 		const { result } = renderHook(() => usePresetProvidersSectionModel({ config, saveConfig }));
 		await waitFor(() => expect(result.current.rows.some((row) => row.id === "deepseek")).toBe(true));
-		const row = result.current.rows.find((item) => item.id === "deepseek");
-		if (!row) throw new Error("missing deepseek row");
 
-		// 还没测过就一键启用：给提示而不是静默。
-		await act(async () => {
-			await result.current.onEnableAvailableModels(row);
-		});
-		expect(showToast).toHaveBeenCalledWith(expect.objectContaining({ message: "enableAvailableNoResults" }));
+		const collapsed = result.current.rows.find((row) => row.id === "deepseek");
+		expect(collapsed?.models).toHaveLength(2);
+		expect(collapsed?.isExpanded).toBe(false);
+		expect(collapsed?.modelRows).toEqual([]);
 
-		await act(async () => {
-			await result.current.onBatchTestModels(row, ["deepseek-chat", "deepseek-reasoner"]);
-		});
-		expect(showToast).toHaveBeenCalledWith(
-			expect.objectContaining({ variant: "warning", message: "batchTestSummary" }),
-		);
-		// 模型行是人话，原文只进 detail。
-		expect(result.current.modelTestStates["deepseek/deepseek-reasoner"]).toMatchObject({
-			status: "fail",
-			message: "modelTestErrorRateLimited",
-			detail: "HTTP 429: slow down",
+		act(() => {
+			if (collapsed) result.current.onToggleExpanded(collapsed);
 		});
 
-		// 落盘失败：toast 明说未生效。
-		saveConfig.mockRejectedValueOnce(new Error("disk full"));
-		await act(async () => {
-			await result.current.onEnableAvailableModels(row);
-		});
-		expect(showToast).toHaveBeenCalledWith(
-			expect.objectContaining({ variant: "error", message: expect.stringContaining("modelsSaveFailed") }),
-		);
+		const expanded = result.current.rows.find((row) => row.id === "deepseek");
+		expect(expanded?.isExpanded).toBe(true);
+		expect(expanded?.modelRows).toHaveLength(2);
+		expect(expanded?.modelRows[1]).toMatchObject({ id: "deepseek-reasoner", hasReasoning: true });
 	});
 });

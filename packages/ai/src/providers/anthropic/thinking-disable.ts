@@ -1,9 +1,8 @@
 /**
- * Known adaptive-generation Claude models never receive `{ type: "disabled" }` in the first place
- * (request.ts sends adaptive at low effort instead). This set is the fallback for models outside
- * that recognition — a newer or relay-renamed ID that still rejects `disabled` and accepts only
- * adaptive thinking or no `thinking` field: it joins the set the first time it rejects `disabled`,
- * the request is resent without the field, and later requests omit it directly.
+ * Claude 4.6 thinks adaptively when `thinking` is omitted, so turning thinking off needs an explicit
+ * `{ type: "disabled" }`. Later models such as claude-opus-5-5 reject that value and accept only
+ * adaptive thinking or no `thinking` field. No version boundary is published, so a model joins this
+ * set the first time it rejects `disabled`, and later requests to it omit the field instead.
  */
 const modelsRejectingDisabledThinking = new Set<string>();
 
@@ -16,10 +15,5 @@ export function rememberDisabledThinkingRejected(modelId: string): void {
 }
 
 export function isDisabledThinkingRejection(error: unknown): boolean {
-	// Relays phrase the same rejection two ways: "requires adaptive thinking" and
-	// `"thinking.type.disabled" is not supported for this model` (sometimes wrapped as HTTP 429).
-	return (
-		error instanceof Error &&
-		/requires adaptive thinking|thinking\.type\.disabled\W{0,3}is not supported/i.test(error.message)
-	);
+	return error instanceof Error && /requires adaptive thinking/i.test(error.message);
 }

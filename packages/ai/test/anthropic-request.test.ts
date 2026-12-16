@@ -78,43 +78,27 @@ describe("Anthropic request parameters", () => {
 		expect(params.output_config).toEqual({ effort: "high" });
 	});
 
-	it("maps thinking off to adaptive low effort for adaptive-generation models", () => {
+	it("uses adaptive thinking for a proxied Claude 4.6+ model not marked as reasoning", () => {
 		const params = buildAnthropicParams(
-			{ ...model, id: "claude-opus-5-5", baseUrl: "https://aicentos.com" },
+			{ ...model, id: "claude-opus-5-5", reasoning: false, baseUrl: "https://proxy.example.com/v1" },
 			context,
 			false,
-			{
-				thinkingEnabled: false,
-			},
+			{ thinkingEnabled: true, effort: "high" },
 		);
 
 		expect(params.thinking).toEqual({ type: "adaptive" });
-		expect(params.output_config).toEqual({ effort: "low" });
+		expect(params.output_config).toEqual({ effort: "high" });
 	});
 
-	it("keeps thinking disabled for older Claude models behind a relay", () => {
+	it("keeps a token budget for a proxied older model not marked as reasoning", () => {
 		const params = buildAnthropicParams(
-			{ ...model, id: "claude-sonnet-4-5", baseUrl: "https://aicentos.com" },
+			{ ...model, id: "claude-sonnet-4-5", reasoning: false, baseUrl: "https://proxy.example.com/v1" },
 			context,
 			false,
-			{ thinkingEnabled: false },
+			{ thinkingEnabled: true, thinkingBudgetTokens: 2048 },
 		);
 
-		expect(params.thinking).toEqual({ type: "disabled" });
-		expect(params.output_config).toBeUndefined();
-	});
-
-	it("keeps thinking disabled for non-Claude models behind a relay", () => {
-		const params = buildAnthropicParams(
-			{ ...model, id: "glm-4-6", baseUrl: "https://aicentos.com" },
-			context,
-			false,
-			{
-				thinkingEnabled: false,
-			},
-		);
-
-		expect(params.thinking).toEqual({ type: "disabled" });
+		expect(params.thinking).toEqual({ type: "enabled", budget_tokens: 2048 });
 	});
 
 	it("uses a token budget for older reasoning models", () => {

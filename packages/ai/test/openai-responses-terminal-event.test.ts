@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { Context, Model, ModelStreamResponse } from "../src/index.js";
 import { openAICodexResponsesAdapter } from "../src/providers/openai-codex/adapter.js";
 import { openAIResponsesAdapter } from "../src/providers/openai-responses/adapter.js";
@@ -8,11 +8,9 @@ import {
 	type SseRecord,
 } from "../src/testing/provider-test-transport.js";
 
-const model: Model<"openai-responses"> = {
+const baseModel: Omit<Model<"openai-codex-responses">, "api" | "provider"> = {
 	id: "relay-reasoner",
 	name: "Relay Reasoner",
-	api: "openai-responses",
-	provider: "relay",
 	baseUrl: "https://relay.test/v1",
 	reasoning: false,
 	input: ["text"],
@@ -21,17 +19,12 @@ const model: Model<"openai-responses"> = {
 	maxTokens: 8_192,
 };
 
+const model: Model<"openai-responses"> = { ...baseModel, api: "openai-responses", provider: "relay" };
+
 const codexModel: Model<"openai-codex-responses"> = {
-	id: model.id,
-	name: model.name,
+	...baseModel,
 	api: "openai-codex-responses",
 	provider: "openai-codex",
-	baseUrl: model.baseUrl,
-	reasoning: model.reasoning,
-	input: model.input,
-	cost: model.cost,
-	contextWindow: model.contextWindow,
-	maxTokens: model.maxTokens,
 };
 
 const context: Context = { messages: [{ role: "user", content: "Hello", timestamp: 1 }] };
@@ -81,7 +74,7 @@ describe("OpenAI Responses terminal event", () => {
 	});
 
 	it("finishes a Codex SSE reply on response.completed and cancels the open body", async () => {
-		const cancel = vi.fn();
+		let bodyCancelled = false;
 		const encoder = new TextEncoder();
 		const body = new ReadableStream<Uint8Array>({
 			start(controller) {
@@ -89,7 +82,9 @@ describe("OpenAI Responses terminal event", () => {
 					controller.enqueue(encoder.encode(`data: ${JSON.stringify(event.data)}\n\n`));
 				}
 			},
-			cancel,
+			cancel() {
+				bodyCancelled = true;
+			},
 		});
 		const transport = createProviderTestTransport([new Response(body)]);
 
@@ -100,7 +95,7 @@ describe("OpenAI Responses terminal event", () => {
 		});
 
 		await expect(settle(response)).resolves.toMatchObject(finishedMessage);
-		expect(cancel).toHaveBeenCalledOnce();
+		expect(bodyCancelled).toBe(true);
 	});
 });
 

@@ -26,6 +26,14 @@ const bedrockModel: Model<"bedrock-converse-stream"> = {
 	reasoning: true,
 };
 
+type AnthropicSimpleRequest = Parameters<NonNullable<typeof anthropicAdapter.streamSimple>>[0];
+
+function streamAnthropicSimple(request: AnthropicSimpleRequest): Promise<ModelStreamResponse> {
+	const streamSimple = anthropicAdapter.streamSimple;
+	if (!streamSimple) throw new Error("anthropic adapter must implement streamSimple");
+	return streamSimple.call(anthropicAdapter, request);
+}
+
 describe("Anthropic native adapter", () => {
 	it("streams thinking, text, tools, signatures, cache usage, and a native terminal result", async () => {
 		const transport = createProviderTestTransport([anthropicSse(anthropicSuccessfulRecords())]);
@@ -104,11 +112,8 @@ describe("Anthropic native adapter", () => {
 		);
 	});
 
-	// Known adaptive-generation Claude IDs get adaptive + low effort up front and never send
-	// disabled; this fallback covers models outside that recognition (newer or relay-renamed IDs),
-	// hence the non-Claude-shaped IDs below.
 	it("drops thinking and remembers the model when it rejects disabled thinking", async () => {
-		const model = { ...anthropicModel, id: "relay-model-rejects-disabled", reasoning: true };
+		const model = { ...anthropicModel, id: "claude-opus-5-5-rejects-disabled", reasoning: true };
 		const rejection = errorResponse(400, {
 			type: "error",
 			error: {
@@ -121,8 +126,7 @@ describe("Anthropic native adapter", () => {
 			anthropicSse(anthropicSuccessfulRecords()),
 			anthropicSse(anthropicSuccessfulRecords()),
 		]);
-		const call = () =>
-			anthropicAdapter.streamSimple!({ model, context, options: { apiKey: "test", fetch: transport.fetch } });
+		const call = () => streamAnthropicSimple({ model, context, options: { apiKey: "test", fetch: transport.fetch } });
 
 		const first = await collectNative(await call());
 		const second = await collectNative(await call());
@@ -133,37 +137,14 @@ describe("Anthropic native adapter", () => {
 		expect(thinking).toEqual([{ type: "disabled" }, undefined, undefined]);
 	});
 
-	it("also drops thinking when a relay phrases the rejection as disabled not supported", async () => {
-		const model = { ...anthropicModel, id: "relay-model-disabled-unsupported", reasoning: true };
-		const transport = createProviderTestTransport([
-			errorResponse(429, {
-				type: "error",
-				error: {
-					type: "invalid_request_error",
-					message:
-						'"thinking.type.disabled" is not supported for this model. Use "thinking.type.adaptive" and "output_config.effort" to control thinking behavior.',
-				},
-			}),
-			anthropicSse(anthropicSuccessfulRecords()),
-		]);
-
-		const result = await collectNative(
-			await anthropicAdapter.streamSimple!({ model, context, options: { apiKey: "test", fetch: transport.fetch } }),
-		);
-
-		expect(result.result.stopReason).toBe("toolUse");
-		const thinking = transport.requests.map((request) => JSON.parse(request.body ?? "{}").thinking);
-		expect(thinking).toEqual([{ type: "disabled" }, undefined]);
-	});
-
 	it("does not retry other invalid requests without thinking", async () => {
-		const model = { ...anthropicModel, id: "relay-model-other-400", reasoning: true };
+		const model = { ...anthropicModel, id: "claude-opus-5-5-other-400", reasoning: true };
 		const transport = createProviderTestTransport([
 			errorResponse(400, { type: "error", error: { type: "invalid_request_error", message: "bad request" } }),
 		]);
 
 		await expectNativeFailure(
-			anthropicAdapter.streamSimple!({ model, context, options: { apiKey: "test", fetch: transport.fetch } }),
+			streamAnthropicSimple({ model, context, options: { apiKey: "test", fetch: transport.fetch } }),
 			AI_ERROR_CODES.INVALID_REQUEST,
 			{ message: "bad request" },
 		);

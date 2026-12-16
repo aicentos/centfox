@@ -103,25 +103,15 @@ function applyThinkingOptions(
 ): void {
 	const isOfficialAnthropic = (model.gatewayUrl || model.baseUrl).includes("api.anthropic.com");
 	if (options?.thinkingEnabled) {
-		if (model.reasoning) {
-			if (supportsAdaptiveThinking(model.id)) {
-				params.thinking = { type: "adaptive" };
-				if (options.effort) params.output_config = { effort: options.effort };
-			} else {
-				params.thinking = { type: "enabled", budget_tokens: options.thinkingBudgetTokens || 1024 };
-			}
-		} else if (!isOfficialAnthropic) {
+		// The model ID decides adaptive thinking, not the user's "reasoning" checkbox: a custom
+		// Claude 4.6+ entry left unchecked would otherwise send `type: "enabled"`, which it rejects.
+		if (supportsAdaptiveThinking(model.id)) {
+			params.thinking = { type: "adaptive" };
+			if (options.effort) params.output_config = { effort: options.effort };
+		} else if (model.reasoning || !isOfficialAnthropic) {
 			params.thinking = { type: "enabled", budget_tokens: options.thinkingBudgetTokens || 1024 };
 		}
-	} else if (supportsAdaptiveThinking(model.id)) {
-		// Adaptive-generation Claude models reject thinking.type.disabled outright;
-		// the cheapest legal form of "thinking off" is adaptive at low effort.
-		params.thinking = { type: "adaptive" };
-		params.output_config = { effort: "low" };
-	} else if (!isOfficialAnthropic && canDisableThinking(model.id)) {
-		// Models outside the known adaptive generations still get an explicit
-		// disabled; one that rejects it is remembered and later requests omit
-		// the field instead (see thinking-disable.ts).
+	} else if ((supportsAdaptiveThinking(model.id) || !isOfficialAnthropic) && canDisableThinking(model.id)) {
 		params.thinking = { type: "disabled" };
 	}
 }
