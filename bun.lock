@@ -510,6 +510,7 @@
       "version": "0.2.0",
       "devDependencies": {
         "@centfox-org/plugin-vite": "workspace:*",
+        "vitest": "^3.2.4",
       },
     },
     "packages/plugins/externals/cowart-centfox": {
@@ -539,6 +540,7 @@
         "tailwindcss": "^4.1.12",
         "typescript": "^5.9.2",
         "vite": "^7.1.7",
+        "vitest": "^3.2.4",
       },
     },
     "packages/plugins/externals/editor-color-themes": {
@@ -546,6 +548,7 @@
       "version": "0.1.0",
       "devDependencies": {
         "@centfox-org/plugin-vite": "workspace:*",
+        "vitest": "^3.2.4",
       },
     },
     "packages/plugins/externals/global-slot-demo": {
@@ -564,6 +567,7 @@
         "tailwindcss": "^4.1.12",
         "typescript": "^5.9.2",
         "vite": "^7.1.7",
+        "vitest": "^3.2.4",
       },
     },
     "packages/plugins/externals/kanban": {
@@ -608,6 +612,7 @@
         "tailwindcss": "^4.1.12",
         "typescript": "^5.9.2",
         "vite": "^7.1.7",
+        "vitest": "^3.2.4",
       },
     },
     "packages/plugins/externals/seasons-color-themes": {
@@ -615,6 +620,7 @@
       "version": "0.1.0",
       "devDependencies": {
         "@centfox-org/plugin-vite": "workspace:*",
+        "vitest": "^3.2.4",
       },
     },
     "packages/plugins/externals/security-probe": {
@@ -632,6 +638,7 @@
         "tailwindcss": "^4.1.12",
         "typescript": "^5.9.2",
         "vite": "^7.1.7",
+        "vitest": "^3.2.4",
       },
     },
     "packages/plugins/plugin-cli": {
@@ -774,6 +781,7 @@
         "tailwindcss": "^4.1.12",
         "typescript": "^5.9.2",
         "vite": "^7.1.7",
+        "vitest": "^3.2.4",
       },
     },
     "packages/plugins/presets/comfyui-media-provider": {
@@ -988,6 +996,7 @@
         "tailwindcss": "^4.1.12",
         "typescript": "^5.9.2",
         "vite": "^7.1.7",
+        "vitest": "^3.2.4",
       },
     },
     "packages/plugins/presets/preset-agent": {

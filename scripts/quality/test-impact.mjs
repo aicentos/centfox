@@ -405,6 +405,45 @@ function dependencyImporterFiles(workspace, dependencies) {
 		.sort();
 }
 
+/**
+ * 只以 CLI 形式使用的依赖（主题包的 `centfox-plugin validate`、构建工具的 bin）
+ * 在源码里没有任何 import，import 扫描找不到使用点。识别「依赖提供的 bin 名
+ * 出现在包的 scripts 里」这一真实使用方式，锁文件变动时改跑该包自己的测试；
+ * 测试文件过多的大包不走这条路，仍要求显式映射，避免一次锁文件变动拖起整包测试。
+ */
+const BIN_TOOLING_OWN_TEST_LIMIT = 25;
+
+function dependencyBinNames(workspace, dependency) {
+	const provider = WORKSPACE_PACKAGES.find((candidate) => candidate.name === dependency);
+	if (provider) return provider.binNames ?? [];
+	for (const base of [join(repoRoot, workspace.dir), repoRoot]) {
+		try {
+			const manifest = JSON.parse(readFileSync(join(base, "node_modules", dependency, "package.json"), "utf8"));
+			return typeof manifest.bin === "string" ? [dependency.split("/").at(-1)] : Object.keys(manifest.bin ?? {});
+		} catch {
+			// 未安装或无 bin，继续尝试下一个位置
+		}
+	}
+	return [];
+}
+
+function scriptBinDependencies(workspace, dependencies) {
+	const scriptTokens = new Set(
+		Object.values(workspace.scripts).flatMap((script) => String(script).split(/[^A-Za-z0-9@._/-]+/u)),
+	);
+	return dependencies.filter((dependency) =>
+		dependencyBinNames(workspace, dependency).some((binName) => scriptTokens.has(binName)),
+	);
+}
+
+function workspaceOwnTestFiles(workspace) {
+	const packageRoot = join(repoRoot, workspace.dir);
+	return walkFiles(packageRoot, { extensions: [".ts", ".tsx", ".js", ".mjs", ".cjs"] })
+		.map((absolute) => relative(packageRoot, absolute).replaceAll("\\", "/"))
+		.filter((relativeFile) => /^(?:src|test|tests)\//u.test(relativeFile) && TEST_FILE_PATTERN.test(relativeFile))
+		.sort();
+}
+
 function companionTest(file, pathExists) {
 	if (TEST_FILE_PATTERN.test(file)) return file;
 	const extension = file.match(/\.[^./]+$/u)?.[0];
@@ -475,15 +514,29 @@ export function createImpactTestPlan(
 			// 只有仍然声明在 package.json 里却找不到使用点的依赖，才说明这里漏了影响面；
 			// 平台原生包按平台表动态选包、没有静态 import，由 EXPLICIT_DEPENDENCY_SOURCES 声明归属。
 			if (stillDeclared.length === 0) continue;
-			const uncovered = stillDeclared.filter((dependency) => !EXPLICIT_DEPENDENCY_SOURCES.has(dependency));
+			const explicit = stillDeclared.filter((dependency) => EXPLICIT_DEPENDENCY_SOURCES.has(dependency));
+			const unmapped = stillDeclared.filter((dependency) => !EXPLICIT_DEPENDENCY_SOURCES.has(dependency));
+			const binTooling = scriptBinDependencies(workspace, unmapped);
+			const uncovered = unmapped.filter((dependency) => !binTooling.includes(dependency));
 			if (uncovered.length > 0) {
 				selectionErrors.push(
 					`bun.lock changed ${impact.key} dependencies ${uncovered.join(", ")} without importing source files`,
 				);
 				continue;
 			}
+			if (binTooling.length > 0) {
+				const ownTests = workspaceOwnTestFiles(workspace);
+				if (!workspace.scripts.test || ownTests.length === 0 || ownTests.length > BIN_TOOLING_OWN_TEST_LIMIT) {
+					selectionErrors.push(
+						`bun.lock changed ${impact.key} bin dependencies ${binTooling.join(", ")} without a targeted own test entry point`,
+					);
+					continue;
+				}
+				for (const relativeFile of ownTests) addTargetFile(grouped, workspace, relativeFile, selectionErrors);
+			}
+			if (explicit.length === 0) continue;
 			const mappedFiles = [
-				...new Set(stillDeclared.flatMap((dependency) => EXPLICIT_DEPENDENCY_SOURCES.get(dependency))),
+				...new Set(explicit.flatMap((dependency) => EXPLICIT_DEPENDENCY_SOURCES.get(dependency))),
 			].sort();
 			const missingFiles = mappedFiles.filter((file) => !pathExists(`${workspace.dir}/${file}`));
 			if (missingFiles.length > 0) {

@@ -1,6 +1,6 @@
-import zhAicentos from "./locales/zh/aicentos.json";
 import zhAbilities from "./locales/zh/abilities.json";
 import zhAgentTeams from "./locales/zh/agent-teams.json";
+import zhAicentos from "./locales/zh/aicentos.json";
 import zhAutomation from "./locales/zh/automation.json";
 import zhBatchTasks from "./locales/zh/batch-tasks.json";
 import zhChat from "./locales/zh/chat.json";

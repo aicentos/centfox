@@ -5,10 +5,7 @@ import type { ArtifactStore } from "../artifacts/artifact-store.js";
 import { getCloudBridge } from "../cloud-bridge.js";
 import type { JobManager } from "../jobs/job-manager.js";
 import { getAppLogger } from "../logger.js";
-import {
-	CENTFOX_IMAGE_PROVIDER_ID,
-	createCentfoxImageProvider,
-} from "../media-generation/centfox-image-provider.js";
+import { CENTFOX_IMAGE_PROVIDER_ID, createCentfoxImageProvider } from "../media-generation/centfox-image-provider.js";
 import { CustomImageProviderManager } from "../media-generation/custom-image-provider-manager.js";
 import { CustomVideoProviderManager } from "../media-generation/custom-video-provider-manager.js";
 import { MediaArtifactStore } from "../media-generation/media-artifact-store.js";
