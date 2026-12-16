@@ -1,12 +1,13 @@
 import { DESKTOP_DOWNLOAD_BASE } from "./download-target";
 
 /**
- * 下载页的版本信息来源。
- *
- * 官网是静态站，构建时写死的版本号在发版后必然过期。页面打开时改读更新源的
- * latest 清单与 GitHub Releases，构建时版本只作离线/失败回退。
+ * 下载页的版本信息来源，优先级：GitHub Releases 最新版 > 更新源 latest 清单
+ * > 构建时版本。GitHub API 带 CORS 且资产带直链，是浏览器里最可靠的主源；
+ * dl 域名当前无 CORS 头，清单只能作备源。官网是静态站，构建时写死的版本号
+ * 在发版后必然过期，只作离线/失败回退。
  */
 
+export const LATEST_RELEASE_API_URL = "https://api.github.com/repos/aicentos/centfox/releases/latest";
 export const RELEASES_API_URL = "https://api.github.com/repos/aicentos/centfox/releases?per_page=30";
 export const RELEASES_PAGE_URL = "https://github.com/aicentos/centfox/releases";
 
@@ -88,10 +89,10 @@ export function parseLatestManifestVersion(text: string): string | undefined {
 }
 
 /**
- * 三个平台清单并行读取并取最高版本：某个平台产物晚到时，页面仍能先跟上
- * 已发布的版本；全部失败或内容异常才回退构建时版本。
+ * 备源：三个平台清单并行读取并取最高版本。某个平台产物晚到时仍能跟上
+ * 已发布的版本；全部失败或内容异常返回 undefined，交给构建时版本回退。
  */
-export async function fetchLatestVersion(fallbackVersion: string, options: FetchOptions = {}): Promise<string> {
+async function fetchManifestLatestVersion(options: FetchOptions = {}): Promise<string | undefined> {
 	const fetchFn = options.fetchFn ?? fetch;
 	const results = await Promise.allSettled(
 		LATEST_MANIFESTS.map(async (manifest) => {
@@ -108,7 +109,45 @@ export async function fetchLatestVersion(fallbackVersion: string, options: Fetch
 		.map((result) => result.value)
 		.filter((version): version is string => version !== undefined)
 		.sort(compareVersions);
-	return versions.at(-1) ?? fallbackVersion;
+	return versions.at(-1);
+}
+
+export interface LatestReleaseResult {
+	readonly version: string;
+	/** GitHub 主源命中时带资产直链；备源/回退时为空，下载链接按更新源拼。 */
+	readonly release?: ReleaseInfo;
+	readonly source: "github" | "manifest" | "fallback";
+}
+
+/**
+ * 最新版以 GitHub Releases 为准：tag 定版本、资产 browser_download_url 作
+ * 下载直链。GitHub 不可用（限流/离线/坏数据）才降级读更新源清单，最后
+ * 回退构建时版本。
+ */
+export async function fetchLatestRelease(
+	fallbackVersion: string,
+	options: FetchOptions = {},
+): Promise<LatestReleaseResult> {
+	const fetchFn = options.fetchFn ?? fetch;
+	try {
+		const response = await fetchFn(LATEST_RELEASE_API_URL, {
+			cache: "no-store",
+			headers: { Accept: "application/vnd.github+json" },
+			signal: options.signal,
+		});
+		if (!response.ok) throw new Error(`latest release ${response.status}`);
+		const release = parseGitHubReleases([await response.json()])[0];
+		if (release) return { version: release.version, release, source: "github" };
+	} catch {
+		// 落到备源，不向页面抛错。
+	}
+	const manifestVersion = await fetchManifestLatestVersion(options).catch(() => undefined);
+	if (manifestVersion) return { version: manifestVersion, source: "manifest" };
+	return { version: fallbackVersion, source: "fallback" };
+}
+
+export async function fetchLatestVersion(fallbackVersion: string, options: FetchOptions = {}): Promise<string> {
+	return (await fetchLatestRelease(fallbackVersion, options)).version;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
