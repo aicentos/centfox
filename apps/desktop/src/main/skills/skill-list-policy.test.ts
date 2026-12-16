@@ -152,6 +152,31 @@ describe("classifyListedSkill（列表唯一的归属判定）", () => {
 		expect(loose.origin.source).toBe("user");
 	});
 
+	it("通用技能与托管安装项同名时独立于清单启停与来源", () => {
+		const sameNameManifest = { "shared-skill": { enabled: false, source: "market" } };
+		const generic = classifyListedSkill({
+			name: "shared-skill",
+			filePath: "/home/me/.agents/skills/shared-skill/SKILL.md",
+			builtin: false,
+			manifest: sameNameManifest,
+			managedBaseDir: base,
+			scannedSource: "agents-user",
+		});
+		expect(generic.listed).toBe(true);
+		expect(generic.origin).toEqual({ source: "agents-user", provenance: { kind: "native", scope: "agents-user" } });
+
+		const managed = classifyListedSkill({
+			name: "shared-skill",
+			filePath: `${base}/shared-skill/SKILL.md`,
+			builtin: false,
+			manifest: sameNameManifest,
+			managedBaseDir: base,
+			scannedSource: "user",
+		});
+		expect(managed.listed).toBe(false);
+		expect(managed.origin.source).toBe("market");
+	});
+
 	it("插件提供的技能仍优先于清单", () => {
 		const result = classifyListedSkill({
 			...member("mattpocock-skills", "code-review"),

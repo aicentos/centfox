@@ -210,9 +210,10 @@ it("follows the application language broadcast for cached GitHub names, descript
 	expect(result.current.findById(itemId)).toMatchObject({ title: "Xiaohongshu MCP", description: "Search social content" });
 	const categoryIds = result.current.groups.map((group) => group.category);
 	render(<AbilitiesPageView model={result.current} />);
-	// 单独一项的分类并入「其他」，公开分区只剩一个分组时不再显示分组标题。
+	// 单独一项的分类并入「其他」，公开分区只剩一个分组时不再显示分组标题；
+	// 页面顶部的官方插件专区有自己的 h2，不属于分组标题。
 	expect(categoryIds).toEqual(["__other__"]);
-	expect(screen.queryByRole("heading", { level: 2 })).toBeNull();
+	expect(screen.queryByRole("heading", { level: 2, name: "Other" })).toBeNull();
 	expect(screen.getByRole("heading", { level: 3, name: "Xiaohongshu MCP" })).toBeTruthy();
 	act(() => result.current.setSearchQuery("小红书"));
 	expect(result.current.items).toHaveLength(0);

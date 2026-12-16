@@ -1,4 +1,4 @@
-import { authTokenAtom } from "@shared/store/atoms";
+import { authTokenAtom, authUserAtom } from "@shared/store/atoms";
 import { Button, Spin } from "@centfox-org/ui";
 import { useAtomValue } from "jotai";
 import { AnimatePresence, motion } from "motion/react";
@@ -14,17 +14,23 @@ interface LoginStepProps {
 export function LoginStep({ onSuccess }: LoginStepProps): JSX.Element {
 	const { t } = useTranslation("common");
 	const token = useAtomValue(authTokenAtom);
+	const user = useAtomValue(authUserAtom);
 	const { phase, error, start, reopen } = useOAuthLogin();
 	const advancedRef = useRef(false);
+	// 挂载时已带 token（此前已登录、或从下一步点「上一步」回来）：停在本步展示
+	// 已登录态，由用户点「下一步」继续；只有在本步完成登录才自动前进，
+	// 否则回退到本步会被立刻弹回下一步。
+	const enteredSignedInRef = useRef(Boolean(token));
+	const signedIn = Boolean(token) && enteredSignedInRef.current;
 
-	// 登录成功（OAuth 回跳写 token）后直接下一步；已登录进入本步也直接跳过。
 	useEffect(() => {
-		if (!token || advancedRef.current) return;
+		if (!token || enteredSignedInRef.current || advancedRef.current) return;
 		advancedRef.current = true;
 		onSuccess();
 	}, [token, onSuccess]);
 
-	const waiting = phase === "waiting";
+	const waiting = phase === "waiting" && !signedIn;
+	const signedInName = user?.nickname || user?.username || t("setupWizard.login.signedInFallback");
 
 	return (
 		<div className="mx-auto flex w-full max-w-[340px] flex-col gap-5">
@@ -37,10 +43,18 @@ export function LoginStep({ onSuccess }: LoginStepProps): JSX.Element {
 					)}
 				</div>
 				<h2 className="text-[15px] font-semibold text-foreground">
-					{waiting ? t("login.waitingTitle") : t("setupWizard.login.title")}
+					{signedIn
+						? t("setupWizard.login.signedInTitle")
+						: waiting
+							? t("login.waitingTitle")
+							: t("setupWizard.login.title")}
 				</h2>
 				<p className="mt-1 text-[12px] text-muted-foreground">
-					{waiting ? t("login.waitingHint") : t("setupWizard.login.subtitle")}
+					{signedIn
+						? t("setupWizard.login.signedInDesc", { name: signedInName })
+						: waiting
+							? t("login.waitingHint")
+							: t("setupWizard.login.subtitle")}
 				</p>
 			</div>
 
@@ -58,7 +72,7 @@ export function LoginStep({ onSuccess }: LoginStepProps): JSX.Element {
 				)}
 			</AnimatePresence>
 
-			{waiting ? (
+			{signedIn ? null : waiting ? (
 				<Button variant="outline" className="h-10 w-full rounded-lg text-[13px]" onClick={reopen}>
 					<span className="flex items-center gap-2">
 						<span className="icon-[solar--square-top-down-linear] h-4 w-4" />
@@ -74,7 +88,9 @@ export function LoginStep({ onSuccess }: LoginStepProps): JSX.Element {
 				</Button>
 			)}
 
-			<p className="text-center text-[11px] text-muted-foreground/70">{t("setupWizard.login.optionalHint")}</p>
+			{!signedIn && (
+				<p className="text-center text-[11px] text-muted-foreground/70">{t("setupWizard.login.optionalHint")}</p>
+			)}
 		</div>
 	);
 }

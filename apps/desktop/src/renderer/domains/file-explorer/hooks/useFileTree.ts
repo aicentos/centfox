@@ -98,8 +98,12 @@ export function useFileTree(cwdOverride?: string | null) {
 		return visibleCacheFactoryRef.current.compute(rootCwd, cache, preferences);
 	}, [cache, rootCwd, preferences]);
 
+	// 在途读目录的同步登记（loadingDirs atom 的更新要等重渲染才看得见，
+	// 根目录初始化 effect 需要当场知道根目录是否已经在读）。
+	const inflightLoadsRef = useRef(new Map<string, number>());
 	const loadDir = useCallback(
 		async (dirPath: string) => {
+			inflightLoadsRef.current.set(dirPath, (inflightLoadsRef.current.get(dirPath) ?? 0) + 1);
 			setLoadingDirs((prev) => new Set([...prev, dirPath]));
 			try {
 				const entries = await window.centfox.fs.readDir(dirPath);
@@ -107,6 +111,9 @@ export function useFileTree(cwdOverride?: string | null) {
 			} catch (err) {
 				console.error("Failed to load directory:", dirPath, err);
 			} finally {
+				const remaining = (inflightLoadsRef.current.get(dirPath) ?? 1) - 1;
+				if (remaining > 0) inflightLoadsRef.current.set(dirPath, remaining);
+				else inflightLoadsRef.current.delete(dirPath);
 				setLoadingDirs((prev) => {
 					const next = new Set(prev);
 					next.delete(dirPath);
@@ -310,6 +317,11 @@ export function useFileTree(cwdOverride?: string | null) {
 
 		if (previous === null) {
 			if (!rootCwd) return;
+			// focusPath 的定位在 layout effect 里先于本 effect 启动，根目录可能
+			// 已经在读（revealPath 并行读根与祖先目录）。此时再清缓存/展开并
+			// 重读根目录，会把 reveal 等的那份读孤立掉：它读到的祖先条目被清、
+			// 展开被抹，目标行永远不出现。根已在读就等它完成即可。
+			if (inflightLoadsRef.current.has(rootCwd)) return;
 			if (cacheRef.current.has(rootCwd)) {
 				setLoadingDirs((prev) => {
 					if (!prev.has(rootCwd)) return prev;

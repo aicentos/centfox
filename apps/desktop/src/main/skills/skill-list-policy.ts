@@ -65,6 +65,15 @@ export function resolveSkillOrigin(input: {
 	};
 }
 
+// 路径分隔符两套都可能出现（扫描结果来自实际文件系统），统一后再比较。
+function normalizePath(value: string): string {
+	return value.replace(/\\/g, "/").replace(/\/+$/, "");
+}
+
+function isUnderDirectory(filePath: string, directory: string): boolean {
+	return normalizePath(filePath).startsWith(`${normalizePath(directory)}/`);
+}
+
 /**
  * 组合包成员的归属：返回包含该文件的「已安装市场包」的清单条目。
  *
@@ -80,12 +89,10 @@ export function findOwningMarketPackageEntry(
 	baseDir: string,
 	manifest: Record<string, SkillManifestState>,
 ): SkillManifestState | undefined {
-	// 路径分隔符两套都可能出现（扫描结果来自实际文件系统），统一后再比较。
-	const normalize = (value: string): string => value.replace(/\\/g, "/").replace(/\/+$/, "");
-	const target = normalize(filePath);
+	const target = normalizePath(filePath);
 	for (const [name, entry] of Object.entries(manifest)) {
 		if (entry.source !== "market") continue;
-		if (target.startsWith(`${normalize(join(baseDir, name))}/`)) return entry;
+		if (target.startsWith(`${normalizePath(join(baseDir, name))}/`)) return entry;
 	}
 	return undefined;
 }
@@ -93,9 +100,11 @@ export function findOwningMarketPackageEntry(
 /**
  * 一个扫到的技能「要不要列」以及「算哪来的」。
  *
- * 这是列表唯一的事实源：名字命中清单时用清单条目，组合包成员（名字不在清单里）按文件
- * 位置归到所属市场包。调用方不再自己拼「内置 / 插件 / 清单 / 扫描器」四选一，否则包成员
- * 一定会漏掉归属那一支。
+ * 这是列表唯一的事实源：托管目录内名字命中清单时用清单条目，组合包成员（名字不在清单
+ * 里）按文件位置归到所属市场包。清单只登记托管安装项，通用（`~/.agents/skills`）或项目
+ * 技能即使同名也不是那次安装，不能被清单的启停 / 来源覆盖——与运行时
+ * `skill-resource-state` 只对托管路径套用停用名单保持一致。调用方不再自己拼
+ * 「内置 / 插件 / 清单 / 扫描器」四选一，否则包成员一定会漏掉归属那一支。
  */
 export function classifyListedSkill(input: {
 	readonly name: string;
@@ -108,7 +117,8 @@ export function classifyListedSkill(input: {
 	readonly scannedProvenance?: SkillProvenance;
 	readonly pluginId?: string;
 }): { readonly listed: boolean; readonly origin: EffectiveSkillOrigin } {
-	const ownEntry = input.builtin ? undefined : input.manifest[input.name];
+	const ownEntry =
+		input.builtin || !isUnderDirectory(input.filePath, input.managedBaseDir) ? undefined : input.manifest[input.name];
 	const ownerEntry =
 		input.builtin || ownEntry
 			? ownEntry

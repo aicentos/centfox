@@ -117,9 +117,11 @@ describe("usePreviewBodyModel", () => {
 
 	it("keeps declared markdown blobs rendered even past the large document threshold", async () => {
 		const huge = `# Title\n\n${"text ".repeat(50_000)}`;
+		// 读路径走流式 Response（headers/body），mock 必须给真实 Response，
+		// 只给 ok/text 的假对象会在读 headers 时抛错、把预览打进 error 态。
 		vi.stubGlobal(
 			"fetch",
-			vi.fn(async () => ({ ok: true, text: async () => huge })),
+			vi.fn(async () => new Response(huge, { status: 200 })),
 		);
 		try {
 			const { result } = renderHook(
