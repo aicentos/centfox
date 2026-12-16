@@ -139,6 +139,7 @@ interface TrackedSession {
 	unsubscribe: () => void;
 	assistantBuffer: string;
 	thinkingBuffer: string;
+	pendingToolUpdates: Map<string, RemoteToolEvent>;
 	flushTimer?: ReturnType<typeof setTimeout>;
 	/** Text already delivered for the current turn; the assistant `done` event only sends the remainder. */
 	observedText: string;
@@ -589,6 +590,7 @@ export class DesktopRemoteMirror {
 			unsubscribe: () => undefined,
 			assistantBuffer: "",
 			thinkingBuffer: "",
+			pendingToolUpdates: new Map(),
 			observedText: "",
 			lastUserTimestamp: lastUserTimestamp(this.options.runtime.getMessages(session.sessionId)),
 			pinned,
@@ -603,6 +605,7 @@ export class DesktopRemoteMirror {
 	private untrack(tracked: TrackedSession, forget: boolean): void {
 		if (tracked.flushTimer) clearTimeout(tracked.flushTimer);
 		tracked.flushTimer = undefined;
+		tracked.pendingToolUpdates.clear();
 		tracked.unsubscribe();
 		if (forget) this.tracked.delete(tracked.sessionId);
 	}
@@ -768,13 +771,21 @@ export class DesktopRemoteMirror {
 			if (event.type === "toolcall_start" || event.type === "toolcall_delta" || event.type === "toolcall_end") {
 				const call = event.partial.content[event.contentIndex];
 				if (call?.type !== "toolCall") return;
-				this.flush(tracked);
-				void this.emitTool(key, {
+				const toolEvent: RemoteToolEvent = {
 					toolCallId: call.id,
 					toolName: call.name,
 					phase: "generating",
 					...(event.type === "toolcall_start" ? {} : { args: preview(call.arguments) }),
-				});
+				};
+				if (event.type === "toolcall_delta") {
+					this.bufferToolUpdate(tracked, toolEvent);
+					return;
+				}
+				if (event.type === "toolcall_end") {
+					tracked.pendingToolUpdates.delete(toolUpdateKey(call.id, "generating"));
+				}
+				this.flush(tracked);
+				void this.emitTool(key, toolEvent);
 				return;
 			}
 			if (event.type === "done" || event.type === "error") {
@@ -800,7 +811,7 @@ export class DesktopRemoteMirror {
 				});
 				return;
 			case "tool.update":
-				void this.emitTool(key, {
+				this.bufferToolUpdate(tracked, {
 					toolCallId: event.toolCallId,
 					toolName: event.toolName,
 					phase: "updated",
@@ -808,6 +819,7 @@ export class DesktopRemoteMirror {
 				});
 				return;
 			case "tool.phase":
+				this.flush(tracked);
 				void this.emitTool(key, {
 					toolCallId: event.toolCallId,
 					toolName: event.toolName,
@@ -816,6 +828,7 @@ export class DesktopRemoteMirror {
 				});
 				return;
 			case "tool.end":
+				tracked.pendingToolUpdates.delete(toolUpdateKey(event.toolCallId, "updated"));
 				this.flush(tracked);
 				void this.emitTool(key, {
 					toolCallId: event.toolCallId,
@@ -927,10 +940,17 @@ export class DesktopRemoteMirror {
 		this.holdFlushWindow(tracked);
 	}
 
+	private bufferToolUpdate(tracked: TrackedSession, event: RemoteToolEvent): void {
+		tracked.pendingToolUpdates.set(toolUpdateKey(event.toolCallId, event.phase), event);
+		if (tracked.flushTimer) return;
+		this.flush(tracked);
+		this.holdFlushWindow(tracked);
+	}
+
 	private holdFlushWindow(tracked: TrackedSession): void {
 		tracked.flushTimer = setTimeout(() => {
 			tracked.flushTimer = undefined;
-			if (!tracked.assistantBuffer && !tracked.thinkingBuffer) return;
+			if (!tracked.assistantBuffer && !tracked.thinkingBuffer && tracked.pendingToolUpdates.size === 0) return;
 			this.flush(tracked);
 			this.holdFlushWindow(tracked);
 		}, this.coalesceMs);
@@ -951,6 +971,13 @@ export class DesktopRemoteMirror {
 			const text = tracked.assistantBuffer;
 			tracked.assistantBuffer = "";
 			void this.emitMessage(key, { kind: "assistant_delta", text });
+		}
+		if (tracked.pendingToolUpdates.size > 0) {
+			const updates = [...tracked.pendingToolUpdates.values()];
+			tracked.pendingToolUpdates.clear();
+			for (const update of updates) {
+				void this.emitTool(key, update);
+			}
 		}
 	}
 
@@ -1129,4 +1156,8 @@ function asRecord(value: unknown): Record<string, unknown> {
 	return typeof value === "object" && value !== null && !Array.isArray(value)
 		? (value as Record<string, unknown>)
 		: {};
+}
+
+function toolUpdateKey(toolCallId: string, phase: RemoteToolEvent["phase"]): string {
+	return `${toolCallId}\0${phase}`;
 }
