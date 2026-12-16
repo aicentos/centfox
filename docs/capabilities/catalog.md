@@ -48,6 +48,8 @@
 | `cap.domain.centfox.agent-settings.experimental.set` | domain | command | 1 |
 | `cap.domain.centfox.agent-settings.image-generation.get` | domain | query | 1 |
 | `cap.domain.centfox.agent-settings.image-generation.set` | domain | command | 1 |
+| `cap.domain.centfox.agent-settings.video-generation.get` | domain | query | 1 |
+| `cap.domain.centfox.agent-settings.video-generation.set` | domain | command | 1 |
 | `cap.domain.centfox.ai.models.list` | domain | query | 1 |
 | `cap.domain.centfox.ai.complete` | domain | command | 1 |
 | `cap.domain.centfox.ai.chat` | domain | command | 1 |

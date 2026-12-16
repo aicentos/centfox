@@ -2,9 +2,13 @@ import { bindCapability, type CapabilityRegistry } from "@centfox/capability-run
 import { type Disposable, DOMAIN_MEDIA_CAPABILITIES } from "@centfox-org/capability-sdk";
 import { isCloudBuildEnabled } from "../../shared/feature-flags.js";
 import type { ArtifactStore } from "../artifacts/artifact-store.js";
+import { getCloudBridge } from "../cloud-bridge.js";
 import type { JobManager } from "../jobs/job-manager.js";
 import { getAppLogger } from "../logger.js";
-import { createCentfoxImageProvider } from "../media-generation/centfox-image-provider.js";
+import {
+	CENTFOX_IMAGE_PROVIDER_ID,
+	createCentfoxImageProvider,
+} from "../media-generation/centfox-image-provider.js";
 import { CustomImageProviderManager } from "../media-generation/custom-image-provider-manager.js";
 import { CustomVideoProviderManager } from "../media-generation/custom-video-provider-manager.js";
 import { MediaArtifactStore } from "../media-generation/media-artifact-store.js";
@@ -33,7 +37,11 @@ export function registerDesktopMediaProviders(
 	artifactStore: ArtifactStore,
 	jobs: JobManager,
 ): Disposable {
-	const providers = new MediaProviderRegistry(jobs, getAppLogger("media-generation"));
+	const providers = new MediaProviderRegistry(jobs, getAppLogger("media-generation"), {
+		// 登录态只决定平台内置服务是否可用；用户自配的图片/视频服务不依赖账号。
+		isProviderAvailable: (descriptor) =>
+			descriptor.id !== CENTFOX_IMAGE_PROVIDER_ID || (getCloudBridge()?.isSignedIn() ?? false),
+	});
 	const artifacts = new MediaArtifactStore(artifactStore);
 	const customImageProviders = new CustomImageProviderManager(providers, artifacts, { fetch: globalThis.fetch });
 	const customVideoProviders = new CustomVideoProviderManager(providers, artifacts, { fetch: globalThis.fetch });
