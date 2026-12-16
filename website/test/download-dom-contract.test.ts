@@ -41,6 +41,17 @@ describe("下载入口的 DOM 契约", () => {
 		}
 	});
 
+	it("历史版本区可展开并带旧版安装包链接", () => {
+		expect(download).toContain('id="dlHistory"');
+		expect(download).toContain("历史版本");
+		expect(download).toContain("<details");
+		expect(download).toContain("v0.1.5");
+		expect(download).toContain(
+			"https://github.com/aicentos/centfox/releases/download/v0.1.5/Centfox-0.1.5-arm64.dmg",
+		);
+		expect(download).toContain("https://github.com/aicentos/centfox/releases");
+	});
+
 	it("版本号只出现在下载页", () => {
 		for (const page of ["features", "about"] as const) {
 			expect(renderPage(page)).not.toContain(DOWNLOAD_VERSION);
