@@ -17,7 +17,7 @@
 ; Must match appId in scripts/prepare-pack.js and WINDOWS_APP_USER_MODEL_ID in
 ; src/main/windows-taskbar-identity.ts, otherwise a pinned shortcut and the running
 ; application show up as two taskbar buttons.
-#define AppUserModelId "com.centfox.desktop"
+#define AppUserModelId "com.aicentos.centfox"
 
 [Setup]
 AppId={{A2B92798-AB76-4F6B-A9B9-C252DBCB617C}
