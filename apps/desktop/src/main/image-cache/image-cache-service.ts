@@ -53,6 +53,11 @@ function sanitizeSegment(value: string): string {
 	return sanitized === "." || sanitized === ".." ? "_" : sanitized;
 }
 
+/** 一个会话的缓存目录；粘贴的图片、长文本与远程项目的附件都落在这里，随它一起过期清理。 */
+export function imageCacheSessionDirectory(sessionId: string, cacheRoot = DEFAULT_DEPENDENCIES.cacheRoot): string {
+	return join(cacheRoot, sanitizeSegment(sessionId));
+}
+
 function normalizedFormat(mimeType: string): string {
 	const format = mimeType.split("/")[1]?.toLowerCase();
 	if (format === "jpeg") return "jpg";

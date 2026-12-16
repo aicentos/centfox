@@ -47,7 +47,12 @@ export function useInputBarAttachmentModel({
 	const handleSelectFiles = useCallback(async () => {
 		if (!hasSession) return;
 		const selected = await window.centfox.dialog.selectFiles(effectiveCwd || undefined);
-		if (selected.length === 0) {
+		const prepared = await prepareLocalAttachments(
+			selected.map((path) => ({ path })),
+			{ cwd: effectiveCwd, sessionId: activeRuntimeId },
+		);
+		const paths = prepared.map(({ path }) => path);
+		if (paths.length === 0) {
 			// 取消选择：没有可插入的内容，不必再抢焦点。
 			focusInputEditor();
 			return;
