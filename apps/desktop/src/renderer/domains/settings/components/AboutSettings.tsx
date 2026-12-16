@@ -7,7 +7,7 @@ import { officialPluginCatalogAtom, updateCenterOpenAtom, updaterStateAtom } fro
 import { summarizeUpdates } from "@shared/update-center/update-summary";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useTranslation } from "react-i18next";
-import { APP_ICON_PREVIEWS } from "../app-icon-previews";
+import { useAppIconPreview } from "../useAppIconPreview";
 import { SETTINGS_SECTION } from "../registry";
 import { useSettingsPageHeader } from "./useSettingsPageHeader";
 import { SquircleIcon } from "./SquircleIcon";
@@ -25,6 +25,7 @@ export function AboutSettings(): JSX.Element {
 	const pendingUpdates = summarizeUpdates(updaterState, pluginCatalog).total;
 	// 顶部图标跟设置 → 外观里选的应用图标一致；换图标时主进程广播，这里跟着换。
 	const { iconId: appIconId } = useAppIcon();
+	const appIconPreview = useAppIconPreview(appIconId);
 	useSettingsPageHeader({ title: t("tabAbout") });
 
 	const links: AboutSettingsLink[] = [
@@ -76,7 +77,7 @@ export function AboutSettings(): JSX.Element {
 			// 上游这里是「当前选中的应用图标」；本仓按需求固定，换回动态只改这一处 key。
 			appIcon={
 				<span role="img" aria-label="Centfox" className="flex shrink-0">
-					<SquircleIcon src={APP_ICON_PREVIEWS[appIconId]} className="size-20" />
+					<SquircleIcon src={appIconPreview} className="size-20" />
 				</span>
 			}
 			appName="Centfox"
@@ -116,6 +117,7 @@ export function AboutSettings(): JSX.Element {
 						onPrimary={updates.onPrimary}
 						phase={updates.phase}
 						progress={updates.progress}
+						releaseNote={updates.releaseNote}
 					/>
 				) : undefined
 			}

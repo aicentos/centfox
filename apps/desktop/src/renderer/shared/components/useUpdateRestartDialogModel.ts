@@ -1,14 +1,23 @@
-import { CENTFOX_DOWNLOAD_URL, openCentfoxDocs } from "@shared/centfox-links";
+import type { ReleaseNoteImageTarget } from "@centfox-org/theme-ui/overlays";
+import { openCentfoxGithub } from "@shared/github";
 import { openReleaseNotePreview } from "@shared/lib/open-release-note";
 import { useShortcutScope } from "@shared/shortcuts";
 import { updaterCurrentNotesDialogOpenAtom, updaterRestartDialogOpenAtom, updaterStateAtom } from "@shared/store/atoms";
-import { filePreviewAtom } from "@shared/store/file-preview-atoms";
-import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import { type FilePreviewItem, filePreviewAtom } from "@shared/store/file-preview-atoms";
+import { useAtom, useAtomValue } from "jotai";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { UpdateRestartDialogBadge, UpdateRestartDialogViewProps } from "./UpdateRestartDialogView";
 
 export type UpdateRestartDialogModel = UpdateRestartDialogViewProps;
+
+/** 说明配图交给通用灯箱：文件名取自 Release 地址，开发态内嵌的 data URL 按类型补一个。 */
+export function releaseNoteImagePreviewItem(image: ReleaseNoteImageTarget): FilePreviewItem {
+	const inline = /^data:image\/([a-z]+);/i.exec(image.src);
+	const fromUrl = inline ? undefined : image.src.split(/[?#]/)[0]?.split("/").pop();
+	const name = fromUrl || `${image.alt.trim() || "release-note"}.${inline?.[1] ?? "webp"}`;
+	return { name, url: image.src, kind: "image" };
+}
 
 const BANNER_SRC = "./update-banner.webp";
 
@@ -22,7 +31,7 @@ export function useUpdateRestartDialogModel(): UpdateRestartDialogModel {
 	const [updateOpen, setUpdateOpen] = useAtom(updaterRestartDialogOpenAtom);
 	const [notesOpen, setNotesOpen] = useAtom(updaterCurrentNotesDialogOpenAtom);
 	const state = useAtomValue(updaterStateAtom);
-	const setFilePreview = useSetAtom(filePreviewAtom);
+	const [previewItem, setFilePreview] = useAtom(filePreviewAtom);
 	const overlayRef = useRef<HTMLDivElement>(null);
 	// undefined = 读取中；null = 没有随包说明
 	const [currentNote, setCurrentNote] = useState<string | null | undefined>(undefined);
@@ -51,10 +60,11 @@ export function useUpdateRestartDialogModel(): UpdateRestartDialogModel {
 		setUpdateOpen(false);
 	};
 
+	// 灯箱开着时让出键盘：Esc 先关灯箱，再按一次才关弹窗。
 	useShortcutScope({
 		id: "modal:update-restart",
 		kind: "modal",
-		active: visible,
+		active: visible && previewItem === null,
 		exclusive: true,
 		bindings: [{ key: "escape", run: close }],
 	});
@@ -77,6 +87,7 @@ export function useUpdateRestartDialogModel(): UpdateRestartDialogModel {
 		closeLabel: t("updateDialog.close"),
 		githubStar: { label: t("githubStar.label"), onClick: openCentfoxDocs },
 		onClose: close,
+		onOpenImage: (image: ReleaseNoteImageTarget) => setFilePreview(releaseNoteImagePreviewItem(image)),
 		overlayRef,
 		visible,
 	};
