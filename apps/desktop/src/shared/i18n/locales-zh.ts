@@ -1,3 +1,4 @@
+import zhAicentos from "./locales/zh/aicentos.json";
 import zhAbilities from "./locales/zh/abilities.json";
 import zhAgentTeams from "./locales/zh/agent-teams.json";
 import zhAutomation from "./locales/zh/automation.json";
@@ -20,6 +21,7 @@ export const zhResources = {
 	settings: zhSettings,
 	message: zhMessage,
 	skills: zhSkills,
+	aicentos: zhAicentos,
 	abilities: zhAbilities,
 	"batch-tasks": zhBatchTasks,
 	automation: zhAutomation,
