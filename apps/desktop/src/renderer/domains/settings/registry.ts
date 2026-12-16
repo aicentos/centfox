@@ -326,6 +326,7 @@ export const SETTINGS_SECTIONS = [
 	{ tab: "storage", id: "storage-overview", title: "占用概览", titleKey: "section_storage-overview" },
 	{ tab: "storage", id: "storage-clean", title: "清理", titleKey: "section_storage-clean" },
 	{ tab: "storage", id: "storage-largest", title: "占用最大的对话和项目", titleKey: "section_storage-largest" },
+	{ tab: "storage", id: "storage-session-transfer", title: "会话迁移", titleKey: "section_storage-session-transfer" },
 	{ tab: "permissions", id: "permissions-system", title: "系统权限", titleKey: "section_permissions-system" },
 	{ tab: "im", id: "imbridge-basics", title: "基础", titleKey: "section_imbridge-basics" },
 	{ tab: "im", id: "imbridge-channels", title: "消息渠道", titleKey: "section_imbridge-channels" },

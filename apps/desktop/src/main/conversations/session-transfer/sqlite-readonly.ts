@@ -19,12 +19,10 @@ export interface SqliteTable {
 }
 
 export class SqliteReadonlyDatabase {
-	private readonly pageSize: number;
 	private readonly pages: Map<number, Buffer>;
 	private readonly usableSize: number;
 
 	private constructor(pageSize: number, pages: Map<number, Buffer>, reservedSpace: number) {
-		this.pageSize = pageSize;
 		this.pages = pages;
 		this.usableSize = pageSize - reservedSpace;
 	}

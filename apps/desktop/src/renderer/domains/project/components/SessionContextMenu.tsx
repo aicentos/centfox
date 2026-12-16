@@ -1,4 +1,7 @@
+import type { ContextMenuNode } from "@centfox-org/theme-ui/shared";
 import type { SessionContextMenuSession } from "@shared/store/atoms";
+import { showToast } from "@shared/store/toast-atoms";
+import { useTranslation } from "react-i18next";
 import { SessionContextMenuView } from "@centfox-org/theme-ui/project/SessionContextMenuView";
 import { useMoveSpaceMenu } from "../hooks/useMoveSpaceMenu";
 import { createPortal } from "react-dom";
@@ -35,6 +38,45 @@ export function SessionContextMenu({
 			: undefined,
 		onClose,
 	);
-	const items = move ? [move] : [];
+	const { t } = useTranslation("project");
+	const exportItem: ContextMenuNode | undefined =
+		"teamSessionId" in session
+			? undefined
+			: {
+					kind: "submenu",
+					id: "export-session",
+					label: t("sessionExport.menu"),
+					iconClassName: "icon-[solar--export-linear]",
+					items: (["markdown", "json"] as const).map(
+						(format): ContextMenuNode => ({
+							kind: "item",
+							id: `export-${format}`,
+							label: format === "markdown" ? "Markdown" : "JSON",
+							onSelect: () => {
+								onClose();
+								void window.centfox.session
+									.exportSession(session.path, format)
+									.then((result) => {
+										if (result) {
+											showToast({
+												variant: "success",
+												message: t("sessionExport.done", { count: result.messageCount, path: result.path }),
+												durationMs: 8000,
+											});
+										}
+									})
+									.catch((error: unknown) =>
+										showToast({
+											variant: "error",
+											message: t("sessionExport.failed", {
+												message: error instanceof Error ? error.message : String(error),
+											}),
+										}),
+									);
+							},
+						}),
+					),
+				};
+	const items = [...(move ? [move] : []), ...(exportItem ? [exportItem] : [])];
 	return createPortal(<SessionContextMenuView {...model} extraItems={items} x={x} y={y} />, document.body);
 }
