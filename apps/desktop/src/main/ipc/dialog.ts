@@ -15,7 +15,6 @@ import {
 } from "../image-cache/image-cache-service.js";
 import { getAppLogger } from "../logger.js";
 import { allowProjectRoot, assertPathReadableForPreview } from "./fs.js";
-import { selectFoldersWithLinuxPortal } from "./linux-portal-dialog.js";
 
 const log = getAppLogger("dialog");
 
@@ -265,6 +264,7 @@ export function registerDialogIpc(): () => void {
 	ipcMain.handle("centfox:dialog:select-folders", async () => {
 		if (process.platform === "linux") {
 			try {
+				const { selectFoldersWithLinuxPortal } = await import("./linux-portal-dialog.js");
 				const selected = await selectFoldersWithLinuxPortal();
 				for (const p of selected) {
 					allowProjectRoot(p);
