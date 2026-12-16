@@ -130,6 +130,21 @@
 		"selectFiles": "Select Files",
 		"selectFile": "Select File"
 	},
+	"projectTransfer": {
+		"exportTitle": "Export project",
+		"importTitle": "Import project",
+		"invalidPath": "The project path is not valid",
+		"projectDirMissing": "The project folder does not exist: {{path}}",
+		"exportUnsupportedType": "Only regular projects and batch projects can be exported",
+		"unsupportedProject": "This project is not supported",
+		"unsafeEntry": "Found an unsafe path entry: {{entry}}",
+		"incompatibleVersion": "Unsupported export version: {{version}}",
+		"unsupportedProjectType": "Unsupported project type: {{type}}",
+		"extractFailed": "Extraction failed: {{message}}"
+	},
+	"gitClone": {
+		"exitCode": "git exited with code {{code}}"
+	},
 	"skillImport": {
 		"emptyArchive": "The archive is empty or not a valid archive",
 		"unsupportedFormat": "Only .zip and .tar.gz / .tgz archives are supported",
