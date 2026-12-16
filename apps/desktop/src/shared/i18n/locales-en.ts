@@ -1,3 +1,4 @@
+import enAicentos from "./locales/en/aicentos.json";
 import enAbilities from "./locales/en/abilities.json";
 import enAgentTeams from "./locales/en/agent-teams.json";
 import enAutomation from "./locales/en/automation.json";
@@ -20,6 +21,7 @@ export const enResources = {
 	settings: enSettings,
 	message: enMessage,
 	skills: enSkills,
+	aicentos: enAicentos,
 	abilities: enAbilities,
 	"batch-tasks": enBatchTasks,
 	automation: enAutomation,

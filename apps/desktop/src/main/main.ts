@@ -236,7 +236,7 @@ const mainLog = getAppLogger("main");
 const startupTrace = createStartupTrace({ log: mainLog });
 startupTrace.mark("main-module-loaded");
 /** 项目自建的 Cloudflare 中继；用户可在配置里改成自己的部署。换托管时改这个域名的指向，不改地址。 */
-const DEFAULT_REMOTE_RELAY_BASE_URL = "wss://relay.flowerwine.dpdns.org";
+const DEFAULT_REMOTE_RELAY_BASE_URL = "wss://relay.centfox.aicentos.com";
 /** 以前的默认中继：之前配对的手机还记着它，电脑在那里也等着，直到告诉过手机新地址。 */
 const LEGACY_REMOTE_RELAY_BASE_URLS: readonly string[] = [];
 const rendererCdp = configureRendererCdp({

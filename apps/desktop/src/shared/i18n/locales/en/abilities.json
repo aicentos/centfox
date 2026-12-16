@@ -27,7 +27,8 @@
 		"centfoxBuiltin": "Built into Centfox",
 		"personalSkills": "My skills",
 		"personalTools": "My MCP servers and plugins",
-		"universalSkills": "Universal skills"
+		"universalSkills": "Universal skills",
+		"uncategorized": "Uncategorized"
 	},
 	"search": {
 		"placeholder": "Search abilities"
