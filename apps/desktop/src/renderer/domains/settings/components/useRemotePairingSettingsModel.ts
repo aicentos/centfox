@@ -370,7 +370,9 @@ export function useRemotePairingSettingsModel(): RemotePairingSettingsModel {
 				: labels.actionFailed
 		: state.error
 			? t("remote.connectionFailed")
-			: undefined;
+			: state.relayConflict
+				? t("remote.relayConflict")
+				: undefined;
 
 	return {
 		approvals: state.approvals,

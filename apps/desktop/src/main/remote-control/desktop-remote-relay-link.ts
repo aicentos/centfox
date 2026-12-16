@@ -177,13 +177,13 @@ export class DesktopRemoteRelayLink {
 		this.unsubscribe = undefined;
 		this.connection = undefined;
 		void from.close().catch(() => undefined);
-		let delay = this.backoffMs * (0.5 + Math.random() * 0.5);
+		let delay = this.backoffMs;
 		if (this.replaced) {
 			this.replaced = false;
 			delay = this.options.replacedHoldOffMs ?? 60_000;
 			this.holdOffUntil = this.now() + delay;
 		} else {
-			this.backoffMs = Math.min(this.options.maxBackoffMs ?? 60_000, this.backoffMs * 2);
+			this.backoffMs = Math.min(this.options.maxBackoffMs ?? 30_000, this.backoffMs * 2);
 		}
 		this.timer = setTimeout(() => {
 			this.timer = undefined;
