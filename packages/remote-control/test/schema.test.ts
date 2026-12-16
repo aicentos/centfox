@@ -63,6 +63,10 @@ describe("remote control JSON Schema", () => {
 			"screen.subscribe",
 			"tool.result",
 			"action.run",
+			"plugin.views",
+			"plugin.asset",
+			"tool.call",
+			"plugin.call",
 		]) {
 			expect(validate({ type: "request", requestId: "r1", method, sessionId: "s1", payload: {} })).toBe(true);
 		}
@@ -100,6 +104,21 @@ describe("remote control JSON Schema", () => {
 		expect(validate({ ...ack, peerDeviceName: "x".repeat(129) })).toBe(false);
 		expect(validate({ ...ack, peerClientKind: "web" })).toBe(true);
 		expect(validate({ ...ack, peerClientKind: "tablet" })).toBe(false);
+	it("accepts the pluginViews capability and the plugin.views event", () => {
+		expect(
+			validate({
+				type: "hello",
+				protocolVersion: 2,
+				role: "desktop",
+				deviceId: "desktop-1",
+				deviceName: "Mac",
+				capabilities: { chat: true, sessionRead: true, pluginViews: true },
+				connectionId: "connection-1",
+				identityKey: "A".repeat(43),
+				ephemeralKey: "B".repeat(43),
+			}),
+		).toBe(true);
+		expect(validate({ type: "event", eventId: "e1", sequence: 1, name: "plugin.views", payload: {} })).toBe(true);
 	});
 
 	it("rejects authority-expanding unknown fields", () => {
