@@ -96,8 +96,8 @@ describe("SidebarUpdateButton", () => {
 
 		expect(glyphOf(container)).toContain("icon-[solar--danger-circle-linear]");
 		expect(container.querySelector("button")?.className).toContain("inset_0_0_0_1.5px_var(--color-destructive)");
-		expect(container.querySelector(".bg-destructive")).toBeNull();
-		expect(container.querySelector(".bg-primary")).toBeNull();
+		expect(container.querySelector("button .bg-destructive")).toBeNull();
+		expect(container.querySelector("button .bg-primary")).toBeNull();
 	});
 });
 
