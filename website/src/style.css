@@ -6806,6 +6806,11 @@ code {
 .nav__lang, .nav__theme { border: 0; background: transparent; }
 .nav__lang svg, .nav__theme svg { width: 18px; height: 18px; }
 .nav-install {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	white-space: nowrap;
 	font-size: 14px;
 	font-weight: 550;
 	background: var(--fg-strong);
@@ -6821,7 +6826,16 @@ code {
 	.nav__link { font-size: 15px; font-weight: 500; gap: 4px; }
 	.nav__link[aria-current="page"] { color: var(--fg-strong); font-weight: 720; background: transparent; }
 }
-@media (max-width: 940px) {
+/* 顶栏三列 grid 中右列会被中栏挤压：品牌/链接/操作区一律不换行、不收缩，
+   窄桌面先收紧链接内边距，再在放不下时隐藏下载按钮（下载入口仍在导航里）。 */
+.nav__brand, .nav__link, .nav__actions { white-space: nowrap; }
+.nav__brand, .nav__actions { flex: none; }
+.nav__lang, .nav__theme { flex: none; }
+@media (max-width: 1240px) {
+	.nav__link { padding: 0 10px; }
+	.nav-install { padding: 9px 14px; margin-left: 4px; }
+}
+@media (max-width: 1024px) {
 	.nav-install { display: none; }
 }
 
