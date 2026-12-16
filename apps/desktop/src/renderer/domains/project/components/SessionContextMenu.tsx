@@ -38,45 +38,7 @@ export function SessionContextMenu({
 			: undefined,
 		onClose,
 	);
-	const { t } = useTranslation("project");
-	const exportItem: ContextMenuNode | undefined =
-		"teamSessionId" in session
-			? undefined
-			: {
-					kind: "submenu",
-					id: "export-session",
-					label: t("sessionExport.menu"),
-					iconClassName: "icon-[solar--export-linear]",
-					items: (["markdown", "json"] as const).map(
-						(format): ContextMenuNode => ({
-							kind: "item",
-							id: `export-${format}`,
-							label: format === "markdown" ? "Markdown" : "JSON",
-							onSelect: () => {
-								onClose();
-								void window.centfox.session
-									.exportSession(session.path, format)
-									.then((result) => {
-										if (result) {
-											showToast({
-												variant: "success",
-												message: t("sessionExport.done", { count: result.messageCount, path: result.path }),
-												durationMs: 8000,
-											});
-										}
-									})
-									.catch((error: unknown) =>
-										showToast({
-											variant: "error",
-											message: t("sessionExport.failed", {
-												message: error instanceof Error ? error.message : String(error),
-											}),
-										}),
-									);
-							},
-						}),
-					),
-				};
-	const items = [...(move ? [move] : []), ...(exportItem ? [exportItem] : [])];
+	// 模型产出的标签与「基于此会话创建自动化」必须和移动空间入口合并，不能互相覆盖。
+	const items = [...(model.extraItems ?? []), ...(move ? [move] : [])];
 	return createPortal(<SessionContextMenuView {...model} extraItems={items} x={x} y={y} />, document.body);
 }
