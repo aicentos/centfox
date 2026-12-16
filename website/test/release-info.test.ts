@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
 	compareVersions,
 	fallbackReleases,
+	fetchLatestRelease,
 	fetchLatestVersion,
 	fetchReleaseHistory,
 	parseGitHubReleases,
@@ -21,32 +22,70 @@ describe("parseLatestManifestVersion", () => {
 	});
 });
 
-describe("fetchLatestVersion", () => {
-	it("并行读取三平台清单并取最高版本", async () => {
+describe("fetchLatestRelease", () => {
+	it("默认以 GitHub Releases 最新版为准，带资产直链且不读备源清单", async () => {
+		const fetchFn = vi.fn(async (input: string | URL | Request) => {
+			expect(String(input)).toBe("https://api.github.com/repos/aicentos/centfox/releases/latest");
+			return Response.json({
+				tag_name: "v0.1.7",
+				name: "Centfox 0.1.7",
+				published_at: "2026-12-16T10:00:00Z",
+				html_url: "https://github.com/aicentos/centfox/releases/tag/v0.1.7",
+				assets: [
+					{
+						name: "Centfox-0.1.7-arm64.dmg",
+						browser_download_url:
+							"https://github.com/aicentos/centfox/releases/download/v0.1.7/Centfox-0.1.7-arm64.dmg",
+						size: 456,
+					},
+				],
+			});
+		});
+
+		const latest = await fetchLatestRelease("0.1.6", { fetchFn });
+		expect(latest).toMatchObject({ version: "0.1.7", source: "github" });
+		expect(latest.release?.assets[0].url).toContain("/releases/download/v0.1.7/Centfox-0.1.7-arm64.dmg");
+		expect(fetchFn).toHaveBeenCalledTimes(1);
+		await expect(fetchLatestVersion("0.1.6", { fetchFn })).resolves.toBe("0.1.7");
+	});
+
+	it("GitHub 不可用时降级更新源清单，并行读取三平台取最高版本", async () => {
 		const fetchFn = vi.fn(async (input: string | URL | Request) => {
 			const url = String(input);
+			if (url.includes("api.github.com")) return new Response("rate limited", { status: 403 });
 			const version = url.endsWith("latest-mac.yml") ? "0.1.7" : "0.1.6";
 			return new Response(`version: ${version}\n`, { status: 200 });
 		});
 
-		await expect(fetchLatestVersion("0.1.6", { fetchFn })).resolves.toBe("0.1.7");
-		expect(fetchFn).toHaveBeenCalledTimes(3);
+		await expect(fetchLatestRelease("0.1.6", { fetchFn })).resolves.toEqual({
+			version: "0.1.7",
+			source: "manifest",
+		});
 		expect(fetchFn.mock.calls.map(([url]) => String(url))).toEqual([
+			"https://api.github.com/repos/aicentos/centfox/releases/latest",
 			"https://dl.centfox.aicentos.com/app/latest.yml",
 			"https://dl.centfox.aicentos.com/app/latest-mac.yml",
 			"https://dl.centfox.aicentos.com/app/latest-linux.yml",
 		]);
 	});
 
-	it("部分平台失败时仍使用其余清单，全部失败才回退", async () => {
+	it("GitHub 坏数据与部分清单失败时仍用其余清单，全部失败才回退构建时版本", async () => {
 		const partial = vi.fn(async (input: string | URL | Request) => {
-			if (String(input).endsWith("latest.yml")) throw new Error("offline");
+			const url = String(input);
+			if (url.includes("api.github.com")) return Response.json({ tag_name: "nightly" });
+			if (url.endsWith("latest.yml")) throw new Error("offline");
 			return new Response("version: 0.1.8\n", { status: 200 });
 		});
-		await expect(fetchLatestVersion("0.1.6", { fetchFn: partial })).resolves.toBe("0.1.8");
+		await expect(fetchLatestRelease("0.1.6", { fetchFn: partial })).resolves.toEqual({
+			version: "0.1.8",
+			source: "manifest",
+		});
 
 		const failing = vi.fn(async () => new Response("nope", { status: 503 }));
-		await expect(fetchLatestVersion("0.1.6", { fetchFn: failing })).resolves.toBe("0.1.6");
+		await expect(fetchLatestRelease("0.1.6", { fetchFn: failing })).resolves.toEqual({
+			version: "0.1.6",
+			source: "fallback",
+		});
 	});
 });
 

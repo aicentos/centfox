@@ -4,7 +4,7 @@ import { DESKTOP_DOWNLOAD_BASE, resolveDownloadTarget, type DownloadTarget } fro
 import { resolveMobileInstall, resolveMobilePlatform } from "../lib/mobile-install";
 import {
 	fallbackReleases,
-	fetchLatestVersion,
+	fetchLatestRelease,
 	fetchReleaseHistoryResult,
 	RELEASES_PAGE_URL,
 	type ReleaseAsset,
@@ -13,22 +13,27 @@ import {
 import { Icon } from "../app/ui";
 import { type LocalizedText, useLang } from "../app/lang";
 
-// 构建时版本只作首屏与离线回退；页面打开后从更新源 latest 清单实时同步。
+// 构建时版本只作首屏与离线回退；页面打开后以 GitHub Releases 最新版为准实时同步。
 export const DOWNLOAD_VERSION = "0.1.6";
 
+/** GitHub 主源命中时用资产直链下载；资产缺失才按更新源文件名拼链接。 */
+function assetHref(assets: readonly ReleaseAsset[], fileName: string): string {
+	return assets.find((asset) => asset.name === fileName)?.url ?? `${DESKTOP_DOWNLOAD_BASE}/${fileName}`;
+}
+
 /** 产物标签里只有「平台 / 架构 / 格式」这类专有名词，中英一致，只有少数带说明的才需要译。 */
-function buildOthers(version: string): { label: LocalizedText; href: string; rec?: boolean }[] {
+function buildOthers(version: string, assets: readonly ReleaseAsset[]): { label: LocalizedText; href: string; rec?: boolean }[] {
 	return [
-		{ label: { zh: "macOS Apple Silicon · DMG", en: "macOS Apple Silicon · DMG" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${version}-arm64.dmg`, rec: true },
-		{ label: { zh: "macOS Apple Silicon · ZIP", en: "macOS Apple Silicon · ZIP" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${version}-arm64-mac.zip` },
-		{ label: { zh: "macOS Intel · DMG", en: "macOS Intel · DMG" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${version}.dmg` },
-		{ label: { zh: "macOS Intel · ZIP", en: "macOS Intel · ZIP" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${version}-mac.zip` },
-		{ label: { zh: "Windows x64 · Inno Setup", en: "Windows x64 · Inno Setup" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${version}-win-x64.exe`, rec: true },
-		{ label: { zh: "Windows x64 · MSI", en: "Windows x64 · MSI" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${version}-win-x64.msi` },
-		{ label: { zh: "Windows x64 · ZIP", en: "Windows x64 · ZIP" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${version}-win-x64.zip` },
-		{ label: { zh: "Linux x64 · AppImage", en: "Linux x64 · AppImage" }, href: `${DESKTOP_DOWNLOAD_BASE}/Centfox-${version}.AppImage`, rec: true },
-		{ label: { zh: "Linux x64 · DEB", en: "Linux x64 · DEB" }, href: `${DESKTOP_DOWNLOAD_BASE}/centfox_${version}_amd64.deb` },
-		{ label: { zh: "Linux x64 · RPM", en: "Linux x64 · RPM" }, href: `${DESKTOP_DOWNLOAD_BASE}/centfox-${version}.x86_64.rpm` },
+		{ label: { zh: "macOS Apple Silicon · DMG", en: "macOS Apple Silicon · DMG" }, href: assetHref(assets, `Centfox-${version}-arm64.dmg`), rec: true },
+		{ label: { zh: "macOS Apple Silicon · ZIP", en: "macOS Apple Silicon · ZIP" }, href: assetHref(assets, `Centfox-${version}-arm64-mac.zip`) },
+		{ label: { zh: "macOS Intel · DMG", en: "macOS Intel · DMG" }, href: assetHref(assets, `Centfox-${version}.dmg`) },
+		{ label: { zh: "macOS Intel · ZIP", en: "macOS Intel · ZIP" }, href: assetHref(assets, `Centfox-${version}-mac.zip`) },
+		{ label: { zh: "Windows x64 · Inno Setup", en: "Windows x64 · Inno Setup" }, href: assetHref(assets, `Centfox-${version}-win-x64.exe`), rec: true },
+		{ label: { zh: "Windows x64 · MSI", en: "Windows x64 · MSI" }, href: assetHref(assets, `Centfox-${version}-win-x64.msi`) },
+		{ label: { zh: "Windows x64 · ZIP", en: "Windows x64 · ZIP" }, href: assetHref(assets, `Centfox-${version}-win-x64.zip`) },
+		{ label: { zh: "Linux x64 · AppImage", en: "Linux x64 · AppImage" }, href: assetHref(assets, `Centfox-${version}.AppImage`), rec: true },
+		{ label: { zh: "Linux x64 · DEB", en: "Linux x64 · DEB" }, href: assetHref(assets, `centfox_${version}_amd64.deb`) },
+		{ label: { zh: "Linux x64 · RPM", en: "Linux x64 · RPM" }, href: assetHref(assets, `centfox-${version}.x86_64.rpm`) },
 	];
 }
 
@@ -64,11 +69,14 @@ function useDownloadTarget(version: string): DownloadTarget {
 	);
 }
 
-function Hero({ version }: { version: string }) {
+function Hero({ version, assets }: { version: string; assets: readonly ReleaseAsset[] }) {
 	const { lang } = useLang();
 	const zh = lang === "zh";
 	const target = useDownloadTarget(version);
-	const others = buildOthers(version);
+	const others = buildOthers(version, assets);
+	// 主按钮同样优先 GitHub 资产直链；手机端 href 是页内锚点，不替换。
+	const primaryHref =
+		target.os === "mobile" ? target.href : assetHref(assets, target.href.split("/").at(-1) ?? "");
 	const [othersOpen, setOthersOpen] = useState(false);
 
 	// 下载目标文案随语言切换：lib 里的标签是中文的，英文时在这里覆盖。
@@ -95,7 +103,7 @@ function Hero({ version }: { version: string }) {
 				</p>
 
 				<div className="dl-hero__cta reveal">
-					<a className="dl-primary" id="dlPrimary" href={target.href} target={target.os === "mobile" ? undefined : "_blank"} rel="noopener noreferrer">
+					<a className="dl-primary" id="dlPrimary" href={primaryHref} target={target.os === "mobile" ? undefined : "_blank"} rel="noopener noreferrer">
 						<Icon.Download size={15} />
 						<span id="dlPrimaryText">{primaryLabel}</span>
 						<span className="dl-primary__switch" aria-hidden="true">
@@ -389,18 +397,21 @@ export function DownloadPage() {
 	const { lang } = useLang();
 	const zh = lang === "zh";
 	const [version, setVersion] = useState(DOWNLOAD_VERSION);
+	const [latestAssets, setLatestAssets] = useState<readonly ReleaseAsset[]>([]);
 
 	useEffect(() => {
 		const controller = new AbortController();
-		fetchLatestVersion(DOWNLOAD_VERSION, { signal: controller.signal }).then((latest) => {
-			if (!controller.signal.aborted) setVersion(latest);
+		fetchLatestRelease(DOWNLOAD_VERSION, { signal: controller.signal }).then((latest) => {
+			if (controller.signal.aborted) return;
+			setVersion(latest.version);
+			setLatestAssets(latest.release?.assets ?? []);
 		});
 		return () => controller.abort();
 	}, []);
 
 	return (
 		<>
-			<Hero version={version} />
+			<Hero version={version} assets={latestAssets} />
 
 			<Mobile />
 
