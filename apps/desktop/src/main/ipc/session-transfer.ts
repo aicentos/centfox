@@ -1,8 +1,10 @@
 import { ipcMain } from "electron";
 import {
+	EXTERNAL_SESSION_SOURCES,
 	type ExternalSessionSource,
 	SESSION_TRANSFER_CHANNELS,
 	type SessionExportFormat,
+	type SessionImportConflictStrategy,
 } from "../../shared/session-transfer.js";
 import { getSessionTransferService } from "../conversations/session-transfer/session-transfer-service.js";
 
