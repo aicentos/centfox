@@ -3129,8 +3129,6 @@
 	"shortcutPreviousSessionDesc": "Jump back to the previously opened session; press again to return. Use the launcher to pick an older one.",
 	"aboutDiscord": "Discord community",
 	"aboutDiscordAction": "Join",
-	"aboutX": "@opencentfox",
-	"aboutXAction": "Follow",
 	"shellPlatform": {
 		"mac": {
 			"autoHint": "The agent uses the system bash; the terminal uses your login shell (usually zsh).",

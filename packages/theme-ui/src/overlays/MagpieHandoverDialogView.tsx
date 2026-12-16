@@ -12,7 +12,7 @@ export interface MagpieHandoverDialogViewLabels {
 	readonly stepUse: string;
 	/** 要在 Magpie 插件页搜索的包名，做成可复制的小标签。 */
 	readonly pluginName: string;
-	/** 插件名旁的说明，让用户认准官方发布者（如「发布者 opencentfox」）。 */
+	/** 插件名旁的说明，让用户认准官方发布者（如「发布者 aicentos」）。 */
 	readonly pluginPublisher: string;
 	readonly copy: string;
 	readonly copied: string;

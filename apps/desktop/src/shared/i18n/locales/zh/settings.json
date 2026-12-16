@@ -3122,8 +3122,6 @@
 	"shortcutPreviousSessionDesc": "回到上一个打开的会话，再按一次切回来。想挑更早的会话用启动器。",
 	"aboutDiscord": "Discord 社区",
 	"aboutDiscordAction": "加入",
-	"aboutX": "@opencentfox",
-	"aboutXAction": "关注",
 	"shellPlatform": {
 		"mac": {
 			"autoHint": "Agent 用系统自带的 bash，终端用你的登录 shell（通常是 zsh）。",
