@@ -388,6 +388,46 @@ describe("affected package selection", () => {
 		]);
 	});
 
+	it("maps bin-only tooling dependencies to the package's own tests", () => {
+		// 主题包只通过 centfox-plugin bin 使用 plugin-vite，源码里没有 import 可扫。
+		const plan = createChangedTestPlan(
+			["bun.lock"],
+			[
+				{ key: "externals/classic-color-themes", dependencies: ["@centfox-org/plugin-vite"] },
+				{ key: "externals/editor-color-themes", dependencies: ["@centfox-org/plugin-vite"] },
+				{ key: "externals/seasons-color-themes", dependencies: ["@centfox-org/plugin-vite"] },
+			],
+		);
+
+		expect(plan.selectionErrors).toEqual([]);
+		expect(plan.targets).toMatchObject([
+			{ key: "externals/classic-color-themes", directTests: ["test/manifest.test.ts"] },
+			{ key: "externals/editor-color-themes", directTests: ["test/manifest.test.ts"] },
+			{ key: "externals/seasons-color-themes", directTests: ["test/manifest.test.ts"] },
+		]);
+	});
+
+	it("selects targeted tests for plugin packages that gained a test entry point", () => {
+		const plan = createChangedTestPlan([
+			"packages/plugins/externals/cowart-centfox/src/pluginContext.ts",
+			"packages/plugins/externals/global-slot-demo/src/tool-description.ts",
+			"packages/plugins/externals/mobile-ui-preview/src/devices.ts",
+			"packages/plugins/externals/security-probe/src/probes/index.ts",
+			"packages/plugins/presets/chart-renderer/src/tool-description.ts",
+			"packages/plugins/presets/plugin-workbench/src/reinstall.ts",
+		]);
+
+		expect(plan.selectionErrors).toEqual([]);
+		expect(plan.targets.map((target) => target.key)).toEqual([
+			"externals/cowart-centfox",
+			"externals/global-slot-demo",
+			"externals/mobile-ui-preview",
+			"externals/security-probe",
+			"presets/chart-renderer",
+			"presets/plugin-workbench",
+		]);
+	});
+
 	it("still reports dependencies whose only test mapping points at a missing file", () => {
 		const plan = createChangedTestPlan(
 			["bun.lock"],

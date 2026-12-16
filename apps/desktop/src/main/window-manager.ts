@@ -89,10 +89,7 @@ export function createWindow(): BrowserWindow {
 			contextIsolation: true,
 			nodeIntegration: false,
 			preload: preloadPath,
-			additionalArguments: [
-				`--centfox-lang=${initialLanguage}`,
-				`--centfox-lang-pref=${initialLanguagePreference}`,
-			],
+			additionalArguments: [`--centfox-lang=${initialLanguage}`, `--centfox-lang-pref=${initialLanguagePreference}`],
 			// 会话级内置浏览器用 <webview> 标签渲染预览页面。
 			webviewTag: true,
 		},

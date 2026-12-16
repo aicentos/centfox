@@ -64,6 +64,10 @@ export function discoverWorkspacePackages(root = repoRoot) {
 				dir,
 				name: manifest.name,
 				scripts: manifest.scripts ?? {},
+				binNames:
+					typeof manifest.bin === "string"
+						? [manifest.name?.split("/").at(-1)].filter(Boolean)
+						: Object.keys(manifest.bin ?? {}),
 				dependencies: {
 					...manifest.dependencies,
 					...manifest.devDependencies,

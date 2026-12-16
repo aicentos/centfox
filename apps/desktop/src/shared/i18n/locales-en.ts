@@ -1,6 +1,6 @@
-import enAicentos from "./locales/en/aicentos.json";
 import enAbilities from "./locales/en/abilities.json";
 import enAgentTeams from "./locales/en/agent-teams.json";
+import enAicentos from "./locales/en/aicentos.json";
 import enAutomation from "./locales/en/automation.json";
 import enBatchTasks from "./locales/en/batch-tasks.json";
 import enChat from "./locales/en/chat.json";

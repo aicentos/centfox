@@ -4,9 +4,11 @@
 	"private": true,
 	"scripts": {
 		"check": "centfox-plugin validate",
-		"pack": "centfox-plugin pack"
+		"pack": "centfox-plugin pack",
+		"test": "bun ../../../../scripts/quality/run-vitest.mjs --run"
 	},
 	"devDependencies": {
-		"@centfox-org/plugin-vite": "workspace:*"
+		"@centfox-org/plugin-vite": "workspace:*",
+		"vitest": "^3.2.4"
 	}
 }

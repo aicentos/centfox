@@ -71,11 +71,7 @@ describe("askpass 入口", () => {
 		// 转发器是构建产物（需要 Go），开发机或裁剪过的安装包里可能根本没有它。
 		// 静默返回空路径的话，ssh 只会说 CreateProcessW failed，没人能看出缺了什么。
 		expect(() =>
-			ensureAskpassAssets(
-				"C:\\Centfox\\Centfox.exe",
-				"win32",
-				"C:\\Centfox\\build\\askpass\\centfox-askpass.exe",
-			),
+			ensureAskpassAssets("C:\\Centfox\\Centfox.exe", "win32", "C:\\Centfox\\build\\askpass\\centfox-askpass.exe"),
 		).toThrow(/SSH password prompt helper is missing/);
 		expect(() => ensureAskpassAssets("C:\\Centfox\\Centfox.exe", "win32", "")).toThrow(/build:askpass/);
 	});
