@@ -36,7 +36,7 @@
 		"test": "bun ../../../scripts/quality/run-vitest.mjs --run"
 	},
 	"dependencies": {
-		"@centfox-org/capability-sdk": "^0.1.0",
+		"@centfox-org/capability-sdk": "^0.2.0",
 		"@sinclair/typebox": "^0.34.41"
 	},
 	"peerDependencies": {

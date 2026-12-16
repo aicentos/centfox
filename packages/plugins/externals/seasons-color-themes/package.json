@@ -1,0 +1,12 @@
+{
+	"name": "@centfox/plugin-seasons-color-themes",
+	"version": "0.1.0",
+	"private": true,
+	"scripts": {
+		"check": "centfox-plugin validate",
+		"pack": "centfox-plugin pack"
+	},
+	"devDependencies": {
+		"@centfox-org/plugin-vite": "workspace:*"
+	}
+}
