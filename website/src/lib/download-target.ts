@@ -38,6 +38,56 @@ export interface DownloadTarget {
 	readonly versionLabel: string;
 }
 
+/** 中英成对文案，与 app/lang 的 LocalizedText 同形；lib 不反向依赖 app 层。 */
+export interface DownloadText {
+	readonly zh: string;
+	readonly en: string;
+}
+
+/** 首屏明示「识别到了什么平台」，让推荐结果可核对，而不是只给一个按钮。 */
+export function resolveDetectedPlatformLabel(target: DownloadTarget): DownloadText {
+	if (target.os === "mobile") return { zh: "手机", en: "Mobile device" };
+	if (target.os === "windows") return { zh: "Windows x64", en: "Windows x64" };
+	if (target.os === "linux") return { zh: "Linux x64", en: "Linux x64" };
+	if (target.architecture === "arm64") return { zh: "macOS Apple Silicon", en: "macOS Apple Silicon" };
+	if (target.architecture === "x64") return { zh: "macOS Intel", en: "macOS Intel" };
+	return {
+		zh: "macOS（芯片未识别，默认 Apple Silicon）",
+		en: "macOS (chip not detected, defaulting to Apple Silicon)",
+	};
+}
+
+export interface UnsignedInstallHint {
+	readonly title: DownloadText;
+	readonly body: DownloadText;
+}
+
+/**
+ * 未签名安装提示：macOS / Windows 首启都会拦，必须在下载按钮旁前置说明，
+ * 不能等用户装不上再去页底 FAQ 找。Linux / 手机没有同类系统拦截，不给提示。
+ */
+export function resolveUnsignedInstallHint(os: DownloadOs): UnsignedInstallHint | undefined {
+	if (os === "macos") {
+		return {
+			title: { zh: "未签名提示 · macOS", en: "Unsigned build · macOS" },
+			body: {
+				zh: "安装包尚未签名，首次打开可能提示「无法验证开发者」：右键（或 Control 点击）Centfox 选择「打开」，再点「打开」确认；若仍被拦，到「系统设置 → 隐私与安全性」点「仍要打开」。只对从本页下载的安装包这样做。",
+				en: "This build is not code-signed yet, so macOS may say the developer cannot be verified on first launch: right-click (or Control-click) Centfox, choose “Open”, then confirm “Open”. If it is still blocked, use System Settings → Privacy & Security → “Open Anyway”. Only do this for installers downloaded from this page.",
+			},
+		};
+	}
+	if (os === "windows") {
+		return {
+			title: { zh: "未签名提示 · Windows", en: "Unsigned build · Windows" },
+			body: {
+				zh: "安装包尚未签名，SmartScreen 可能弹窗拦截：点「更多信息」→「仍要运行」即可继续。只对从本页下载的安装包这样做，来源不明时请取消安装。",
+				en: "This build is not code-signed yet, so SmartScreen may block it: click “More info” → “Run anyway” to continue. Only do this for installers downloaded from this page; cancel if the source is unclear.",
+			},
+		};
+	}
+	return undefined;
+}
+
 const ARM_TOKEN = /arm64|aarch64|armv8|(?:^|[^a-z])arm(?:$|[^a-z])/i;
 const X86_TOKEN = /x86|i[3-6]86|amd64|x64|intel/i;
 

@@ -34,7 +34,7 @@ describe("中英文案", () => {
 	it("页面里出现的中文都有英文译文", () => {
 		// 只查靠 t() 取文案的文件：about / download / router 用 LocalizedText 与 ROUTE_META，
 		// 英文就写在它们自己的数据结构里，不进 EN 字典。
-		const files = ["src/pages/home.tsx", "src/pages/home-ecosystem.tsx", "src/pages/home-closing.tsx", "src/pages/home-journey.tsx", "src/pages/features.tsx"];
+		const files = ["src/pages/home.tsx", "src/pages/home-ecosystem.tsx", "src/pages/home-closing.tsx", "src/pages/home-journey.tsx", "src/pages/features.tsx", "src/pages/home-pairing.tsx"];
 		const missing0: string[] = [];
 		for (const file of files) {
 			for (const s of zhLiterals(file)) {

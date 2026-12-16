@@ -135,6 +135,19 @@ describe("产品首页", () => {
 	});
 });
 
+describe("首页扫码直达区", () => {
+	it("二维码指向 Web 版配对入口，步骤中英口径一致", () => {
+		const html = section(home, "pairing");
+		expect(html).toContain('src="/qr-app.svg"');
+		expect(html).toContain('href="https://app.centfox.aicentos.com"');
+		expect(html).toContain("手机扫码连电脑");
+		expect(html).toContain("手机扫码打开 Web 端");
+		expect(html).toContain("设置 → 远程连接");
+		expect(html).toContain("输入连接码完成配对");
+		expect(html).toContain("已在手机上？直接打开配对");
+	});
+});
+
 describe("功能页", () => {
 	it("Work / Coding 两档切换，默认 Work", () => {
 		expect(features).toContain("让 Centfox 协助你的日常工作");
@@ -191,6 +204,17 @@ describe("下载页", () => {
 	it("平台矩阵不再单独铺一屏，改成一段说明加下来", () => {
 		expect(download).toContain("第一次装上它，可能遇到的几件事");
 		expect(download).not.toContain("dl-matrix");
+	});
+
+	it("首屏明示 UA 识别结果并高亮推荐行，未签名解法不埋页底", () => {
+		// jsdom UA 无 Mac/Win 字样，识别为 Linux：推荐行应是 AppImage 且整行高亮。
+		expect(download).toContain('id="dlDetected"');
+		expect(download).toContain("已识别你的设备：Linux x64");
+		expect(download).toContain('class="dl__others-item is-detected"');
+		expect(download).toContain("为你推荐");
+		// 未签名提示按系统前置（mac/win 由 lib 单测覆盖），页底 FAQ 同步具体步骤。
+		expect(download).toContain("右键（或 Control 点击）Centfox");
+		expect(download).toContain("仍要运行");
 	});
 
 	it("手机端文案说清楚签名与配对，不再罗列多余步骤", () => {

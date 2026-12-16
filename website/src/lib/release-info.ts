@@ -1,15 +1,20 @@
 import { DESKTOP_DOWNLOAD_BASE } from "./download-target";
 
 /**
- * 下载页的版本信息来源，优先级：GitHub Releases 最新版 > 更新源 latest 清单
- * > 构建时版本。GitHub API 带 CORS 且资产带直链，是浏览器里最可靠的主源；
- * dl 域名当前无 CORS 头，清单只能作备源。官网是静态站，构建时写死的版本号
- * 在发版后必然过期，只作离线/失败回退。
+ * 下载页的版本信息分工，避免同一版本在两个页面出现两套数据：
+ * - 最新版本号与资产直链：GitHub Releases 为准（API 带 CORS、资产带直链），
+ *   其次更新源 latest 清单，最后构建时版本。dl 域名当前无 CORS 头，清单只能作备源。
+ * - 历史区的更新正文与日期：优先同批生成的 releases.json（与每版独立页同源，
+ *   正文来自 .github/release-notes、日期来自 CHANGELOG）；某版 notes 还没进站时
+ *   才回退 GitHub Release 正文与发布时间。
+ * 官网是静态站，构建时写死的版本号在发版后必然过期，只作离线/失败回退。
  */
 
 export const LATEST_RELEASE_API_URL = "https://api.github.com/repos/aicentos/centfox/releases/latest";
 export const RELEASES_API_URL = "https://api.github.com/repos/aicentos/centfox/releases?per_page=30";
 export const RELEASES_PAGE_URL = "https://github.com/aicentos/centfox/releases";
+/** 与每版独立页同批生成的站内版本数据（构建时由 discovery 写入 dist）。 */
+export const SITE_RELEASES_URL = "/download/releases.json";
 
 const LATEST_MANIFESTS = ["latest.yml", "latest-mac.yml", "latest-linux.yml"] as const;
 const VERSION_PATTERN = /^v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?)$/;
@@ -28,9 +33,13 @@ export interface ReleaseInfo {
 	readonly tag: string;
 	readonly name: string;
 	readonly publishedAt?: string;
+	/** 统一日期口径 YYYY-MM-DD：站内 releases.json 的 CHANGELOG 日期优先，
+	 *  没有时取 GitHub 发布时间的 UTC 日期；页面一律按 UTC 格式化，不随时区漂移。 */
+	readonly date?: string;
 	readonly htmlUrl: string;
 	readonly assets: readonly ReleaseAsset[];
-	/** GitHub Release 正文（Markdown，中英双语）；静态回退没有，页面给 GitHub 链接。 */
+	/** 更新正文（Markdown，中英双语）：站内 releases.json 优先，GitHub 正文回退；
+	 *  静态回退没有，页面给 GitHub 链接。 */
 	readonly body?: string;
 }
 
@@ -356,6 +365,79 @@ export function fallbackReleases(currentVersion: string): ReleaseInfo[] {
 	}));
 }
 
+/** releases.json 里的一版：与每版独立页共用同一份构建产物。 */
+export interface SiteReleaseEntry {
+	readonly version: string;
+	readonly body: string;
+	readonly date?: string;
+}
+
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/** 站内数据同样逐项收窄：坏条目不进页面，重复版本只留第一份。 */
+export function parseSiteReleases(value: unknown): SiteReleaseEntry[] {
+	if (!Array.isArray(value)) return [];
+	const byVersion = new Map<string, SiteReleaseEntry>();
+	for (const item of value) {
+		if (!isRecord(item)) continue;
+		const version = normalizeVersion(item.version);
+		const body = typeof item.body === "string" && item.body.trim() ? item.body.slice(0, MAX_BODY_LENGTH) : undefined;
+		if (!version || !body || byVersion.has(version)) continue;
+		const date =
+			typeof item.date === "string" && DATE_PATTERN.test(item.date) && !Number.isNaN(Date.parse(`${item.date}T00:00:00Z`))
+				? item.date
+				: undefined;
+		byVersion.set(version, { version, body, ...(date ? { date } : {}) });
+	}
+	return [...byVersion.values()].sort((a, b) => compareVersions(b.version, a.version));
+}
+
+/** 某版的统一展示日期（YYYY-MM-DD）；两个来源都没有则 undefined。 */
+export function releaseDate(release: Pick<ReleaseInfo, "date" | "publishedAt">): string | undefined {
+	if (release.date) return release.date;
+	if (!release.publishedAt) return undefined;
+	const parsed = new Date(release.publishedAt);
+	return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString().slice(0, 10);
+}
+
+/**
+ * 历史区合并：正文与日期以站内 releases.json 为准（与版本独立页同源，
+ * 条数、日期不再和 GitHub 正文各说一套）；资产直链与大小以 GitHub 为准；
+ * 某版 notes 还没进站（新版先发 GitHub、官网未重建）时正文回退 GitHub。
+ * 当前版本始终在列：GitHub 与站内都还没有时用更新源直链兜底。
+ */
+export function mergeReleaseHistory(
+	site: readonly SiteReleaseEntry[],
+	github: readonly ReleaseInfo[],
+	currentVersion: string,
+): ReleaseInfo[] {
+	const siteByVersion = new Map(site.map((entry) => [entry.version, entry]));
+	const githubByVersion = new Map(github.map((release) => [release.version, release]));
+	const versions = [...new Set([...siteByVersion.keys(), ...githubByVersion.keys(), currentVersion])]
+		.filter((version) => normalizeVersion(version) === version)
+		.sort((a, b) => compareVersions(b, a));
+	return versions.map((version) => {
+		const siteEntry = siteByVersion.get(version);
+		const githubRelease = githubByVersion.get(version);
+		const date = siteEntry?.date ?? (githubRelease ? releaseDate(githubRelease) : undefined);
+		const body = siteEntry?.body ?? githubRelease?.body;
+		return {
+			version,
+			tag: githubRelease?.tag ?? `v${version}`,
+			name: githubRelease?.name ?? `Centfox v${version}`,
+			...(githubRelease?.publishedAt ? { publishedAt: githubRelease.publishedAt } : {}),
+			...(date ? { date } : {}),
+			htmlUrl: githubRelease?.htmlUrl ?? `${RELEASES_PAGE_URL}/tag/v${version}`,
+			// GitHub 有这一版就用它的资产（含为空：产物还在上传，不拼可能 404 的直链）；
+			// 没有才按命名约定拼，当前版本走更新源、旧版走 GitHub 资产路径。
+			assets:
+				githubRelease?.assets ??
+				fallbackAssets(version, version === currentVersion ? DESKTOP_DOWNLOAD_BASE : undefined),
+			...(body ? { body } : {}),
+		};
+	});
+}
+
 export interface ReleaseHistoryResult {
 	readonly releases: ReleaseInfo[];
 	readonly remote: boolean;
@@ -366,25 +448,30 @@ export async function fetchReleaseHistoryResult(
 	options: FetchOptions = {},
 ): Promise<ReleaseHistoryResult> {
 	const fetchFn = options.fetchFn ?? fetch;
-	try {
-		const response = await fetchFn(RELEASES_API_URL, {
-			cache: "no-store",
-			headers: { Accept: "application/vnd.github+json" },
-			signal: options.signal,
-		});
-		if (!response.ok) throw new Error(`releases ${response.status}`);
-		const releases = parseGitHubReleases(await response.json());
-		if (releases.length === 0) return { releases: fallbackReleases(currentVersion), remote: false };
-		// 更新源可能先于 GitHub Release 可见；当前版本不能在历史区缺席。
-		if (!releases.some((release) => release.version === currentVersion)) {
-			const insertAt = releases.findIndex((release) => compareVersions(release.version, currentVersion) < 0);
-			const current = fallbackReleases(currentVersion).find((release) => release.version === currentVersion);
-			if (current) releases.splice(insertAt === -1 ? releases.length : insertAt, 0, current);
-		}
-		return { releases, remote: true };
-	} catch {
+	// 站内 releases.json（正文/日期主源）与 GitHub（资产直链、未进站正文回退）并行读，
+	// 任一成功就合并展示；两个都失败才回退已知版本静态列表。
+	const [siteResult, githubResult] = await Promise.allSettled([
+		(async () => {
+			const response = await fetchFn(SITE_RELEASES_URL, { cache: "no-store", signal: options.signal });
+			if (!response.ok) throw new Error(`site releases ${response.status}`);
+			return parseSiteReleases(await response.json());
+		})(),
+		(async () => {
+			const response = await fetchFn(RELEASES_API_URL, {
+				cache: "no-store",
+				headers: { Accept: "application/vnd.github+json" },
+				signal: options.signal,
+			});
+			if (!response.ok) throw new Error(`releases ${response.status}`);
+			return parseGitHubReleases(await response.json());
+		})(),
+	]);
+	const site = siteResult.status === "fulfilled" ? siteResult.value : [];
+	const github = githubResult.status === "fulfilled" ? githubResult.value : [];
+	if (site.length === 0 && github.length === 0) {
 		return { releases: fallbackReleases(currentVersion), remote: false };
 	}
+	return { releases: mergeReleaseHistory(site, github, currentVersion), remote: true };
 }
 
 export async function fetchReleaseHistory(

@@ -8,6 +8,7 @@ import { Journey } from "./home-journey";
 import { Ecosystem } from "./home-ecosystem";
 import { Faq } from "./home-faq";
 import { Closing } from "./home-closing";
+import { Pairing } from "./home-pairing";
 
 export { Ecosystem, Faq };
 
@@ -526,6 +527,7 @@ export function HomePage() {
 			<Hero />
 			<Privacy />
 			<AicentosAccess />
+			<Pairing />
 			<Journey />
 			<Ecosystem />
 			<Knowledge />
