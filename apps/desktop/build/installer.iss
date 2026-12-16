@@ -14,6 +14,11 @@
   #error Arch is required
 #endif
 
+; Must match appId in scripts/prepare-pack.js and WINDOWS_APP_USER_MODEL_ID in
+; src/main/windows-taskbar-identity.ts, otherwise a pinned shortcut and the running
+; application show up as two taskbar buttons.
+#define AppUserModelId "com.centfox.desktop"
+
 [Setup]
 AppId={{A2B92798-AB76-4F6B-A9B9-C252DBCB617C}
 AppName=Centfox
@@ -72,8 +77,8 @@ Source: "{#SourceDir}\versions\{#AppVersion}\resources\app.asar"; DestDir: "{cod
 [Icons]
 ; AppUserModelID 必须与应用内 app.setAppUserModelId 一致：不写时固定到任务栏的快捷方式
 ; 与运行中的窗口分属两个应用，任务栏只能显示 Electron 的内建图标。
-Name: "{group}\Centfox"; Filename: "{app}\Centfox.exe"; AppUserModelID: "com.aicentos.centfox"; Check: IsNotBackgroundUpdate
-Name: "{autodesktop}\Centfox"; Filename: "{app}\Centfox.exe"; AppUserModelID: "com.aicentos.centfox"; Tasks: desktopicon; Check: IsNotBackgroundUpdate
+Name: "{group}\Centfox"; Filename: "{app}\Centfox.exe"; AppUserModelID: "{#AppUserModelId}"; Check: IsNotBackgroundUpdate
+Name: "{autodesktop}\Centfox"; Filename: "{app}\Centfox.exe"; AppUserModelID: "{#AppUserModelId}"; Tasks: desktopicon; Check: IsNotBackgroundUpdate
 
 [Registry]
 Root: HKCU; Subkey: "Software\Classes\centfox"; ValueType: string; ValueName: ""; ValueData: "URL:Centfox Protocol"; Flags: uninsdeletekey; Check: IsNotBackgroundUpdate
@@ -88,6 +93,7 @@ Filename: "{app}\Centfox.exe"; Description: "{cm:LaunchProgram,Centfox}"; Flags:
 Type: filesandordirs; Name: "{localappdata}\Centfox\versions"
 Type: filesandordirs; Name: "{localappdata}\Centfox\installer"
 Type: filesandordirs; Name: "{localappdata}\Centfox\staging"
+Type: filesandordirs; Name: "{localappdata}\Centfox\icons"
 Type: files; Name: "{localappdata}\Centfox\current.json"
 
 [Code]
