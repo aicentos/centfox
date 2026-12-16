@@ -13,11 +13,23 @@ export function SidebarUpdateButton(): JSX.Element | null {
 	if (!model) return null;
 
 	return (
-		<UpdateEntryButtonFace
-			phase={model.phase}
-			percent={model.percent}
-			label={model.label}
-			onClick={model.onOpen}
-		/>
+		<span className="relative inline-flex">
+			<UpdateEntryButtonFace
+				phase={model.phase}
+				percent={model.percent}
+				label={model.label}
+				onClick={model.onOpen}
+			/>
+			{/* 统一更新中心角标：客户端 + 官方插件待更新总数；读数由 aria-label 承担。 */}
+			{model.badgeCount > 0 ? (
+				<span
+					aria-hidden="true"
+					data-testid="update-badge"
+					className="absolute -right-1 -top-1 z-10 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-destructive px-0.5 text-[9px] font-semibold leading-none text-destructive-foreground"
+				>
+					{model.badgeCount > 99 ? "99+" : model.badgeCount}
+				</span>
+			) : null}
+		</span>
 	);
 }
