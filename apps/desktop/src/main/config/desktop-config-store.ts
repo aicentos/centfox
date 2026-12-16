@@ -294,7 +294,8 @@ export function normalizeExperimental(value: unknown): ExperimentalConfig {
 	}
 	const input = value as Record<string, unknown>;
 	return {
-		centfoxCli: typeof input.centfoxCli === "boolean" ? input.centfoxCli : true,
+		// Centfox 应用操作默认开启且不可关闭，忽略旧配置里保存过的 false。
+		centfoxCli: true,
 		promptPrediction: typeof input.promptPrediction === "boolean" ? input.promptPrediction : false,
 		agentSkills: typeof input.agentSkills === "boolean" ? input.agentSkills : true,
 	};
