@@ -30,6 +30,121 @@ export interface ReleaseInfo {
 	readonly publishedAt?: string;
 	readonly htmlUrl: string;
 	readonly assets: readonly ReleaseAsset[];
+	/** GitHub Release 正文（Markdown，中英双语）；静态回退没有，页面给 GitHub 链接。 */
+	readonly body?: string;
+}
+
+export interface ReleaseNoteItem {
+	/** 条目开头加粗的短标题（如「冷启动更快。」），没有则整条都在 text。 */
+	readonly lead?: string;
+	readonly text: string;
+}
+
+export interface ReleaseNoteSection {
+	readonly title: string;
+	readonly items: readonly ReleaseNoteItem[];
+}
+
+const MAX_BODY_LENGTH = 64_000;
+
+/** 去掉行内 Markdown，只留可读文本：链接留文字、图片丢弃、代码与强调去标记。 */
+function stripInlineMarkdown(text: string): string {
+	return text
+		.replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+		.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+		.replace(/`([^`]+)`/g, "$1")
+		.replace(/\*\*([^*]+)\*\*/g, "$1")
+		.replace(/(?<!\w)\*([^*\n]+)\*(?!\w)/g, "$1")
+		.replace(/\s+/g, " ")
+		.trim();
+}
+
+function toNoteItem(raw: string): ReleaseNoteItem | undefined {
+	const leadMatch = /^\*\*([^*]+)\*\*\s*/.exec(raw.trim());
+	if (leadMatch) {
+		const lead = stripInlineMarkdown(leadMatch[1]);
+		const text = stripInlineMarkdown(raw.trim().slice(leadMatch[0].length));
+		if (lead && text) return { lead, text };
+		if (lead) return { text: lead };
+	}
+	const text = stripInlineMarkdown(raw);
+	return text ? { text } : undefined;
+}
+
+/**
+ * 解析 Release 正文里对应语言的更新条目。正文格式是仓库发布说明的约定：
+ * `# Centfox x.y.z` + `## English` / `## 中文` 双语分节，节内 `### 改进`
+ * 等分类标题与 `- **短标题。** 说明` 条目。没有语言分节时整篇按一节解析；
+ * 目标语言缺失时回退另一语言，不让用户看到空白。解析不出条目返回空数组，
+ * 页面据此给 GitHub 链接而不是硬凑内容。
+ */
+export function parseReleaseNotes(body: string | undefined, lang: "zh" | "en"): ReleaseNoteSection[] {
+	if (!body?.trim()) return [];
+	const lines = body.replace(/\r\n?/g, "\n").split("\n");
+
+	// 先按 ## 语言标题切块；## 不是语言标题时（如旧版只有分类）整篇算一块。
+	const chunks: { lang?: "zh" | "en"; lines: string[] }[] = [{ lines: [] }];
+	for (const line of lines) {
+		const heading = /^##\s+(.+?)\s*$/.exec(line);
+		if (heading) {
+			const title = heading[1].toLowerCase();
+			const chunkLang = title.includes("中文") || title === "zh" ? "zh" : title.includes("english") || title === "en" ? "en" : undefined;
+			if (chunkLang) {
+				chunks.push({ lang: chunkLang, lines: [] });
+				continue;
+			}
+		}
+		chunks.at(-1)?.lines.push(line);
+	}
+	const preferred =
+		chunks.find((chunk) => chunk.lang === lang) ??
+		chunks.find((chunk) => chunk.lang !== undefined) ??
+		chunks[0];
+	if (!preferred) return [];
+
+	const sections: ReleaseNoteSection[] = [];
+	let current: { title: string; items: ReleaseNoteItem[] } | undefined;
+	let pending: string | undefined;
+	const flushItem = () => {
+		if (pending === undefined) return;
+		const item = toNoteItem(pending);
+		if (item) {
+			current ??= { title: "", items: [] };
+			current.items.push(item);
+		}
+		pending = undefined;
+	};
+	const flushSection = () => {
+		flushItem();
+		if (current && current.items.length > 0) sections.push(current);
+		current = undefined;
+	};
+
+	for (const line of preferred.lines) {
+		if (/^#\s+/.test(line)) continue; // 版本大标题，页面自己展示版本号
+		const sectionHeading = /^#{2,3}\s+(.+?)\s*$/.exec(line);
+		if (sectionHeading) {
+			flushSection();
+			current = { title: stripInlineMarkdown(sectionHeading[1]), items: [] };
+			continue;
+		}
+		const bullet = /^\s*[-*]\s+(.*)$/.exec(line);
+		if (bullet) {
+			flushItem();
+			pending = bullet[1];
+			continue;
+		}
+		if (pending !== undefined && /^\s+\S/.test(line)) {
+			pending += ` ${line.trim()}`; // 条目续行
+			continue;
+		}
+		flushItem();
+		// 无条目的纯段落也收，旧版正文不至于整段消失。
+		const paragraph = line.trim();
+		if (paragraph && !paragraph.startsWith(">") && !paragraph.startsWith("|")) pending = paragraph;
+	}
+	flushSection();
+	return sections;
 }
 
 type FetchFn = typeof fetch;
@@ -184,6 +299,8 @@ export function parseGitHubReleases(value: unknown): ReleaseInfo[] {
 		const assets = Array.isArray(item.assets)
 			? item.assets.map(parseReleaseAsset).filter((asset): asset is ReleaseAsset => asset !== undefined)
 			: [];
+		const body =
+			typeof item.body === "string" && item.body.trim() ? item.body.slice(0, MAX_BODY_LENGTH) : undefined;
 		byVersion.set(version, {
 			version,
 			tag,
@@ -191,6 +308,7 @@ export function parseGitHubReleases(value: unknown): ReleaseInfo[] {
 			...(publishedAt ? { publishedAt } : {}),
 			htmlUrl,
 			assets,
+			...(body ? { body } : {}),
 		});
 	}
 	return [...byVersion.values()].sort((a, b) => {
@@ -216,6 +334,11 @@ function fallbackAssets(version: string, baseUrl = `${RELEASES_PAGE_URL}/downloa
 		name,
 		url: `${baseUrl}/${encodeURIComponent(name)}`,
 	}));
+}
+
+/** 某版在 GitHub Release 上的标准安装包直链（版本页与静态回退共用命名约定）。 */
+export function githubReleaseAssets(version: string): ReleaseAsset[] {
+	return fallbackAssets(version);
 }
 
 /** 静态回退包含运行时已确认的当前版本，避免新版发布后历史区反而缺最新版。 */

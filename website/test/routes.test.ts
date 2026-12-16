@@ -33,6 +33,8 @@ describe("路由表", () => {
 		expect(normalizePath("/features/")).toBe("/features");
 		expect(normalizePath("")).toBe("/");
 		expect(normalizePath("/download")).toBe("/download");
+		expect(normalizePath("/download/0.1.6/")).toBe("/download/0.1.6");
+		expect(normalizePath("/download/not-a-version")).toBe("/");
 	});
 });
 

@@ -3,7 +3,16 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-import { INDEXNOW_KEY, INDEXNOW_KEY_LOCATION, LONG_GUIDES, longGuideUrl, renderPage, resources } from "../discovery";
+import {
+	INDEXNOW_KEY,
+	INDEXNOW_KEY_LOCATION,
+	LONG_GUIDES,
+	longGuideUrl,
+	renderPage,
+	renderVersionPage,
+	resources,
+	type ReleasePageEntry,
+} from "../discovery";
 import { ROUTES } from "../src/app/pages";
 
 /**
@@ -52,7 +61,7 @@ describe("llms.txt 与 sitemap", () => {
 		}
 	});
 
-	it("官网 sitemap 不收指南（docs sitemap 自动收），仍只有四路由", () => {
+	it("官网 sitemap 不收指南（docs sitemap 自动收），无版本数据时只有四路由", () => {
 		const sitemap = files.get("/sitemap.xml") ?? "";
 		expect(sitemap).not.toContain("/docs/guides/");
 		expect(sitemap.match(/<url>/g)).toHaveLength(ROUTES.length);
@@ -79,5 +88,66 @@ describe("IndexNow", () => {
 		for (const guide of LONG_GUIDES) {
 			expect(script).toContain("/docs/guides/" + guide.slug + "/");
 		}
+	});
+});
+
+
+describe("每版本独立页与 GEO 同步", () => {
+	const releases: ReleasePageEntry[] = [
+		{
+			version: "0.1.6",
+			date: "2026-12-16",
+			body: "# Centfox 0.1.6\n\n## English\n\n### Improvements\n\n- **Faster.** Cold start improved.\n\n## 中文\n\n### 改进\n\n- **更快。** 冷启动优化。",
+		},
+		{
+			version: "0.1.5",
+			date: "2026-12-15",
+			body: "# Centfox 0.1.5\n\n## 中文\n\n### 改进\n\n- **预览。** 统一文件预览。",
+		},
+	];
+	const files = resources([], "2026-12-16", releases);
+
+	it("版本页带 canonical/hreflang/OG/Twitter 与 SoftwareApplication JSON-LD", () => {
+		const html = renderVersionPage(TEMPLATE, releases[0], { older: "0.1.5" });
+		expect(html).toContain("<title>Centfox v0.1.6 更新内容与下载 · Centfox</title>");
+		expect(html).toContain('<link rel="canonical" href="https://centfox.aicentos.com/download/0.1.6/">');
+		expect(html).toContain('hreflang="zh-CN" href="https://centfox.aicentos.com/download/0.1.6/?lang=zh"');
+		expect(html).toContain('hreflang="en" href="https://centfox.aicentos.com/download/0.1.6/?lang=en"');
+		expect(html).toContain('<meta property="og:title"');
+		expect(html).toContain('<meta name="twitter:description"');
+		expect(html).toContain('"@type":"SoftwareApplication"');
+		expect(html).toContain('"softwareVersion":"0.1.6"');
+		expect(html).toContain('"releaseNotes":"https://centfox.aicentos.com/download/0.1.6/"');
+	});
+
+	it("版本页正文含中英更新日志、平台下载与上下版导航", () => {
+		const html = renderVersionPage(TEMPLATE, releases[0], { older: "0.1.5" });
+		expect(html).toContain("<strong>更快。</strong> 冷启动优化。");
+		expect(html).toContain("<strong>Faster.</strong> Cold start improved.");
+		expect(html).toContain(
+			"https://github.com/aicentos/centfox/releases/download/v0.1.6/Centfox-0.1.6-arm64.dmg",
+		);
+		expect(html).toContain('href="/download/0.1.5/"');
+		expect(html).toContain('href="/download"');
+		const older = renderVersionPage(TEMPLATE, releases[1], { newer: "0.1.6" });
+		expect(older).toContain('href="/download/0.1.6/"');
+	});
+
+	it("sitemap、RSS、llms 与 releases.json 同步全部版本页", () => {
+		const sitemap = files.get("/sitemap.xml") ?? "";
+		expect(sitemap.match(/<url>/g)).toHaveLength(ROUTES.length + releases.length);
+		expect(sitemap).toContain("<loc>https://centfox.aicentos.com/download/0.1.6/</loc>");
+		expect(sitemap).toContain("<lastmod>2026-12-16</lastmod>");
+
+		const rss = files.get("/changelog/rss.xml") ?? "";
+		expect(rss).toContain("<title>Centfox v0.1.6 更新</title>");
+		expect(rss).toContain("<link>https://centfox.aicentos.com/download/0.1.6/</link>");
+		expect(rss).toContain("更快。 冷启动优化。");
+
+		const llms = files.get("/llms.txt") ?? "";
+		expect(llms).toContain("## 版本与更新 / Versions & changes");
+		expect(llms).toContain("[Centfox v0.1.5](https://centfox.aicentos.com/download/0.1.5/)");
+		expect(files.get("/llms-full.txt")).toContain("# Centfox v0.1.6");
+		expect(JSON.parse(files.get("/download/releases.json") ?? "[]")).toHaveLength(2);
 	});
 });

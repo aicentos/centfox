@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 
 import { useLang } from "./lang";
 
-import { ROUTES, pageInfo, type RoutePath } from "./pages";
-export { ROUTES, ROUTE_META, type RoutePath } from "./pages";
+import { ROUTES, pageInfo, versionFromPath, versionPageInfo, type AppPath, type RoutePath } from "./pages";
+export { ROUTES, ROUTE_META, type AppPath, type RoutePath } from "./pages";
 
-export function normalizePath(pathname: string): RoutePath {
+export function normalizePath(pathname: string): AppPath {
 	const clean = pathname.replace(/\/+$/, "") || "/";
-	return (ROUTES as readonly string[]).includes(clean) ? (clean as RoutePath) : "/";
+	if ((ROUTES as readonly string[]).includes(clean)) return clean as RoutePath;
+	if (versionFromPath(clean)) return clean as AppPath;
+	return "/";
 }
 
 const listeners = new Set<() => void>();
@@ -34,8 +36,8 @@ export function navigate(to: string, options: { replace?: boolean } = {}) {
 	}
 }
 
-export function useRoutePath(): RoutePath {
-	const [path, setPath] = useState<RoutePath>(() => normalizePath(window.location.pathname));
+export function useRoutePath(): AppPath {
+	const [path, setPath] = useState<AppPath>(() => normalizePath(window.location.pathname));
 
 	useEffect(() => {
 		const update = () => setPath(normalizePath(window.location.pathname));
@@ -51,10 +53,11 @@ export function useRoutePath(): RoutePath {
 }
 
 /** 路由或语言变化时同步文档标题与描述，客户端渲染的页面靠这一步保住可读的标签页。 */
-export function useDocumentMeta(path: RoutePath) {
+export function useDocumentMeta(path: AppPath) {
 	const { lang } = useLang();
 	useEffect(() => {
-		const meta = pageInfo(path, lang);
+		const version = versionFromPath(path);
+		const meta = version ? versionPageInfo(version, lang) : pageInfo(path as RoutePath, lang);
 		document.querySelector('link[rel="canonical"]')?.setAttribute("href", meta.url);
 		document.querySelector('link[type="text/markdown"]')?.setAttribute("href", meta.markdown);
 		document.querySelector('meta[property="og:url"]')?.setAttribute("content", meta.url);
