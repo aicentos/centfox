@@ -6,6 +6,7 @@ import { convertMessages } from "./messages.js";
 import type { AnthropicOptions } from "./options.js";
 import { supportsAdaptiveThinking } from "./options.js";
 import { resolveAnthropicOutputTokenLimit } from "./output-token-limit.js";
+import { canDisableThinking } from "./thinking-disable.js";
 import { convertTools } from "./tools.js";
 
 export function buildAnthropicParams(
@@ -103,7 +104,10 @@ function applyThinkingOptions(
 		// the cheapest legal form of "thinking off" is adaptive at low effort.
 		params.thinking = { type: "adaptive" };
 		params.output_config = { effort: "low" };
-	} else if (!isOfficialAnthropic) {
+	} else if (!isOfficialAnthropic && canDisableThinking(model.id)) {
+		// Models outside the known adaptive generations still get an explicit
+		// disabled; one that rejects it is remembered and later requests omit
+		// the field instead (see thinking-disable.ts).
 		params.thinking = { type: "disabled" };
 	}
 }

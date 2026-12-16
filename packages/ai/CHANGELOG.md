@@ -44,6 +44,7 @@
 
 ### Fixed
 
+- 未被识别为 adaptive 代际的模型（更新或中转改名的 ID）拒绝 `thinking.type.disabled` 时，现在去掉 `thinking` 重发一次并在本运行内记住该模型，之后直接省略；中转把该拒绝包装成 429 的文案同样识别。已知 adaptive 代际 Claude 仍直接发 adaptive + low effort（openvetta/open-vetta#155）。
 - Responses 中转发出 `response.completed` 后仍挂着连接或随后异常断开时，回复现在立即完成并释放连接，不再一直等待或把已完成的回复误报为可重试失败；Codex SSE 同样适用（openvetta/open-vetta#147）。
 - 传输中断类失败现在标记为可重试（openvetta/open-vetta#145）：Electron `net.fetch` 抛出的连接级 `net::ERR_*`（连接关闭/重置、空响应、HTTP/2 等，不含证书与取消）、undici 流中断（`UND_ERR_SOCKET` 等）、无状态码但文本明确为瞬时故障的流内错误（“please retry later”、“Upstream … stream failed”、过载、并发上限），以及流已开始却未收到终止事件的截断（新增 `TruncatedProviderStreamError`，覆盖 Responses、Anthropic、Bedrock、Gemini）。流内 `error` 事件与 `response.failed` 一样按瞬时 provider code 标记可重试。
 - 流式输出在工具调用参数尚未收齐时中断，终态错误消息不再残留适配器的 `partialArgs` / `partialJson` 等暂存字段；此前宿主落盘会因 Schema 不符而整轮失败，掩盖真实的网络或供应商错误。新增 `toProtocolAssistantMessage()` 供宿主把实时 partial 收敛回协议字段。
