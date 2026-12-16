@@ -15,6 +15,8 @@ export const PLUGIN_CAPABILITY_CHANNELS = {
 	AGENT_SETTINGS_EXPERIMENTAL_SET: "centfox:plugins:capabilities:agent-settings:experimental:set",
 	AGENT_SETTINGS_IMAGE_GENERATION_GET: "centfox:plugins:capabilities:agent-settings:image-generation:get",
 	AGENT_SETTINGS_IMAGE_GENERATION_SET: "centfox:plugins:capabilities:agent-settings:image-generation:set",
+	AGENT_SETTINGS_VIDEO_GENERATION_GET: "centfox:plugins:capabilities:agent-settings:video-generation:get",
+	AGENT_SETTINGS_VIDEO_GENERATION_SET: "centfox:plugins:capabilities:agent-settings:video-generation:set",
 	GENERAL_SETTINGS_GET: "centfox:plugins:capabilities:general-settings:get",
 	GENERAL_SETTINGS_NOTIFICATIONS_SET: "centfox:plugins:capabilities:general-settings:notifications:set",
 	GENERAL_SETTINGS_DEFAULT_EXECUTION_MODE_SET:

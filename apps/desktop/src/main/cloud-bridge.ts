@@ -49,6 +49,8 @@ export interface CloudBridge {
 	): Promise<CentfoxGatewayResponse<T>>;
 	/** 主进程内部 token refresh（单飞）。 */
 	tryRefreshAccessToken(): Promise<CloudRefreshOutcome>;
+	/** 当前是否有可用的 Centfox 账号会话（强制改密待完成时视为未登录）。 */
+	isSignedIn(): boolean;
 }
 
 let bridge: CloudBridge | null = null;
