@@ -99,6 +99,14 @@ export interface SshConnectionOptions {
 	readonly controlPath?: string;
 	/** 传给 ssh 子进程的额外环境变量，用于挂 askpass。 */
 	readonly env?: Readonly<Record<string, string>>;
+	/**
+	 * 每条 ssh 命令启动前取一份额外的环境变量。
+	 *
+	 * askpass 靠它判断「同一轮认证里又被问了一次」。POSIX 上入口脚本被 exec 顶替、自己
+	 * 就能拿到 ssh 的 ppid；Windows 上中间隔着 `cmd.exe`，只能由宿主在 spawn 之前把这一轮
+	 * 的标识写进环境变量与入口文件，两边语义才对得上。
+	 */
+	readonly nextEnv?: () => Readonly<Record<string, string>> | undefined;
 	readonly connectTimeoutSeconds?: number;
 	/**
 	 * 诊断钩子。
@@ -640,7 +648,7 @@ export class SshConnection {
 		const result = await this.options.runner.run({
 			argv: buildPortForwardArgv(this.requireSshHost(), { controlPath }, { localPort, remotePort }),
 			signal,
-			env: this.options.env,
+			env: this.commandEnvironment(),
 		});
 		if (result.exitCode !== 0) throw this.portForwardError(remotePort, result.stderr);
 	}
@@ -657,7 +665,7 @@ export class SshConnection {
 		await this.options.runner
 			.run({
 				argv: buildPortForwardArgv(this.requireSshHost(), { controlPath }, { localPort, remotePort, cancel: true }),
-				env: this.options.env,
+				env: this.commandEnvironment(),
 			})
 			.catch(() => undefined);
 	}
@@ -681,7 +689,7 @@ export class SshConnection {
 				{ localPort, remotePort },
 			),
 			onStdout: () => {},
-			env: this.options.env,
+			env: this.commandEnvironment(),
 		});
 		const settled = new AbortController();
 		const onAbort = (): void => settled.abort();
@@ -836,7 +844,7 @@ export class SshConnection {
 			},
 			wrapForLoginShell(remoteCommand),
 		);
-		return this.options.runner.open({ argv, onStdout, env: this.options.env });
+		return this.options.runner.open({ argv, onStdout, env: this.commandEnvironment() });
 	}
 
 	/**
@@ -1003,6 +1011,18 @@ export class SshConnection {
 		return result;
 	}
 
+	/**
+	 * 本次 spawn 用的环境变量：静态的 `env` 加上宿主按轮次给的增量。
+	 *
+	 * 只能在 spawn **之前**算好——子进程环境一旦创建就不再受父进程影响，所以这里不做
+	 * 「spawn 后再补」，而是让宿主提供一个按序发放轮次标识的生成器。
+	 */
+	private commandEnvironment(): Readonly<Record<string, string>> | undefined {
+		const extra = this.options.nextEnv?.();
+		if (extra === undefined) return this.options.env;
+		return { ...this.options.env, ...extra };
+	}
+
 	private async run(
 		remoteCommand: string,
 		options: {
@@ -1021,7 +1041,7 @@ export class SshConnection {
 			onStderr: options.onStderr,
 			signal: options.signal,
 			timeoutMs: options.timeoutMs,
-			env: this.options.env,
+			env: this.commandEnvironment(),
 		});
 		if (result.aborted) {
 			throw new SshOperationAbortedError(
@@ -1036,7 +1056,6 @@ export class SshConnection {
 		// 完全区分；宁可报成「问不到」——把连接故障误判成「命令失败」会让上层以为拿到了
 		// 远端的答复，而反过来只是多一次重试。
 		if (isSshTransportFailureExitCode(result.exitCode)) {
-			this.options.onReachabilityChanged?.("unverifiable");
 			// ssh 只会说「CreateProcessW failed error:193」这类原话，不点出是我们的 askpass
 			// 起不来。少了这句归因，现场只剩「密码明明对却连不上」。
 			const askpassHint = describeAskpassSpawnFailure(result.stderr, this.options.env?.SSH_ASKPASS);
