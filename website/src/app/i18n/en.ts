@@ -575,5 +575,23 @@ export const EN: Record<string, string> = {
 	"为日常工作与开发打造的完整工具箱": "A full toolbox for daily work and development",
 	"更多": "More",
 	"还有更多，等你探索": "More to explore",
+	"手机扫码连电脑": "Connect your phone by QR code",
+	"扫一下，手机接着操控这台电脑。": "One scan, and your phone drives this computer.",
+	"不用装 App：手机扫码打开 Centfox Web，输入桌面端的连接码，就能看会话、发指令、操作远程桌面。":
+		"No app to install: scan the code to open Centfox Web on your phone, enter the desktop's connection code, and you can watch sessions, send instructions, and drive the remote desktop.",
+	"手机扫码打开 Web 端": "Scan to open the Web app",
+	"用手机相机扫二维码，打开 app.centfox.aicentos.com，进入配对界面。":
+		"Point your phone camera at the QR code to open app.centfox.aicentos.com and land on the pairing screen.",
+	"桌面端拿到连接码": "Get the connection code on the desktop",
+	"电脑上打开 Centfox「设置 → 远程连接」，生成连接码，或一键授权链接。":
+		"On the computer, open Centfox Settings → Remote connection and generate a connection code, or a one-tap authorization link.",
+	"输入连接码完成配对": "Enter the code to finish pairing",
+	"在手机上输入连接码；会话列表出现，就说明已经连上这台电脑。":
+		"Enter the code on your phone; when the session list appears, you are connected to this computer.",
+	"桌面端需保持运行、电脑不要休眠；连接码只交给自己的手机，不要截图外发。":
+		"Keep the desktop app running and the computer awake; give the connection code only to your own phone, never in a screenshot.",
+	"指向 app.centfox.aicentos.com 的二维码": "QR code pointing to app.centfox.aicentos.com",
+	"手机扫码打开": "Scan with your phone",
+	"已在手机上？直接打开配对": "Already on your phone? Open pairing",
 	"对细节感兴趣？完整的能力说明、配置项与协议都在文档里。": "Want the details? Full capability reference, configuration and protocol live in the docs.",
 };

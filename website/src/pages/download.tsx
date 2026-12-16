@@ -1,12 +1,19 @@
 import { useEffect, useState } from "react";
 
-import { DESKTOP_DOWNLOAD_BASE, resolveDownloadTarget, type DownloadTarget } from "../lib/download-target";
+import {
+	DESKTOP_DOWNLOAD_BASE,
+	resolveDetectedPlatformLabel,
+	resolveDownloadTarget,
+	resolveUnsignedInstallHint,
+	type DownloadTarget,
+} from "../lib/download-target";
 import { resolveMobileInstall, resolveMobilePlatform } from "../lib/mobile-install";
 import {
 	fallbackReleases,
 	fetchLatestRelease,
 	fetchReleaseHistoryResult,
 	parseReleaseNotes,
+	releaseDate,
 	RELEASES_PAGE_URL,
 	type ReleaseAsset,
 	type ReleaseInfo,
@@ -22,20 +29,30 @@ function assetHref(assets: readonly ReleaseAsset[], fileName: string): string {
 	return assets.find((asset) => asset.name === fileName)?.url ?? `${DESKTOP_DOWNLOAD_BASE}/${fileName}`;
 }
 
-/** 产物标签里只有「平台 / 架构 / 格式」这类专有名词，中英一致，只有少数带说明的才需要译。 */
-function buildOthers(version: string, assets: readonly ReleaseAsset[]): { label: LocalizedText; href: string; rec?: boolean }[] {
-	return [
-		{ label: { zh: "macOS Apple Silicon · DMG", en: "macOS Apple Silicon · DMG" }, href: assetHref(assets, `Centfox-${version}-arm64.dmg`), rec: true },
-		{ label: { zh: "macOS Apple Silicon · ZIP", en: "macOS Apple Silicon · ZIP" }, href: assetHref(assets, `Centfox-${version}-arm64-mac.zip`) },
-		{ label: { zh: "macOS Intel · DMG", en: "macOS Intel · DMG" }, href: assetHref(assets, `Centfox-${version}.dmg`) },
-		{ label: { zh: "macOS Intel · ZIP", en: "macOS Intel · ZIP" }, href: assetHref(assets, `Centfox-${version}-mac.zip`) },
-		{ label: { zh: "Windows x64 · Inno Setup", en: "Windows x64 · Inno Setup" }, href: assetHref(assets, `Centfox-${version}-win-x64.exe`), rec: true },
-		{ label: { zh: "Windows x64 · MSI", en: "Windows x64 · MSI" }, href: assetHref(assets, `Centfox-${version}-win-x64.msi`) },
-		{ label: { zh: "Windows x64 · ZIP", en: "Windows x64 · ZIP" }, href: assetHref(assets, `Centfox-${version}-win-x64.zip`) },
-		{ label: { zh: "Linux x64 · AppImage", en: "Linux x64 · AppImage" }, href: assetHref(assets, `Centfox-${version}.AppImage`), rec: true },
-		{ label: { zh: "Linux x64 · DEB", en: "Linux x64 · DEB" }, href: assetHref(assets, `centfox_${version}_amd64.deb`) },
-		{ label: { zh: "Linux x64 · RPM", en: "Linux x64 · RPM" }, href: assetHref(assets, `centfox-${version}.x86_64.rpm`) },
+/** 产物标签里只有「平台 / 架构 / 格式」这类专有名词，中英一致，只有少数带说明的才需要译。
+ *  「为你推荐」只标 UA 识别出的那一个产物，不再给每个平台各标一个写死的推荐。 */
+export function buildOthers(
+	version: string,
+	assets: readonly ReleaseAsset[],
+	recommendedFile?: string,
+): { label: LocalizedText; href: string; file: string; rec: boolean }[] {
+	const items: { label: LocalizedText; file: string }[] = [
+		{ label: { zh: "macOS Apple Silicon · DMG", en: "macOS Apple Silicon · DMG" }, file: `Centfox-${version}-arm64.dmg` },
+		{ label: { zh: "macOS Apple Silicon · ZIP", en: "macOS Apple Silicon · ZIP" }, file: `Centfox-${version}-arm64-mac.zip` },
+		{ label: { zh: "macOS Intel · DMG", en: "macOS Intel · DMG" }, file: `Centfox-${version}.dmg` },
+		{ label: { zh: "macOS Intel · ZIP", en: "macOS Intel · ZIP" }, file: `Centfox-${version}-mac.zip` },
+		{ label: { zh: "Windows x64 · Inno Setup", en: "Windows x64 · Inno Setup" }, file: `Centfox-${version}-win-x64.exe` },
+		{ label: { zh: "Windows x64 · MSI", en: "Windows x64 · MSI" }, file: `Centfox-${version}-win-x64.msi` },
+		{ label: { zh: "Windows x64 · ZIP", en: "Windows x64 · ZIP" }, file: `Centfox-${version}-win-x64.zip` },
+		{ label: { zh: "Linux x64 · AppImage", en: "Linux x64 · AppImage" }, file: `Centfox-${version}.AppImage` },
+		{ label: { zh: "Linux x64 · DEB", en: "Linux x64 · DEB" }, file: `centfox_${version}_amd64.deb` },
+		{ label: { zh: "Linux x64 · RPM", en: "Linux x64 · RPM" }, file: `centfox-${version}.x86_64.rpm` },
 	];
+	return items.map((item) => ({
+		...item,
+		href: assetHref(assets, item.file),
+		rec: item.file === recommendedFile,
+	}));
 }
 
 type UserAgentData = { getHighEntropyValues?: (hints: readonly string[]) => Promise<{ architecture?: string }> };
@@ -74,7 +91,10 @@ function Hero({ version, assets }: { version: string; assets: readonly ReleaseAs
 	const { lang } = useLang();
 	const zh = lang === "zh";
 	const target = useDownloadTarget(version);
-	const others = buildOthers(version, assets);
+	const recommendedFile = target.os === "mobile" ? undefined : target.href.split("/").at(-1);
+	const others = buildOthers(version, assets, recommendedFile);
+	const detected = resolveDetectedPlatformLabel(target);
+	const unsignedHint = resolveUnsignedInstallHint(target.os);
 	// 主按钮同样优先 GitHub 资产直链；手机端 href 是页内锚点，不替换。
 	const primaryHref =
 		target.os === "mobile" ? target.href : assetHref(assets, target.href.split("/").at(-1) ?? "");
@@ -119,6 +139,17 @@ function Hero({ version, assets }: { version: string; assets: readonly ReleaseAs
 							? "iOS 26+ · Android APK"
 							: target.versionLabel.replace("Intel 芯片请选「其他版本」", "For Intel, see Other builds")}
 					</p>
+					<p className="dl-detected" id="dlDetected">
+						{zh
+							? `已识别你的设备：${detected.zh} · 已为你高亮推荐`
+							: `Detected: ${detected.en} · recommended build highlighted`}
+					</p>
+					{unsignedHint ? (
+						<div className="dl-unsigned" id="dlUnsignedHint" role="note">
+							<p className="dl-unsigned__title">{zh ? unsignedHint.title.zh : unsignedHint.title.en}</p>
+							<p className="dl-unsigned__body">{zh ? unsignedHint.body.zh : unsignedHint.body.en}</p>
+						</div>
+					) : null}
 
 					<button
 						className={othersOpen ? "dl__others-toggle is-open" : "dl__others-toggle"}
@@ -135,10 +166,16 @@ function Hero({ version, assets }: { version: string; assets: readonly ReleaseAs
 						<ul className="dl__others-list">
 							{others.map((item) => (
 								<li key={item.href}>
-									<a className="dl__others-item" href={item.href} target="_blank" rel="noopener noreferrer">
+									<a
+									className={item.rec ? "dl__others-item is-detected" : "dl__others-item"}
+									href={item.href}
+									target="_blank"
+									rel="noopener noreferrer"
+									aria-current={item.rec ? "true" : undefined}
+								>
 										<span>
 											{zh ? item.label.zh : item.label.en}
-											{item.rec ? <span className="dl-rec">{zh ? "推荐" : "Recommended"}</span> : null}
+											{item.rec ? <span className="dl-rec">{zh ? "为你推荐" : "For your device"}</span> : null}
 										</span>
 									</a>
 								</li>
@@ -330,9 +367,12 @@ function ReleaseCard({
 	const assets = installerAssets(release);
 	const notes = parseReleaseNotes(release.body, lang);
 	const noteCount = notes.reduce((sum, section) => sum + section.items.length, 0);
-	const published = release.publishedAt
-		? new Intl.DateTimeFormat(zh ? "zh-CN" : "en-US", { dateStyle: "medium" }).format(
-				new Date(release.publishedAt),
+	// 日期统一口径：releases.json 的 CHANGELOG 日期优先，按 UTC 格式化，
+	// 与每版独立页同一天，不因访客时区差一天。
+	const dateText = releaseDate(release);
+	const published = dateText
+		? new Intl.DateTimeFormat(zh ? "zh-CN" : "en-US", { dateStyle: "medium", timeZone: "UTC" }).format(
+				new Date(`${dateText}T00:00:00Z`),
 			)
 		: undefined;
 
@@ -541,14 +581,14 @@ export function DownloadPage() {
 							<dl className="dl-faq__list">
 								<div>
 									<dt>{zh ? "macOS 提示无法验证开发者" : "macOS says the developer cannot be verified"}</dt>
-									<dd>{zh ? "系统设置 → 隐私与安全性，允许一次即可。" : "System Settings → Privacy & Security, then allow it once."}</dd>
+									<dd>{zh ? "右键（或 Control 点击）Centfox 选择「打开」再确认；仍被拦时到「系统设置 → 隐私与安全性」点「仍要打开」。" : "Right-click (or Control-click) Centfox, choose “Open” and confirm; if still blocked, use System Settings → Privacy & Security → “Open Anyway”."}</dd>
 								</div>
 								<div>
 									<dt>{zh ? "Windows SmartScreen 弹窗" : "Windows SmartScreen warning"}</dt>
 									<dd>
 										{zh
-											? "请确认安装包来自 Centfox 官网，来源不明时请取消安装。"
-											: "Check that the installer came from the Centfox website. Cancel installation if you are unsure."}
+											? "点「更多信息」→「仍要运行」。只对从本页下载的安装包这样做，来源不明时请取消安装。"
+											: "Click “More info” → “Run anyway”. Only do this for installers from this page; cancel if the source is unclear."}
 									</dd>
 								</div>
 							</dl>

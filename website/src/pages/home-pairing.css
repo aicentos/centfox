@@ -1,0 +1,112 @@
+/* 首页「手机扫码连电脑」直达区专属样式，与 home-pairing.tsx 放在一起。
+ * 共享变量（--line/--surface/--accent 等）与布局工具类（.band/.wrap/.eyebrow/.lede/.btn）
+ * 仍在全局 style.css；二维码卡固定白底，深浅主题下都可扫。 */
+
+.pairing {
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+	gap: 56px;
+	align-items: center;
+}
+
+.pairing__copy {
+	min-width: 0;
+}
+
+.pairing__steps {
+	display: grid;
+	gap: 18px;
+	margin-top: 34px;
+	list-style: none;
+}
+
+.pairing__step {
+	display: flex;
+	gap: 14px;
+	align-items: flex-start;
+}
+
+.pairing__num {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 26px;
+	height: 26px;
+	border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--accent) 12%, transparent);
+	color: var(--accent);
+	font-family: var(--mono);
+	font-size: 12.5px;
+}
+
+.pairing__step-text {
+	display: grid;
+	gap: 3px;
+}
+
+.pairing__step-text strong {
+	font-size: 15px;
+	color: var(--fg-strong);
+}
+
+.pairing__step-text span {
+	font-size: 13.5px;
+	line-height: 1.7;
+	color: var(--fg-muted);
+}
+
+.pairing__note {
+	margin-top: 26px;
+	font-size: 12.5px;
+	line-height: 1.7;
+	color: var(--fg-faint);
+}
+
+.pairing__card {
+	display: grid;
+	justify-items: center;
+	gap: 6px;
+	padding: 34px 28px 28px;
+	border: 1px solid var(--line-card);
+	border-radius: 20px;
+	background: var(--surface);
+	text-align: center;
+}
+
+/* 二维码本体白底黑码：SVG 已带白底，圆角裁切不吃静区（静区在图内）。 */
+.pairing__qr {
+	width: min(220px, 62vw);
+	height: auto;
+	border-radius: 12px;
+	background: #fff;
+}
+
+.pairing__caption {
+	margin-top: 14px;
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--fg-strong);
+}
+
+.pairing__host {
+	font-family: var(--mono);
+	font-size: 12.5px;
+	color: var(--fg-muted);
+}
+
+.pairing__open {
+	margin-top: 16px;
+}
+
+@media (max-width: 860px) {
+	.pairing {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 36px;
+	}
+
+	.pairing__card {
+		justify-self: center;
+		width: min(360px, 100%);
+	}
+}

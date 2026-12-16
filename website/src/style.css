@@ -5027,6 +5027,43 @@ code {
 	transform: translateX(2px) rotate(45deg);
 }
 
+/* UA 识别结果明示 + 未签名提示前置到主按钮下方，装不上之前就先看到解法 */
+.dl-detected {
+	margin-top: 10px;
+	font-size: 12.5px;
+	color: var(--accent);
+}
+
+.dl-unsigned {
+	margin-top: 16px;
+	max-width: 560px;
+	padding: 14px 18px;
+	border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+	border-radius: 13px;
+	background: color-mix(in srgb, var(--accent) 7%, transparent);
+	text-align: left;
+}
+
+.dl-unsigned__title {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--fg-strong);
+}
+
+.dl-unsigned__body {
+	margin-top: 5px;
+	font-size: 12.5px;
+	line-height: 1.75;
+	color: var(--fg-muted);
+}
+
+/* 「其他版本」里 UA 命中的那一行整行高亮，不只靠小徽标 */
+.dl__others-item.is-detected {
+	border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+	background: color-mix(in srgb, var(--accent) 10%, transparent);
+	color: var(--fg-strong);
+}
+
 .dl-rec {
 	margin-left: 8px;
 	padding: 1px 6px;

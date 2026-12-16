@@ -6,7 +6,11 @@ import {
 	fetchLatestRelease,
 	fetchLatestVersion,
 	fetchReleaseHistory,
+	fetchReleaseHistoryResult,
+	mergeReleaseHistory,
 	parseGitHubReleases,
+	parseSiteReleases,
+	releaseDate,
 	parseLatestManifestVersion,
 	parseReleaseNotes,
 } from "../src/lib/release-info";
@@ -238,5 +242,104 @@ describe("parseReleaseNotes", () => {
 		const [release] = parseGitHubReleases([{ tag_name: "v0.1.6", body, assets: [] }]);
 		expect(release.body).toBe(body);
 		expect(parseReleaseNotes(release.body, "zh")).toHaveLength(2);
+	});
+});
+
+describe("历史区数据同源（releases.json 优先）", () => {
+	// 复现三处不一致的形态：GitHub 正文条数少于站内 notes、日期差一天。
+	const site = parseSiteReleases([
+		{ version: "0.1.6", date: "2026-12-16", body: "## 中文\n\n### 改进\n\n- 甲\n- 乙\n- 丙" },
+		{ version: "0.1.2", date: "2026-12-15", body: "## 中文\n\n### 修复\n\n- 丁" },
+		{ version: "bad", body: "x" },
+		{ version: "0.1.1", body: "" },
+	]);
+	const github = parseGitHubReleases([
+		{
+			tag_name: "v0.1.6",
+			published_at: "2026-12-16T04:29:00Z",
+			body: "## 中文\n\n### 改进\n\n- 甲",
+			assets: [
+				{
+					name: "Centfox-0.1.6-arm64.dmg",
+					browser_download_url: "https://github.com/aicentos/centfox/releases/download/v0.1.6/Centfox-0.1.6-arm64.dmg",
+					size: 789,
+				},
+			],
+		},
+		{
+			tag_name: "v0.1.2",
+			published_at: "2026-12-14T16:30:00Z",
+			body: "## 中文\n\n### 修复\n\n- 旧",
+			assets: [],
+		},
+		{
+			tag_name: "v0.1.7",
+			published_at: "2026-12-17T01:00:00Z",
+			body: "## 中文\n\n### 新增\n\n- 还没进站的新版",
+			assets: [],
+		},
+	]);
+
+	it("站内解析过滤坏条目与空正文", () => {
+		expect(site.map((entry) => entry.version)).toEqual(["0.1.6", "0.1.2"]);
+	});
+
+	it("正文与日期以 releases.json 为准，资产直链仍走 GitHub", () => {
+		const merged = mergeReleaseHistory(site, github, "0.1.6");
+		const v16 = merged.find((release) => release.version === "0.1.6");
+		expect(parseReleaseNotes(v16?.body, "zh")[0].items).toHaveLength(3);
+		expect(releaseDate(v16 ?? {})).toBe("2026-12-16");
+		expect(v16?.assets[0]).toMatchObject({ size: 789 });
+		expect(v16?.assets[0].url).toContain("/releases/download/v0.1.6/");
+		// 0.1.2：GitHub 发布时间 UTC 是 12-14，站内 CHANGELOG 日期 12-15 为准。
+		const v12 = merged.find((release) => release.version === "0.1.2");
+		expect(releaseDate(v12 ?? {})).toBe("2026-12-15");
+		expect(parseReleaseNotes(v12?.body, "zh")[0].items[0].text).toBe("丁");
+	});
+
+	it("notes 未进站的新版回退 GitHub 正文与 UTC 日期", () => {
+		const merged = mergeReleaseHistory(site, github, "0.1.7");
+		expect(merged[0].version).toBe("0.1.7");
+		expect(parseReleaseNotes(merged[0].body, "zh")[0].items[0].text).toBe("还没进站的新版");
+		expect(releaseDate(merged[0])).toBe("2026-12-17");
+	});
+
+	it("站内与 GitHub 都没有当前版时仍在列，走更新源直链", () => {
+		const merged = mergeReleaseHistory(site, [], "0.1.8");
+		expect(merged[0].version).toBe("0.1.8");
+		expect(merged[0].assets[0].url).toContain("dl.centfox.aicentos.com");
+		// 站内旧版没有 GitHub 资产时按命名约定拼 GitHub 直链。
+		expect(merged.find((release) => release.version === "0.1.6")?.assets[0].url).toContain(
+			"/releases/download/v0.1.6/",
+		);
+	});
+
+	it("并行读站内与 GitHub；任一成功即合并，两个都失败才静态回退", async () => {
+		const both = vi.fn(async (input: string | URL | Request) => {
+			const url = String(input);
+			if (url === "/download/releases.json") {
+				return Response.json([{ version: "0.1.6", date: "2026-12-16", body: "## 中文\n\n- 站内正文" }]);
+			}
+			return Response.json([{ tag_name: "v0.1.6", body: "## 中文\n\n- GitHub 正文", assets: [] }]);
+		});
+		const merged = await fetchReleaseHistoryResult("0.1.6", { fetchFn: both });
+		expect(merged.remote).toBe(true);
+		expect(parseReleaseNotes(merged.releases[0].body, "zh")[0].items[0].text).toBe("站内正文");
+		expect(both.mock.calls.map(([url]) => String(url))).toEqual([
+			"/download/releases.json",
+			"https://api.github.com/repos/aicentos/centfox/releases?per_page=30",
+		]);
+
+		const siteOnly = vi.fn(async (input: string | URL | Request) =>
+			String(input) === "/download/releases.json"
+				? Response.json([{ version: "0.1.6", date: "2026-12-16", body: "## 中文\n\n- 站内正文" }])
+				: new Response("rate limited", { status: 403 }),
+		);
+		await expect(fetchReleaseHistoryResult("0.1.6", { fetchFn: siteOnly })).resolves.toMatchObject({ remote: true });
+
+		const failing = vi.fn(async () => {
+			throw new Error("offline");
+		});
+		await expect(fetchReleaseHistoryResult("0.1.6", { fetchFn: failing })).resolves.toMatchObject({ remote: false });
 	});
 });

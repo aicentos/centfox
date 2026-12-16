@@ -5,22 +5,13 @@ import { Icon } from "../app/ui";
 import {
 	githubReleaseAssets,
 	parseReleaseNotes,
+	parseSiteReleases,
 	RELEASES_PAGE_URL,
+	SITE_RELEASES_URL,
 	type ReleaseInfo,
+	type SiteReleaseEntry,
 } from "../lib/release-info";
 import { assetLabel, formatAssetSize, groupAssets, installerAssets, sectionTone } from "./download";
-
-interface ReleasePageData {
-	version: string;
-	body: string;
-	date?: string;
-}
-
-function isReleasePageData(value: unknown): value is ReleasePageData {
-	if (typeof value !== "object" || value === null) return false;
-	const record = value as Record<string, unknown>;
-	return typeof record.version === "string" && typeof record.body === "string";
-}
 
 /**
  * 每版本独立页 /download/<version>/：构建时已生成带完整正文的静态 HTML
@@ -29,17 +20,18 @@ function isReleasePageData(value: unknown): value is ReleasePageData {
 export function VersionPage({ version }: { version: string }) {
 	const { lang } = useLang();
 	const zh = lang === "zh";
-	const [releases, setReleases] = useState<ReleasePageData[] | undefined>(undefined);
+	const [releases, setReleases] = useState<SiteReleaseEntry[] | undefined>(undefined);
 	const [failed, setFailed] = useState(false);
 
 	useEffect(() => {
 		const controller = new AbortController();
-		fetch("/download/releases.json", { signal: controller.signal })
+		fetch(SITE_RELEASES_URL, { signal: controller.signal })
 			.then(async (response) => {
 				if (!response.ok) throw new Error(`releases.json ${response.status}`);
 				const data: unknown = await response.json();
 				if (!Array.isArray(data)) throw new Error("releases.json shape");
-				if (!controller.signal.aborted) setReleases(data.filter(isReleasePageData));
+				// 与下载页历史区共用同一解析与同一份 releases.json，正文/日期同源。
+				if (!controller.signal.aborted) setReleases(parseSiteReleases(data));
 			})
 			.catch(() => {
 				if (!controller.signal.aborted) setFailed(true);
@@ -61,7 +53,7 @@ export function VersionPage({ version }: { version: string }) {
 	};
 	const assets = installerAssets(release);
 	const published = entry?.date
-		? new Intl.DateTimeFormat(zh ? "zh-CN" : "en-US", { dateStyle: "long" }).format(
+		? new Intl.DateTimeFormat(zh ? "zh-CN" : "en-US", { dateStyle: "long", timeZone: "UTC" }).format(
 				new Date(entry.date + "T00:00:00Z"),
 			)
 		: undefined;

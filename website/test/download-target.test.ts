@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { resolveDownloadOs, resolveDownloadTarget } from "../src/lib/download-target";
+import {
+	resolveDetectedPlatformLabel,
+	resolveDownloadOs,
+	resolveDownloadTarget,
+	resolveUnsignedInstallHint,
+} from "../src/lib/download-target";
 
 const VERSION = "0.1.0";
 const BASE = "https://dl.centfox.aicentos.com/app";
@@ -79,5 +84,42 @@ describe("resolveDownloadTarget", () => {
 			{ version: VERSION, base: "https://example.test/app" },
 		);
 		expect(target.href).toBe(`https://example.test/app/Centfox-${VERSION}-arm64.dmg`);
+	});
+});
+
+describe("平台识别高亮与未签名提示", () => {
+	it("识别标签明示平台与芯片，未识别芯片时说明默认", () => {
+		expect(resolveDetectedPlatformLabel(resolveDownloadTarget({ userAgent: WINDOWS_UA }, { version: VERSION }))).toEqual({
+			zh: "Windows x64",
+			en: "Windows x64",
+		});
+		expect(
+			resolveDetectedPlatformLabel(
+				resolveDownloadTarget({ userAgent: MAC_UA, architectureHint: "x86" }, { version: VERSION }),
+			).zh,
+		).toBe("macOS Intel");
+		expect(resolveDetectedPlatformLabel(resolveDownloadTarget({ userAgent: MAC_SAFARI_UA }, { version: VERSION })).zh).toContain(
+			"芯片未识别",
+		);
+	});
+
+	it("macOS 未签名提示前置右键打开与隐私设置兜底，中英齐全", () => {
+		const hint = resolveUnsignedInstallHint("macos");
+		expect(hint?.body.zh).toContain("右键");
+		expect(hint?.body.zh).toContain("仍要打开");
+		expect(hint?.body.en).toContain("right-click");
+		expect(hint?.body.en).toContain("Open Anyway");
+	});
+
+	it("Windows 未签名提示前置 SmartScreen 仍要运行，中英齐全", () => {
+		const hint = resolveUnsignedInstallHint("windows");
+		expect(hint?.body.zh).toContain("SmartScreen");
+		expect(hint?.body.zh).toContain("仍要运行");
+		expect(hint?.body.en).toContain("Run anyway");
+	});
+
+	it("Linux 与手机没有同类系统拦截，不给未签名提示", () => {
+		expect(resolveUnsignedInstallHint("linux")).toBeUndefined();
+		expect(resolveUnsignedInstallHint("mobile")).toBeUndefined();
 	});
 });
