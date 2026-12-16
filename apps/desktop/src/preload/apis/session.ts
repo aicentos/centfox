@@ -224,12 +224,14 @@ export function createSessionApi(ipc: IpcRenderer): Pick<DesktopApi, "session"> 
 					path,
 				]),
 			scanExternalSessions: () => ipc.invoke(SESSION_TRANSFER_CHANNELS.scanExternal),
-			previewExternalSession: (source, sourcePath) =>
-				ipc.invoke(SESSION_TRANSFER_CHANNELS.previewExternal, source, sourcePath),
+			previewExternalSession: (source, sourcePath, sourceSessionId) =>
+				ipc.invoke(SESSION_TRANSFER_CHANNELS.previewExternal, source, sourcePath, sourceSessionId),
 			importExternalSessions: (items) => ipc.invoke(SESSION_TRANSFER_CHANNELS.importExternal, [...items]),
 			exportSession: (sessionPath, format) =>
 				ipc.invoke(SESSION_TRANSFER_CHANNELS.exportSession, sessionPath, format),
-			importSessionFile: () => ipc.invoke(SESSION_TRANSFER_CHANNELS.importSessionFile),
+			importSessionFile: (conflict) => ipc.invoke(SESSION_TRANSFER_CHANNELS.importSessionFile, conflict),
+			exportSessionPackage: (sessionPaths) => ipc.invoke(SESSION_TRANSFER_CHANNELS.exportPackage, [...sessionPaths]),
+			importSessionPackage: (conflict) => ipc.invoke(SESSION_TRANSFER_CHANNELS.importPackage, conflict),
 		},
 	};
 }

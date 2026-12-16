@@ -1,14 +1,15 @@
 import {
 	type ExternalSessionSource,
 	isRecord,
+	normalizeTransferMessage,
 	type TransferContentBlock,
 	type TransferMessage,
 } from "../../../shared/session-transfer.js";
 
 /**
- * Claude Code / Codex 会话 JSONL 的纯解析层。
+ * 外部 Agent 会话的纯解析层（Claude Code/Codex/Gemini CLI/OpenClaw）。
  *
- * 两家格式都会漂移：未知行类型、未知内容块一律降级为文本块保留原文
+ * 各家格式都会漂移：未知行类型、未知内容块一律降级为文本块保留原文
  * （截断防爆），而不是整条丢弃或报错。注入类伪用户消息（Claude 的
  * isMeta/命令回显、Codex 的 environment_context/AGENTS 注入）不进会话，
  * 否则导入后模型会把系统注入当成用户说过的话。
@@ -29,7 +30,19 @@ export function parseExternalSessionLines(
 	source: ExternalSessionSource,
 	lines: readonly string[],
 ): ParsedExternalSession {
-	return source === "claude-code" ? parseClaudeCode(lines) : parseCodex(lines);
+	switch (source) {
+		case "claude-code":
+			return parseClaudeCode(lines);
+		case "codex":
+			return parseCodex(lines);
+		case "gemini-cli":
+			return parseGemini(lines);
+		case "openclaw":
+			return parseOpenClaw(lines);
+		case "opencode":
+			// OpenCode 走 SQLite 读取器，不经行解析。
+			return { messages: [] };
+	}
 }
 
 /** 只从头尾片段提取元数据（扫描用），不要求消息完整。 */
@@ -368,10 +381,254 @@ function parseToolArguments(raw: unknown): Record<string, unknown> {
 	return {};
 }
 
+/**
+ * Gemini CLI：JSONL 是 patch log——首行元数据，消息行按 id 插入/替换
+ * （同 id 后行胜），`$set.messages` 整表替换，`$rewindTo`/`removeIds`
+ * 删除。旧版单 JSON 文档由 parseGeminiDocument 处理。
+ */
+function parseGemini(lines: readonly string[]): ParsedExternalSession {
+	let sourceSessionId: string | undefined;
+	let createdAt: number | undefined;
+	const order: string[] = [];
+	const byId = new Map<string, Record<string, unknown>>();
+	let anonymous = 0;
+	const upsert = (message: Record<string, unknown>): void => {
+		const id = typeof message.id === "string" && message.id ? message.id : `anon-${anonymous++}`;
+		if (!byId.has(id)) order.push(id);
+		byId.set(id, message);
+	};
+	for (const line of lines) {
+		const record = parseLine(line);
+		if (!record) continue;
+		if (typeof record.sessionId === "string" && record.sessionId && !record.type) {
+			sourceSessionId ??= record.sessionId;
+			createdAt ??= parseTimestamp(record.startTime);
+			continue;
+		}
+		if (isRecord(record.$set) && Array.isArray(record.$set.messages)) {
+			order.length = 0;
+			byId.clear();
+			for (const message of record.$set.messages) if (isRecord(message)) upsert(message);
+			continue;
+		}
+		if (typeof record.$rewindTo === "string") {
+			const index = order.indexOf(record.$rewindTo);
+			if (index >= 0) {
+				for (const id of order.splice(index + 1)) byId.delete(id);
+			}
+			continue;
+		}
+		if (Array.isArray(record.removeIds)) {
+			for (const id of record.removeIds) {
+				if (typeof id === "string") byId.delete(id);
+			}
+			continue;
+		}
+		if (typeof record.type === "string") upsert(record);
+	}
+	const messages = convertGeminiMessages(order.map((id) => byId.get(id)).filter((m) => m !== undefined));
+	return { sourceSessionId, title: firstUserTitle(messages), createdAt, messages };
+}
+
+/** Gemini 旧版单 JSON 文档：{sessionId,startTime,messages[]}。 */
+export function parseGeminiDocument(text: string): ParsedExternalSession {
+	let raw: unknown;
+	try {
+		raw = JSON.parse(text) as unknown;
+	} catch {
+		return { messages: [] };
+	}
+	if (!isRecord(raw)) return { messages: [] };
+	const rawMessages = Array.isArray(raw.messages) ? raw.messages.filter(isRecord) : [];
+	const messages = convertGeminiMessages(rawMessages);
+	return {
+		sourceSessionId: typeof raw.sessionId === "string" ? raw.sessionId : undefined,
+		title: firstUserTitle(messages),
+		createdAt: parseTimestamp(raw.startTime),
+		messages,
+	};
+}
+
+function convertGeminiMessages(rawMessages: readonly Record<string, unknown>[]): TransferMessage[] {
+	const messages: TransferMessage[] = [];
+	const toolNames = new Map<string, string>();
+	for (const raw of rawMessages) {
+		const ts = parseTimestamp(raw.timestamp) ?? 0;
+		if (raw.type === "user") {
+			const parts = geminiParts(raw.content);
+			const textParts: string[] = [];
+			for (const part of parts) {
+				if (typeof part.text === "string") textParts.push(part.text);
+				else if (isRecord(part.functionResponse)) {
+					const response = part.functionResponse;
+					const name = typeof response.name === "string" ? response.name : "tool";
+					const id = typeof response.id === "string" ? response.id : "";
+					messages.push({
+						role: "toolResult",
+						toolCallId: id,
+						toolName: toolNames.get(id) ?? name,
+						content: [{ type: "text", text: geminiToolResultText(response.response) || "(empty result)" }],
+						isError: false,
+						timestamp: ts,
+					});
+				}
+			}
+			const text = textParts.join("\n").trim();
+			if (text) messages.push({ role: "user", content: text, timestamp: ts });
+			continue;
+		}
+		if (raw.type !== "gemini") continue;
+		const blocks: TransferContentBlock[] = [];
+		const thoughts = geminiThoughts(raw.thoughts);
+		if (thoughts) blocks.push({ type: "thinking", thinking: thoughts });
+		const text = geminiParts(raw.content)
+			.map((part) => (typeof part.text === "string" ? part.text : ""))
+			.filter(Boolean)
+			.join("\n");
+		if (text) blocks.push({ type: "text", text });
+		const toolCalls = Array.isArray(raw.toolCalls) ? raw.toolCalls.filter(isRecord) : [];
+		for (const call of toolCalls) {
+			const name = typeof call.name === "string" && call.name ? call.name : "tool";
+			const id = typeof call.id === "string" ? call.id : "";
+			if (id) toolNames.set(id, name);
+			blocks.push({
+				type: "toolCall",
+				id,
+				name,
+				arguments: isRecord(call.args) ? call.args : {},
+			});
+		}
+		if (blocks.length > 0) {
+			messages.push({
+				role: "assistant",
+				content: blocks,
+				api: "google-generative-ai",
+				provider: "google",
+				model: typeof raw.model === "string" && raw.model ? raw.model : "gemini",
+				stopReason: toolCalls.length > 0 ? "toolUse" : "stop",
+				timestamp: ts,
+			});
+		}
+		// toolCalls 内嵌 result 时补 toolResult（functionResponse 形式已在 user 行处理，
+		// 这里只补没有对应 functionResponse 的，避免重复由调用方无法判定时宁可保留原文）。
+		for (const call of toolCalls) {
+			if (call.result === undefined || call.result === null) continue;
+			const id = typeof call.id === "string" ? call.id : "";
+			const already = messages.some((m) => m.role === "toolResult" && m.toolCallId === id && id !== "");
+			if (already) continue;
+			messages.push({
+				role: "toolResult",
+				toolCallId: id,
+				toolName: typeof call.name === "string" ? call.name : "tool",
+				content: [{ type: "text", text: geminiToolResultText(call.result) || "(empty result)" }],
+				isError: call.status === "error",
+				timestamp: parseTimestamp(call.timestamp) ?? ts,
+			});
+		}
+	}
+	return messages;
+}
+
+function geminiParts(content: unknown): Record<string, unknown>[] {
+	if (typeof content === "string") return content ? [{ text: content }] : [];
+	if (!Array.isArray(content)) return [];
+	return content.filter(isRecord);
+}
+
+function geminiThoughts(thoughts: unknown): string {
+	if (typeof thoughts === "string") return thoughts;
+	if (!Array.isArray(thoughts)) return "";
+	return thoughts
+		.map((item) => {
+			if (typeof item === "string") return item;
+			if (isRecord(item)) {
+				const subject = typeof item.subject === "string" ? item.subject : "";
+				const description = typeof item.description === "string" ? item.description : "";
+				return [subject, description].filter(Boolean).join(": ");
+			}
+			return "";
+		})
+		.filter(Boolean)
+		.join("\n");
+}
+
+function geminiToolResultText(value: unknown): string {
+	if (typeof value === "string") return value;
+	if (Array.isArray(value)) {
+		return value
+			.map((item) => (isRecord(item) && typeof item.text === "string" ? item.text : degrade(item)))
+			.filter(Boolean)
+			.join("\n");
+	}
+	if (isRecord(value)) {
+		if (typeof value.output === "string") return value.output;
+		if (typeof value.error === "string") return value.error;
+		return degrade(value);
+	}
+	return value === undefined || value === null ? "" : String(value);
+}
+
+/**
+ * OpenClaw：pi-coding-agent JSONL，header + message/custom_message/
+ * compaction 条目，message 与 Centfox 归一化形状同构，直接收窄。
+ */
+function parseOpenClaw(lines: readonly string[]): ParsedExternalSession {
+	const messages: TransferMessage[] = [];
+	let sourceSessionId: string | undefined;
+	let projectDir: string | undefined;
+	let createdAt: number | undefined;
+	let title: string | undefined;
+	for (const line of lines) {
+		const record = parseLine(line);
+		if (!record) continue;
+		if (record.type === "session") {
+			if (typeof record.id === "string" && record.id) sourceSessionId ??= record.id;
+			if (typeof record.cwd === "string" && record.cwd) projectDir ??= record.cwd;
+			createdAt ??= parseTimestamp(record.timestamp);
+			continue;
+		}
+		const ts = parseTimestamp(record.timestamp) ?? createdAt ?? 0;
+		if (record.type === "message") {
+			const normalized = normalizeTransferMessage(record.message);
+			if (normalized) messages.push(normalized);
+			continue;
+		}
+		if (record.type === "session_info" && typeof record.name === "string" && record.name.trim()) {
+			title = truncateTitle(record.name);
+			continue;
+		}
+		if (record.type === "compaction" && typeof record.summary === "string" && record.summary) {
+			messages.push({ role: "user", content: `[compacted context]\n${record.summary}`, timestamp: ts });
+			continue;
+		}
+		if (record.type === "custom_message" && record.display !== false) {
+			const content = record.content;
+			const text =
+				typeof content === "string"
+					? content
+					: Array.isArray(content)
+						? content
+								.map((block) => (isRecord(block) && typeof block.text === "string" ? block.text : ""))
+								.filter(Boolean)
+								.join("\n")
+						: "";
+			if (text) messages.push({ role: "user", content: text, timestamp: ts });
+		}
+	}
+	title ??= firstUserTitle(messages);
+	return { sourceSessionId, title, projectDir, createdAt, messages };
+}
+
 function firstUserTitle(messages: readonly TransferMessage[]): string | undefined {
 	for (const message of messages) {
 		if (message.role !== "user") continue;
-		const text = typeof message.content === "string" ? message.content : "";
+		const text =
+			typeof message.content === "string"
+				? message.content
+				: message.content
+						.map((block) => (block.type === "text" ? block.text : ""))
+						.filter(Boolean)
+						.join("\n");
 		const firstLine = text.split("\n").find((line) => line.trim());
 		if (firstLine) return truncateTitle(firstLine);
 	}

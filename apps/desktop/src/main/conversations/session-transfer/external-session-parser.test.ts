@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseExternalSessionLines } from "./external-session-parser.js";
+import { parseExternalSessionLines, parseGeminiDocument } from "./external-session-parser.js";
 
 const claudeLines = [
 	JSON.stringify({ type: "summary", summary: "修复登录 bug", leafUuid: "u9" }),
@@ -154,5 +154,144 @@ describe("parseExternalSessionLines codex", () => {
 			if (call.type === "toolCall") expect(call.arguments).toEqual({ command: "bun test" });
 		}
 		expect(parsed.messages[2]).toMatchObject({ role: "toolResult", toolName: "shell" });
+	});
+});
+
+const geminiLines = [
+	JSON.stringify({ sessionId: "gem-1", projectHash: "abc", startTime: "2026-12-03T08:00:00.000Z", kind: "main" }),
+	JSON.stringify({
+		id: "m1",
+		timestamp: "2026-12-03T08:00:01.000Z",
+		type: "user",
+		content: [{ text: "解释一下这个仓库" }],
+	}),
+	JSON.stringify({
+		id: "m2",
+		timestamp: "2026-12-03T08:00:05.000Z",
+		type: "gemini",
+		model: "gemini-2.5-pro",
+		content: [{ text: "我先看目录" }],
+		thoughts: [{ subject: "Plan", description: "list files" }],
+		toolCalls: [
+			{ id: "tc1", name: "list_directory", args: { path: "." }, status: "success", result: [{ text: "src/" }] },
+		],
+	}),
+	// 同 id 更新行：后行胜。
+	JSON.stringify({
+		id: "m2",
+		timestamp: "2026-12-03T08:00:06.000Z",
+		type: "gemini",
+		model: "gemini-2.5-pro",
+		content: [{ text: "我先看目录（更新）" }],
+		thoughts: [{ subject: "Plan", description: "list files" }],
+		toolCalls: [
+			{ id: "tc1", name: "list_directory", args: { path: "." }, status: "success", result: [{ text: "src/" }] },
+		],
+	}),
+	JSON.stringify({ id: "m3", timestamp: "2026-12-03T08:00:07.000Z", type: "info", content: "compressed" }),
+];
+
+describe("parseExternalSessionLines gemini-cli", () => {
+	it("applies patch-log dedupe by id and maps toolCalls/thoughts", () => {
+		const parsed = parseExternalSessionLines("gemini-cli", geminiLines);
+		expect(parsed.sourceSessionId).toBe("gem-1");
+		expect(parsed.title).toBe("解释一下这个仓库");
+		expect(parsed.messages.map((m) => m.role)).toEqual(["user", "assistant", "toolResult"]);
+		const assistant = parsed.messages[1];
+		if (assistant.role === "assistant") {
+			expect(assistant.model).toBe("gemini-2.5-pro");
+			expect(assistant.content.map((b) => b.type)).toEqual(["thinking", "text", "toolCall"]);
+			const text = assistant.content[1];
+			if (text.type === "text") expect(text.text).toContain("更新");
+		}
+		expect(parsed.messages[2]).toMatchObject({ role: "toolResult", toolName: "list_directory" });
+	});
+
+	it("parses legacy single-JSON document", () => {
+		const parsed = parseGeminiDocument(
+			JSON.stringify({
+				sessionId: "gem-old",
+				startTime: "2026-11-01T00:00:00.000Z",
+				messages: [
+					{ id: "a", timestamp: "2026-11-01T00:00:01.000Z", type: "user", content: "旧会话" },
+					{
+						id: "b",
+						timestamp: "2026-11-01T00:00:02.000Z",
+						type: "gemini",
+						content: "收到",
+						model: "gemini-2.5-flash",
+					},
+				],
+			}),
+		);
+		expect(parsed.sourceSessionId).toBe("gem-old");
+		expect(parsed.messages).toHaveLength(2);
+	});
+});
+
+const openclawLines = [
+	JSON.stringify({
+		type: "session",
+		version: 3,
+		id: "claw-1",
+		timestamp: "2026-12-04T10:00:00.000Z",
+		cwd: "/tmp/claw",
+	}),
+	JSON.stringify({
+		type: "message",
+		id: "e1",
+		parentId: null,
+		timestamp: "2026-12-04T10:00:01.000Z",
+		message: { role: "user", content: [{ type: "text", text: "帮我订机票" }], timestamp: 1760000001000 },
+	}),
+	JSON.stringify({
+		type: "message",
+		id: "e2",
+		parentId: "e1",
+		timestamp: "2026-12-04T10:00:05.000Z",
+		message: {
+			role: "assistant",
+			content: [
+				{ type: "text", text: "查一下" },
+				{ type: "toolCall", id: "c1", name: "search", arguments: { q: "flights" } },
+			],
+			api: "openai-responses",
+			provider: "openai",
+			model: "gpt-5.6-sol",
+			stopReason: "toolUse",
+			timestamp: 1760000005000,
+		},
+	}),
+	JSON.stringify({
+		type: "message",
+		id: "e3",
+		parentId: "e2",
+		timestamp: "2026-12-04T10:00:06.000Z",
+		message: {
+			role: "toolResult",
+			toolCallId: "c1",
+			toolName: "search",
+			content: [{ type: "text", text: "3 flights" }],
+			isError: false,
+			timestamp: 1760000006000,
+		},
+	}),
+	JSON.stringify({
+		type: "custom",
+		id: "e4",
+		parentId: "e3",
+		timestamp: "2026-12-04T10:00:07.000Z",
+		customType: "state",
+		data: {},
+	}),
+];
+
+describe("parseExternalSessionLines openclaw", () => {
+	it("maps pi-format header/message entries", () => {
+		const parsed = parseExternalSessionLines("openclaw", openclawLines);
+		expect(parsed.sourceSessionId).toBe("claw-1");
+		expect(parsed.projectDir).toBe("/tmp/claw");
+		expect(parsed.title).toBe("帮我订机票");
+		expect(parsed.messages.map((m) => m.role)).toEqual(["user", "assistant", "toolResult"]);
 	});
 });
