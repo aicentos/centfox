@@ -77,3 +77,66 @@ export function pageInfo(path: RoutePath, lang: Lang) {
 	}).replaceAll("<", "\\u003c");
 	return { ...meta, url, markdown, schema };
 }
+
+/** 每版本独立页 /download/<version>/：构建时从发布说明生成，客户端路由同样识别。 */
+export type VersionPath = `/download/${string}`;
+export type AppPath = RoutePath | VersionPath;
+
+const VERSION_PATH_PATTERN = /^\/download\/(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/;
+
+export function versionFromPath(path: string): string | undefined {
+	return VERSION_PATH_PATTERN.exec(path.replace(/\/+$/, ""))?.[1];
+}
+
+export function versionPath(version: string): VersionPath {
+	return `/download/${version}`;
+}
+
+export function versionPageInfo(version: string, lang: Lang, summary?: string) {
+	const title =
+		lang === "zh" ? `Centfox v${version} 更新内容与下载 · Centfox` : `Centfox v${version} release notes & downloads · Centfox`;
+	const description =
+		summary ??
+		(lang === "zh"
+			? `Centfox v${version} 的更新内容与 macOS、Windows、Linux 安装包下载。`
+			: `What's new in Centfox v${version}, with macOS, Windows and Linux installer downloads.`);
+	const url = SITE_URL + versionPath(version) + "/";
+	const app = SITE_URL + "/#software";
+	const publisher = SITE_URL + "/#organization";
+	const schema = JSON.stringify({
+		"@context": "https://schema.org",
+		"@graph": [
+			{ "@type": "Organization", "@id": publisher, name: "Aicentos", url: "https://aicentos.com" },
+			{
+				"@type": "SoftwareApplication",
+				"@id": app,
+				name: "Centfox",
+				url: SITE_URL,
+				applicationCategory: "DeveloperApplication",
+				operatingSystem: "Windows, macOS, Linux",
+				softwareVersion: version,
+				releaseNotes: url,
+				downloadUrl: url,
+				publisher: { "@id": publisher },
+			},
+			{
+				"@type": "WebPage",
+				"@id": url + "#page",
+				url,
+				name: title,
+				description,
+				inLanguage: lang,
+				about: { "@id": app },
+				isPartOf: { "@type": "WebSite", url: SITE_URL },
+				breadcrumb: {
+					"@type": "BreadcrumbList",
+					itemListElement: [
+						{ "@type": "ListItem", position: 1, name: lang === "zh" ? "下载" : "Download", item: SITE_URL + "/download" },
+						{ "@type": "ListItem", position: 2, name: `v${version}`, item: url },
+					],
+				},
+			},
+		],
+	}).replaceAll("<", "\\u003c");
+	return { title, description, url, markdown: SITE_URL + "/llms.txt", schema };
+}

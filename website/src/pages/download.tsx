@@ -6,6 +6,7 @@ import {
 	fallbackReleases,
 	fetchLatestRelease,
 	fetchReleaseHistoryResult,
+	parseReleaseNotes,
 	RELEASES_PAGE_URL,
 	type ReleaseAsset,
 	type ReleaseInfo,
@@ -258,7 +259,7 @@ function assetOrder(name: string): number {
 	return 12;
 }
 
-function assetLabel(asset: ReleaseAsset): string {
+export function assetLabel(asset: ReleaseAsset): string {
 	const name = asset.name;
 	const lower = name.toLowerCase();
 	if (lower.includes("arm64") && lower.endsWith(".dmg")) return "macOS Apple Silicon · DMG";
@@ -276,7 +277,7 @@ function assetLabel(asset: ReleaseAsset): string {
 	return name;
 }
 
-function formatAssetSize(size: number | undefined): string | undefined {
+export function formatAssetSize(size: number | undefined): string | undefined {
 	if (size === undefined) return undefined;
 	if (size < 1024) return `${size} B`;
 	const units = ["KB", "MB", "GB"] as const;
@@ -288,10 +289,154 @@ function formatAssetSize(size: number | undefined): string | undefined {
 	return undefined;
 }
 
-function installerAssets(release: ReleaseInfo): ReleaseAsset[] {
+export function installerAssets(release: ReleaseInfo): ReleaseAsset[] {
 	return release.assets
 		.filter((asset) => INSTALLER_PATTERN.test(asset.name))
 		.sort((a, b) => assetOrder(a.name) - assetOrder(b.name) || a.name.localeCompare(b.name));
+}
+
+type AssetGroup = { platform: string; assets: ReleaseAsset[] };
+
+export function groupAssets(assets: readonly ReleaseAsset[]): AssetGroup[] {
+	const groups: AssetGroup[] = [];
+	for (const asset of assets) {
+		const platform = assetLabel(asset).split(" · ")[0];
+		const group = groups.find((item) => item.platform === platform);
+		if (group) group.assets.push(asset);
+		else groups.push({ platform, assets: [asset] });
+	}
+	return groups;
+}
+
+/** 分类标签配色：新增/改进/修复/其他四档，中英标题都认。 */
+export function sectionTone(title: string): string {
+	if (/新增|new|added|features/i.test(title)) return "is-new";
+	if (/修复|fix/i.test(title)) return "is-fix";
+	if (/改进|improv/i.test(title)) return "is-improve";
+	return "is-other";
+}
+
+function ReleaseCard({
+	release,
+	current,
+	open,
+}: {
+	release: ReleaseInfo;
+	current: boolean;
+	open: boolean;
+}) {
+	const { lang } = useLang();
+	const zh = lang === "zh";
+	const assets = installerAssets(release);
+	const notes = parseReleaseNotes(release.body, lang);
+	const noteCount = notes.reduce((sum, section) => sum + section.items.length, 0);
+	const published = release.publishedAt
+		? new Intl.DateTimeFormat(zh ? "zh-CN" : "en-US", { dateStyle: "medium" }).format(
+				new Date(release.publishedAt),
+			)
+		: undefined;
+
+	return (
+		<details className={current ? "dl-release is-current" : "dl-release"} open={open}>
+			<summary className="dl-release__summary">
+				<span className="dl-release__dot" aria-hidden="true" />
+				<span className="dl-release__head">
+					<span className="dl-release__version-row">
+						<span className="dl-release__version">v{release.version}</span>
+						{current ? <span className="dl-release__badge">{zh ? "当前版本" : "Current"}</span> : null}
+					</span>
+					<span className="dl-release__meta">
+						{published ? <span>{published}</span> : null}
+						{noteCount > 0 ? (
+							<span>{zh ? `${noteCount} 条更新` : `${noteCount} changes`}</span>
+						) : null}
+						<span>{zh ? `${assets.length} 个安装包` : `${assets.length} installers`}</span>
+					</span>
+				</span>
+				<span className="dl-release__toggle">
+					{zh ? "更新内容与下载" : "Notes & downloads"}
+					<Icon.Chevron className="ico-chevron" />
+				</span>
+			</summary>
+
+			<div className="dl-release__body">
+				<div className="dl-release__notes">
+					<h3 className="dl-release__block-title">{zh ? "这一版更新了什么" : "What's in this release"}</h3>
+					{notes.length > 0 ? (
+						notes.map((section) => (
+							<div className="dl-notes__section" key={section.title || "notes"}>
+								{section.title ? (
+									<span className={`dl-notes__tag ${sectionTone(section.title)}`}>{section.title}</span>
+								) : null}
+								<ul className="dl-notes__list">
+									{section.items.map((item, index) => (
+										<li key={index}>
+											{item.lead ? <strong>{item.lead}</strong> : null}
+											{item.lead ? " " : null}
+											{item.text}
+										</li>
+									))}
+								</ul>
+							</div>
+						))
+					) : (
+						<p className="dl-history__empty">
+							{zh ? "更新说明暂未同步到本页，" : "Release notes have not synced here yet. "}
+							<a href={release.htmlUrl} target="_blank" rel="noopener noreferrer">
+								{zh ? "在 GitHub 查看这一版" : "View this release on GitHub"}
+							</a>
+							{zh ? "。" : "."}
+						</p>
+					)}
+				</div>
+
+				<div className="dl-release__downloads">
+					<p className="dl-release__detail-link">
+						<a href={`/download/${release.version}/`}>
+							{zh ? "打开这一版的独立页面 →" : "Open this release's page →"}
+						</a>
+					</p>
+					<h3 className="dl-release__block-title">{zh ? "下载安装包" : "Download installers"}</h3>
+					{assets.length > 0 ? (
+						groupAssets(assets).map((group) => (
+							<div className="dl-dl-group" key={group.platform}>
+								<p className="dl-dl-group__platform">{group.platform}</p>
+								<ul className="dl-dl-group__list">
+									{group.assets.map((asset) => {
+										const size = formatAssetSize(asset.size);
+										const format = assetLabel(asset).split(" · ").slice(1).join(" · ") || asset.name;
+										return (
+											<li key={`${asset.name}-${asset.url}`}>
+												<a
+													className="dl-dl-btn"
+													href={asset.url}
+													target="_blank"
+													rel="noopener noreferrer"
+													title={asset.name}
+												>
+													<Icon.Download size={13} />
+													<span className="dl-dl-btn__format">{format}</span>
+													{size ? <span className="dl-dl-btn__size">{size}</span> : null}
+												</a>
+											</li>
+										);
+									})}
+								</ul>
+							</div>
+						))
+					) : (
+						<p className="dl-history__empty">
+							{zh ? "该版本暂未列出安装包，" : "No installers are listed for this release. "}
+							<a href={release.htmlUrl} target="_blank" rel="noopener noreferrer">
+								{zh ? "在 GitHub 查看" : "View it on GitHub"}
+							</a>
+							{zh ? "。" : "."}
+						</p>
+					)}
+				</div>
+			</div>
+		</details>
+	);
 }
 
 function History({ currentVersion }: { currentVersion: string }) {
@@ -320,67 +465,26 @@ function History({ currentVersion }: { currentVersion: string }) {
 		<section className="band band--tight" id="dlHistory">
 			<div className="wrap">
 				<header className="section-head reveal">
-					<p className="eyebrow">{zh ? "历史版本" : "Previous versions"}</p>
-					<h2 className="display display--sm">{zh ? "需要旧版本时，在这里下载" : "Download an earlier release"}</h2>
+					<p className="eyebrow">{zh ? "版本与更新" : "Versions & changes"}</p>
+					<h2 className="display display--sm">
+						{zh ? "每一版更新了什么，都能在这里下载" : "See what changed in every release — and download it"}
+					</h2>
 					<p className="lede">
 						{zh
-							? "展开任一版本，即可下载对应平台的安装包。历史版本不再获得更新，建议优先使用当前版本。"
-							: "Expand any release to download its platform installers. Older releases no longer receive updates, so the current version is recommended."}
+							? "展开任一版本查看更新内容，并按平台下载安装包。历史版本不再获得更新，建议优先使用当前版本。"
+							: "Expand any release to read its changes and download platform installers. Older releases no longer receive updates, so the current version is recommended."}
 					</p>
 				</header>
 
-				<div className="dl-history__list reveal">
-					{releases.map((release, index) => {
-						const assets = installerAssets(release);
-						const published = release.publishedAt
-							? new Intl.DateTimeFormat(zh ? "zh-CN" : "en-US", { dateStyle: "medium" }).format(
-									new Date(release.publishedAt),
-								)
-							: undefined;
-						return (
-							<details className="dl-history__release" key={release.version} open={index === 0}>
-								<summary className="dl-history__summary">
-									<span className="dl-history__version">v{release.version}</span>
-									{release.version === currentVersion ? (
-										<span className="dl-rec">{zh ? "当前版本" : "Current"}</span>
-									) : null}
-									<span className="dl-history__meta">
-										{published ? <span>{published}</span> : null}
-										<span>
-											{zh ? `${assets.length} 个安装包` : `${assets.length} installers`}
-										</span>
-									</span>
-									<Icon.Chevron className="ico-chevron" />
-								</summary>
-								{assets.length > 0 ? (
-									<ul className="dl-history__assets">
-										{assets.map((asset) => {
-											const size = formatAssetSize(asset.size);
-											return (
-												<li key={`${asset.name}-${asset.url}`}>
-													<a className="dl-history__asset" href={asset.url} target="_blank" rel="noopener noreferrer">
-														<span className="dl-history__asset-main">
-															<span>{assetLabel(asset)}</span>
-															<small>{asset.name}</small>
-														</span>
-														{size ? <span className="dl-history__size">{size}</span> : null}
-													</a>
-												</li>
-											);
-										})}
-									</ul>
-								) : (
-									<p className="dl-history__empty">
-										{zh ? "该版本暂未列出安装包，" : "No installers are listed for this release. "}
-										<a href={release.htmlUrl} target="_blank" rel="noopener noreferrer">
-											{zh ? "在 GitHub 查看" : "View it on GitHub"}
-										</a>
-										{zh ? "。" : "."}
-									</p>
-								)}
-							</details>
-						);
-					})}
+				<div className="dl-timeline reveal">
+					{releases.map((release, index) => (
+						<ReleaseCard
+							key={release.version}
+							release={release}
+							current={release.version === currentVersion}
+							open={index === 0}
+						/>
+					))}
 				</div>
 
 				<p className="dl-history__all">

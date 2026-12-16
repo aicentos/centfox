@@ -50,6 +50,10 @@ describe("下载入口的 DOM 契约", () => {
 			"https://github.com/aicentos/centfox/releases/download/v0.1.5/Centfox-0.1.5-arm64.dmg",
 		);
 		expect(download).toContain("https://github.com/aicentos/centfox/releases");
+		// 时间线卡片 + 每版独立页入口 + 更新内容区（正文运行时从 GitHub 同步）。
+		expect(download).toContain("dl-timeline");
+		expect(download).toContain("这一版更新了什么");
+		expect(download).toContain('href="/download/0.1.5/"');
 	});
 
 	it("版本号只出现在下载页", () => {

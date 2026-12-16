@@ -1,4 +1,5 @@
-import { pageInfo, ROUTES, ROUTE_META, SITE_URL, type RoutePath } from "./src/app/pages";
+import { pageInfo, ROUTES, ROUTE_META, SITE_URL, versionPageInfo, versionPath, type RoutePath } from "./src/app/pages";
+import { githubReleaseAssets, parseReleaseNotes } from "./src/lib/release-info";
 
 /**
  * IndexNow 所有权验证 key：官网根目录的同名 .txt 文件内容即 key 本身，
@@ -280,13 +281,113 @@ export function renderPage(template: string, path: RoutePath) {
 		.replace("<!-- page-summary -->", () => summary.join("\n"));
 }
 
+
+export interface ReleasePageEntry {
+	version: string;
+	/** 发布说明 Markdown 正文（.github/release-notes/v<version>.md）。 */
+	body: string;
+	date?: string;
+}
+
+function notesSummary(entry: ReleasePageEntry, lang: "zh" | "en"): string {
+	const first = parseReleaseNotes(entry.body, lang)[0]?.items[0];
+	const text = first ? [first.lead, first.text].filter(Boolean).join(" ") : "";
+	const fallback =
+		lang === "zh"
+			? `Centfox v${entry.version} 的更新内容与 macOS、Windows、Linux 安装包下载。`
+			: `What's new in Centfox v${entry.version}, with macOS, Windows and Linux installer downloads.`;
+	const summary = text || fallback;
+	return summary.length > 180 ? summary.slice(0, 177) + "…" : summary;
+}
+
+function notesHtml(entry: ReleasePageEntry, lang: "zh" | "en", heading: string): string[] {
+	const sections = parseReleaseNotes(entry.body, lang);
+	return [
+		'<section lang="' + (lang === "zh" ? "zh-CN" : "en") + '">',
+		"<h2>" + escape(heading) + "</h2>",
+		...sections.flatMap((section) => [
+			...(section.title ? ["<h3>" + escape(section.title) + "</h3>"] : []),
+			"<ul>" +
+				section.items
+					.map(
+						(item) =>
+							"<li>" +
+							(item.lead ? "<strong>" + escape(item.lead) + "</strong> " : "") +
+							escape(item.text) +
+							"</li>",
+					)
+					.join("") +
+				"</ul>",
+		]),
+		"</section>",
+	];
+}
+
+/** 每版本独立页的静态 HTML：meta/JSON-LD 与中英更新日志、平台下载、上下版导航一次生成。 */
+export function renderVersionPage(
+	template: string,
+	entry: ReleasePageEntry,
+	neighbors: { newer?: string; older?: string } = {},
+) {
+	const page = versionPageInfo(entry.version, "zh", notesSummary(entry, "zh"));
+	const title = escape(page.title);
+	const description = escape(page.description);
+	const image = SITE_URL + "/og.png";
+	const metadata = [
+		"<title>" + title + "</title>",
+		'<meta name="description" content="' + description + '">',
+		'<link rel="canonical" href="' + page.url + '">',
+		'<link rel="alternate" hreflang="zh-CN" href="' + page.url + '?lang=zh">',
+		'<link rel="alternate" hreflang="en" href="' + page.url + '?lang=en">',
+		'<link rel="alternate" hreflang="x-default" href="' + page.url + '">',
+		'<link rel="alternate" type="application/rss+xml" title="Centfox Changelog" href="' + SITE_URL + '/changelog/rss.xml">',
+		'<meta property="og:url" content="' + page.url + '">',
+		'<meta property="og:type" content="website">',
+		'<meta property="og:site_name" content="Centfox">',
+		'<meta name="twitter:card" content="summary_large_image">',
+		'<meta property="og:image:width" content="1200">',
+		'<meta property="og:image:height" content="630">',
+		'<meta property="og:image:type" content="image/png">',
+		'<meta property="og:image:alt" content="Centfox — 一把 Key，跑遍所有大模型">',
+		...Object.entries({ title, description, image }).flatMap(([key, value]) => [
+			'<meta property="og:' + key + '" content="' + value + '">',
+			'<meta name="twitter:' + key + '" content="' + value + '">',
+		]),
+		'<script type="application/ld+json" id="page-schema">' + page.schema + "</script>",
+	];
+	const downloads = githubReleaseAssets(entry.version)
+		.map((asset) => '<li><a href="' + asset.url + '">' + escape(asset.name) + "</a></li>")
+		.join("");
+	const nav = [
+		'<a href="/download">全部版本 / All versions</a>',
+		...(neighbors.newer
+			? ['<a href="' + versionPath(neighbors.newer) + '/">下一版 v' + neighbors.newer + " / Next</a>"]
+			: []),
+		...(neighbors.older
+			? ['<a href="' + versionPath(neighbors.older) + '/">上一版 v' + neighbors.older + " / Previous</a>"]
+			: []),
+	].join(" · ");
+	const summary = [
+		"<main><h1>Centfox v" + entry.version + "</h1>",
+		"<p>" + description + "</p>",
+		...(entry.date ? ["<p>" + escape(entry.date) + "</p>"] : []),
+		...notesHtml(entry, "zh", "更新内容"),
+		...notesHtml(entry, "en", "What's new"),
+		"<section><h2>下载安装包 / Download installers</h2><ul>" + downloads + "</ul></section>",
+		"<nav>" + nav + "</nav></main>",
+	];
+	return template
+		.replace("<!-- page-meta -->", () => metadata.join("\n"))
+		.replace("<!-- page-summary -->", () => summary.join("\n"));
+}
+
 export interface ChangelogEntry {
 	version: string;
 	date: string;
 	summary: string;
 }
 
-export function resources(changelog: ChangelogEntry[] = [], lastmod = new Date().toISOString().slice(0, 10)) {
+export function resources(changelog: ChangelogEntry[] = [], lastmod = new Date().toISOString().slice(0, 10), releases: ReleasePageEntry[] = []) {
 	const docs = SITE_URL + "/docs";
 	const files = new Map<string, string>();
 	const index = ["# Centfox", "", "> Aicentos 桌面 AI Agent · Desktop AI agent by Aicentos", ""];
@@ -307,11 +408,24 @@ export function resources(changelog: ChangelogEntry[] = [], lastmod = new Date()
 		...LONG_GUIDES.map((item) =>
 			"- [" + item.zh + "](" + longGuideUrl(item.slug) + "): " + item.zhDescription +
 			" / [" + item.en + "](" + longGuideUrl(item.slug) + "): " + item.enDescription));
+	if (releases.length > 0) {
+		index.push("", "## 版本与更新 / Versions & changes", "",
+			"- [更新日志 RSS](" + SITE_URL + "/changelog/rss.xml): 每版更新订阅 / release feed",
+			...releases.map((entry) =>
+				"- [Centfox v" + entry.version + "](" + SITE_URL + versionPath(entry.version) + "/): " +
+				notesSummary(entry, "zh") + " / " + notesSummary(entry, "en")));
+	}
 	index.push("", "## 文档 / Documentation", "", "- [产品说明](" + SITE_URL + "/llms-full.txt)",
 		"- [文档目录](" + docs + "/llms.txt)", "- [English docs](" + docs + "/llms.txt?lang=en)",
 		"- [文档全文](" + docs + "/llms-full.txt)", "");
 	files.set("/llms.txt", index.join("\n"));
-	files.set("/llms-full.txt", pages.join("---\n\n"));
+	files.set("/llms-full.txt", [
+		...pages,
+		...releases.map((entry) =>
+			["# Centfox v" + entry.version, notesSummary(entry, "zh"), notesSummary(entry, "en"),
+				"[版本页 / Release page](" + SITE_URL + versionPath(entry.version) + "/)", ""].join("\n\n")),
+	].join("---\n\n"));
+	files.set("/download/releases.json", JSON.stringify(releases));
 	files.set("/robots.txt", ["User-agent: *", "Allow: /", "Disallow: /docs/api/", "",
 		"Sitemap: " + SITE_URL + "/sitemap.xml", "Sitemap: " + docs + "/sitemap.xml", ""].join("\n"));
 	files.set("/sitemap.xml", [
@@ -322,6 +436,13 @@ export function resources(changelog: ChangelogEntry[] = [], lastmod = new Date()
 			'<xhtml:link rel="alternate" hreflang="zh-CN" href="' + SITE_URL + route + '?lang=zh"/>' +
 			'<xhtml:link rel="alternate" hreflang="en" href="' + SITE_URL + route + '?lang=en"/>' +
 			'<xhtml:link rel="alternate" hreflang="x-default" href="' + SITE_URL + route + '"/></url>'),
+		...releases.map((entry) => {
+			const url = SITE_URL + versionPath(entry.version) + "/";
+			return "  <url><loc>" + url + "</loc><lastmod>" + (entry.date ?? lastmod) + "</lastmod>" +
+				'<xhtml:link rel="alternate" hreflang="zh-CN" href="' + url + '?lang=zh"/>' +
+				'<xhtml:link rel="alternate" hreflang="en" href="' + url + '?lang=en"/>' +
+				'<xhtml:link rel="alternate" hreflang="x-default" href="' + url + '"/></url>';
+		}),
 		"</urlset>", "",
 	].join("\n"));
 	files.set("/changelog/rss.xml", [
@@ -331,12 +452,27 @@ export function resources(changelog: ChangelogEntry[] = [], lastmod = new Date()
 		"<link>" + SITE_URL + "/download</link>",
 		"<description>Centfox 版本更新 / Release updates</description>",
 		"<language>zh-CN</language>",
-		...changelog.map((entry) =>
-			"<item><title>Centfox " + escape(entry.version) + "</title>" +
-			"<link>" + SITE_URL + "/download</link>" +
-			"<guid isPermaLink=\"false\">centfox-" + escape(entry.version) + "</guid>" +
-			"<pubDate>" + new Date(entry.date + "T00:00:00Z").toUTCString() + "</pubDate>" +
-			"<description>" + escape(entry.summary) + "</description></item>"),
+		...(releases.length > 0
+			? releases.map((entry) => {
+					const url = SITE_URL + versionPath(entry.version) + "/";
+					const items = parseReleaseNotes(entry.body, "zh").flatMap((section) => section.items);
+					const description = items
+						.map((item) => [item.lead, item.text].filter(Boolean).join(" "))
+						.join("\n") || notesSummary(entry, "zh");
+					return "<item><title>Centfox v" + escape(entry.version) + " 更新</title>" +
+						"<link>" + url + "</link>" +
+						'<guid isPermaLink="true">' + url + "</guid>" +
+						(entry.date
+							? "<pubDate>" + new Date(entry.date + "T00:00:00Z").toUTCString() + "</pubDate>"
+							: "") +
+						"<description>" + escape(description) + "</description></item>";
+				})
+			: changelog.map((entry) =>
+					"<item><title>Centfox " + escape(entry.version) + "</title>" +
+					"<link>" + SITE_URL + "/download</link>" +
+					"<guid isPermaLink=\"false\">centfox-" + escape(entry.version) + "</guid>" +
+					"<pubDate>" + new Date(entry.date + "T00:00:00Z").toUTCString() + "</pubDate>" +
+					"<description>" + escape(entry.summary) + "</description></item>")),
 		"</channel></rss>", "",
 	].join("\n"));
 	return files;

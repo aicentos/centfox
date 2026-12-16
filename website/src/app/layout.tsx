@@ -65,7 +65,7 @@ export function SiteHeader() {
 							key={item.path}
 							to={item.path}
 							className="nav__link"
-							ariaCurrent={path === item.path}
+							ariaCurrent={path === item.path || (item.path === "/download" && path.startsWith("/download/"))}
 							onClick={() => setOpen(false)}
 						>
 							<span>{lang === "zh" ? item.label.zh : item.label.en}</span>

@@ -8,6 +8,7 @@ import {
 	fetchReleaseHistory,
 	parseGitHubReleases,
 	parseLatestManifestVersion,
+	parseReleaseNotes,
 } from "../src/lib/release-info";
 
 describe("parseLatestManifestVersion", () => {
@@ -179,5 +180,63 @@ describe("GitHub Releases 历史", () => {
 				]),
 			);
 		}
+	});
+});
+
+describe("parseReleaseNotes", () => {
+	const body = [
+		"# Centfox 0.1.6",
+		"",
+		"## English",
+		"",
+		"### Improvements",
+		"",
+		"- **Faster cold start.** Heavy components load on demand, see [docs](https://example.test) and `config`.",
+		"",
+		"### Fixes",
+		"",
+		"- **IME fixed.** Enter no longer swallowed.",
+		"",
+		"## 中文",
+		"",
+		"### 改进",
+		"",
+		"- **冷启动更快。** 重型组件按需加载。",
+		"  续行也并入同一条。",
+		"",
+		"### 修复",
+		"",
+		"- **输入法修复。** 选词回车不再被吞。",
+	].join("\n");
+
+	it("按语言切分并保留分类与条目短标题", () => {
+		expect(parseReleaseNotes(body, "zh")).toEqual([
+			{ title: "改进", items: [{ lead: "冷启动更快。", text: "重型组件按需加载。 续行也并入同一条。" }] },
+			{ title: "修复", items: [{ lead: "输入法修复。", text: "选词回车不再被吞。" }] },
+		]);
+		const en = parseReleaseNotes(body, "en");
+		expect(en.map((section) => section.title)).toEqual(["Improvements", "Fixes"]);
+		expect(en[0].items[0]).toEqual({
+			lead: "Faster cold start.",
+			text: "Heavy components load on demand, see docs and config.",
+		});
+	});
+
+	it("无语言分节时整篇解析，目标语言缺失时回退另一语言", () => {
+		expect(parseReleaseNotes("### 修复\n\n- 修了个问题", "en")).toEqual([
+			{ title: "修复", items: [{ text: "修了个问题" }] },
+		]);
+		expect(parseReleaseNotes("## 中文\n\n### 改进\n\n- **快。** 更快了。", "en")[0].items).toHaveLength(1);
+	});
+
+	it("空正文与纯标题返回空数组，页面走 GitHub 链接回退", () => {
+		expect(parseReleaseNotes(undefined, "zh")).toEqual([]);
+		expect(parseReleaseNotes("# Centfox 0.1.6\n", "zh")).toEqual([]);
+	});
+
+	it("GitHub 解析保留 Release 正文供页面展示更新内容", () => {
+		const [release] = parseGitHubReleases([{ tag_name: "v0.1.6", body, assets: [] }]);
+		expect(release.body).toBe(body);
+		expect(parseReleaseNotes(release.body, "zh")).toHaveLength(2);
 	});
 });
