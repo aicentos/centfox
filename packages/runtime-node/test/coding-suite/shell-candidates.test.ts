@@ -41,7 +41,7 @@ async function detect(
 	const candidates = detectShellCandidatePaths(options);
 	return probeShellPaths(
 		candidates.map((candidate) => candidate.path),
-		{ run: versionProbe(versions).run, platform: options.platform },
+		{ run: versionProbe(versions).run },
 	);
 }
 
@@ -152,7 +152,7 @@ describe("候选发现与版本探测分开", () => {
 			[GIT_BASH.toLowerCase()]: "GNU bash, version 5.2.37(1)-release (x86_64-pc-msys)",
 		});
 
-		const candidates = await probeShellPaths([PWSH, GIT_BASH], { run, platform: "win32" });
+		const candidates = await probeShellPaths([PWSH, GIT_BASH], { run });
 
 		expect(calls.map((call) => call.file)).toEqual([PWSH, GIT_BASH]);
 		expect(candidates.map((candidate) => candidate.version)).toEqual(["7.6.11", "5.2.37"]);
@@ -226,7 +226,7 @@ describe("按 shell 家族选探测参数", () => {
 	it("PowerShell 用 $PSVersionTable，而不是 --version", async () => {
 		const probe = versionProbe({ [WINDOWS_POWERSHELL.toLowerCase()]: "5.1.26100.10248" });
 
-		await probeShellPaths([WINDOWS_POWERSHELL], { run: probe.run, platform: "win32" });
+		await probeShellPaths([WINDOWS_POWERSHELL], { run: probe.run });
 
 		expect(probe.calls[0]?.args).toEqual([
 			"-NoProfile",
@@ -239,7 +239,7 @@ describe("按 shell 家族选探测参数", () => {
 	it("cmd 用 /d /s /c ver：--version 会连带打出横幅和当前目录的提示符", async () => {
 		const probe = versionProbe({ [CMD.toLowerCase()]: "Microsoft Windows [Version 10.0.26300.10251]" });
 
-		await probeShellPaths([CMD], { run: probe.run, platform: "win32" });
+		await probeShellPaths([CMD], { run: probe.run });
 
 		expect(probe.calls[0]?.args).toEqual(["/d", "/s", "/c", "ver"]);
 	});
@@ -247,7 +247,7 @@ describe("按 shell 家族选探测参数", () => {
 	it("POSIX 家族用 --version", async () => {
 		const probe = versionProbe({ [GIT_BASH.toLowerCase()]: "GNU bash, version 5.2.37(1)-release" });
 
-		await probeShellPaths([GIT_BASH], { run: probe.run, platform: "win32" });
+		await probeShellPaths([GIT_BASH], { run: probe.run });
 
 		expect(probe.calls[0]?.args).toEqual(["--version"]);
 	});

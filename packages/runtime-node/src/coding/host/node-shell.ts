@@ -225,22 +225,17 @@ function defaultFindExecutable(command: string, platform: NodeJS.Platform): stri
  * {@link findExecutableOnPath} 的异步版。
  *
  * 主进程里不该用同步版做「用户点了按钮才触发」的查找：一次 `where` 实测约 100ms，
- * 期间主进程事件循环停摆，窗口、菜单和其它 IPC 全部排队。查找结果本身与同步版完全一致，
- * 并与同步版共用同一份 TTL 缓存，避免两条路径互相重复 spawn。
+ * 期间主进程事件循环停摆，窗口、菜单和其它 IPC 全部排队。查找结果本身与同步版完全一致。
  */
 export function findExecutableOnPathAsync(
 	command: string,
 	platform: NodeJS.Platform = process.platform,
 ): Promise<string | undefined> {
-	const key = `${platform}\u0000${command}`;
-	const cached = executableLookups.get(key);
-	if (cached && cached.expiresAt > Date.now()) return Promise.resolve(cached.path);
 	return new Promise((resolve) => {
 		let settled = false;
 		const settle = (value: string | undefined): void => {
 			if (settled) return;
 			settled = true;
-			executableLookups.set(key, { path: value, expiresAt: Date.now() + EXECUTABLE_LOOKUP_TTL_MS });
 			resolve(value);
 		};
 		try {
