@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { authSignedInAtom, authUserAtom } from "@shared/store/atoms";
+import { authSignedInAtom, authTokenAtom, authUserAtom } from "@shared/store/atoms";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createStore, Provider } from "jotai";
 import { createElement, type ReactNode } from "react";
@@ -66,8 +66,16 @@ vi.mock("./steps/LanguageAppearanceStep", () => ({
 	LanguageAppearanceStep: () => <div data-testid="language-step" />,
 }));
 
-vi.mock("./steps/WelcomeStep", () => ({
-	WelcomeStep: () => <div data-testid="welcome-step" />,
+vi.mock("./steps/AicentosStep", () => ({
+	AicentosStep: () => <div data-testid="aicentos-step" />,
+}));
+
+vi.mock("./steps/DefaultModelStep", () => ({
+	DefaultModelStep: () => <div data-testid="default-model-step" />,
+}));
+
+vi.mock("./steps/FirstMessageStep", () => ({
+	FirstMessageStep: () => <div data-testid="first-message-step" />,
 }));
 
 vi.mock("@shared/components/cloud-slots", async () => {
@@ -115,7 +123,7 @@ describe("SetupWizard 引导流程", () => {
 		installCentfoxStub();
 	});
 
-	it("登录后自动前进到欢迎页；点「上一步」停在已登录登录步并可继续回退", async () => {
+	it("登录后自动前进到 Aicentos 导入步；点「上一步」停在已登录登录步并可继续回退", async () => {
 		const { store } = renderWizard();
 		expect(screen.getByTestId("language-step")).toBeTruthy();
 
@@ -124,6 +132,7 @@ describe("SetupWizard 引导流程", () => {
 		expect(screen.queryByText("setupWizard.login.signedInTitle")).toBeNull();
 
 		act(() => {
+			store.set(authTokenAtom, "token-ada");
 			store.set(authSignedInAtom, true);
 			store.set(authUserAtom, {
 				id: 1,
@@ -133,26 +142,27 @@ describe("SetupWizard 引导流程", () => {
 			});
 		});
 
-		await waitFor(() => expect(screen.getByTestId("welcome-step")).toBeTruthy());
+		await waitFor(() => expect(screen.getByTestId("aicentos-step")).toBeTruthy());
 
 		clickText("setupWizard.back");
 		expect(screen.getByText("setupWizard.login.signedInTitle")).toBeTruthy();
 		expect(screen.getByText("欢迎回来，Ada")).toBeTruthy();
 		expect(screen.queryByText("login.oauthButton")).toBeNull();
 		expect(screen.queryByText("setupWizard.login.optionalHint")).toBeNull();
-		expect(screen.queryByTestId("welcome-step")).toBeNull();
+		expect(screen.queryByTestId("aicentos-step")).toBeNull();
 
 		clickText("setupWizard.back");
 		expect(screen.getByTestId("language-step")).toBeTruthy();
 	});
 
-	it("已完成登录的用户可沿已登录登录步继续到欢迎页并完成引导", () => {
+	it("已完成登录的用户可沿已登录登录步走完导入/默认模型/首条消息并完成引导", () => {
 		const { store } = renderWizard();
 		act(() => {
+			store.set(authTokenAtom, "token-ada");
 			store.set(authSignedInAtom, true);
 			store.set(authUserAtom, { id: 2, username: "grace", nickname: "", avatar: "" });
 		});
-		// 在语言外观步变为已登录不应跳到欢迎页
+		// 在语言外观步变为已登录不应跳步
 		expect(screen.getByTestId("language-step")).toBeTruthy();
 
 		clickText("setupWizard.next");
@@ -160,34 +170,40 @@ describe("SetupWizard 引导流程", () => {
 		expect(screen.getByText("欢迎回来，grace")).toBeTruthy();
 
 		clickText("setupWizard.next");
-		expect(screen.getByTestId("welcome-step")).toBeTruthy();
+		expect(screen.getByTestId("aicentos-step")).toBeTruthy();
+
+		clickText("setupWizard.next");
+		expect(screen.getByTestId("default-model-step")).toBeTruthy();
+
+		clickText("setupWizard.next");
+		expect(screen.getByTestId("first-message-step")).toBeTruthy();
 
 		clickText("setupWizard.getStarted");
-		expect(screen.queryByTestId("welcome-step")).toBeNull();
+		expect(screen.queryByTestId("first-message-step")).toBeNull();
 		expect(localStorage.getItem(SETUP_WIZARD_STORAGE_KEY)).toBe("1");
 	});
 
-	it("未登录时可从登录步继续到欢迎页，跳过会关闭并标记完成", () => {
+	it("未登录时可从登录步继续到 Aicentos 导入步，跳过会关闭并标记完成", () => {
 		renderWizard();
 		clickText("setupWizard.next");
 		expect(screen.getByText("login.oauthButton")).toBeTruthy();
 
 		clickText("setupWizard.next");
-		expect(screen.getByTestId("welcome-step")).toBeTruthy();
-		expect(screen.getByText("setupWizard.getStarted")).toBeTruthy();
+		expect(screen.getByTestId("aicentos-step")).toBeTruthy();
 
 		fireEvent.click(screen.getByText("setupWizard.skip"));
-		expect(screen.queryByTestId("welcome-step")).toBeNull();
+		expect(screen.queryByTestId("aicentos-step")).toBeNull();
 		expect(localStorage.getItem(SETUP_WIZARD_STORAGE_KEY)).toBe("1");
 	});
 
 	it("已登录用户首次打开向导时不含登录步", () => {
 		const store = createStore();
+		store.set(authTokenAtom, "token-signed-in");
 		store.set(authSignedInAtom, true);
 		renderWizard(store);
 
 		expect(screen.getByTestId("language-step")).toBeTruthy();
 		clickText("setupWizard.next");
-		expect(screen.getByTestId("welcome-step")).toBeTruthy();
+		expect(screen.getByTestId("aicentos-step")).toBeTruthy();
 	});
 });
