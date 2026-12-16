@@ -10,14 +10,14 @@ import { useTranslation } from "react-i18next";
 import { insertFileTokens, insertImageToken } from "../components/input-bar/editor/inputEditorHandle";
 import { persistImageFiles } from "../components/input-bar/editor/persistImages";
 import {
+	CENTFOX_PATH_META_MIME,
 	CENTFOX_PATH_MIME,
 	type DropDragKind,
 	detectDropKind,
+	parseDropPathMeta,
 	parseFileUriList,
 	readDropSnapshot,
 } from "../drop-payload";
-
-const CENTFOX_PATH_META_MIME = "application/centfox-path-meta";
 
 export interface SessionDropZoneModel extends Omit<SessionDropZoneViewProps, "children"> {}
 
@@ -111,19 +111,8 @@ export function useSessionDropZoneModel(cwdOverride?: string): SessionDropZoneMo
 			if (kind === "internal") {
 				const path = e.dataTransfer.getData(CENTFOX_PATH_MIME);
 				if (!path) return;
-				let isDirectory = false;
-				let name = pathBasename(path);
-				const metaRaw = e.dataTransfer.getData(CENTFOX_PATH_META_MIME);
-				if (metaRaw) {
-					try {
-						const meta = JSON.parse(metaRaw) as { isDirectory?: boolean; name?: string };
-						if (typeof meta.isDirectory === "boolean") isDirectory = meta.isDirectory;
-						if (typeof meta.name === "string" && meta.name) name = meta.name;
-					} catch {
-						// ignore malformed meta — fall back to defaults
-					}
-				}
-				pushMentioned([{ path, name, isDirectory }]);
+				const meta = parseDropPathMeta(e.dataTransfer.getData(CENTFOX_PATH_META_MIME));
+				pushMentioned([{ path, name: meta.name ?? pathBasename(path), isDirectory: meta.isDirectory === true }]);
 				return;
 			}
 
