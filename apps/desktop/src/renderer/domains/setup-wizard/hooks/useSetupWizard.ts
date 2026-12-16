@@ -10,13 +10,17 @@ export interface SetupWizardModel {
 		back: () => void;
 		complete: () => void;
 		next: () => void;
+		setDontShowAgain: (value: boolean) => void;
 		skip: () => void;
 	};
+	/** 勾选后跳过/完成才写完成标记；取消勾选只是本次关闭，下次启动仍引导。 */
+	readonly dontShowAgain: boolean;
 	readonly currentStep: SetupWizardStepId;
 	readonly isFirst: boolean;
 	readonly isLast: boolean;
 	readonly labels: {
 		readonly back: string;
+		readonly dontShowAgain: string;
 		readonly getStarted: string;
 		readonly next: string;
 		readonly progress: string;
@@ -41,6 +45,7 @@ export function useSetupWizard(): SetupWizardModel {
 	// shrink the indicator / scramble stepIndex; re-open recomputes from auth.
 	const [steps, setSteps] = useState<readonly SetupWizardStepId[]>(() => resolveSteps(Boolean(token)));
 	const [stepIndex, setStepIndex] = useState(0);
+	const [dontShowAgain, setDontShowAgain] = useState(true);
 
 	const openWizard = useCallback(() => {
 		setSteps(resolveSteps(Boolean(token)));
@@ -55,9 +60,9 @@ export function useSetupWizard(): SetupWizardModel {
 	}, [openWizard]);
 
 	const finish = useCallback(() => {
-		markSetupWizardCompleted();
+		if (dontShowAgain) markSetupWizardCompleted();
 		setOpen(false);
-	}, []);
+	}, [dontShowAgain]);
 
 	const next = useCallback(() => {
 		setStepIndex((index) => {
@@ -80,6 +85,7 @@ export function useSetupWizard(): SetupWizardModel {
 	const labels = useMemo(
 		() => ({
 			back: t("setupWizard.back"),
+			dontShowAgain: t("setupWizard.dontShowAgain"),
 			getStarted: t("setupWizard.getStarted"),
 			next: t("setupWizard.next"),
 			progress: t("setupWizard.progress", { current: stepIndex + 1, total: steps.length }),
@@ -93,8 +99,10 @@ export function useSetupWizard(): SetupWizardModel {
 			back,
 			complete: finish,
 			next,
+			setDontShowAgain,
 			skip: finish,
 		},
+		dontShowAgain,
 		currentStep,
 		isFirst,
 		isLast,

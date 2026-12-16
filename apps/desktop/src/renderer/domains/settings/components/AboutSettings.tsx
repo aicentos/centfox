@@ -3,6 +3,9 @@ import { useAppIcon } from "@shared/hooks/useAppIcon";
 import { useUpdateCheckerModel } from "@shared/hooks/useUpdateCheckerModel";
 import { shouldShowUpdateDetail, UpdateCheckerAction, UpdateCheckerDetail } from "@centfox-org/theme-ui/overlays";
 import { type AboutSettingsLink, AboutSettingsView } from "@centfox-org/theme-ui/settings";
+import { officialPluginCatalogAtom, updateCenterOpenAtom, updaterStateAtom } from "@shared/store/atoms";
+import { summarizeUpdates } from "@shared/update-center/update-summary";
+import { useAtomValue, useSetAtom } from "jotai";
 import { useTranslation } from "react-i18next";
 import { APP_ICON_PREVIEWS } from "../app-icon-previews";
 import { SETTINGS_SECTION } from "../registry";
@@ -16,11 +19,23 @@ function openExternal(url: string): () => void {
 export function AboutSettings(): JSX.Element {
 	const { t } = useTranslation("settings");
 	const updates = useUpdateCheckerModel();
+	const updaterState = useAtomValue(updaterStateAtom);
+	const pluginCatalog = useAtomValue(officialPluginCatalogAtom);
+	const openUpdateCenter = useSetAtom(updateCenterOpenAtom);
+	const pendingUpdates = summarizeUpdates(updaterState, pluginCatalog).total;
 	// 顶部图标跟设置 → 外观里选的应用图标一致；换图标时主进程广播，这里跟着换。
 	const { iconId: appIconId } = useAppIcon();
 	useSettingsPageHeader({ title: t("tabAbout") });
 
 	const links: AboutSettingsLink[] = [
+		{
+			id: "update-center",
+			icon: <span aria-hidden className="icon-[solar--refresh-linear] size-4" />,
+			title: pendingUpdates > 0 ? t("aboutUpdatesBadge", { count: pendingUpdates }) : t("aboutUpdates"),
+			description: t("aboutUpdatesDescription"),
+			actionLabel: t("aboutUpdatesAction"),
+			onOpen: () => openUpdateCenter(true),
+		},
 		{
 			id: "website",
 			icon: <span aria-hidden className="icon-[mdi--web] size-4" />,

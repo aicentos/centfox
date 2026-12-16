@@ -263,7 +263,8 @@
 		"newVersion": "发现新版本 {{version}}，点击更新",
 		"downloading": "正在下载 {{version}}（{{pct}}%）",
 		"ready": "更新 {{version}} 已就绪，点击完成",
-		"checkFailed": "更新检查失败，点击重试"
+		"checkFailed": "更新检查失败，点击重试",
+		"center": "有 {{count}} 项更新，点击打开更新中心"
 	},
 	"tabPicker": {
 		"moreTabs": "更多标签页",

@@ -239,7 +239,8 @@
 		"newVersion": "New version {{version}} available — click to update",
 		"downloading": "Downloading {{version}} ({{pct}}%)",
 		"ready": "Update {{version}} is ready — click to finish",
-		"checkFailed": "Update check failed, click to retry"
+		"checkFailed": "Update check failed, click to retry",
+		"center": "{{count}} updates available. Open the Update Center"
 	},
 	"tabPicker": {
 		"moreTabs": "More tabs",

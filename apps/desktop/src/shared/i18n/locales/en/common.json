@@ -1157,6 +1157,34 @@
 					"desc": "Scheduled tasks and batch jobs for repetitive work"
 				}
 			}
+		},
+		"dontShowAgain": "Don't show again",
+		"aicentos": {
+			"title": "Sign in to Aicentos and import your key",
+			"subtitle": "Sign in below, create a key in a recommended group, then click \"Import to Centfox\" — model setup finishes automatically",
+			"guide1": "Sign in or create an Aicentos account",
+			"guide2": "Create a key on the tokens page and pick a recommended group (the default group works if unsure)",
+			"guide3": "Click \"Import to Centfox\" on that key's row and confirm the protocol to save it",
+			"imported": "Aicentos key imported — continue to the next step",
+			"waiting": "No import detected yet. This updates after a successful import; you can also skip and import later from the Aicentos page"
+		},
+		"defaultModel": {
+			"title": "Choose your default model",
+			"subtitle": "New sessions use this model by default. Change it anytime in Settings",
+			"recommended": "Recommended",
+			"current": "Current default",
+			"empty": "No models available yet. Import an Aicentos key in the previous step, or skip and configure a provider in Settings",
+			"loading": "Loading model configuration…",
+			"saveFailed": "Could not save the default model. Retry later in Settings"
+		},
+		"firstMessage": {
+			"title": "Send your first message",
+			"subtitle": "Pick an example or write your own — we'll take you to a new session to confirm and send",
+			"placeholder": "What should Centfox help you with?",
+			"send": "Continue to send",
+			"starter1": "In one sentence, what can you help me with?",
+			"starter2": "Break an idea of mine into an actionable plan",
+			"starter3": "Write a small script that counts file types in the current folder"
 		}
 	},
 	"magpieHandover": {
@@ -1269,5 +1297,29 @@
 	"githubStar": {
 		"label": "Centfox Docs",
 		"title": "Open Centfox documentation"
+	},
+	"updateCenter": {
+		"title": "Update Center",
+		"subtitle": "Client and official plugin updates in one place",
+		"client": "Centfox client",
+		"currentVersion": "Current version {{version}}",
+		"clientUpToDate": "You're on the latest version",
+		"clientAvailable": "Version {{version}} is available",
+		"clientDownloading": "Downloading {{version}} ({{pct}}%)",
+		"clientReady": "{{version}} downloaded — restart to finish",
+		"clientError": "Update failed. View details and retry",
+		"clientChecking": "Checking…",
+		"viewClientUpdate": "View update",
+		"checkAll": "Check for updates",
+		"checking": "Checking…",
+		"plugins": "Official plugins",
+		"pluginsUpToDate": "All official plugins are up to date",
+		"pluginUpdate": "Update",
+		"pluginUpdating": "Updating…",
+		"updateAllPlugins": "Update all ({{count}})",
+		"installedToLatest": "{{installed}} → {{latest}}",
+		"loadFailed": "Couldn't load plugin updates. Try again later",
+		"close": "Close",
+		"badgeLabel": "{{count}} updates available. Open the Update Center"
 	}
 }

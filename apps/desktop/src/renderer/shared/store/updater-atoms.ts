@@ -1,4 +1,4 @@
-import type { UpdaterState } from "@preload/api";
+import type { OfficialPluginCatalog, UpdaterState } from "@preload/api";
 import { atom } from "jotai";
 
 /**
@@ -23,3 +23,12 @@ export const updaterCurrentNotesDialogOpenAtom = atom<boolean>(false);
  * - 用户重新点 sidebar icon："dismissed=false"，Dialog 再弹
  */
 export const updaterRestartDialogOpenAtom = atom<boolean>(false);
+
+/** 统一更新中心对话框开关（客户端 + 官方插件汇总，入口在侧栏角标与设置 → 关于）。 */
+export const updateCenterOpenAtom = atom<boolean>(false);
+
+/**
+ * 官方插件源目录的最近一次快照（更新中心角标的数据源）。
+ * 由 UpdateCenterWatcher 后台刷新写入；null = 尚未拿到（角标只算客户端）。
+ */
+export const officialPluginCatalogAtom = atom<OfficialPluginCatalog | null>(null);

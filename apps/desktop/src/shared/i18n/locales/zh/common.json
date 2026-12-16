@@ -1157,6 +1157,34 @@
 					"desc": "定时任务与批量作业，把重复工作交给 Centfox"
 				}
 			}
+		},
+		"dontShowAgain": "不再显示",
+		"aicentos": {
+			"title": "登录 Aicentos，一键导入 Key",
+			"subtitle": "在下方登录 Aicentos，创建推荐分组的 Key 后点「导入到 Centfox」，模型配置会自动完成",
+			"guide1": "登录或注册 Aicentos 账号",
+			"guide2": "在令牌页新建 Key，分组选推荐分组（不确定时选默认分组即可）",
+			"guide3": "点该 Key 行的「导入到 Centfox」，确认协议后自动保存",
+			"imported": "已导入 Aicentos Key，可以继续下一步",
+			"waiting": "尚未检测到导入，导入成功后这里会提示；也可先跳过，稍后在左侧 Aicentos 页导入"
+		},
+		"defaultModel": {
+			"title": "选择默认模型",
+			"subtitle": "新会话默认使用这个模型，之后可在设置中随时更改",
+			"recommended": "推荐",
+			"current": "当前默认",
+			"empty": "还没有可用模型。请先上一步导入 Aicentos Key，或跳过后在设置中配置服务商",
+			"loading": "正在读取模型配置…",
+			"saveFailed": "保存默认模型失败，请稍后在设置中重试"
+		},
+		"firstMessage": {
+			"title": "发出你的第一条消息",
+			"subtitle": "选一个示例或自己写一句，我们会带你到新会话，确认后发送",
+			"placeholder": "想让 Centfox 帮你做什么？",
+			"send": "去发送",
+			"starter1": "用一句话介绍你能帮我做什么",
+			"starter2": "帮我把一个想法拆成可执行的计划",
+			"starter3": "写一个小脚本，统计当前目录的文件类型"
 		}
 	},
 	"magpieHandover": {
@@ -1269,5 +1297,29 @@
 	"githubStar": {
 		"label": "Centfox 文档",
 		"title": "打开 Centfox 使用文档"
+	},
+	"updateCenter": {
+		"title": "更新中心",
+		"subtitle": "客户端与官方插件的更新都在这里",
+		"client": "Centfox 客户端",
+		"currentVersion": "当前版本 {{version}}",
+		"clientUpToDate": "已是最新版本",
+		"clientAvailable": "新版本 {{version}} 可用",
+		"clientDownloading": "正在下载 {{version}}（{{pct}}%）",
+		"clientReady": "{{version}} 已下载，重启即可完成",
+		"clientError": "更新失败，点击查看原因并重试",
+		"clientChecking": "正在检查…",
+		"viewClientUpdate": "查看并更新",
+		"checkAll": "检查全部更新",
+		"checking": "检查中…",
+		"plugins": "官方插件",
+		"pluginsUpToDate": "官方插件均为最新",
+		"pluginUpdate": "更新",
+		"pluginUpdating": "更新中…",
+		"updateAllPlugins": "全部更新（{{count}}）",
+		"installedToLatest": "{{installed}} → {{latest}}",
+		"loadFailed": "插件更新信息加载失败，稍后重试",
+		"close": "关闭",
+		"badgeLabel": "有 {{count}} 项更新，点击打开更新中心"
 	}
 }

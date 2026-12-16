@@ -4,14 +4,19 @@ import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import type { SetupWizardModel } from "../hooks/useSetupWizard";
 import type { SetupWizardStepId } from "../steps";
 import { CloudLoginStep } from "@shared/components/cloud-slots";
+import { AicentosStep } from "./steps/AicentosStep";
+import { DefaultModelStep } from "./steps/DefaultModelStep";
+import { FirstMessageStep } from "./steps/FirstMessageStep";
 import { LanguageAppearanceStep } from "./steps/LanguageAppearanceStep";
 import { PermissionsStep } from "./steps/PermissionsStep";
 import { WelcomeStep } from "./steps/WelcomeStep";
 
 function StepBody({
+	onComplete,
 	onLoginSuccess,
 	step,
 }: {
+	onComplete: () => void;
 	onLoginSuccess: () => void;
 	step: SetupWizardStepId;
 }): JSX.Element {
@@ -23,6 +28,12 @@ function StepBody({
 		case "login":
 			// lite 构建下 steps 列表不含 login，此分支不可达（槽位渲染 null 兜底）
 			return <CloudLoginStep onSuccess={onLoginSuccess} />;
+		case "aicentos":
+			return <AicentosStep />;
+		case "defaultModel":
+			return <DefaultModelStep />;
+		case "firstMessage":
+			return <FirstMessageStep onComplete={onComplete} />;
 		case "welcome":
 			return <WelcomeStep />;
 	}
@@ -93,16 +104,22 @@ export function SetupWizardView({ model }: { model: SetupWizardModel }): JSX.Ele
 			</div>
 
 			<div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 pb-2 pt-1">
-				<div className="flex w-full max-w-[560px] flex-1 flex-col justify-center py-3">
+				<div
+					className={cn(
+						"flex w-full flex-1 flex-col py-3",
+						currentStep === "aicentos" ? "max-w-[920px]" : "max-w-[560px] justify-center",
+					)}
+				>
 					<AnimatePresence mode="wait" initial={false}>
 						<motion.div
+							className={currentStep === "aicentos" ? "flex min-h-0 flex-1 flex-col" : undefined}
 							key={currentStep}
 							initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
 							animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
 							exit={{ opacity: 0, y: -10, filter: "blur(6px)" }}
 							transition={{ duration: 0.32, ease: easeOut }}
 						>
-							<StepBody step={currentStep} onLoginSuccess={actions.next} />
+							<StepBody step={currentStep} onLoginSuccess={actions.next} onComplete={actions.complete} />
 						</motion.div>
 					</AnimatePresence>
 				</div>
@@ -110,6 +127,15 @@ export function SetupWizardView({ model }: { model: SetupWizardModel }): JSX.Ele
 
 			{/* 无边框 stepper：指示点 + 操作，居中紧凑 */}
 			<div className="flex shrink-0 flex-col items-center gap-4 px-6 pb-10 pt-2">
+				<label className="flex cursor-pointer items-center gap-2 text-[12px] text-muted-foreground">
+					<input
+						type="checkbox"
+						checked={model.dontShowAgain}
+						onChange={(event) => actions.setDontShowAgain(event.target.checked)}
+						className="h-3.5 w-3.5 accent-primary"
+					/>
+					{labels.dontShowAgain}
+				</label>
 				<StepIndicator stepIndex={stepIndex} totalSteps={totalSteps} />
 
 				<LayoutGroup id="setup-wizard-actions">
