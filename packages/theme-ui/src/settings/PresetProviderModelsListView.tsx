@@ -275,10 +275,8 @@ export function PresetProviderModelsListView({
 							</div>
 						)}
 					<div
-						className={cn(
-							"flex items-start gap-2 border-b border-border/50 px-5 py-2 pl-12 last:border-b-0",
-							model.disabled && "opacity-55",
-						)}
+						key={model.id}
+						className="flex items-start gap-2 border-b border-border/50 px-5 py-2 pl-12 [content-visibility:auto] [contain-intrinsic-size:auto_44px] last:border-b-0"
 					>
 						{selection && (
 							<input

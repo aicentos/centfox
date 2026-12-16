@@ -29,7 +29,7 @@ export interface ResponsesEventSink {
 	push(event: LanguageModelStreamEvent): void;
 }
 
-/** 流内 error / response.failed 中表示瞬时上游故障的 provider code（网关 5xx 转发、服务端错误、过载、限流、超时）。 */
+/** 流内 error / response.failed 中表示瞬时服务方故障的 provider code（网关 5xx 转发、服务端错误、过载、限流、超时）。 */
 const TRANSIENT_FAILED_CODES = new Set([
 	"upstream_error",
 	"server_error",
@@ -365,7 +365,7 @@ function readItemId(event: ResponsesItemEvent): string | undefined {
 }
 
 /**
- * 流内 error / response.failed 不携带 HTTP 状态码；瞬时上游错误（网关 5xx、过载、限流等）必须显式标记
+ * 流内 error / response.failed 不携带 HTTP 状态码；瞬时服务方错误（网关 5xx、过载、限流等）必须显式标记
  * retryable，否则 normalizeProviderError 只能按消息文本兜底。其余情况不标，交给文本兜底判定。
  */
 function transientCodeRetryable(code: string | null | undefined): { retryable?: true } {
