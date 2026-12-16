@@ -1,4 +1,5 @@
-import { type Dirent, open, readdir, readFile, realpath, stat } from "node:fs/promises";
+import type { Dirent } from "node:fs";
+import { open, readdir, readFile, realpath, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { type ExternalSessionMeta, type ExternalSessionSource, isRecord } from "../../../shared/session-transfer.js";
