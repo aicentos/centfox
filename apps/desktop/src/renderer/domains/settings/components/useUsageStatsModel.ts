@@ -10,7 +10,8 @@ const RANGE_DAYS: Record<UsageStatsRange, number | null> = { "7d": 7, "30d": 30,
 
 export function useUsageStatsModel(): UsageStatsModel {
 	const { t } = useTranslation("settings");
-	const { loading, points, signedIn } = useUsageSeries();
+	const { loading, points, token } = useUsageSeries();
+	const signedIn = token !== null;
 	const [tokensRange, setTokensRange] = useState<UsageStatsRange>("30d");
 	const [requestsRange, setRequestsRange] = useState<UsageStatsRange>("30d");
 

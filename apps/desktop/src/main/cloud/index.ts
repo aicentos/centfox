@@ -56,6 +56,8 @@ export function startCloudMain(options: StartCloudMainOptions): CloudMainHandle 
 		fetchRemoteProviders,
 		requestGateway: requestCentfoxGateway,
 		tryRefreshAccessToken,
+		// lite 版无云端账号体系：恒未登录，媒体服务只用用户自配。
+		isSignedIn: () => false,
 	});
 
 	return {

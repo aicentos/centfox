@@ -224,6 +224,39 @@ describe("TeamComposerConnector", () => {
 				fs: { pathForFile: () => "/Users/me/Desktop/diagram.png" },
 			},
 		});
+		const editor = createEditor({
+			namespace: "team-composer-remote-drop-test",
+			nodes: [FileTokenNode, ImageTokenNode],
+			onError: (error) => {
+				throw error;
+			},
+		});
+		editor.update(
+			() => {
+				const paragraph = $createParagraphNode();
+				$getRoot().append(paragraph);
+				paragraph.selectEnd();
+			},
+			{ discrete: true },
+		);
+		setInputEditor(editor);
+		const viewActions = actions();
+		render(
+			<TeamComposerConnector
+				model={model({ projectCwd: "ssh://build-01/srv/app" })}
+				actions={viewActions}
+				workSurface={null}
+			/>,
+		);
+
+		await act(async () => {
+			captured.model?.dropZone.onDrop({
+				dataTransfer: { types: ["Files"], files: [diagram] },
+				preventDefault: vi.fn(),
+				stopPropagation: vi.fn(),
+			} as unknown as Parameters<InputBarModel["dropZone"]["onDrop"]>[0]);
+		});
+
 		const stagedPath = "/Users/me/.centfox/image-cache/session-1/attachments/ab12/diagram.png";
 		await waitFor(() =>
 			expect(editor.getEditorState().read(() => $readSegments())).toEqual([

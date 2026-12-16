@@ -15,7 +15,7 @@ export function SidebarUpdateButton(): JSX.Element | null {
 	return (
 		<span className="relative inline-flex">
 			<UpdateEntryButtonFace
-				phase={model.phase}
+				phase={model.phase === "plugins" ? "available" : model.phase}
 				percent={model.percent}
 				label={model.label}
 				onClick={model.onOpen}

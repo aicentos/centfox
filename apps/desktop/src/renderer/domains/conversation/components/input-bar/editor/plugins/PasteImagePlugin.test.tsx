@@ -22,7 +22,6 @@ const mocks = vi.hoisted(() => ({
 		],
 	),
 	pasteUserMessage: vi.fn(),
-	persistPastedText: vi.fn(async (_text: string, _sessionId: string | null) => "C:/cache/draft/pasted-1.txt" as string | null),
 	pathForFile: vi.fn((_file: File) => ""),
 	insertInputParts: vi.fn(),
 	recordInputImagesAdded: vi.fn(),
@@ -72,7 +71,6 @@ describe("PasteImagePlugin", () => {
 		mocks.insertClipboardMessage.mockClear();
 		mocks.persistBase64Images.mockClear();
 		mocks.persistImageFiles.mockClear();
-		mocks.persistPastedText.mockClear();
 		mocks.pasteUserMessage.mockReset();
 		mocks.recordInputImagesAdded.mockClear();
 		mocks.recordInputFilesAdded.mockClear();
