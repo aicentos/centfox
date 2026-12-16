@@ -1,7 +1,7 @@
-package org.vetta.android.domain.pluginviews
+package org.centfox.android.domain.pluginviews
 
 /** The origin the view host page and the plugin files are served from; the phone answers it itself. */
-const val PLUGIN_VIEW_ORIGIN = "https://vetta-view.local"
+const val PLUGIN_VIEW_ORIGIN = "https://centfox-view.local"
 
 /**
  * What a request path of the view origin names (ADR-0173): a file of the host page build,

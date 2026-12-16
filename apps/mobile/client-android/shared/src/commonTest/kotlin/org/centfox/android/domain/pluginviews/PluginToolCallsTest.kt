@@ -1,4 +1,4 @@
-package org.vetta.android.domain.pluginviews
+package org.centfox.android.domain.pluginviews
 
 import java.io.File
 import kotlin.test.Test
@@ -9,8 +9,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonElement
-import org.vetta.android.domain.remote.ToolCard
-import org.vetta.android.domain.remote.ToolCardStatus
+import org.centfox.android.domain.remote.ToolCard
+import org.centfox.android.domain.remote.ToolCardStatus
 
 class PluginToolCallsTest {
     private class Source(val call: RemoteToolCall? = null) : PluginViewSource {

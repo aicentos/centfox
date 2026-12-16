@@ -1,4 +1,4 @@
-package org.vetta.android.domain.pluginviews
+package org.centfox.android.domain.pluginviews
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -9,8 +9,8 @@ class PluginAssetKeyTest {
     fun readsAHostFileAndAPluginFile() {
         assertEquals(PluginAssetKey.Host("abc123", "assets/app.js"), PluginAssetKey.parse("/host/abc123/assets/app.js"))
         assertEquals(
-            PluginAssetKey.Plugin("vetta-generative-ui", "1.2.0", "dist/mf-manifest.json"),
-            PluginAssetKey.parse("/plugins/vetta-generative-ui/1.2.0/dist/mf-manifest.json"),
+            PluginAssetKey.Plugin("centfox-generative-ui", "1.2.0", "dist/mf-manifest.json"),
+            PluginAssetKey.parse("/plugins/centfox-generative-ui/1.2.0/dist/mf-manifest.json"),
         )
     }
 
@@ -53,9 +53,9 @@ class PluginAssetKeyTest {
 
     @Test
     fun theHostPageUrlEscapesItsVersionAndReadsBack() {
-        assertEquals("https://vetta-view.local/host/abc/index.html", PluginAssetKey.hostIndexUrl("abc"))
+        assertEquals("https://centfox-view.local/host/abc/index.html", PluginAssetKey.hostIndexUrl("abc"))
         val url = PluginAssetKey.hostIndexUrl("a b+1")
-        assertEquals("https://vetta-view.local/host/a%20b%2B1/index.html", url)
+        assertEquals("https://centfox-view.local/host/a%20b%2B1/index.html", url)
         assertEquals(PluginAssetKey.Host("a b+1", "index.html"), PluginAssetKey.parse(url.removePrefix(PLUGIN_VIEW_ORIGIN)))
     }
 

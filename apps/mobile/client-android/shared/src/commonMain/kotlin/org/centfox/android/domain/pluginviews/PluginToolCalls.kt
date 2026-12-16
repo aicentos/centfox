@@ -1,7 +1,7 @@
-package org.vetta.android.domain.pluginviews
+package org.centfox.android.domain.pluginviews
 
-import org.vetta.android.domain.remote.ToolCard
-import org.vetta.android.domain.remote.ToolCardStatus
+import org.centfox.android.domain.remote.ToolCard
+import org.centfox.android.domain.remote.ToolCardStatus
 
 object PluginToolCalls {
     /** A call the model is still writing or the tool is still running has no view to show yet. */

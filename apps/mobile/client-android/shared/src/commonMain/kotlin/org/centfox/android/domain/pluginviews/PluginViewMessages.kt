@@ -1,4 +1,4 @@
-package org.vetta.android.domain.pluginviews
+package org.centfox.android.domain.pluginviews
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -28,7 +28,7 @@ data class PluginToolCall(
     val isError: Boolean? = null,
 )
 
-/** What native sends the view host page (`window.__vettaHost.receive`). */
+/** What native sends the view host page (`window.__centfoxHost.receive`). */
 sealed interface NativeToPage {
     /** Draws the call; sent again whenever its props change, and the plugin is activated only once. */
     data class Render(
@@ -49,7 +49,7 @@ sealed interface NativeToPage {
     }
 }
 
-/** What the view host page sends native (`window.VettaHostAndroid.postMessage`). */
+/** What the view host page sends native (`window.CentfoxHostAndroid.postMessage`). */
 sealed interface PageToNative {
     data object Ready : PageToNative
 
@@ -131,7 +131,7 @@ object PluginViewMessages {
 
     /** The script that hands an encoded message to the page; U+2028 and U+2029 are escaped for older engines. */
     fun receiveScript(encoded: String): String =
-        "window.__vettaHost&&window.__vettaHost.receive(${encoded.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")})"
+        "window.__centfoxHost&&window.__centfoxHost.receive(${encoded.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")})"
 
     /** `{ status: "sent" }`, or `{ status: "failed", error }`: the plugin SDK's `SendPromptResult`. */
     fun sendPromptResult(sent: Boolean, error: String? = null): JsonElement =

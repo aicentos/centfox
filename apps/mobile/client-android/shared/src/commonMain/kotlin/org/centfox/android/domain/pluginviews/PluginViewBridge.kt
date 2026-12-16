@@ -1,4 +1,4 @@
-package org.vetta.android.domain.pluginviews
+package org.centfox.android.domain.pluginviews
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope

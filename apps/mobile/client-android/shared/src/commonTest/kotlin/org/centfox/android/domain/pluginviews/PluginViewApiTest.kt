@@ -1,4 +1,4 @@
-package org.vetta.android.domain.pluginviews
+package org.centfox.android.domain.pluginviews
 
 import java.util.Base64
 import kotlin.test.Test
@@ -15,15 +15,15 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
-import org.vetta.android.domain.remote.RemoteApi
+import org.centfox.android.domain.remote.RemoteApi
 
 class PluginViewApiTest {
-    private fun bundle(id: String = "vetta-generative-ui", revision: String = "1.2.0") =
+    private fun bundle(id: String = "centfox-generative-ui", revision: String = "1.2.0") =
         buildJsonObject {
             put("id", id)
             put("version", "1.2.0")
             put("revision", revision)
-            put("remoteName", "vettaGenerativeUi")
+            put("remoteName", "centfoxGenerativeUi")
             put("expose", "./tool-views")
             put("entry", "dist/mf-manifest.json")
             putJsonArray("styles") { add(JsonPrimitive("dist/style.css")) }

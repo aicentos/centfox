@@ -1,4 +1,4 @@
-package org.vetta.android.domain.pluginviews
+package org.centfox.android.domain.pluginviews
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -17,10 +17,10 @@ import kotlinx.serialization.json.put
 class PluginViewMessagesTest {
     private val bundle =
         PluginBundle(
-            id = "vetta-generative-ui",
+            id = "centfox-generative-ui",
             version = "1.2.0",
             revision = "1.2.0",
-            remoteName = "vettaGenerativeUi",
+            remoteName = "centfoxGenerativeUi",
             expose = "./tool-views",
             entry = "dist/mf-manifest.json",
         )
@@ -40,7 +40,7 @@ class PluginViewMessagesTest {
         val message = parse(PluginViewMessages.encode(render()))
         assertEquals("render", message["type"]?.jsonPrimitive?.content)
         val view = message["view"]!!.jsonObject
-        assertEquals("vetta-generative-ui", view["id"]?.jsonPrimitive?.content)
+        assertEquals("centfox-generative-ui", view["id"]?.jsonPrimitive?.content)
         assertEquals("dist/mf-manifest.json", view["entry"]?.jsonPrimitive?.content)
         assertEquals(JsonArray(emptyList()), view["styles"], "a field the plugin has no value for is still there for the page")
         assertEquals("en", view["defaultLocale"]?.jsonPrimitive?.content)
@@ -107,7 +107,7 @@ class PluginViewMessagesTest {
     @Test
     fun theScriptHandsTheMessageToTheHostAndSurvivesLineSeparators() {
         val script = PluginViewMessages.receiveScript("{\"a\":\"x y z\"}")
-        assertTrue(script.startsWith("window.__vettaHost&&window.__vettaHost.receive("))
+        assertTrue(script.startsWith("window.__centfoxHost&&window.__centfoxHost.receive("))
         assertTrue(script.endsWith(")"))
         assertTrue(' ' !in script && ' ' !in script)
         assertTrue("\\u2028" in script && "\\u2029" in script)
