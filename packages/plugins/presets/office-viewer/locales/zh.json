@@ -15,5 +15,6 @@
 	"state.errorHint": "文件可能已损坏、受密码保护或包含暂不支持的内容",
 	"spreadsheet.sendSelection": "发送选区给 Agent",
 	"spreadsheet.clearSelection": "清除",
-	"spreadsheet.sent": "已发送"
+	"spreadsheet.sent": "已发送",
+	"toolbar.label": "预览工具栏"
 }

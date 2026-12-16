@@ -145,6 +145,36 @@ function Icon() {
 - `package.json` 里的 `react` 只用于类型与本地构建，别试图 bundle 一份自己的 React。
 - `@centfox-org/plugin-sdk` 同样 external，运行时由宿主提供。
 
+## 文件预览浮动工具栏：`PluginPreviewToolbar`
+
+预览类插件（缩放、重置视角、选区发送等舞台操作）统一用 SDK 的浮动毛玻璃胶囊工具栏，不要各插件自绘一套：office/data/media/svg 预装插件与官方 model3d-viewer 都是同一组件。样式内联、由宿主主题变量（`--background` / `--foreground` / `--primary`）驱动，明暗主题自动跟随；不依赖插件自己的 Tailwind 扫描范围，也不需要额外 CSS 导入或权限。
+
+```tsx
+import {
+  PluginPreviewToolbar,
+  PluginPreviewToolbarButton,
+  PluginPreviewToolbarLabel,
+  PluginPreviewToolbarSeparator,
+} from "@centfox-org/plugin-sdk";
+
+// 父容器需 position: relative；position 默认 "bottom"，传 "top" 贴顶。
+<div style={{ position: "relative", height: "100%" }}>
+  {/* 预览舞台 */}
+  <PluginPreviewToolbar ariaLabel="预览工具栏">
+    <PluginPreviewToolbarButton label="−" title="缩小" disabled={zoom <= 0.1} onClick={zoomOut} />
+    <PluginPreviewToolbarLabel>{Math.round(zoom * 100)}%</PluginPreviewToolbarLabel>
+    <PluginPreviewToolbarButton label="+" title="放大" onClick={zoomIn} />
+    <PluginPreviewToolbarSeparator />
+    <PluginPreviewToolbarButton label="线框" active={wireframe} onClick={toggleWireframe} />
+  </PluginPreviewToolbar>
+</div>
+```
+
+- `PluginPreviewToolbarButton`：`label` / `icon`（ReactNode，建议 15px）/ `children` 三选一组合，`active` 为主色选中底（同时输出 `aria-pressed`），`disabled` 半透明不可点；`ariaLabel` 缺省回退 `title`。
+- `PluginPreviewToolbarLabel`：只读读数（缩放百分比、页码），等宽数字。
+- 工具栏内容超宽时横向滚动（隐藏滚动条）；模式切换 tab、文件元信息等仍放顶部栏，舞台操作才进浮动工具栏。
+- 该导出由宿主 SDK 提供：旧宿主没有这个导出，用了它的插件在旧宿主上会整个加载失败，需要新版 Desktop；不需要提高 `pluginApiVersion` 下限（无清单字段变化）。
+
 ## 可选：`@centfox-org/ui` 宿主 primitives
 
 插件**可以**直接使用宿主的设计系统 primitives，与 App chrome 对齐：

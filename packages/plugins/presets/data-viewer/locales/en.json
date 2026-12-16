@@ -32,5 +32,6 @@
 	"state.empty": "Nothing to display",
 	"state.loading": "Loading…",
 	"tab.preview": "Preview",
-	"tab.source": "Source"
+	"tab.source": "Source",
+	"toolbar.label": "Preview toolbar"
 }

@@ -590,7 +590,14 @@
 			"checking": "检查中…",
 			"updateAll": "全部更新 ({{count}})",
 			"updateBadge": "{{count}} 个更新",
-			"newVersion": "新版 v{{version}}"
+			"newVersion": "新版 v{{version}}",
+			"showcaseTitle": "官方插件",
+			"showcaseDescription": "Centfox 官方维护 · 安装前校验 SHA-256",
+			"badge": "官方",
+			"formats": "支持格式",
+			"installing": "安装中…",
+			"installedBadge": "已安装",
+			"retry": "重试"
 		}
 	}
 }

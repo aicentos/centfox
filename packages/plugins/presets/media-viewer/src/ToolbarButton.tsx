@@ -1,4 +1,4 @@
-import { Button, cn } from "@centfox-org/ui";
+import { PluginPreviewToolbarButton } from "@centfox-org/plugin-sdk";
 import type { JSX } from "react";
 
 interface ToolbarButtonProps {
@@ -9,20 +9,19 @@ interface ToolbarButtonProps {
 	onClick: () => void;
 	disabled?: boolean;
 	title?: string;
+	active?: boolean;
 }
 
-export function ToolbarButton({ label, icon, onClick, disabled, title }: ToolbarButtonProps): JSX.Element {
+/** SDK 共享工具栏按钮的本地转发（胶囊形、hover/active 与其它预览插件一致）。 */
+export function ToolbarButton({ label, icon, onClick, disabled, title, active }: ToolbarButtonProps): JSX.Element {
 	return (
-		<Button
-			type="button"
-			variant="ghost"
-			size={icon && !label ? "icon-sm" : "sm"}
+		<PluginPreviewToolbarButton
+			label={label}
+			icon={icon ? <span className={`${icon} h-4 w-4`} aria-hidden /> : undefined}
 			onClick={onClick}
 			disabled={disabled}
 			title={title}
-			className="rounded-full"
-		>
-			{icon ? <span className={cn(icon, "h-4 w-4")} aria-hidden /> : label}
-		</Button>
+			active={active}
+		/>
 	);
 }

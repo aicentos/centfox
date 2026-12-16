@@ -32,5 +32,6 @@
 	"state.empty": "没有可显示的内容",
 	"state.loading": "加载中…",
 	"tab.preview": "预览",
-	"tab.source": "源码"
+	"tab.source": "源码",
+	"toolbar.label": "预览工具栏"
 }

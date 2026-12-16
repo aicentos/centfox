@@ -20,6 +20,7 @@ import { AbilityFilterPopover, countActiveAbilityFilters } from "./AbilityFilter
 import { AbilityMcpDialogs } from "./AbilityMcpDialogs";
 import { AddAbilityMenu } from "./AddAbilityMenu";
 import { MarketplaceSourcesDialog } from "./MarketplaceSourcesDialog";
+import { OfficialPluginsShowcase } from "./OfficialPluginsShowcase";
 
 const easeOut = [0.22, 1, 0.36, 1] as const;
 
@@ -133,6 +134,8 @@ export function AbilitiesPageView({
 
 			<div className="flex-1 overflow-y-auto px-8 pt-5 pb-8 [scrollbar-gutter:stable]">
 				<div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
+					{/* 官方插件专区置顶：仅发现页未搜索/未筛选时展示，避免干扰结果列表。 */}
+					{isPublic && !model.searchQuery && !filtered && <OfficialPluginsShowcase />}
 					{isPublic && <AbilitiesBanner icons={model.bannerIcons} />}
 
 					<div data-tour="capabilities-search-add" className="flex flex-wrap items-center justify-between gap-3">

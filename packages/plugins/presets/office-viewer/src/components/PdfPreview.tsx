@@ -1,7 +1,7 @@
 import { type PluginFilePreviewProps, useTranslation } from "@centfox-org/plugin-sdk";
 import type * as pdfjsLib from "pdfjs-dist";
 import { useCallback, useEffect, useRef, useState, type JSX } from "react";
-import { PreviewToolbar } from "./PreviewToolbar";
+import { PreviewToolbar, ToolbarSeparator } from "./PreviewToolbar";
 import { ErrorState, LoadingState, type LoadState } from "./PreviewState";
 import { ToolbarButton } from "./ToolbarButton";
 
@@ -181,17 +181,11 @@ export function PdfPreview({ file }: PluginFilePreviewProps): JSX.Element {
 				{status === "error" && <ErrorState message={t("pdf.error")} />}
 				<div ref={containerRef} className={status === "ready" ? "flex flex-col items-center gap-4" : "hidden"} />
 			</div>
-			<PreviewToolbar>
+			<PreviewToolbar ariaLabel={t("toolbar.label")}>
 				<ToolbarButton label="−" disabled={scale <= MIN_SCALE} onClick={() => adjustScale(-SCALE_STEP)} />
-				<button
-					type="button"
-					className="min-w-14 text-center text-[12px] tabular-nums text-[var(--muted-foreground)]"
-					onClick={fitToWidth}
-				>
-					{Math.round(scale * 100)}%
-				</button>
+				<ToolbarButton label={`${Math.round(scale * 100)}%`} onClick={fitToWidth} />
 				<ToolbarButton label="+" disabled={scale >= MAX_SCALE} onClick={() => adjustScale(SCALE_STEP)} />
-				<div className="mx-1 h-4 w-px bg-[var(--border)]" />
+				<ToolbarSeparator />
 				<ToolbarButton label={t("toolbar.fitWidth")} onClick={fitToWidth} />
 			</PreviewToolbar>
 		</div>

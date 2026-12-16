@@ -2,8 +2,12 @@ import type {
 	PluginFilePreviewProps,
 	PluginPreviewTextRange,
 } from "@centfox-org/plugin-sdk";
-import { useTranslation } from "@centfox-org/plugin-sdk";
-import { Button } from "@centfox-org/ui";
+import {
+	PluginPreviewToolbar,
+	PluginPreviewToolbarButton,
+	PluginPreviewToolbarSeparator,
+	useTranslation,
+} from "@centfox-org/plugin-sdk";
 import type { JSX } from "react";
 import {
 	lazy,
@@ -711,7 +715,7 @@ export default function DataPreview({ file, host }: PluginFilePreviewProps): JSX
 	};
 
 	return (
-		<div className="flex h-full min-h-0 flex-1 flex-col bg-[var(--background)] font-[var(--font-sans)]">
+		<div className="relative flex h-full min-h-0 flex-1 flex-col bg-[var(--background)] font-[var(--font-sans)]">
 			<div className="flex shrink-0 flex-wrap items-center gap-[8px] border-b border-[color-mix(in_srgb,var(--border)_50%,transparent)] px-[10px] py-[7px]">
 				{showTabs && (
 					<div className="flex items-center gap-[2px] rounded-[9px] bg-[var(--muted)] p-[2px]">
@@ -740,29 +744,6 @@ export default function DataPreview({ file, host }: PluginFilePreviewProps): JSX
 						aria-label={t("archive.filter")}
 						className="h-[26px] w-[180px] rounded-[7px] border border-[var(--border)] bg-[var(--background)] px-[8px] text-[12px] text-[var(--foreground)] outline-none placeholder:text-[var(--muted-foreground)]"
 					/>
-				)}
-				{kind === "table" && host?.sendToAgent && selected.size > 0 && (
-					<>
-						<Button type="button" variant="secondary" size="xs" onClick={sendSelectedRows}>
-							{t("action.sendRows", { count: selected.size })}
-						</Button>
-						<Button
-							type="button"
-							variant="ghost"
-							size="xs"
-							onClick={() => {
-								setSelected(new Set());
-								setSentNotice("");
-							}}
-						>
-							{t("action.clearSelection")}
-						</Button>
-					</>
-				)}
-				{host?.sendToAgent && pendingSelection && (
-					<Button type="button" variant="secondary" size="xs" onClick={sendTextSelection}>
-						{t("action.sendSelection", { count: pendingSelection.text.length })}
-					</Button>
 				)}
 				<div className="ml-auto flex items-center gap-[8px] text-[11px] text-[var(--muted-foreground)]">
 					{meta && <span className="tabular-nums">{meta}</span>}
@@ -861,6 +842,37 @@ export default function DataPreview({ file, host }: PluginFilePreviewProps): JSX
 						/>
 					))}
 			</div>
+
+			{/* 发送类舞台操作统一走 SDK 浮动毛玻璃工具栏（与 office/media/svg/model3d 一致）。 */}
+			{host?.sendToAgent &&
+				((kind === "table" && selected.size > 0) || pendingSelection) && (
+					<PluginPreviewToolbar ariaLabel={t("toolbar.label")}>
+						{kind === "table" && selected.size > 0 && (
+							<>
+								<PluginPreviewToolbarButton
+									label={t("action.sendRows", { count: selected.size })}
+									onClick={sendSelectedRows}
+								/>
+								<PluginPreviewToolbarButton
+									label={t("action.clearSelection")}
+									onClick={() => {
+										setSelected(new Set());
+										setSentNotice("");
+									}}
+								/>
+							</>
+						)}
+						{kind === "table" && selected.size > 0 && pendingSelection && (
+							<PluginPreviewToolbarSeparator />
+						)}
+						{pendingSelection && (
+							<PluginPreviewToolbarButton
+								label={t("action.sendSelection", { count: pendingSelection.text.length })}
+								onClick={sendTextSelection}
+							/>
+						)}
+					</PluginPreviewToolbar>
+				)}
 			{notice && <div className={NOTICE_CLASS}>{notice}</div>}
 		</div>
 	);

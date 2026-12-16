@@ -1,6 +1,10 @@
 import type { PluginFilePreviewProps } from "@centfox-org/plugin-sdk";
-import { useTranslation } from "@centfox-org/plugin-sdk";
-import { Button } from "@centfox-org/ui";
+import {
+	PluginPreviewToolbar,
+	PluginPreviewToolbarButton,
+	PluginPreviewToolbarSeparator,
+	useTranslation,
+} from "@centfox-org/plugin-sdk";
 import type { JSX, PointerEvent as ReactPointerEvent } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -157,88 +161,6 @@ export default function SvgPreview({ file, host }: PluginFilePreviewProps): JSX.
 					</button>
 				</div>
 
-				{mode === "preview" && (
-					<div className="flex items-center gap-[2px]">
-						<Button
-							type="button"
-							variant="ghost"
-							size="icon-xs"
-							title={t("action.zoomOut")}
-							onClick={() => setZoom((z) => Math.max(0.1, +(z - 0.25).toFixed(2)))}
-						>
-							−
-						</Button>
-						<Button
-							type="button"
-							variant="ghost"
-							size="xs"
-							className="min-w-[44px] tabular-nums"
-							title={t("action.resetZoom")}
-							onClick={() => setZoom(1)}
-						>
-							{Math.round(zoom * 100)}%
-						</Button>
-						<Button
-							type="button"
-							variant="ghost"
-							size="icon-xs"
-							title={t("action.zoomIn")}
-							onClick={() => setZoom((z) => Math.min(8, +(z + 0.25).toFixed(2)))}
-						>
-							+
-						</Button>
-					</div>
-				)}
-
-				{mode === "preview" && host?.sendToAgent && (
-					<div className="flex items-center gap-[4px]">
-						<Button
-							type="button"
-							variant={selectMode ? "secondary" : "ghost"}
-							size="xs"
-							aria-pressed={selectMode}
-							onClick={() => setSelectMode((value) => !value)}
-						>
-							{t("action.selectRegion")}
-						</Button>
-						{region && (
-							<>
-								<Button type="button" variant="secondary" size="xs" onClick={sendRegion}>
-									{sent ? t("action.regionSent") : t("action.sendRegion")}
-								</Button>
-								<Button
-									type="button"
-									variant="ghost"
-									size="xs"
-									onClick={() => {
-										setRegion(null);
-										setSent(false);
-									}}
-								>
-									{t("action.clearRegion")}
-								</Button>
-							</>
-						)}
-					</div>
-				)}
-				{mode === "source" && host?.sendToAgent && pendingText && (
-					<Button
-						type="button"
-						variant="secondary"
-						size="xs"
-						onClick={async () => {
-							await host.sendToAgent?.({
-								kind: "selection",
-								text: pendingText.text,
-								range: pendingText.range,
-							});
-							setPendingText(null);
-						}}
-					>
-						{t("action.sendSelection", { count: pendingText.text.length })}
-					</Button>
-				)}
-
 				<div className="ml-auto flex items-center gap-[8px] text-[11px] text-[var(--muted-foreground)]">
 					{viewBox && (
 						<span className="tabular-nums">
@@ -252,7 +174,7 @@ export default function SvgPreview({ file, host }: PluginFilePreviewProps): JSX.
 				</div>
 			</div>
 
-			<div className="min-h-0 flex-1 overflow-hidden">
+			<div className="relative min-h-0 flex-1 overflow-hidden">
 				{state.status === "loading" && (
 					<div className="flex h-full items-center justify-center text-[13px] text-[var(--muted-foreground)]">
 						{t("state.loading")}
@@ -332,6 +254,67 @@ export default function SvgPreview({ file, host }: PluginFilePreviewProps): JSX.
 							<code>{state.text}</code>
 						</pre>
 					))}
+
+			{/* 舞台操作统一走 SDK 浮动毛玻璃工具栏（与 office/data/media/model3d 一致）。 */}
+			{state.status === "loaded" && mode === "preview" && (
+				<PluginPreviewToolbar ariaLabel={t("toolbar.label")}>
+					<PluginPreviewToolbarButton
+						label="−"
+						title={t("action.zoomOut")}
+						onClick={() => setZoom((z) => Math.max(0.1, +(z - 0.25).toFixed(2)))}
+					/>
+					<PluginPreviewToolbarButton
+						label={`${Math.round(zoom * 100)}%`}
+						title={t("action.resetZoom")}
+						onClick={() => setZoom(1)}
+					/>
+					<PluginPreviewToolbarButton
+						label="+"
+						title={t("action.zoomIn")}
+						onClick={() => setZoom((z) => Math.min(8, +(z + 0.25).toFixed(2)))}
+					/>
+					{host?.sendToAgent && (
+						<>
+							<PluginPreviewToolbarSeparator />
+							<PluginPreviewToolbarButton
+								label={t("action.selectRegion")}
+								active={selectMode}
+								onClick={() => setSelectMode((value) => !value)}
+							/>
+							{region && (
+								<>
+									<PluginPreviewToolbarButton
+										label={sent ? t("action.regionSent") : t("action.sendRegion")}
+										onClick={sendRegion}
+									/>
+									<PluginPreviewToolbarButton
+										label={t("action.clearRegion")}
+										onClick={() => {
+											setRegion(null);
+											setSent(false);
+										}}
+									/>
+								</>
+							)}
+						</>
+					)}
+				</PluginPreviewToolbar>
+			)}
+			{state.status === "loaded" && mode === "source" && host?.sendToAgent && pendingText && (
+				<PluginPreviewToolbar ariaLabel={t("toolbar.label")}>
+					<PluginPreviewToolbarButton
+						label={t("action.sendSelection", { count: pendingText.text.length })}
+						onClick={async () => {
+							await host.sendToAgent?.({
+								kind: "selection",
+								text: pendingText.text,
+								range: pendingText.range,
+							});
+							setPendingText(null);
+						}}
+					/>
+				</PluginPreviewToolbar>
+			)}
 			</div>
 		</div>
 	);

@@ -29,5 +29,6 @@
 	"image.selectRegion": "Select region",
 	"image.sendRegion": "Send region to Agent",
 	"image.clearRegion": "Clear region",
-	"image.regionSent": "Sent"
+	"image.regionSent": "Sent",
+	"toolbar.label": "Preview toolbar"
 }
