@@ -242,6 +242,8 @@ const EXPLICIT_SOURCE_TESTS = new Map([
 	],
 	// plugin-sdk 没有自己的测试入口，它的公开 UI 契约由 theme-ui 的导出面测试钉住。
 	["packages/plugins/plugin-sdk/src/ui.ts", { workspaceKey: "theme-ui", tests: ["src/plugin-ui/exports.test.ts"] }],
+	// 技能导入处理器此前没有任何测试；该测试用真实压缩包走完整的导入处理器，由它兜底。
+	["apps/desktop/src/main/ipc/skills.ts", desktopTests("src/main/ipc/skills-import-i18n.test.ts")],
 ]);
 
 /**
