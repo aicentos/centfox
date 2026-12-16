@@ -69,6 +69,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+<<<<<<< HEAD:apps/mobile/client-android/shared/src/commonMain/kotlin/org/centfox/android/ui/work/ChatBlocks.kt
 import org.centfox.android.domain.remote.AttachmentKind
 import org.centfox.android.domain.remote.ToolCard
 import org.centfox.android.domain.remote.ToolCardStatus
@@ -94,6 +95,34 @@ import org.centfox.android.resources.copied
 import org.centfox.android.resources.copy
 import org.centfox.android.ui.i18n.relativeTimeLabel
 import org.centfox.android.ui.theme.centfoxExtra
+=======
+import org.centfox.android.domain.remote.AttachmentKind
+import org.centfox.android.domain.remote.ToolCard
+import org.centfox.android.domain.remote.ToolCardStatus
+import org.centfox.android.domain.remote.TranscriptAttachment
+import org.centfox.android.domain.work.AgentTurn
+import org.centfox.android.domain.work.SkillReference
+import org.centfox.android.domain.work.SkillTokens
+import org.centfox.android.domain.work.TurnSegment
+import org.centfox.android.domain.work.WorkStep
+import org.centfox.android.resources.Res
+import org.centfox.android.resources.chat_duration_ms
+import org.centfox.android.resources.chat_steps_done
+import org.centfox.android.resources.chat_thinking
+import org.centfox.android.resources.chat_thinking_activity
+import org.centfox.android.resources.chat_thinking_live
+import org.centfox.android.resources.chat_tool_done
+import org.centfox.android.resources.chat_tool_failed
+import org.centfox.android.resources.chat_tool_generating
+import org.centfox.android.resources.chat_tool_running
+import org.centfox.android.resources.chat_waiting_model
+import org.centfox.android.resources.chat_working
+import org.centfox.android.resources.copied
+import org.centfox.android.resources.copy
+import org.centfox.android.resources.plugin_view_retry
+import org.centfox.android.ui.i18n.relativeTimeLabel
+import org.centfox.android.ui.theme.centfoxExtra
+>>>>>>> 83afa7d741 (fix(android): 插件视图加载失败后，插件或宿主页更新时自动重试，取不到调用时可手动重试):apps/mobile/client-android/shared/src/commonMain/kotlin/org/centfox/android/ui/work/ChatBlocks.kt
 
 @Composable
 fun UserBubble(
@@ -375,7 +404,7 @@ fun ThinkingBlock(text: String, live: Boolean) {
 }
 
 @Composable
-fun ToolCardView(tool: ToolCard, note: String? = null) {
+fun ToolCardView(tool: ToolCard, note: String? = null, onRetry: (() -> Unit)? = null) {
     var open by rememberSaveable(tool.toolCallId) { mutableStateOf(false) }
     val colors = MaterialTheme.workColors
     val summary = summarizeArgs(tool.args)
@@ -432,8 +461,21 @@ fun ToolCardView(tool: ToolCard, note: String? = null) {
             Text(
                 note,
                 style = MaterialTheme.typography.bodySmall,
+<<<<<<< HEAD:apps/mobile/client-android/shared/src/commonMain/kotlin/org/centfox/android/ui/work/ChatBlocks.kt
                 color = MaterialTheme.centfoxExtra.secondaryText,
                 modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp).testTag("tool.note"),
+=======
+                color = MaterialTheme.centfoxExtra.secondaryText,
+                modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = if (onRetry == null) 12.dp else 4.dp).testTag("tool.note"),
+            )
+        }
+        if (onRetry != null) {
+            Text(
+                stringResource(Res.string.plugin_view_retry),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onRetry).padding(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 12.dp).testTag("tool.retry"),
+>>>>>>> 83afa7d741 (fix(android): 插件视图加载失败后，插件或宿主页更新时自动重试，取不到调用时可手动重试):apps/mobile/client-android/shared/src/commonMain/kotlin/org/centfox/android/ui/work/ChatBlocks.kt
             )
         }
         if (open && !detail.isNullOrEmpty()) {
