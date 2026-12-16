@@ -11,6 +11,7 @@ import {
 	projectMemberMentionsToTrimmedText,
 	segmentsToText,
 	serializeInputSegments,
+	toTokenPath,
 } from "@shared/lib/input-tokens";
 import { persistBase64Images } from "@shared/lib/persist-input-images";
 import { prepareLocalAttachments } from "@shared/lib/remote-attachments";
@@ -217,13 +218,17 @@ export function useNewSessionTeamDraft({
 	);
 	const addAttachments = useCallback(
 		(additions: readonly TeamAttachmentViewModel[]) => {
-			const existing = new Set(attachments.map((attachment) => attachment.path));
-			const fresh = additions.filter((attachment) => !existing.has(attachment.path));
+			const seen = new Set(attachments.map((attachment) => toTokenPath(attachment.path)));
+			const fresh: TeamAttachmentViewModel[] = [];
+			for (const attachment of additions) {
+				const path = toTokenPath(attachment.path);
+				if (seen.has(path)) continue;
+				seen.add(path);
+				fresh.push(attachment);
+			}
 			if (fresh.length === 0) return;
 			updateDraft((current) =>
-				[...current.trimEnd(), ...fresh.map((attachment) => pathTokenText(attachment.path))]
-					.filter(Boolean)
-					.join(" "),
+				[current.trimEnd(), ...fresh.map((attachment) => pathTokenText(attachment.path))].filter(Boolean).join(" "),
 			);
 		},
 		[attachments, updateDraft],

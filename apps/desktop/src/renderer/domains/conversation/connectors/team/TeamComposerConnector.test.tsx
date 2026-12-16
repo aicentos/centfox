@@ -1,10 +1,14 @@
 // @vitest-environment jsdom
 
 import { pendingQuestionsAtom } from "@shared/store/atoms";
-import { act, render } from "@testing-library/react";
+import { act, render, waitFor } from "@testing-library/react";
 import { createStore, Provider } from "jotai";
+import { $createParagraphNode, $getRoot, createEditor } from "lexical";
 import type { ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setInputEditor } from "../../components/input-bar/editor/inputEditorHandle";
+import { FileTokenNode, ImageTokenNode } from "../../components/input-bar/editor/nodes";
+import { $readSegments } from "../../components/input-bar/editor/tokens/segments";
 import type { InputBarModel } from "../../components/input-bar/types";
 import type { TeamChatActions, TeamChatViewModel } from "./teamChatModel";
 import { TeamComposerConnector } from "./TeamComposerConnector";
@@ -48,6 +52,8 @@ beforeEach(() => {
 	});
 });
 
+afterEach(() => setInputEditor(null));
+
 function actions(): TeamChatActions {
 	return {
 		setDraft: vi.fn(),
@@ -69,6 +75,25 @@ function actions(): TeamChatActions {
 		deleteTeamMessage: vi.fn(async () => undefined),
 		forkTeamMessage: vi.fn(async () => undefined),
 	};
+}
+
+function createTestEditor(namespace: string) {
+	const editor = createEditor({
+		namespace,
+		nodes: [FileTokenNode, ImageTokenNode],
+		onError: (error) => {
+			throw error;
+		},
+	});
+	editor.update(
+		() => {
+			const paragraph = $createParagraphNode();
+			$getRoot().append(paragraph);
+			paragraph.selectEnd();
+		},
+		{ discrete: true },
+	);
+	return editor;
 }
 
 function model(overrides: Partial<TeamChatViewModel> = {}): TeamChatViewModel {
@@ -199,10 +224,103 @@ describe("TeamComposerConnector", () => {
 				fs: { pathForFile: () => "/Users/me/Desktop/diagram.png" },
 			},
 		});
+		const stagedPath = "/Users/me/.centfox/image-cache/session-1/attachments/ab12/diagram.png";
+		await waitFor(() =>
+			expect(editor.getEditorState().read(() => $readSegments())).toEqual([
+				{ kind: "image", path: stagedPath },
+				{ kind: "text", text: " " },
+			]),
+		);
+		expect(stageLocalAttachments.mock.calls).toEqual([["session-1", ["/Users/me/Desktop/diagram.png"]]]);
+		expect(viewActions.addAttachments).not.toHaveBeenCalled();
+	});
+
+	it("内部拖入目录时保留目录语义，路径即使以图片扩展名结尾也不当作图片", async () => {
+		const editor = createTestEditor("team-composer-internal-directory-drop-test");
+		setInputEditor(editor);
+		render(<TeamComposerConnector model={model()} actions={actions()} workSurface={null} />);
+
+		await act(async () => {
+			captured.model?.dropZone.onDrop({
+				dataTransfer: {
+					types: ["application/centfox-path"],
+					files: [],
+					getData: (type: string) => {
+						if (type === "application/centfox-path") return "C:/workspace/album.png";
+						if (type === "application/centfox-path-meta") {
+							return JSON.stringify({ isDirectory: true, name: "album.png" });
+						}
+						return "";
+					},
+				},
+				preventDefault: vi.fn(),
+				stopPropagation: vi.fn(),
+			} as unknown as Parameters<InputBarModel["dropZone"]["onDrop"]>[0]);
+		});
+
+		expect(editor.getEditorState().read(() => $readSegments())).toEqual([
+			{ kind: "file", path: "C:/workspace/album.png", isDirectory: true },
+			{ kind: "text", text: " " },
+		]);
+	});
+
+	it("外部拖入目录时按目录文件 token 插入，而不是图片 token", async () => {
+		const pathForFile = vi.fn((file: File) => `C:/workspace/${file.name}`);
+		Object.defineProperty(window, "centfox", {
+			configurable: true,
+			value: { config: { get: vi.fn(async () => ({})) }, fs: { pathForFile } },
+		});
+		const entryFolder = new File([new Uint8Array([1])], "cover.png", { type: "image/png" });
+		const emptyFolder = new File([], "empty", { type: "" });
+		const editor = createTestEditor("team-composer-external-directory-drop-test");
+		setInputEditor(editor);
+		render(<TeamComposerConnector model={model()} actions={actions()} workSurface={null} />);
+
+		await act(async () => {
+			captured.model?.dropZone.onDrop({
+				dataTransfer: {
+					types: ["Files"],
+					files: [entryFolder, emptyFolder],
+					items: [
+						{ webkitGetAsEntry: () => ({ isDirectory: true }) },
+						undefined,
+					],
+				},
+				preventDefault: vi.fn(),
+				stopPropagation: vi.fn(),
+			} as unknown as Parameters<InputBarModel["dropZone"]["onDrop"]>[0]);
+		});
+
+		expect(editor.getEditorState().read(() => $readSegments())).toEqual([
+			{ kind: "file", path: "C:/workspace/cover.png", isDirectory: true },
+			{ kind: "text", text: " " },
+			{ kind: "file", path: "C:/workspace/empty", isDirectory: true },
+			{ kind: "text", text: " " },
+		]);
+	});
+
+	it("准备远程附件期间切走会话后，不把附件插进新会话的输入框", async () => {
+		let release!: (value: readonly { sourcePath: string; status: "staged"; path: string; sizeBytes: number }[]) => void;
+		const staging = new Promise<readonly { sourcePath: string; status: "staged"; path: string; sizeBytes: number }[]>(
+			(resolve) => {
+				release = resolve;
+			},
+		);
+		const stageLocalAttachments = vi.fn(() => staging);
+		Object.defineProperty(window, "centfox", {
+			configurable: true,
+			value: {
+				config: { get: vi.fn(async () => ({})) },
+				dialog: { stageLocalAttachments },
+				fs: { pathForFile: () => "/Users/me/Desktop/diagram.png" },
+			},
+		});
+		const editor = createTestEditor("team-composer-session-switch-drop-test");
+		setInputEditor(editor);
 		const viewActions = actions();
-		render(
+		const { rerender } = render(
 			<TeamComposerConnector
-				model={model({ projectCwd: "ssh://build-01/srv/app" })}
+				model={model({ projectCwd: "ssh://build-01/srv/app", activeSessionId: "session-1" })}
 				actions={viewActions}
 				workSurface={null}
 			/>,
@@ -210,24 +328,37 @@ describe("TeamComposerConnector", () => {
 
 		await act(async () => {
 			captured.model?.dropZone.onDrop({
-				dataTransfer: { types: ["Files"], files: [diagram] },
+				dataTransfer: {
+					types: ["Files"],
+					files: [new File([new Uint8Array([1])], "diagram.png", { type: "image/png" })],
+				},
 				preventDefault: vi.fn(),
 				stopPropagation: vi.fn(),
 			} as unknown as Parameters<InputBarModel["dropZone"]["onDrop"]>[0]);
 		});
+		expect(stageLocalAttachments).toHaveBeenCalledTimes(1);
 
-		expect(stageLocalAttachments.mock.calls).toEqual([["session-1", ["/Users/me/Desktop/diagram.png"]]]);
-		expect(vi.mocked(viewActions.addAttachments).mock.calls).toEqual([
-			[
-				[
-					{
-						path: "/Users/me/.centfox/image-cache/session-1/attachments/ab12/diagram.png",
-						name: "diagram.png",
-						kind: "image",
-					},
-				],
-			],
-		]);
+		rerender(
+			<TeamComposerConnector
+				model={model({ projectCwd: "ssh://build-01/srv/app", activeSessionId: "session-2" })}
+				actions={viewActions}
+				workSurface={null}
+			/>,
+		);
+		await act(async () => {
+			release([
+				{
+					sourcePath: "/Users/me/Desktop/diagram.png",
+					status: "staged",
+					path: "/Users/me/.centfox/image-cache/session-1/attachments/ab12/diagram.png",
+					sizeBytes: 1,
+				},
+			]);
+			await Promise.resolve();
+			await Promise.resolve();
+		});
+
+		expect(editor.getEditorState().read(() => $readSegments())).toEqual([]);
 	});
 
 	it("maps Ctrl+Enter to steer while keeping Enter as followUp", () => {

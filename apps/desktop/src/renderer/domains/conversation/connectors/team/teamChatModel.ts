@@ -370,7 +370,20 @@ export function adoptTeamSessionSnapshot(
 
 export function reduceTeamStreamState(state: TeamStreamState, event: DesktopTeamSessionStreamEvent): TeamStreamState {
 	if (event.type === "session-snapshot") {
-		return (event.activeStreamEvents ?? event.activeMessageEvents).reduce(reduceTeamStreamState, {});
+		const rebuilt = (event.activeStreamEvents ?? event.activeMessageEvents).reduce(reduceTeamStreamState, {});
+		const terminals = Object.entries(state).filter(
+			([, turn]) => turn.message.phase === "aborted" || turn.message.phase === "completed",
+		);
+		if (terminals.length === 0) return rebuilt;
+		let changed = false;
+		const merged: Record<string, ConversationMessageEventState> = { ...rebuilt };
+		for (const [messageId, terminal] of terminals) {
+			const incoming = merged[messageId];
+			if (incoming && incoming.message.phase !== "streaming") continue;
+			merged[messageId] = terminal;
+			changed = true;
+		}
+		return changed ? merged : rebuilt;
 	}
 	if (event.type === "session-updated") {
 		const persisted = new Set(event.snapshot.messages.map((record) => record.id));
@@ -571,7 +584,7 @@ export function projectTeamConversationTimeline({
 		? memberConversations.filter((conversation) => conversation.memberId === memberId)
 		: memberConversations;
 	const projectedMemberItems = visibleMemberConversations.flatMap((conversation) =>
-		projectMemberConversation(conversation.memberId, conversation.history),
+		cachedProjectMemberConversation(conversation.memberId, conversation.history),
 	);
 	const latestProjectedMemberItem = projectedMemberItems.at(-1);
 	const liveMemberTurns = Object.values(streams).filter((turn) => isVisibleTeamStreamPhase(turn.message.phase));
@@ -581,7 +594,7 @@ export function projectTeamConversationTimeline({
 	// member histories are available. Member Runtime histories contain their own
 	// user input entries as execution context; those entries are not user-authored
 	// Team messages and never enter either aggregate or member-scoped display.
-	const coordinationItems = snapshot ? projectLegacySnapshotMessages(snapshot) : [];
+	const coordinationItems = snapshot ? cachedProjectLegacySnapshotMessages(snapshot) : [];
 	const coordinationUserItems = coordinationItems.filter((item) => item.kind === "user");
 	const userAnnotationsByMessageId = new Map(
 		(snapshot?.userMessageAnnotations ?? []).map((annotation) => [annotation.messageEntryId, annotation]),
@@ -867,6 +880,7 @@ export function projectTeamConversationTimeline({
 			timestamp: pending.timestamp ?? session?.updatedAt ?? Date.now(),
 		});
 	}
+	settleInactiveTeamPendingTools(items, snapshot, streams);
 	// Pending and live rows are appended after the durable projection above. Sort
 	// once more so a Ctrl+Enter request keeps its chronological place instead of
 	// being rendered below an older delegation/result card until the next snapshot.
@@ -948,6 +962,32 @@ function dedupeTeamUserItems(items: readonly ChatConversationItem[]): ChatConver
 		if (item.turnId !== undefined) seenTurnIds.add(item.turnId);
 		return true;
 	});
+}
+
+const memberConversationProjectionCache = new WeakMap<readonly HistoryEntry[], Map<string, ChatConversationItem[]>>();
+
+/** 流式增量只换 streams 对象时 snapshot 不变：成员历史按数组引用缓存，避免每 100ms 重跑全量投影。 */
+function cachedProjectMemberConversation(memberId: string, history: readonly HistoryEntry[]): ChatConversationItem[] {
+	let byMember = memberConversationProjectionCache.get(history);
+	if (!byMember) {
+		byMember = new Map();
+		memberConversationProjectionCache.set(history, byMember);
+	}
+	const cached = byMember.get(memberId);
+	if (cached) return cached;
+	const projected = projectMemberConversation(memberId, history);
+	byMember.set(memberId, projected);
+	return projected;
+}
+
+const legacySnapshotProjectionCache = new WeakMap<DesktopTeamSessionSnapshot, ChatConversationItem[]>();
+
+function cachedProjectLegacySnapshotMessages(snapshot: DesktopTeamSessionSnapshot): ChatConversationItem[] {
+	const cached = legacySnapshotProjectionCache.get(snapshot);
+	if (cached) return cached;
+	const projected = projectLegacySnapshotMessages(snapshot);
+	legacySnapshotProjectionCache.set(snapshot, projected);
+	return projected;
 }
 
 function projectMemberConversation(memberId: string, history: readonly HistoryEntry[]) {
@@ -1203,6 +1243,79 @@ function mergeTeamAgentMessage(
 
 function isVisibleTeamStreamPhase(phase: ConversationAgentMessageViewModel["phase"]): boolean {
 	return phase === "streaming" || phase === "aborted" || phase === "failed" || phase === "waiting";
+}
+
+function teamAgentTurnKey(authorId: string, turnId: string): string {
+	return `${authorId}\u0000${turnId}`;
+}
+
+/**
+ * The Team timeline must not keep showing an executing command after a stopped or
+ * finished turn. Only a live streaming turn, or the latest turn of a member that
+ * the session still reports as working, may retain pending tool calls.
+ */
+function settleInactiveTeamPendingTools(
+	items: ChatConversationItem[],
+	snapshot: DesktopTeamSessionSnapshot | undefined,
+	streams: TeamStreamState,
+): void {
+	const stopReasonsByTurn = new Map<string, Set<string>>();
+	const latestTurnByAuthor = new Map<string, string>();
+	for (const record of snapshot?.messages ?? []) {
+		if (record.kind !== "agent") continue;
+		const key = teamAgentTurnKey(record.author.id, record.turnId);
+		latestTurnByAuthor.set(record.author.id, key);
+		const reasons = stopReasonsByTurn.get(key) ?? new Set<string>();
+		reasons.add(record.message.stopReason);
+		stopReasonsByTurn.set(key, reasons);
+	}
+	const streamingTurns = new Set<string>();
+	const terminalPhaseByTurn = new Map<string, ConversationAgentMessageViewModel["phase"]>();
+	for (const turn of Object.values(streams)) {
+		const key = teamAgentTurnKey(turn.message.authorId, turn.message.turnId);
+		if (turn.message.phase === "streaming") {
+			streamingTurns.add(key);
+			continue;
+		}
+		if (
+			(turn.message.phase === "aborted" ||
+				turn.message.phase === "failed" ||
+				turn.message.phase === "waiting" ||
+				turn.message.phase === "completed") &&
+			!terminalPhaseByTurn.has(key)
+		) {
+			terminalPhaseByTurn.set(key, turn.message.phase);
+		}
+	}
+	const workingMembers = new Set(snapshot?.display?.workingMemberIds ?? []);
+	for (let index = 0; index < items.length; index++) {
+		const item = items[index];
+		if (
+			item?.kind !== "agent" ||
+			!item.blocks.some((block) => block.type === "tool_call" && block.status === "pending")
+		)
+			continue;
+		const key = teamAgentTurnKey(item.authorId, item.turnId);
+		if (streamingTurns.has(key)) continue;
+		const terminalPhase = terminalPhaseByTurn.get(key);
+		let status: "success" | "error" | "cancelled" | undefined;
+		if (terminalPhase === "aborted") status = "cancelled";
+		else if (terminalPhase === "failed" || terminalPhase === "waiting") status = "error";
+		else if (terminalPhase === "completed") status = "success";
+		else if (workingMembers.has(item.authorId) && latestTurnByAuthor.get(item.authorId) === key) continue;
+		else {
+			const reasons = stopReasonsByTurn.get(key);
+			if (reasons && reasons.size > 0) {
+				if (reasons.has("aborted")) status = "cancelled";
+				else if (reasons.has("error")) status = "error";
+				else if ([...reasons].some((reason) => reason !== "toolUse")) status = "success";
+				else status = "cancelled";
+			} else if (item.phase === "aborted") status = "cancelled";
+			else if (item.phase === "failed" || item.phase === "waiting") status = "error";
+			else if (item.phase === "completed") status = "success";
+		}
+		if (status) items[index] = settlePendingToolCalls(item, status);
+	}
 }
 
 function mergePublicAgentText(persisted: string | undefined, live: string | undefined): string | undefined {
