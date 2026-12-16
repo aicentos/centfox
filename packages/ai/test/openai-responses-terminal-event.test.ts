@@ -22,9 +22,16 @@ const model: Model<"openai-responses"> = {
 };
 
 const codexModel: Model<"openai-codex-responses"> = {
-	...model,
+	id: model.id,
+	name: model.name,
 	api: "openai-codex-responses",
 	provider: "openai-codex",
+	baseUrl: model.baseUrl,
+	reasoning: model.reasoning,
+	input: model.input,
+	cost: model.cost,
+	contextWindow: model.contextWindow,
+	maxTokens: model.maxTokens,
 };
 
 const context: Context = { messages: [{ role: "user", content: "Hello", timestamp: 1 }] };

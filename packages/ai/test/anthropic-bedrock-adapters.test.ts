@@ -122,7 +122,7 @@ describe("Anthropic native adapter", () => {
 			anthropicSse(anthropicSuccessfulRecords()),
 		]);
 		const call = () =>
-			anthropicAdapter.streamSimple({ model, context, options: { apiKey: "test", fetch: transport.fetch } });
+			anthropicAdapter.streamSimple!({ model, context, options: { apiKey: "test", fetch: transport.fetch } });
 
 		const first = await collectNative(await call());
 		const second = await collectNative(await call());
@@ -148,7 +148,7 @@ describe("Anthropic native adapter", () => {
 		]);
 
 		const result = await collectNative(
-			await anthropicAdapter.streamSimple({ model, context, options: { apiKey: "test", fetch: transport.fetch } }),
+			await anthropicAdapter.streamSimple!({ model, context, options: { apiKey: "test", fetch: transport.fetch } }),
 		);
 
 		expect(result.result.stopReason).toBe("toolUse");
@@ -163,7 +163,7 @@ describe("Anthropic native adapter", () => {
 		]);
 
 		await expectNativeFailure(
-			anthropicAdapter.streamSimple({ model, context, options: { apiKey: "test", fetch: transport.fetch } }),
+			anthropicAdapter.streamSimple!({ model, context, options: { apiKey: "test", fetch: transport.fetch } }),
 			AI_ERROR_CODES.INVALID_REQUEST,
 			{ message: "bad request" },
 		);
