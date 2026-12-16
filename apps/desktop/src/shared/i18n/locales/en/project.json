@@ -448,5 +448,8 @@
 			"telescope": "Telescope",
 			"satellite": "Satellite"
 		}
-	}
+	},
+	"sessionExport.menu": "Export session",
+	"sessionExport.done": "Exported {{count}} messages to {{path}}",
+	"sessionExport.failed": "Export failed: {{message}}"
 }
