@@ -6,5 +6,10 @@ import { useSettingsPageHeader } from "./useSettingsPageHeader";
 export function StorageSettings(): JSX.Element {
 	const model = useStorageSettingsModel();
 	useSettingsPageHeader({ title: model.labels.title, description: model.labels.description });
-	return <StorageSettingsView {...model} />;
+	return (
+		<div className="space-y-4">
+			<StorageSettingsView {...model} />
+			<SessionTransferSection />
+		</div>
+	);
 }
