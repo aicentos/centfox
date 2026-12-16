@@ -21,22 +21,47 @@ describe("getSetupWizardSteps", () => {
 	});
 
 	it("完全体构建包含登录步", () => {
-		expect(getSetupWizardSteps()).toEqual(["languageAppearance", "permissions", "login", "welcome"]);
+		expect(getSetupWizardSteps()).toEqual([
+			"languageAppearance",
+			"permissions",
+			"login",
+			"aicentos",
+			"defaultModel",
+			"firstMessage",
+		]);
 	});
 
 	it("已登录用户跳过登录步", () => {
-		expect(getSetupWizardSteps({ isLoggedIn: true })).toEqual(["languageAppearance", "permissions", "welcome"]);
+		expect(getSetupWizardSteps({ isLoggedIn: true })).toEqual([
+			"languageAppearance",
+			"permissions",
+			"aicentos",
+			"defaultModel",
+			"firstMessage",
+		]);
 	});
 
-	it("lite 构建（无云服务）不引导登录", () => {
+	it("lite 构建（无云服务）不引导云登录，但保留 Aicentos 导入流", () => {
 		flags.cloud = false;
-		expect(getSetupWizardSteps()).toEqual(["languageAppearance", "permissions", "welcome"]);
+		expect(getSetupWizardSteps()).toEqual([
+			"languageAppearance",
+			"permissions",
+			"aicentos",
+			"defaultModel",
+			"firstMessage",
+		]);
 	});
 
 	it("非 macOS 跳过权限步；lite 下同样不含登录步", () => {
 		flags.mac = false;
-		expect(getSetupWizardSteps()).toEqual(["languageAppearance", "login", "welcome"]);
+		expect(getSetupWizardSteps()).toEqual([
+			"languageAppearance",
+			"login",
+			"aicentos",
+			"defaultModel",
+			"firstMessage",
+		]);
 		flags.cloud = false;
-		expect(getSetupWizardSteps()).toEqual(["languageAppearance", "welcome"]);
+		expect(getSetupWizardSteps()).toEqual(["languageAppearance", "aicentos", "defaultModel", "firstMessage"]);
 	});
 });

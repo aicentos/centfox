@@ -18,6 +18,7 @@ const BUTTON_CLASS: Record<SidebarUpdatePhase, string> = {
 	downloading: UPDATE_ENTRY_STILL_CLASS,
 	ready: UPDATE_ENTRY_CLASS,
 	error: UPDATE_ENTRY_FAILED_CLASS,
+	plugins: UPDATE_ENTRY_CLASS,
 };
 
 const BACKGROUND_CLASS: Record<SidebarUpdatePhase, string> = {
@@ -25,6 +26,7 @@ const BACKGROUND_CLASS: Record<SidebarUpdatePhase, string> = {
 	downloading: "absolute inset-0 rounded-full bg-primary",
 	ready: "update-entry-glow absolute inset-0 rounded-full bg-primary",
 	error: "absolute inset-0 rounded-full bg-destructive",
+	plugins: "update-entry-glow absolute inset-0 rounded-full bg-primary",
 };
 
 /** 图标沿用上游：有新版本可以装就是同一枚箭头向下，失败态用危险圆圈；下载中交给进度环。 */
@@ -32,6 +34,7 @@ const GLYPH_CLASS: Record<Exclude<SidebarUpdatePhase, "downloading">, string> = 
 	available: "icon-[solar--arrow-down-linear]",
 	ready: "icon-[solar--arrow-down-linear]",
 	error: "icon-[solar--danger-circle-linear]",
+	plugins: "icon-[solar--puzzle-linear]",
 };
 
 const RING_RADIUS = 10;
@@ -63,6 +66,16 @@ export function SidebarUpdateButton(): JSX.Element | null {
 			) : (
 				<span aria-hidden="true" className={`${GLYPH_CLASS[model.phase]} relative size-3.5`} />
 			)}
+			{/* 统一更新中心角标：客户端 + 官方插件待更新总数；读数由 aria-label 承担。 */}
+			{model.badgeCount > 0 ? (
+				<span
+					aria-hidden="true"
+					data-testid="update-badge"
+					className="absolute -right-1 -top-1 z-10 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-destructive px-0.5 text-[9px] font-semibold leading-none text-destructive-foreground"
+				>
+					{model.badgeCount > 99 ? "99+" : model.badgeCount}
+				</span>
+			) : null}
 		</Button>
 	);
 }

@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { updaterRestartDialogOpenAtom, updaterStateAtom } from "@shared/store/atoms";
+import { updateCenterOpenAtom, updaterStateAtom } from "@shared/store/atoms";
 import { act, renderHook } from "@testing-library/react";
 import { useAtomValue, useSetAtom } from "jotai";
 import { describe, expect, it, vi } from "vitest";
@@ -15,7 +15,7 @@ function setup() {
 	return renderHook(() => ({
 		model: useSidebarUpdateButtonModel(),
 		setState: useSetAtom(updaterStateAtom),
-		dialogOpen: useAtomValue(updaterRestartDialogOpenAtom),
+		dialogOpen: useAtomValue(updateCenterOpenAtom),
 	}));
 }
 
@@ -36,7 +36,7 @@ describe("useSidebarUpdateButtonModel", () => {
 		act(() => result.current.setState({ phase: "available", currentVersion: "1.0.0", latestVersion: "1.1.0" }));
 
 		expect(result.current.model?.phase).toBe("available");
-		expect(result.current.model?.label).toBe("update.newVersion");
+		expect(result.current.model?.label).toBe("update.center");
 
 		act(() => result.current.model?.onOpen());
 		expect(result.current.dialogOpen).toBe(true);
@@ -79,7 +79,7 @@ describe("useSidebarUpdateButtonModel", () => {
 		act(() => result.current.setState({ phase: "ready", currentVersion: "1.0.0", latestVersion: "1.1.0" }));
 
 		expect(result.current.model?.phase).toBe("ready");
-		expect(result.current.model?.label).toBe("update.ready");
+		expect(result.current.model?.label).toBe("update.center");
 
 		act(() => result.current.model?.onOpen());
 		expect(result.current.dialogOpen).toBe(true);

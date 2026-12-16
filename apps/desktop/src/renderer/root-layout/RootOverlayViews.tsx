@@ -18,12 +18,16 @@ import { SchedulerToggleApproval } from "../shared/action-approval/scheduler/Sch
 import { SchedulerUpdateApproval } from "../shared/action-approval/scheduler/SchedulerUpdateApproval";
 import { MagpieHandoverDialog } from "../shared/components/MagpieHandoverDialog";
 import { UpdateRestartDialog } from "../shared/components/UpdateRestartDialog";
+import { UpdateCenterDialog } from "../shared/update-center/UpdateCenterDialog";
+import { useUpdateCenterWatcher } from "../shared/update-center/useUpdateCenterWatcher";
 import { Toaster } from "../shared/components/ui/Toaster";
 import { DiagnosticsExportDialog } from "../shared/components/DiagnosticsExportDialog";
 import { ConfirmDialog } from "../shared/components/ui/confirm-dialog";
 import { useThemeComponent } from "@centfox-org/theme-sdk";
 
 export function RootOverlayViews(): JSX.Element {
+	// 统一更新中心角标的插件侧后台检查（客户端侧由 useUpdaterInit 订阅）。
+	useUpdateCenterWatcher();
 	const ThemedConfirmDialog = useThemeComponent("root.confirmDialog", ConfirmDialog);
 	const ThemedFilePreviewDialog = useThemeComponent("root.filePreviewDialog", FilePreviewDialog);
 	const ThemedUpdateRestartDialog = useThemeComponent("root.updateRestartDialog", UpdateRestartDialog);
@@ -57,6 +61,7 @@ export function RootOverlayViews(): JSX.Element {
 			<ThemedConfirmDialog />
 			<ThemedFilePreviewDialog />
 			<ThemedUpdateRestartDialog />
+			<UpdateCenterDialog />
 			<MagpieHandoverDialog />
 			<ThemedDiagnosticsExportDialog />
 			<ThemedGenericActionApproval />

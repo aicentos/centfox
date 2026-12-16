@@ -3043,5 +3043,9 @@
 	"providerTransferErrorUnsupportedVersion": "配置文件版本（{{detail}}）不受支持，请升级 Centfox 后再导入。",
 	"providerTransferErrorNoProviders": "文件里没有可导入的服务商条目。",
 	"providerTransferErrorInvalidEntry": "文件里有条目损坏（{{detail}}），无法导入。",
-	"presetPlaceholderSuperseded": "（已有导入条目）"
+	"presetPlaceholderSuperseded": "（已有导入条目）",
+	"aboutUpdates": "更新中心",
+	"aboutUpdatesDescription": "客户端与官方插件更新汇总",
+	"aboutUpdatesAction": "打开",
+	"aboutUpdatesBadge": "更新中心（{{count}} 项待更新）"
 }

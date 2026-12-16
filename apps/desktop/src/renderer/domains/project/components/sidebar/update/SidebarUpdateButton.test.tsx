@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import type { UpdaterState } from "@preload/api";
-import { updaterRestartDialogOpenAtom, updaterStateAtom } from "@shared/store/atoms";
+import { officialPluginCatalogAtom, updateCenterOpenAtom, updaterStateAtom } from "@shared/store/atoms";
 import { fireEvent, render } from "@testing-library/react";
 import { Provider, createStore } from "jotai";
 import { describe, expect, it, vi } from "vitest";
@@ -47,7 +47,7 @@ describe("SidebarUpdateButton", () => {
 		expect(container.querySelector("svg")).toBeNull();
 
 		fireEvent.click(button as HTMLElement);
-		expect(store.get(updaterRestartDialogOpenAtom)).toBe(true);
+		expect(store.get(updateCenterOpenAtom)).toBe(true);
 	});
 
 	it("下载中把进度环画在同一个图标位上，且不再叠加涟漪", () => {
@@ -87,5 +87,51 @@ describe("SidebarUpdateButton", () => {
 		expect(glyphOf(container)).toContain("icon-[solar--danger-circle-linear]");
 		expect(container.querySelector(".bg-destructive")).not.toBeNull();
 		expect(container.querySelector(".bg-primary")).toBeNull();
+	});
+});
+
+describe("SidebarUpdateButton 统一更新中心角标", () => {
+	it("只有官方插件待更新时也出现入口，角标为插件数，点击打开更新中心", () => {
+		const store = createStore();
+		store.set(updaterStateAtom, { phase: "idle", currentVersion: "1.0.0" });
+		store.set(officialPluginCatalogAtom, {
+			name: "official",
+			updatedAt: null,
+			fetchedFrom: null,
+			stale: false,
+			plugins: [
+				{
+					id: "viewer",
+					name: { zh: "查看器", en: "Viewer" },
+					description: { zh: "", en: "" },
+					category: "viewer",
+					version: "1.0.0",
+					pluginApiVersion: "1",
+					permissions: [],
+					capabilities: { extensions: [], mimeTypes: [], features: [] },
+					latest: {
+						version: "1.1.0",
+						tag: "v1.1.0",
+						status: "stable",
+						releasedAt: null,
+						releaseUrl: "",
+						download: {},
+						sha256: "",
+						size: 0,
+					},
+					versions: [],
+					installedVersion: "1.0.0",
+					updateAvailable: true,
+				},
+			],
+		});
+		const view = render(
+			<Provider store={store}>
+				<SidebarUpdateButton />
+			</Provider>,
+		);
+		expect(view.getByTestId("update-badge").textContent).toBe("1");
+		fireEvent.click(view.container.querySelector("button") as HTMLElement);
+		expect(store.get(updateCenterOpenAtom)).toBe(true);
 	});
 });
