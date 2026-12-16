@@ -32,4 +32,11 @@ describe("Desktop development process build inputs", () => {
 		expect(source).toContain("runWithConcurrency(pending, buildConcurrency, runTask)");
 		expect(source).toContain('spawn("nice", ["-n", "10", "bun", ...args]');
 	});
+
+	it("builds the mobile plugin view host that the main process serves from dist/", () => {
+		const source = readFileSync(new URL("./build-dev-processes.mjs", import.meta.url), "utf8");
+
+		expect(source).toContain('command: ["run", "build:plugin-view-host"]');
+		expect(source).toContain('outputDir: join(desktopRoot, "dist", "plugin-view-host")');
+	});
 });
