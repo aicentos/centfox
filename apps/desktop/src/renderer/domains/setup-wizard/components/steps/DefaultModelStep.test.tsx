@@ -3,6 +3,7 @@
  */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ModelsConfigData } from "@preload/api";
 import { DefaultModelStep } from "./DefaultModelStep";
 
 vi.mock("react-i18next", () => ({
@@ -10,7 +11,7 @@ vi.mock("react-i18next", () => ({
 }));
 
 const set = vi.fn(async () => undefined);
-const get = vi.fn(async () => ({
+const get = vi.fn(async (): Promise<ModelsConfigData> => ({
 	providers: {
 		"aicentos-claude-1": {
 			displayName: "Aicentos Claude",
