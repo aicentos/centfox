@@ -1,6 +1,6 @@
 import {
-	isRecord,
 	type ExternalSessionSource,
+	isRecord,
 	type TransferContentBlock,
 	type TransferMessage,
 } from "../../../shared/session-transfer.js";
@@ -288,7 +288,9 @@ function parseCodex(lines: readonly string[]): ParsedExternalSession {
 		if (payload.type === "function_call_output" || payload.type === "custom_tool_call_output") {
 			const callId = typeof payload.call_id === "string" ? payload.call_id : "";
 			const output =
-				typeof payload.output === "string" ? payload.output : codexContentText(payload.output) || degrade(payload.output);
+				typeof payload.output === "string"
+					? payload.output
+					: codexContentText(payload.output) || degrade(payload.output);
 			messages.push({
 				role: "toolResult",
 				toolCallId: callId,

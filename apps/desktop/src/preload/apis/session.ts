@@ -1,5 +1,6 @@
 import type { IpcRenderer } from "electron";
 import { decodeSessionEvent } from "../../shared/session-event-codec.js";
+import { SESSION_TRANSFER_CHANNELS } from "../../shared/session-transfer.js";
 import type { DesktopApi } from "../api.js";
 import { attachById, onIpcEvent, subscribeById } from "./helper.js";
 import { subscribeSessionSearch } from "./session-search.js";
@@ -222,6 +223,13 @@ export function createSessionApi(ipc: IpcRenderer): Pick<DesktopApi, "session"> 
 				subscribeById(ipc, CHANNELS.VIEWER_SUBSCRIBE, CHANNELS.VIEWER_EVENT, CHANNELS.VIEWER_UNSUBSCRIBE, handler, [
 					path,
 				]),
+			scanExternalSessions: () => ipc.invoke(SESSION_TRANSFER_CHANNELS.scanExternal),
+			previewExternalSession: (source, sourcePath) =>
+				ipc.invoke(SESSION_TRANSFER_CHANNELS.previewExternal, source, sourcePath),
+			importExternalSessions: (items) => ipc.invoke(SESSION_TRANSFER_CHANNELS.importExternal, [...items]),
+			exportSession: (sessionPath, format) =>
+				ipc.invoke(SESSION_TRANSFER_CHANNELS.exportSession, sessionPath, format),
+			importSessionFile: () => ipc.invoke(SESSION_TRANSFER_CHANNELS.importSessionFile),
 		},
 	};
 }

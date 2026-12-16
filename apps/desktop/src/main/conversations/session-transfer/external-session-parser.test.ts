@@ -120,7 +120,11 @@ describe("parseExternalSessionLines claude-code", () => {
 		expect(parsed.title).toBe("修复登录 bug");
 		expect(parsed.messages).toHaveLength(3);
 		expect(parsed.messages[0]).toMatchObject({ role: "user", content: "登录页报错，帮我看看" });
-		expect(parsed.messages[1]).toMatchObject({ role: "assistant", model: "claude-sonnet-4-5", stopReason: "toolUse" });
+		expect(parsed.messages[1]).toMatchObject({
+			role: "assistant",
+			model: "claude-sonnet-4-5",
+			stopReason: "toolUse",
+		});
 		const assistant = parsed.messages[1];
 		if (assistant.role === "assistant") {
 			expect(assistant.content.map((b) => b.type)).toEqual(["thinking", "text", "toolCall"]);

@@ -1,4 +1,4 @@
-import { open, readdir, realpath, stat } from "node:fs/promises";
+import { type Dirent, open, readdir, realpath, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, isAbsolute, join, relative, resolve } from "node:path";
 import type { ExternalSessionMeta, ExternalSessionSource } from "../../../shared/session-transfer.js";
@@ -67,7 +67,7 @@ async function collectJsonlFiles(root: string): Promise<string[]> {
 	const files: string[] = [];
 	async function walk(dir: string): Promise<void> {
 		if (files.length >= MAX_FILES_PER_SOURCE) return;
-		let entries;
+		let entries: Dirent[];
 		try {
 			entries = await readdir(dir, { withFileTypes: true });
 		} catch {
@@ -96,8 +96,7 @@ async function readMeta(
 	const sourceSessionId = extracted.sourceSessionId ?? basename(filePath).replace(/\.jsonl$/i, "");
 	// 头部样本估算总消息数：样本覆盖全文件时即为精确值。
 	const ratio = headBytes > 0 ? Math.min(1, headBytes / info.size) : 1;
-	const messageCount =
-		ratio >= 1 ? extracted.sampledMessageCount : Math.round(extracted.sampledMessageCount / ratio);
+	const messageCount = ratio >= 1 ? extracted.sampledMessageCount : Math.round(extracted.sampledMessageCount / ratio);
 	if (messageCount === 0 && extracted.sampledMessageCount === 0) return undefined;
 	const id = `${source}:${sourceSessionId}`;
 	return {
@@ -133,7 +132,10 @@ async function readHeadTailLines(
 			await handle.read(tailBuffer, 0, tailLength, size - tailLength);
 			const tailText = tailBuffer.toString("utf8");
 			// 尾部第一行大概率被截断，丢弃。
-			tailLines = tailText.split("\n").slice(1).filter((line) => line.trim());
+			tailLines = tailText
+				.split("\n")
+				.slice(1)
+				.filter((line) => line.trim());
 		}
 		return { headLines, tailLines, headBytes: headLength };
 	} finally {
