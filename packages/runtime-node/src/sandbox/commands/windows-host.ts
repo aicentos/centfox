@@ -1,11 +1,16 @@
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { copyFile, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join, resolve as resolvePath } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ForegroundCommandOperations } from "@centfox/runtime-tools";
-import { classifyNodeShell, getNodeShellCommandPrefix, prependCommandPrefixes } from "../../coding/host/node-shell.js";
+import {
+	classifyNodeShell,
+	findExecutableOnPath,
+	getNodeShellCommandPrefix,
+	prependCommandPrefixes,
+} from "../../coding/host/node-shell.js";
 import { getSandboxShellGrant } from "../sandbox-permissions.js";
 import type { NodeSandboxEnvironment, NodeSandboxShell } from "./contracts.js";
 import { buildWindowsSandboxPolicy } from "./windows-policy.js";
@@ -127,24 +132,13 @@ function resolveWindowsShellCommand(resolveShell?: () => NodeSandboxShell): { co
 		return { command: resolved.executable, args: [...resolved.args] };
 	}
 
-	const findOnPath = (binary: string): string | undefined => {
-		try {
-			const result = spawnSync("where", [binary], { encoding: "utf-8", timeout: 5000 });
-			if (result.status !== 0 || !result.stdout) return undefined;
-			const candidate = result.stdout.trim().split(/\r?\n/)[0];
-			return typeof candidate === "string" && candidate.length > 0 && existsSync(candidate) ? candidate : undefined;
-		} catch {
-			return undefined;
-		}
-	};
-
-	const pwshPath = findOnPath("pwsh.exe");
+	const pwshPath = findExecutableOnPath("pwsh.exe", "win32");
 	if (pwshPath) return { command: pwshPath, args: ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command"] };
-	const powershellPath = findOnPath("powershell.exe");
+	const powershellPath = findExecutableOnPath("powershell.exe", "win32");
 	if (powershellPath) {
 		return { command: powershellPath, args: ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command"] };
 	}
-	return { command: findOnPath("cmd.exe") ?? "cmd.exe", args: ["/d", "/s", "/c"] };
+	return { command: findExecutableOnPath("cmd.exe", "win32") ?? "cmd.exe", args: ["/d", "/s", "/c"] };
 }
 
 /**
@@ -169,7 +163,7 @@ export function createWindowsSandboxCommandOperations(
 		exec: (command, cwd, { onData, signal, timeout, env }) =>
 			new Promise<{ exitCode: number | null }>((resolve, reject) => {
 				void (async () => {
-					const tempRoot = await mkdtemp(join(tmpdir(), "centfox-windows-sandbox-"));
+					const tempRoot = await mkdtemp(join(tmpdir(), "astravia-windows-sandbox-"));
 					await mkdir(join(tempRoot, "home"), { recursive: true });
 					const centfoxShimDir = await createCentfoxCliShim(tempRoot, env);
 					const shellCommand = resolveWindowsShellCommand(resolveShell);
