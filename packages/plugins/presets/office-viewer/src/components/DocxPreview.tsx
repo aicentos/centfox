@@ -1,7 +1,7 @@
 import { type PluginFilePreviewProps, useTranslation } from "@centfox-org/plugin-sdk";
 import { useCallback, useEffect, useRef, useState, type JSX } from "react";
 import { fetchFileBytes } from "../utils/file";
-import { PreviewToolbar } from "./PreviewToolbar";
+import { PreviewToolbar, ToolbarSeparator } from "./PreviewToolbar";
 import { ErrorState, LoadingState, type LoadState } from "./PreviewState";
 import { ToolbarButton } from "./ToolbarButton";
 
@@ -106,17 +106,11 @@ export function DocxPreview({ file }: PluginFilePreviewProps): JSX.Element {
 					</div>
 				)}
 			</div>
-			<PreviewToolbar>
+			<PreviewToolbar ariaLabel={t("toolbar.label")}>
 				<ToolbarButton label="−" disabled={zoom <= MIN_ZOOM} onClick={() => adjustZoom(-ZOOM_STEP)} />
-				<button
-					type="button"
-					className="min-w-14 text-center text-[12px] tabular-nums text-[var(--muted-foreground)]"
-					onClick={fitToWidth}
-				>
-					{Math.round(zoom * 100)}%
-				</button>
+				<ToolbarButton label={`${Math.round(zoom * 100)}%`} onClick={fitToWidth} />
 				<ToolbarButton label="+" disabled={zoom >= MAX_ZOOM} onClick={() => adjustZoom(ZOOM_STEP)} />
-				<div className="mx-1 h-4 w-px bg-[var(--border)]" />
+				<ToolbarSeparator />
 				<ToolbarButton label={t("toolbar.fitWidth")} onClick={fitToWidth} />
 			</PreviewToolbar>
 		</div>

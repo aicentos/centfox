@@ -1,63 +1,30 @@
-import type { OfficialPluginCatalog, OfficialPluginEntry } from "@preload/api";
 import { Button, Switch } from "@centfox-org/ui";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-
-/** 官方源开关与推荐条共用的 localStorage 约定（见 file-preview/preview-registry）。 */
-const ENABLED_KEY = "centfox.officialPluginSource.enabled";
+import {
+	isOfficialPluginSourceEnabled,
+	OFFICIAL_PLUGIN_SOURCE_ENABLED_KEY,
+	useOfficialPlugins,
+} from "../hooks/useOfficialPlugins";
 
 /**
  * 官方可选插件源（centfox-plugins）区块：启停、已装/最新版本、
- * 一键更新与历史版本回滚。数据来自主进程三渠道 catalog（jsDelivr/raw/GitHub API）。
+ * 一键更新与历史版本回滚。数据与安装逻辑与首页专区共用 useOfficialPlugins
+ * （主进程三渠道 catalog，jsDelivr/raw/GitHub API）。
  */
 export function OfficialPluginSourceSection(): JSX.Element {
 	const { t, i18n } = useTranslation(["abilities", "common"]);
 	const zh = i18n?.language?.startsWith("zh") ?? true;
-	const [enabled, setEnabled] = useState(() => {
-		try {
-			return localStorage.getItem(ENABLED_KEY) !== "false";
-		} catch {
-			return true;
-		}
-	});
-	const [catalog, setCatalog] = useState<OfficialPluginCatalog | null>(null);
-	const [loadFailed, setLoadFailed] = useState(false);
-	const [busyId, setBusyId] = useState<string | null>(null);
+	const [enabled, setEnabled] = useState(isOfficialPluginSourceEnabled);
 	const [checking, setChecking] = useState(false);
 	const [updatingAll, setUpdatingAll] = useState(false);
 	const [rollbackVersion, setRollbackVersion] = useState<Record<string, string>>({});
-
-	const load = useCallback(async (force = false) => {
-		try {
-			setCatalog(await window.centfox.abilities.listOfficialPlugins(force));
-			setLoadFailed(false);
-		} catch {
-			setLoadFailed(true);
-		}
-	}, []);
-
-	// 先展示缓存目录，后台强制刷新，避免打开弹窗等网络。
-	useEffect(() => {
-		if (!enabled) return;
-		let cancelled = false;
-		void (async () => {
-			try {
-				const cached = await window.centfox.abilities.listOfficialPlugins(false, true);
-				if (!cancelled && cached.plugins.length > 0) setCatalog(cached);
-			} catch {
-				// 无缓存时直接走后台刷新。
-			}
-			if (!cancelled) await load(true);
-		})();
-		return () => {
-			cancelled = true;
-		};
-	}, [enabled, load]);
+	const { catalog, loadFailed, busyId, reload, install, updateAll, updatable } = useOfficialPlugins(enabled);
 
 	const checkUpdates = async () => {
 		setChecking(true);
 		try {
-			await load(true);
+			await reload();
 		} finally {
 			setChecking(false);
 		}
@@ -66,45 +33,17 @@ export function OfficialPluginSourceSection(): JSX.Element {
 	const toggle = (next: boolean) => {
 		setEnabled(next);
 		try {
-			localStorage.setItem(ENABLED_KEY, String(next));
+			localStorage.setItem(OFFICIAL_PLUGIN_SOURCE_ENABLED_KEY, String(next));
 		} catch {
 			// 持久化失败不阻塞本次启停。
 		}
 	};
 
-	const installOne = async (plugin: OfficialPluginEntry, version?: string) => {
-		await window.centfox.abilities.installOfficialPlugin(plugin.id, version);
-		await window.centfox.plugins.grantPermissions(plugin.id, plugin.permissions);
-		await window.centfox.plugins.setEnabled(plugin.id, true);
-		await window.centfox.plugins.reload(plugin.id);
-	};
-
-	const install = async (plugin: OfficialPluginEntry, version?: string) => {
-		setBusyId(plugin.id);
-		try {
-			await installOne(plugin, version);
-			await load(true);
-		} catch {
-			setLoadFailed(true);
-		} finally {
-			setBusyId(null);
-		}
-	};
-
-	const updatable = catalog?.plugins.filter((plugin) => plugin.updateAvailable) ?? [];
-
-	const updateAll = async () => {
+	const runUpdateAll = async () => {
 		setUpdatingAll(true);
 		try {
-			for (const plugin of updatable) {
-				setBusyId(plugin.id);
-				await installOne(plugin);
-			}
-			await load(true);
-		} catch {
-			setLoadFailed(true);
+			await updateAll();
 		} finally {
-			setBusyId(null);
 			setUpdatingAll(false);
 		}
 	};
@@ -130,7 +69,7 @@ export function OfficialPluginSourceSection(): JSX.Element {
 					</Button>
 				) : null}
 				{enabled && updatable.length > 1 ? (
-					<Button type="button" size="sm" disabled={updatingAll || checking} onClick={() => void updateAll()}>
+					<Button type="button" size="sm" disabled={updatingAll || checking} onClick={() => void runUpdateAll()}>
 						{t("abilities:sources.official.updateAll", { count: updatable.length })}
 					</Button>
 				) : null}

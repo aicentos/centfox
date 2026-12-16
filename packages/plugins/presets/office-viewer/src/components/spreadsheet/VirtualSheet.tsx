@@ -1,6 +1,10 @@
 import type { PluginFilePreviewHost } from "@centfox-org/plugin-sdk";
-import { useTranslation } from "@centfox-org/plugin-sdk";
-import { Button } from "@centfox-org/ui";
+import {
+	PluginPreviewToolbar,
+	PluginPreviewToolbarButton,
+	PluginPreviewToolbarLabel,
+	useTranslation,
+} from "@centfox-org/plugin-sdk";
 import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from "react";
 import { OVERSCAN } from "./constants";
 import {
@@ -130,31 +134,24 @@ export function VirtualSheet({
 				</div>
 			</div>
 			{selection && host?.sendToAgent && (
-				<div className="absolute bottom-[12px] left-[12px] z-40 flex items-center gap-[8px] rounded-full border border-[var(--border)] bg-[var(--background)] px-[12px] py-[6px] shadow-lg">
-					<span className="text-[12px] font-medium text-[var(--foreground)] tabular-nums">
+				<PluginPreviewToolbar
+					ariaLabel={t("toolbar.label")}
+					style={{ left: 12, transform: "none", zIndex: 40 }}
+				>
+					<PluginPreviewToolbarLabel>
 						{sheet.name}!{cellRangeLabel(selection)}
-					</span>
-					<Button type="button" variant="secondary" size="xs" onClick={sendSelection}>
-						{t("spreadsheet.sendSelection")}
-					</Button>
-					<Button
-						type="button"
-						variant="ghost"
-						size="xs"
+					</PluginPreviewToolbarLabel>
+					<PluginPreviewToolbarButton label={t("spreadsheet.sendSelection")} onClick={sendSelection} />
+					<PluginPreviewToolbarButton
+						label={t("spreadsheet.clearSelection")}
 						onClick={() => {
 							setSelection(null);
 							anchorRef.current = null;
 							setSent(false);
 						}}
-					>
-						{t("spreadsheet.clearSelection")}
-					</Button>
-					{sent && (
-						<span className="text-[11px] text-[var(--muted-foreground)]">
-							{t("spreadsheet.sent")}
-						</span>
-					)}
-				</div>
+					/>
+					{sent && <PluginPreviewToolbarLabel>{t("spreadsheet.sent")}</PluginPreviewToolbarLabel>}
+				</PluginPreviewToolbar>
 			)}
 		</div>
 	);

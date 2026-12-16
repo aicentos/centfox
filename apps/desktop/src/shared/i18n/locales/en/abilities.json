@@ -590,7 +590,14 @@
 			"checking": "Checking…",
 			"updateAll": "Update all ({{count}})",
 			"updateBadge": "{{count}} updates",
-			"newVersion": "v{{version}} available"
+			"newVersion": "v{{version}} available",
+			"showcaseTitle": "Official plugins",
+			"showcaseDescription": "Maintained by Centfox · SHA-256 verified before install",
+			"badge": "Official",
+			"formats": "Supported formats",
+			"installing": "Installing…",
+			"installedBadge": "Installed",
+			"retry": "Retry"
 		}
 	}
 }

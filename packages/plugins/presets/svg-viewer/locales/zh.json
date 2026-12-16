@@ -12,5 +12,6 @@
 	"action.sendRegion": "发送框选区域给 Agent",
 	"action.clearRegion": "清除框选",
 	"action.regionSent": "已发送",
-	"action.sendSelection": "发送选区（{{count}} 字）给 Agent"
+	"action.sendSelection": "发送选区（{{count}} 字）给 Agent",
+	"toolbar.label": "预览工具栏"
 }

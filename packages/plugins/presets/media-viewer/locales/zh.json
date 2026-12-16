@@ -29,5 +29,6 @@
 	"image.selectRegion": "框选区域",
 	"image.sendRegion": "发送框选区域给 Agent",
 	"image.clearRegion": "清除框选",
-	"image.regionSent": "已发送"
+	"image.regionSent": "已发送",
+	"toolbar.label": "预览工具栏"
 }

@@ -485,6 +485,19 @@ export {
 	useSidebarState,
 } from "./hooks.js";
 
+// Shared floating glass toolbar for file-preview plugins (office/data/media/svg/model3d)
+export type {
+	PluginPreviewToolbarButtonProps,
+	PluginPreviewToolbarLabelProps,
+	PluginPreviewToolbarProps,
+} from "./preview-toolbar.js";
+export {
+	PluginPreviewToolbar,
+	PluginPreviewToolbarButton,
+	PluginPreviewToolbarLabel,
+	PluginPreviewToolbarSeparator,
+} from "./preview-toolbar.js";
+
 // Host-rendered model picker (same component as the chat input bar)
 export type { PluginModelPickerProps, PluginModelPickerReasoning } from "./model-picker.js";
 export { ModelPicker } from "./model-picker.js";

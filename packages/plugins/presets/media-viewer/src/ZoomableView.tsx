@@ -12,7 +12,7 @@ import {
 	viewportRectToImageRegion,
 } from "./agent-context";
 import { getRegisterShortcutScope } from "./plugin-ui";
-import { PreviewToolbar } from "./PreviewToolbar";
+import { PreviewToolbar, ToolbarSeparator } from "./PreviewToolbar";
 import { ToolbarButton } from "./ToolbarButton";
 import { cn } from "./utils";
 import {
@@ -391,28 +391,21 @@ export function ZoomableView({ naturalSize, children, host }: ZoomableViewProps)
 				})()}
 			</div>
 
-			<PreviewToolbar>
+			<PreviewToolbar ariaLabel={t("toolbar.label")}>
 				<ToolbarButton
 					icon="icon-[mdi--magnify-minus-outline]"
 					title={t("zoom.out")}
 					onClick={zoomOut}
 					disabled={scale <= MIN_SCALE}
 				/>
-				<button
-					type="button"
-					onClick={applyFit}
-					title={t("zoom.reset")}
-					className="min-w-12 rounded-full px-1.5 text-center text-[12px] tabular-nums text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
-				>
-					{pct}%
-				</button>
+				<ToolbarButton label={`${pct}%`} title={t("zoom.reset")} onClick={applyFit} />
 				<ToolbarButton
 					icon="icon-[mdi--magnify-plus-outline]"
 					title={t("zoom.in")}
 					onClick={zoomIn}
 					disabled={scale >= MAX_SCALE}
 				/>
-				<div className="mx-0.5 h-4 w-px bg-[var(--border)]" />
+				<ToolbarSeparator />
 				<ToolbarButton
 					icon={isFullscreen ? "icon-[mdi--fullscreen-exit]" : "icon-[mdi--fullscreen]"}
 					title={isFullscreen ? t("fullscreen.exit") : t("fullscreen.enter")}
@@ -420,9 +413,10 @@ export function ZoomableView({ naturalSize, children, host }: ZoomableViewProps)
 				/>
 				{host?.sendToAgent && (
 					<>
-						<div className="mx-0.5 h-4 w-px bg-[var(--border)]" />
+						<ToolbarSeparator />
 						<ToolbarButton
 							icon="icon-[mdi--crop]"
+							active={selectMode}
 							title={t("image.selectRegion")}
 							onClick={() => {
 								const next = !selectMode;
@@ -454,7 +448,7 @@ export function ZoomableView({ naturalSize, children, host }: ZoomableViewProps)
 				)}
 				{!autoFit && (
 					<>
-						<div className="mx-0.5 h-4 w-px bg-[var(--border)]" />
+						<ToolbarSeparator />
 						<ToolbarButton
 							icon="icon-[mdi--fit-to-page-outline]"
 							title={t("view.resetTitle")}

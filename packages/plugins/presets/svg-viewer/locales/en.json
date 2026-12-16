@@ -12,5 +12,6 @@
 	"action.sendRegion": "Send region to Agent",
 	"action.clearRegion": "Clear region",
 	"action.regionSent": "Sent",
-	"action.sendSelection": "Send selection ({{count}} chars) to Agent"
+	"action.sendSelection": "Send selection ({{count}} chars) to Agent",
+	"toolbar.label": "Preview toolbar"
 }
