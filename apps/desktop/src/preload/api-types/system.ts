@@ -68,15 +68,13 @@ export interface DesktopWindowApi {
 	 * 非 mac 平台没有菜单栏，缩放快捷键只能走这里。
 	 */
 	zoom(direction: "in" | "out" | "reset"): Promise<number>;
+	/** 同步原生窗口底色，避免拖拽调整大小时新露出的边缘出现黑/白条。 */
+	setBackgroundColor(color: string): Promise<void>;
 }
 
 export interface DesktopSettingsApi {
 	getServerUrl(): Promise<string>;
 	getSiteUrl(): Promise<string>;
-	getServerToken(): Promise<string | undefined>;
-	setServerToken(token: string | undefined): Promise<void>;
-	getServerRefreshToken(): Promise<string | undefined>;
-	setServerRefreshToken(token: string | undefined): Promise<void>;
 	getModelTransport(): Promise<Transport>;
 	setModelTransport(transport: Transport): Promise<Transport>;
 }
