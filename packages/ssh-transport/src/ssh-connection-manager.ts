@@ -23,6 +23,13 @@ export interface SshConnectionManagerOptions {
 	 * 要在 loopback 上先监听出一个端口才能写出地址。
 	 */
 	readonly resolveEnv?: (hostId: string) => Promise<Readonly<Record<string, string>> | undefined>;
+	/**
+	 * 每条命令 spawn 之前再取一份增量环境变量。
+	 *
+	 * askpass 的轮次标识要求「每次 ssh 启动时都不一样」，静态的 {@link resolveEnv} 给不了。
+	 * Windows 上尤其需要：askpass 入口中间隔着 `cmd.exe`，拿不到 ssh 的进程号。
+	 */
+	readonly resolveNextEnv?: (hostId: string) => Readonly<Record<string, string>> | undefined;
 	/** 远端 helper 的部署方式，透传给每条连接。不给就始终走 `ssh exec`。 */
 	readonly helper?: SshConnectionOptions["helper"];
 	/** 诊断钩子，透传给每条连接。见 {@link SshConnectionOptions.onTrace}。 */
@@ -74,6 +81,7 @@ export class SshConnectionManager {
 							? undefined
 							: buildControlPath(this.options.controlDirectory, hostId),
 					env: await this.options.resolveEnv?.(hostId),
+					nextEnv: this.options.resolveNextEnv ? () => this.options.resolveNextEnv?.(hostId) : undefined,
 					onTrace: this.options.onTrace,
 					helper: this.options.helper,
 					onReachabilityChanged,

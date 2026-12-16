@@ -73,8 +73,8 @@ export interface SshAskpassEnvironment {
  * askpass；老版本不认这个变量，只在 `DISPLAY` 非空时才用 askpass，所以在缺省时补一个。
  *
  * Windows 上不补 `DISPLAY`：Windows 版 OpenSSH 不认它，而且它会被原样透传给远端命令的
- * 环境（ADR-0124 要求本机环境变量不透传远端）。Windows 的 askpass 入口是
- * `apps/ssh-askpass` 编译的真 `.exe`，见 desktop 的 `askpass-binary`。
+ * 环境（设计记录 0124 要求本机环境变量不透传远端）。Windows 的 askpass 入口换成 `.cmd`，
+ * 见 desktop 的 `askpass-assets`。
  */
 export function buildAskpassEnvironment(
 	scriptPath: string,
@@ -97,7 +97,7 @@ export function buildAskpassEnvironment(
  * `ssh_askpass: posix_spawnp: Unknown error`，接着照常重试三次密码。用户看到的是
  * 「连接失败 + 一串看不懂的输出」，而原因其实很确定：`SSH_ASKPASS` 指向的东西起不来。
  * error 193 是 `ERROR_BAD_EXE_FORMAT`——典型是它指向了一个 shell 脚本（Windows 上
- * CreateProcess 不认）。error 2 是文件不存在，多见于 askpass exe 没随包分发。
+ * CreateProcess 不认）。error 2 是文件不存在，多见于没被构建出来的转发器。
  *
  * 只有真的出现 ssh 自己报的 askpass 行时才返回，绝不往无关的 stderr 上贴猜测。
  */
