@@ -1,12 +1,10 @@
 import { StorageSettingsView } from "@centfox-org/theme-ui/settings";
 import { SessionTransferSection } from "./SessionTransferSection";
 import { useStorageSettingsModel } from "./useStorageSettingsModel";
+import { useSettingsPageHeader } from "./useSettingsPageHeader";
 
 export function StorageSettings(): JSX.Element {
-	return (
-		<div className="space-y-4">
-			<StorageSettingsView {...useStorageSettingsModel()} />
-			<SessionTransferSection />
-		</div>
-	);
+	const model = useStorageSettingsModel();
+	useSettingsPageHeader({ title: model.labels.title, description: model.labels.description });
+	return <StorageSettingsView {...model} />;
 }
