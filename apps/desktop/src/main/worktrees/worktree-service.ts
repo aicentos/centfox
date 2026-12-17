@@ -39,6 +39,7 @@ import {
 	suggestBranchName,
 	uniqueBranchName,
 } from "./worktree-model.js";
+import { snapshotWorktree } from "./worktree-snapshots.js";
 import {
 	appliedRecordOf,
 	approvedSetupHash,
@@ -377,13 +378,16 @@ export async function describeSessionWorktree(sessionCwd: string): Promise<Sessi
  * Remove a linked worktree, Centfox's or one made elsewhere; never a repository's main
  * checkout, nor the worktree a project directory sits in (`projectCwd`). Its branch
  * goes too only when Centfox made it and nothing would be lost (`dropCentfoxBranch`);
- * the branch of a worktree made elsewhere always stays.
+ * the branch of a worktree made elsewhere always stays. With `snapshot`, a worktree
+ * Centfox made is kept as a snapshot first, so its sessions can bring it back; when
+ * that fails nothing is removed.
  */
 export async function removeWorktree(
 	worktreePath: string,
 	force: boolean,
 	projectCwd?: string,
-): Promise<{ branchDeleted: boolean }> {
+	snapshot = false,
+): Promise<{ branchDeleted: boolean; snapshot: boolean }> {
 	const path = real(worktreePath);
 	const checkout = await locate(path);
 	if (!checkout || checkout.toplevel !== path || checkout.toplevel === checkout.main) {
@@ -394,15 +398,17 @@ export async function removeWorktree(
 	}
 	// Asked before the worktree goes: the check snapshots it.
 	const applied = await appliedStateOf(path);
+	const created = createdWorktree(path);
+	const kept = snapshot && isInside(managedRoot(), path);
+	if (kept) await snapshotWorktree(path, created);
 	if (force) await discardWorktree(checkout.main, path);
 	else await gitOk(checkout.main, ["worktree", "remove", path]);
-	const created = createdWorktree(path);
 	const branchDeleted = created
 		? await dropCentfoxBranch(checkout.main, created, applied?.current === true && applied.unresolved === 0)
 		: false;
 	forgetWorktree(path);
 	notifyChanged();
-	return { branchDeleted };
+	return { branchDeleted, snapshot: kept };
 }
 
 const log = getAppLogger("worktrees");
