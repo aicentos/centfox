@@ -1,6 +1,7 @@
 import type { ModelsConfigData } from "@preload/api";
 import { localModelsConfigAtom, remoteProvidersAtom } from "@shared/store/atoms";
 import { modelCatalog } from "@shared/store/model-catalog";
+import { isAvailableChatModel } from "@shared/store/new-chat-model";
 import { useAtomValue } from "jotai";
 import { useCallback, useEffect, useMemo } from "react";
 
@@ -134,9 +135,7 @@ export function useModelOptions(): UseModelOptionsResult {
 	// 默认模型只在当前目录可选时才允许被自动应用；所属服务商被暂停时也不再算默认，
 	// 否则新会话会挑一个已经关掉的提供方。
 	const defaultModel = config?.defaultModel;
-	const defaultProviderId = defaultModel ? defaultModel.slice(0, Math.max(0, defaultModel.indexOf("/"))) : "";
-	const defaultProvider = defaultProviderId ? config?.providers[defaultProviderId] : undefined;
-	const defaultKey = defaultProvider?.disabled ? undefined : options.find(({ key }) => key === defaultModel)?.key;
+	const defaultKey = config && defaultModel && isAvailableChatModel(config, defaultModel) ? defaultModel : undefined;
 
 	return { options, grouped, defaultKey, iconFor, labelFor };
 }

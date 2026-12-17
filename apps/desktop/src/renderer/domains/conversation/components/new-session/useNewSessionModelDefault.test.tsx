@@ -13,7 +13,7 @@ vi.mock("@shared/store/atoms", async () => {
 	return {
 		activeSessionAtom: atom(null),
 		selectedModelAtom: atom<string | null>(null),
-		SELECTED_MODEL_STORAGE_KEY: "vetta-selected-model",
+		SELECTED_MODEL_STORAGE_KEY: "centfox-selected-model",
 	};
 });
 vi.mock("@shared/store/toast-atoms", () => ({ showToast: vi.fn() }));

@@ -11,7 +11,19 @@ import { reasoningByModelAtom } from "@shared/store/atoms";
 import type { ModelsSettingsModel } from "./useModelsSettingsModel";
 
 vi.mock("react-i18next", () => ({
-	useTranslation: () => ({ t: (key: string) => key, i18n: { exists: () => true } }),
+	useTranslation: () => ({
+		t: (key: string, params?: { model?: string }) => (params?.model ? `${key}:${params.model}` : key),
+		i18n: { exists: () => true },
+	}),
+}));
+vi.mock("@centfox-org/theme-ui/settings", () => ({
+	SettingSection: ({ children }: { children: React.ReactNode }) => <section>{children}</section>,
+	SettingRow: ({ children, description }: { children: React.ReactNode; description: string }) => (
+		<div>
+			{description}
+			{children}
+		</div>
+	),
 }));
 
 // 宿主渲染的 ModelSelect 在测试里换成两个按钮：一个改模型，一个改思考档位。
@@ -115,4 +127,19 @@ describe("默认模型选择器", () => {
 		);
 		expect(onChangeDefaultModel).toHaveBeenCalledWith("aicentos/claude-fable-5.1");
 	}, 20_000);
+
+	it("previews the recently used catalog model when no conversation is open", async () => {
+		const { SELECTED_MODEL_STORAGE_KEY } = await import("@shared/store/atoms");
+		localStorage.setItem(SELECTED_MODEL_STORAGE_KEY, "local/second");
+		try {
+			const model = {
+				config: { providers: { local: { models: [{ id: "first" }, { id: "second" }] } } },
+				onChangeDefaultModel: vi.fn(),
+			} as unknown as ModelsSettingsModel;
+			render(<ModelsDefaultModelSection model={model} />);
+			expect(screen.getByText("defaultModelSection.followingModel:local/second")).toBeDefined();
+		} finally {
+			localStorage.removeItem(SELECTED_MODEL_STORAGE_KEY);
+		}
+	});
 });
