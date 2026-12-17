@@ -8,7 +8,8 @@ export type DesktopSessionCreationStage =
 	| "resolve-config"
 	| "runtime-create"
 	| "record-agent-mode"
-	| "record-agent-binding";
+	| "record-agent-binding"
+	| "record-swarm";
 
 interface SessionCreationTraceLogger {
 	info(message: string, fields: Record<string, unknown>): void;

@@ -1,12 +1,31 @@
 import { existsSync } from "node:fs";
 import { CENTFOX_CLI_GUIDANCE } from "@centfox/coding-agent/cli-guidance";
 import { createCodingAgentRuntimeSessionSelection } from "@centfox/coding-agent/composition";
-import type { AgentConfigurationSelection, ConversationScenario } from "@centfox/coding-agent/profile";
+import type {
+	AgentConfigurationSelection,
+	ConversationScenario,
+	SwarmSessionSettings,
+} from "@centfox/coding-agent/profile";
 import type {
 	CodingAgentPinnedModelContextBinder,
 	CodingAgentRuntimeToolRegistration,
 } from "@centfox/coding-agent/runtime";
 import type { SessionConfig } from "@centfox/runtime-core";
+=======
+import { CENTFOX_CLI_GUIDANCE } from "@centfox/coding-agent/cli-guidance";
+import { createCodingAgentRuntimeSessionSelection } from "@centfox/coding-agent/composition";
+import type {
+	AgentConfigurationSelection,
+	ConversationScenario,
+	SwarmSessionSettings,
+} from "@centfox/coding-agent/profile";
+import type {
+	CodingAgentPinnedModelContextBinder,
+	CodingAgentRuntimeToolRegistration,
+} from "@centfox/coding-agent/runtime";
+import type { SessionConfig } from "@centfox/runtime-core";
+import { normalizeSwarmSettings } from "../../shared/swarm-settings.js";
+>>>>>>> fa2dcf67e8 (feat(desktop): 用户对话按创建时的 Swarm 开关带上蜂群设置)
 import { WORKTREE_REMOVED_ERROR } from "../../shared/worktrees-ipc.js";
 import type { DesktopConfig } from "../config/desktop-config-store.js";
 import { allowProjectRoot, readDesktopConfig } from "../ipc/fs.js";
@@ -19,6 +38,7 @@ import {
 	readSessionCwdFromHeader,
 	resolveSessionDirForCwd,
 } from "./session-paths.js";
+import { readSessionSwarm } from "./session-swarm-store.js";
 
 /** automation：定时自动化在无人值守时发起的会话/轮次。 */
 export type DesktopConversationSource = "interactive" | "debug" | "automation";
@@ -50,6 +70,12 @@ export interface DesktopCodingAgentSessionConfig extends SessionConfig {
 	readonly sessionRuntimeTools?: readonly CodingAgentRuntimeToolRegistration[];
 	readonly bindPinnedModelContext?: CodingAgentPinnedModelContextBinder;
 	readonly promptCacheKey?: string;
+	/**
+	 * A user conversation that may run a swarm. A new one follows `experimental.swarm`; a resumed one
+	 * keeps what it was created with (session-swarm-store), so the switch only reaches new sessions.
+	 * Other callers (Team members, internal ledgers) leave it unset and never get the swarm.
+	 */
+	readonly offerSwarm?: boolean;
 }
 
 export interface ResolvedDesktopSessionConfig {
@@ -59,6 +85,8 @@ export interface ResolvedDesktopSessionConfig {
 	includeAgentSkills: boolean;
 	/** 本会话固化的工作模式；创建后由调用方落盘，会话内不可变。 */
 	agentMode: DesktopAgentMode;
+	/** Swarm settings for this session; set means the caller records it after creation (recordSessionSwarm). */
+	swarm: SwarmSessionSettings | undefined;
 }
 
 /**
@@ -74,6 +102,17 @@ async function resolveSessionAgentMode(
 ): Promise<DesktopAgentMode> {
 	if (!existingSessionPath) return defaultAgentMode;
 	return (await readSessionAgentMode(existingSessionPath)) ?? LEGACY_SESSION_AGENT_MODE;
+}
+
+async function resolveSessionSwarm(
+	config: DesktopCodingAgentSessionConfig | undefined,
+	desktopConfig: Awaited<ReturnType<typeof readDesktopConfig>>,
+): Promise<SwarmSessionSettings | undefined> {
+	if (config?.offerSwarm !== true) return undefined;
+	const enabled = config.sessionPath
+		? await readSessionSwarm(config.sessionPath)
+		: desktopConfig.experimental?.swarm === true;
+	return enabled ? normalizeSwarmSettings(desktopConfig.swarm) : undefined;
 }
 
 export async function resolveDesktopSessionConfig(
@@ -127,6 +166,7 @@ export async function resolveDesktopSessionConfig(
 		config?.sessionPath,
 		config?.agentMode ?? desktopConfig.defaultAgentMode ?? "work",
 	);
+	const swarm = await resolveSessionSwarm(config, desktopConfig);
 	const {
 		scenario: _scenario,
 		agentMode: _agentMode,
@@ -142,6 +182,7 @@ export async function resolveDesktopSessionConfig(
 		promptCacheKey: _promptCacheKey,
 		agentConfiguration: _agentConfiguration,
 		sessionRuntimeTools: _sessionRuntimeTools,
+		offerSwarm: _offerSwarm,
 		...runtimeConfig
 	} = config ?? {};
 	return {
@@ -158,6 +199,7 @@ export async function resolveDesktopSessionConfig(
 					enableBackgroundTasks,
 					includeAgentSkills,
 					deferredTools,
+					...(swarm ? { swarm } : {}),
 					automaticRetry: config?.automaticRetry,
 					agentConfiguration: config?.agentConfiguration,
 					sessionRuntimeTools: config?.sessionRuntimeTools,
@@ -173,5 +215,6 @@ export async function resolveDesktopSessionConfig(
 		scenario,
 		includeAgentSkills,
 		agentMode,
+		swarm,
 	};
 }
