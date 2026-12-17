@@ -45,7 +45,7 @@ describe("ssh inspect-identity-file IPC", () => {
 	beforeEach(async () => {
 		mocks.handlers.clear();
 		mocks.removeHandler.mockClear();
-		dir = await mkdtemp(join(tmpdir(), "vetta-ssh-inspect-"));
+		dir = await mkdtemp(join(tmpdir(), "centfox-ssh-inspect-"));
 		registerSshIpc();
 	});
 
