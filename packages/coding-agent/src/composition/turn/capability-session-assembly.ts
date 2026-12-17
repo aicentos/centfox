@@ -32,7 +32,7 @@ import type { CodemodeLevel, CodemodeSandboxAssets } from "../../features/codemo
 import {
 	type CodingAgentPlanModeExtensionRuntime,
 	composePlanModeToolSelection,
-	createPlanModeToolInterceptor,
+	createReadOnlyToolInterceptor,
 } from "../../features/plan-mode/index.js";
 import type { CodingAgentTodoRuntime } from "../../features/todo/contracts.js";
 import { DynamicContributionCatalog } from "../../interception/contribution-catalog.js";
@@ -328,9 +328,7 @@ export async function createCodingAgentTurnCapabilitySessionAssembly(
 		revision: "session",
 		order: CODING_AGENT_TOOL_INTERCEPTION_ORDER.planMode,
 		// 未经 Turn 绑定的路径没有准入捕获，直接读取实时权限模式。
-		value: createPlanModeToolInterceptor({
-			isPlanActive: () => options.planModeRuntime.readPermissionMode() === "plan",
-		}),
+		value: createReadOnlyToolInterceptor("plan", () => options.planModeRuntime.readPermissionMode() === "plan"),
 	});
 	if (options.extensionEvents) {
 		toolInterceptionCatalog.register({
@@ -434,7 +432,7 @@ export async function createCodingAgentTurnCapabilitySessionAssembly(
 				localId: "permission-gate",
 				revision: "turn",
 				order: CODING_AGENT_TOOL_INTERCEPTION_ORDER.planMode,
-				value: createPlanModeToolInterceptor(options.planModeRuntime.bindForTurn()),
+				value: createReadOnlyToolInterceptor("plan", options.planModeRuntime.bindForTurn().isPlanActive),
 			});
 			catalog.register({
 				sourceId: "ecosystem",
