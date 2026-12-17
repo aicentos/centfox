@@ -211,12 +211,13 @@ function scheduleSave(): void {
 
 function publish(key: string, review: TurnReview | null): void {
 	const s = state();
-	const key = reviewStateKey(cwd);
 	// Marked even when there was nothing to clear: a turn that started here must
 	// not have an older saved review resurrected under it by a late hydration.
 	const now = Date.now();
 	s.changedAt.set(key, now);
 	if (review) {
+		// 新的一轮顶替旧的：藏起来的旧审阅再放回去就是错的。
+		s.hidden.delete(key);
 		s.reviews.set(key, review);
 		// Bounded per directory: the conversations that worked there last keep theirs.
 		const sameCwd = [...s.reviews.values()].filter((other) => other.cwd === review.cwd);
@@ -245,10 +246,25 @@ export function setTurnReviewScope(scope: TurnReviewScope): void {
 	s.scope = scope;
 	for (const [key, review] of [...s.reviews]) {
 		if (allowedIn(scope, review.repo)) continue;
-		s.lastKnown.delete(review.cwd);
+		// 只是不显示，不丢：同一次设置改回来时它要能原样回来。
+		s.hidden.set(key, review);
+		s.lastKnown.delete(reviewStateKey(review.cwd));
 		publish(key, null);
 	}
+	// 放宽作用范围：把因设置收起的审阅放回去。已有更新的审阅占着同一个会话时不恢复。
+	let restored = false;
+	for (const [key, review] of [...s.hidden]) {
+		if (!allowedIn(scope, review.repo)) continue;
+		s.hidden.delete(key);
+		if (s.reviews.has(key)) continue;
+		s.reviews.set(key, review);
+		restored = true;
+	}
 	if (scope === "off") s.lastKnown.clear();
+	if (restored) {
+		scheduleSave();
+		for (const listener of s.listeners) listener();
+	}
 }
 
 /**
@@ -290,6 +306,20 @@ export async function flushTurnReviewSaves(): Promise<void> {
 		s.saving = s.saving.then(() => saveReviews(reviews, changedAt));
 	}
 	await s.saving;
+}
+
+/**
+ * Test hook：等已经排队的快照与写盘全部结束。
+ *
+ * 快照是后台工作（`lastKnown` 里挂着 promise）。测试拆夹具目录时如果还有 git 子进程在
+ * 读写那个目录，Windows 会报 `EBUSY: resource busy or locked`——那不是用例失败。
+ * 等完再删，就没有这个窗口；真泄漏了仍然会红。
+ */
+export async function settleTurnReviews(): Promise<void> {
+	const s = state();
+	const queued = [...s.lastKnown.values(), ...[...s.pending.values()].map((turn) => turn.before)];
+	await Promise.all(queued.map((pending) => pending.catch(() => null)));
+	await flushTurnReviewSaves();
 }
 
 function update(key: string, change: (review: TurnReview) => TurnReview): void {
@@ -441,7 +471,7 @@ async function finishTurn(turn: FinishingTurn): Promise<void> {
 	const { key, cwd } = turn;
 	const records = takeTurnRecords(turn.pending);
 	const afterPromise = takeSnapshot(cwd);
-	state().lastKnown.set(cwd, afterPromise);
+	state().lastKnown.set(reviewStateKey(cwd), afterPromise);
 	const [before, after] = await Promise.all([turn.before, afterPromise]);
 	// A newer turn of this conversation has started meanwhile; its own end will publish.
 	if (state().pending.has(key)) return;
@@ -499,6 +529,9 @@ function trimLedger(now: number): void {
 	for (const key of ledger.keys()) {
 		if (ledger.size <= LEDGER_MAX) break;
 		ledger.delete(key);
+	}
+}
+
 /**
  * From now on, judge each turn's files by the tool calls recorded through
  * {@link beginToolCall} / {@link endToolCall}. Called once the hooks that feed
@@ -506,14 +539,20 @@ function trimLedger(now: number): void {
  */
 export function activateToolLedger(): void {
 	state().ledgerActive = true;
+}
+
 export interface ToolCallInfo {
 	id: string;
 	session: string;
 	cwd: string;
 	tool: string;
+}
+
+/**
  * A tool call is about to run: snapshot the working tree first, so whatever it
  * changes can later be told apart from what changed around it. Held by the
  * host's `PreToolUse` hook, so the tool waits for the snapshot.
+ */
 export async function beginToolCall(call: ToolCallInfo): Promise<void> {
 	const s = state();
 	if (!s.ledgerActive || !writesFiles(call.tool)) return;
@@ -524,6 +563,8 @@ export async function beginToolCall(call: ToolCallInfo): Promise<void> {
 	const before = await takeSnapshot(call.cwd);
 	// Past the hook's budget the tool may have started without waiting for this snapshot.
 	if (Date.now() - startedAt <= TOOL_SNAPSHOT_BUDGET_MS) entry.before = before;
+}
+
 /** The tool call finished (or failed): record what it changed. */
 export async function endToolCall(call: Pick<ToolCallInfo, "id" | "session">): Promise<void> {
 	const entry = state().ledger.get(ledgerKey(call.session, call.id));
@@ -536,6 +577,9 @@ export async function endToolCall(call: Pick<ToolCallInfo, "id" | "session">): P
 		entry.record = { ...entry.record, changes };
 	} catch {
 		// Left without changes: the turn is reported as not fully verified.
+	}
+}
+
 /** The shadow repository's location follows from its root, so kind and root identify a store. */
 function sameRepo(a: SnapshotRepo, b: SnapshotRepo): boolean {
 	return a.kind === b.kind && a.root === b.root;
@@ -593,10 +637,10 @@ function endTurn(owner: TurnOwner): Promise<void> {
 	s.pending.delete(key);
 	s.ended.add(key);
 	const cwd = pending?.cwd ?? owner.cwd;
-	const before = pending?.before ?? s.lastKnown.get(cwd);
+	const before = pending?.before ?? s.lastKnown.get(reviewStateKey(cwd));
 	if (!before) {
 		// Never saw this directory before: this end becomes the next turn's baseline.
-		s.lastKnown.set(cwd, takeSnapshot(cwd));
+		s.lastKnown.set(reviewStateKey(cwd), takeSnapshot(cwd));
 		return Promise.resolve();
 	}
 	// A turn whose start was missed has no time window to attribute changes in: all its files count as its own.

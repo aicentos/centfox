@@ -152,7 +152,7 @@ describe("不是 Git 仓库的目录里的本轮审阅", () => {
 		expect(existsSync(join(root, "assets/video.bin"))).toBe(true);
 		expect(reviewOf()?.reverted.has("assets/video.bin")).toBe(false);
 		// Its bytes never stay in the store.
-		expect(Number(/size: (\d+)/.exec(shadowGit("count-objects", "-v"))?.[1]) * 1024).toBeLessThan(SHADOW_LARGE_FILE_BYTES);
+		expect(Number(/size: (\d+)/.exec(await shadowGit("count-objects", "-v"))?.[1]) * 1024).toBeLessThan(SHADOW_LARGE_FILE_BYTES);
 
 		// 后续轮次既不重新哈希它，也不把它报成改动。
 		await startTurn();
@@ -176,9 +176,9 @@ describe("不是 Git 仓库的目录里的本轮审阅", () => {
 		await endTurn();
 
 		const latest = reviewOf()!;
-		expect(() => shadowGit("cat-file", "-e", `${first.before}^{tree}`)).toThrow();
-		expect(shadowGit("cat-file", "-t", latest.before)).toBe("tree");
-		expect(shadowGit("cat-file", "-t", latest.after)).toBe("tree");
+		await expect(await shadowGit("cat-file", "-e", `${first.before}^{tree}`)).rejects.toThrow();
+		expect(await shadowGit("cat-file", "-t", latest.before)).toBe("tree");
+		expect(await shadowGit("cat-file", "-t", latest.after)).toBe("tree");
 	});
 
 	it("keeps what another conversation's review needs while this one runs turns", async () => {
@@ -197,8 +197,8 @@ describe("不是 Git 仓库的目录里的本轮审阅", () => {
 			await endTurn();
 		}
 
-		expect(shadowGit("cat-file", "-t", kept.before)).toBe("tree");
-		expect(shadowGit("cat-file", "-t", kept.after)).toBe("tree");
+		expect(await shadowGit("cat-file", "-t", kept.before)).toBe("tree");
+		expect(await shadowGit("cat-file", "-t", kept.after)).toBe("tree");
 		expect(await applyTurnFiles("s1", ["app.ts"], "revert")).toEqual({ status: "done" });
 		expect(readFileSync(join(root, "app.ts"), "utf8")).toBe("one\ntwo\nthree\n");
 	});
@@ -245,7 +245,7 @@ describe("不是 Git 仓库的目录里的本轮审阅", () => {
 		write("app.ts", "edited again\n");
 		await endTurn();
 		expect(reviewOf()).toBeNull();
-		expect(shadowGit("for-each-ref", "refs/centfox/")).toBe("");
+		expect(await shadowGit("for-each-ref", "refs/centfox/")).toBe("");
 	}, 60_000);
 
 	it("设置 → 存储空间删掉快照后会自动重建", async () => {
@@ -334,7 +334,7 @@ describe("不是 Git 仓库的目录里的本轮审阅", () => {
 		await endTurn();
 
 		expect(reviewOf()).toBeNull();
-		expect(shadowGit("config", "--get", "centfox.disabled")).toBe("true");
+		expect(await shadowGit("config", "--get", "centfox.disabled")).toBe("true");
 	}, 60_000);
 });
 

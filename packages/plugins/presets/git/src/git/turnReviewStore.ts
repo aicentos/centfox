@@ -24,6 +24,9 @@ const MAX_SAVED = 50;
 
 const FILE_VERSION = 2;
 
+/** Saved reviews older than this are dropped on the next save. */
+const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
 interface SavedReview extends Omit<TurnReview, "reverted" | "repo" | "key" | "sessionPath"> {
 	/** Missing in version 1, which kept reviews by cwd. */
 	key?: string;
@@ -52,7 +55,7 @@ function toSaved(review: TurnReview, savedAt: number): SavedReview {
 
 function savedKey(saved: SavedReview): string | null {
 	if (typeof saved?.key === "string" && saved.key) return saved.key;
-	return typeof saved?.cwd === "string" ? saved.cwd : null;
+	return typeof saved?.cwd === "string" ? reviewStateKey(saved.cwd) : null;
 }
 
 /** The file's entries, version 1 included; nothing for a file this version cannot read. */

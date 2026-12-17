@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { PluginAgentApi, PluginCommandApi } from "@centfox-org/plugin-sdk";
@@ -104,13 +104,13 @@ describe("turn review over real snapshots", () => {
 		await startTurn();
 		write("app.ts", "one\nchanged\nthree\n");
 		await endTurn();
-		expect(getTurnReview(root)?.files.map((file) => file.path)).toEqual(["app.ts"]);
+		expect(reviewOf()?.files.map((file) => file.path)).toEqual(["app.ts"]);
 
 		await saveSettings({ ...DEFAULT_SETTINGS, turnReview: "off" });
-		expect(getTurnReview(root)).toBeNull();
+		expect(reviewOf()).toBeNull();
 
 		await saveSettings({ ...DEFAULT_SETTINGS, turnReview: "all" });
-		expect(getTurnReview(root)?.files.map((file) => file.path)).toEqual(["app.ts"]);
+		expect(reviewOf()?.files.map((file) => file.path)).toEqual(["app.ts"]);
 	});
 
 	it("keeps the next turn comparable after the setting came back", async () => {
@@ -127,7 +127,7 @@ describe("turn review over real snapshots", () => {
 		write("app.ts", "one\nchanged\nthree\nfour\n");
 		await endTurn();
 
-		expect(getTurnReview(root)?.files).toEqual([
+		expect(reviewOf()?.files).toEqual([
 			expect.objectContaining({ path: "app.ts", code: "M", additions: 1, deletions: 0 }),
 		]);
 	});
@@ -145,7 +145,7 @@ describe("turn review over real snapshots", () => {
 		write("app.ts", "one\nsecond\nthree\n");
 		await endTurn();
 
-		const review = getTurnReview(root);
+		const review = reviewOf();
 		expect(review?.files.map((file) => file.path)).toEqual(["app.ts"]);
 		const patch = await snapshotFileDiff(review!.repo, review!.before, review!.after, review!.files[0]!);
 		expect(patch).toContain("+second");
@@ -230,7 +230,7 @@ describe("turn review over real snapshots", () => {
 		expect(existsSync(join(root, "fresh.ts"))).toBe(false);
 		// Work the user staged before the turn is untouched, and so is the index.
 		expect(read("staged-by-user.ts")).toBe("mine\n");
-		expect(git("diff", "--cached", "--name-status")).toBe(indexBefore);
+		expect(await git("diff", "--cached", "--name-status")).toBe(indexBefore);
 		expect(reviewOf()?.reverted.size).toBe(4);
 
 		expect(await applyTurnFiles("s1", all, "restore")).toEqual({ status: "done" });
@@ -271,7 +271,7 @@ describe("turn review over real snapshots", () => {
 		write("untracked.ts", "x\n");
 		await endTurn();
 		expect(reviewOf()?.files.map((file) => file.path)).toEqual(["untracked.ts"]);
-		expect(git("status", "--porcelain")).toBe("?? untracked.ts");
+		expect(await git("status", "--porcelain")).toBe("?? untracked.ts");
 	});
 });
 
@@ -461,6 +461,8 @@ describe("落盘审阅的键", () => {
 	it("同一目录的两种写法只留一份，不因分隔符不同重复累积", async () => {
 		const raw = "C:\\repo";
 		const saved: TurnReview = {
+			key: "C:/repo",
+			sessionPath: null,
 			cwd: raw,
 			repo: { kind: "repo", root: raw },
 			before: "a".repeat(40),
@@ -471,6 +473,7 @@ describe("落盘审阅的键", () => {
 			reverted: new Set(),
 			comments: [],
 			note: "",
+			unverified: false,
 		};
 		// 上一版存档用反斜杠作键；这次保存用归一化后的写法。
 		storageFiles.set(
@@ -487,6 +490,7 @@ describe("落盘审阅的键", () => {
 describe("turn review alongside other writers in the same directory", () => {
 	type Handler = (context: unknown) => Promise<unknown>;
 	let hooks: Map<string, Handler>;
+
 	beforeEach(() => {
 		hooks = new Map();
 		// Stands in for the host: it calls these around each tool call of every session.
@@ -498,6 +502,7 @@ describe("turn review alongside other writers in the same directory", () => {
 		} as unknown as PluginAgentApi;
 		registerTurnLedger(agent);
 	});
+
 	/** One tool call as the host runs it: pre hook, the tool's writes, post hook. */
 	async function tool(id: string, run: () => void | Promise<void>, { session = "s1", name = "edit", seen = true } = {}): Promise<void> {
 		// The conversation reports its own calls; another session's never reach it.
@@ -510,6 +515,7 @@ describe("turn review alongside other writers in the same directory", () => {
 		await run();
 		await hooks.get("PostToolUse")?.(context("PostToolUse"));
 	}
+
 	const sources = () =>
 		Object.fromEntries((reviewOf()?.files ?? []).map((file) => [file.path, file.source ?? "turn"]));
 
@@ -520,29 +526,40 @@ describe("turn review alongside other writers in the same directory", () => {
 		write("other-agent.ts", "theirs\n");
 		write("gone.ts", "rewritten by them\n");
 		await endTurn();
+
 		expect(sources()).toEqual({ "app.ts": "turn", "other-agent.ts": "other", "gone.ts": "other" });
 		const review = reviewOf()!;
 		expect(review.additions).toBe(1);
 		expect(turnFileGroups(review).revertable.map((file) => file.path)).toEqual(["app.ts"]);
+
 		// "Revert all" on everything the card shows only touches the turn's own file.
 		await applyTurnFiles("s1", review.files.map((file) => file.path), "revert");
 		expect(read("app.ts")).toBe("one\ntwo\nthree\n");
 		expect(read("other-agent.ts")).toBe("theirs\n");
 		expect(read("gone.ts")).toBe("rewritten by them\n");
+	});
+
 	it("marks a file both the turn and something else changed as mixed", async () => {
+		await startTurn();
 		write("app.ts", "one\ntwo (them)\nthree\n");
 		await tool("t1", () => write("app.ts", "one\ntwo (them)\nthree\nfour (agent)\n"));
+		await endTurn();
 		expect(sources()).toEqual({ "app.ts": "mixed" });
 		expect(turnFileGroups(reviewOf()!).revertable).toEqual([]);
 	});
 
 	it("credits a shell command with every file it wrote", async () => {
+		await startTurn();
 		await tool("b1", () => {
 			write("generated.ts", "codegen\n");
 			write("app.ts", "formatted\n");
 		}, { name: "bash" });
+		await endTurn();
 		expect(sources()).toEqual({ "generated.ts": "turn", "app.ts": "turn" });
+	});
+
 	it("shows no card when only something else changed files", async () => {
+		await startTurn();
 		await tool("r1", () => {}, { name: "read" });
 		write("app.ts", "edited in the user's editor\n");
 		await endTurn();
@@ -550,19 +567,27 @@ describe("turn review alongside other writers in the same directory", () => {
 	});
 
 	it("does not credit a tool call of another session working in the same directory", async () => {
+		await startTurn();
 		await tool("t1", () => write("app.ts", "mine\n"));
 		await tool("x1", () => write("gone.ts", "another session\n"), { session: "s2", seen: false });
+		await endTurn();
 		expect(sources()).toEqual({ "app.ts": "turn", "gone.ts": "other" });
+	});
+
 	it("credits codemode sub-calls and a session id the hook reports differently", async () => {
+		await startTurn();
 		await tool(
 			"cm",
 			() => tool("cm#1", () => write("fresh.ts", "from a script\n"), { session: "continued", name: "write", seen: false }),
 			{ session: "continued", name: "codemode" },
+		);
+		await endTurn();
 		expect(sources()).toEqual({ "fresh.ts": "turn" });
 		expect(reviewOf()?.unverified).toBe(false);
 	});
 
 	it("falls back to listing everything as the turn's when a call left no record", async () => {
+		await startTurn();
 		// The conversation saw an edit the hooks never reported.
 		await handleConversationEvent({ type: "tool-call-start", toolCallId: "lost", toolName: "edit" });
 		write("app.ts", "edited by the lost call\n");
@@ -570,7 +595,13 @@ describe("turn review alongside other writers in the same directory", () => {
 		const review = reviewOf()!;
 		expect(sources()).toEqual({ "app.ts": "turn" });
 		expect(review.unverified).toBe(true);
+	});
+
 	it("keeps who changed what across an app restart", async () => {
+		await startTurn();
+		await tool("t1", () => write("app.ts", "mine\n"));
+		write("other-agent.ts", "theirs\n");
+		await endTurn();
 		await flushTurnReviewSaves();
 		resetTurnReviews();
 		await hydrateTurnReviews();
