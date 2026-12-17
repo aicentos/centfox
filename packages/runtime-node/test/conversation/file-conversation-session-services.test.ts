@@ -233,6 +233,7 @@ describe("Greenfield runtime session services", () => {
 		expect(sessions[0]).toEqual(
 			expect.objectContaining({ id: "damaged", path: sessionPath, cwd, firstMessage: "(no messages)" }),
 		);
+	});
 
 	it("moves a session to another working directory in place, keeping its path, records and name", async () => {
 		const rootDir = await createTemporaryRoot();

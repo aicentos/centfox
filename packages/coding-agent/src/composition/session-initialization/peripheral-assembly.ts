@@ -29,13 +29,13 @@ import {
 	createCodingAgentPlanModeSessionExtension,
 } from "../../features/plan-mode/index.js";
 import { createCodingAgentSessionAssistanceExtension } from "../../features/session-assistance/session-assistance-session-extension.js";
-import { activationLedgerForSession } from "../../features/tool-disclosure/activation-ledger.js";
 import type { CodingAgentTodoRuntime } from "../../features/todo/contracts.js";
 import {
 	CODING_AGENT_TODO_RUNTIME,
 	createCodingAgentTodoSessionExtension,
 } from "../../features/todo/todo-session-extension.js";
 import { CODING_AGENT_TODO_OBSERVATION } from "../../features/todo/todo-session-extension-contract.js";
+import { activationLedgerForSession } from "../../features/tool-disclosure/activation-ledger.js";
 import { CodingAgentSessionConfigurationState } from "../../host/session-configuration/configuration-state.js";
 import { createCodingAgentSessionProfileStateExtension } from "../../host/session-configuration/session-profile-state-extension.js";
 import { type CodingAgentMemoryRolloverRuntime, createCodingAgentMemoryRuntimeFeature } from "../../memory/index.js";

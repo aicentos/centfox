@@ -552,7 +552,6 @@ export function useMessageFeedScrollModel<T>({
 			}
 		};
 	}, [
-		captureState,
 		isResizing,
 		onPointerDown,
 		onPointerEnd,

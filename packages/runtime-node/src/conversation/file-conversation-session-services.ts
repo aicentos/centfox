@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { closeSync, type Dirent, openSync, readFileSync, readSync, type Stats, statSync } from "node:fs";
+import { closeSync, type Dirent, openSync, readFileSync, readSync, statSync } from "node:fs";
 import { type FileHandle, open, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

@@ -1,6 +1,6 @@
+import type { ExecutionRecordDetailView } from "@centfox-org/theme-ui/scheduler";
 import type { TaskExecutionRecord } from "@shared/store/atoms";
 import { openSessionFnRef, scheduledRecordsVersionAtom } from "@shared/store/atoms";
-import type { ExecutionRecordDetailView } from "@centfox-org/theme-ui/scheduler";
 import type { TFunction } from "i18next";
 import { useAtomValue } from "jotai";
 import { useCallback, useEffect, useMemo, useState } from "react";

@@ -1,4 +1,3 @@
-import type { ConversationScenario } from "@centfox-org/plugin-sdk";
 import { useProjectActions } from "@domains/project/hooks/useProjects";
 import { applyActiveTagFilterToNewConversation } from "@domains/project/services/new-conversation-tagging";
 import type { DesktopSessionAttachmentSnapshot } from "@preload/api";
