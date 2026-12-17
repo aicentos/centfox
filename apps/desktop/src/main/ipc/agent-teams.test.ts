@@ -37,6 +37,7 @@ vi.mock("electron", () => ({
 }));
 
 vi.mock("../agent-teams/agent-team-store.js", () => ({ agentTeamStore: {} }));
+vi.mock("../agent-profiles/agent-profile-store.js", () => ({ agentProfileStore: {} }));
 vi.mock("../agent-teams/team-session-service.js", () => ({ agentTeamSessionService: {} }));
 // 预设同步会拉起插件目录（进而拉起 electron.app）；这里只验 IPC 布线，把它挡在外面。
 vi.mock("../agent-teams/plugin-agent-preset-sync.js", () => ({ initPluginAgentPresetSync: vi.fn() }));
@@ -62,15 +63,17 @@ function dependencies(): AgentTeamsIpcDependencies {
 			list: vi.fn(async () => ({})),
 			set: vi.fn(async () => ({})),
 		},
-		store: {
-			read: vi.fn(async () => createEmptyAgentTeamDocument()),
-			onPluginPresetsApplied: vi.fn(() => () => {}),
+		profiles: {
 			listBlueprints: vi.fn(async () => []),
 			createAgent: vi.fn(async (input) => ({ ...input, id: "agent" })),
 			updateAgent: vi.fn(),
 			deleteAgent: vi.fn(),
 			previewAgentUpdate: vi.fn(),
 			previewAgentDelete: vi.fn(),
+		},
+		store: {
+			read: vi.fn(async () => createEmptyAgentTeamDocument()),
+			onPluginPresetsApplied: vi.fn(() => () => {}),
 			createTeam: vi.fn(),
 			updateTeam: vi.fn(),
 			deleteTeam: vi.fn(),
@@ -119,7 +122,7 @@ describe("Agent Team IPC contract", () => {
 		if (!createAgent) throw new Error("create-agent handler was not registered");
 
 		expect(() => createAgent({}, { name: "Missing required fields" })).toThrow("Invalid create agent profile input");
-		expect(deps.store.createAgent).not.toHaveBeenCalled();
+		expect(deps.profiles.createAgent).not.toHaveBeenCalled();
 
 		await createAgent(
 			{},
@@ -130,7 +133,7 @@ describe("Agent Team IPC contract", () => {
 				abilities: { skills: [], mcpServers: [], plugins: [] },
 			},
 		);
-		expect(deps.store.createAgent).toHaveBeenCalledOnce();
+		expect(deps.profiles.createAgent).toHaveBeenCalledOnce();
 	});
 
 	it("rejects unknown message fields and removes every registered handler", async () => {

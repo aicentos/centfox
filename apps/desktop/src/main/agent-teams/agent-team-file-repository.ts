@@ -11,8 +11,8 @@ import type {
 } from "@centfox/agent-team";
 import { DEFAULT_AGENT_TEAM_EXTENSIONS, parseAgentTeamDocument } from "@centfox/agent-team";
 import { atomicWriteFileAsync, atomicWriteJSONAsync } from "@centfox/toolkit/atomic-write";
+import { agentBlueprintRegistry, resolveAgentBlueprint } from "../agent-profiles/agent-blueprint-registry.js";
 import { getAppLogger } from "../logger.js";
-import { agentBlueprintRegistry, resolveAgentBlueprint } from "./agent-blueprint-registry.js";
 import {
 	AGENT_TEAM_STORAGE_LAYOUT_VERSION,
 	type AgentTeamStorageIndex,

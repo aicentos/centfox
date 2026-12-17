@@ -1,6 +1,5 @@
 import { stat } from "node:fs/promises";
 import { extname, isAbsolute, resolve } from "node:path";
-import type { AgentTeamDocument } from "@centfox/agent-team";
 import { codingAgentSessionShardPath } from "@centfox/coding-agent/bootstrap";
 import {
 	CODING_AGENT_BRANCH_NAME_GENERATE,
@@ -20,7 +19,8 @@ import {
 import { resolveProjectExecutionMode, sanitizeRuntimeErrorMessage } from "@centfox/runtime-desktop";
 import { isSshProjectUri, normalizeProjectCwd } from "@centfox/ssh-transport";
 import { type DesktopSessionHistoryInfo, UNAVAILABLE_RUNTIME_SESSION_ACCESS } from "../../shared/session-access.js";
-import { agentTeamStore } from "../agent-teams/agent-team-store.js";
+import type { ResolvedAgentProfile } from "../agent-profiles/agent-profile-resolution.js";
+import { type AgentProfileStore, agentProfileStore } from "../agent-profiles/agent-profile-store.js";
 import { ensureLegacyAgentTeamOwnershipCatalog } from "../agent-teams/team-ownership-backfill.js";
 import { monitorRuntimeSession } from "../app-monitor/app-monitor-service.js";
 import { allowProjectRoot, readDesktopConfig } from "../ipc/fs.js";
@@ -42,7 +42,6 @@ import {
 } from "./resolve-session-config.js";
 import { readSessionAgentBinding, recordSessionAgentBinding } from "./session-agent-binding-store.js";
 import { recordSessionAgentMode } from "./session-agent-mode-store.js";
-import { type ResolvedSessionAgentProfile, resolveSessionAgentProfile } from "./session-agent-profile.js";
 import { DesktopSessionCreationTrace } from "./session-creation-trace.js";
 import {
 	isConversationCwd,
@@ -156,8 +155,8 @@ export class DesktopConversationService {
 		private readonly ownershipCatalog?: Pick<ConversationOwnershipCatalogPort, "filterUserSessions"> &
 			Partial<Pick<ConversationOwnershipCatalogPort, "getOwner">>,
 		private readonly ensureOwnershipReady?: () => Promise<void>,
-		/** Agent 目录读取口，仅为单测可注入而外露；缺省走主进程共享的 agentTeamStore。 */
-		private readonly readAgentTeamDocument: () => Promise<AgentTeamDocument> = () => agentTeamStore.read(),
+		/** Agent 档案读取口，仅为单测可注入而外露；缺省走主进程共享的 agentProfileStore。 */
+		private readonly agentProfiles: Pick<AgentProfileStore, "resolve"> = agentProfileStore,
 	) {}
 
 	/**
@@ -168,16 +167,13 @@ export class DesktopConversationService {
 	 */
 	private async resolveBoundAgentProfile(
 		config: DesktopCodingAgentSessionConfig | undefined,
-	): Promise<ResolvedSessionAgentProfile | undefined> {
+	): Promise<ResolvedAgentProfile | undefined> {
 		const isResume = Boolean(config?.sessionPath);
 		const agentProfileId =
 			config?.agentProfileId ??
 			(config?.sessionPath ? await readSessionAgentBinding(config.sessionPath) : undefined);
 		if (!agentProfileId) return undefined;
-		const resolved = await resolveSessionAgentProfile({
-			agentProfileId,
-			readDocument: this.readAgentTeamDocument,
-		});
+		const resolved = await this.agentProfiles.resolve(agentProfileId);
 		if (resolved) return resolved;
 		if (!isResume) {
 			throw new DesktopConversationError("AGENT_PROFILE_UNAVAILABLE", "The selected Agent is no longer available.", {
@@ -239,7 +235,7 @@ export class DesktopConversationService {
 						? {
 								...config,
 								agentConfiguration: agentProfile.agentConfiguration,
-								systemPromptVolatileAddon: agentProfile.systemPromptVolatileAddon,
+								systemPromptVolatileAddon: agentProfile.systemPrompt,
 							}
 						: config,
 					kind,
@@ -258,7 +254,7 @@ export class DesktopConversationService {
 			// Agent 归属同样只固化一次：会话属于哪个 Agent 是会话身份，中途不可改。
 			if (agentProfile) {
 				await trace.measure("record-agent-binding", () =>
-					recordSessionAgentBinding(sessionPath, agentProfile.agentProfileId),
+					recordSessionAgentBinding(sessionPath, agentProfile.profile.id),
 				);
 			}
 			monitorRuntimeSession(this.runtime, result.sessionId, source === "automation" ? "automation" : "interactive");
@@ -277,7 +273,7 @@ export class DesktopConversationService {
 				cwd: resolvedConfig.cwd,
 				listCwd: resolveSessionListCwd(config?.cwd ?? resolvedConfig.cwd),
 				source,
-				...(agentProfile ? { agentProfileId: agentProfile.agentProfileId } : {}),
+				...(agentProfile ? { agentProfileId: agentProfile.profile.id } : {}),
 			};
 			trace.complete({ sessionId: result.sessionId, kind, source });
 			return session;
