@@ -1397,7 +1397,7 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 	ipcMain.handle(CHANNELS.FORK_SESSION, async (_event, sessionId: unknown, entryId: unknown) => {
 		assertNonEmptyString(sessionId, "sessionId");
 		assertNonEmptyString(entryId, "entryId");
-		return getRuntime().forkSession(sessionId, entryId);
+		return getConversationService().forkSession(sessionId, entryId, sessionCwdMap.get(sessionId));
 	});
 
 	ipcMain.handle(CHANNELS.DELETE, async (_event, sessionPath: unknown) => {

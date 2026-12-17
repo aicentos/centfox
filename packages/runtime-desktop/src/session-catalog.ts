@@ -5,6 +5,7 @@ import {
 	type FileConversationRuntimeSessionCatalogOptions,
 	type RuntimeConversationSessionRoot,
 } from "@centfox/runtime-node/conversation";
+import { isSshProjectUri, normalizeProjectCwd } from "@centfox/ssh-transport";
 
 export interface DesktopRuntimeSessionCatalogOptions
 	extends Pick<
@@ -104,10 +105,9 @@ export function isSessionPathInDirectory(sessionPath: string, sessionDir: string
 function deduplicateRoots(roots: readonly RuntimeConversationSessionRoot[]): RuntimeConversationSessionRoot[] {
 	const unique = new Map<string, RuntimeConversationSessionRoot>();
 	for (const root of roots) {
-		const cwd = resolve(root.cwd);
+		const cwd = normalizeProjectCwd(root.cwd, resolve);
 		const sessionDir = resolve(root.sessionDir);
-		const relativeSessionDir = relative(cwd, sessionDir);
-		const key = `${cwd}\0${relativeSessionDir}`;
+		const key = isSshProjectUri(cwd) ? `${cwd}\0${sessionDir}` : `${cwd}\0${relative(cwd, sessionDir)}`;
 		unique.set(key, { cwd, sessionDir });
 	}
 	return [...unique.values()];

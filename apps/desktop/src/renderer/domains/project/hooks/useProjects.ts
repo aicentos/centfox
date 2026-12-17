@@ -1,4 +1,5 @@
 import {
+	conversationBucketCwd,
 	DEFAULT_CONVERSATION_PROJECT_NAME,
 	defaultConversationCwdAtom,
 	defaultImConversationCwdAtom,
@@ -220,9 +221,10 @@ export function useProjectActions() {
 		if (!sessionListSubscribed) {
 			sessionListSubscribed = true;
 			window.centfox.session.onSessionsChanged(({ cwd, sessionPath, session }) => {
+				const bucketCwd = conversationBucketCwd(cwd, store.get(defaultConversationCwdAtom));
 				if (session && isUsableFirstMessage(session.firstMessage)) {
 					setSessionsMap((prev) => {
-						const sessions = prev.get(cwd) ?? [];
+						const sessions = prev.get(bucketCwd) ?? [];
 						const existingIndex = sessions.findIndex((item) => item.path === sessionPath);
 						const nextSessions = sessions.slice();
 						if (existingIndex === -1) {
@@ -243,11 +245,11 @@ export function useProjectActions() {
 								modifiedAt: Math.max(existing.modifiedAt, session.modifiedAt),
 							};
 						}
-						return new Map([...prev, [cwd, nextSessions]]);
+						return new Map([...prev, [bucketCwd, nextSessions]]);
 					});
 				}
 				// 上面已经就地补过了；全量重拉合并到一次，别每个事件都拉一趟。
-				scheduleSessionReload(cwd, (target) => void loadSessionsRef.current(target));
+				scheduleSessionReload(bucketCwd, (target) => void loadSessionsRef.current(target));
 			});
 		}
 		// Intentionally no cleanup: the listener lives for the renderer's

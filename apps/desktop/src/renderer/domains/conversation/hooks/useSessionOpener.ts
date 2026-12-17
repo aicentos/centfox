@@ -5,6 +5,7 @@ import type { DesktopSessionAttachmentSnapshot } from "@preload/api";
 import { newSessionTarget } from "@shared/app-shell/new-session-route";
 import { i18n } from "@shared/i18n";
 import { waitForCommittedPaint } from "@shared/lib/committed-paint";
+import { resolveConversationScenario } from "@shared/lib/conversation-scenario";
 import { perfSendMark } from "@shared/lib/perf-send";
 import {
 	perfSessionSwitchBegin,
@@ -374,13 +375,24 @@ export function useSessionOpener(): SessionOpenerController {
 			// - 其余交互式项目 → "project"。此前普通项目被 sessionKind="conversation" 误标成
 			//   "conversation"，导致 scope_use:["project"] 的工具/插件插槽永不命中。
 			const defaultCwd = defaultConversationCwdRef.current;
-			const isDefaultConversation = !!defaultCwd && conversationBucketCwd(cwd, defaultCwd) === defaultCwd;
-			const scenario: ConversationScenario =
-				isBatchSession || isBatchProject || projectType === "batch"
-					? "batch"
-					: isDefaultConversation
-						? "conversation"
-						: "project";
+			const requestedBucketCwd = conversationBucketCwd(cwd, defaultCwd);
+			const isDefaultConversation = !!defaultCwd && requestedBucketCwd === defaultCwd;
+			const scenario = resolveConversationScenario({
+				cwd,
+				defaultConversationCwd: defaultConversationCwdRef.current,
+				batch: isBatchSession || isBatchProject,
+				projectType,
+			});
+			// 分叉等新落盘会话在 session.create 完成前尚未进入侧边栏列表；远程项目的 session.create
+			// 需要走远端 SSH 资源扫描，不能等到它返回才读本机列表，否则侧边栏长时间无条目也无选中反馈。
+			if (sessionPath !== undefined) {
+				const listed = getDefaultStore().get(sessionsMapAtom).get(requestedBucketCwd) ?? [];
+				if (!listed.some((s) => s.path === sessionPath)) {
+					void loadSessions(requestedBucketCwd).catch((err) => {
+						console.warn("[useSessionManager] pre-open session list refresh failed", err);
+					});
+				}
+			}
 			let createResult: Awaited<ReturnType<typeof window.centfox.session.create>>;
 			try {
 				perfSendMark("session-create-start", interactionId);
