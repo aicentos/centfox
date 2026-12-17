@@ -52,6 +52,16 @@ describe("预渲染正文快照", () => {
 describe("llms.txt 与 sitemap", () => {
 	const files = resources([], "2026-12-15");
 
+	it("sitemap 与 llms.txt 同步四个专题页", () => {
+		const sitemap = files.get("/sitemap.xml") ?? "";
+		const llms = files.get("/llms.txt") ?? "";
+		for (const topic of ["/compare", "/session-migration", "/worktree", "/remote-control"]) {
+			expect(sitemap).toContain("<loc>https://centfox.aicentos.com" + topic + "</loc>");
+			expect(llms).toContain("https://centfox.aicentos.com" + topic + ".md");
+			expect(files.get(topic + ".md")).toContain("Centfox");
+		}
+	});
+
 	it("llms.txt 索引增加三篇深度指南", () => {
 		const llms = files.get("/llms.txt") ?? "";
 		expect(llms).toContain("## 深度指南 / Guides");
@@ -61,7 +71,7 @@ describe("llms.txt 与 sitemap", () => {
 		}
 	});
 
-	it("官网 sitemap 不收指南（docs sitemap 自动收），无版本数据时只有四路由", () => {
+	it("官网 sitemap 不收指南（docs sitemap 自动收），无版本数据时只有登记路由（含专题页）", () => {
 		const sitemap = files.get("/sitemap.xml") ?? "";
 		expect(sitemap).not.toContain("/docs/guides/");
 		expect(sitemap.match(/<url>/g)).toHaveLength(ROUTES.length);

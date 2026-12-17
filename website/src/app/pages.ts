@@ -1,7 +1,16 @@
 import type { Lang } from "./lang";
 
 export const SITE_URL = "https://centfox.aicentos.com";
-export const ROUTES = ["/", "/features", "/download", "/about"] as const;
+export const ROUTES = [
+	"/",
+	"/features",
+	"/download",
+	"/about",
+	"/compare",
+	"/session-migration",
+	"/worktree",
+	"/remote-control",
+] as const;
 export type RoutePath = (typeof ROUTES)[number];
 
 type Meta = { title: string; description: string };
@@ -49,6 +58,54 @@ export const ROUTE_META: Record<RoutePath, Record<Lang, Meta>> = {
 		en: {
 			title: "About · Centfox",
 			description: "Learn about Centfox by Aicentos, workspace extensions, data sent to online models and project origins.",
+		},
+	},
+	"/compare": {
+		zh: {
+			title: "Centfox vs Cursor / Claude Code / Codex 对比 · Centfox",
+			description:
+				"IDE 内嵌、终端 CLI 与桌面 Agent 三种形态对比：模型选择自由度、一把 Aicentos Key 双协议接入、本地文件执行、Git worktree 隔离、会话迁移与 Web 远程控制，帮你选对工具。",
+		},
+		en: {
+			title: "Centfox vs Cursor, Claude Code and Codex · Centfox",
+			description:
+				"IDE-embedded, terminal CLI and desktop agent compared: model choice, one Aicentos key over both protocols, local file execution, Git worktree isolation, session migration and web remote control.",
+		},
+	},
+	"/session-migration": {
+		zh: {
+			title: "会话迁移：Claude Code / Codex 等五家旧会话导入 · Centfox",
+			description:
+				"并行扫描 Claude Code、Codex、Gemini、OpenCode、OpenClaw 的本机会话，筛选预览后选择导入，导入后可继续对话；Centfox 自有会话可导出 Markdown/JSON 批量搬家。",
+		},
+		en: {
+			title: "Session migration from Claude Code, Codex and more · Centfox",
+			description:
+				"Scan local sessions from Claude Code, Codex, Gemini, OpenCode and OpenClaw in parallel, preview and import selectively into continuable Centfox sessions; export your own as Markdown or JSON.",
+		},
+	},
+	"/worktree": {
+		zh: {
+			title: "Git Worktree 会话隔离、快照恢复与自动清理 · Centfox",
+			description:
+				"Centfox 会话可在独立 Git worktree 里运行：从新 worktree 或 PR 开始、AI 起分支名、应用回项目可撤销、冲突交 Agent、删除留快照可恢复、按闲置自动清理。",
+		},
+		en: {
+			title: "Git worktree session isolation, snapshots and cleanup · Centfox",
+			description:
+				"Run Centfox sessions in isolated Git worktrees: start fresh or from a PR, AI-named branches, apply back with one undo, conflicts to the agent, snapshot restore and idle auto-cleanup.",
+		},
+	},
+	"/remote-control": {
+		zh: {
+			title: "Web 版远程控制桌面 Agent · Centfox",
+			description:
+				"浏览器打开 Web 版，连接码、配对链接或扫码配对桌面 Centfox：查看会话、新建任务、附件与离线排队、文件只读预览与远程桌面，任务仍跑在自己的机器上。",
+		},
+		en: {
+			title: "Web remote control for your desktop agent · Centfox",
+			description:
+				"Pair the web app with desktop Centfox by connection code, link or QR: check sessions, start tasks, attachments with offline queue, read-only file preview and remote desktop — tasks stay on your machine.",
 		},
 	},
 };

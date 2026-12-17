@@ -7577,3 +7577,33 @@ code {
 	.preview-options button { font-size: 12px; }
 	.hero__actions .link-arrow, .hero .btn--lg { padding-inline: 11px; }
 }
+
+/* SEO 专题页要点列表：与 story-block 正文同列宽，标记用品牌色小方点 */
+.topic-points {
+	grid-column: 2;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: grid;
+	gap: 10px;
+	font-size: 15px;
+	line-height: 1.7;
+	color: var(--fg-muted);
+}
+.topic-points li {
+	position: relative;
+	padding-left: 18px;
+}
+.topic-points li::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 0.62em;
+	width: 6px;
+	height: 6px;
+	border-radius: 2px;
+	background: var(--accent);
+}
+@media (max-width: 720px) {
+	.topic-points { grid-column: 1 / -1; }
+}

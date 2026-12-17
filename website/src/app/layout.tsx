@@ -187,6 +187,23 @@ export function SiteFooter() {
 							</ul>
 						</div>
 						<div className="footer__link-group">
+							<p className="footer__link-heading">{zh ? "专题" : "Topics"}</p>
+							<ul>
+								<li>
+									<Link to="/compare">{zh ? "与 Cursor / Claude Code 对比" : "vs Cursor / Claude Code"}</Link>
+								</li>
+								<li>
+									<Link to="/session-migration">{zh ? "会话迁移" : "Session migration"}</Link>
+								</li>
+								<li>
+									<Link to="/worktree">{zh ? "Git Worktree 隔离" : "Git worktree isolation"}</Link>
+								</li>
+								<li>
+									<Link to="/remote-control">{zh ? "Web 远程控制" : "Web remote control"}</Link>
+								</li>
+							</ul>
+						</div>
+						<div className="footer__link-group">
 							<p className="footer__link-heading">{zh ? "资源" : "Resources"}</p>
 							<ul>
 								<li>

@@ -59,6 +59,26 @@ const guides: Record<RoutePath, [string, string, string]> = {
 		"工作区保存在本机。使用在线模型时，提示词与任务相关的文件内容会发送给模型服务。",
 		"Workspaces are local. Online models receive prompts and relevant file contents.",
 	],
+	"/compare": [
+		"guides/centfox-vs-cursor-claude-code/",
+		"深度对比见指南：IDE 内嵌、终端 CLI 与桌面 Agent 的取舍，以及模型选择与远程操控差异。",
+		"See the in-depth guide: IDE-embedded, terminal CLI and desktop agent trade-offs, model choice and remote control.",
+	],
+	"/session-migration": [
+		"getting-started/",
+		"在「设置 → 存储空间 → 会话迁移」筛选、预览并导入旧会话；源文件只读不改。",
+		"Filter, preview and import old sessions under Settings → Storage → Session migration; sources stay read-only.",
+	],
+	"/worktree": [
+		"getting-started/",
+		"新建会话时选 worktree 或从 PR 开始，收尾应用回项目目录；清理在「设置 → 存储」。",
+		"Pick a worktree or start from a PR on the new-session page, apply back at wrap-up; cleanup lives in Settings → Storage.",
+	],
+	"/remote-control": [
+		"guides/centfox-web-remote-control/",
+		"远程控制细节见指南：配对方式、离线排队、文件预览与数据边界。",
+		"See the remote-control guide: pairing, offline queue, file preview and data boundaries.",
+	],
 };
 
 function guide(path: RoutePath) {
@@ -206,6 +226,134 @@ const SNAPSHOTS: Record<RoutePath, Snapshot> = {
 				"Workspaces stored locally; files join the knowledge base as they are",
 				"Online models receive only prompts and task-relevant file contents",
 				"Web remote control to follow tasks away from your computer",
+			],
+		},
+	},
+	"/compare": {
+		zh: {
+			paragraphs: [
+				"Cursor 这类 IDE 内嵌工具离代码最近，补全、内联改写与 diff 都在编辑器里；Claude Code、Codex 这类终端 CLI 轻、快、可脚本化；Centfox 是桌面 Agent，一个工作台同时管代码项目、文档表格、批量与定时任务，适合「交代一件事、看它做完、审阅结果」的工作方式。",
+				"模型上不被单一厂商绑定：Centfox 预置 Aicentos 双协议，一把 Key，Claude 格式走 https://aicentos.com，OpenAI 格式走 https://aicentos.com/v1，连接后自动拉取模型，Claude、GPT、Gemini、DeepSeek、Grok 等自由切换，也可以连接自己的模型与端点。",
+				"代码之外，Work 模式处理会议纪要、表格、文档与演示文稿，统一文件预览直接打开 Office、媒体与数据文件；会话可在 Git worktree 里隔离运行，旧会话能从 Claude Code、Codex、Gemini、OpenCode、OpenClaw 迁移进来，离开电脑时浏览器打开 Web 版远程操控桌面。Centfox 基于开源 Open Astravia（Apache-2.0）二次开发，构建暂未签名。",
+			],
+			points: [
+				"桌面工作台：代码、文档、表格、批量与定时任务一处处理",
+				"一把 Aicentos Key 双协议接入，模型自动拉取、自由切换",
+				"会话 Git worktree 隔离、快照恢复与自动清理",
+				"五家会话迁移：Claude Code / Codex / Gemini / OpenCode / OpenClaw",
+				"Web 版远程控制桌面客户端",
+				"Skill、插件与 MCP 扩展，官方可选插件按需安装",
+			],
+		},
+		en: {
+			paragraphs: [
+				"IDE-embedded tools like Cursor sit closest to the code, with completion, inline edits and diffs in the editor; terminal CLIs like Claude Code and Codex are light, fast and scriptable; Centfox is a desktop agent — one workbench for code projects, documents, spreadsheets, batch and scheduled tasks, built around handing over a task, watching it run, and reviewing the result.",
+				"No single-vendor lock-in: both Aicentos protocol presets ship preconfigured, one key with Claude format at https://aicentos.com and OpenAI format at https://aicentos.com/v1, models loaded automatically — Claude, GPT, Gemini, DeepSeek, Grok and more, or your own models and endpoints.",
+				"Beyond code, Work mode handles meeting notes, spreadsheets, documents and decks, unified file preview opens Office, media and data files in place, sessions run isolated in Git worktrees, old sessions migrate in from Claude Code, Codex, Gemini, OpenCode and OpenClaw, and the web app drives the desktop remotely. Centfox is built on the open-source Open Astravia (Apache-2.0); builds are not yet code-signed.",
+			],
+			points: [
+				"Desktop workbench for code, documents, spreadsheets, batch and scheduled tasks",
+				"One Aicentos key, both protocols, models loaded automatically",
+				"Git worktree session isolation with snapshots and auto-cleanup",
+				"Session migration from Claude Code, Codex, Gemini, OpenCode and OpenClaw",
+				"Web remote control of the desktop client",
+				"Skills, plugins and MCP, with optional official plugins on demand",
+			],
+		},
+	},
+	"/session-migration": {
+		zh: {
+			paragraphs: [
+				"换工具最怕丢上下文。Centfox 并行扫描本机五家 Agent 的会话记录：Claude Code（~/.claude/projects）、Codex（~/.codex/sessions）、Gemini（~/.gemini/tmp 下的项目聊天记录）、OpenCode（本地 SQLite 数据库）与 OpenClaw。扫描只读，不改动源文件。",
+				"在「设置 → 存储空间 → 会话迁移」里按来源筛选、搜索、勾选，先预览前 30 条再批量导入。用户与助手消息、思考、工具调用与结果都会映射，注入的伪消息被剥掉，认不出的内容块降级为文本保留原文。导入后是能继续对话的 Centfox 会话，去重台账防重复，删掉后可再导。",
+				"Centfox 自己的会话也能搬家：单条导出 Markdown 或 JSON，批量导出带元数据的会话包，换电脑导入同一文件，指纹去重、冲突可选跳过或复制，单条失败不影响其余。",
+			],
+			points: [
+				"五家并行扫描：Claude Code / Codex / Gemini / OpenCode / OpenClaw",
+				"只读扫描，不改动源会话文件",
+				"筛选、搜索、预览后选择导入",
+				"导入后可继续对话，工具调用与结果一并映射",
+				"去重台账防重复，删后可再导",
+				"自有会话 Markdown / JSON 导出与批量会话包",
+			],
+		},
+		en: {
+			paragraphs: [
+				"Switching tools usually means losing context. Centfox scans five agents' local session stores in parallel: Claude Code (~/.claude/projects), Codex (~/.codex/sessions), Gemini (project chats under ~/.gemini/tmp), OpenCode (its local SQLite database) and OpenClaw. Scanning is read-only; source files are untouched.",
+				"Under Settings → Storage → Session migration, filter by source, search, select, preview the first 30 messages, then import in batch. Messages, thinking, tool calls and results are mapped, injected pseudo-messages stripped, unrecognized blocks degraded to text with the original preserved. Imports land as continuable sessions, with a dedupe ledger and re-import after deletion.",
+				"Centfox sessions move machines too: export one as Markdown or JSON, or a batch package with metadata, and import the same file elsewhere with fingerprint dedupe, skip-or-copy conflicts, and per-session failure isolation.",
+			],
+			points: [
+				"Five sources scanned in parallel",
+				"Read-only scan; source files untouched",
+				"Filter, search and preview before importing",
+				"Continuable sessions with tool calls and results mapped",
+				"Dedupe ledger; re-import after deletion",
+				"Markdown / JSON export and batch session packages",
+			],
+		},
+	},
+	"/worktree": {
+		zh: {
+			paragraphs: [
+				"多个 Agent 会话同时改同一个项目，最怕互相踩文件。Centfox 让会话在独立 Git worktree 里运行：新建会话时选已有 worktree、现建一个，或直接从打开的 PR 开始，分支名可交给 AI 按第一条消息起名，侧栏与标题显示「项目 / 分支」。",
+				"收尾在项目详情里集中管理：改动应用回项目目录，应用后可撤销一次，冲突交给 Agent 在新会话里合并。删除 worktree 时可留快照，之后会话能恢复到原路径，已提交、未提交、新增与删除的文件都在。",
+				"「设置 → 存储」按闲置时长或数量自动清理自建 worktree，清理前留快照，不动运行中与置顶会话；闲置会话可在项目目录与 worktree 间搬移，改动原样保留，手机端显示分支、已删除时说明原因。",
+			],
+			points: [
+				"新建会话选 worktree、现建或从 PR 开始",
+				"AI 按首条消息起名分支，侧栏显示项目 / 分支",
+				"应用回项目目录，可撤销一次",
+				"冲突交给 Agent 在新会话合并",
+				"删除留快照，会话可恢复",
+				"按闲置时长或数量自动清理",
+			],
+		},
+		en: {
+			paragraphs: [
+				"Parallel agent sessions editing one project step on each other's files. Centfox runs sessions in isolated Git worktrees: pick an existing one, create one on send, or start from an open PR, with AI naming the branch from your first message and project / branch shown in the sidebar and title.",
+				"Wrap-up is managed in project details: apply changes back to the project directory, undo that apply once, and hand conflicts to the agent in a new session. Deleting a worktree can leave a snapshot its session later restores, committed, uncommitted, new and deleted files intact.",
+				"Settings → Storage auto-cleans idle Centfox worktrees by age or count, always with a snapshot, never touching running or pinned sessions; idle sessions move between project folder and worktree with changes intact, and mobile shows the branch or why a deleted worktree is gone.",
+			],
+			points: [
+				"Pick, create, or start from a PR",
+				"AI-named branches; project / branch in the sidebar",
+				"Apply back to the project, undo once",
+				"Conflicts handed to the agent",
+				"Snapshot on delete, restorable from the session",
+				"Auto-cleanup by age or count",
+			],
+		},
+	},
+	"/remote-control": {
+		zh: {
+			paragraphs: [
+				"离开电脑也不用断线。浏览器打开 Web 版（app.centfox.aicentos.com），输入桌面端连接码、粘贴配对链接，或扫官网首页二维码一键授权（链接 10 分钟有效），就能远程操控桌面上的 Centfox，任务仍跑在自己的机器上。配对凭证保存在浏览器本地，多标签页只有一个接管连接。",
+				"远程能查看带状态徽标的会话列表并筛选搜索，能新建会话、发消息、传附件与粘贴图片，离线消息排队、恢复后自动发出；文件只读预览，远程桌面可看可操作，页面打开时本地通知提醒任务完成。",
+				"连接经中继建立，远程桌面走 WebRTC 并配 TURN 穿透；工作区与文件始终在你的电脑上，在线模型只收到提示词与任务所需内容。真 Web Push 尚未上线，通知目前只在页面打开时出现。",
+			],
+			points: [
+				"连接码 / 配对链接 / 扫码一键授权",
+				"会话状态、筛选与搜索",
+				"新建任务、附件与图片粘贴、离线排队",
+				"文件只读预览与远程桌面",
+				"任务仍跑在自己的机器上",
+				"PWA 外壳，可添加到主屏幕",
+			],
+		},
+		en: {
+			paragraphs: [
+				"Leave your desk without dropping the thread. Open the web app (app.centfox.aicentos.com), enter the desktop connection code, paste a pairing link, or scan the homepage QR code for one-click authorization (links live 10 minutes), and drive desktop Centfox remotely while tasks still run on your own machine. Credentials stay in the browser; one tab holds the connection.",
+				"Remotely you get session status chips with filter and search, new sessions, messages, attachments and image paste, an offline queue that flushes on reconnect, read-only file preview, a controllable remote desktop, and local notifications while the page is open.",
+				"Connections run through a relay, remote desktop over WebRTC with TURN; workspaces and files stay on your computer and online models receive only prompts and task-relevant content. True Web Push is not live yet — notifications appear while the page is open.",
+			],
+			points: [
+				"Connection code, pairing link or QR authorization",
+				"Session status, filter and search",
+				"New tasks, attachments, image paste, offline queue",
+				"Read-only file preview and remote desktop",
+				"Tasks still run on your own machine",
+				"PWA shell, add to home screen",
 			],
 		},
 	},

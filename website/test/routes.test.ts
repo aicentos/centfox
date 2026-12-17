@@ -10,8 +10,17 @@ import { renderPage } from "./render";
  * 这里钉住路由表、标题与导航目标——新增页面忘了登记、导航指向不存在的路径都会失败。
  */
 describe("路由表", () => {
-	it("登记了产品 / 功能 / 下载 / 关于四个路径", () => {
-		expect([...ROUTES]).toEqual(["/", "/features", "/download", "/about"]);
+	it("登记了四个主路径与四个 SEO 专题路径", () => {
+		expect([...ROUTES]).toEqual([
+			"/",
+			"/features",
+			"/download",
+			"/about",
+			"/compare",
+			"/session-migration",
+			"/worktree",
+			"/remote-control",
+		]);
 	});
 
 	it("每个路径在中英两套里都有标题与描述", () => {
@@ -35,14 +44,27 @@ describe("路由表", () => {
 		expect(normalizePath("/download")).toBe("/download");
 		expect(normalizePath("/download/0.1.6/")).toBe("/download/0.1.6");
 		expect(normalizePath("/download/not-a-version")).toBe("/");
+		expect(normalizePath("/compare/")).toBe("/compare");
+		expect(normalizePath("/session-migration")).toBe("/session-migration");
+		expect(normalizePath("/worktree")).toBe("/worktree");
+		expect(normalizePath("/remote-control")).toBe("/remote-control");
 	});
 });
 
 describe("导航", () => {
 	const markup = renderPage("home");
 
-	it("主导航覆盖四个站内页面，并保留文档外链", () => {
-		for (const href of ['href="/"', 'href="/features"', 'href="/download"', 'href="/about"']) {
+	it("主导航覆盖四个站内页面、页脚覆盖专题页，并保留文档外链", () => {
+		for (const href of [
+			'href="/"',
+			'href="/features"',
+			'href="/download"',
+			'href="/about"',
+			'href="/compare"',
+			'href="/session-migration"',
+			'href="/worktree"',
+			'href="/remote-control"',
+		]) {
 			expect(markup).toContain(href);
 		}
 		expect(markup).toContain('href="https://centfox.aicentos.com/docs"');
