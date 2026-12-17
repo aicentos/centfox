@@ -5,6 +5,8 @@ import {
 	readCodingAgentMcpReloadFinished,
 	readCodingAgentPlanModeObservation,
 	readCodingAgentSubagentsObservation,
+	readCodingAgentSwarmPostsObservation,
+	readCodingAgentSwarmViewObservation,
 	readCodingAgentTodoObservation,
 } from "@centfox/coding-agent/session-extensions";
 import type { SessionEvent } from "@centfox/runtime-core";
@@ -32,9 +34,10 @@ import {
 	setQueueForSessionAtom,
 	setQueuePausedAtom,
 } from "@shared/store/message-queue-atoms";
+import { createSwarmPublisher } from "@shared/store/swarm-atoms";
 import { showToast } from "@shared/store/toast-atoms";
-import { getDefaultStore, useSetAtom } from "jotai";
-import { type MutableRefObject, useCallback, useEffect } from "react";
+import { getDefaultStore, useSetAtom, useStore } from "jotai";
+import { type MutableRefObject, useCallback, useEffect, useMemo } from "react";
 import { toChatErrorDetails, turnStatsCache } from "../services/chat-service";
 import { clearCachedContextComposition, writeCachedContextComposition } from "../services/context-composition-cache";
 import { activeAssistantStartedAt } from "../services/conversation-feed";
@@ -72,6 +75,14 @@ export function useSessionStateEvents({ activeSessionRef, syncDurableHistory }: 
 	const setTodoItems = useSetAtom(todoItemsBySessionAtom);
 	const setPlanModeStates = useSetAtom(planModeStateBySessionAtom);
 	const setGoalStates = useSetAtom(goalStateBySessionAtom);
+	const store = useStore();
+	const publishSwarm = useMemo(
+		() =>
+			createSwarmPublisher(store, {
+				readBoardPage: (sessionId, query) => window.centfox.session.swarm.readBoardPage(sessionId, query),
+			}),
+		[store],
+	);
 
 	// 断网时 `retry.end` / 轮次终态事件可能根本没发出来（内核在重连中就已放弃发送），
 	// 「正在重新连接，上次请求失败」会一直卡在对话区，网络恢复后也不消失。
@@ -105,6 +116,16 @@ export function useSessionStateEvents({ activeSessionRef, syncDurableHistory }: 
 				setSubagents((previous) => withSessionEntry(previous, runtimeId, subagents));
 				return;
 			}
+			const swarmView = readCodingAgentSwarmViewObservation(event);
+			if (swarmView !== undefined) {
+				publishSwarm(runtimeId, { kind: "view", view: swarmView });
+				return;
+			}
+			const swarmPosts = readCodingAgentSwarmPostsObservation(event);
+			if (swarmPosts) {
+				publishSwarm(runtimeId, { kind: "posts", posts: swarmPosts });
+				return;
+			}
 			const planModeState = readCodingAgentPlanModeObservation(event);
 			if (planModeState) {
 				setPlanModeStates((previous) => ({ ...previous, [runtimeId]: planModeState }));
@@ -123,7 +144,15 @@ export function useSessionStateEvents({ activeSessionRef, syncDurableHistory }: 
 			const todoItems = readCodingAgentTodoObservation(event);
 			if (todoItems) setTodoItems((previous) => withSessionEntry(previous, runtimeId, todoItems));
 		},
-		[setBackgroundTasks, setGoalStates, setIsReloadingMcp, setPlanModeStates, setSubagents, setTodoItems],
+		[
+			publishSwarm,
+			setBackgroundTasks,
+			setGoalStates,
+			setIsReloadingMcp,
+			setPlanModeStates,
+			setSubagents,
+			setTodoItems,
+		],
 	);
 
 	return useCallback(
