@@ -70,11 +70,9 @@ interface GeneralSettingsLabels {
 	exportDiagnosticsDescription: string;
 	fullAccess: string;
 	linkOpenTarget: string;
-	linkOpenTargetDescription: string;
 	linkOpenTargetBuiltin: string;
 	linkOpenTargetSystem: string;
 	reset: string;
-	sandboxDescription: string;
 	sandboxTitle: string;
 	sections: {
 		app: string;
@@ -85,9 +83,7 @@ interface GeneralSettingsLabels {
 	startAppGuide: string;
 	startAppGuideAction: string;
 	systemNotifications: string;
-	systemNotificationsDescription: string;
 	notificationSound: string;
-	notificationSoundDescription: string;
 	notificationSystemTiming: string;
 	notificationSoundTiming: string;
 	notificationSoundVolume: string;
@@ -297,11 +293,9 @@ export function useGeneralSettingsModel(): GeneralSettingsModel {
 			exportDiagnosticsDescription: t("exportDiagnosticsDescription"),
 			fullAccess: t("fullAccess"),
 			linkOpenTarget: t("linkOpenTarget"),
-			linkOpenTargetDescription: t("linkOpenTargetDescription"),
 			linkOpenTargetBuiltin: t("linkOpenTargetBuiltin"),
 			linkOpenTargetSystem: t("linkOpenTargetSystem"),
 			reset: t("reset"),
-			sandboxDescription: t("sandboxDescription"),
 			sandboxTitle: t("sandbox.title"),
 			sections: {
 				app: t(SETTINGS_SECTION["general-app"].titleKey),
@@ -312,9 +306,7 @@ export function useGeneralSettingsModel(): GeneralSettingsModel {
 			startAppGuide: t("startAppGuide"),
 			startAppGuideAction: t("startAppGuideAction"),
 			systemNotifications: t("systemNotifications"),
-			systemNotificationsDescription: t("systemNotificationsDescription"),
 			notificationSound: t("notificationSound"),
-			notificationSoundDescription: t("notificationSoundDescription"),
 			notificationSystemTiming: t("notificationSystemTiming"),
 			notificationSoundTiming: t("notificationSoundTiming"),
 			notificationSoundVolume: t("notificationSoundVolume"),
