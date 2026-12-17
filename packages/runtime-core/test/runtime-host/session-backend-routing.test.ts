@@ -40,6 +40,151 @@ describe("CatalogRoutedRuntimeHostSessionBackend", () => {
 		await runtime.close();
 	});
 
+	describe("when a persisted path resolves to another open Session file", () => {
+		const legacyPath = "C:/sessions/2026-01-01_legacy.jsonl";
+		const importedPath = "C:/sessions/legacy-import-a.conversation.jsonl";
+
+		// 生产 Backend 对同一 Session id 只允许一个活动组合；第二次组合会直接失败。
+		// 假 Backend 记下当前打开的组合（Session id → 文件），关闭时移除。
+		function importingRuntime() {
+			const openAssemblies = new Map<string, string | undefined>();
+			const createAssembly = async (request: RuntimeSessionCreateRequest) => {
+				if (request.sessionPath !== importedPath) throw new Error(`unexpected path: ${request.sessionPath}`);
+				if (openAssemblies.has("legacy-import-a")) {
+					throw new Error("Coding Agent image configuration scope is already registered: legacy-import-a");
+				}
+				openAssemblies.set("legacy-import-a", request.sessionPath);
+				const created = assembly("legacy-import-a");
+				return {
+					...created,
+					lifecycle: {
+						...created.lifecycle,
+						sessionPath: importedPath,
+						dispose: async () => {
+							openAssemblies.delete("legacy-import-a");
+						},
+					},
+				};
+			};
+			const resolvedPaths: string[] = [];
+			const resolveSessionPath = async ({ sessionPath }: { sessionPath: string }) => {
+				resolvedPaths.push(sessionPath);
+				return sessionPath === legacyPath ? importedPath : sessionPath;
+			};
+			const runtime = new RuntimeHost({ sessionBackend: { createAssembly }, resolveSessionPath });
+			return { runtime, openAssemblies, resolvedPaths };
+		}
+
+		it("reuses the Session already open from the imported file", async () => {
+			const { runtime, openAssemblies } = importingRuntime();
+
+			await expect(runtime.createSession({ sessionPath: importedPath })).resolves.toEqual({
+				sessionId: "legacy-import-a",
+			});
+			await expect(runtime.createSession({ sessionPath: legacyPath })).resolves.toEqual({
+				sessionId: "legacy-import-a",
+			});
+
+			expect(openAssemblies).toEqual(new Map([["legacy-import-a", importedPath]]));
+			await runtime.close();
+			expect(openAssemblies.size).toBe(0);
+		});
+
+		it("reuses the Session when the same historical path is reopened", async () => {
+			const { runtime, openAssemblies } = importingRuntime();
+
+			await runtime.createSession({ sessionPath: legacyPath });
+			await expect(runtime.createSession({ sessionPath: legacyPath })).resolves.toEqual({
+				sessionId: "legacy-import-a",
+			});
+
+			// 唯一打开的组合落在导入后的文件上，而不是历史路径。
+			expect(openAssemblies).toEqual(new Map([["legacy-import-a", importedPath]]));
+			expect(runtime.getSessionView("legacy-import-a").sessionPath).toBe(importedPath);
+			await runtime.close();
+			expect(openAssemblies.size).toBe(0);
+		});
+
+		it("coalesces concurrent opens of the historical and imported paths", async () => {
+			const { runtime, openAssemblies, resolvedPaths } = importingRuntime();
+
+			const results = await Promise.all([
+				runtime.createSession({ sessionPath: legacyPath }),
+				runtime.createSession({ sessionPath: importedPath }),
+				runtime.createSession({ sessionPath: legacyPath }),
+			]);
+
+			expect(results).toEqual([
+				{ sessionId: "legacy-import-a" },
+				{ sessionId: "legacy-import-a" },
+				{ sessionId: "legacy-import-a" },
+			]);
+			expect(openAssemblies).toEqual(new Map([["legacy-import-a", importedPath]]));
+			// 同一路径的并发请求只解析一次，迁移不会被并发触发。
+			expect(resolvedPaths.filter((path) => path === legacyPath)).toHaveLength(1);
+			await runtime.close();
+			expect(openAssemblies.size).toBe(0);
+		});
+	});
+
+	it("moves a persisted session to another directory after putting its open Session down", async () => {
+		const sessionPath = "C:/sessions/moving.conversation.jsonl";
+		const disposed: string[] = [];
+		const opened: string[] = [];
+		const createAssembly = async (request: RuntimeSessionCreateRequest) => {
+			opened.push(request.sessionPath ?? "");
+			const created = assembly("session-moving");
+			return {
+				...created,
+				lifecycle: {
+					...created.lifecycle,
+					sessionPath: request.sessionPath,
+					dispose: async () => {
+						disposed.push("session-moving");
+					},
+				},
+			};
+		};
+		const relocated: Array<[string, string]> = [];
+		const sessionCatalog: RuntimeSessionCatalog = {
+			...catalog(() => true),
+			relocateSession: async (path, cwd) => {
+				// The open Session is gone before its file changes.
+				expect(disposed).toEqual(["session-moving"]);
+				relocated.push([path, cwd]);
+			},
+		};
+		const runtime = new RuntimeHost({ sessionBackend: { createAssembly }, sessionCatalog });
+		await runtime.createSession({ sessionPath });
+
+		await runtime.relocateSession(sessionPath, "C:/worktrees/feature");
+
+		expect(relocated).toEqual([[sessionPath, "C:/worktrees/feature"]]);
+		// Opening it again builds a fresh Session, which reads the new directory.
+		await runtime.createSession({ sessionPath });
+		expect(opened).toEqual([sessionPath, sessionPath]);
+		await runtime.close();
+	});
+
+	it("refuses to move a session whose storage cannot change its directory, leaving it open", async () => {
+		const sessionPath = "C:/sessions/legacy.jsonl";
+		const disposed: string[] = [];
+		const dispose = async () => {
+			disposed.push("session-legacy");
+		};
+		const createAssembly = async (request: RuntimeSessionCreateRequest) => {
+			const created = assembly("session-legacy");
+			return { ...created, lifecycle: { ...created.lifecycle, sessionPath: request.sessionPath, dispose } };
+		};
+		const runtime = new RuntimeHost({ sessionBackend: { createAssembly }, sessionCatalog: catalog(() => true) });
+		await runtime.createSession({ sessionPath });
+
+		await expect(runtime.relocateSession(sessionPath, "C:/elsewhere")).rejects.toThrow("does not support relocation");
+		expect(disposed).toEqual([]);
+		expect(runtime.getSessionPath("session-legacy")).toBe(sessionPath);
+		await runtime.close();
+	});
+
 	it("exposes a session-scoped view without creating a second lifecycle owner", async () => {
 		const dispose = vi.fn(async () => {});
 		const retry = vi.fn(async () => {});
