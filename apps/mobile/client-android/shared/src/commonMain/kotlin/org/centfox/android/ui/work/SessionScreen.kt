@@ -55,6 +55,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.centfox.android.domain.remote.RemoteModelOption
 import org.centfox.android.domain.remote.RemoteSessionState
+import org.centfox.android.domain.swarm.SwarmRoster
 import org.centfox.android.domain.work.ChatBlock
 import org.centfox.android.domain.work.ChatTurns
 import org.centfox.android.domain.work.MirrorError
@@ -184,6 +185,11 @@ fun SessionScreen(
                     Icon(Icons.Outlined.Folder, contentDescription = stringResource(Res.string.files_title))
                 }
             }
+        }
+        // The session's swarm, read-only; Stop is the session's abort, everything else is decided on the computer.
+        state.swarm(id)?.let { view ->
+            val roster = remember(view) { SwarmRoster(view) }
+            SwarmCard(roster, onStop = { actions.stop(id) }, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
         }
         // A link to a file on the desktop opens it here; web links go to the system as before.
         val systemLinks = LocalUriHandler.current
