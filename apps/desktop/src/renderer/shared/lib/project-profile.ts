@@ -16,6 +16,7 @@ export type ActivityTabKey =
 	| "debug"
 	| "knowledge-history"
 	| "browser"
+	| "swarm"
 	| `plugin:${string}`
 	| `file-preview:${string}`;
 
