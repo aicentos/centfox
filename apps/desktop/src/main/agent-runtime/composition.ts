@@ -81,6 +81,8 @@ import { getAvailableLinuxBubblewrapPath, getAvailableMacosSandboxExecPath } fro
 import { resolveWindowsSandboxHostBinary } from "../sandbox/windows-binary-resolver.js";
 import { getSiblingProjectsService } from "../spaces/sibling-projects-instance.js";
 import { getSshConnection } from "../ssh/ssh-runtime.js";
+import { getDesktopWorkingCopies } from "../working-copies/desktop-working-copies.js";
+import { createSubagentWorkspacePort } from "../working-copies/subagent-workspace-port.js";
 import { resolveCodemodeSandboxAssets } from "./codemode-assets.js";
 import { createCodingAgentObservationLogPort } from "./coding-agent-observation-log-port.js";
 import { DesktopRuntimeHost } from "./desktop-runtime-host.js";
@@ -247,6 +249,8 @@ export function createDesktopRuntimeComposition(): DesktopRuntimeComposition {
 						? sessionAssistance?.promptPrediction
 						: sessionAssistance?.title;
 				},
+				// Subagent types that declare isolation get a working copy (ADR-0228).
+				subagentWorkspacePort: createSubagentWorkspacePort(getDesktopWorkingCopies()),
 				createPluginRuntime: () => getDesktopCodingAgentPluginRuntimeSource(),
 				// 工作模式注册表归 desktop 所有（修订）：coding-agent 只保留 core.mode
 				// 槽位，正文由这里按会话固化的 agentMode 解析注入。
