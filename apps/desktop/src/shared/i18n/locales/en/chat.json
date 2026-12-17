@@ -1265,7 +1265,9 @@
 		},
 		"summary": {
 			"groupLabel": "Current goal",
-			"usage": "{{tokens}} tokens · {{seconds}} sec · {{count}} continuations"
+			"label": "Goal",
+			"usage": "{{tokens}} tokens · {{seconds}} sec · {{count}} continuations",
+			"triggerLabel": "Goal · {{status}}"
 		},
 		"statusDetail": {
 			"restored": "Restored after the session stopped — resume it manually to continue.",

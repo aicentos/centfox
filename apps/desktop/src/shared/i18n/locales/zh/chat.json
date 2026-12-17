@@ -1262,7 +1262,9 @@
 		},
 		"summary": {
 			"groupLabel": "当前目标",
-			"usage": "{{tokens}} Token · {{seconds}} 秒 · 续跑 {{count}} 次"
+			"label": "目标",
+			"usage": "{{tokens}} Token · {{seconds}} 秒 · 续跑 {{count}} 次",
+			"triggerLabel": "目标 · {{status}}"
 		},
 		"statusDetail": {
 			"restored": "会话中断后恢复的目标，需要你手动继续。",
