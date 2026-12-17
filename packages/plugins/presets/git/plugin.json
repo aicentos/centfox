@@ -20,6 +20,8 @@
 		"workspace.read",
 		"agent.session.read",
 		"agent.command.run",
+		"agent.hooks.register",
+		"agent.hookHandler.execute",
 		"fs.read",
 		"ai.complete",
 		"ai.models.list",

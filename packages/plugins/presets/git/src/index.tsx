@@ -26,6 +26,7 @@ import { parseStatus } from "./git/parseStatus";
 import { resolveRepoAnchor, statusPorcelain } from "./git/run";
 import { FileStatusBadges } from "./git/statusBadges";
 import { createStatusRefresher, type StatusRefresher } from "./git/statusRefresher";
+import { registerTurnLedger } from "./git/turnLedger";
 import { handleConversationEvent, hydrateTurnReviews } from "./git/turnReview";
 import { CHANGES_TAB_ID, probeGitTab } from "./git/tab-visibility";
 
@@ -89,6 +90,8 @@ export default definePlugin({
 		setConversationApi(ctx.conversation);
 		// 上次进程里留存的评审先回读：重启后卡片还能找回上一轮的改动与留言。
 		void hydrateTurnReviews();
+		// 本轮审阅只认领本会话工具改的文件：同目录里别的 Agent、编辑器写的改动只读展示。
+		registerTurnLedger(ctx.agent);
 
 		statusBadges = startStatusBadges(ctx);
 
