@@ -55,6 +55,7 @@ export type {
 	CodingAgentSessionExecutionEnvironmentFactory,
 } from "./session-execution-environment.js";
 export type {
+	CodingAgentChildExecutionPolicy,
 	CodingAgentSubagentChildFactory,
 	CodingAgentSubagentChildFactoryContext,
 	CodingAgentSubagentChildRequest,

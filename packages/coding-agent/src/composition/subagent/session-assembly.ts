@@ -25,6 +25,7 @@ import {
 	type CodingAgentSubagentIssueOperation,
 } from "../../runtime-contracts/subagent-observability.js";
 import type {
+	CodingAgentChildExecutionPolicy,
 	CodingAgentConversationSessionPathAssessment,
 	CodingAgentSubagentChildFactory,
 	CodingAgentSubagentChildFactoryContext,
@@ -46,7 +47,7 @@ export type {
 	CodingAgentSubagentChildFactoryContext,
 } from "../contracts/index.js";
 
-export interface CodingAgentSubagentChildSessionOptions {
+export interface CodingAgentSubagentChildSessionOptions extends CodingAgentChildExecutionPolicy {
 	readonly sessionId: string;
 	readonly cwd: string;
 	readonly parentSessionPath: string;
@@ -88,6 +89,7 @@ export interface CodingAgentSubagentSessionAssemblyOptions {
 	readonly readThinkingLevel: () => NonNullable<SessionConfig["thinkingLevel"]>;
 	readonly readInheritedMcpView: () => Promise<McpRuntimeToolView>;
 	readonly readParentToolActivation?: () => CodingAgentToolActivation | undefined;
+	readonly readExecutionPolicy: () => CodingAgentChildExecutionPolicy;
 	readonly workspacePort?: CodingAgentSubagentWorkspacePort;
 	readonly typeRegistry?: SubagentTypeRegistryLike<CodingAgentSubagentProfile>;
 	readonly createChildFactory?: (context: CodingAgentSubagentChildFactoryContext) => CodingAgentSubagentChildFactory;
@@ -123,6 +125,7 @@ export function createCodingAgentSubagentSessionAssembly(
 		readThinkingLevel: options.readThinkingLevel,
 		readInheritedMcpView: options.readInheritedMcpView,
 		readParentToolActivation: options.readParentToolActivation ?? (() => undefined),
+		readExecutionPolicy: options.readExecutionPolicy,
 		workspacePort: options.workspacePort,
 	});
 	const reopenChild = childFactory?.reopen;
@@ -301,6 +304,7 @@ async function openChild(
 	}
 	try {
 		const childOptions: CodingAgentSubagentChildSessionOptions = {
+			...options.readExecutionPolicy(),
 			sessionId: childSessionId,
 			cwd: childCwd,
 			parentSessionPath: options.readParentSessionPath(),
