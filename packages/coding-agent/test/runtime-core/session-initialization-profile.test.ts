@@ -82,6 +82,7 @@ describe("Coding Agent session initialization profile", () => {
 			"subagentPathPort",
 			"subagentTypeRegistry",
 			"subagentWorkspacePort",
+			"swarmHost",
 			"systemPromptAdvertisedToolNames",
 			"workspaceFacts",
 		]);
