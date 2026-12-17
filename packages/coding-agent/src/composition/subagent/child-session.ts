@@ -3,10 +3,12 @@ import type { RuntimeActiveSession, SessionConfig } from "@centfox/runtime-core"
 import type { SessionContextRecord } from "@centfox/runtime-core/kernel";
 import type { McpRuntimeToolView } from "@centfox/runtime-mcp";
 import type { SubagentChildHandle } from "@centfox/runtime-subagents";
+import type { CodingAgentToolInterceptor } from "../../interception/tool/contracts.js";
 import type { ConversationScenario } from "../../profiles/index.js";
 import type { CodingAgentRuntimeToolRegistration, CodingAgentToolActivation } from "../../runtime-contracts/index.js";
 import type {
 	CodingAgentChildExecutionPolicy,
+	CodingAgentSandboxScope,
 	CodingAgentSubagentProfile,
 } from "../contracts/index.js";
 import { createCodingAgentSubagentChildHandle } from "./child-handle.js";
@@ -23,6 +25,8 @@ export interface CodingAgentSubagentChildSessionOptions extends CodingAgentChild
 	readonly sessionRuntimeTools?: readonly CodingAgentRuntimeToolRegistration[];
 	readonly backgroundNotifications?: "continue" | "append";
 	readonly deniedToolNames?: readonly string[];
+	readonly toolInterceptor?: CodingAgentToolInterceptor;
+	readonly sandboxScope?: CodingAgentSandboxScope;
 }
 
 export interface CodingAgentSubagentChildCompositionRequest {
@@ -83,6 +87,10 @@ export interface CodingAgentChildSessionOpenRequest {
 	readonly backgroundNotifications?: "continue" | "append";
 	/** Tools the child never offers its model, on top of what its profile leaves out. */
 	readonly deniedToolNames?: readonly string[];
+	/** The caller's own check on every tool call of the child, run with its permission gates. */
+	readonly toolInterceptor?: CodingAgentToolInterceptor;
+	/** Narrows the child's OS sandbox in sandbox mode; it never widens what the parent's mode allows to write. */
+	readonly sandboxScope?: CodingAgentSandboxScope;
 	/**
 	 * Called once the child session is open; the returned function runs when the handle is disposed.
 	 * For callers that watch the session itself, such as a usage monitor.
@@ -158,6 +166,8 @@ export async function openCodingAgentChildSession(
 			sessionRuntimeTools,
 			...(request.backgroundNotifications ? { backgroundNotifications: request.backgroundNotifications } : {}),
 			...(request.deniedToolNames?.length ? { deniedToolNames: request.deniedToolNames } : {}),
+			...(request.toolInterceptor ? { toolInterceptor: request.toolInterceptor } : {}),
+			...(request.sandboxScope ? { sandboxScope: request.sandboxScope } : {}),
 		};
 		const childSession =
 			operation === "create"

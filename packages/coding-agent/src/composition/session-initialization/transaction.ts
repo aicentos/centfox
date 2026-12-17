@@ -298,6 +298,7 @@ async function initializeSession<TOwnershipBinding>(
 					systemPromptVolatileAddon: sessionOptions.systemPromptVolatileAddon,
 					promptCacheKey: sessionOptions.promptCacheKey,
 					deniedToolNames: sessionOptions.deniedToolNames,
+					toolInterceptor: sessionOptions.toolInterceptor,
 				},
 				// 按需加载（ADR-0208）：开启时非核心工具只留索引。已加载名单 = MCP 的
 				// tool_search 激活记录 + 本会话账本（模型直接叫名也会记进去）。

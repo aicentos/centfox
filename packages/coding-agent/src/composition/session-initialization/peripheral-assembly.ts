@@ -262,6 +262,7 @@ export async function createCodingAgentSessionPeripheralAssembly(
 			sandboxHostPath: sessionOptions.sandboxHostPath,
 			linuxBubblewrapPath: sessionOptions.linuxBubblewrapPath,
 			macosSandboxExecPath: sessionOptions.macosSandboxExecPath,
+			sandboxScope: sessionOptions.sandboxScope,
 			readSessionId: options.readSessionId,
 			resolveToolEntry: (toolName) => options.codingTools.registry.resolve(toolName),
 			resourceContext: options.resourceContext,
