@@ -90,7 +90,11 @@ describe("undoing an apply to the project directory", () => {
 		expect(read(join(repo, "gone.ts"))).toBe("gone\n");
 		expect(existsSync(join(repo, "new.ts"))).toBe(false);
 		expect(read(join(repo, "run.sh"))).toBe("echo run\n");
-		expect(statSync(join(repo, "run.sh")).mode & 0o111).not.toBe(0);
+		// Windows has no POSIX executable bit (chmod/stat mode are no-ops there),
+		// so only assert the restored mode where the filesystem carries one.
+		if (process.platform !== "win32") {
+			expect(statSync(join(repo, "run.sh")).mode & 0o111).not.toBe(0);
+		}
 		// The worktree keeps its changes; the project directory is back to its own state.
 		expect(read(join(wt, "new.ts"))).toBe("new\n");
 		expect(git(repo, "status", "--porcelain")).toBe("M app.ts");
