@@ -4,6 +4,8 @@ export const APP_NAME = "centfox";
 
 // Project-local resources always use the branded directory. CENTFOX_CONFIG_DIR only changes the home root.
 export const CONFIG_DIR_NAME = ".centfox";
+/** Centfox keeps a repository's worktrees in `<main checkout>/.centfox/worktrees/` (ADR-0172). */
+export const NESTED_WORKTREES_DIR_NAME = "worktrees";
 
 export const ENV_AGENT_DIR = `${APP_NAME.toUpperCase()}_CODING_AGENT_DIR`;
 export const ENV_PACKAGE_DIR = `${APP_NAME.toUpperCase()}_PACKAGE_DIR`;
