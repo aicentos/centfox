@@ -273,10 +273,12 @@ export function useModelsSettingsModel(): ModelsSettingsModel {
 				...providerData,
 			};
 
-			const prefix = `${oldName}/`;
-			const defaultModel = config.defaultModel?.startsWith(prefix)
-				? `${nextName}/${config.defaultModel.slice(prefix.length)}`
-				: config.defaultModel;
+			const currentDefault = config.defaultModel;
+			const defaultSlash = currentDefault?.indexOf("/") ?? -1;
+			const defaultModel =
+				currentDefault && defaultSlash > 0 && currentDefault.slice(0, defaultSlash) === oldName
+					? `${nextName}/${currentDefault.slice(defaultSlash + 1)}`
+					: currentDefault;
 			await saveConfig({ ...config, defaultModel, providers: newProviders });
 			setEditingProvider(null);
 			setProviderForm({ ...emptyProvider });
@@ -293,7 +295,12 @@ export function useModelsSettingsModel(): ModelsSettingsModel {
 			if (!config) return;
 			const newProviders = { ...config.providers };
 			delete newProviders[name];
-			const defaultModel = config.defaultModel?.startsWith(`${name}/`) ? undefined : config.defaultModel;
+			const currentDefault = config.defaultModel;
+			const defaultSlash = currentDefault?.indexOf("/") ?? -1;
+			const defaultModel =
+				currentDefault && defaultSlash > 0 && currentDefault.slice(0, defaultSlash) === name
+					? undefined
+					: currentDefault;
 			await saveConfig({ ...config, defaultModel, providers: newProviders });
 			if (expandedProvider === name) setExpandedProvider(null);
 			recordSettingsUsage({ tab: "models", action: "deleted", target: "provider" });
@@ -308,9 +315,15 @@ export function useModelsSettingsModel(): ModelsSettingsModel {
 			const current = config.providers[name];
 			if (!current || (current.models || []).length === 0) return;
 			void (async () => {
+				const currentDefault = config.defaultModel;
+				const defaultSlash = currentDefault?.indexOf("/") ?? -1;
+				const defaultModel =
+					currentDefault && defaultSlash > 0 && currentDefault.slice(0, defaultSlash) === name
+						? undefined
+						: currentDefault;
 				await saveConfig({
 					...config,
-					defaultModel: config.defaultModel?.startsWith(`${name}/`) ? undefined : config.defaultModel,
+					defaultModel,
 					providers: {
 						...config.providers,
 						[name]: { ...current, models: [] },

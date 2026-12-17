@@ -12,8 +12,8 @@ import type { ModelsSettingsModel } from "./useModelsSettingsModel";
 
 vi.mock("react-i18next", () => ({
 	useTranslation: () => ({
-		t: (key: string, params?: { model?: string }) => (params?.model ? `${key}:${params.model}` : key),
-		i18n: { exists: () => true },
+		t: (key: string, params?: Record<string, string>) =>
+			params ? `${key}:${Object.values(params).join(":")}` : key,		i18n: { exists: () => true },
 	}),
 }));
 vi.mock("@centfox-org/theme-ui/settings", () => ({
@@ -141,5 +141,26 @@ describe("默认模型选择器", () => {
 		} finally {
 			localStorage.removeItem(SELECTED_MODEL_STORAGE_KEY);
 		}
+	});
+
+	it("shows the fallback reason with both the removed and replacement models", () => {
+		const model = {
+			config: {
+				providers: { local: { models: [{ id: "first" }] } },
+				defaultModel: "local/removed",
+			},
+			onChangeDefaultModel: vi.fn(),
+		} as unknown as ModelsSettingsModel;
+		render(<ModelsDefaultModelSection model={model} />);
+		expect(screen.getByText("defaultModelSection.fallback:local/removed:local/first")).toBeDefined();
+	});
+
+	it("explains how to get a model when the catalog is empty", () => {
+		const model = {
+			config: { providers: {} },
+			onChangeDefaultModel: vi.fn(),
+		} as unknown as ModelsSettingsModel;
+		render(<ModelsDefaultModelSection model={model} />);
+		expect(screen.getByText("defaultModelSection.noModels")).toBeDefined();
 	});
 });

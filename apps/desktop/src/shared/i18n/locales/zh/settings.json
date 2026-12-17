@@ -1669,6 +1669,7 @@
 		"followingModel": "跟随会话（{{model}}）",
 		"fallback": "模型 {{unavailable}} 已不可用，新会话将使用 {{model}}。",
 		"noFallback": "模型 {{unavailable}} 已不可用。请先添加或启用一个模型。",
+		"noModels": "请先添加或启用一个模型，再设置默认模型。",
 		"providerStatus": "所属服务商：{{provider}} · {{model}}，可用",
 		"unavailable": {
 			"provider-disabled": "默认模型 {{model}} 所属服务商 {{provider}} 已停用，新会话将无法使用。",
