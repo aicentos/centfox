@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+// @vitest-environment happy-dom
 
 import { TodoStatusBarView, type TodoStatusItem } from "@centfox-org/theme-ui/chat";
 import { act, createElement } from "react";
@@ -72,6 +72,19 @@ describe("TodoStatusBarView", () => {
 	it("renders nothing without todos", () => {
 		const view = render([]);
 		expect(view.container.textContent).toBe("");
+		view.cleanup();
+	});
+
+	it("opens the shared bubble anchored above the trigger, like the composer's other popovers", () => {
+		const view = render(ITEMS);
+		act(() => {
+			view.trigger()?.click();
+		});
+
+		const bubble = document.querySelector<HTMLElement>('[data-slot="popover-bubble"]');
+		expect(bubble).not.toBeNull();
+		expect(bubble?.dataset.side).toBe("top");
+		expect(document.querySelector('[data-slot="popover-content"]')).toBeNull();
 		view.cleanup();
 	});
 
