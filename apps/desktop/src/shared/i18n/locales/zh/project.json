@@ -490,15 +490,5 @@
 	},
 	"sessionExport.menu": "导出会话",
 	"sessionExport.done": "已导出 {{count}} 条消息到 {{path}}",
-	"sessionExport.failed": "导出失败：{{message}}",
-	"spaces": {
-		"intro": {
-			"group": {},
-			"switch": {},
-			"resume": {},
-			"safe": {}
-		},
-		"icons": {},
-		"activity": {}
-	}
+	"sessionExport.failed": "导出失败：{{message}}"
 }

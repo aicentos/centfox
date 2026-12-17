@@ -466,15 +466,5 @@
 	},
 	"sessionExport.menu": "Export session",
 	"sessionExport.done": "Exported {{count}} messages to {{path}}",
-	"sessionExport.failed": "Export failed: {{message}}",
-	"spaces": {
-		"intro": {
-			"group": {},
-			"switch": {},
-			"resume": {},
-			"safe": {}
-		},
-		"icons": {},
-		"activity": {}
-	}
+	"sessionExport.failed": "Export failed: {{message}}"
 }
