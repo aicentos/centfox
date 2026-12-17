@@ -59,11 +59,13 @@ describe("PluginCapabilityAdapter official domain capabilities", () => {
 			centfoxCli: true,
 			promptPrediction: false,
 			agentSkills: true,
+			swarm: false,
 		});
 		await expect(adapter.setAgentExperimental(sessionId, { promptPrediction: true })).resolves.toEqual({
 			centfoxCli: true,
 			promptPrediction: false,
 			agentSkills: true,
+			swarm: false,
 		});
 		await expect(adapter.getGeneralSettings(sessionId)).resolves.toHaveProperty("workspacePath", "C:/workspace");
 		await expect(adapter.setNotifications(sessionId, false)).resolves.toEqual({ enabled: false });
