@@ -36,6 +36,10 @@ import {
 } from "./worktree-service.js";
 import { projectCwdForWorktreeSession, resetWorktreeStateCache } from "./worktree-state.js";
 
+// Every case drives real git (worktree add, snapshots, merges); on a loaded CI
+// runner the apply cases pass the default 5s without anything being wrong.
+vi.setConfig({ testTimeout: 30_000 });
+
 let scratch: string;
 let repo: string;
 let previousHome: string | undefined;
@@ -49,7 +53,7 @@ const write = (path: string, content: string): void => {
 const read = (path: string): string => readFileSync(path, "utf8");
 
 beforeEach(() => {
-	scratch = realpathSync(mkdtempSync(join(tmpdir(), "centfox-worktrees-")));
+	scratch = realpathSync.native(mkdtempSync(join(tmpdir(), "centfox-worktrees-")));
 	previousHome = process.env[CENTFOX_HOME_ENV];
 	process.env[CENTFOX_HOME_ENV] = join(scratch, "home");
 	resetWorktreeStateCache();

@@ -74,7 +74,7 @@ const git = (cwd: string, ...args: string[]): string =>
 	execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 
 beforeEach(() => {
-	scratch = realpathSync(mkdtempSync(join(tmpdir(), "centfox-worktree-cleanup-")));
+	scratch = realpathSync.native(mkdtempSync(join(tmpdir(), "centfox-worktree-cleanup-")));
 	previousHome = process.env[CENTFOX_HOME_ENV];
 	process.env[CENTFOX_HOME_ENV] = join(scratch, "home");
 	resetWorktreeStateCache();

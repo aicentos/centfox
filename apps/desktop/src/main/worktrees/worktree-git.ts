@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, realpathSync } from "node:fs";
-import { appendFile, copyFile, mkdir, readFile, realpath, stat, utimes } from "node:fs/promises";
+import { appendFile, copyFile, mkdir, readFile, stat, utimes } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { NESTED_WORKTREES_DIR } from "../../shared/worktrees-ipc.js";
 import { isInside, parseWorktreeList, repoDirName, type WorktreeEntry } from "./worktree-model.js";
@@ -78,10 +78,14 @@ export function git(
 	});
 }
 
-/** Git reports real paths; `~/.centfox` or a temp directory may sit behind a symlink. */
+/**
+ * Git reports real paths; `~/.centfox` or a temp directory may sit behind a symlink.
+ * The native call also expands Windows 8.3 short names (`RUNNER~1`), which the JS
+ * implementation keeps — mixing the two spellings breaks every path comparison.
+ */
 export function real(path: string): string {
 	try {
-		return realpathSync(path);
+		return realpathSync.native(path);
 	} catch {
 		return resolve(path);
 	}
@@ -138,12 +142,8 @@ export interface Checkout {
 }
 
 export async function locate(projectCwd: string): Promise<Checkout | null> {
-	let realProject: string;
-	try {
-		realProject = await realpath(projectCwd);
-	} catch {
-		return null;
-	}
+	if (!existsSync(projectCwd)) return null;
+	const realProject = real(projectCwd);
 	const top = await git(realProject, ["rev-parse", "--show-toplevel"]);
 	if (top.code !== 0) return null;
 	const toplevel = resolve(top.stdout.trim());

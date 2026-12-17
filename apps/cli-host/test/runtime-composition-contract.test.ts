@@ -555,7 +555,19 @@ describe("Runtime composition contract", () => {
 						type: "toolCall",
 						id: "search-1",
 						name: "tool_search",
-						arguments: { description: "Activate the matching MCP tool", query: "topic-15" },
+						arguments: { description: "Find the matching MCP tool", query: "topic-15" },
+					},
+				],
+				"toolUse",
+			),
+			// 关键词只列候选、不加载；按确切名称 select 才激活（ADR-0208 修订）。
+			assistantMessage(
+				[
+					{
+						type: "toolCall",
+						id: "search-2",
+						name: "tool_search",
+						arguments: { description: "Load the matching MCP tool", select: ["mcp_search_tool_15"] },
 					},
 				],
 				"toolUse",
@@ -601,25 +613,28 @@ describe("Runtime composition contract", () => {
 		expect(modelCalls[0]?.systemPrompt).toContain("**MCP tool usage (deferred)**");
 		expect(modelCalls[0]?.messages).toEqual(["activate topic 15"]);
 		expect(modelCalls[0]?.tools.map(({ name }) => name)).toEqual(["tool_search"]);
-		expect(modelCalls[1]?.tools.map(({ name }) => name)).toEqual(["mcp_search_tool_15", "tool_search"]);
+		// 关键词查询后仍未加载，候选只出现在工具结果里。
+		expect(modelCalls[1]?.tools.map(({ name }) => name)).toEqual(["tool_search"]);
+		expect(modelCalls[1]?.messages.join("\n")).toContain("mcp_search_tool_15");
+		expect(modelCalls[2]?.tools.map(({ name }) => name)).toEqual(["mcp_search_tool_15", "tool_search"]);
 		expect(first.readState().activeToolNames).toEqual(expect.arrayContaining(["mcp_search_tool_15", "tool_search"]));
 
 		await second.prompt({ text: "do not inherit activation" });
-		expect(modelCalls[2]?.tools.map(({ name }) => name)).toEqual(["tool_search"]);
+		expect(modelCalls[3]?.tools.map(({ name }) => name)).toEqual(["tool_search"]);
 
 		fixture.setAvailable(false);
 		await first.prompt({ text: "after removal" });
-		expect(modelCalls[3]?.systemPrompt).not.toContain("mcp_search_tool_15");
-		expect(modelCalls[3]?.tools).toEqual([]);
+		expect(modelCalls[4]?.systemPrompt).not.toContain("mcp_search_tool_15");
+		expect(modelCalls[4]?.tools).toEqual([]);
 
 		fixture.setAvailable(true);
 		await first.prompt({ text: "after restore" });
-		expect(modelCalls[4]?.tools.map(({ name }) => name)).toEqual(["mcp_search_tool_15", "tool_search"]);
+		expect(modelCalls[5]?.tools.map(({ name }) => name)).toEqual(["mcp_search_tool_15", "tool_search"]);
 		await first.dispose();
 
 		const resumed = await composition.resumeSession({ sessionId: "deferred-first" });
 		await resumed.prompt({ text: "resume without ephemeral activation" });
-		expect(modelCalls[5]?.tools.map(({ name }) => name)).toEqual(["tool_search"]);
+		expect(modelCalls[6]?.tools.map(({ name }) => name)).toEqual(["tool_search"]);
 		await resumed.dispose();
 		await second.dispose();
 	});

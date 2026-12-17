@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { getCentfoxHomePath } from "@centfox/action-rpc";
 import { isInside, type PendingFile } from "./worktree-model.js";
@@ -20,6 +20,15 @@ import { isInside, type PendingFile } from "./worktree-model.js";
  * - `snapshots`: per removed worktree, what it held when Centfox removed it, so a
  *   session that ran in it can bring it back.
  */
+
+/** State keys use one spelling: native realpath expands Windows 8.3 short names Git never reports. */
+function keyOf(path: string): string {
+	try {
+		return realpathSync.native(path);
+	} catch {
+		return resolve(path);
+	}
+}
 
 export interface CreatedWorktree {
 	repo: string;
@@ -228,21 +237,21 @@ function save(state: WorktreeStateFile): void {
 /** Remember that sessions of `projectCwd` run in `sessionCwd`. */
 export function rememberWorktreeSession(sessionCwd: string, projectCwd: string): void {
 	const state = load();
-	if (state.sessions[resolve(sessionCwd)] === projectCwd) return;
-	save({ ...state, sessions: { ...state.sessions, [resolve(sessionCwd)]: projectCwd } });
+	if (state.sessions[keyOf(sessionCwd)] === projectCwd) return;
+	save({ ...state, sessions: { ...state.sessions, [keyOf(sessionCwd)]: projectCwd } });
 }
 
 /** Where the sessions of `projectCwd` that run in a worktree run. */
 export function worktreeSessionCwdsOf(projectCwd: string): string[] {
-	const project = resolve(projectCwd);
+	const project = keyOf(projectCwd);
 	return Object.entries(load().sessions)
-		.filter(([, owner]) => resolve(owner) === project)
+		.filter(([, owner]) => keyOf(owner) === project)
 		.map(([sessionCwd]) => sessionCwd);
 }
 
 /** The project a worktree session belongs to; undefined for any other cwd. */
 export function projectCwdForWorktreeSession(sessionCwd: string): string | undefined {
-	return load().sessions[resolve(sessionCwd)];
+	return load().sessions[keyOf(sessionCwd)];
 }
 
 /** The project whose sessions run in this worktree; undefined when none ever did. */
@@ -252,7 +261,7 @@ export function projectOfWorktree(worktreePath: string): string | undefined {
 
 export function rememberCreatedWorktree(worktreePath: string, created: CreatedWorktree): void {
 	const state = load();
-	save({ ...state, created: { ...state.created, [resolve(worktreePath)]: created } });
+	save({ ...state, created: { ...state.created, [keyOf(worktreePath)]: created } });
 }
 
 /** Every worktree Centfox created and has not seen removed. */
@@ -261,16 +270,16 @@ export function createdWorktrees(): Array<[worktreePath: string, created: Create
 }
 
 export function createdWorktree(worktreePath: string): CreatedWorktree | undefined {
-	return load().created[resolve(worktreePath)];
+	return load().created[keyOf(worktreePath)];
 }
 
 export function updateCreatedWorktree(worktreePath: string, patch: Partial<CreatedWorktree>): void {
 	const state = load();
-	const current = state.created[resolve(worktreePath)];
+	const current = state.created[keyOf(worktreePath)];
 	if (!current) return;
 	const next = { ...current, ...patch };
 	if (!next.autoName) delete next.autoName;
-	save({ ...state, created: { ...state.created, [resolve(worktreePath)]: next } });
+	save({ ...state, created: { ...state.created, [keyOf(worktreePath)]: next } });
 }
 
 /** The worktree `sessionCwd` runs in when its branch still waits for a name; synchronous, for the prompt path. */
@@ -288,18 +297,18 @@ export function autoNamedWorktreeOf(sessionCwd: string): string | undefined {
  */
 export function forgetWorktree(worktreePath: string): void {
 	const state = load();
-	const { [resolve(worktreePath)]: _dropped, ...created } = state.created;
-	const { [resolve(worktreePath)]: _applied, ...applied } = state.applied;
+	const { [keyOf(worktreePath)]: _dropped, ...created } = state.created;
+	const { [keyOf(worktreePath)]: _applied, ...applied } = state.applied;
 	save({ ...state, created, applied });
 }
 
 export function rememberApplied(worktreePath: string, applied: AppliedRecord): void {
 	const state = load();
-	save({ ...state, applied: { ...state.applied, [resolve(worktreePath)]: applied } });
+	save({ ...state, applied: { ...state.applied, [keyOf(worktreePath)]: applied } });
 }
 
 export function appliedRecordOf(worktreePath: string): AppliedRecord | undefined {
-	return load().applied[resolve(worktreePath)];
+	return load().applied[keyOf(worktreePath)];
 }
 
 /** Worktrees whose last apply left files to merge and nobody was told they are done. */
@@ -309,36 +318,36 @@ export function awaitingMerges(): Array<[worktreePath: string, applied: AppliedR
 
 export function settleMerge(worktreePath: string): void {
 	const state = load();
-	const current = state.applied[resolve(worktreePath)];
+	const current = state.applied[keyOf(worktreePath)];
 	if (!current?.awaiting) return;
-	save({ ...state, applied: { ...state.applied, [resolve(worktreePath)]: { ...current, awaiting: false } } });
+	save({ ...state, applied: { ...state.applied, [keyOf(worktreePath)]: { ...current, awaiting: false } } });
 }
 
 /** Forget the last apply after it was undone: the project directory no longer has the worktree's changes. */
 export function forgetApplied(worktreePath: string): void {
 	const state = load();
-	if (!state.applied[resolve(worktreePath)]) return;
-	const { [resolve(worktreePath)]: _dropped, ...applied } = state.applied;
+	if (!state.applied[keyOf(worktreePath)]) return;
+	const { [keyOf(worktreePath)]: _dropped, ...applied } = state.applied;
 	save({ ...state, applied });
 }
 
 export function approvedSetupHash(repo: string): string | undefined {
-	return load().approvedSetup[resolve(repo)];
+	return load().approvedSetup[keyOf(repo)];
 }
 
 export function approveSetup(repo: string, hash: string): void {
 	const state = load();
-	save({ ...state, approvedSetup: { ...state.approvedSetup, [resolve(repo)]: hash } });
+	save({ ...state, approvedSetup: { ...state.approvedSetup, [keyOf(repo)]: hash } });
 }
 
 export function rememberSnapshot(worktreePath: string, snapshot: WorktreeSnapshot): void {
 	const state = load();
-	save({ ...state, snapshots: { ...state.snapshots, [resolve(worktreePath)]: snapshot } });
+	save({ ...state, snapshots: { ...state.snapshots, [keyOf(worktreePath)]: snapshot } });
 }
 
 /** What a removed worktree held; undefined when Centfox kept nothing of it. */
 export function worktreeSnapshotOf(worktreePath: string): WorktreeSnapshot | undefined {
-	return load().snapshots[resolve(worktreePath)];
+	return load().snapshots[keyOf(worktreePath)];
 }
 
 /** The snapshot of the removed worktree `sessionCwd` ran in, with that worktree's path. */
@@ -353,8 +362,8 @@ export function snapshotForSessionCwd(
 
 export function forgetSnapshot(worktreePath: string): void {
 	const state = load();
-	if (!state.snapshots[resolve(worktreePath)]) return;
-	const { [resolve(worktreePath)]: _dropped, ...snapshots } = state.snapshots;
+	if (!state.snapshots[keyOf(worktreePath)]) return;
+	const { [keyOf(worktreePath)]: _dropped, ...snapshots } = state.snapshots;
 	save({ ...state, snapshots });
 }
 

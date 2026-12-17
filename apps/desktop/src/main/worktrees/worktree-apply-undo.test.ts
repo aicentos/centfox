@@ -31,7 +31,7 @@ const write = (path: string, content: string): void => {
 const read = (path: string): string => readFileSync(path, "utf8");
 
 beforeEach(() => {
-	scratch = realpathSync(mkdtempSync(join(tmpdir(), "centfox-worktree-undo-")));
+	scratch = realpathSync.native(mkdtempSync(join(tmpdir(), "centfox-worktree-undo-")));
 	previousHome = process.env[CENTFOX_HOME_ENV];
 	process.env[CENTFOX_HOME_ENV] = join(scratch, "home");
 	resetWorktreeStateCache();
