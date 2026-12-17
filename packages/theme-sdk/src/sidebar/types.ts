@@ -31,6 +31,7 @@ export type SidebarLabelKey =
 	| "sidebar.nav.skills"
 	| "sidebar.nav.agents"
 	| "sidebar.nav.aicentos"
+	| "sidebar.nav.canvas"
 	| "sidebar.nav.plugins"
 	| "sidebar.nav.modelSettings"
 	| "sidebar.nav.agentSettings"
@@ -95,7 +96,8 @@ export interface SidebarNavItem {
 		| "/skills"
 		| "/plugins"
 		| "/agents"
-		| "/aicentos";
+		| "/aicentos"
+		| "/canvas";
 	/** 直达设置页某个 tab（`/settings/$tab`）；与 `path` 互斥。 */
 	readonly settingsTab?: string;
 	readonly title?: string;

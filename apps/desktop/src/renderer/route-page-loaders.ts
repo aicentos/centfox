@@ -35,6 +35,10 @@ export const loadAicentosPage = async () => ({
 	default: (await import("./domains/aicentos/components/AicentosPage")).AicentosPage,
 });
 
+export const loadCanvasPage = async () => ({
+	default: (await import("./domains/canvas/components/CanvasPage")).CanvasPage,
+});
+
 export const loadPluginWorkspaceViewRoute = async () => ({
 	default: (await import("./domains/plugins/components/PluginWorkspaceViewRoute")).PluginWorkspaceViewRoute,
 });

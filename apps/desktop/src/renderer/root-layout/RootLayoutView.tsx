@@ -12,6 +12,7 @@ import { useThemeComponent, useThemeSurface } from "@centfox-org/theme-sdk";
 import { useAtomValue } from "jotai";
 import { memo, useCallback } from "react";
 import { AicentosKeepAlive } from "../domains/aicentos/components/AicentosKeepAlive";
+import { CanvasKeepAlive } from "../domains/canvas/components/CanvasKeepAlive";
 import { CommandMenu } from "../domains/command-menu/components/CommandMenu";
 import { SpaceEditorDialog } from "../domains/project/components/SpaceEditorDialog";
 import { useActiveWorkspaceViewHeader } from "../domains/plugins/components/WorkspaceViewHeaderSlot";
@@ -164,6 +165,8 @@ export function RootLayoutView({ model }: RootLayoutViewProps): JSX.Element {
 						<RouteContent routePending={routePending} onOpenSession={onOpenSession} />
 						{/* Aicentos 内嵌页保活层：首次访问后常驻，切走隐藏不销毁 webview。 */}
 						<AicentosKeepAlive />
+						{/* CentCanvas 内嵌页保活层：首次访问后常驻，切走隐藏不销毁 webview。 */}
+						<CanvasKeepAlive />
 				{/* 工作空间新建/编辑：入口散在切换器、设置页与「移动到工作空间」，
 				    由根布局统一渲染一份，避免每个入口各挂一个弹窗。 */}
 				<SpaceEditorDialog />

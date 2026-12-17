@@ -5,6 +5,7 @@ import {
 	loadAicentosPage,
 	loadAutomationPage,
 	loadBatchTasksPage,
+	loadCanvasPage,
 	loadKnowledgeBasePage,
 	loadNewSessionPage,
 	loadPluginWorkspaceViewRoute,
@@ -30,6 +31,8 @@ export function navItemPageLoader(item: SidebarNavItem): PageLoader | null {
 			return loadBatchTasksPage;
 		case "/aicentos":
 			return loadAicentosPage;
+		case "/canvas":
+			return loadCanvasPage;
 		case "/knowledge":
 			return loadKnowledgeBasePage;
 		default:

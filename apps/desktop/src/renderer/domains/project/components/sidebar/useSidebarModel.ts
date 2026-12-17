@@ -90,6 +90,12 @@ const BUILTIN_NAV_ITEMS = [
 	},
 	{
 		type: "route",
+		path: "/canvas" as const,
+		labelKey: "sidebar.nav.canvas",
+		icon: "icon-[solar--gallery-wide-linear]",
+	},
+	{
+		type: "route",
 		settingsTab: "models" as const,
 		labelKey: "sidebar.nav.modelSettings",
 		icon: "icon-[solar--cpu-bolt-linear]",

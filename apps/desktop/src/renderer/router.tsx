@@ -204,6 +204,18 @@ const aicentosRoute = createRoute({
 	pendingComponent: NoPendingComponent,
 });
 
+/**
+ * 内嵌 CentCanvas 画布（canvas.centfox.aicentos.com）。
+ * 页面本体由根布局 CanvasKeepAlive 保活挂载，路由组件只占位（同 Aicentos）。
+ */
+const CanvasRoutePlaceholder = (): null => null;
+const canvasRoute = createRoute({
+	getParentRoute: () => rootRoute,
+	path: "/canvas",
+	component: CanvasRoutePlaceholder,
+	pendingComponent: NoPendingComponent,
+});
+
 const knowledgeListRoute = createRoute({
 	getParentRoute: () => rootRoute,
 	path: "/knowledge/all",
@@ -296,6 +308,7 @@ const routeTree = rootRoute.addChildren([
 	knowledgeRoute,
 	knowledgeListRoute,
 	aicentosRoute,
+	canvasRoute,
 	abilitiesRoute,
 	abilityDetailRedirectRoute,
 	skillsRedirectRoute,

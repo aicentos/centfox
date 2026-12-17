@@ -43,5 +43,17 @@
 		"openExternal": "Open in browser",
 		"reload": "Reload",
 		"retry": "Retry"
+	},
+	"canvas": {
+		"toolbar": {
+			"back": "Back",
+			"failed": "Failed to load the page — check your network and retry",
+			"forward": "Forward",
+			"hint": "CentCanvas: Aicentos dual-protocol channels are preset — add your key in canvas settings to fetch models",
+			"loading": "Loading…",
+			"openExternal": "Open in browser",
+			"reload": "Reload",
+			"retry": "Retry"
+		}
 	}
 }

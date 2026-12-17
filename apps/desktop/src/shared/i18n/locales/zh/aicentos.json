@@ -43,5 +43,17 @@
 		"openExternal": "在浏览器打开",
 		"reload": "刷新",
 		"retry": "重试"
+	},
+	"canvas": {
+		"toolbar": {
+			"back": "后退",
+			"failed": "页面加载失败，请检查网络后重试",
+			"forward": "前进",
+			"hint": "CentCanvas 画布：渠道已预置 Aicentos 双协议，在画布设置里填 Key 即可拉模型",
+			"loading": "加载中…",
+			"openExternal": "在浏览器打开",
+			"reload": "刷新",
+			"retry": "重试"
+		}
 	}
 }
