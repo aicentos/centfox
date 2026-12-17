@@ -19,6 +19,7 @@ on:
   push:
     branches:
       - dev
+      - centfox
     paths:
       - "apps/docs-site/**"
       - "bun.lock"
