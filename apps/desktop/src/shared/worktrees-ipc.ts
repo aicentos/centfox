@@ -20,6 +20,7 @@ export const NESTED_WORKTREES_DIR = ".centfox/worktrees";
 
 export const WORKTREES_CHANNELS = {
 	DESCRIBE_PROJECT: "centfox:worktrees:describe-project",
+	CHECKOUT_BRANCH: "centfox:worktrees:checkout-branch",
 	CREATE: "centfox:worktrees:create",
 	DESCRIBE_SESSION: "centfox:worktrees:describe-session",
 	REMOVE: "centfox:worktrees:remove",
@@ -65,6 +66,19 @@ export interface ProjectWorktrees {
 export interface CreatedWorktree {
 	readonly worktreePath: string;
 	readonly sessionCwd: string;
+	readonly branch: string;
+}
+
+/** 在项目目录里切换或新建并检出一个本地分支。 */
+export interface CheckoutBranchInput {
+	readonly projectCwd: string;
+	readonly branch: string;
+	/** true 时从 `startPoint` 新建该分支并检出。 */
+	readonly create?: boolean;
+	readonly startPoint?: string;
+}
+
+export interface CheckedOutBranch {
 	readonly branch: string;
 }
 
