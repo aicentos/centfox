@@ -34,10 +34,10 @@ describe("MCP deferred tool contract", () => {
 			input: { query: "docs" },
 			signal,
 		});
-		expect(result.details).toMatchObject({ activated: [{ name: "old" }], totalDeferred: 1 });
+		expect(result.details).toMatchObject({ activated: [], candidates: [{ name: "old" }], totalDeferred: 1 });
 		expect(JSON.stringify(result)).not.toContain("secret");
 		expect(JSON.stringify(result)).not.toContain('"new"');
-		expect(visibility("old")).toBe(true);
+		expect(visibility("old")).toBe(false);
 		expect(visibility("new")).toBe(false);
 		await feature.dispose();
 	});

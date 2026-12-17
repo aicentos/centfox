@@ -22,7 +22,7 @@ const toolSearchSchema = Type.Object({
 		}),
 	),
 	max_results: Type.Optional(
-		Type.Number({ description: "Maximum number of tools to activate in this call (default 5, max 10)." }),
+		Type.Number({ description: "Maximum number of matches a keyword query lists (default 5, max 10)." }),
 	),
 });
 
@@ -30,6 +30,8 @@ export type McpToolSearchInput = Static<typeof toolSearchSchema>;
 
 export interface McpToolSearchResult {
 	readonly activated: readonly McpRuntimeToolDescriptor[];
+	/** Keyword matches that are not loaded; the model loads the ones it needs with `select`. */
+	readonly candidates?: readonly McpRuntimeToolDescriptor[];
 	readonly alreadyActive: readonly string[];
 	/**
 	 * 会话知道、但此刻被插件门禁挡住的工具：已经记进已加载名单，开关打开后直接可用。
@@ -45,14 +47,14 @@ export interface McpToolSearchDetails extends McpToolSearchResult {
 	readonly query: string;
 }
 
-export const MCP_TOOL_SEARCH_DESCRIPTION = `Search the deferred MCP tool index by keyword and activate matching tools.
+export const MCP_TOOL_SEARCH_DESCRIPTION = `Find deferred MCP tools by keyword, then load the ones you need by exact name.
 
-When many MCP tools are configured, most are not loaded into your tool list up front — only an index of names and one-line descriptions appears in the system prompt. Call this tool with keywords (tool name fragments, server name, or capability words like "page", "database", "issue") to activate the best matches; their full schemas become callable on the next model step in the same turn.
+When many MCP tools are configured, most are not loaded into your tool list up front — only an index of names and one-line descriptions appears in the system prompt. Keywords only list matching tools without loading them; then load the ones this task needs with select: [name_a, name_b]. Their full schemas become callable on the next model step in the same turn.
 
 Guidance:
 - Prefer keywords copied from the MCP tool index in the system prompt.
-- When the user names a specific MCP server or tool, search for that name.
-- Activation persists for the rest of the session; there is no need to re-search for tools already activated.
+- When the user names a specific MCP server or tool, search for that name, then select it.
+- Load everything a task needs in one select call. Activation persists for the rest of the session.
 - If nothing matches, make at most one broader retry using terms from the index. Then stop; do not loop or guess tool names.`;
 
 export function scoreMcpDeferredTools(
@@ -107,6 +109,12 @@ export function createMcpToolSearchRuntimeTool(
 					lines.push(`- ${tool.name}: ${tool.description}`);
 				}
 			}
+			if (result.candidates && result.candidates.length > 0) {
+				lines.push("Matching MCP tools, not loaded yet. Load only the ones this task needs with select: [name_a, name_b]:");
+				for (const tool of result.candidates) {
+					lines.push(`- ${tool.name}: ${tool.description}`);
+				}
+			}
 			if (result.alreadyActive.length > 0) {
 				lines.push(`Already active: ${result.alreadyActive.join(", ")}`);
 			}
@@ -122,6 +130,7 @@ export function createMcpToolSearchRuntimeTool(
 			}
 			if (
 				result.activated.length === 0 &&
+				(result.candidates?.length ?? 0) === 0 &&
 				result.alreadyActive.length === 0 &&
 				result.hidden.length === 0 &&
 				result.unknown.length === 0

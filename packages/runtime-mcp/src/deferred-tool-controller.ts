@@ -169,19 +169,18 @@ export class McpDeferredToolController {
 	}
 
 	private search(query: string, maxResults: number) {
+		// Every load rewrites the tool array ahead of the whole conversation, so the prompt cache
+		// restarts and the tool stays for the session. Only exact names justify that; keywords list.
 		const matches = scoreMcpDeferredTools(query, this.selectedTools()).slice(0, maxResults);
-		const activated: McpRuntimeToolDescriptor[] = [];
+		const candidates: McpRuntimeToolDescriptor[] = [];
 		const alreadyActive: string[] = [];
 		for (const match of matches) {
-			if (this.activatedToolNames.has(match.name)) {
-				alreadyActive.push(match.name);
-				continue;
-			}
-			this.activatedToolNames.add(match.name);
-			activated.push(match);
+			if (this.activatedToolNames.has(match.name)) alreadyActive.push(match.name);
+			else candidates.push(match);
 		}
 		return {
-			activated,
+			activated: [],
+			candidates,
 			alreadyActive,
 			hidden: [],
 			unknown: [],
