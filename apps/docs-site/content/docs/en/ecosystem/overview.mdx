@@ -1,6 +1,6 @@
 ---
 title: Ecosystem and repositories
-description: "Overview of the Centfox repositories under the aicentos organization: the main repo, official plugins, the ability marketplace, design system templates, and the Magpie plugin, with GitHub links and matching docs pages."
+description: "Overview of the Centfox repositories under the aicentos organization: the main repo, official plugins, the ability marketplace, design system templates, the Magpie plugin, and the CentCanvas canvas studio, with GitHub links and matching docs pages."
 ---
 
 <Takeaways>
@@ -21,6 +21,7 @@ Centfox is not a single repository. The desktop client, official optional plugin
 | centfox-skills | Official skill library | [aicentos/centfox-skills](https://github.com/aicentos/centfox-skills) | [Skill library](/ecosystem/centfox-skills/) |
 | centfox-themes | Theme packs | [aicentos/centfox-themes](https://github.com/aicentos/centfox-themes) | [Theme packs](/ecosystem/centfox-themes/) |
 | centfox-examples | Plugin development examples | [aicentos/centfox-examples](https://github.com/aicentos/centfox-examples) | [Plugin examples](/ecosystem/centfox-examples/) |
+| centcanvas | Aicentos canvas studio (infinite canvas + AI image/video/audio) | [aicentos/centcanvas](https://github.com/aicentos/centcanvas) | [CentCanvas canvas studio](/ecosystem/centcanvas/) |
 | homebrew-tap | Homebrew install channel | [aicentos/homebrew-tap](https://github.com/aicentos/homebrew-tap) | [Homebrew tap](/ecosystem/homebrew-tap/) |
 
 ## How the pieces fit
@@ -30,5 +31,6 @@ Centfox is not a single repository. The desktop client, official optional plugin
 - **The marketplace discovers and distributes**: skills, MCP servers, plugins, and bundles are published through centfox-official-marketplace and browsed in the client's ability market.
 - **Templates feed the Design workspace**: centfox-design-system-templates provides the catalog the Design workspace pulls on demand.
 - **The Magpie plugin bridges an external tool**: magpie-centfox lets Magpie manage models, MCP, and Skills centrally while Centfox only shows connection status.
+- **The canvas studio is its own repo**: centcanvas is the Aicentos canvas studio (forked from basketikun/infinite-canvas), connected to aicentos.com over both protocols and sharing the same model channels as the desktop client.
 
 To build on Centfox, start with the [developer guide](/developers/overview/); to write a plugin, start with [creating a plugin](/plugins/getting-started/).

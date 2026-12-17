@@ -1,0 +1,39 @@
+---
+title: centcanvas canvas studio
+description: "The Aicentos canvas studio repository aicentos/centcanvas: infinite-canvas composition with AI image/video/audio generation, forked from basketikun/infinite-canvas (MIT), connected to aicentos.com over dual protocols."
+---
+
+<Takeaways>
+  <li>The Aicentos canvas studio, part of the same aicentos ecosystem as the Centfox desktop client</li>
+  <li>Forked from basketikun/infinite-canvas (MIT), with the original author's attribution preserved</li>
+  <li>Dual-protocol connection: the Claude-format base URL has no /v1, the OpenAI-format one does</li>
+</Takeaways>
+
+CentCanvas is the Aicentos canvas studio: canvas composition, AI image/video/audio generation, reference-image editing, a chat assistant, a prompt library, and asset management in one interface. It ships as a pure Web build (static site, data stays in the browser), a local CLI build (data and credentials on your machine, MCP support so external agents can drive the canvas), and a desktop build. Development happens on the `centfox` branch.
+
+## Connecting Aicentos (dual protocol)
+
+Under Settings → Channels, enter an API key from aicentos.com and set the Base URL for the protocol you use — do not mix the two up:
+
+| Protocol | Base URL |
+| --- | --- |
+| Claude (Anthropic format) | `https://aicentos.com` (no `/v1`) |
+| OpenAI format | `https://aicentos.com/v1` |
+
+## Repository
+
+| Item | Value |
+| --- | --- |
+| GitHub | [aicentos/centcanvas](https://github.com/aicentos/centcanvas) |
+| Docs | This page (`/docs/ecosystem/centcanvas/`) |
+| Organization | [github.com/aicentos](https://github.com/aicentos) |
+| Upstream | [basketikun/infinite-canvas](https://github.com/basketikun/infinite-canvas) (MIT License) |
+
+## What it covers
+
+- **Infinite canvas**: multiple canvas projects, node drag/resize, connections, minimap, undo/redo, import/export.
+- **AI creation**: text-to-image, image-to-image, reference-image editing, text chat, and audio/video generation with channels you configure yourself.
+- **Plugin system**: built-in plugin marketplace to install, update, and manage plugins, plus plugin package uploads.
+- **Deployment**: the pure Web build deploys to Cloudflare Pages (the repo ships CI and a deploy workflow) or any Docker/static hosting; the local CLI build is for personal use on your own machine only and must not be exposed to others.
+
+See also: [Ecosystem overview](/ecosystem/overview/).

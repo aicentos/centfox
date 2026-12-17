@@ -1,6 +1,6 @@
 ---
 title: 生态与仓库
-description: aicentos 组织下 Centfox 系列仓库总览：主仓库、官方插件、能力市场、设计体系模板与 Magpie 插件，各自的用途、GitHub 地址与对应文档页。
+description: aicentos 组织下 Centfox 系列仓库总览：主仓库、官方插件、能力市场、设计体系模板、Magpie 插件与 CentCanvas 画布创作台，各自的用途、GitHub 地址与对应文档页。
 ---
 
 <Takeaways>
@@ -21,6 +21,7 @@ Centfox 不是单个仓库的产物。桌面客户端、官方可选插件、能
 | centfox-skills | 官方 Skill 库 | [aicentos/centfox-skills](https://github.com/aicentos/centfox-skills) | [官方 Skill 库](/ecosystem/centfox-skills/) |
 | centfox-themes | 主题包 | [aicentos/centfox-themes](https://github.com/aicentos/centfox-themes) | [主题包](/ecosystem/centfox-themes/) |
 | centfox-examples | 插件开发示例 | [aicentos/centfox-examples](https://github.com/aicentos/centfox-examples) | [插件示例](/ecosystem/centfox-examples/) |
+| centcanvas | Aicentos 画布创作台（无限画布 + AI 生图/视频/音频） | [aicentos/centcanvas](https://github.com/aicentos/centcanvas) | [CentCanvas 画布创作台](/ecosystem/centcanvas/) |
 | homebrew-tap | Homebrew 安装渠道 | [aicentos/homebrew-tap](https://github.com/aicentos/homebrew-tap) | [Homebrew Tap](/ecosystem/homebrew-tap/) |
 
 ## 怎么分工
@@ -30,5 +31,6 @@ Centfox 不是单个仓库的产物。桌面客户端、官方可选插件、能
 - **能力市场发现和分发能力**：技能、MCP、插件与套装经 centfox-official-marketplace 发布，客户端在能力市场里浏览安装。
 - **模板库供设计参考**：设计体系模板由 centfox-design-system-templates 提供目录，客户端「设计」工作台按需拉取。
 - **Magpie 插件做外部接入**：magpie-centfox 让 Magpie 统一管理模型、MCP 与 Skills，Centfox 只展示接入状态。
+- **画布创作台独立成仓**：centcanvas 是 Aicentos 的画布创作台（fork 自 basketikun/infinite-canvas），双协议接入 aicentos.com，与桌面客户端共享同一套模型渠道。
 
 想参与开发，先看[开发者指南](/developers/overview/)选集成路径；想做插件，从[创建插件](/plugins/getting-started/)开始。

@@ -1,0 +1,39 @@
+---
+title: centcanvas 画布创作台
+description: Aicentos 画布创作台仓库 aicentos/centcanvas：无限画布编排与 AI 图片/视频/音频生成，fork 自 basketikun/infinite-canvas（MIT），双协议接入 aicentos.com。
+---
+
+<Takeaways>
+  <li>Aicentos 的画布创作台，与 Centfox 桌面客户端同属 aicentos 生态</li>
+  <li>fork 自 basketikun/infinite-canvas（MIT），保留原作者署名</li>
+  <li>双协议接入：Claude 格式 baseUrl 不带 /v1，OpenAI 格式带 /v1</li>
+</Takeaways>
+
+CentCanvas 是 Aicentos 的画布创作台：把画布编排、AI 图片/视频/音频生成、参考图编辑、对话助手、提示词库和素材沉淀放在同一个界面里。提供纯 Web 版（静态站点，数据在浏览器）、CLI 本地版（数据与凭据在本机，支持 MCP 让外部 Agent 操作画布）与桌面版三种形态，开发分支为 `centfox`。
+
+## 接入 Aicentos（双协议）
+
+在「设置 → 渠道」填入 aicentos.com 的 API Key，并按协议填写 Base URL，两种协议不要混用：
+
+| 协议 | Base URL |
+| --- | --- |
+| Claude（Anthropic 格式） | `https://aicentos.com`（不带 `/v1`） |
+| OpenAI 格式 | `https://aicentos.com/v1` |
+
+## 仓库信息
+
+| 项目 | 内容 |
+| --- | --- |
+| GitHub | [aicentos/centcanvas](https://github.com/aicentos/centcanvas) |
+| 文档页 | 本页（`/docs/ecosystem/centcanvas/`） |
+| 组织 | [github.com/aicentos](https://github.com/aicentos) |
+| 上游 | [basketikun/infinite-canvas](https://github.com/basketikun/infinite-canvas)（MIT License） |
+
+## 内容与用途
+
+- **无限画布**：多画布项目、节点拖拽缩放、连线、小地图、撤销重做、导入导出。
+- **AI 创作**：文生图、图生图、参考图编辑、文本问答、音频与视频生成，渠道由用户自己配置。
+- **插件系统**：内置插件市场，可安装、更新、管理插件，也支持上传插件包。
+- **部署**：纯 Web 版可部署到 Cloudflare Pages（仓库带 CI 与部署 workflow）或 Docker 静态托管；CLI 本地版仅供个人本机使用，不要对外开放。
+
+相关阅读：[生态与仓库总览](/ecosystem/overview/)。
