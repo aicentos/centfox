@@ -214,5 +214,62 @@
 	},
 	"webhook": {
 		"defaultTitle": "通知"
+	},
+	"batchTask": {
+		"task": {
+			"progress": "**总进度** `{{bar}}` {{done}} / {{total}} ({{pct}}%)",
+			"resultArtifactMissing": "❌ 产物缺失",
+			"errorTimeout": "**错误**：任务超时（{{minutes}} 分钟未完成）",
+			"running": "**正在运行**：**{{count}}** 个",
+			"queue": "**等待队列**：{{count}} 个",
+			"model": "**模型**：`{{value}}`",
+			"titleCompleted": "[{{project}}] ✅ 子任务已完成",
+			"listSeparator": "、",
+			"resultFailed": "❌ 失败",
+			"duration": "**耗时**：{{value}}",
+			"subtask": "**子任务**：`****`",
+			"resultCompleted": "✅ 成功",
+			"result": "**结果**：{{result}}",
+			"resultTimeout": "⏰ 超时",
+			"titleFailed": "[{{project}}] ❌ 子任务失败",
+			"errorArtifactMissing": "**错误**：产物缺失：{{files}}",
+			"errorFailed": "**错误**：{{message}}"
+		},
+		"status": {
+			"pending": "⏳ 待执行",
+			"running": "🔄 运行中",
+			"failed": "❌ 失败",
+			"completed": "✅ 成功"
+		},
+		"summary": {
+			"failed": "- ❌ 失败：**{{count}}**",
+			"succeeded": "- ✅ 成功：**{{count}}**",
+			"avgTime": "**平均耗时**：{{value}} / 任务",
+			"more": "- ... 还有 {{count}} 条",
+			"failureList": "**失败列表**：",
+			"failureItem": "- `****`：{{error}}",
+			"total": "- 合计：**{{count}}**",
+			"heading": "{{emoji}} **批量项目执行完毕**",
+			"title": "{{emoji}} {{name}} 全部完成（{{completed}} 成功 / {{failed}} 失败）",
+			"totalTime": "**总耗时**：{{value}}（首任务开始 → 末任务完成）",
+			"concurrency": "**并发度**：{{value}}"
+		},
+		"abnormalExit": "应用异常退出",
+		"duration": {
+			"hour": "{{hour}} 小时",
+			"sec": "{{sec}} 秒",
+			"hourMin": "{{hour}} 小时 {{min}} 分",
+			"min": "{{min}} 分",
+			"minSec": "{{min}} 分 {{sec}} 秒"
+		},
+		"resumeMissingSession": "恢复失败：任务 {{taskId}} 缺少 sessionId",
+		"taskTimeout": "任务超时（{{minutes}} 分钟未完成）",
+		"artifactMissing": "产物缺失: {{files}}",
+		"statusLine": "- {{label}}：**{{count}}**",
+		"footer": {
+			"finishedAt": "🕒 完成于：{{time}}",
+			"project": "📁 项目：{{name}}"
+		},
+		"unknownError": "未知错误"
 	}
 }

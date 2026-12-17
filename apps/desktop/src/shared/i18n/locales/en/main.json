@@ -214,5 +214,62 @@
 	},
 	"webhook": {
 		"defaultTitle": "Notification"
+	},
+	"batchTask": {
+		"task": {
+			"progress": "**Progress** `{{bar}}` {{done}} / {{total}} ({{pct}}%)",
+			"resultArtifactMissing": "❌ Artifacts missing",
+			"errorTimeout": "**Error**: Task timed out (not finished within {{minutes}} minutes)",
+			"running": "**Running**: **{{count}}**",
+			"queue": "**Queued**: {{count}}",
+			"model": "**Model**: `{{value}}`",
+			"titleCompleted": "[{{project}}] ✅ Subtask completed",
+			"listSeparator": ", ",
+			"resultFailed": "❌ Failed",
+			"duration": "**Duration**: {{value}}",
+			"subtask": "**Subtask**: `****`",
+			"resultCompleted": "✅ Succeeded",
+			"result": "**Result**: {{result}}",
+			"resultTimeout": "⏰ Timed out",
+			"titleFailed": "[{{project}}] ❌ Subtask failed",
+			"errorArtifactMissing": "**Error**: Missing artifacts: {{files}}",
+			"errorFailed": "**Error**: {{message}}"
+		},
+		"status": {
+			"pending": "⏳ Pending",
+			"running": "🔄 Running",
+			"failed": "❌ Failed",
+			"completed": "✅ Succeeded"
+		},
+		"summary": {
+			"failed": "- ❌ Failed: **{{count}}**",
+			"succeeded": "- ✅ Succeeded: **{{count}}**",
+			"avgTime": "**Average time**: {{value}} / task",
+			"more": "- ... {{count}} more",
+			"failureList": "**Failures**:",
+			"failureItem": "- `****`: {{error}}",
+			"total": "- Total: **{{count}}**",
+			"heading": "{{emoji}} **Batch project finished**",
+			"title": "{{emoji}} {{name}} finished ({{completed}} succeeded / {{failed}} failed)",
+			"totalTime": "**Total time**: {{value}} (first task start → last task end)",
+			"concurrency": "**Concurrency**: {{value}}"
+		},
+		"abnormalExit": "The app exited unexpectedly",
+		"duration": {
+			"hour": "{{hour}} h",
+			"sec": "{{sec}} s",
+			"hourMin": "{{hour}} h {{min}} min",
+			"min": "{{min}} min",
+			"minSec": "{{min}} min {{sec}} s"
+		},
+		"resumeMissingSession": "Resume failed: task {{taskId}} has no session",
+		"taskTimeout": "Task timed out (not finished within {{minutes}} minutes)",
+		"artifactMissing": "Missing artifacts: {{files}}",
+		"statusLine": "- {{label}}: **{{count}}**",
+		"footer": {
+			"finishedAt": "🕒 Finished at: {{time}}",
+			"project": "📁 Project: {{name}}"
+		},
+		"unknownError": "Unknown error"
 	}
 }
