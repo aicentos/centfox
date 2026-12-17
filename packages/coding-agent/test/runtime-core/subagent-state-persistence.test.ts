@@ -3,7 +3,6 @@ import type {
 	RuntimeCustomEntryInput,
 	RuntimeDocumentParticipantContext,
 } from "@centfox/runtime-core";
-import type { SubagentStatus } from "@centfox/runtime-subagents";
 import { describe, expect, it, vi } from "vitest";
 import {
 	CODING_AGENT_SUBAGENT_STATE_CUSTOM_TYPE,
@@ -184,7 +183,7 @@ function customEntry(id: string, data: unknown): ConversationDocument["entries"]
 	};
 }
 
-function snapshot(id: string, status: SubagentStatus): CodingAgentSubagentSnapshot {
+function snapshot(id: string, status: CodingAgentSubagentSnapshot["status"]): CodingAgentSubagentSnapshot {
 	return {
 		id,
 		taskName: "inspect_repo",

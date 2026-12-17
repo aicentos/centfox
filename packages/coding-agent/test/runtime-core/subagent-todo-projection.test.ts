@@ -1,4 +1,3 @@
-import type { SubagentSnapshot } from "@centfox/runtime-subagents";
 import { describe, expect, it } from "vitest";
 import {
 	CodingAgentSubagentTodoProjection,
@@ -64,7 +63,7 @@ describe("CodingAgentSubagentTodoProjection", () => {
 	});
 });
 
-function snapshot(id: string): SubagentSnapshot {
+function snapshot(id: string): CodingAgentSubagentSnapshot {
 	return {
 		id,
 		taskName: "inspect_repo",
