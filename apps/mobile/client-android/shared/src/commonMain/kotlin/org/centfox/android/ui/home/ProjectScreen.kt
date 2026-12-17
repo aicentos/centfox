@@ -41,8 +41,8 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.centfox.android.domain.remote.RemoteSessionSummary
 import org.centfox.android.domain.work.MirrorState
+import org.centfox.android.domain.work.ProjectScope
 import org.centfox.android.domain.work.SessionFilter
-import org.centfox.android.domain.work.SessionKind
 import org.centfox.android.domain.work.SessionStatusGroup
 import org.centfox.android.resources.Res
 import org.centfox.android.resources.back
@@ -72,7 +72,7 @@ fun ProjectScreen(
     edgeToEdge: Boolean = true,
 ) {
     var status by rememberSaveable { mutableStateOf<SessionStatusGroup?>(null) }
-    val filter = SessionFilter(status, SessionKind.Project, cwd)
+    val filter = SessionFilter(status, ProjectScope.Project(cwd))
     val rows = remember(state.sessions, status, state.conversationCwd) { filter.apply(state.sessions, state.conversationCwd) }
     val name =
         state.sessions.firstOrNull { it.projectCwd == cwd }?.projectName

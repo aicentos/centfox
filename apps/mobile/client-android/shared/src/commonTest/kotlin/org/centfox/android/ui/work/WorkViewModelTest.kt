@@ -24,6 +24,7 @@ import org.centfox.android.domain.work.DesktopMirror
 import org.centfox.android.domain.work.FakeDesktop
 import org.centfox.android.domain.work.MirrorPlatform
 import org.centfox.android.domain.work.ModelChoice
+import org.centfox.android.domain.work.ProjectScope
 import org.centfox.android.domain.work.PromptDraft
 import org.centfox.android.domain.work.eventually
 import kotlin.test.AfterTest
@@ -168,7 +169,7 @@ class WorkViewModelTest {
     fun aChatStartedOnALocalIdClearsItsOwnDraftWhenSending() =
         runTest(dispatcher) {
             val (desktop, vm) = paired()
-            val localId = vm.startSession(NewSessionStart(PromptDraft("开个头"), null, ModelChoice(null, null))) {}
+            val localId = vm.startSession(NewSessionStart(PromptDraft("开个头"), ProjectScope.Conversations(), ModelChoice(null, null))) {}
             assertTrue(localId != null)
             assertTrue(eventually { vm.state.value.resolve(localId!!) != localId && !vm.state.value.isStarting(localId) })
 
@@ -191,7 +192,7 @@ class WorkViewModelTest {
                 ).also { it.start() }
             val vm = WorkViewModel(mirror)
             vm.setDraft(WorkViewModel.NEW_SESSION_DRAFT, PromptDraft("你好"))
-            val start = NewSessionStart(PromptDraft("你好"), "/code/centfox", ModelChoice("zai/glm-5", "max"))
+            val start = NewSessionStart(PromptDraft("你好"), ProjectScope.Project("/code/centfox"), ModelChoice("zai/glm-5", "max"))
             var failed = false
 
             val localId = vm.startSession(start) { failed = true }

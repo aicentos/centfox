@@ -20,6 +20,7 @@ import org.centfox.android.domain.remote.pairing.PairingPhase
 import org.centfox.android.domain.remote.parsePairingInvite
 import org.centfox.android.domain.remote.protocol.InviteCode
 import org.centfox.android.domain.work.NotificationPrefs
+import org.centfox.android.domain.work.ProjectScope
 import org.centfox.android.resources.Res
 import org.centfox.android.resources.invalid_pairing_invite
 import org.centfox.android.resources.invalid_pairing_invite_hint
@@ -111,15 +112,15 @@ class AppViewModel(
 
     fun closeDrawer() = _state.update { it.copy(drawerOpen = false) }
 
-    /** A blank New Session in the slot, starting in `projectCwd`. */
-    fun startNewSession(projectCwd: String? = null) = fill(Slot.NewSession(projectCwd))
+    /** A blank New Session in the slot, starting at `target`. */
+    fun startNewSession(target: ProjectScope.Target = ProjectScope.Conversations()) = fill(Slot.NewSession(target))
 
     /** Puts `sessionId`'s chat in the slot. */
     fun show(sessionId: String) = fill(Slot.Session(sessionId))
 
     /** Back to New Session with what was typed, unless the user already left `sessionId`'s chat. */
-    fun returnToNewSession(sessionId: String, projectCwd: String?) {
-        if (_state.value.slot == Slot.Session(sessionId)) _state.update { it.copy(slot = Slot.NewSession(projectCwd)) }
+    fun returnToNewSession(sessionId: String, target: ProjectScope.Target) {
+        if (_state.value.slot == Slot.Session(sessionId)) _state.update { it.copy(slot = Slot.NewSession(target)) }
     }
 
     /** The slot changes at once, under the drawer as it slides away; the board makes way too. */

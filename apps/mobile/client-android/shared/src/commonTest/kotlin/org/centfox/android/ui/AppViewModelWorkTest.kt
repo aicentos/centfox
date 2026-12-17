@@ -14,6 +14,7 @@ import org.centfox.android.app.ThemeMode
 import org.centfox.android.domain.remote.pairing.InviteCodeLookup
 import org.centfox.android.domain.remote.pairing.PairingFailure
 import org.centfox.android.domain.remote.protocol.InviteCode
+import org.centfox.android.domain.work.ProjectScope
 import org.centfox.android.resources.Res
 import org.centfox.android.resources.invalid_pairing_invite
 import org.centfox.android.resources.pair_invite_not_found
@@ -102,15 +103,15 @@ class AppViewModelWorkTest {
         runTest(dispatcher) {
             val vm = viewModel()
             advanceUntilIdle()
-            vm.startNewSession("/code/centfox")
-            assertEquals(Slot.NewSession("/code/centfox"), vm.state.value.slot)
+            vm.startNewSession(ProjectScope.Project("/code/centfox"))
+            assertEquals(Slot.NewSession(ProjectScope.Project("/code/centfox")), vm.state.value.slot)
 
             vm.show("local-1")
-            vm.returnToNewSession("local-1", "/code/centfox")
-            assertEquals(Slot.NewSession("/code/centfox"), vm.state.value.slot)
+            vm.returnToNewSession("local-1", ProjectScope.Project("/code/centfox"))
+            assertEquals(Slot.NewSession(ProjectScope.Project("/code/centfox")), vm.state.value.slot)
 
             vm.show("s2")
-            vm.returnToNewSession("local-1", null)
+            vm.returnToNewSession("local-1", ProjectScope.Conversations())
             assertEquals(Slot.Session("s2"), vm.state.value.slot, "a user who already left that chat stays where they are")
         }
 

@@ -14,13 +14,14 @@ import org.centfox.android.domain.work.DesktopMirror
 import org.centfox.android.domain.work.MirrorPreferences
 import org.centfox.android.domain.work.MirrorState
 import org.centfox.android.domain.work.ModelChoice
+import org.centfox.android.domain.work.ProjectScope
 import org.centfox.android.domain.work.PromptDraft
 import org.centfox.android.domain.work.SessionFilter
 
 /** New Session's choices, kept to put back if starting the session fails. */
 data class NewSessionStart(
     val draft: PromptDraft,
-    val projectCwd: String?,
+    val target: ProjectScope.Target,
     val modelChoice: ModelChoice,
 )
 
@@ -126,7 +127,7 @@ class WorkViewModel(private val mirror: DesktopMirror) : ViewModel(), WorkAction
         val id =
             mirror.startSession(
                 text = start.draft.promptText,
-                projectCwd = start.projectCwd,
+                place = start.target,
                 modelKey = start.modelChoice.modelKey,
                 thinkingLevel = start.modelChoice.thinkingLevel,
                 attachments = start.draft.attachments,
