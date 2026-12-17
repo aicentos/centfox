@@ -102,6 +102,7 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 				let startPromise: ReturnType<StartNewSessionGoal> | undefined;
 				await openSession(targetCwd, undefined, executionMode, {
 					interactionId,
+					...(modelKey ? { initialGoalModelKey: modelKey } : {}),
 					...(agentProfileId ? { agentProfileId } : {}),
 					...(worktreePath ? { worktreePath } : {}),
 					navigateBeforeCreate: true,

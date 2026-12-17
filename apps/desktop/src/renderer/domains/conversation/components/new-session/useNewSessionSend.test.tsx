@@ -351,8 +351,10 @@ describe("useNewSessionSend", () => {
 
 	it("applies the chosen model before starting the new session's first goal", async () => {
 		const order: string[] = [];
+		const pendingUpdate = deferred<void>();
 		const updateSettings = async (sessionId: string, settings: { modelKey?: string }) => {
 			order.push(`model:${sessionId}:${settings.modelKey}`);
+			await pendingUpdate.promise;
 		};
 		const startGoal = vi.fn(async (sessionId: string, objective: string) => {
 			order.push(`goal:${sessionId}:${objective}`);
@@ -374,7 +376,8 @@ describe("useNewSessionSend", () => {
 		const openSession = vi.fn(
 			async (_cwd: string, _path?: string, _mode?: SessionExecutionMode, options?: OpenSessionOptions) => {
 				order.push("session");
-				await options?.onPromptReady?.("runtime-goal");
+				expect(options?.initialGoalModelKey).toBe("test/chosen");
+				void options?.onPromptReady?.("runtime-goal");
 			},
 		);
 		const sendMessage = vi.fn();
@@ -387,8 +390,15 @@ describe("useNewSessionSend", () => {
 		const before = store.get(selectedModelAtom);
 		store.set(selectedModelAtom, "test/chosen");
 		try {
+			let promise: Promise<Awaited<ReturnType<typeof result.current.startGoal>>>;
 			await act(async () => {
-				started = await result.current.startGoal("Finish the release");
+				promise = result.current.startGoal("Finish the release");
+				await Promise.resolve();
+			});
+			expect(order).toEqual(["session", "model:runtime-goal:test/chosen"]);
+			await act(async () => {
+				pendingUpdate.resolve();
+				started = await promise;
 			});
 		} finally {
 			store.set(selectedModelAtom, before);
