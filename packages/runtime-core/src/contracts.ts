@@ -599,7 +599,7 @@ export interface SessionFacade {
 	 * desktop sidebar's read-only viewer for sessions written by another
 	 * process or storage owner.
 	 */
-	readSessionHistoryFromFile(path: string): { history: HistoryEntry[] };
+	readSessionHistoryFromFile(path: string): Promise<{ history: HistoryEntry[] }>;
 	/**
 	 * Same projection as readSessionHistoryFromFile, but the file read no longer
 	 * blocks the process. Optional so existing host implementations keep working;

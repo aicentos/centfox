@@ -541,7 +541,7 @@ interface OwnSession {
 
 async function readOwnSession(sessionPath: string): Promise<OwnSession> {
 	const nativeReader = new FileConversationRuntimeSessionFileHistoryReader();
-	if (nativeReader.canRead(sessionPath)) {
+	if (await nativeReader.canRead(sessionPath)) {
 		const { history } = await nativeReader.readAsync(sessionPath);
 		const messages = history
 			.filter((entry) => entry.type === "message")

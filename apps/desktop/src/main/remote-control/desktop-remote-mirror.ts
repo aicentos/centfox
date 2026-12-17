@@ -71,7 +71,7 @@ export interface RemoteMirrorRuntime extends Pick<RuntimeHost, "hasSessionExtens
 	subscribe(sessionId: string, handler: (event: SessionEvent) => void): () => void;
 	getMessages(sessionId: string): Message[];
 	getFullHistory(sessionId: string): HistoryEntry[];
-	readSessionHistoryFromFile(path: string): { history: HistoryEntry[] };
+	readSessionHistoryFromFile(path: string): Promise<{ history: HistoryEntry[] }>;
 	getRunningSessionPaths(): string[];
 	onRunningChanged(handler: (sessionPath: string, running: boolean, sessionId?: string) => void): () => void;
 	getSessionPath(sessionId: string): string | undefined;
@@ -347,7 +347,7 @@ export class DesktopRemoteMirror {
 			}
 			case "session.history": {
 				const handle = this.requireHandle(request.sessionId);
-				const page = pageTranscript(this.historyFor(handle), asRecord(request.payload));
+				const page = pageTranscript(await this.historyFor(handle), asRecord(request.payload));
 				return { entries: page.entries, hasMore: page.hasMore, state: this.stateFor(handle) };
 			}
 			case "session.prompt": {
@@ -440,7 +440,7 @@ export class DesktopRemoteMirror {
 				if (typeof toolCallId !== "string" || !toolCallId) {
 					throw new RemoteOperationError("invalid_frame", "toolCallId is required");
 				}
-				return findToolResult(this.readHistory(handle), toolCallId);
+				return findToolResult(await this.readHistory(handle), toolCallId);
 			}
 			case "action.run":
 				if (!this.options.actions) throw new RemoteOperationError("not_found", "Action is not offered to phones");
@@ -466,7 +466,7 @@ export class DesktopRemoteMirror {
 				if (typeof toolCallId !== "string" || !toolCallId) {
 					throw new RemoteOperationError("invalid_frame", "toolCallId is required");
 				}
-				return findToolCall(this.readHistory(handle), toolCallId);
+				return findToolCall(await this.readHistory(handle), toolCallId);
 			}
 		}
 	}
@@ -1316,8 +1316,8 @@ export class DesktopRemoteMirror {
 		}
 	}
 
-	private historyFor(handle: SessionHandle): RemoteTranscriptEntry[] {
-		const history = this.readHistory(handle);
+	private async historyFor(handle: SessionHandle): Promise<RemoteTranscriptEntry[]> {
+		const history = await this.readHistory(handle);
 		// Converting the whole transcript is the expensive part of a history
 		// page; paging older entries re-asks with the same history, so reuse
 		// the conversion until the history grows or its tail changes.
@@ -1332,14 +1332,14 @@ export class DesktopRemoteMirror {
 		return entries;
 	}
 
-	private readHistory(handle: SessionHandle): HistoryEntry[] {
+	private async readHistory(handle: SessionHandle): Promise<HistoryEntry[]> {
 		try {
 			return handle.sessionId
 				? this.options.runtime.getFullHistory(handle.sessionId)
-				: this.options.runtime.readSessionHistoryFromFile(handle.path).history;
+				: (await this.options.runtime.readSessionHistoryFromFile(handle.path)).history;
 		} catch (error) {
 			log.debug("remote history read failed", { error: describe(error) });
-			return this.options.runtime.readSessionHistoryFromFile(handle.path).history;
+			return (await this.options.runtime.readSessionHistoryFromFile(handle.path)).history;
 		}
 	}
 

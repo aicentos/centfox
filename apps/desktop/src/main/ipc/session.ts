@@ -2041,10 +2041,7 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 				if (webContents.isDestroyed() || reading || !changed.hasChanged()) return;
 				reading = true;
 				loopLagProbe.tag("viewer-history-read");
-				const readAsync = getRuntime().readSessionHistoryFromFileAsync;
-				void Promise.resolve(
-					readAsync ? readAsync.call(getRuntime(), abs) : getRuntime().readSessionHistoryFromFile(abs),
-				)
+				void getRuntime().readSessionHistoryFromFile(abs)
 					.then((snapshot) => {
 						if (webContents.isDestroyed()) return;
 						const delta = historyDelta(snapshot.history, sentCursor);

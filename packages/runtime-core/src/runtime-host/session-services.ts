@@ -41,14 +41,15 @@ export interface RuntimeSessionCatalog {
 	relocateSession?(sessionPath: string, cwd: string): Promise<void>;
 }
 
-/** 直接读取既有会话文件；保留当前同步 API 和不获取写锁的行为。 */
+/**
+ * 直接读取既有会话文件，不获取写锁。读取跑在宿主主线程上，所以文件读写一律异步。
+ *
+ * 实现可以在同一路径的多次读取之间复用未变的历史条目对象，调用方据此按引用找出变化（见 `diffHistory`）。
+ */
 export interface RuntimeSessionFileHistoryReader {
-	canRead(sessionPath: string): boolean;
-	read(sessionPath: string): { history: HistoryEntry[] };
-	/**
-	 * 同样的结果，但把文件 I/O 交还给事件循环。壳层打开会话时优先走这条，
-	 * 避免几 MB 的会话文件在同步读期间把整个主进程（所有窗口的 IPC）卡住。
-	 */
+	canRead(sessionPath: string): Promise<boolean>;
+	read(sessionPath: string): Promise<{ history: HistoryEntry[] }>;
+	/** 旧入口别名：read 本身已是异步，新代码直接用 read。 */
 	readAsync?(sessionPath: string): Promise<{ history: HistoryEntry[] }>;
 }
 
@@ -152,7 +153,7 @@ export class CompositeRuntimeSessionCatalog implements RuntimeSessionCatalog {
 	}
 }
 
-/** 按文件格式选择同步历史读取器；不获取会话写锁。 */
+/** 按文件格式选择历史读取器；不获取会话写锁。 */
 export class CompositeRuntimeSessionFileHistoryReader implements RuntimeSessionFileHistoryReader {
 	constructor(private readonly readers: readonly RuntimeSessionFileHistoryReader[]) {
 		if (readers.length === 0) {
@@ -160,22 +161,24 @@ export class CompositeRuntimeSessionFileHistoryReader implements RuntimeSessionF
 		}
 	}
 
-	canRead(sessionPath: string): boolean {
-		return this.readers.some((reader) => reader.canRead(sessionPath));
+	async canRead(sessionPath: string): Promise<boolean> {
+		return (await this.readerFor(sessionPath)) !== undefined;
 	}
 
-	read(sessionPath: string): { history: HistoryEntry[] } {
-		return this.resolve(sessionPath).read(sessionPath);
+	async read(sessionPath: string): Promise<{ history: HistoryEntry[] }> {
+		const reader = await this.readerFor(sessionPath);
+		if (!reader) throw new Error(`No runtime session history reader supports ${sessionPath}`);
+		return reader.read(sessionPath);
 	}
 
 	async readAsync(sessionPath: string): Promise<{ history: HistoryEntry[] }> {
-		const reader = this.resolve(sessionPath);
-		return reader.readAsync ? await reader.readAsync(sessionPath) : reader.read(sessionPath);
+		return this.read(sessionPath);
 	}
 
-	private resolve(sessionPath: string): RuntimeSessionFileHistoryReader {
-		const reader = this.readers.find((candidate) => candidate.canRead(sessionPath));
-		if (!reader) throw new Error(`No runtime session history reader supports ${sessionPath}`);
-		return reader;
+	private async readerFor(sessionPath: string): Promise<RuntimeSessionFileHistoryReader | undefined> {
+		for (const reader of this.readers) {
+			if (await reader.canRead(sessionPath)) return reader;
+		}
+		return undefined;
 	}
 }
