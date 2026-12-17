@@ -66,6 +66,7 @@ function PopoverBubbleContent({
 	shape = "square",
 	variant = "glass",
 	blur = false,
+	surfaceOpacity,
 	side = "top",
 	align = "center",
 	sideOffset = 6,
@@ -95,7 +96,7 @@ function PopoverBubbleContent({
 			>
 				{drawn ? (
 					<>
-						<BubbleBackdrop host={host} shape={shape} variant={variant} blur={blur} fadeOut />
+						<BubbleBackdrop host={host} shape={shape} variant={variant} blur={blur} surfaceOpacity={surfaceOpacity} fadeOut />
 						<BubbleArrowAnchor arrow={PopoverPrimitive.Arrow} />
 					</>
 				) : null}
