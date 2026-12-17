@@ -33,6 +33,7 @@ beforeEach(() => {
 	git(repo, "config", "user.name", "Fixture");
 	git(repo, "config", "user.email", "fixture@example.com");
 	git(repo, "config", "commit.gpgsign", "false");
+	git(repo, "config", "core.autocrlf", "false");
 	writeFileSync(join(repo, "README.md"), "hello\n");
 	git(repo, "add", "-A");
 	git(repo, "commit", "-m", "initial");

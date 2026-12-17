@@ -617,17 +617,30 @@ export async function applyWorktreeToProject(worktreePath: string): Promise<Appl
 				continue;
 			}
 			const target = join(project, change.path);
-			const baseContent = change.before
+			const rawBase = change.before
 				? (await git(project, ["cat-file", "--filters", `--path=${change.path}`, change.before], undefined, true))
 						.stdout
 				: null;
 			const ours = await readIfExists(target);
-			const theirs = change.after ? await readIfExists(join(worktree, change.path)) : null;
+			const rawTheirs = change.after ? await readIfExists(join(worktree, change.path)) : null;
+			// With core.autocrlf the project file is CRLF while an editor (or the
+			// test fixture) may have written the worktree file LF. Comparing or
+			// merge-file-ing across spellings makes every line look changed, so
+			// text contents are brought to the project file's line endings first.
+			const binary = [rawBase, ours, rawTheirs].some((content) => content !== null && looksBinary(content));
+			const eol = ours?.includes("\r\n") || (!ours && rawBase?.includes("\r\n")) ? "\r\n" : "\n";
+			// latin1 keeps every byte round-trippable; only the line endings move.
+			const normalize = (content: Buffer | null): Buffer | null =>
+				content === null || binary
+					? content
+					: Buffer.from(content.toString("latin1").replace(/\r\n/g, "\n").replace(/\n/g, eol), "latin1");
+			const baseContent = normalize(rawBase);
+			const theirs = normalize(rawTheirs);
 			const decision = decideApply({
 				base: contentId(baseContent),
 				project: contentId(ours),
 				worktree: contentId(theirs),
-				binary: [baseContent, ours, theirs].some((content) => content !== null && looksBinary(content)),
+				binary,
 			});
 			if (decision === "unchanged") continue;
 			if (decision === "conflict") {

@@ -41,6 +41,7 @@ beforeEach(() => {
 	git(repo, "config", "user.name", "Fixture");
 	git(repo, "config", "user.email", "fixture@example.com");
 	git(repo, "config", "commit.gpgsign", "false");
+	git(repo, "config", "core.autocrlf", "false");
 	git(repo, "config", "core.hooksPath", join(repo, "no-hooks"));
 	write(join(repo, "app.ts"), "one\ntwo\nthree\nfour\nfive\n");
 	write(join(repo, "gone.ts"), "gone\n");

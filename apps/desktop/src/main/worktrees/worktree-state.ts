@@ -1,5 +1,5 @@
 import { mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { getCentfoxHomePath } from "@centfox/action-rpc";
 import { isInside, type PendingFile } from "./worktree-model.js";
 
@@ -21,12 +21,29 @@ import { isInside, type PendingFile } from "./worktree-model.js";
  *   session that ran in it can bring it back.
  */
 
-/** State keys use one spelling: native realpath expands Windows 8.3 short names Git never reports. */
+/**
+ * State keys use one spelling: native realpath expands Windows 8.3 short names
+ * Git never reports. A removed worktree no longer exists to realpath, so expand
+ * its nearest existing ancestor instead — otherwise forgetting or looking it up
+ * by the short spelling misses the key stored while it existed.
+ */
 function keyOf(path: string): string {
 	try {
 		return realpathSync.native(path);
 	} catch {
-		return resolve(path);
+		const absolute = resolve(path);
+		const rest: string[] = [];
+		let ancestor = absolute;
+		while (dirname(ancestor) !== ancestor) {
+			rest.unshift(basename(ancestor));
+			ancestor = dirname(ancestor);
+			try {
+				return join(realpathSync.native(ancestor), ...rest);
+			} catch {
+				// Keep walking up.
+			}
+		}
+		return absolute;
 	}
 }
 
@@ -256,7 +273,7 @@ export function projectCwdForWorktreeSession(sessionCwd: string): string | undef
 
 /** The project whose sessions run in this worktree; undefined when none ever did. */
 export function projectOfWorktree(worktreePath: string): string | undefined {
-	return Object.entries(load().sessions).find(([sessionCwd]) => isInside(worktreePath, sessionCwd))?.[1];
+	return Object.entries(load().sessions).find(([sessionCwd]) => isInside(keyOf(worktreePath), keyOf(sessionCwd)))?.[1];
 }
 
 export function rememberCreatedWorktree(worktreePath: string, created: CreatedWorktree): void {
@@ -285,7 +302,7 @@ export function updateCreatedWorktree(worktreePath: string, patch: Partial<Creat
 /** The worktree `sessionCwd` runs in when its branch still waits for a name; synchronous, for the prompt path. */
 export function autoNamedWorktreeOf(sessionCwd: string): string | undefined {
 	for (const [path, created] of Object.entries(load().created)) {
-		if (created.autoName && isInside(path, sessionCwd)) return path;
+		if (created.autoName && isInside(keyOf(path), keyOf(sessionCwd))) return path;
 	}
 	return undefined;
 }
@@ -355,7 +372,7 @@ export function snapshotForSessionCwd(
 	sessionCwd: string,
 ): { worktreePath: string; snapshot: WorktreeSnapshot } | undefined {
 	for (const [worktreePath, snapshot] of Object.entries(load().snapshots)) {
-		if (isInside(worktreePath, sessionCwd)) return { worktreePath, snapshot };
+		if (isInside(keyOf(worktreePath), keyOf(sessionCwd))) return { worktreePath, snapshot };
 	}
 	return undefined;
 }

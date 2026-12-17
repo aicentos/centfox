@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	parseGitHubRemoteUrl,
+	parseWorktreeList,
 	pendingResolved,
 	pickGitHubRemote,
 	pullRequestBranch,
@@ -59,6 +60,27 @@ describe("files an apply left to merge", () => {
 		// A marker quoted inside a line is not one.
 		expect(pendingResolved(conflict, Buffer.from('const s = "<<<<<<< project";\n'), id)).toBe(true);
 		expect(pendingResolved(conflict, null, id)).toBe(true);
+	});
+
+	it("counts CRLF conflict markers as unresolved, as a Windows project file gets them", () => {
+		const marked = "<<<<<<< project\r\nmine\r\n=======\r\ntheirs\r\n>>>>>>> worktree\r\n";
+		expect(pendingResolved(conflict, Buffer.from(marked), id)).toBe(false);
+		expect(pendingResolved(conflict, Buffer.from("mine and theirs\r\n"), id)).toBe(true);
+	});
+
+	it("parses a worktree list with CRLF line endings without keeping the \\r", () => {
+		const raw =
+			"worktree C:\\repo\r\nHEAD abc\r\nbranch refs/heads/main\r\n\r\nworktree C:\\repo\\.centfox\\worktrees\\x\r\nHEAD def\r\nbranch refs/heads/centfox/x\r\n";
+		expect(parseWorktreeList(raw)).toEqual([
+			{ path: "C:\\repo", head: "abc", branch: "main", bare: false, prunable: false },
+			{
+				path: "C:\\repo\\.centfox\\worktrees\\x",
+				head: "def",
+				branch: "centfox/x",
+				bare: false,
+				prunable: false,
+			},
+		]);
 	});
 
 	it("counts a file that could not be merged line by line handled once it is no longer as the apply left it", () => {

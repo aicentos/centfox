@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, realpathSync } from "node:fs";
 import { appendFile, copyFile, mkdir, readFile, stat, utimes } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { NESTED_WORKTREES_DIR } from "../../shared/worktrees-ipc.js";
 import { isInside, parseWorktreeList, repoDirName, type WorktreeEntry } from "./worktree-model.js";
 import { worktreesRoot } from "./worktree-state.js";
@@ -87,7 +87,21 @@ export function real(path: string): string {
 	try {
 		return realpathSync.native(path);
 	} catch {
-		return resolve(path);
+		// The path itself may be gone (a removed worktree) while an ancestor
+		// still carries the short spelling; expand that part and re-append the rest.
+		const absolute = resolve(path);
+		const rest: string[] = [];
+		let ancestor = absolute;
+		while (dirname(ancestor) !== ancestor) {
+			rest.unshift(basename(ancestor));
+			ancestor = dirname(ancestor);
+			try {
+				return join(realpathSync.native(ancestor), ...rest);
+			} catch {
+				// Keep walking up.
+			}
+		}
+		return absolute;
 	}
 }
 
@@ -181,13 +195,20 @@ export async function snapshotTree(worktree: string, temp: string): Promise<stri
 	const realIndex = resolve(worktree, (await gitOk(worktree, ["rev-parse", "--git-path", "index"])).trim());
 	if (existsSync(realIndex)) {
 		await copyFile(realIndex, index);
-		// Keep the index's own mtime. Git trusts cached stat data only for files older
-		// than the index; a copy stamped "now" hides a same-size edit made in the same
-		// second as the checkout.
+		// Keep the index's own mtime, backdated a little. Git trusts cached stat
+		// data only for files older than the index; a copy stamped "now" hides a
+		// same-size edit made in the same second as the checkout, and on Windows
+		// timestamp rounding can stamp the copy just past such an edit even when
+		// the original mtime is preserved. Backdating makes recent files racily
+		// clean, so git content-checks them; older files keep the stat cache.
 		const { atime, mtime } = await stat(realIndex);
-		await utimes(index, atime, mtime);
+		await utimes(index, atime, new Date(mtime.getTime() - 2000));
 	}
 	const env = { GIT_INDEX_FILE: index };
+	// The copied index may carry fsmonitor / untracked-cache extensions keyed to
+	// the worktree's own index; under a different GIT_INDEX_FILE they can answer
+	// "nothing changed" for tracked edits and deletions. Drop them on the copy.
+	await git(worktree, ["update-index", "--no-fsmonitor", "--no-untracked-cache"], env);
 	await gitOk(worktree, ["add", "-A"], env);
 	return (await gitOk(worktree, ["write-tree"], env)).trim();
 }

@@ -23,7 +23,10 @@ export interface WorktreeEntry {
 export function parseWorktreeList(raw: string): WorktreeEntry[] {
 	const entries: WorktreeEntry[] = [];
 	let current: WorktreeEntry | null = null;
-	for (const line of raw.split("\n")) {
+	for (const rawLine of raw.split("\n")) {
+		// Git on Windows may terminate lines with CRLF; a trailing \r would
+		// otherwise become part of every path and branch name.
+		const line = rawLine.endsWith("\r") ? rawLine.slice(0, -1) : rawLine;
 		if (line.startsWith("worktree ")) {
 			current = { path: line.slice("worktree ".length), head: null, branch: null, bare: false, prunable: false };
 			entries.push(current);
@@ -166,7 +169,9 @@ export interface PendingFile {
 }
 
 /** The conflict markers `applyWorktreeToProject` writes, at the start of a line. */
-const CONFLICT_MARKER = /^(?:<<<<<<< project|>>>>>>> worktree)$/m;
+// \r? because a CRLF project file gets CRLF conflict markers from merge-file;
+// without it every such conflict would count as resolved the moment it is written.
+const CONFLICT_MARKER = /^(?:<<<<<<< project|>>>>>>> worktree)\r?$/m;
 
 /**
  * Whether someone dealt with a pending file. A conflict is resolved once its markers

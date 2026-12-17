@@ -25,6 +25,7 @@ beforeEach(() => {
 	git(repo, "config", "user.name", "Fixture");
 	git(repo, "config", "user.email", "fixture@example.com");
 	git(repo, "config", "commit.gpgsign", "false");
+	git(repo, "config", "core.autocrlf", "false");
 	git(repo, "config", "core.hooksPath", join(repo, "no-hooks"));
 	writeFileSync(join(repo, "apps", "web", "index.ts"), "web\n");
 	git(repo, "add", "-A");

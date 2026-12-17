@@ -63,6 +63,7 @@ beforeEach(() => {
 	git(repo, "config", "user.name", "Fixture");
 	git(repo, "config", "user.email", "fixture@example.com");
 	git(repo, "config", "commit.gpgsign", "false");
+	git(repo, "config", "core.autocrlf", "false");
 	git(repo, "config", "core.hooksPath", join(repo, "no-hooks"));
 	write(join(repo, "app.ts"), "one\ntwo\nthree\nfour\nfive\n");
 	write(join(repo, "apps", "web", "index.ts"), "web\n");
@@ -438,6 +439,21 @@ describe("applying a worktree to the project directory", () => {
 		expect(clash).toContain("<<<<<<< project");
 		expect(clash).toContain("web from project");
 		expect(clash).toContain("web from worktree");
+	});
+
+	it("merges across line endings when the project file is CRLF and the worktree file is LF", async () => {
+		// Windows with core.autocrlf: the project checkout is CRLF, an editor may
+		// still save the worktree copy LF. Every line must not look changed.
+		write(join(repo, "app.ts"), "one\r\ntwo\r\nthree\r\nfour\r\nfive\r\n");
+		const created = await createProjectWorktree({ projectCwd: repo, branch: "centfox/crlf" });
+		write(join(created.worktreePath, "app.ts"), "one\ntwo\nthree\nfour\nFIVE\n");
+		write(join(repo, "app.ts"), "ONE\r\ntwo\r\nthree\r\nfour\r\nfive\r\n");
+
+		const result = await applyWorktreeToProject(created.worktreePath);
+
+		expect(result.applied).toEqual(["app.ts"]);
+		expect(result.conflicts).toEqual([]);
+		expect(read(join(repo, "app.ts"))).toBe("ONE\r\ntwo\r\nthree\r\nfour\r\nFIVE\r\n");
 	});
 
 	it("leaves a binary file both sides changed as the project has it", async () => {
