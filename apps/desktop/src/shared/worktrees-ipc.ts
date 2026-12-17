@@ -12,6 +12,12 @@ export function removedWorktreeOf(message: string): string | null {
 	return at < 0 ? null : message.slice(at + WORKTREE_REMOVED_ERROR.length).trim() || null;
 }
 
+/**
+ * Centfox 把仓库的 worktree 建在主检出的这个目录下（相对主检出），和仓库在同一块盘上，
+ * 依赖才能写时复制。更早的版本建在 `~/.centfox/worktrees/`，那里的照旧认。
+ */
+export const NESTED_WORKTREES_DIR = ".centfox/worktrees";
+
 export const WORKTREES_CHANNELS = {
 	DESCRIBE_PROJECT: "centfox:worktrees:describe-project",
 	CREATE: "centfox:worktrees:create",
@@ -39,7 +45,7 @@ export const WORKTREES_CHANNELS = {
 export interface WorktreeOption {
 	readonly path: string;
 	readonly branch: string | null;
-	/** Centfox 在 `~/.centfox/worktrees/` 下建的；只有这些会随会话一起删除。 */
+	/** Centfox 建的（仓库的 `.centfox/worktrees/` 或旧版的 `~/.centfox/worktrees/` 下）；只有这些会随会话一起删除。 */
 	readonly managed: boolean;
 	/** 这个项目的会话在它里面的运行目录。 */
 	readonly sessionCwd: string;

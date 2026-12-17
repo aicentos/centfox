@@ -1,7 +1,7 @@
 import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
 import { DEFAULT_VISIBLE_SESSIONS } from "@centfox-org/theme-ui/project/types";
 import { notifyTeamSessionsChanged } from "@shared/agent-teams/team-session-events";
-import { isSubPath, pathBasename } from "@shared/lib/utils";
+import { pathBasename } from "@shared/lib/utils";
 import type { Project, ProjectType } from "@shared/store/atoms";
 import {
 	automationSessionLinksAtom,
@@ -15,6 +15,10 @@ import {
 } from "@shared/store/atoms";
 import { waitingSessionPathsAtom } from "@shared/store/session-waiting-atoms";
 import { sidebarSessionSortAtom } from "@shared/store/sidebar-session-view-atoms";
+import { pendingInteractionPathsAtom } from "@shared/store/pending-interactions-atoms";
+import { isWorktreeRunCwd } from "@shared/store/project-atoms";
+import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
+import { DEFAULT_VISIBLE_SESSIONS } from "@centfox-org/theme-ui/project/types";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -36,14 +40,8 @@ import { reuseUnchangedSessionViews } from "./stableSessionViews";
 /** worktree 会话（ADR-0172）行首的分支图标。 */
 export const WORKTREE_SESSION_ICON = "icon-[mdi--source-branch]";
 
-/** 会话跑在项目目录之外：项目名下只有 worktree 会话会这样（「对话」项目的子目录在项目里面）。 */
 function isWorktreeSession(session: SidebarConversationInfo, projectCwd: string): boolean {
-	return (
-		session.kind === "conversation" &&
-		!!session.cwd &&
-		session.cwd !== projectCwd &&
-		!isSubPath(session.cwd, projectCwd)
-	);
+	return session.kind === "conversation" && !!session.cwd && isWorktreeRunCwd(session.cwd, projectCwd);
 }
 
 export interface ProjectGroupSessionView extends AutomationGroupRowFields {
