@@ -1,5 +1,6 @@
 import { FOX_ORNAMENT_URL } from "@shared/theme/ornament";
 import { motion } from "motion/react";
+import { VIVI_FOOTPRINT } from "../ornament-layout";
 import type { OrnamentProps } from "../ornament-registry";
 import { useOrnamentSlot } from "../useOrnamentSlot";
 
@@ -28,11 +29,12 @@ export function ViviOrnament({ mounted }: OrnamentProps): JSX.Element {
 					// 让身体底缘压在输入框顶边上。素材是 992×484，128px 宽时高 62.4px（比旧素材更扁），
 					// 四边几乎没有透明边，所以图片底边就是身体最低点：容器底在输入框顶边上方 19px，
 					// bottom 取 +14px 正好把底边抬到框顶（实测差 0.3px）。换素材先量一次实际位置。
-					// 离右缘留 32px，不贴着输入框右角。
-					className="pointer-events-none absolute right-8 bottom-[14px] h-auto w-32"
+					// 尺寸与右缩进取自 VIVI_FOOTPRINT：选项行要靠同一组数字预留避让宽度。
+					className="pointer-events-none absolute bottom-[14px] h-auto"
 					data-testid="vivi-ornament"
 					draggable={false}
 					src={FOX_ORNAMENT_URL}
+					style={{ right: VIVI_FOOTPRINT.rightOffset, width: VIVI_FOOTPRINT.width }}
 				/>
 			) : null}
 		</motion.div>

@@ -1,18 +1,30 @@
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	InputBarAttachmentActions,
 	InputBarSendAction,
 	InputBarSpeechAction,
 } from "./InputBarToolbar";
+import { InputBarLeadingActions } from "./InputBarToolbarActions";
+import { ModelMenuFooterContext } from "./model-menu-footer-context";
+import type { InputBarModel } from "./types";
 
 vi.mock("./InputBarToolbarButton", () => ({
 	InputBarToolbarButton: ({ title, onClick }: { title: string; onClick: () => void }) => (
 		<button type="button" onClick={onClick}>
 			{title}
 		</button>
+	),
+}));
+vi.mock("../ExecutionModeSelector", () => ({
+	ExecutionModeSelector: () => <div data-testid="execution-mode" />,
+}));
+vi.mock("./ActiveActionCapsules", () => ({
+	ActiveActionCapsules: ({ items }: { items: readonly { id: string }[] }) => (
+		<div data-testid="active-capsules">{items.map((item) => item.id).join(",")}</div>
 	),
 }));
 vi.mock("../SendButton", () => ({
@@ -127,5 +139,86 @@ describe("InputBar toolbar abilities", () => {
 
 		expect(screen.getByRole("button", { name: "Queue" })).toBeTruthy();
 		expect(screen.queryByRole("button", { name: "Guide" })).toBeNull();
+	});
+
+
+	const EXECUTION_MODE_TOOL = [{ kind: "execution-mode", model: {} }] as unknown as InputBarModel["leadingTools"];
+
+	/** 只填 InputBarLeadingActions 真正读到的字段，其余由类型断言补齐。本地用 ModelMenuFooterContext 表示权限模式在模型菜单里。 */
+	function leadingModel({
+		slashOpen = false,
+		leadingTools = [],
+		activeActions = [],
+	}: {
+		readonly slashOpen?: boolean;
+		readonly executionModeInModelMenu?: boolean;
+		readonly leadingTools?: InputBarModel["leadingTools"];
+		readonly activeActions?: InputBarModel["activeActions"];
+	} = {}): InputBarModel {
+		return {
+			hasSession: true,
+			commands: { slashOpen, onOpen: vi.fn() },
+			activeActions,
+			leadingTools,
+			labels: {
+				toolbar: { skills: "Skills", addImage: "Add image", attachFile: "Attach file", queue: "Queue" },
+				capsule: { removeDefault: "Remove", activeGroup: (count: number) => `${count} active` },
+			},
+			actions: { handleSelectFiles: vi.fn(), handleSelectImages: vi.fn() },
+		} as unknown as InputBarModel;
+	}
+
+	function inModelMenu(node: ReactNode): ReactNode {
+		return (
+			<ModelMenuFooterContext.Provider value={{} as never}>{node}</ModelMenuFooterContext.Provider>
+		);
+	}
+
+	it("renders host leading actions in the toolbar, before other right-side content, and hides them while the command panel is open", () => {
+		const leading = <span data-testid="host-leading">Branch</span>;
+		const { container, rerender } = render(
+			inModelMenu(
+			<InputBarLeadingActions
+				model={leadingModel({
+					leadingTools: EXECUTION_MODE_TOOL,
+					activeActions: [{ id: "plan-mode", label: "Plan mode", onToggle: vi.fn() }],
+				})}
+				leading={leading}
+			/>,
+			),
+		);
+
+		const slot = container.querySelector("[data-input-bar-leading-slot]");
+		const divider = container.querySelector("[data-input-bar-divider]");
+		expect(screen.getByTestId("host-leading").textContent).toBe("Branch");
+		if (!slot || !divider) throw new Error("leading slot or divider missing");
+		expect(Boolean(slot.compareDocumentPosition(divider) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+
+		rerender(
+			inModelMenu(
+				<InputBarLeadingActions
+					model={leadingModel({ slashOpen: true, leadingTools: EXECUTION_MODE_TOOL })}
+					leading={leading}
+				/>,
+			),
+		);
+		expect(screen.queryByTestId("host-leading")).toBeNull();
+	});
+
+	it("draws no divider for a host slot whose component rendered nothing", () => {
+		function EmptyHostAction(): null {
+			return null;
+		}
+		const { container } = render(
+			inModelMenu(
+				<InputBarLeadingActions
+					model={leadingModel({ leadingTools: EXECUTION_MODE_TOOL })}
+					leading={<EmptyHostAction />}
+				/>,
+			),
+		);
+
+		expect(container.querySelector("[data-input-bar-leading-slot]")?.childNodes.length).toBe(0);
+		expect(container.querySelector("[data-input-bar-divider]")).toBeNull();
 	});
 });

@@ -2,32 +2,61 @@
 /**
  * 新会话页的背景只由「设置 - 外观 - 纹理」决定：聊天背景是对话页的墙纸，
  * 两档同时选上时不能在这里叠成两层。
+ * 分支选择器（ADR-0172）住进输入框工具栏左侧的 command 按钮右边：
+ * 选项行只留模式、项目与智能体，分支不再和它们竞争宽度。
  */
-import { render } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { render, screen } from "@testing-library/react";
+import { createElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { NewSessionContextBlockModel } from "./useNewSessionContextBlock";
+import type { NewSessionWorktreeModel } from "./worktree/useNewSessionWorktree";
 
 vi.mock("@centfox-org/theme-ui/chat/NewSessionPageLayoutView", () => ({
-	// 只关心背景槽：其余槽位在这里无关，不渲染也就不会拉起整棵输入栏。
-	NewSessionPageLayoutView: ({ background }: { background?: ReactNode }) => (
-		<div data-testid="background-slot">{background}</div>
+	NewSessionPageLayoutView: ({
+		background,
+		hero,
+		inputBar,
+	}: {
+		background?: ReactNode;
+		hero?: ReactNode;
+		inputBar?: ReactNode;
+	}) => (
+		<div>
+			<div data-testid="background-slot">{background}</div>
+			{hero}
+			{inputBar}
+		</div>
 	),
 }));
 
 vi.mock("@centfox-org/theme-sdk", () => ({
-	useThemeComponent: () => () => null,
+	useThemeComponent: (_key: string, fallback: unknown) => fallback,
 }));
 
 vi.mock("motion/react", () => ({
-	motion: { div: () => null },
-	useReducedMotion: () => false,
+	motion: new Proxy(
+		{},
+		{
+			get:
+				(_target, tag: string) =>
+				({ children, ...rest }: { children?: ReactNode; [key: string]: unknown }) =>
+					createElement(tag, domProps(rest), children),
+		},
+	),
+	useReducedMotion: () => true,
 }));
+
+function domProps(props: Record<string, unknown>): Record<string, unknown> {
+	const motionOnly = new Set(["animate", "exit", "initial", "transition", "variants"]);
+	return Object.fromEntries(Object.entries(props).filter(([key]) => !motionOnly.has(key)));
+}
 
 vi.mock("react-i18next", () => ({
 	useTranslation: () => ({ t: (key: string) => key }),
 }));
 
 vi.mock("@domains/activity-panel/components/ActivityPanel", () => ({
+	ActivityPanel: () => null,
 	CurrentScenarioActivityPanel: () => null,
 }));
 
@@ -40,7 +69,9 @@ vi.mock("@shared/workspace/activity-workspace", () => ({
 }));
 
 vi.mock("../input-bar/DefaultInputBarConnector", () => ({
-	DefaultInputBarConnector: () => null,
+	DefaultInputBarConnector: ({ toolbarLeading }: { toolbarLeading?: ReactNode }) => (
+		<div data-testid="input-bar">{toolbarLeading}</div>
+	),
 }));
 
 vi.mock("../../connectors/team/TeamComposerConnector", () => ({
@@ -51,8 +82,10 @@ vi.mock("./NewSessionHero", () => ({
 	NewSessionHero: () => null,
 }));
 
+vi.mock("./NewSessionContextBlock", () => ({ NewSessionContextBlock: () => null }));
+
 vi.mock("./NewSessionOptionsRow", () => ({
-	NewSessionOptionsRow: () => null,
+	NewSessionOptionsRow: () => <div data-testid="options-row" />,
 }));
 
 vi.mock("./project-selector/NewSessionProjectSelector", () => ({
@@ -61,6 +94,12 @@ vi.mock("./project-selector/NewSessionProjectSelector", () => ({
 
 vi.mock("./useSlotWidth", () => ({
 	useSlotWidth: () => ({ ref: () => undefined, width: 900 }),
+}));
+
+vi.mock("./worktree/NewSessionWorktreeSelector", () => ({
+	NewSessionWorktreeSelector: ({ projectCwd }: { projectCwd: string }) => (
+		<span data-testid="worktree-selector">{projectCwd}</span>
+	),
 }));
 
 // 纹理自身画什么由 NewSessionBackground.test.tsx 负责；这里只复刻「选『无』就什么都不画」。
@@ -75,16 +114,16 @@ const TEXTURE_KEY = "centfox-new-session-texture";
 const CHAT_BACKGROUND_KEY = "centfox-chat-background";
 
 /** atom 的初值在模块加载时就读走了 localStorage，所以每次都要先写值再重新 import。 */
-async function renderPage() {
+async function renderPage(worktree?: NewSessionWorktreeModel) {
 	vi.resetModules();
 	const { NewSessionPageView } = await import("./NewSessionPageView");
-	const { container } = render(
+	return render(
 		<NewSessionPageView
 			activityPanelCwd={null}
 			avatarAutoplay={false}
 			commandPanelExpanded={false}
 			commandPanelShift={false}
-			cwd="/tmp/project"
+			cwd="/repo"
 			greetingTitle="你好"
 			heroIdentity={null}
 			isShort={false}
@@ -102,10 +141,15 @@ async function renderPage() {
 			targetKey={null}
 			onSelectTarget={() => undefined}
 			teamComposer={{ model: null, actions: null }}
-			contextBlock={{ contexts: [], renderContext: () => null }}
+			contextBlock={{ contexts: [], renderContext: () => null } as unknown as NewSessionContextBlockModel}
 			subtitle="hello"
+			worktree={worktree}
 		/>,
 	);
+}
+
+async function renderBackgroundSlot() {
+	const { container } = await renderPage();
 	const slot = container.querySelector('[data-testid="background-slot"]');
 	if (!slot) throw new Error("布局没有拿到背景槽");
 	return slot;
@@ -117,6 +161,7 @@ beforeEach(() => {
 
 afterEach(() => {
 	vi.resetModules();
+	vi.restoreAllMocks();
 });
 
 describe("新会话页背景", () => {
@@ -124,7 +169,7 @@ describe("新会话页背景", () => {
 		window.localStorage.setItem(CHAT_BACKGROUND_KEY, "doodle");
 		window.localStorage.setItem(TEXTURE_KEY, "aurora");
 
-		const slot = await renderPage();
+		const slot = await renderBackgroundSlot();
 
 		expect(slot.children).toHaveLength(1);
 		expect(slot.firstElementChild?.getAttribute("data-testid")).toBe("texture-layer");
@@ -134,8 +179,32 @@ describe("新会话页背景", () => {
 		window.localStorage.setItem(CHAT_BACKGROUND_KEY, "aurora");
 		window.localStorage.setItem(TEXTURE_KEY, "none");
 
-		const slot = await renderPage();
+		const slot = await renderBackgroundSlot();
 
 		expect(slot.children).toHaveLength(0);
+	});
+});
+
+const gitWorktree: NewSessionWorktreeModel = {
+	projectCwd: "/repo",
+	choice: { kind: "project" },
+	onChange: vi.fn(),
+	progressLabel: null,
+	prepare: async () => undefined,
+};
+
+describe("NewSessionPageView 分支选择器位置", () => {
+	it("把分支选择器交给输入框工具栏，选项行里不再出现它", async () => {
+		await renderPage(gitWorktree);
+
+		expect(screen.getByTestId("worktree-selector").textContent).toBe("/repo");
+		expect(screen.getByTestId("input-bar").contains(screen.getByTestId("worktree-selector"))).toBe(true);
+		expect(screen.getByTestId("options-row").contains(screen.getByTestId("worktree-selector"))).toBe(false);
+	});
+
+	it("项目不支持 worktree 时不渲染分支选择器", async () => {
+		await renderPage({ ...gitWorktree, projectCwd: null });
+
+		expect(screen.queryByTestId("worktree-selector")).toBeNull();
 	});
 });
