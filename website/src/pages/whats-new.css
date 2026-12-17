@@ -1,0 +1,107 @@
+/* 最近更新特性区：主页与功能页共用，卡片整块可点，链到专题页或文档。 */
+
+.whats-new-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 14px;
+	margin: 40px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.whats-new-card {
+	display: flex;
+}
+
+.whats-new-card__hit {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	width: 100%;
+	padding: 22px;
+	border: 1px solid var(--line-soft);
+	border-radius: var(--radius-lg);
+	background: var(--surface);
+	transition:
+		border-color 0.2s ease,
+		background-color 0.2s ease;
+}
+
+.whats-new-card__hit:hover {
+	border-color: var(--line);
+	background: var(--surface-2);
+}
+
+.whats-new-card__hit:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+.whats-new-card__top {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	margin-bottom: 6px;
+}
+
+.whats-new-card__ico {
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 9px;
+	border: 1px solid var(--line-card);
+	color: var(--fg-muted);
+}
+
+.whats-new-card:hover .whats-new-card__ico {
+	color: var(--fg-strong);
+}
+
+
+.whats-new-card__title {
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--fg-strong);
+}
+
+.whats-new-card__desc {
+	font-size: 12.8px;
+	line-height: 1.68;
+	color: var(--fg-muted);
+}
+
+.whats-new-card__link {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-top: auto;
+	padding-top: 10px;
+	font-size: 12.5px;
+	font-weight: 600;
+	color: var(--fg-strong);
+}
+
+.whats-new-card__link svg {
+	transition: transform 0.2s var(--ease);
+}
+
+.whats-new-card__hit:hover .whats-new-card__link svg {
+	transform: translateX(2px);
+}
+
+.whats-new-foot {
+	margin-top: 28px;
+}
+
+@media (max-width: 1024px) {
+	.whats-new-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 640px) {
+	.whats-new-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

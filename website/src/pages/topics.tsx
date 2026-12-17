@@ -127,7 +127,7 @@ const TOPICS: Record<TopicPath, Topic> = {
 			{ zh: "去重台账防重复，删后可再导", en: "Dedupe ledger; re-import after deletion" },
 			{ zh: "自有会话 Markdown / JSON 导出与批量会话包", en: "Markdown / JSON export and batch session packages" },
 		],
-		docsHref: "https://centfox.aicentos.com/docs",
+		docsHref: "https://centfox.aicentos.com/docs/product/session-migration/",
 		docsLabel: { zh: "查看使用文档", en: "Read the docs" },
 	},
 	"/worktree": {
@@ -177,7 +177,7 @@ const TOPICS: Record<TopicPath, Topic> = {
 			{ zh: "删除留快照，会话可恢复", en: "Snapshot on delete, restorable from the session" },
 			{ zh: "按闲置时长或数量自动清理", en: "Auto-cleanup by age or count" },
 		],
-		docsHref: "https://centfox.aicentos.com/docs",
+		docsHref: "https://centfox.aicentos.com/docs/product/worktree/",
 		docsLabel: { zh: "查看使用文档", en: "Read the docs" },
 	},
 	"/remote-control": {

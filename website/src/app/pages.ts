@@ -21,23 +21,24 @@ export const ROUTE_META: Record<RoutePath, Record<Lang, Meta>> = {
 		zh: {
 			title: "Centfox：Aicentos 桌面 AI Agent，写代码、做设计、处理文档",
 			description:
-				"Centfox 是 Aicentos 的桌面 AI Agent 客户端，支持 macOS、Windows 和 Linux。粘贴 Aicentos Key 即用，双协议接入并自动拉取模型；它能读代码、跑命令、审阅改动、用 Git 提交，还能设计真实的 React 页面，并处理文档、表格与演示文稿。",
+				"Centfox 是 Aicentos 的桌面 AI Agent 客户端，支持 macOS、Windows 和 Linux。粘贴 Aicentos Key 即用，双协议接入并自动拉取模型；统一文件预览与动态插件推荐、五家会话迁移、Git worktree 隔离、Web 远程控制、Codemode、Goal 与更新中心都在一个工作台里。",
 		},
 		en: {
 			title: "Centfox: the Aicentos desktop AI agent for code, design and documents",
 			description:
-				"Centfox is the Aicentos desktop AI agent client for macOS, Windows and Linux. Paste your Aicentos key and go — both protocols, models loaded automatically. It reads code, runs commands, reviews diffs, commits with Git, designs real React pages, and works through documents, spreadsheets and decks.",
+				"Centfox is the Aicentos desktop AI agent client for macOS, Windows and Linux. Paste your Aicentos key and go — both protocols, models loaded automatically. Unified file preview with dynamic plugin recommendations, session migration from five tools, Git worktree isolation, web remote control, Codemode, Goal mode and an Update Center, all in one workbench.",
 		},
 	},
 	"/features": {
 		zh: {
 			title: "功能 · Centfox",
-			description: "日常事务、编程协作、多形态回答、批量任务、能力广场、并行工作流与主动澄清。",
+			description:
+				"日常事务、编程协作、多形态回答、批量任务与能力广场，加上统一文件预览、会话迁移、Git worktree 隔离、Web 远程控制、Codemode、声明式主题、自动化预检、Goal、更新中心与视频生成。",
 		},
 		en: {
 			title: "Features · Centfox",
 			description:
-				"Daily work, coding collaboration, rich answers, batch tasks, a capability marketplace, parallel workflows and proactive clarification.",
+				"Daily work, coding collaboration, rich answers, batch tasks and a capability marketplace, plus unified file preview, session migration, Git worktree isolation, web remote control, Codemode, declarative themes, automation prechecks, Goal mode, an Update Center and video generation.",
 		},
 	},
 	"/download": {

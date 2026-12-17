@@ -135,6 +135,58 @@ describe("产品首页", () => {
 	});
 });
 
+describe("最近更新特性区", () => {
+	it("主页系统展示 近几个版本新特性，卡片链到专题页与文档", () => {
+		const html = section(home, "whats-new");
+		expect([...html.matchAll(/class="whats-new-card reveal"/g)]).toHaveLength(12);
+		for (const text of [
+			"统一文件预览与动态推荐",
+			"会话迁移：五家导入",
+			"Git worktree 会话隔离",
+			"Web 远程控制",
+			"Codemode",
+			"插件声明式主题",
+			"自动化预检",
+			"Goal 目标模式",
+			"更新中心",
+			"首启向导：一键导入 Key",
+			"视频生成插件",
+			"Magpie 接入",
+		]) {
+			expect(html).toContain(text);
+		}
+		for (const href of [
+			'href="/session-migration"',
+			'href="/worktree"',
+			'href="/remote-control"',
+			'href="/compare"',
+			"https://centfox.aicentos.com/docs/product/file-preview/",
+			"https://centfox.aicentos.com/docs/product/codemode/",
+			"https://centfox.aicentos.com/docs/product/goal/",
+			"https://centfox.aicentos.com/docs/product/update-center/",
+			"https://centfox.aicentos.com/docs/product/magpie/",
+			"https://centfox.aicentos.com/docs/getting-started/first-run/",
+		]) {
+			expect(html).toContain(href);
+		}
+	});
+
+	it("口径真实：Magpie 未发布 npm 只指引设置，构建未签名明说", () => {
+		const html = section(home, "whats-new");
+		expect(html).toContain("尚未发布到 npm");
+		expect(html).toContain("接入状态与引导在设置里查看");
+		expect(html).not.toContain("magpie plugin add");
+		expect(html).toContain("构建目前未签名");
+	});
+
+	it("功能页共用同一特性区", () => {
+		const html = section(features, "whats-new");
+		expect([...html.matchAll(/class="whats-new-card reveal"/g)]).toHaveLength(12);
+		expect(html).toContain("会话迁移：五家导入");
+		expect(html).toContain("自动化预检");
+	});
+});
+
 describe("首页扫码直达区", () => {
 	it("二维码指向 Web 版配对入口，步骤中英口径一致", () => {
 		const html = section(home, "pairing");

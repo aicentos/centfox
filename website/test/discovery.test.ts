@@ -49,6 +49,23 @@ describe("预渲染正文快照", () => {
 	});
 });
 
+describe("主页与功能页快照同步最近更新", () => {
+	it.each(["/", "/features"] as const)("%s 快照含 近几个版本新特性与真实口径", (route) => {
+		const html = renderPage(TEMPLATE, route);
+		for (const text of ["会话迁移", "Git worktree", "Codemode", "自动化预检", "Goal", "更新中心", "首启向导", "视频生成", "尚未发布到 npm", "未签名"]) {
+			expect(html).toContain(text);
+		}
+		expect(html).not.toContain("magpie plugin add");
+	});
+
+	it("会话迁移与 worktree 指南链到新文档页", () => {
+		expect(renderPage(TEMPLATE, "/session-migration")).toContain(
+			'href="https://centfox.aicentos.com/docs/product/session-migration/"',
+		);
+		expect(renderPage(TEMPLATE, "/worktree")).toContain('href="https://centfox.aicentos.com/docs/product/worktree/"');
+	});
+});
+
 describe("llms.txt 与 sitemap", () => {
 	const files = resources([], "2026-12-15");
 

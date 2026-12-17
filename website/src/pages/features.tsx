@@ -3,6 +3,7 @@ import { Icon, ExternalLink } from "../app/ui";
 import { Activity, Check } from "lucide-react";
 import { Glyph, MARKET_ICONS, TOOL_CARD_ICONS } from "../app/icons";
 import { useTr } from "../app/i18n";
+import { WhatsNew } from "./whats-new";
 
 const MODES = [
 	{ id: "work", label: "Work" },
@@ -840,6 +841,8 @@ export function FeaturesPage() {
 					</div>
 				</div>
 			</section>
+
+			<WhatsNew />
 
 			<section className="band">
 				<div className="wrap">

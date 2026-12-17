@@ -9,6 +9,7 @@ import { Ecosystem } from "./home-ecosystem";
 import { Faq } from "./home-faq";
 import { Closing } from "./home-closing";
 import { Pairing } from "./home-pairing";
+import { WhatsNew } from "./whats-new";
 
 export { Ecosystem, Faq };
 
@@ -527,6 +528,7 @@ export function HomePage() {
 			<Hero />
 			<Privacy />
 			<AicentosAccess />
+			<WhatsNew />
 			<Pairing />
 			<Journey />
 			<Ecosystem />

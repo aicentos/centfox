@@ -50,6 +50,60 @@ export const EN: Record<string, string> = {
 	"连接后自动拉取 Aicentos 可用模型列表，选好模型就能开始，不用逐个手填模型名。":
 		"Once connected, Centfox pulls the available Aicentos model list automatically. Pick a model and start — no typing model names one by one.",
 
+	// ---------- 最近更新（主页 / 功能页共用） ----------
+	最近更新: "What's new",
+	"最近几个版本，多了这些本事。": "What the last few releases added.",
+	"近几个版本的新特性集中在这里，每张卡片都能点进专题页或文档看细节。构建目前未签名，首次打开的提示在下载页有说明。":
+		"New features from recent releases in one place — every card links to a topic page or the docs. Builds are not yet code-signed; the download page explains the first-open prompts.",
+	"统一文件预览与动态推荐": "Unified file preview, dynamic recommendations",
+	"Office、媒体、SVG 与数据文件共用一套预览；本地缺渲染器时，去官方插件源与能力市场找真实上架的插件「安装并打开」，3D 模型（GLB / GLTF / OBJ / STL / FBX / PLY）就是这样装的。两边都没有，就如实提示暂不支持。":
+		"Office, media, SVG and data files share one preview dispatch. When no local renderer exists, Centfox finds a real listed plugin in the official source or marketplace and offers install-and-open — that is how the 3D model viewer (GLB / GLTF / OBJ / STL / FBX / PLY) arrives. If none exists, it says so honestly.",
+	看文件预览文档: "File preview docs",
+	"会话迁移：五家导入": "Session migration from five tools",
+	"并行只读扫描 Claude Code、Codex、Gemini、OpenCode、OpenClaw 的本机会话，筛选、预览后导入继续聊，工具调用与结果一并映射；自有会话可导出 Markdown / JSON 或批量包换机迁移。":
+		"Scan local Claude Code, Codex, Gemini, OpenCode and OpenClaw sessions in parallel (read-only), filter, preview and import to keep chatting, tool calls and results included. Export your own sessions as Markdown, JSON or a batch package to move machines.",
+	看会话迁移专题: "Session migration",
+	"Git worktree 会话隔离": "Git worktree session isolation",
+	"会话在独立 worktree 里跑，可从新分支或 PR 开始、AI 起分支名；改动应用回项目可撤销，冲突交给 Agent，删除留快照可恢复，闲置按时长或数量自动清理。":
+		"Sessions run in isolated worktrees — start fresh or from a PR, let AI name the branch, apply changes back with one undo, hand conflicts to the agent, restore deleted worktrees from snapshots, and auto-clean idle ones by age or count.",
+	"看 worktree 专题": "Git worktrees",
+	"Web 远程控制": "Web remote control",
+	"浏览器扫码、连接码或配对链接连上桌面端：查看会话、新建任务、传附件、离线排队、文件只读预览与远程桌面，任务仍跑在你自己的机器上。":
+		"Pair from a browser by QR code, connection code or link: check sessions, start tasks, attach files, queue messages offline, preview files read-only and use the remote desktop — tasks still run on your own machine.",
+	看远程控制专题: "Remote control",
+	"Agent 把多步工具调用写成一段脚本在沙箱里跑，循环与过滤在脚本内完成，只回传需要的结果；嵌套调用仍走同样的校验与审批。已转正并默认优先。":
+		"The agent writes multi-step tool calls as one script that runs in a sandbox; loops and filtering happen inside the script and only the needed results come back. Nested calls still pass the same validation and approvals. Now stable and preferred by default.",
+	"看 Codemode 文档": "Codemode docs",
+	插件声明式主题: "Declarative plugin themes",
+	"插件在清单里声明配色主题、背景与装饰件，都是数据不是代码；用户在「设置 → 外观」里分别挑选，选中主题不会顺带换上同一插件的背景。":
+		"Plugins declare color themes, backgrounds and ornaments in their manifest — data, not code. You pick each separately under Settings → Appearance; choosing a theme does not drag the same plugin's background along.",
+	看主题文档: "Theme docs",
+	自动化预检: "Automation prechecks",
+	"定时任务先跑条件检查，不满足就跳过本次，跳过原因写进执行历史可查；「立即运行」增加二次确认，不再误触就跑。":
+		"A scheduled task runs a condition check first and skips the run when it fails, with the reason recorded in execution history. Run now asks for confirmation, so a stray click no longer fires it.",
+	看自动化文档: "Automation docs",
+	"Goal 目标模式": "Goal mode",
+	"给会话定一个目标，Agent 自主推进到完成；点目标状态打开完整目标、统计与操作，长目标收尾保住提示词缓存，更快也更省。":
+		"Set a goal for the session and the agent pursues it autonomously to completion. Click the goal status for the full objective, stats and actions; long goals keep their prompt cache at wrap-up, finishing faster and cheaper.",
+	"看 Goal 文档": "Goal docs",
+	更新中心: "Update Center",
+	"客户端与官方插件的更新汇总在一处，侧栏角标显示待更新总数；点角标或到「设置 → 关于」，就能更新插件或查看客户端更新。":
+		"Client and official plugin updates summarized in one place, with a sidebar badge showing the total count. Open it from the badge or Settings → About to update plugins or view the client update.",
+	看更新中心文档: "Update Center docs",
+	"首启向导：一键导入 Key": "First-run guide: one-click key import",
+	"首次启动在应用内登录 Aicentos、按推荐分组建 Key 并一键导入、选默认模型、发出首条消息；每一步都可跳过，也可勾选不再显示。":
+		"On first launch, sign in to Aicentos inside the app, create a key in a recommended group and import it in one click, pick a default model, then send your first message. Every step can be skipped, and you can choose not to see the guide again.",
+	看首启向导文档: "First-run guide",
+	视频生成插件: "Video generation plugin",
+	"视频生成是独立的内置插件：按描述调用已配置的视频服务生成片段，在对话内预览、继续编辑出新版本，生视频历史集中管理。":
+		"Video generation is its own built-in plugin: describe a clip, generate it with your configured video service, preview and keep editing new versions in the conversation, with video history in one place.",
+	看能力管理文档: "Managing abilities",
+	"Magpie 接入": "Magpie connection",
+	"magpie-centfox 把 Magpie 的模型、MCP 服务器与 Skills 接入 Centfox。插件尚未发布到 npm，接入状态与引导在设置里查看。":
+		"magpie-centfox connects Magpie's models, MCP servers and Skills to Centfox. The plugin is not published on npm yet; connection status and the guide live in Settings.",
+	"看 Magpie 文档": "Magpie docs",
+	"和 Cursor / Claude Code / Codex 横向比一比": "Compare with Cursor, Claude Code and Codex",
+
 	// ---------- 首页 · 隐私段 ----------
 	"为掌控而设计": "Designed for control",
 	"你的数据。": "Your data.",
