@@ -1,5 +1,5 @@
 import type { JSX, ReactNode } from "react";
-import { cn } from "@centfox-org/ui";
+import { cn, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@centfox-org/ui";
 
 /** Minimal section meta used by settings chrome (desktop registry satisfies this). */
 export interface SettingSectionMeta {
@@ -23,22 +23,27 @@ export const settingRowDividerClass = cn(SETTING_ROW_LINE_CLASS, "last:after:hid
 /** 设置项/分组标题右侧的说明入口：不占行高，悬停出一枚气泡。 */
 export function SettingDescriptionHint({ description }: { description: string }): JSX.Element {
 	return (
-		<Tooltip content={description}>
-			<button
-				type="button"
-				aria-label={description}
-				className="group relative flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full text-muted-foreground/40 outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
-			>
-				<span
-					aria-hidden="true"
-					className="icon-[solar--info-circle-linear] h-3.5 w-3.5 opacity-100 transition-opacity group-hover:opacity-0"
-				/>
-				<span
-					aria-hidden="true"
-					className="icon-[solar--info-circle-bold] absolute inset-0 h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100"
-				/>
-			</button>
-		</Tooltip>
+		<TooltipProvider>
+			<Tooltip>
+				<TooltipTrigger asChild>
+					<button
+						type="button"
+						aria-label={description}
+						className="group relative flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full text-muted-foreground/40 outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
+					>
+						<span
+							aria-hidden="true"
+							className="icon-[solar--info-circle-linear] h-3.5 w-3.5 opacity-100 transition-opacity group-hover:opacity-0"
+						/>
+						<span
+							aria-hidden="true"
+							className="icon-[solar--info-circle-bold] absolute inset-0 h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100"
+						/>
+					</button>
+				</TooltipTrigger>
+				<TooltipContent>{description}</TooltipContent>
+			</Tooltip>
+		</TooltipProvider>
 	);
 }
 

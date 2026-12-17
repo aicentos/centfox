@@ -16,7 +16,6 @@ import { ChatHeaderActions } from "@centfox-org/theme-ui/chat";
 import type { HeaderActionBarItem } from "@centfox-org/theme-ui/chat";
 import { ConversationHeaderActions } from "@domains/header-actions/ConversationHeaderActions";
 import { BackgroundTasksBadge } from "./BackgroundTasksBadge";
-import { countRunningShellCommands } from "../services/running-shell-commands";
 import { SandboxGrantsBadge } from "./SandboxGrantsBadge";
 import { SessionHeaderCrumb } from "./SessionHeaderCrumb";
 import { ChatHeaderNewSessionButton } from "./chat-view/ChatHeaderNewSessionButton";
@@ -53,7 +52,7 @@ export function ChatView(props: ChatViewProps): JSX.Element {
 	const { actions, model } = useChatViewModel();
 	const participants = useBoundAgentParticipants();
 	const runtimeIds = useActiveSessionRuntimeIds();
-	const runningCommands = useMemo(() => countRunningShellCommands(model.messages), [model.messages]);
+	const runningCommands = model.runningCommands;
 	const pin = useWindowPinAction();
 	const notifications = useNotificationHeaderAction();
 	const terminal = useOpenTerminal(model.workSurface);

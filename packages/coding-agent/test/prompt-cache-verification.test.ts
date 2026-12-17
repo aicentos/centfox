@@ -143,9 +143,8 @@ describe("prompt cache verification", () => {
 			updatedAt: "2026-01-01T00:01:00.000Z",
 		};
 
-		expect(renderGoalInstructions({ ...goal, tokensUsed: 1_000 })).toBe(
-			renderGoalInstructions({ ...goal, tokensUsed: 987_654 }),
-		);
+		const laterGoal: CodingAgentGoalState = { ...goal, tokensUsed: 987_654 };
+		expect(renderGoalInstructions(goal)).toBe(renderGoalInstructions(laterGoal));
 	});
 });
 

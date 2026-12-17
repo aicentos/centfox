@@ -23,6 +23,8 @@ export interface ChatViewModel {
 	isStreaming: boolean;
 	pendingLabel?: string;
 	rootClassName?: string;
+	/** 对话流中仍在执行的前台 shell 命令数（只订阅计数，不订阅消息数组）。 */
+	runningCommands: number;
 	sessionId: string | null;
 	workSurface: WorkSurfaceScope | null;
 }

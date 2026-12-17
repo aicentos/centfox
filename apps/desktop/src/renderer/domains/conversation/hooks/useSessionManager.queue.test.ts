@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { OpenSessionOptions, SessionExecutionMode } from "@shared/store/atoms";
+import type { OpenSessionOptions, SendMessageOptions, SessionExecutionMode } from "@shared/store/atoms";
 import { getDefaultStore } from "jotai";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -58,7 +58,7 @@ vi.mock("../services/context-composition-cache", () => ({
 interface SessionManagerProbe {
 	sendMessage(
 		overrideText?: string,
-		options?: { stagedInput?: import("@shared/store/atoms").StagedSendInput },
+		options?: SendMessageOptions,
 	): Promise<{ status: "sent" | "queued" | "failed"; error?: { message: string }; queueItemId?: string } | undefined>;
 	openSession(
 		cwd: string,

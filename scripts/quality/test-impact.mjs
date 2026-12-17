@@ -717,6 +717,12 @@ function printPlan(plan, selection) {
 export function runImpactTestPlan(plan) {
 	if (plan.selectionErrors.length > 0) return 1;
 	if (plan.runQuality) {
+		// plugin-manifests 经 plugin-sdk 源码导入 capability-sdk 的包入口（dist），
+		// 全新 checkout 没有 dist，必须先构建，与根 test:quality 的前置一致。
+		if (plan.qualityTests.includes(PLUGIN_MANIFESTS_TEST)) {
+			const buildCode = runBun(["x", "turbo", "run", "build", "--filter=@centfox-org/capability-sdk"]);
+			if (buildCode !== 0) return buildCode;
+		}
 		const qualityCode = runBun([join(repoRoot, "scripts/quality/run-vitest.mjs"), "--run", ...plan.qualityTests]);
 		if (qualityCode !== 0) return qualityCode;
 	}

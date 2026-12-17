@@ -33,6 +33,7 @@ import { selectAtom } from "jotai/utils";
 import { createElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ChatViewModelResult } from "../components/chat-view/types";
+import { countRunningShellCommands } from "../services/running-shell-commands";
 
 /**
  * ChatView 只需要当前会话的 path / cwd。订阅 activeSession 整个对象会让流式期间
@@ -41,6 +42,8 @@ import type { ChatViewModelResult } from "../components/chat-view/types";
  */
 const activeSessionPathAtom = selectAtom(activeSessionAtom, (session) => session?.sessionPath ?? null);
 const hasChatMessagesAtom = selectAtom(chatMessagesAtom, (messages) => messages.length > 0);
+// 只订阅计数：消息追加但运行中命令数不变时不触发 ChatView 重渲染。
+const runningCommandsAtom = selectAtom(chatMessagesAtom, countRunningShellCommands);
 
 export function useChatViewModel(): ChatViewModelResult {
 	const { t } = useTranslation("chat");
@@ -51,6 +54,7 @@ export function useChatViewModel(): ChatViewModelResult {
 	const pendingSessionCreation = useAtomValue(pendingSessionCreationAtom);
 	const scenario = useAtomValue(currentScenarioAtom) ?? undefined;
 	const hasMessages = useAtomValue(hasChatMessagesAtom);
+	const runningCommands = useAtomValue(runningCommandsAtom);
 	const isStreaming = useAtomValue(isConversationBusyAtom);
 	const [panelOpen, setPanelOpen] = useAtom(activityPanelOpenAtom);
 	const setHeaderTitle = useSetAtom(pageHeaderTitleAtom);
@@ -220,6 +224,7 @@ export function useChatViewModel(): ChatViewModelResult {
 			isStreaming,
 			pendingLabel: pendingSessionCreation ? t("messageList.assistantMessage.creatingSession") : undefined,
 			rootClassName: surface?.rootClassName,
+			runningCommands,
 			// pending path is the visual identity. It avoids old -> null -> target
 			// Virtuoso resets while Runtime-bound activeSession is intentionally absent.
 			sessionId: pendingSessionOpen?.sessionPath ?? activeSessionPath,
