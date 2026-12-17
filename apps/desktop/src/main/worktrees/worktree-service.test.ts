@@ -99,6 +99,21 @@ describe("worktrees of a project", () => {
 		expect(read(join(repo, ".git", "info", "exclude"))).toBe("# local\n*.log\n/.centfox/worktrees/\n");
 	});
 
+	it("puts a bare repository's worktrees in ~/.centfox/worktrees, not inside one of the user's worktrees", async () => {
+		const bare = join(scratch, "bare.git");
+		const own = join(scratch, "own");
+		execFileSync("git", ["clone", "-q", "--bare", repo, bare]);
+		git(bare, "worktree", "add", own, "main");
+
+		const created = await createProjectWorktree({ projectCwd: own, branch: "feature" });
+
+		expect(created.worktreePath.startsWith(join(scratch, "home", "worktrees"))).toBe(true);
+		expect(existsSync(join(own, ".centfox"))).toBe(false);
+		expect((await describeProjectWorktrees(own))?.worktrees).toEqual([
+			expect.objectContaining({ path: created.worktreePath, managed: true }),
+		]);
+	});
+
 	it("counts worktrees in the repository's .centfox/worktrees as Centfox's, others not", async () => {
 		const nested = join(repo, ".centfox", "worktrees", "nested");
 		const sibling = join(scratch, "sibling");
