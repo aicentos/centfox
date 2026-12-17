@@ -20,6 +20,28 @@ const SETTING_ROW_LINE_CLASS =
 export const settingRowDividerClass = cn(SETTING_ROW_LINE_CLASS, "last:after:hidden");
 
 
+/** 设置项/分组标题右侧的说明入口：不占行高，悬停出一枚气泡。 */
+export function SettingDescriptionHint({ description }: { description: string }): JSX.Element {
+	return (
+		<Tooltip content={description}>
+			<button
+				type="button"
+				aria-label={description}
+				className="group relative flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full text-muted-foreground/40 outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
+			>
+				<span
+					aria-hidden="true"
+					className="icon-[solar--info-circle-linear] h-3.5 w-3.5 opacity-100 transition-opacity group-hover:opacity-0"
+				/>
+				<span
+					aria-hidden="true"
+					className="icon-[solar--info-circle-bold] absolute inset-0 h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100"
+				/>
+			</button>
+		</Tooltip>
+	);
+}
+
 export function SettingRow({
 	title,
 	description,
@@ -95,7 +117,8 @@ export function SettingSection({
 			{description && <p className="mb-3 text-[12px] text-muted-foreground">{description}</p>}
 			<div
 				id={hasTitle ? undefined : section.id}
-				className="overflow-hidden rounded-xl bg-card [contain:layout_style]"
+				// 无边框卡片：靠 bg-card 与页面底拉开层次，深浅主题下都不贴一道描边。
+				className="overflow-hidden rounded-xl bg-card [contain:layout_style_paint]"
 				data-setting-section-id={section.id}
 			>
 				{children}

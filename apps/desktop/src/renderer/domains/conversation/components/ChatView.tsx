@@ -180,7 +180,6 @@ export function ChatView(props: ChatViewProps): JSX.Element {
 
 	return (
 		<DefaultChatView
-			messages={model.messages}
 			workspace={workspace}
 			workSurface={model.workSurface}
 			rootClassName={model.rootClassName}
