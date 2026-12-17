@@ -1,4 +1,5 @@
 import { RemovedWorktreeSessionStage } from "../domains/conversation/components/RemovedWorktreeSessionStage";
+import { WorktreeWrapUpStage } from "../domains/conversation/components/WorktreeWrapUpStage";
 import { FilePreviewDialog } from "../domains/file-preview/components/FilePreviewDialog";
 import { KnowledgeDropOverlay } from "../domains/knowledge-base/components/KnowledgeDropOverlay";
 import { NotificationCenterDialog } from "../domains/message/components/notification-center/NotificationCenterDialog";
@@ -79,6 +80,7 @@ export function RootOverlayViews(): JSX.Element {
 			<PluginGlobalSlotHost />
 			<SpaceEditorDialog />
 			<RemovedWorktreeSessionStage />
+			<WorktreeWrapUpStage />
 			{/* 通知中心
 			<NotificationCenterDialog />
 			<ThemedKnowledgeDropOverlay />
