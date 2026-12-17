@@ -42,9 +42,7 @@ describe("BinaryFilePreview", () => {
 	it("新文件先显示改后版本，两个版本都能切", async () => {
 		const first = versions("report.docx");
 		render(<BinaryFilePreview versions={first} />);
-
-		requestReview("s1", "验收报告.docx");
-		renderWithHost(<GitPanel />);
+		await waitFor(() => expect(requested()).toEqual([first.after]));
 
 		fireEvent.click(screen.getByText("binaryPreview.before"));
 		await waitFor(() => expect(requested()).toEqual([first.after, first.before]));
