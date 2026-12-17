@@ -134,3 +134,6 @@ apps/desktop/build/askpass/
 # 商业版企业管理后台
 /enterprise-admin/
 /new-bootstrap/
+# Centfox 在仓库里建的 worktree（ADR-0172）。Centfox 也会写进 .git/info/exclude，
+# 这里再兜一层：旧版 Centfox、别的工具或换机器 clone 时都不会把它们提交上去。
+/.centfox/worktrees/
