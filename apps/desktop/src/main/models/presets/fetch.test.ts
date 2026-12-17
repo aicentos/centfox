@@ -180,9 +180,9 @@ describe("fetchPresetModels", () => {
 });
 
 describe("Magpie 本机代理预设", () => {
-	it("由 Magpie 接入管理,不再预填密钥;/models 仍按 OpenAI 兼容格式解析", async () => {
+	it("普通本地网关预设,不再预填密钥;/models 按 OpenAI 兼容格式解析", async () => {
 		const magpie = def("magpie");
-		expect(magpie.managedBy).toBe("magpie");
+		expect(magpie).not.toHaveProperty("managedBy");
 
 		const calls: string[] = [];
 		const result = await fetchPresetModels(

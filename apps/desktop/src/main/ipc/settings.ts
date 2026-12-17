@@ -2,7 +2,6 @@ import { ipcMain } from "electron";
 import { getModelTransport, setModelTransport } from "../agent-settings/model-transport-settings.js";
 import { readAgentSettingsDocument, updateAgentSettingsDocument } from "../agent-settings/settings-document-store.js";
 import { DEFAULT_SERVER_URL, DEFAULT_SITE_URL } from "../constants.js";
-import { startLegacyMagpieMigration, takeMagpieHandoverNotice } from "../models/magpie-handover.js";
 import { startModelsConfigWatcher } from "../models/model-settings-host.js";
 import {
 	listPresetProviders,
@@ -91,12 +90,9 @@ export function registerSettingsIpc(): () => void {
 		return refreshPresetCatalog();
 	});
 
-	// Magpie 这类外部程序会直接改 models.json，盯住它，免得要重启才看得到。
+	// 外部程序可能直接改 models.json，盯住它，免得要重启才看得到。
 	const stopPresetAutoSync = startPresetModelsAutoSync();
 	const stopModelsConfigWatcher = startModelsConfigWatcher();
-	// Magpie 改为在其 Agents 页接入:旧版在 Centfox 里启用的条目升级后删掉,界面加载好后领取提示弹一次。
-	startLegacyMagpieMigration();
-	ipcMain.handle("centfox:models:take-magpie-handover-notice", () => takeMagpieHandoverNotice());
 
 	// 服务商配置导入/导出：文件读写与密钥处理都在主进程服务内，渲染层只传勾选。
 	ipcMain.handle("centfox:models:export-provider-config", async (_event, input: unknown) => {
@@ -129,7 +125,6 @@ export function registerSettingsIpc(): () => void {
 		ipcMain.removeHandler("centfox:settings:get-server-url");
 		ipcMain.removeHandler("centfox:settings:get-site-url");
 		ipcMain.removeHandler("centfox:models:list-presets");
-		ipcMain.removeHandler("centfox:models:take-magpie-handover-notice");
 		ipcMain.removeHandler("centfox:models:refresh-preset-catalog");
 		ipcMain.removeHandler("centfox:models:refresh-preset-models");
 		ipcMain.removeHandler("centfox:models:test-model");

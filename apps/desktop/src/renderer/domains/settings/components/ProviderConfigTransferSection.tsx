@@ -18,7 +18,7 @@ type ImportPreviewOk = Extract<ProviderConfigImportPreview, { ok: true }>;
  */
 export function ProviderConfigTransferSection({ config }: { config: ModelsConfigData }): JSX.Element {
 	const { t } = useTranslation("settings");
-	// Magpie 外部管理的条目不导出：它由 Magpie 维护，密钥也只在本机有效。
+	// 历史遗留的 source: "magpie" 条目不导出：密钥只在本机网关有效，跨机无意义；改 key 转 template 后可导出。
 	const exportable = useMemo(
 		() =>
 			Object.entries(config.providers)

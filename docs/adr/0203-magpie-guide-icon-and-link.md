@@ -199,3 +199,31 @@ Centfox 这个 agent 的 `provider` 字段（`magpie centfox <model>` 在 provid
   路径（`~/.centfox/agent/models.json`）全部改为 Centfox，图标换成 Centfox 出厂应用图标并内联，
   版本门槛标注为 0.6.47+；`assets/README.md` 的图标来源同步指向 `maomaochong-ai/open-astravia`。
 - 复制插件名保留：它是用户在 Magpie 插件页唯一要输入的东西。
+
+### 九、2026-12-17 核实与撤销：插件不存在，Magpie 恢复为普通本地网关预设
+
+上文（第一节至第八节）是当时的记录，保留不改写。2026-12-17 重新核实后确认，
+上文描述的接入路径在当前事实下不成立：
+
+- `magpie-centfox` 插件不存在：npm registry 返回 404，
+  `github.com/maomaochong-ai/magpie-centfox` 与 `aicentos/magpie-centfox` 均不存在。
+  真实存在的是上游 `magpie-astravia`（npm 可查），它写的是 Astravia 的目录，
+  Centfox 用不了。
+- Magpie 官方 integrating 文档明确：插件不能给 Agents 页加行，也不能写其他应用的
+  配置；agent 行来自 Magpie 源码里的 adapter。因此「在 Magpie 插件页装
+  `magpie-centfox` → Agents 页打开 Centfox」这条路径不存在，继续在界面里这样
+  引导用户，只会把用户带到一个装不到的插件上。
+
+据此撤销本 ADR 的接入方案，Magpie 恢复为普通本地网关预设：
+
+- 预设目录去掉 `managedBy`，Magpie 与其它预设一样在 Centfox 设置里手动填 key
+  启用、拉取模型（`http://127.0.0.1:3425/v1`，OpenAI 兼容格式）；
+  `managedBy` 字段随之从目录、同步、preload 类型、行模型与 theme-ui 行视图移除。
+- 停止 legacy 迁移删除：不再删除旧版在 Centfox 里启用的 Magpie 条目，
+  交接弹窗、接入说明入口与相关 i18n 文案一并移除。
+- 已有配置里可能存在的 `source: "magpie"` 条目保留只读兼容：密钥不擅自挪进
+  钥匙串或删除，条目在预设列表里算已采纳，可停用、删除，或改 key 后转成普通
+  `template` 条目；不再有任何写入方产生这种条目。
+
+若将来 Magpie 官方 adapter 真正支持 Centfox，再以新的 ADR 重新决策接入方式，
+不要恢复本节撤销的插件引导。

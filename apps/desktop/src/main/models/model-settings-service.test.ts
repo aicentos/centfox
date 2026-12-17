@@ -501,7 +501,7 @@ describe("ModelSettingsService.reloadAfterExternalChange", () => {
 	});
 });
 
-describe("Magpie 写入的服务商", () => {
+describe("历史遗留的 source: magpie 服务商条目", () => {
 	function setup(initial: ModelsConfig) {
 		let config = initial;
 		const credentials = createCredentialStore();
@@ -523,7 +523,7 @@ describe("Magpie 写入的服务商", () => {
 		models: [{ id: "codex/gpt-6.1-sol" }],
 	};
 
-	it("启动迁移不把 Magpie 的密钥挪进钥匙串,其它明文密钥照常迁移", async () => {
+	it("启动迁移不把遗留条目的密钥挪进钥匙串,其它明文密钥照常迁移", async () => {
 		const { service, credentials, current } = setup({
 			providers: { magpie: { ...magpie }, kimi: { apiKey: "sk-kimi" } },
 		});
@@ -534,7 +534,7 @@ describe("Magpie 写入的服务商", () => {
 		expect([...credentials.values.values()]).toEqual(["sk-kimi"]);
 	});
 
-	it("Centfox 其它保存(如改默认模型、设置页整份写回)也保留 Magpie 的明文密钥", async () => {
+	it("Centfox 其它保存(如改默认模型、设置页整份写回)也保留遗留条目的明文密钥", async () => {
 		const { service, current } = setup({ providers: { magpie: { ...magpie } } });
 		await service.setDefault("magpie/codex/gpt-6.1-sol");
 		expect(current().providers.magpie?.apiKey).toBe("mk-centfox");

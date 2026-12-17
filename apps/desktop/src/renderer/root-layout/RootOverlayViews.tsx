@@ -16,7 +16,6 @@ import { SchedulerDeleteApproval } from "../shared/action-approval/scheduler/Sch
 import { SchedulerExecutionApproval } from "../shared/action-approval/scheduler/SchedulerExecutionApproval";
 import { SchedulerToggleApproval } from "../shared/action-approval/scheduler/SchedulerToggleApproval";
 import { SchedulerUpdateApproval } from "../shared/action-approval/scheduler/SchedulerUpdateApproval";
-import { MagpieHandoverDialog } from "../shared/components/MagpieHandoverDialog";
 import { UpdateRestartDialog } from "../shared/components/UpdateRestartDialog";
 import { UpdateCenterDialog } from "../shared/update-center/UpdateCenterDialog";
 import { useUpdateCenterWatcher } from "../shared/update-center/useUpdateCenterWatcher";
@@ -61,7 +60,6 @@ export function RootOverlayViews(): JSX.Element {
 			<ThemedFilePreviewDialog />
 			<ThemedUpdateRestartDialog />
 			<UpdateCenterDialog />
-			<MagpieHandoverDialog />
 			<ThemedDiagnosticsExportDialog />
 			<ThemedGenericActionApproval />
 			<DomainManageApprovals />

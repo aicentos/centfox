@@ -1225,7 +1225,7 @@
 	"sessionOpenFailed": {
 		"allProvidersDisabled": "All configured model providers are currently disabled. Enable one in Settings or add a new provider.",
 		"invalidModelConfig": "Configured model providers have invalid settings, so no model is available: {{reason}}",
-		"noModel": "No model is available. Add a model provider in Settings, or connect Centfox in Magpie.",
+		"noModel": "No model is available. Add or enable a model provider in Settings.",
 		"openModelSettings": "Set up models",
 		"title": "Couldn't open the conversation"
 	},

@@ -15,8 +15,6 @@ export interface PresetProviderRowModelView {
 	readonly refreshing: boolean;
 	readonly hasApiKey: boolean;
 	readonly modelsError: string | null;
-	/** 由外部程序接入并管理(如 Magpie):只展示是否已接入,没有任何操作按钮。 */
-	readonly managedBy?: string;
 }
 
 export interface PresetProviderRowViewLabels {
@@ -40,12 +38,6 @@ export interface PresetProviderRowViewLabels {
 	readonly refreshingModels: string;
 	readonly copyApiKey: string;
 	readonly toggleProvider: (name: string) => string;
-	/** 外部管理且已接入时,副标题里模型数后面的说明,如「由 Magpie 管理」。 */
-	readonly managedConnected: string;
-	/** 外部管理但还没接入时的副标题,告诉用户去哪里接入。 */
-	readonly managedNotConnected: string;
-	/** 外部管理的行右侧按钮,打开接入说明。 */
-	readonly managedGuide: string;
 }
 
 export interface PresetProviderRowViewProps {
@@ -61,8 +53,6 @@ export interface PresetProviderRowViewProps {
 	readonly onRemove: () => void;
 	readonly onRefreshModels: () => void;
 	readonly onCopyApiKey: () => void;
-	/** 外部管理的行(如 Magpie)打开接入说明;不传则不显示按钮。 */
-	readonly onOpenManagedGuide?: () => void;
 	readonly icon: ReactNode;
 	readonly modelsList?: ReactNode;
 }
@@ -80,14 +70,11 @@ export function PresetProviderRowView({
 	onRemove,
 	onRefreshModels,
 	onCopyApiKey,
-	onOpenManagedGuide,
 	icon,
 	modelsList,
 }: PresetProviderRowViewProps): JSX.Element {
-	// 外部管理的(如 Magpie)只在对方那边开关,这里不给任何操作。
-	const managed = Boolean(row.managedBy);
 	// 已下线的旧条目不在内置目录里,给不了 key 也拉不到模型。
-	const canEditKey = !managed && !row.offline;
+	const canEditKey = !row.offline;
 	const keyDialogOpen = canEditKey && row.isOpen;
 
 	const tryAdopt = (): void => {
@@ -126,31 +113,13 @@ export function PresetProviderRowView({
 							)}
 						</div>
 						<div className="mt-0.5 truncate text-[11px] text-muted-foreground">
-							{managed && !row.adopted ? (
-								labels.managedNotConnected
-							) : (
-								<>
-									{labels.modelsCount(row.models.length)}
-									{managed ? ` · ${labels.managedConnected}` : ""}
-								</>
-							)}
+							{labels.modelsCount(row.models.length)}
 						</div>
 					</div>
 				</button>
 
 				<div className="flex h-8 items-center justify-end gap-1.5">
-					{managed && onOpenManagedGuide && (
-						<Button
-							variant="ghost"
-							size="sm"
-							onClick={onOpenManagedGuide}
-							className="h-7 gap-1 rounded-full px-2.5 text-[12px] text-muted-foreground hover:text-foreground"
-						>
-							<span className="icon-[mdi--help-circle-outline] h-3.5 w-3.5" />
-							{labels.managedGuide}
-						</Button>
-					)}
-					{row.adopted && !row.offline && !managed && (
+					{row.adopted && !row.offline && (
 						<Button
 							variant="ghost"
 							size="icon-sm"
@@ -174,7 +143,7 @@ export function PresetProviderRowView({
 							<span className={cn("h-3.5 w-3.5", row.adopted ? "icon-[mdi--key-outline]" : "icon-[mdi--key-plus]")} />
 						</Button>
 					)}
-					{row.adopted && !managed && (
+					{row.adopted && (
 						<Button
 							variant="ghost"
 							size="icon-sm"
@@ -186,7 +155,7 @@ export function PresetProviderRowView({
 							<span className="icon-[mdi--delete-outline] h-3.5 w-3.5" />
 						</Button>
 					)}
-					{!row.offline && !managed && (
+					{!row.offline && (
 						<Switch
 							size="sm"
 							checked={row.enabled}

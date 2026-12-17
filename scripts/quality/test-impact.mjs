@@ -107,6 +107,11 @@ const EXPLICIT_SOURCE_TESTS = new Map([
 		"packages/theme-ui/src/settings/ModelsFetchedModelsDrawerView.tsx",
 		desktopTests("src/renderer/domains/settings/components/ModelsFetchedModelsDrawer.test.tsx"),
 	],
+	// 预设服务商行视图没有 theme-ui 内部测试，行为由桌面侧行组件测试穿过真实视图钉住。
+	[
+		"packages/theme-ui/src/settings/PresetProviderRowView.tsx",
+		desktopTests("src/renderer/domains/settings/components/PresetProviderRow.test.tsx"),
+	],
 	// 设置包 barrel 新增的导出由这个桌面测试从 `@centfox-org/theme-ui/settings` 消费。
 	[
 		"packages/theme-ui/src/settings/index.ts",
@@ -260,6 +265,15 @@ const RETIRED_APP_ICON_TESTS = desktopTests(
  * 由关于页的组件测试继续钉住。
  */
 const RETIRED_UPDATER_SETTINGS_TESTS = desktopTests("src/renderer/domains/settings/components/AboutSettings.test.tsx");
+/**
+ * Magpie 交接弹窗与 legacy 迁移已整体下线（插件不存在，Magpie 恢复普通预设）：
+ * 剩余契约——普通预设可手动启用、遗留条目不被删——由目录与预设行/模型测试钉住。
+ */
+const RETIRED_MAGPIE_HANDOVER_TESTS = desktopTests(
+	"src/main/models/presets/catalog.test.ts",
+	"src/renderer/domains/settings/components/PresetProviderRow.test.tsx",
+	"src/renderer/domains/settings/components/usePresetProvidersSectionModel.test.tsx",
+);
 const RETIRED_SOURCE_TESTS = new Map([
 	["apps/desktop/build/icons/classic/default-win.png", RETIRED_APP_ICON_TESTS],
 	["apps/desktop/build/icons/classic/default.ico", RETIRED_APP_ICON_TESTS],
@@ -297,6 +311,15 @@ const RETIRED_SOURCE_TESTS = new Map([
 	["packages/theme-ui/src/skills/SkillDetailDialogView.tsx", RETIRED_SCENE_TESTS],
 	["packages/theme-ui/src/skills/SkillTagGroupView.tsx", RETIRED_SCENE_TESTS],
 	["packages/theme-ui/src/skills/SkillToggleSwitch.tsx", RETIRED_SCENE_TESTS],
+	["apps/desktop/src/main/models/magpie-handover.ts", RETIRED_MAGPIE_HANDOVER_TESTS],
+	["apps/desktop/src/main/models/magpie-handover.test.ts", RETIRED_MAGPIE_HANDOVER_TESTS],
+	["apps/desktop/src/main/models/magpie-legacy-preset.ts", RETIRED_MAGPIE_HANDOVER_TESTS],
+	["apps/desktop/src/main/models/magpie-legacy-preset.test.ts", RETIRED_MAGPIE_HANDOVER_TESTS],
+	["apps/desktop/src/renderer/shared/components/MagpieHandoverDialog.tsx", RETIRED_MAGPIE_HANDOVER_TESTS],
+	["apps/desktop/src/renderer/shared/components/useMagpieHandoverDialogModel.ts", RETIRED_MAGPIE_HANDOVER_TESTS],
+	["apps/desktop/src/renderer/shared/components/useMagpieHandoverDialogModel.test.tsx", RETIRED_MAGPIE_HANDOVER_TESTS],
+	["apps/desktop/src/renderer/shared/store/magpie-handover-atoms.ts", RETIRED_MAGPIE_HANDOVER_TESTS],
+	["packages/theme-ui/src/overlays/MagpieHandoverDialogView.tsx", RETIRED_MAGPIE_HANDOVER_TESTS],
 ]);
 
 function workspaceForFile(file) {

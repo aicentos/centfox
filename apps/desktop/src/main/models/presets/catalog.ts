@@ -10,11 +10,6 @@ export interface PresetProviderDef {
 	readonly api: string;
 	readonly baseUrl: string;
 	readonly fetcher: PresetFetcher;
-	/**
-	 * 由外部程序接入并管理:Centfox 不能启用、改 key 或删除,只展示它写进 models.json 的那一条。
-	 * Magpie 由其 Centfox 插件在 Agents 页写入 `providers.magpie`(source: "magpie"),关掉即还原。
-	 */
-	readonly managedBy?: "magpie";
 	/** 与另一个预设共用 models.dev 目录时填它的 id(同一家的不同区域站点,模型阵容一致)。 */
 	readonly catalogId?: string;
 	/** 上游 /models 会混入 embedding / tts / 图像等非对话模型,按此过滤。 */
@@ -158,14 +153,14 @@ export const PRESET_PROVIDERS: readonly PresetProviderDef[] = [
 		isChatModel: (id) => id.startsWith("cline-pass/"),
 	},
 	{
-		// Magpie 是用户本机的代理,由 Magpie 在其 Agents 页接入 Centfox 并写入模型清单,是唯一事实源。
+		// Magpie 是用户本机的本地网关,和其它预设一样在 Centfox 里手动填 key 启用、拉模型。
+		// 不存在能把 Centfox 接入 Magpie 的插件(见 ADR-0203 2026-12-17 核实),不要再引导用户去装。
 		id: "magpie",
 		displayName: "Magpie",
 		icon: "magpie",
 		api: "openai-completions",
 		baseUrl: "http://127.0.0.1:3425/v1",
 		fetcher: "openai-compatible",
-		managedBy: "magpie",
 		isChatModel: (id) => !NON_CHAT.test(id),
 	},
 ];

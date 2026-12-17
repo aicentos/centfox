@@ -123,7 +123,6 @@ export function PresetProvidersSectionView({ model }: { model: PresetProvidersSe
 							onAdopt={model.onAdopt}
 							onRemove={model.onRemove}
 							onToggleEnabled={model.onToggleEnabled}
-							onOpenManagedGuide={model.onOpenManagedGuide}
 							onTestModel={model.onTestModel}
 							testStates={model.modelTestStates}
 							onRefreshModels={model.onRefreshModels}

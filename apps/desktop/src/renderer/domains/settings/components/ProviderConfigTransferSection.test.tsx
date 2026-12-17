@@ -36,7 +36,7 @@ beforeEach(() => {
 });
 
 describe("ProviderConfigTransferSection export", () => {
-	it("默认全选（不含 Magpie）、默认不含 Key，勾选含 Key 才出现强提示", async () => {
+	it("默认全选（不含遗留 magpie 条目）、默认不含 Key，勾选含 Key 才出现强提示", async () => {
 		render(<ProviderConfigTransferSection config={config} />);
 		fireEvent.click(screen.getByRole("button", { name: "providerTransferExport" }));
 
