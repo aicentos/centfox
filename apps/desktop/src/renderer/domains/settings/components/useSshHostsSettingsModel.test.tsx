@@ -15,8 +15,8 @@ vi.mock("react-i18next", () => ({
 
 const ssh = {
 	listHosts: vi.fn(async () => [] as unknown[]),
-	createHost: vi.fn(async () => ({})),
-	updateHost: vi.fn(async () => ({})),
+	createHost: vi.fn(async (_input: SshHostFormInput) => ({})),
+	updateHost: vi.fn(async (_input: SshHostFormInput & { id: string }) => ({})),
 	removeHost: vi.fn(async () => {}),
 	listConfigAliases: vi.fn(async () => [] as string[]),
 	importFromConfig: vi.fn(async () => [] as unknown[]),
