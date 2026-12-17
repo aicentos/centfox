@@ -163,6 +163,10 @@ export class CodingAgentToolDisclosureRuntime implements CodingAgentToolDisclosu
 		});
 	}
 
+	readLoadedToolNames(): readonly string[] {
+		return [...this.ledger.sequence];
+	}
+
 	readMcpCatalog(): readonly McpRuntimeToolDescriptor[] {
 		return this.options.readMcpCatalog();
 	}

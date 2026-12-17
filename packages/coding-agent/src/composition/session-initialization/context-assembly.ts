@@ -195,6 +195,7 @@ export function createCodingAgentSessionContextAssembly(
 			};
 		},
 		readParentToolActivation: () => profile.activation,
+		readParentLoadedToolNames: () => peripherals.toolDisclosure.readLoadedToolNames(),
 		readExecutionPolicy: () => ({
 			executionMode: peripherals.executionRuntime.readMode(),
 			sandboxHostPath: sessionOptions.sandboxHostPath,
@@ -213,7 +214,6 @@ export function createCodingAgentSessionContextAssembly(
 		readParentMessages: () => options.readConversationModelMessages(options.readSessionId()),
 		workspacePort: profile.subagentWorkspacePort,
 		typeRegistry: profile.subagentTypeRegistry,
-		workflowDispatch: !swarmEnabled,
 		createChildFactory: profile.createSubagentChildFactory,
 		assessChildSessionPath: options.assessChildSessionPath,
 		hookRuntime,

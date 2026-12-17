@@ -224,6 +224,7 @@ export async function createCodingAgentSessionPeripheralAssembly(
 					...(sessionOptions.sessionTools ?? []).map(({ definition }) => definition.name),
 				],
 				readPluginTools: () => pluginRuntime?.readAgentPlugins()?.toolContributions ?? [],
+				initialActivations: sessionOptions.initialToolActivations,
 			}),
 			createCodingAgentSandboxAuthorizationSessionExtension(),
 			createCodingAgentBackgroundWorkSessionExtension(),

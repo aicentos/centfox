@@ -80,7 +80,6 @@
 			"backgroundTasks": "Background tasks",
 			"debug": "Debug",
 			"knowledgeHistory": "Processing history",
-			"workflow": "Workflows",
 			"plan": "Plan",
 			"ports": "Port forwarding"
 		},
@@ -249,19 +248,6 @@
 		},
 		"htmlPreview": {
 			"title": "HTML preview"
-		},
-		"workflow": {
-			"empty": "No workflows",
-			"noTranscript": "No messages from this workflow yet",
-			"stop": "Stop",
-			"statusQueued": "Queued",
-			"statusPending": "Starting",
-			"statusRunning": "Running",
-			"statusCompleted": "Completed",
-			"statusFailed": "Failed",
-			"statusInterrupted": "Interrupted",
-			"processingTitle": "{{count}} workflow(s) in progress",
-			"doneTitle": "All workflows finished"
 		},
 		"plan": {
 			"headline": "Current plan"
@@ -1528,7 +1514,6 @@
 			"bash": "Run command",
 			"current_time": "Current time",
 			"dir_tree": "Directory tree",
-			"dispatch_workflows": "Dispatch workflows",
 			"doc_to_pdf": "To PDF",
 			"easy_use_centfoxApp": "Use app",
 			"edit": "Edit",
@@ -1557,7 +1542,8 @@
 			"tree": "Directory tree",
 			"wait_agent": "Wait agent",
 			"write": "Write",
-			"codemode": "Run script"
+			"codemode": "Run script",
+			"easy_use_centfoxApp": "Use app"
 		},
 		"knowledgeBase": {
 			"filterByTags": "Knowledge · Filter by tags",

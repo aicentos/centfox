@@ -26,5 +26,6 @@ describe("system prompt MCP deferred section", () => {
 		});
 		expect(prompt).not.toContain("MCP tool usage (deferred)");
 		expect(prompt).toContain("**MCP tool usage**");
+		expect(prompt).not.toContain("tool_search");
 	});
 });

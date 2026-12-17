@@ -164,10 +164,6 @@
 			"types": "./src/activity/ToolCallsSubTabView.tsx",
 			"import": "./src/activity/ToolCallsSubTabView.tsx"
 		},
-		"./activity/WorkflowTabPanelView": {
-			"types": "./src/activity/WorkflowTabPanelView.tsx",
-			"import": "./src/activity/WorkflowTabPanelView.tsx"
-		},
 		"./app": {
 			"types": "./src/app/index.ts",
 			"import": "./src/app/index.ts"
@@ -856,7 +852,47 @@
 			"types": "./src/swarm/index.ts",
 			"import": "./src/swarm/index.ts"
 		},
-		"./styles.css": "./src/styles.css"
+		"./styles.css": "./src/styles.css",
+		"./downloads": {
+			"types": "./src/downloads/index.ts",
+			"import": "./src/downloads/index.ts"
+		},
+		"./chat/ComposerActionRowView": {
+			"types": "./src/chat/ComposerActionRowView.tsx",
+			"import": "./src/chat/ComposerActionRowView.tsx"
+		},
+		"./overlays/SplashOptionRow": {
+			"types": "./src/overlays/SplashOptionRow.tsx",
+			"import": "./src/overlays/SplashOptionRow.tsx"
+		},
+		"./overlays/SplashParts": {
+			"types": "./src/overlays/SplashParts.tsx",
+			"import": "./src/overlays/SplashParts.tsx"
+		},
+		"./project/ManageSessionsSplashView": {
+			"types": "./src/project/ManageSessionsSplashView.tsx",
+			"import": "./src/project/ManageSessionsSplashView.tsx"
+		},
+		"./project/SidebarProjectsSectionView": {
+			"types": "./src/project/SidebarProjectsSectionView.tsx",
+			"import": "./src/project/SidebarProjectsSectionView.tsx"
+		},
+		"./shared/CentfoxKbd": {
+			"types": "./src/shared/CentfoxKbd.tsx",
+			"import": "./src/shared/CentfoxKbd.tsx"
+		},
+		"./sidebar/SettingsMenuAccountSection": {
+			"types": "./src/sidebar/SettingsMenuAccountSection.tsx",
+			"import": "./src/sidebar/SettingsMenuAccountSection.tsx"
+		},
+		"./sidebar/SettingsMenuQuotaSection": {
+			"types": "./src/sidebar/SettingsMenuQuotaSection.tsx",
+			"import": "./src/sidebar/SettingsMenuQuotaSection.tsx"
+		},
+		"./sidebar/SidebarNavMorePanel": {
+			"types": "./src/sidebar/SidebarNavMorePanel.tsx",
+			"import": "./src/sidebar/SidebarNavMorePanel.tsx"
+		}
 	},
 	"files": [
 		"src"

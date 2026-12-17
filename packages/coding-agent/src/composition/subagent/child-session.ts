@@ -17,6 +17,11 @@ import { createCodingAgentSubagentChildHandle } from "./child-handle.js";
 import { resolveCodingAgentSubagentProfile } from "./profile-policy.js";
 import type { CodingAgentSubagentChildTodoBinding } from "./runtime.js";
 
+export interface CodingAgentInitialToolActivations {
+	readonly parentSessionId: string;
+	readonly toolNames: readonly string[];
+}
+
 export interface CodingAgentSubagentChildSessionOptions extends CodingAgentChildExecutionPolicy {
 	readonly sessionId: string;
 	readonly cwd: string;
@@ -24,6 +29,7 @@ export interface CodingAgentSubagentChildSessionOptions extends CodingAgentChild
 	readonly systemPromptAddon: string;
 	readonly forkContextMessages?: readonly Message[];
 	readonly initialTodos?: readonly string[];
+	readonly initialToolActivations?: CodingAgentInitialToolActivations;
 	readonly sessionRuntimeTools?: readonly CodingAgentRuntimeToolRegistration[];
 	readonly backgroundNotifications?: "continue" | "append";
 	readonly deniedToolNames?: readonly string[];
@@ -65,6 +71,7 @@ export interface CodingAgentChildSessionParent {
 	readonly readThinkingLevel: () => NonNullable<SessionConfig["thinkingLevel"]>;
 	readonly readInheritedMcpView: () => Promise<McpRuntimeToolView>;
 	readonly readParentToolActivation?: () => CodingAgentToolActivation | undefined;
+	readonly readParentLoadedToolNames?: () => readonly string[];
 	readonly readExecutionPolicy: () => CodingAgentChildExecutionPolicy;
 	readonly createChildComposition: (
 		request: CodingAgentSubagentChildCompositionRequest,
@@ -170,6 +177,10 @@ export async function openCodingAgentChildSession(
 			forkContextMessages: operation === "create" ? request.forkContext : undefined,
 			initialTodos:
 				operation === "create" && resolvedProfile.todoPolicy.mode === "enabled" ? todo.initialItems : undefined,
+			initialToolActivations:
+				operation === "create"
+					? { parentSessionId, toolNames: [...(parent.readParentLoadedToolNames?.() ?? [])] }
+					: undefined,
 			sessionRuntimeTools,
 			...(request.backgroundNotifications ? { backgroundNotifications: request.backgroundNotifications } : {}),
 			...(request.deniedToolNames?.length ? { deniedToolNames: request.deniedToolNames } : {}),

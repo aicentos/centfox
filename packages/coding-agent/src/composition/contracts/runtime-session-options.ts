@@ -73,10 +73,12 @@ export interface CodingAgentRuntimeSessionOptions {
 	readonly bindPinnedModelContext?: CodingAgentPinnedModelContextBinder;
 	/** Provider cache partition independent from this isolated Session identity. */
 	readonly promptCacheKey?: string;
-	/** Workflow 子 Session 的父分支只读快照。 */
+	/** 子 Session 的父分支只读快照。 */
 	readonly forkContextMessages?: readonly Message[];
-	/** Workflow 子 Session 的初始 Todo。 */
+	/** 新 Session 的初始 Todo。 */
 	readonly initialTodos?: readonly string[];
+	/** Tools the parent session had loaded; a new child starts with them loaded. */
+	readonly initialToolActivations?: { readonly parentSessionId: string; readonly toolNames: readonly string[] };
 	/** 产品组合创建初始 Todo 后施加的锁；不会暴露可写 TodoStore 给宿主。 */
 	readonly initialTodoLockSource?: CodingAgentInitialTodoLockSource;
 	/** 产品会话自己的 Knowledge Writer；普通会话继续使用 Composition 默认实现。 */
