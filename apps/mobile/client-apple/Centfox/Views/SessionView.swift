@@ -95,6 +95,9 @@ struct SessionView: View {
 		// A bar, not a plain inset: the conversation fades out under the composer like it
 		// does under the title, instead of running into it.
 		.safeAreaBar(edge: .bottom) {
+			VStack(spacing: 0) {
+				// The session's swarm stays in view above the composer while it runs.
+				SwarmCard(sessionId: id)
 			// While the agent waits on an answer, the question takes the composer's place.
 			Group {
 				if let request = transcript.pendingQuestion {
@@ -125,11 +128,13 @@ struct SessionView: View {
 						}
 					)
 				}
+				}
 			}
 			.frame(maxWidth: CGFloat(AdaptiveLayout.contentMaxWidth))
 			.frame(maxWidth: .infinity)
 		}
 		.animation(.snappy, value: transcript.pendingQuestion?.requestId)
+		.animation(.snappy, value: model.swarms[id] == nil)
 		// The feed moves on even with reading off, so turning it on does not read out a backlog.
 		.onChange(of: speechSource, initial: true) { _, source in
 			guard let source else { return }
