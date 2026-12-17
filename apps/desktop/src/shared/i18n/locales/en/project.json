@@ -228,7 +228,6 @@
 			"external": "Created outside Centfox",
 			"newSession": "New session here",
 			"more": "More actions",
-			"remove": "Remove worktree",
 			"created": "Created worktree {{branch}}"
 		}
 	},
