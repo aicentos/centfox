@@ -463,6 +463,7 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 		running: boolean;
 		sessionId?: string;
 		reason?: "agent_end" | "aborted" | "error";
+		cwd?: string;
 	}) => {
 		// 主窗口（订阅方）原样投递，保持既有行为。
 		if (!webContents.isDestroyed()) {
@@ -482,7 +483,8 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 			runtimeInstance = getSharedRuntime();
 			if (!disposed) {
 				unsubscribeRunning = runtimeInstance.onRunningChanged((sessionPath, running, sessionId, reason) => {
-					broadcastRunningChanged({ sessionPath, running, sessionId, reason });
+					const cwd = sessionId ? sessionCwdMap.get(sessionId) : undefined;
+					broadcastRunningChanged({ sessionPath, running, sessionId, reason, ...(cwd ? { cwd } : {}) });
 					if (!sessionId || !interactiveResidency.has(sessionId)) return;
 					interactiveResidency.touch(sessionId);
 					if (!running) scheduleIdleInteractiveSessionReconcile();

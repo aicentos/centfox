@@ -5,6 +5,7 @@ All notable changes to `@centfox-org/plugin-sdk` are documented in this file.
 ## [Unreleased]
 
 - 新增共享文件预览浮动工具栏组件 `PluginPreviewToolbar` / `PluginPreviewToolbarButton` / `PluginPreviewToolbarSeparator` / `PluginPreviewToolbarLabel`：居中毛玻璃胶囊（`position: "top" | "bottom"`，默认贴底）、宿主主题变量驱动明暗自适应、按钮 `active` 主色选中底。此前 office/media 各自复制一份底部胶囊、data/svg 用顶部栏按钮、官方 model3d-viewer 又是顶部胶囊，四套外观漂移；现在预装四插件统一套用本组件，model3d-viewer 的顶部样式即其视觉来源。样式全部内联，不依赖插件 Tailwind 扫描范围或额外 CSS/权限。旧宿主没有该导出，用了它的插件在旧宿主上会整个加载失败，需要新版 Desktop；无清单字段变化，不需要提高 `pluginApiVersion` 下限。用法见 `docs/plugin/styling-and-pitfalls.md#文件预览浮动工具栏pluginpreviewtoolbar`。
+- 官方插件 `official.sessions.onRunningChanged` 的事件新增 `cwd` 与 `reason`：会话的工作目录，以及这一轮是正常结束、被中断还是出错。只对用户在桌面端打开过的交互会话提供 `cwd`；旧宿主两者都不提供，仅官方插件可用，`pluginApiVersion` 不变。
 
 - `ctx.ui.registerComposerButton()` 的贡献新增 `busy()` 与 `subscribeState(listener)`：忙态时宿主把按钮换成转圈、置为 `disabled` 并打上 `aria-busy`，因此悬停/聚焦都收不到事件，说明卡不可能在一次点击之后又出现。此前只能用 `canShowCard()` 拦「开卡」这一步，按钮仍是可悬停的普通按钮，动作已开始执行时卡还会被重新打开。不提供 `subscribeState` 时宿主只读一次 `busy()`（静态忙态），旧宿主忽略这两个字段、行为不变，不需要为它提高 `pluginApiVersion` 下限。
 
