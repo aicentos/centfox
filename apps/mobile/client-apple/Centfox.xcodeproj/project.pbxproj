@@ -45,6 +45,7 @@
 		9D29E5F5E6A8472D6D4A8087 /* ProjectRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45BC9F3F036E7832C5927499 /* ProjectRow.swift */; };
 		A82B43B41DB9205967ECC2E1 /* QuestionPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CCA7330867EBB27614966F8 /* QuestionPanel.swift */; };
 		AC04AD5DB26B3315496738CF /* ProjectSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05331DB6E7D8B79F8052E83F /* ProjectSheet.swift */; };
+		E4ED9F3CC3392286B771FABE /* PluginToolView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0E9C417A89DD743D8EE3BC9 /* PluginToolView.swift */; };
 		BB7E4B79628FEC5F2234E0CB /* RemoteScreenSurfaceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 618584D76149030C8E4DA2D3 /* RemoteScreenSurfaceTests.swift */; };
 		BF3A8B75B1EA3D236B5FBD74 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A99CA85559B477F0E460F626 /* KeychainStore.swift */; };
 		C68353958720F2D3A650B797 /* SkillSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76E4DC462F466A6060435500 /* SkillSheet.swift */; };
@@ -106,6 +107,7 @@
 		0FC0FE94D72BF914E30CC779 /* InvitePairView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvitePairView.swift; sourceTree = "<group>"; };
 		1221CD9B23AAA114E887A252 /* BoardSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardSummary.swift; sourceTree = "<group>"; };
 		13F4C77089F946527145F7A7 /* SelectableText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectableText.swift; sourceTree = "<group>"; };
+		A0E9C417A89DD743D8EE3BC9 /* PluginToolView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PluginToolView.swift; sourceTree = "<group>"; };
 		218EA580A1DE07BAAEABDF14 /* LiveActivityController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityController.swift; sourceTree = "<group>"; };
 		2331D07493A72D71A77F1A67 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		235BFFCDF6E980836D62015F /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
@@ -297,6 +299,7 @@
 				9E2BC60447E9BC3C0A380609 /* MarkdownView.swift */,
 				CB4E32DE5009B1FFD84382B0 /* ModelSheet.swift */,
 				45BC9F3F036E7832C5927499 /* ProjectRow.swift */,
+				A0E9C417A89DD743D8EE3BC9 /* PluginToolView.swift */,
 				05331DB6E7D8B79F8052E83F /* ProjectSheet.swift */,
 				7CCA7330867EBB27614966F8 /* QuestionPanel.swift */,
 				13F4C77089F946527145F7A7 /* SelectableText.swift */,
@@ -580,6 +583,7 @@
 				F1067014EE4C81086C0C7596 /* NewSessionView.swift in Sources */,
 				5DB809EC94C4CA68D4ED047A /* PairView.swift in Sources */,
 				9D29E5F5E6A8472D6D4A8087 /* ProjectRow.swift in Sources */,
+				E4ED9F3CC3392286B771FABE /* PluginToolView.swift in Sources */,
 				AC04AD5DB26B3315496738CF /* ProjectSheet.swift in Sources */,
 				9582FDD6DA5D5B8056559363 /* ProjectView.swift in Sources */,
 				FFAEBEAD2F34EE01E19A66FD /* QRScannerView.swift in Sources */,

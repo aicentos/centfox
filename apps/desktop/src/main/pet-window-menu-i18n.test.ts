@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { VETTA_HOME_ENV } from "@vetta/action-rpc";
+import { CENTFOX_HOME_ENV } from "@centfox/action-rpc";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 // 语言偏好走真实的 desktop-config-store，落在临时 VETTA_HOME 里；桌宠配置与日志也都落在同一个临时目录。
@@ -77,7 +77,7 @@ vi.mock("electron", () => {
 
 const HAN = /[\u4e00-\u9fff]/;
 const roots: string[] = [];
-const previousHome = process.env[VETTA_HOME_ENV];
+const previousHome = process.env[CENTFOX_HOME_ENV];
 
 type Pet = typeof import("./pet-window.js");
 
@@ -89,10 +89,10 @@ async function loadPet(
 	language: "en" | "zh",
 	options: { alwaysOnTop?: boolean; packaged?: boolean } = {},
 ): Promise<Pet> {
-	const home = mkdtempSync(join(tmpdir(), "vetta-pet-i18n-"));
+	const home = mkdtempSync(join(tmpdir(), "centfox-pet-i18n-"));
 	roots.push(home);
 	writeFileSync(join(home, "desktop-config.json"), JSON.stringify({ language }), "utf8");
-	process.env[VETTA_HOME_ENV] = home;
+	process.env[CENTFOX_HOME_ENV] = home;
 	state.alwaysOnTop = options.alwaysOnTop ?? false;
 	pendingPackaged = options.packaged ?? true;
 	// 上一个用例可能把它切成了 true；模块（pet-window 在加载时读它）必须以非打包态加载。
@@ -126,16 +126,16 @@ const labels = (items: Array<Record<string, unknown>>): string[] =>
 // 所以先热身一次。pet-window 在加载时会初始化日志，因此热身之前必须先把 VETTA_HOME 指到临时目录，
 // 否则这些副作用会落在用户真实的应用目录里。
 beforeAll(async () => {
-	const warmupHome = mkdtempSync(join(tmpdir(), "vetta-pet-i18n-warmup-"));
+	const warmupHome = mkdtempSync(join(tmpdir(), "centfox-pet-i18n-warmup-"));
 	roots.push(warmupHome);
-	process.env[VETTA_HOME_ENV] = warmupHome;
+	process.env[CENTFOX_HOME_ENV] = warmupHome;
 	await import("./i18n/index.js");
 	await import("./pet-window.js");
 }, 60_000);
 
 afterAll(() => {
-	if (previousHome === undefined) delete process.env[VETTA_HOME_ENV];
-	else process.env[VETTA_HOME_ENV] = previousHome;
+	if (previousHome === undefined) delete process.env[CENTFOX_HOME_ENV];
+	else process.env[CENTFOX_HOME_ENV] = previousHome;
 	for (const root of roots) rmSync(root, { recursive: true, force: true });
 });
 

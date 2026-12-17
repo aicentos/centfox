@@ -2,7 +2,7 @@ import { EventEmitter } from "node:events";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { VETTA_HOME_ENV } from "@vetta/action-rpc";
+import { CENTFOX_HOME_ENV } from "@centfox/action-rpc";
 import { afterAll, describe, expect, it, vi } from "vitest";
 
 // 语言偏好走真实的 desktop-config-store，落在临时 VETTA_HOME 里，这样「按已保存的偏好选语言」也被覆盖。
@@ -27,15 +27,15 @@ vi.mock("electron", () => ({
 vi.mock("../runtimes/manager.js", () => ({ getRuntimeManager: () => ({ shouldBlockGitCommand: () => false }) }));
 
 const roots: string[] = [];
-const previousHome = process.env[VETTA_HOME_ENV];
+const previousHome = process.env[CENTFOX_HOME_ENV];
 
 async function cloneWithSavedLanguage(language: "en" | "zh", exitCode: number) {
-	const home = mkdtempSync(join(tmpdir(), "vetta-clone-i18n-"));
+	const home = mkdtempSync(join(tmpdir(), "centfox-clone-i18n-"));
 	roots.push(home);
 	const parent = join(home, "workspace");
 	mkdirSync(parent, { recursive: true });
 	writeFileSync(join(home, "desktop-config.json"), JSON.stringify({ language }), "utf8");
-	process.env[VETTA_HOME_ENV] = home;
+	process.env[CENTFOX_HOME_ENV] = home;
 	vi.resetModules();
 	const { initAppLanguage } = await import("../i18n/index.js");
 	initAppLanguage();
@@ -45,8 +45,8 @@ async function cloneWithSavedLanguage(language: "en" | "zh", exitCode: number) {
 }
 
 afterAll(() => {
-	if (previousHome === undefined) delete process.env[VETTA_HOME_ENV];
-	else process.env[VETTA_HOME_ENV] = previousHome;
+	if (previousHome === undefined) delete process.env[CENTFOX_HOME_ENV];
+	else process.env[CENTFOX_HOME_ENV] = previousHome;
 	for (const root of roots) rmSync(root, { recursive: true, force: true });
 });
 

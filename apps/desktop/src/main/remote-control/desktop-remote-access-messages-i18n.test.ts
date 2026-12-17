@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { VETTA_HOME_ENV } from "@vetta/action-rpc";
+import { CENTFOX_HOME_ENV } from "@centfox/action-rpc";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 // 语言偏好走真实的 desktop-config-store，落在临时 VETTA_HOME 里；设备存储与密钥库用内存实现，
@@ -10,7 +10,7 @@ vi.mock("electron", () => ({ app: { getSystemLocale: () => "en-US", getLocale: (
 
 const HAN = /[\u4e00-\u9fff]/;
 const roots: string[] = [];
-const previousHome = process.env[VETTA_HOME_ENV];
+const previousHome = process.env[CENTFOX_HOME_ENV];
 
 type Modules = {
 	manager: typeof import("./desktop-remote-access-manager.js");
@@ -18,10 +18,10 @@ type Modules = {
 };
 
 async function load(language: "en" | "zh"): Promise<Modules> {
-	const home = mkdtempSync(join(tmpdir(), "vetta-remote-i18n-"));
+	const home = mkdtempSync(join(tmpdir(), "centfox-remote-i18n-"));
 	roots.push(home);
 	writeFileSync(join(home, "desktop-config.json"), JSON.stringify({ language }), "utf8");
-	process.env[VETTA_HOME_ENV] = home;
+	process.env[CENTFOX_HOME_ENV] = home;
 	vi.resetModules();
 	const { initAppLanguage } = await import("../i18n/index.js");
 	initAppLanguage();
@@ -73,17 +73,17 @@ async function buildManager(mods: Modules, lanStart: () => Promise<number>) {
 // 所以先热身一次。manager 在加载时会初始化日志，因此热身之前必须先把 VETTA_HOME 指到临时目录，
 // 否则这些副作用会落在用户真实的应用目录里。
 beforeAll(async () => {
-	const warmupHome = mkdtempSync(join(tmpdir(), "vetta-remote-i18n-warmup-"));
+	const warmupHome = mkdtempSync(join(tmpdir(), "centfox-remote-i18n-warmup-"));
 	roots.push(warmupHome);
-	process.env[VETTA_HOME_ENV] = warmupHome;
+	process.env[CENTFOX_HOME_ENV] = warmupHome;
 	await import("../i18n/index.js");
 	await import("./desktop-remote-access-manager.js");
 	await import("./remote-device-store.js");
 }, 60_000);
 
 afterAll(() => {
-	if (previousHome === undefined) delete process.env[VETTA_HOME_ENV];
-	else process.env[VETTA_HOME_ENV] = previousHome;
+	if (previousHome === undefined) delete process.env[CENTFOX_HOME_ENV];
+	else process.env[CENTFOX_HOME_ENV] = previousHome;
 	for (const root of roots) rmSync(root, { recursive: true, force: true });
 });
 

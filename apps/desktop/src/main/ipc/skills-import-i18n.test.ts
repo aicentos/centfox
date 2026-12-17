@@ -10,7 +10,7 @@ const state = await vi.hoisted(async () => {
 	const { join: joinPath } = await import("node:path");
 	return {
 		handlers: new Map<string, (...args: unknown[]) => unknown>(),
-		home: mkdtempSync(joinPath(tmpdir(), "vetta-skill-import-")),
+		home: mkdtempSync(joinPath(tmpdir(), "centfox-skill-import-")),
 	};
 });
 
@@ -22,7 +22,7 @@ vi.mock("electron", () => ({
 	},
 }));
 vi.mock("../config/desktop-config-store.js", () => ({ readConfigSync: () => ({ language: "en" }) }));
-vi.mock("@vetta/action-rpc", () => ({ getVettaHomePath: () => state.home }));
+vi.mock("@centfox/action-rpc", () => ({ getCentfoxHomePath: () => state.home }));
 vi.mock("../abilities/ability-ledger.js", () => ({
 	recordAbilityInstall: vi.fn(),
 	removeAbilityLedgerEntry: vi.fn(),
@@ -55,7 +55,7 @@ function zipWith(files: Record<string, string>): Buffer {
 const skillMd = (frontmatter: string): string => `---\n${frontmatter}\n---\nBody\n`;
 
 async function importCustom(buffer: Buffer): Promise<unknown> {
-	const handler = state.handlers.get("vetta:skills:import-custom");
+	const handler = state.handlers.get("centfox:skills:import-custom");
 	if (!handler) throw new Error("handler not registered");
 	return await handler({}, buffer);
 }

@@ -12,7 +12,7 @@ vi.mock("electron", () => ({
 }));
 vi.mock("node:fs/promises", () => ({ readFile: mocks.readFile }));
 vi.mock("../config/desktop-config-store.js", () => ({ readConfigSync: () => ({ language: "en" }) }));
-vi.mock("@vetta/runtime-node/host", () => ({
+vi.mock("@centfox/runtime-node/host", () => ({
 	resolveNodeConfigurationHeaders: () => ({}),
 	resolveNodeConfigurationValue: (value: string) => value,
 }));

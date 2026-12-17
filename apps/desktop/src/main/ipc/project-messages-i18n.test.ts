@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { VETTA_HOME_ENV } from "@vetta/action-rpc";
+import { CENTFOX_HOME_ENV } from "@centfox/action-rpc";
 import AdmZip from "adm-zip";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -34,7 +34,7 @@ vi.mock("electron", () => ({
 }));
 
 const HAN = /[\u4e00-\u9fff]/;
-const MANIFEST = "_vetta-export.json";
+const MANIFEST = "_centfox-export.json";
 
 type Modules = {
 	i18n: typeof import("../i18n/index.js");
@@ -43,15 +43,15 @@ type Modules = {
 };
 
 const roots: string[] = [];
-const previousHome = process.env[VETTA_HOME_ENV];
+const previousHome = process.env[CENTFOX_HOME_ENV];
 
 async function loadWithHome(language: "en" | "zh"): Promise<{ home: string; workspace: string; mods: Modules }> {
-	const home = mkdtempSync(join(tmpdir(), "vetta-project-i18n-"));
+	const home = mkdtempSync(join(tmpdir(), "centfox-project-i18n-"));
 	roots.push(home);
 	const workspace = join(home, "workspace");
 	mkdirSync(workspace, { recursive: true });
 	writeFileSync(join(home, "desktop-config.json"), JSON.stringify({ language, workspacePath: workspace }), "utf8");
-	process.env[VETTA_HOME_ENV] = home;
+	process.env[CENTFOX_HOME_ENV] = home;
 	vi.resetModules();
 	state.handlers.clear();
 	const mods: Modules = {
@@ -66,7 +66,7 @@ async function loadWithHome(language: "en" | "zh"): Promise<{ home: string; work
 
 function manifest(overrides: Record<string, unknown> = {}): string {
 	return JSON.stringify({
-		format: "vetta-project-export",
+		format: "centfox-project-export",
 		version: 1,
 		type: "normal",
 		name: "demo",
@@ -98,9 +98,9 @@ async function call(channel: string, ...args: unknown[]): Promise<Result> {
 // project-export 在加载时就会初始化日志（logger.ts 在模块加载时算出日志目录，并迁移旧日志、安排清理），
 // 因此热身之前必须先把 VETTA_HOME 指到临时目录，否则这些副作用会落在用户真实的应用目录里。
 beforeAll(async () => {
-	const warmupHome = mkdtempSync(join(tmpdir(), "vetta-project-i18n-warmup-"));
+	const warmupHome = mkdtempSync(join(tmpdir(), "centfox-project-i18n-warmup-"));
 	roots.push(warmupHome);
-	process.env[VETTA_HOME_ENV] = warmupHome;
+	process.env[CENTFOX_HOME_ENV] = warmupHome;
 	await import("../i18n/index.js");
 	await import("./project-export.js");
 	await import("../config/desktop-config-store.js");
@@ -113,8 +113,8 @@ beforeEach(() => {
 });
 
 afterAll(() => {
-	if (previousHome === undefined) delete process.env[VETTA_HOME_ENV];
-	else process.env[VETTA_HOME_ENV] = previousHome;
+	if (previousHome === undefined) delete process.env[CENTFOX_HOME_ENV];
+	else process.env[CENTFOX_HOME_ENV] = previousHome;
 	for (const root of roots) rmSync(root, { recursive: true, force: true });
 });
 
@@ -196,8 +196,8 @@ describe("project export and import errors follow the app language", () => {
 		expect((await call(channels.EXPORT, ""))?.error?.message).toBe("The project path is not valid");
 
 		const flowing = join(home, "flowing");
-		mkdirSync(join(flowing, ".vetta"), { recursive: true });
-		writeFileSync(join(flowing, ".vetta", "meta.json"), JSON.stringify({ type: "flowing" }));
+		mkdirSync(join(flowing, ".centfox"), { recursive: true });
+		writeFileSync(join(flowing, ".centfox", "meta.json"), JSON.stringify({ type: "flowing" }));
 		expect((await call(channels.EXPORT, flowing))?.error?.message).toBe(
 			"Only regular projects and batch projects can be exported",
 		);

@@ -15,7 +15,6 @@ import {
 } from "@shared/store/atoms";
 import { waitingSessionPathsAtom } from "@shared/store/session-waiting-atoms";
 import { sidebarSessionSortAtom } from "@shared/store/sidebar-session-view-atoms";
-import { pendingInteractionPathsAtom } from "@shared/store/pending-interactions-atoms";
 import { isWorktreeRunCwd } from "@shared/store/project-atoms";
 import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
 import { DEFAULT_VISIBLE_SESSIONS } from "@centfox-org/theme-ui/project/types";

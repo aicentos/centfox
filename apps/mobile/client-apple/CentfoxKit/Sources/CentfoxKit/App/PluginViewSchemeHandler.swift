@@ -2,7 +2,7 @@ import Foundation
 import WebKit
 import os
 
-private let log = Logger(subsystem: "com.openvetta.mobile", category: "plugin-view")
+private let log = Logger(subsystem: "com.centfox.mobile", category: "plugin-view")
 
 /// Answers the plugin view page's requests for `centfox-view://app/...` from the desktop's files
 /// (ADR-0173): the host page under `/host/<version>/` and a plugin's files under

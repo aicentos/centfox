@@ -3,7 +3,7 @@ import CentfoxKit
 import WebKit
 import os
 
-private let log = Logger(subsystem: "com.openvetta.mobile", category: "plugin-view")
+private let log = Logger(subsystem: "com.centfox.mobile", category: "plugin-view")
 
 /// What every plugin view shares: the heights the views had, the calls fetched for them and the load limit.
 /// There is no shared `WKProcessPool`: since iOS 15 WebKit ignores more than one and shares the process itself.
