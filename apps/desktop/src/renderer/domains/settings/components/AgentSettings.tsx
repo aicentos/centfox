@@ -4,6 +4,7 @@ import { useVideoGenerationSettingsModel } from "./useVideoGenerationSettingsMod
 import { useAgentSettingsModel } from "./useAgentSettingsModel";
 import { useRuntimeConfigurationModel } from "./useRuntimeConfigurationModel";
 import { useSessionAssistanceSettingsModel } from "./useSessionAssistanceSettingsModel";
+import { useSwarmSettingsModel } from "./useSwarmSettingsModel";
 
 export function AgentSettings(): JSX.Element {
 	return (
@@ -13,6 +14,7 @@ export function AgentSettings(): JSX.Element {
 			videoGeneration={useVideoGenerationSettingsModel()}
 			runtimeConfiguration={useRuntimeConfigurationModel()}
 			sessionAssistance={useSessionAssistanceSettingsModel()}
+			swarm={useSwarmSettingsModel()}
 		/>
 	);
 }

@@ -18,7 +18,10 @@ function lookup(key: string): string | undefined {
 
 vi.mock("react-i18next", () => ({
 	useTranslation: () => ({
-		t: (key: string, options?: { defaultValue?: string }) => lookup(key) ?? options?.defaultValue ?? key,
+		t: (key: string, options?: { defaultValue?: string } & Record<string, unknown>) =>
+			(lookup(key) ?? options?.defaultValue ?? key).replace(/\{\{(\w+)\}\}/g, (match, name: string) =>
+				options?.[name] === undefined ? match : String(options[name]),
+			),
 	}),
 }));
 vi.mock("./recordSettingsUsage", () => ({ recordSettingsUsage: vi.fn() }));
@@ -85,7 +88,7 @@ function buildCatalog(overrides?: { codemode?: string }): DesktopRuntimeConfigur
 	};
 }
 
-function installBridge(initial?: { codemode?: string }) {
+function installBridge(initial?: { codemode?: string; swarm?: boolean }) {
 	let state = { codemode: initial?.codemode ?? "auto" };
 	const savedRuntime: Array<[string, RuntimeConfigurationJsonObject]> = [];
 	const savedConfig: Record<string, unknown>[] = [];
@@ -97,7 +100,13 @@ function installBridge(initial?: { codemode?: string }) {
 		},
 		config: {
 			get: vi.fn(async () => ({
-				experimental: { centfoxCli: true, promptPrediction: false, agentSkills: true, deferredTools: true },
+				experimental: {
+					centfoxCli: true,
+					promptPrediction: false,
+					agentSkills: true,
+					deferredTools: true,
+					swarm: initial?.swarm ?? false,
+				},
 				inputMcpReferences: false,
 			})),
 			set: vi.fn(async (patch: Record<string, unknown>) => {
@@ -161,5 +170,40 @@ describe("Agent 设置页", () => {
 
 		await userEvent.click(withinEnhancements.getByRole("switch", { name: "适配通用 Agent Skill" }));
 		expect(savedConfig).toContainEqual({ experimental: { agentSkills: false } });
+	});
+
+	it("Swarm 开关缺省关闭、上限收起；打开后展示上限、花费暂停线与危险参数，改动按字段保存", async () => {
+		const { savedConfig } = installBridge();
+		render(<AgentSettings />);
+
+		const swarmSwitch = await screen.findByRole("switch", { name: "Centfox Swarm（实验）" });
+		await waitFor(() => expect(swarmSwitch.getAttribute("aria-checked")).toBe("false"));
+		expect(screen.queryByRole("textbox", { name: "同时工作上限" })).toBeNull();
+
+		await userEvent.click(swarmSwitch);
+		expect(savedConfig).toContainEqual({ experimental: { swarm: true } });
+
+		const active = screen.getByRole("textbox", { name: "同时工作上限" }) as HTMLInputElement;
+		expect(active.value).toBe("5");
+		expect((screen.getByRole("textbox", { name: "单个蜂群工蜂总数" }) as HTMLInputElement).value).toBe("16");
+		expect((screen.getByRole("spinbutton", { name: "花费暂停线" }) as HTMLInputElement).value).toBe("");
+		expect(screen.getByText("--dangerously-skip-permissions")).toBeTruthy();
+		expect(screen.getByText("--yolo")).toBeTruthy();
+
+		await userEvent.click(screen.getAllByRole("button", { name: "增加" })[0] as HTMLElement);
+		expect(savedConfig).toContainEqual({ swarm: { maxActiveWorkers: 6 } });
+
+		await userEvent.type(screen.getByRole("spinbutton", { name: "花费暂停线" }), "12.5{Enter}");
+		expect(savedConfig).toContainEqual({ swarm: { costPauseLimit: 12.5 } });
+
+		await userEvent.type(screen.getByRole("textbox", { name: "追加参数，如 --force" }), "--force{Enter}");
+		expect(savedConfig).toContainEqual({
+			swarm: { dangerousCommandFlags: ["--dangerously-skip-permissions", "--yolo", "--force"] },
+		});
+		await userEvent.click(screen.getByRole("button", { name: "删除 --force" }));
+		expect(savedConfig.at(-1)).toEqual({
+			swarm: { dangerousCommandFlags: ["--dangerously-skip-permissions", "--yolo"] },
+		});
+		expect(screen.queryByRole("button", { name: "删除 --yolo" })).toBeNull();
 	});
 });
