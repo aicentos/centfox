@@ -4,6 +4,10 @@ All notable changes to `@centfox-org/capability-sdk` are documented in this file
 
 ## [Unreleased]
 
+### Added
+
+- Scheduler task capabilities accept optional `precheck` (`command`, optional `timeoutSeconds` 1-3600 defaulting to 30 seconds) on create/update (`null` clears it), expose `precheck` on task outputs, and add `precheckOutput` plus the `precheck-failed` not-run reason to history records. A non-zero exit skips the run without creating a session or calling the model. Additive on version 2.
+
 ### Changed (breaking)
 
 - Scheduler task capabilities (`task.list` / `get` / `history.list` / `create` / `update` / `set-enabled`) move to version 2 and a new task shape: `cron` + `isOnce` become a structured `schedule` (once / interval / hourly / daily / weekly / monthly / custom cron), `cwd` becomes a `runTarget` (new session per run, or one bound session inside a project; `projectCwd` may be omitted on input to use the default conversation), `modelKey` becomes an optional `model` with reasoning level, and `executionMode` / `skill` are removed (automations always run with full access; skills are inline tokens in the prompt). Tasks gain optional webhook `notification` and a `suspendedReason`; history records add `skipped` / `missed` statuses with a reason. Old-shape input fails schema validation instead of being misread, and version-1 bindings no longer resolve.
