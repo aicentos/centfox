@@ -98,6 +98,7 @@ afterEach(() => {
 });
 
 describe("cleaning up worktrees automatically", () => {
+	// Five real worktrees plus snapshots and a restore: git work, well past the 5s default on slow machines.
 	it("removes the least recently used beyond the limit with a snapshot, sparing running and pinned ones", async () => {
 		const made: Record<string, string> = {};
 		for (const name of ["old", "older", "running", "pinned", "newest"]) {
@@ -135,7 +136,7 @@ describe("cleaning up worktrees automatically", () => {
 		expect(describeWorktreeSnapshot(made.old)?.branch).toBe("centfox/old");
 		await restoreWorktreeSnapshot(made.old);
 		expect(readFileSync(join(made.old, "draft.ts"), "utf8")).toBe("unsaved work\n");
-	});
+	}, 30_000);
 
 	it("leaves everything alone while cleanup is off", async () => {
 		const created = await createProjectWorktree({ projectCwd: repo, branch: "centfox/kept" });
