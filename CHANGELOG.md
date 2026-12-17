@@ -2,6 +2,11 @@
 
 Centfox 使用独立版本号，与上游 Open Astravia 的版本号不对应；每版在此记录对应的上游基线。
 
+## [0.1.8] - 2026-12-17
+
+- 同步 open-vetta 0.6.56–0.6.58：会话 Git worktree 隔离（新建/PR 开始、AI 分支命名、应用回项目、冲突交 Agent）、删除快照恢复与应用撤销、worktree 自动清理与会话搬移、自动化前置检查、Goal 预加载缓存与舞台弹窗、渲染性能与远程/SSH 修复（品牌/云端/遥测跳过）。
+- 自建 magpie-centfox 插件并同步独立仓 aicentos/magpie-centfox（CI/Release workflow 齐全，npm 待发布），恢复 Magpie 接入引导。
+
 ## [0.1.7] - 2026-12-17
 
 - 首启引导走完整条链路（内嵌登录 Aicentos→推荐分组建 Key 一键导入→默认模型→首条消息），统一更新中心与侧栏角标，能力市场官方插件专区，预装插件工具栏统一毛玻璃浮动栏。
