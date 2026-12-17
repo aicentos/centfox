@@ -229,7 +229,7 @@
 		"worktrees": {
 			"title": "Worktrees",
 			"create": "New worktree",
-			"createDescription": "Created now, under ~/.centfox/worktrees.",
+			"createDescription": "Created now, in the repository's .centfox/worktrees.",
 			"empty": "No worktrees yet. Create one so a session can work in its own directory, apart from the project directory.",
 			"changed": "{{count}} uncommitted files",
 			"clean": "No uncommitted changes",
