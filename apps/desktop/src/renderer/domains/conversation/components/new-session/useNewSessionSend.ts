@@ -1,6 +1,6 @@
 import { perfSendBegin, perfSendMark } from "@shared/lib/perf-send";
 import type { OpenSessionOptions, SendMessageOptions, SessionExecutionMode } from "@shared/store/atoms";
-import { pendingSessionSendAtom } from "@shared/store/atoms";
+import { pendingSessionSendAtom, selectedModelAtom } from "@shared/store/atoms";
 import { getDefaultStore } from "jotai";
 import { useCallback, useRef } from "react";
 import { dispatchConversationFeed } from "../../services/conversation-feed-store";
@@ -91,6 +91,7 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 		async (objective) => {
 			if (sendingRef.current) return null;
 			sendingRef.current = true;
+			const modelKey = getDefaultStore().get(selectedModelAtom);
 			const interactionId = perfSendBegin("new-session-goal");
 			perfSendMark("new-session-goal-submit", interactionId);
 			try {
@@ -105,9 +106,11 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 					...(worktreePath ? { worktreePath } : {}),
 					navigateBeforeCreate: true,
 					onPromptReady: (sessionId) => {
-						startPromise = window.centfox.session
-							.startGoal(sessionId, objective)
-							.then((state) => ({ sessionId, state }));
+						startPromise = (async () => {
+							if (modelKey) await window.centfox.session.updateSettings(sessionId, { modelKey });
+							const state = await window.centfox.session.startGoal(sessionId, objective);
+							return { sessionId, state };
+						})();
 						return startPromise;
 					},
 				});
