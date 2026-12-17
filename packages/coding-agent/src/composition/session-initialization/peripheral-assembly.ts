@@ -29,6 +29,7 @@ import {
 	createCodingAgentPlanModeSessionExtension,
 } from "../../features/plan-mode/index.js";
 import { createCodingAgentSessionAssistanceExtension } from "../../features/session-assistance/session-assistance-session-extension.js";
+import { activationLedgerForSession } from "../../features/tool-disclosure/activation-ledger.js";
 import type { CodingAgentTodoRuntime } from "../../features/todo/contracts.js";
 import {
 	CODING_AGENT_TODO_RUNTIME,
@@ -190,6 +191,12 @@ export async function createCodingAgentSessionPeripheralAssembly(
 						...sessionExtensionObservation(CODING_AGENT_GOAL_OBSERVATION, state),
 						source: "extension",
 					}),
+				// Goal 活跃时预加载 get_goal/update_goal（ADR-0208）：写进本会话激活账本，
+				// 追加发生在上下文还短的开头，收尾时不再 tool_search。账本只增、幂等。
+				loadTools: (toolNames) => {
+					const ledger = activationLedgerForSession(sessionOptions.sessionId);
+					for (const toolName of toolNames) ledger.activate(toolName);
+				},
 			}),
 			createCodingAgentPlanModeSessionExtension({
 				scenario: options.scenario,

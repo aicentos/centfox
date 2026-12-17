@@ -13,6 +13,8 @@
 - **激活账本**：eatures/tool-disclosure/activation-ledger.ts 记录本会话已加载的名字（只增、
   首次定序），与 MCP 的 
 eadActivatedToolNames() 合并成「已加载名单」。
+- **Goal 预加载**：Goal 进入 active 时把 `get_goal`、`update_goal` 写进激活账本，让这次追加
+  发生在上下文还短的开头，而不是长任务收尾时再检索；账本只增，Goal 结束后工具仍保留。
 - **未加载即调用**：未加载的工具在 unlistedTools 里是替身——记录激活、把完整说明与 schema
   交回模型并要求按真实契约重试一次，而不是拿一行索引猜出来的参数直接执行。
 - **索引仍是提示词里的一段文字**，不占 provider 的 	ools 字段；标为 olatile，不与稳定前缀
