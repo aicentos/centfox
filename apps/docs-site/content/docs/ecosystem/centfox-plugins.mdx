@@ -1,0 +1,33 @@
+---
+title: centfox-plugins 官方可选插件
+description: 官方可选插件 monorepo aicentos/centfox-plugins：按需安装的扩展插件与 catalog.json 索引，不增加客户端默认安装体积。
+---
+
+<Takeaways>
+  <li>官方可选插件在这里独立开发、独立版本、独立发布</li>
+  <li>客户端通过 catalog.json 发现插件，校验 SHA-256 后安装</li>
+  <li>规划中未实现的插件不会进 catalog，客户端也不会推荐不存在的插件</li>
+</Takeaways>
+
+centfox-plugins 是 Centfox 官方可选插件的 monorepo。核心预装插件留在主仓库，这里负责按需安装的扩展能力——装了才占体积，不装不影响客户端。
+
+## 仓库信息
+
+| 项目 | 内容 |
+| --- | --- |
+| GitHub | [aicentos/centfox-plugins](https://github.com/aicentos/centfox-plugins) |
+| 文档页 | 本页（`/docs/ecosystem/centfox-plugins/`） |
+| 组织 | [github.com/aicentos](https://github.com/aicentos) |
+
+## 内容与用途
+
+- **已发布插件**：model3d-viewer（GLB / GLTF / OBJ / STL / FBX / PLY 的 3D 模型预览）等，权威清单以仓库的 `catalog.json` 为准，含版本、支持格式、下载源与 SHA-256。
+- **共享代码与模板**：插件共享的 preview-kit 工具与新插件脚手架模板。
+- **发布工具链**：结构校验、构建打包、catalog 生成与本地验收模拟脚本；每个插件用独立 tag（如 `model3d-viewer-v0.1.0`）触发发布。
+- **路线图**：cad-viewer、psd-viewer、sqlite-viewer 等在规划中，未实现前不会出现在 catalog 里。
+
+## 与 Centfox 客户端的关系
+
+客户端的文件预览会动态查询这个仓库的 catalog：打开不支持的格式时，若 catalog 里有真实可安装的插件，界面会给出「安装并打开」；没有就如实提示不支持。更新中心也从这里检查官方插件的新版本，并支持回滚到历史版本。
+
+相关阅读：[文件预览](/product/file-preview/)、[更新中心](/product/update-center/)、[创建插件](/plugins/getting-started/)，[生态与仓库总览](/ecosystem/overview/)。

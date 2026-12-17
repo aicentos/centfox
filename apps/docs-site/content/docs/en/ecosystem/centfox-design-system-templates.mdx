@@ -1,0 +1,32 @@
+---
+title: centfox-design-system-templates design system templates
+description: "The aicentos/centfox-design-system-templates repository: the design system catalog and template entries pulled by the Centfox Design workspace."
+---
+
+<Takeaways>
+  <li>Design system template library for the Design workspace, distributed as a catalog</li>
+  <li>Each entry carries a design spec, theme tokens, and an offline preview</li>
+  <li>When picked, an entry lands in the design project as reference for the Agent</li>
+</Takeaways>
+
+centfox-design-system-templates is the design system template library for the Centfox Design workspace. The client pulls the generated catalog for users to browse; the chosen design system then enters the design project as the style reference for generated interfaces.
+
+## Repository
+
+| Item | Detail |
+| --- | --- |
+| GitHub | [aicentos/centfox-design-system-templates](https://github.com/aicentos/centfox-design-system-templates) |
+| Docs page | This page (`/docs/ecosystem/centfox-design-system-templates/`) |
+| Organization | [github.com/aicentos](https://github.com/aicentos) |
+
+## What is inside
+
+- **Template entries**: one design system per `templates/<slug>/`, with a `DESIGN.md` spec, `theme.css` design tokens, an offline preview page, and optional token files and cover assets.
+- **Catalog**: a script aggregates and validates every entry into the catalog; the client reads the catalog and downloads binary resources on demand.
+- **Sources and attribution**: entries are consolidated from upstream open-source template libraries, with licenses and provenance kept in the repo.
+
+## How it relates to the Centfox client
+
+The Design workspace discovers templates through this repo's catalog; without it there would be no design systems to pick from. Template content only lands in a local design project after the user picks it, so nothing is bundled into the installer up front.
+
+Related: [Design workspace](/product/design/), [themes](/themes/overview/), [Ecosystem and repositories overview](/ecosystem/overview/).

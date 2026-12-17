@@ -1,0 +1,32 @@
+---
+title: centfox-official-marketplace official ability marketplace
+description: "The aicentos/centfox-official-marketplace repository: declarations and publishing source for skills, MCP servers, plugins, and bundles in the client's ability market."
+---
+
+<Takeaways>
+  <li>Content source for the official ability market: skills, MCP servers, plugins, and bundles</li>
+  <li>CI publishes plugin packages to GitHub Releases and generates the distribution catalog the client pulls</li>
+  <li>Third parties can run their own marketplace source with the same schema</li>
+</Takeaways>
+
+centfox-official-marketplace is the repository behind the Centfox official ability market. The official skills, MCP connectors, plugins, and bundles you browse and install in the client's ability market are declared and maintained here.
+
+## Repository
+
+| Item | Detail |
+| --- | --- |
+| GitHub | [aicentos/centfox-official-marketplace](https://github.com/aicentos/centfox-official-marketplace) |
+| Docs page | This page (`/docs/ecosystem/centfox-official-marketplace/`) |
+| Organization | [github.com/aicentos](https://github.com/aicentos) |
+
+## What is inside
+
+- **Ability declarations**: under `abilities/`, split into skills / mcp / plugins / bundles, each with its declaration, detail metadata, and readme.
+- **Publishing and distribution**: CI publishes plugin packages as immutable GitHub Release assets and generates a schema v3 distribution catalog; the client renders and installs from that catalog.
+- **Your own marketplace**: the same schema and release model can power a self-hosted GitHub marketplace source that users add in the client.
+
+## How it relates to the Centfox client
+
+The client's ability market connects to this official source by default for browsing, installing, and updating skills, MCP servers, plugins, and bundles. It differs from centfox-plugins: that repo develops and releases official optional plugins, while this one is the discovery and distribution source.
+
+Related: [Ability market](/product/abilities/), [MCP connectors](/product/mcp/), [plugin development](/plugins/overview/), [Ecosystem and repositories overview](/ecosystem/overview/).

@@ -1,5 +1,5 @@
 {
 	"title": "Centfox Documentation",
 	"description": "Guides and reference for Centfox users, teams, and extension developers.",
-	"pages": ["index", "getting-started", "core", "product", "examples", "guides", "plugins", "themes", "developers", "reference", "troubleshooting"]
+	"pages": ["index", "getting-started", "core", "product", "examples", "guides", "plugins", "themes", "developers", "reference", "ecosystem", "troubleshooting"]
 }

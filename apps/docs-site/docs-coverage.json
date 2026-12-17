@@ -204,6 +204,19 @@
 			"note": "magpie-centfox 插件 npm 发布待完成，接入路径暂不可用，文档已如实标注。"
 		},
 		{
+			"id": "ecosystem-repositories",
+			"source": "github.com/aicentos organization repositories",
+			"status": "complete",
+			"pages": [
+				"/ecosystem/overview/",
+				"/ecosystem/centfox/",
+				"/ecosystem/centfox-plugins/",
+				"/ecosystem/centfox-official-marketplace/",
+				"/ecosystem/centfox-design-system-templates/",
+				"/ecosystem/magpie-centfox/"
+			]
+		},
+		{
 			"id": "internal-operations",
 			"source": "docs/adr and docs/deploy",
 			"status": "internal-only",

@@ -1,0 +1,32 @@
+---
+title: centfox-design-system-templates 设计体系模板
+description: 设计体系模板库 aicentos/centfox-design-system-templates：Centfox「设计」工作台拉取的设计体系目录与模板条目。
+---
+
+<Takeaways>
+  <li>「设计」工作台的设计体系模板库，条目以目录清单形式分发</li>
+  <li>每个条目含设计规范、主题变量与离线预览</li>
+  <li>用户选中后，条目内容落到设计项目中供 Agent 参考</li>
+</Takeaways>
+
+centfox-design-system-templates 是 Centfox 桌面端「设计」工作台的设计体系模板库。客户端拉取仓库生成的目录清单展示给用户挑选，选中的设计体系会进入设计项目，成为 Agent 生成界面时的风格依据。
+
+## 仓库信息
+
+| 项目 | 内容 |
+| --- | --- |
+| GitHub | [aicentos/centfox-design-system-templates](https://github.com/aicentos/centfox-design-system-templates) |
+| 文档页 | 本页（`/docs/ecosystem/centfox-design-system-templates/`） |
+| 组织 | [github.com/aicentos](https://github.com/aicentos) |
+
+## 内容与用途
+
+- **模板条目**：`templates/<slug>/` 每条一套设计体系，含 `DESIGN.md` 规范、`theme.css` 设计变量、离线预览页与可选的 tokens / 封面资源。
+- **目录清单**：脚本聚合校验全部条目后生成 catalog，客户端只读清单、按需下载二进制资源。
+- **来源与署名**：条目整合自上游开源模板库，仓库内保留各自的许可与出处说明。
+
+## 与 Centfox 客户端的关系
+
+客户端「设计」工作台通过这个仓库的目录发现模板；没有它，设计工作台就没有可选的设计体系。模板内容只在用户选中后才落到本地设计项目，不会预先塞进安装包。
+
+相关阅读：[设计工作台](/product/design/)、[主题](/themes/overview/)，[生态与仓库总览](/ecosystem/overview/)。

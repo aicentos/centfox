@@ -1,0 +1,33 @@
+---
+title: magpie-centfox Magpie 插件
+description: Magpie Agent 插件仓库 aicentos/magpie-centfox：把 Magpie 的模型、MCP 与 Skills 接入 Centfox，开关在 Magpie 一侧。
+---
+
+<Takeaways>
+  <li>Centfox 官方维护的 Magpie Agent 插件</li>
+  <li>在 Magpie 的 Agents 页打开 Centfox 开关即接入，关掉即移除</li>
+  <li>npm 发布待完成，发布前不要指望在 Magpie 发现页搜到它</li>
+</Takeaways>
+
+magpie-centfox 是 Centfox 官方维护的 Magpie 插件。它在 Magpie 里注册 Centfox 这个 Agent：打开开关后，Magpie 的模型（含路由组）出现在 Centfox 的模型选择器里，Library 里的全局指令、MCP 服务器与 Skills 也分发到 Centfox；关掉开关即原样还原。
+
+## 仓库信息
+
+| 项目 | 内容 |
+| --- | --- |
+| GitHub | [aicentos/magpie-centfox](https://github.com/aicentos/magpie-centfox) |
+| 文档页 | 本页（`/docs/ecosystem/magpie-centfox/`） |
+| 组织 | [github.com/aicentos](https://github.com/aicentos) |
+
+## 内容与用途
+
+- **模型接入**：开关打开时把 Magpie 模型写进 Centfox 模型配置，请求带 Centfox 专属识别标记。
+- **Library 分发**：全局指令写入 `~/.centfox/agent/AGENTS.md`，MCP 服务器写入 `~/.centfox/agent/mcp.json`，Skills 分发到 `~/.centfox/skills/`。
+- **双处维护**：插件源码随主仓库 `packages/magpie-centfox/` 开发，独立仓库 aicentos/magpie-centfox 同步发布并带 CI 与 Release 流水线。
+- **发布状态**：独立仓库已建立；npm 包发布与 Magpie 发现页收录待完成，发布前请按仓库 README 的源码本地安装方式使用。
+
+## 与 Centfox 客户端的关系
+
+Magpie 是 Centfox 使用 Magpie 模型的唯一入口：Centfox 设置里的 Magpie 一行只展示是否已接入，不再提供开关。装好插件还不算接入——还要到 Magpie 左侧「Agent」页把 Centfox 的开关打开，模型才会出现。
+
+相关阅读：[Magpie 接入](/product/magpie/)、[配置模型](/product/models/)，[生态与仓库总览](/ecosystem/overview/)。

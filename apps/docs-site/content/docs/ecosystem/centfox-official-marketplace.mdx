@@ -1,0 +1,32 @@
+---
+title: centfox-official-marketplace 官方能力市场
+description: 官方能力市场仓库 aicentos/centfox-official-marketplace：技能、MCP、插件与套装的声明与发布源，客户端能力市场从这里分发。
+---
+
+<Takeaways>
+  <li>官方能力市场的内容源：技能、MCP、插件与套装</li>
+  <li>CI 把插件包发到 GitHub Releases，生成分发目录供客户端拉取</li>
+  <li>第三方也可以按同样的 schema 建自己的能力市场源</li>
+</Takeaways>
+
+centfox-official-marketplace 是 Centfox 官方能力市场的仓库。客户端「能力市场」里能浏览安装的官方技能、MCP 连接器、插件与套装，声明与内容都维护在这里。
+
+## 仓库信息
+
+| 项目 | 内容 |
+| --- | --- |
+| GitHub | [aicentos/centfox-official-marketplace](https://github.com/aicentos/centfox-official-marketplace) |
+| 文档页 | 本页（`/docs/ecosystem/centfox-official-marketplace/`） |
+| 组织 | [github.com/aicentos](https://github.com/aicentos) |
+
+## 内容与用途
+
+- **能力声明**：`abilities/` 下按 skills / mcp / plugins / bundles 分类，每项含能力声明、详情与说明文档。
+- **发布分发**：CI 将插件包发布为不可变的 GitHub Release 资产，并生成 schema v3 分发目录；客户端按分发目录展示与安装。
+- **自建市场**：同一套 schema 与发布模型可用于自建 GitHub 能力市场源，在客户端里添加为来源即可。
+
+## 与 Centfox 客户端的关系
+
+客户端能力市场默认接入这个官方源：浏览、安装、更新技能 / MCP / 插件 / 套装都走它的分发目录。与 centfox-plugins 的区别是：那边是官方可选插件的开发与发布仓库，这边是面向发现与分发的市场内容源。
+
+相关阅读：[能力市场](/product/abilities/)、[MCP 连接器](/product/mcp/)、[插件开发](/plugins/overview/)，[生态与仓库总览](/ecosystem/overview/)。

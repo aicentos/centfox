@@ -1,0 +1,34 @@
+---
+title: centfox 主仓库
+description: Centfox 主仓库 aicentos/centfox：桌面客户端、Web 远程控制、官网与文档站的源码，基于开源 Open Astravia 二次开发。
+---
+
+<Takeaways>
+  <li>Centfox 桌面客户端与 Web 远程的源码都在这个仓库</li>
+  <li>官网 centfox.aicentos.com 与本文档站也随主仓库发布</li>
+  <li>基于开源 Open Astravia（Apache-2.0）二次开发，保留上游署名</li>
+</Takeaways>
+
+centfox 是 Centfox 的主仓库：桌面客户端（macOS / Windows / Linux）、Web 远程控制、官网与文档站都在这里开发与发布。下载安装包请走[下载页](https://centfox.aicentos.com/download)，不要从源码仓库直接取构建产物。
+
+## 仓库信息
+
+| 项目 | 内容 |
+| --- | --- |
+| GitHub | [aicentos/centfox](https://github.com/aicentos/centfox) |
+| 文档页 | 本页（`/docs/ecosystem/centfox/`） |
+| 组织 | [github.com/aicentos](https://github.com/aicentos) |
+
+## 内容与用途
+
+- **桌面客户端**：Work + Coding 双模式、会话与 Git worktree、文件预览、自动化、Goal、Codemode 等全部产品功能。
+- **预装插件与插件宿主**：office / media / svg / data viewer 等核心预装插件，以及插件 API 与 SDK。
+- **Web 远程**：浏览器里远程控制桌面会话的 Web 端。
+- **官网与文档**：centfox.aicentos.com 官网、下载页与 /docs 文档站源码。
+- **发布流水线**：桌面端打包、更新源与官网部署的 GitHub Actions。
+
+## 与 Centfox 客户端的关系
+
+这就是客户端本体。其余四个仓库都围绕它工作：官方可选插件扩展它、能力市场为它分发能力、设计模板供它的「设计」工作台使用、magpie-centfox 把外部模型接入它。
+
+相关阅读：[快速开始](/getting-started/)、[开发者指南](/developers/overview/)、[插件开发](/plugins/overview/)，[生态与仓库总览](/ecosystem/overview/)。

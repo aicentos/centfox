@@ -1,0 +1,30 @@
+---
+title: Ecosystem and repositories
+description: "Overview of the Centfox repositories under the aicentos organization: the main repo, official plugins, the ability marketplace, design system templates, and the Magpie plugin, with GitHub links and matching docs pages."
+---
+
+<Takeaways>
+  <li>Centfox is built from several public repositories under the aicentos organization</li>
+  <li>The main repo ships the client and core capabilities; the others cover extensions, distribution, templates, and integration</li>
+  <li>Every repository has a matching docs page, and its GitHub homepage points there</li>
+</Takeaways>
+
+Centfox is not a single repository. The desktop client, official optional plugins, the ability marketplace, design system templates, and the Magpie integration plugin live in five public repositories under the aicentos organization, each with a distinct role:
+
+| Repository | Purpose | GitHub | Docs page |
+| --- | --- | --- | --- |
+| centfox | Desktop client, Web remote, website, and this docs site | [aicentos/centfox](https://github.com/aicentos/centfox) | [centfox main repository](/ecosystem/centfox/) |
+| centfox-plugins | Official optional plugins, installed on demand | [aicentos/centfox-plugins](https://github.com/aicentos/centfox-plugins) | [Official optional plugins](/ecosystem/centfox-plugins/) |
+| centfox-official-marketplace | Official ability marketplace (skills / MCP / plugins / bundles) | [aicentos/centfox-official-marketplace](https://github.com/aicentos/centfox-official-marketplace) | [Official ability marketplace](/ecosystem/centfox-official-marketplace/) |
+| centfox-design-system-templates | Design system templates for the Design workspace | [aicentos/centfox-design-system-templates](https://github.com/aicentos/centfox-design-system-templates) | [Design system templates](/ecosystem/centfox-design-system-templates/) |
+| magpie-centfox | Magpie agent plugin that brings Magpie models into Centfox | [aicentos/magpie-centfox](https://github.com/aicentos/magpie-centfox) | [magpie-centfox plugin](/ecosystem/magpie-centfox/) |
+
+## How the pieces fit
+
+- **The main repo provides capabilities**: the client itself, preinstalled plugins, the plugin host, and the SDKs live in centfox.
+- **The plugin repo extends capabilities**: official optional plugins are versioned and released independently in centfox-plugins, without growing the default install.
+- **The marketplace discovers and distributes**: skills, MCP servers, plugins, and bundles are published through centfox-official-marketplace and browsed in the client's ability market.
+- **Templates feed the Design workspace**: centfox-design-system-templates provides the catalog the Design workspace pulls on demand.
+- **The Magpie plugin bridges an external tool**: magpie-centfox lets Magpie manage models, MCP, and Skills centrally while Centfox only shows connection status.
+
+To build on Centfox, start with the [developer guide](/developers/overview/); to write a plugin, start with [creating a plugin](/plugins/getting-started/).

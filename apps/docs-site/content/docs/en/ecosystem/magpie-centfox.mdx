@@ -1,0 +1,33 @@
+---
+title: magpie-centfox Magpie plugin
+description: "The aicentos/magpie-centfox repository: the Magpie agent plugin that brings Magpie models, MCP servers, and Skills into Centfox, with the switch on the Magpie side."
+---
+
+<Takeaways>
+  <li>The officially maintained Magpie agent plugin for Centfox</li>
+  <li>Turn Centfox on in Magpie's Agents page to connect; turn it off to remove</li>
+  <li>The npm release is still pending, so do not expect to find it on Magpie's discovery page yet</li>
+</Takeaways>
+
+magpie-centfox is the officially maintained Magpie plugin for Centfox. It registers Centfox as an agent in Magpie: switch it on and Magpie models (including routing groups) appear in the Centfox model picker, while Library instructions, MCP servers, and Skills are distributed into Centfox; switch it off and everything is restored.
+
+## Repository
+
+| Item | Detail |
+| --- | --- |
+| GitHub | [aicentos/magpie-centfox](https://github.com/aicentos/magpie-centfox) |
+| Docs page | This page (`/docs/ecosystem/magpie-centfox/`) |
+| Organization | [github.com/aicentos](https://github.com/aicentos) |
+
+## What is inside
+
+- **Model connection**: turning the switch on writes Magpie models into the Centfox model configuration, with a Centfox-specific request marker.
+- **Library distribution**: global instructions go to `~/.centfox/agent/AGENTS.md`, MCP servers to `~/.centfox/agent/mcp.json`, and Skills to `~/.centfox/skills/`.
+- **Maintained in two places**: the plugin source is developed in the main repo under `packages/magpie-centfox/`, and the standalone aicentos/magpie-centfox repository mirrors it with CI and release workflows.
+- **Release status**: the standalone repository exists; the npm package and Magpie discovery listing are still pending. Until then, use the local source install described in the repo README.
+
+## How it relates to the Centfox client
+
+Magpie is the single entry point for using Magpie models in Centfox: the Magpie row in Centfox settings only shows connection status and offers no switch. Installing the plugin alone does not connect anything; you also need to turn Centfox on in Magpie's Agents page before models appear.
+
+Related: [Magpie integration](/product/magpie/), [model configuration](/product/models/), [Ecosystem and repositories overview](/ecosystem/overview/).

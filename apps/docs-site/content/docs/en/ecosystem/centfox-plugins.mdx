@@ -1,0 +1,33 @@
+---
+title: centfox-plugins official optional plugins
+description: "The aicentos/centfox-plugins monorepo: official optional plugins installed on demand, indexed by catalog.json, without growing the default client install."
+---
+
+<Takeaways>
+  <li>Official optional plugins are developed, versioned, and released independently here</li>
+  <li>The client discovers plugins through catalog.json and verifies SHA-256 before installing</li>
+  <li>Planned-but-unimplemented plugins never enter the catalog, so the client never recommends a plugin that does not exist</li>
+</Takeaways>
+
+centfox-plugins is the monorepo for Centfox official optional plugins. Core preinstalled plugins stay in the main repository; this repo holds extensions you install on demand, so they only take space when you want them.
+
+## Repository
+
+| Item | Detail |
+| --- | --- |
+| GitHub | [aicentos/centfox-plugins](https://github.com/aicentos/centfox-plugins) |
+| Docs page | This page (`/docs/ecosystem/centfox-plugins/`) |
+| Organization | [github.com/aicentos](https://github.com/aicentos) |
+
+## What is inside
+
+- **Published plugins**: model3d-viewer (3D preview for GLB / GLTF / OBJ / STL / FBX / PLY) and friends. The authoritative list is `catalog.json` in the repo, with versions, supported formats, download sources, and SHA-256 hashes.
+- **Shared code and templates**: the shared preview-kit utilities and the new-plugin scaffold.
+- **Release tooling**: validation, packaging, catalog generation, and local acceptance simulation; each plugin releases from its own tag (for example `model3d-viewer-v0.1.0`).
+- **Roadmap**: cad-viewer, psd-viewer, sqlite-viewer, and others are planned; until implemented they stay out of the catalog.
+
+## How it relates to the Centfox client
+
+The client's file preview queries this repo's catalog dynamically: open an unsupported format and, if a real installable plugin exists, you get an install-and-open action; if not, the client says so honestly. The update center also checks here for official plugin updates and can roll back to earlier versions.
+
+Related: [File preview](/product/file-preview/), [update center](/product/update-center/), [creating a plugin](/plugins/getting-started/), [Ecosystem and repositories overview](/ecosystem/overview/).

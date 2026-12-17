@@ -1,0 +1,30 @@
+---
+title: 生态与仓库
+description: aicentos 组织下 Centfox 系列仓库总览：主仓库、官方插件、能力市场、设计体系模板与 Magpie 插件，各自的用途、GitHub 地址与对应文档页。
+---
+
+<Takeaways>
+  <li>Centfox 由 aicentos 组织下的多个公开仓库共同组成</li>
+  <li>主仓库提供客户端与核心能力，其余仓库分别负责扩展、分发、模板与接入</li>
+  <li>每个仓库都有对应的文档页，GitHub 的 homepage 也指向对应页面</li>
+</Takeaways>
+
+Centfox 不是单个仓库的产物。桌面客户端、官方可选插件、能力市场、设计体系模板和 Magpie 接入插件分别维护在 aicentos 组织的五个公开仓库里，职责互不重叠：
+
+| 仓库 | 用途 | GitHub | 文档页 |
+| --- | --- | --- | --- |
+| centfox | 桌面客户端、Web 远程、官网与本文档站 | [aicentos/centfox](https://github.com/aicentos/centfox) | [centfox 主仓库](/ecosystem/centfox/) |
+| centfox-plugins | 官方可选插件（按需安装） | [aicentos/centfox-plugins](https://github.com/aicentos/centfox-plugins) | [官方可选插件](/ecosystem/centfox-plugins/) |
+| centfox-official-marketplace | 官方能力市场（技能 / MCP / 插件 / 套装） | [aicentos/centfox-official-marketplace](https://github.com/aicentos/centfox-official-marketplace) | [官方能力市场](/ecosystem/centfox-official-marketplace/) |
+| centfox-design-system-templates | 「设计」工作台的设计体系模板库 | [aicentos/centfox-design-system-templates](https://github.com/aicentos/centfox-design-system-templates) | [设计体系模板](/ecosystem/centfox-design-system-templates/) |
+| magpie-centfox | Magpie Agent 插件，把 Magpie 模型接入 Centfox | [aicentos/magpie-centfox](https://github.com/aicentos/magpie-centfox) | [magpie-centfox 插件](/ecosystem/magpie-centfox/) |
+
+## 怎么分工
+
+- **主仓库提供能力**：客户端本体、预装插件、插件宿主与 SDK 都在 centfox 主仓库。
+- **插件仓库扩展能力**：官方可选插件在 centfox-plugins 独立版本、独立发布，不增加客户端默认安装体积。
+- **能力市场发现和分发能力**：技能、MCP、插件与套装经 centfox-official-marketplace 发布，客户端在能力市场里浏览安装。
+- **模板库供设计参考**：设计体系模板由 centfox-design-system-templates 提供目录，客户端「设计」工作台按需拉取。
+- **Magpie 插件做外部接入**：magpie-centfox 让 Magpie 统一管理模型、MCP 与 Skills，Centfox 只展示接入状态。
+
+想参与开发，先看[开发者指南](/developers/overview/)选集成路径；想做插件，从[创建插件](/plugins/getting-started/)开始。
