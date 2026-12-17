@@ -1,7 +1,7 @@
 import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
 import { DEFAULT_VISIBLE_SESSIONS } from "@centfox-org/theme-ui/project/types";
 import { notifyTeamSessionsChanged } from "@shared/agent-teams/team-session-events";
-import { pathBasename } from "@shared/lib/utils";
+import { isSubPath, pathBasename } from "@shared/lib/utils";
 import type { Project, ProjectType } from "@shared/store/atoms";
 import {
 	automationSessionLinksAtom,
@@ -32,6 +32,19 @@ import {
 } from "../services/sidebar-conversation-projection";
 import { buildSidebarSessionOrdering } from "../services/sidebar-session-order";
 import { reuseUnchangedSessionViews } from "./stableSessionViews";
+
+/** worktree 会话（ADR-0172）行首的分支图标。 */
+export const WORKTREE_SESSION_ICON = "icon-[mdi--source-branch]";
+
+/** 会话跑在项目目录之外：项目名下只有 worktree 会话会这样（「对话」项目的子目录在项目里面）。 */
+function isWorktreeSession(session: SidebarConversationInfo, projectCwd: string): boolean {
+	return (
+		session.kind === "conversation" &&
+		!!session.cwd &&
+		session.cwd !== projectCwd &&
+		!isSubPath(session.cwd, projectCwd)
+	);
+}
 
 export interface ProjectGroupSessionView extends AutomationGroupRowFields {
 	key: string;
@@ -208,7 +221,8 @@ export function useProjectGroupModel({
 				running: isRunning,
 				waiting: waitingSessionPaths.has(session.path),
 				scheduled: isSchedule,
-				iconClassName: identity.iconClassName,
+				iconClassName:
+					identity.iconClassName ?? (isWorktreeSession(session, project.cwd) ? WORKTREE_SESSION_ICON : undefined),
 				trailingAvatarUrls: identity.trailingAvatarUrls,
 				titleExtra: identity.titleExtra,
 				session,
@@ -236,6 +250,7 @@ export function useProjectGroupModel({
 		scheduledSessionPaths,
 		t,
 		ordering.visible,
+		project.cwd,
 	]);
 
 	// per-row 回调必须引用稳定，否则行组件的 memo 永远命中不了。
