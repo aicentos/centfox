@@ -2,7 +2,7 @@ import { useSetAtom } from "jotai";
 import { memo, useCallback, useLayoutEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { usePageHeaderImmersive } from "@shared/app-shell/page-header";
-import { pageHeaderLeftActionsAtom, pageHeaderRightSlotAtom } from "@shared/store/atoms";
+import { pageHeaderLeftActionsAtom, pageHeaderLeftSlotAtom, pageHeaderRightSlotAtom } from "@shared/store/atoms";
 import { useActiveSessionRuntimeIds } from "@shared/workspace/active-session-runtime";
 import { createConversationActivityWorkspace } from "@shared/workspace/activity-workspace";
 import type { WorkSurfaceScope } from "@shared/workspace/work-surface";
@@ -18,7 +18,7 @@ import { ConversationHeaderActions } from "@domains/header-actions/ConversationH
 import { BackgroundTasksBadge } from "./BackgroundTasksBadge";
 import { countRunningShellCommands } from "../services/running-shell-commands";
 import { SandboxGrantsBadge } from "./SandboxGrantsBadge";
-import { WorktreeBadge } from "./WorktreeBadge";
+import { SessionHeaderCrumb } from "./SessionHeaderCrumb";
 import { ChatHeaderNewSessionButton } from "./chat-view/ChatHeaderNewSessionButton";
 import { DefaultChatView, ChatComposer } from "./chat-view/DefaultChatView";
 import { SessionConversation } from "../session-conversation/SessionConversation";
@@ -60,6 +60,7 @@ export function ChatView(props: ChatViewProps): JSX.Element {
 	const bottomPanel = useBottomPanelToggle(model.workSurface);
 	const setHeaderRightSlot = useSetAtom(pageHeaderRightSlotAtom);
 	const setHeaderLeftActions = useSetAtom(pageHeaderLeftActionsAtom);
+	const setHeaderLeftSlot = useSetAtom(pageHeaderLeftSlotAtom);
 	const workspace = useMemo(
 		() => createConversationActivityWorkspace(model.cwd, model.sessionId, runtimeIds),
 		[model.cwd, model.sessionId, runtimeIds],
@@ -125,7 +126,6 @@ export function ChatView(props: ChatViewProps): JSX.Element {
 					runningCommands={runningCommands}
 				/>
 				<SandboxGrantsBadge runtimeIds={runtimeIds} />
-				<WorktreeBadge cwd={model.cwd ?? null} />
 				<ConversationHeaderActions
 					builtins={builtinHeaderActions}
 					cwd={model.cwd ?? null}
@@ -163,6 +163,14 @@ export function ChatView(props: ChatViewProps): JSX.Element {
 
 	// 沉浸式顶栏：消息流滚到顶栏下面，顶部留白与滚动渐隐由 MessageFeedLayoutVirtualizer 负责。
 	usePageHeaderImmersive();
+
+	// 标题前挂「项目 / 分支 /」：顶栏右侧已经挤满按钮，会话在哪个项目、哪个 worktree 跟标题放一起读。
+	const crumbCwd = model.cwd ?? null;
+	useLayoutEffect(() => {
+		setHeaderLeftSlot(<SessionHeaderCrumb cwd={crumbCwd} />);
+		return () => setHeaderLeftSlot(null);
+	}, [crumbCwd, setHeaderLeftSlot]);
+
 
 	// 新会话与「展开侧边栏」并进同一颗胶囊：侧边栏不可见时两者总是同时出现。
 	useLayoutEffect(() => {
