@@ -160,6 +160,7 @@
 		"@centfox/runtime-mcp": "workspace:*",
 		"@centfox/runtime-node": "workspace:*",
 		"@centfox/runtime-storage": "workspace:*",
+		"@centfox/runtime-swarm": "workspace:*",
 		"@centfox/runtime-telemetry": "workspace:*",
 		"@centfox/runtime-tools": "workspace:*",
 		"@centfox/ssh-transport": "workspace:*",

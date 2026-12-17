@@ -14,6 +14,7 @@ export default defineConfig({
 	resolve: {
 		alias: [
 			{ find: /^@centfox\/agent-team$/, replacement: resolve(__dirname, "../../packages/agent-team/src/index.ts") },
+			{ find: /^@centfox\/runtime-swarm$/, replacement: resolve(__dirname, "../../packages/runtime-swarm/src/index.ts") },
 			{ find: "@centfox/runtime-telemetry/langfuse", replacement: resolve(__dirname, "../../packages/runtime-telemetry/src/langfuse.ts") },
 			{ find: "@centfox/runtime-telemetry", replacement: resolve(__dirname, "../../packages/runtime-telemetry/src/index.ts") },
 			{

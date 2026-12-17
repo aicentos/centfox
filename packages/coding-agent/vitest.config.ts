@@ -16,6 +16,7 @@ export default defineConfig({
 			"@centfox/ecosystem-adapter": fileURLToPath(new URL("../ecosystem-adapter/src/index.ts", import.meta.url)),
 			"@centfox/runtime-knowledge": fileURLToPath(new URL("../runtime-knowledge/src/index.ts", import.meta.url)),
 			"@centfox/runtime-subagents": fileURLToPath(new URL("../runtime-subagents/src/index.ts", import.meta.url)),
+			"@centfox/runtime-swarm": fileURLToPath(new URL("../runtime-swarm/src/index.ts", import.meta.url)),
 			"@centfox/runtime-storage/conversation": fileURLToPath(
 				new URL("../runtime-storage/src/conversation/index.ts", import.meta.url),
 			),

@@ -18,7 +18,8 @@
 	},
 	"dependencies": {
 		"@sinclair/typebox": "^0.34.41",
-		"@centfox/runtime-core": "workspace:*"
+		"@centfox/runtime-core": "workspace:*",
+		"@centfox/runtime-swarm": "workspace:*"
 	},
 	"devDependencies": {
 		"@types/node": "^22.10.5",

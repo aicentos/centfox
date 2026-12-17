@@ -82,6 +82,8 @@
 			"@centfox/runtime-node/*": ["../../packages/runtime-node/src/*"],
 			"@centfox/runtime-subagents": ["../../packages/runtime-subagents/src/index.ts"],
 			"@centfox/runtime-subagents/*": ["../../packages/runtime-subagents/src/*"],
+			"@centfox/runtime-swarm": ["../../packages/runtime-swarm/src/index.ts"],
+			"@centfox/runtime-swarm/*": ["../../packages/runtime-swarm/src/*"],
 			"@centfox/agent-team": ["../../packages/agent-team/src/index.ts"],
 			"@centfox/agent-team/*": ["../../packages/agent-team/src/*"],
 			"@centfox/runtime-tools": ["../../packages/runtime-tools/src/index.ts"],
