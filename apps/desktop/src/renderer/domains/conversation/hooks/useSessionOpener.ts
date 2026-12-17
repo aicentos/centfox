@@ -35,6 +35,7 @@ import {
 	pendingSessionCreationAtom,
 	pendingSessionOpenAtom,
 	projectsAtom,
+	rememberWorktreeSessionProject,
 	retryProgressAtom,
 	type SessionExecutionMode,
 	selectedModelAtom,
@@ -470,6 +471,8 @@ export function useSessionOpener(): SessionOpenerController {
 			// 「对话」项目下 main 会把 cwd 改写成 per-session 子目录，
 			// 这里以 main 返回的 effective cwd 为准，保证 FilesPanel/调试 cwd 都指向子目录。
 			const effectiveCwd = createResult.cwd ?? cwd;
+			// worktree 会话（ADR-0172）跑在 worktree 里，侧边栏仍列在项目下：乐观行、改名、刷新列表都按项目找。
+			if (options?.worktreePath) rememberWorktreeSessionProject(effectiveCwd, cwd);
 
 			// 拿到 sessionId 就立即写 activeSession；默认再 navigate 到 ChatView。
 			// main 返回 Runtime 实际持有的 canonical sessionPath；历史会话导入时它不同于

@@ -9,6 +9,7 @@ import {
 	persistCachedProjects,
 	projectsAtom,
 	projectsInitializedAtom,
+	rememberWorktreeSessionProject,
 	removePinnedSessionsAtom,
 	type SessionInfo,
 	scheduledRecordsVersionAtom,
@@ -157,6 +158,8 @@ export function useProjectActions() {
 					do {
 						pendingSessionReloadCwds.delete(cwd);
 						const sessions = await window.centfox.session.listSessions(cwd);
+						// 项目下的 worktree 会话运行在项目之外；记下来，之后按运行目录找 bucket 才找得回这里。
+						for (const session of sessions) if (session.cwd) rememberWorktreeSessionProject(session.cwd, cwd);
 						setSessionsMap((prev) => {
 							// 定时 / 新建 session 的 name、以及发送瞬间写入的乐观 firstMessage，在 assistant
 							// 首条落盘前磁盘可能仍是空 name + "(no messages)"。若直接覆盖会让侧栏/标题
