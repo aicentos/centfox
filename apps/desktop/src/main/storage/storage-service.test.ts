@@ -37,8 +37,11 @@ async function writeSession(name: string, cwd: string, ageDays: number): Promise
 	return join(home, path);
 }
 
-function createService(): StorageService {
+type WorktreeJudge = NonNullable<ConstructorParameters<typeof StorageService>[0]["judgeWorktree"]>;
+
+function createService(judgeWorktree?: WorktreeJudge): StorageService {
 	return new StorageService({
+		...(judgeWorktree ? { judgeWorktree } : {}),
 		home,
 		appDataDir: join(home, "electron-user-data"),
 		conversationSessionDir: join(home, "conversation/.centfox/sessions"),
@@ -178,6 +181,78 @@ describe("存储扫描", () => {
 		await write("workspace/tiny/notes/a.md");
 		const tiny = (await createService().scan()).explorer.owners.find((owner) => owner.path === "workspace/tiny");
 		expect(tiny?.children).toMatchObject([{ name: "notes", children: [{ name: "a.md" }] }]);
+	});
+});
+
+describe("worktree", () => {
+	const verdicts: Record<string, Awaited<ReturnType<WorktreeJudge>>> = {
+		"centfox-done": { state: "finished", evidence: ["everything in it was applied to the project directory"] },
+		"centfox-busy": { state: "unfinished", evidence: ["2 files with uncommitted changes"] },
+		"centfox-gone": { state: "orphan", evidence: ["Git no longer knows this worktree"] },
+	};
+	const judge: WorktreeJudge = async (path) => verdicts[path.split("/").at(-1) ?? ""] ?? verdicts["centfox-busy"];
+
+	beforeEach(async () => {
+		for (const name of Object.keys(verdicts)) await write(`worktrees/repo-1/${name}/node_modules/a.js`, MB);
+		await write("worktrees/repo-1/.centfox-old.centfox-removing-x/a.js", MB);
+		await write("worktrees/state.json");
+	});
+
+	const worktreeRows = (candidates: readonly StorageCandidate[]) =>
+		candidates
+			.filter((candidate) => candidate.group === "worktrees")
+			.map((candidate) => [candidate.path.split("/").at(-1), candidate.kind, candidate.tier])
+			.sort();
+
+	it("按 Git 核对：收尾了的和 Git 不认的可以直接清，还有改动的留给用户判断，体积仍对得上", async () => {
+		const scan = await createService(judge).scan();
+
+		expect(worktreeRows(scan.candidates)).toEqual([
+			[".centfox-old.centfox-removing-x", "worktree-leftover", "manual"],
+			["centfox-busy", "worktree", "review"],
+			["centfox-done", "worktree", "manual"],
+			["centfox-gone", "worktree-leftover", "manual"],
+		]);
+		expect(byPath(scan.candidates, "worktrees/repo-1/centfox-busy")?.evidence).toEqual([
+			"2 files with uncommitted changes",
+		]);
+		const groups = scan.groups.reduce((sum, group) => sum + group.bytes, 0);
+		const manual = scan.candidates
+			.filter((candidate) => candidate.tier === "manual")
+			.reduce((sum, candidate) => sum + candidate.bytes, 0);
+		expect(groups + manual).toBe(scan.totalBytes);
+		// 「Worktree」分组只剩还有改动的那个（外加记录文件）。
+		const busy = byPath(scan.candidates, "worktrees/repo-1/centfox-busy")?.bytes ?? 0;
+		const remaining = scan.groups.find((group) => group.id === "worktrees")?.bytes ?? 0;
+		expect(remaining).toBeGreaterThanOrEqual(busy);
+		expect(remaining).toBeLessThan(busy + MB);
+	});
+
+	it("核对不了时一律留给用户判断，只有中途删除留下的目录可以直接清", async () => {
+		const scan = await createService().scan();
+		expect(worktreeRows(scan.candidates)).toEqual([
+			[".centfox-old.centfox-removing-x", "worktree-leftover", "manual"],
+			["centfox-busy", "worktree", "review"],
+			["centfox-done", "worktree", "review"],
+			["centfox-gone", "worktree", "review"],
+		]);
+	});
+
+	it("清理器只删残留目录；worktree 连同会话一起删，要走 worktree 删除流程", async () => {
+		const service = createService(judge);
+		await service.scan();
+
+		const result = await service.clean(
+			["worktree-leftover:worktrees/repo-1/centfox-gone", "worktree:worktrees/repo-1/centfox-done"],
+			"settings",
+		);
+
+		expect(result.items.map((item) => [item.path.split("/").at(-1), item.ok, item.reason ?? null])).toEqual([
+			["centfox-gone", true, null],
+			["centfox-done", false, "not-allowed"],
+		]);
+		expect(existsSync(join(home, "worktrees/repo-1/centfox-gone"))).toBe(false);
+		expect(existsSync(join(home, "worktrees/repo-1/centfox-done"))).toBe(true);
 	});
 });
 
