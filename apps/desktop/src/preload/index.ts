@@ -36,6 +36,7 @@ import { createTerminalApi } from "./apis/terminal.js";
 import { createThemesApi } from "./apis/themes.js";
 import { createUiZoomApi } from "./apis/ui-zoom.js";
 import { createWebhookApi } from "./apis/webhook.js";
+import { createWorktreesApi } from "./apis/worktrees.js";
 import { createHostAccessGate } from "./host-access.js";
 import { createUserActivityReporter, USER_ACTIVITY_CHANNEL } from "./user-activity.js";
 
@@ -71,6 +72,7 @@ const rawApi: Omit<DesktopApi, "hostAccess"> = {
 	...createPetApi(ipcRenderer),
 	...createConversationTagsApi(ipcRenderer),
 	...createSessionPinsApi(ipcRenderer),
+	...createWorktreesApi(ipcRenderer),
 	...createProjectApi(ipcRenderer),
 	...createSshApi(ipcRenderer),
 	...createTerminalApi(ipcRenderer),
