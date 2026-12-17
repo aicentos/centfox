@@ -12,7 +12,6 @@ import {
 	DOMAIN_OCR_CAPABILITIES,
 	DOMAIN_PROJECT_CAPABILITIES,
 	DOMAIN_QUICK_PANEL_CAPABILITIES,
-	DOMAIN_SCHEDULER_CAPABILITIES,
 	DOMAIN_SESSION_CAPABILITIES,
 	DOMAIN_SHORTCUT_CAPABILITIES,
 	DOMAIN_SKILL_CAPABILITIES,
@@ -20,7 +19,6 @@ import {
 	DOMAIN_UPDATER_CAPABILITIES,
 	DOMAIN_WEBHOOK_CAPABILITIES,
 } from "@centfox-org/capability-sdk";
-import type { ScheduledTask } from "../../shared/automation.js";
 import type { StorageScan } from "../../shared/storage.js";
 import { getDesktopAgentSettingsService } from "../agent-settings/agent-settings-service.js";
 import type { ArtifactStore } from "../artifacts/artifact-store.js";
@@ -45,6 +43,7 @@ import { registerDesktopMcpProviders } from "./mcp-providers.js";
 import { registerDesktopMediaProviders } from "./media-providers.js";
 import { registerDesktopModelProviders } from "./model-providers.js";
 import { getDesktopOcrService, registerDesktopOcrProviders } from "./ocr-providers.js";
+import { registerDesktopSchedulerProvider } from "./scheduler-provider.js";
 
 const DOMAIN_BATCH_TASK_PROVIDER_OWNER = "centfox.domain.batch-task";
 const DOMAIN_AGENT_SETTINGS_PROVIDER_OWNER = "centfox.domain.agent-settings";
@@ -58,7 +57,6 @@ const DOMAIN_QUICK_PANEL_PROVIDER_OWNER = "centfox.domain.quick-panel";
 const DOMAIN_DOWNLOAD_PROVIDER_OWNER = "centfox.domain.download";
 const DOMAIN_UPDATER_PROVIDER_OWNER = "centfox.domain.updater";
 const DOMAIN_KNOWLEDGE_PROVIDER_OWNER = "centfox.domain.knowledge";
-const DOMAIN_SCHEDULER_PROVIDER_OWNER = "centfox.domain.scheduler";
 const DOMAIN_WEBHOOK_PROVIDER_OWNER = "centfox.domain.webhook";
 const DOMAIN_OCR_PROVIDER_OWNER = "centfox.domain.ocr";
 const DOMAIN_STORAGE_USAGE_PROVIDER_OWNER = "centfox.domain.storage-usage";
@@ -72,15 +70,6 @@ function assertNotAborted(signal: AbortSignal): void {
 /** 目录树只给设置页用，不放进插件和模型能拿到的结果。 */
 function withoutExplorer({ explorer: _explorer, ...scan }: StorageScan): Omit<StorageScan, "explorer"> {
 	return scan;
-}
-
-/** 定时任务的能力接口不含 Claw 发送与智能体设置，只在桌面自动化页配置。 */
-function schedulerTaskForCapability({
-	notifyClaw: _notifyClaw,
-	agentProfileId: _agentProfileId,
-	...task
-}: ScheduledTask) {
-	return task;
 }
 
 /** IM 能力接口的运行状态不含自动化接收对话，只在 Claw 设置页展示。 */
@@ -630,62 +619,7 @@ export function registerDesktopDomainProviders(
 			},
 		}),
 	]);
-	const schedulerRegistration = registry.registerOwner(DOMAIN_SCHEDULER_PROVIDER_OWNER, [
-		bindCapability(DOMAIN_SCHEDULER_CAPABILITIES.LIST_TASKS, {
-			execute: async (_input, context) => {
-				assertNotAborted(context.signal);
-				return (await scheduler.listTasks()).map(schedulerTaskForCapability);
-			},
-		}),
-		bindCapability(DOMAIN_SCHEDULER_CAPABILITIES.GET_TASK, {
-			execute: async ({ taskId }, context) => {
-				assertNotAborted(context.signal);
-				return schedulerTaskForCapability(await scheduler.getTask(taskId));
-			},
-		}),
-		bindCapability(DOMAIN_SCHEDULER_CAPABILITIES.LIST_HISTORY, {
-			execute: async ({ taskId }, context) => {
-				assertNotAborted(context.signal);
-				return scheduler.getHistory(taskId);
-			},
-		}),
-		bindCapability(DOMAIN_SCHEDULER_CAPABILITIES.CREATE_TASK, {
-			execute: async ({ data }, context) => {
-				assertNotAborted(context.signal);
-				return schedulerTaskForCapability(await scheduler.createTask({ ...data }));
-			},
-		}),
-		bindCapability(DOMAIN_SCHEDULER_CAPABILITIES.UPDATE_TASK, {
-			execute: async ({ taskId, data }, context) => {
-				assertNotAborted(context.signal);
-				return schedulerTaskForCapability(await scheduler.updateTask(taskId, { ...data }));
-			},
-		}),
-		bindCapability(DOMAIN_SCHEDULER_CAPABILITIES.DELETE_TASK, {
-			execute: async ({ taskId }, context) => {
-				assertNotAborted(context.signal);
-				return scheduler.deleteTask(taskId);
-			},
-		}),
-		bindCapability(DOMAIN_SCHEDULER_CAPABILITIES.SET_ENABLED, {
-			execute: async ({ taskId, enabled }, context) => {
-				assertNotAborted(context.signal);
-				return schedulerTaskForCapability(await scheduler.setEnabled(taskId, enabled));
-			},
-		}),
-		bindCapability(DOMAIN_SCHEDULER_CAPABILITIES.RUN_TASK, {
-			execute: async ({ taskId }, context) => {
-				assertNotAborted(context.signal);
-				return scheduler.runNow(taskId);
-			},
-		}),
-		bindCapability(DOMAIN_SCHEDULER_CAPABILITIES.ABORT_TASK, {
-			execute: async ({ taskId }, context) => {
-				assertNotAborted(context.signal);
-				return scheduler.abort(taskId);
-			},
-		}),
-	]);
+	const schedulerRegistration = registerDesktopSchedulerProvider(registry, scheduler);
 	const webhookRegistration = registry.registerOwner(DOMAIN_WEBHOOK_PROVIDER_OWNER, [
 		bindCapability(DOMAIN_WEBHOOK_CAPABILITIES.LIST_ENDPOINTS, {
 			execute: async (_input, context) => {
