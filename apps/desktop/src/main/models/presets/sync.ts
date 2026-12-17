@@ -30,6 +30,8 @@ export interface PresetProviderInfo {
 	api: string;
 	baseUrl: string;
 	icon: string;
+	/** 由外部程序接入并管理(如 Magpie),Centfox 里只展示,不能启用。 */
+	managedBy?: "magpie";
 	/** 公共目录里该家的模型(免 key 可见)。填 key 后由账号实际可用的 /models 结果取代。 */
 	catalogModels: ModelDefinition[];
 }
@@ -66,6 +68,7 @@ export async function listPresetProviders(): Promise<PresetProvidersResult> {
 			api: def.api,
 			baseUrl: def.baseUrl,
 			icon: def.icon,
+			...(def.managedBy ? { managedBy: def.managedBy } : {}),
 			catalogModels: catalogModelsFor(catalog, def),
 		})),
 	};

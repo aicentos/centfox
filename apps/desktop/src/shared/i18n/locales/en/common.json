@@ -1311,6 +1311,25 @@
 			"starter3": "Write a small script that counts file types in the current folder"
 		}
 	},
+	"magpieHandover": {
+		"eyebrow": "Connection updated",
+		"title": "Magpie's models now connect from Magpie",
+		"description": "The Magpie provider you enabled in Centfox's settings has been removed. Magpie manages it from now on: switch Centfox on in Magpie and its models appear here; switch it off and they're removed.",
+		"stepInstall": "Install the Centfox plugin for Magpie: run magpie plugin add npm:magpie-centfox",
+		"stepConnect": "Switch Centfox on in Magpie's Agents page",
+		"stepUse": "Back in Centfox, pick a Magpie model in the model picker. No restart needed",
+		"pluginPublisher": "Published by aicentos",
+		"copy": "Copy plugin name",
+		"copied": "Copied",
+		"defaultModelCleared": "Your default model was a Magpie model; pick it again after connecting.",
+		"noProvidersLeft": "Magpie was your only model source. Until you connect it, no model is available: you can still read past conversations but not send messages. You can also add another provider in Settings.",
+		"primary": "Got it",
+		"close": "Close",
+		"guide": "View plugin docs",
+		"guideEyebrow": "Magpie connection guide",
+		"guideTitle": "Connect Centfox from Magpie",
+		"guideDescription": "Magpie manages its models for Centfox: switch Centfox on in Magpie and its models appear here; switch it off and they're removed. Centfox only shows the connection status."
+	},
 	"routeError": {
 		"bannerTitle": "This page ran into a problem",
 		"pageTitle": "Page content didn't load properly",

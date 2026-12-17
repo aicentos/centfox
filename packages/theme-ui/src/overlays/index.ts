@@ -26,6 +26,8 @@ export { DiagnosticsExportDialogView } from "./DiagnosticsExportDialogView";
 export { shouldCloseDetailDrawer } from "./detail-drawer-guard";
 export type { KnowledgeDropOverlayViewProps } from "./KnowledgeDropOverlayView";
 export { KnowledgeDropOverlayView } from "./KnowledgeDropOverlayView";
+export type { MagpieHandoverDialogViewLabels, MagpieHandoverDialogViewProps } from "./MagpieHandoverDialogView";
+export { MagpieHandoverDialogView } from "./MagpieHandoverDialogView";
 export type { ReleaseNoteImageTarget } from "./ReleaseNoteMarkdown";
 export { ReleaseNoteMarkdown } from "./ReleaseNoteMarkdown";
 export type {

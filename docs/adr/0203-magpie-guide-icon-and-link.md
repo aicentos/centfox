@@ -227,3 +227,38 @@ Centfox 这个 agent 的 `provider` 字段（`magpie centfox <model>` 在 provid
 
 若将来 Magpie 官方 adapter 真正支持 Centfox，再以新的 ADR 重新决策接入方式，
 不要恢复本节撤销的插件引导。
+
+### 十、2026-12-17 决定自建插件：magpie-centfox 落地，待发布
+
+第九节撤销的前提是「插件不存在」。同日用户决定：缺就自己做一个。据此恢复
+第一节至第八节的接入方案，但插件的事实源换成真实存在的自建包，不再引用
+从未建成的 `maomaochong-ai/magpie-centfox`：
+
+- **插件本体**：`packages/magpie-centfox/`（本仓 workspace 包，包名
+  `magpie-centfox`、版本 0.1.0、MIT），改编自上游真实插件
+  `magpie-astravia`（npm 0.3.2，MIT，保留其 LICENSE 版权与 NOTICE 署名）。
+  `agent` 描述符无 `model` 键（Agents 页开关），`id: "centfox"`、
+  `ua: ["centfox"]`、`dir/config` 指向 `~/.centfox/agent(/models.json)`；
+  `connect()` 按第五节的映射返回整条 `providers.magpie`。Library 路径按
+  宿主源码核实：全局指令 `~/.centfox/agent/AGENTS.md`、MCP
+  `~/.centfox/agent/mcp.json`（`mcpServers` 格式）、Skills
+  `~/.centfox/skills`（用户级技能安装目录，与 Astravia 的
+  `agent/skills` 不同）。图标取 `apps/desktop/build/icon.png` 缩放到
+  256px 内联，`dist/` 随包提交（Magpie 从包里加载 `dist/index.js`）。
+- **宿主对接恢复**：预设目录 Magpie 行恢复 `managedBy: "magpie"`，交接
+  弹窗、接入说明入口与 legacy 迁移（删除旧 `template` 条目并提示）恢复；
+  插件名 `magpie-centfox`，仓库链接
+  `https://github.com/aicentos/magpie-centfox#readme`，发布者 `aicentos`。
+  安装步骤写命令 `magpie plugin add npm:magpie-centfox`，不再声称能在
+  发现页搜到——发现页收录是下面第三步，未完成前界面不承诺它。
+- **待发布清单**（三步，缺一不可，状态以此为准）：
+  1. 建独立仓库 `aicentos/magpie-centfox` 并同步本包内容、打
+     `magpie-plugin` topic（在此之前弹窗的「查看插件说明」链接仍指向
+     未建成的仓库，发布顺序上应先于或与 0.1.7 发版同步完成）；
+  2. 发布 npm 包 `magpie-centfox`（发布后安装命令才可用）；
+  3. 向 `magpie-community/plugins` 的 `registry.json` 提交收录条目，
+     合并且发现页清单刷新后才能在发现页搜到（见第六节的通道说明）。
+
+第九节的核实记录保留：它说明了为什么不能靠字符串替换假装插件存在。
+本节与第九节冲突时以本节为准——插件已经真实存在于本仓，缺的只是
+发布三步。

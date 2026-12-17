@@ -44,6 +44,9 @@ const labels: PresetProvidersSectionLabels = {
 	testOk: "OK",
 	testFailed: "Failed",
 	toggleProvider: (provider) => `Toggle ${provider}`,
+	managedConnected: "Managed by Magpie",
+	managedNotConnected: "Not connected · switch Centfox on in Magpie",
+	managedGuide: "How to connect",
 };
 
 function magpieRow(adopted: boolean): PresetProviderRowModel {
@@ -53,6 +56,7 @@ function magpieRow(adopted: boolean): PresetProviderRowModel {
 		displayName: "Magpie",
 		api: "openai-completions",
 		icon: "magpie",
+		managedBy: "magpie",
 		models,
 		modelRows: models.map((model) => ({ id: model.id, name: model.id, hasVision: false, hasReasoning: false, price: null })),
 		offline: false,
@@ -66,7 +70,7 @@ function magpieRow(adopted: boolean): PresetProviderRowModel {
 	};
 }
 
-function renderRow(row: PresetProviderRowModel, onToggleEditor: () => void = () => {}) {
+function renderRow(row: PresetProviderRowModel, onOpenManagedGuide: () => void = () => {}) {
 	const noop = vi.fn(async () => {});
 	return render(
 		<PresetProviderRow
@@ -75,7 +79,7 @@ function renderRow(row: PresetProviderRowModel, onToggleEditor: () => void = () 
 			saving={false}
 			labels={labels}
 			onToggleExpanded={vi.fn()}
-			onToggleEditor={onToggleEditor}
+			onToggleEditor={vi.fn()}
 			onDraftKeyChange={vi.fn()}
 			onAdopt={noop}
 			onToggleEnabled={noop}
@@ -84,6 +88,7 @@ function renderRow(row: PresetProviderRowModel, onToggleEditor: () => void = () 
 			testStates={{}}
 			onRefreshModels={noop}
 			onCopyApiKey={noop}
+			onOpenManagedGuide={onOpenManagedGuide}
 			onBatchTestModels={noop}
 			onCancelBatchTest={vi.fn()}
 			batchTesting={false}
@@ -95,25 +100,34 @@ function renderRow(row: PresetProviderRowModel, onToggleEditor: () => void = () 
 // 未开 globals,testing-library 的自动清理不会注册。
 afterEach(cleanup);
 
-describe("Magpie 本地网关预设行", () => {
-	it("未启用时和普通预设一样给开关与填 key 入口,不再引导去 Magpie 里接入", () => {
-		let editorOpened = 0;
-		renderRow(magpieRow(false), () => {
-			editorOpened += 1;
-		});
-		expect(screen.getByText(labels.modelsCount(0))).toBeTruthy();
-		expect(screen.getByRole("switch", { name: labels.toggleProvider("Magpie") })).toBeTruthy();
-		fireEvent.click(screen.getByLabelText(labels.enable));
-		expect(editorOpened).toBe(1);
+describe("由 Magpie 管理的预设服务商行", () => {
+	it("没接入时提示去 Magpie 里打开,不给开关、密钥或删除", () => {
+		renderRow(magpieRow(false));
+		expect(screen.getByText(labels.managedNotConnected)).toBeTruthy();
+		expect(screen.queryByRole("switch")).toBeNull();
+		expect(screen.queryByLabelText(labels.enable)).toBeNull();
 		expect(screen.queryByLabelText(labels.remove)).toBeNull();
 	});
 
-	it("启用后展示模型数,并给刷新、改 key、删除与开关", () => {
+	it("接入前后都能打开接入说明", () => {
+		let guidesOpened = 0;
+		const openGuide = () => {
+			guidesOpened += 1;
+		};
+		renderRow(magpieRow(false), openGuide);
+		fireEvent.click(screen.getByRole("button", { name: labels.managedGuide }));
+		expect(guidesOpened).toBe(1);
+		cleanup();
+		renderRow(magpieRow(true), openGuide);
+		fireEvent.click(screen.getByRole("button", { name: labels.managedGuide }));
+		expect(guidesOpened).toBe(2);
+	});
+
+	it("接入后展示 Magpie 写进来的模型数,仍然没有任何操作", () => {
 		renderRow(magpieRow(true));
-		expect(screen.getByText(labels.modelsCount(2))).toBeTruthy();
-		expect(screen.getByRole("switch", { name: labels.toggleProvider("Magpie") })).toBeTruthy();
-		expect(screen.getByTitle(labels.refreshModels)).toBeTruthy();
-		expect(screen.getByLabelText(labels.changeKey)).toBeTruthy();
-		expect(screen.getByLabelText(labels.remove)).toBeTruthy();
+		expect(screen.getByText(`${labels.modelsCount(2)} · ${labels.managedConnected}`)).toBeTruthy();
+		expect(screen.queryByRole("switch")).toBeNull();
+		expect(screen.queryByTitle(labels.refreshModels)).toBeNull();
+		expect(screen.queryByLabelText(labels.remove)).toBeNull();
 	});
 });

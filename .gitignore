@@ -9,6 +9,9 @@ dist/
 *.tsbuildinfo
 # packages/*/node_modules/
 packages/*/dist/
+# magpie-centfox 的 dist 要随包提交：Magpie 从包里加载 dist/index.js（见 packages/magpie-centfox/README.md）
+!packages/magpie-centfox/dist/
+!packages/magpie-centfox/dist/**
 packages/*/dist-chrome/
 packages/*/dist-firefox/
 apps/*/dist/

@@ -45,6 +45,9 @@ const labels: PresetProvidersSectionLabels = {
 	testOk: "OK",
 	testFailed: "Failed",
 	toggleProvider: (provider) => `Toggle ${provider}`,
+	managedConnected: "Managed by Magpie",
+	managedNotConnected: "Not connected · switch Centfox on in Magpie",
+	managedGuide: "How to connect",
 };
 
 const row: PresetProviderRow = {

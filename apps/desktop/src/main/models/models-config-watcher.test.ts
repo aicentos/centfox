@@ -39,7 +39,7 @@ describe("ModelsConfigWatcher", () => {
 		};
 	}
 
-	it("外部程序写入服务商时通知刷新这一家", () => {
+	it("Magpie 从外部写入服务商时通知刷新这一家", () => {
 		const { watcher, notified, write } = setup({ providers: {} });
 		write({ providers: { magpie: { displayName: "Magpie", baseUrl: "http://127.0.0.1:3425/v1" } } });
 		watcher.check();

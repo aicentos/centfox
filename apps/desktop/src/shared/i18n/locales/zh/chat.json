@@ -1222,7 +1222,7 @@
 	"sessionOpenFailed": {
 		"allProvidersDisabled": "已配置的模型服务商当前均已停用。请在设置里启用至少一个服务商，或添加新的模型服务商。",
 		"invalidModelConfig": "已配置的模型服务商存在无效项，当前没有可用模型：{{reason}}",
-		"noModel": "没有可用的模型。可以在设置里添加或启用模型服务商。",
+		"noModel": "没有可用的模型。可以在设置里添加模型服务商，或在 Magpie 里接入 Centfox。",
 		"openModelSettings": "去配置模型",
 		"title": "打不开这个对话"
 	},

@@ -37,6 +37,7 @@
 		"packages/ssh-transport",
 		"packages/runtime-ssh",
 		"packages/skill-presets",
+		"packages/magpie-centfox",
 		"apps/cli-host",
 		"apps/desktop",
 		"apps/remote-relay",

@@ -1311,6 +1311,25 @@
 			"starter3": "写一个小脚本，统计当前目录的文件类型"
 		}
 	},
+	"magpieHandover": {
+		"eyebrow": "接入方式已更新",
+		"title": "Magpie 的模型改在 Magpie 里接入",
+		"description": "之前在 Centfox 设置里启用的 Magpie 已移除。今后由 Magpie 统一管理：在 Magpie 里打开 Centfox，模型自动出现在这里；关掉即移除。",
+		"stepInstall": "安装 Centfox 的 Magpie 插件：运行 magpie plugin add npm:magpie-centfox",
+		"stepConnect": "到 Magpie 的 Agents 页打开 Centfox",
+		"stepUse": "回到 Centfox，在模型选择器里选择 Magpie 的模型，无需重启",
+		"pluginPublisher": "发布者 aicentos",
+		"copy": "复制插件名",
+		"copied": "已复制",
+		"defaultModelCleared": "你的默认模型原本是 Magpie 的模型，接入后需要重新选一次。",
+		"noProvidersLeft": "Magpie 是你唯一的模型来源。接入之前没有可用模型，旧对话只能查看，不能继续发消息；也可以在设置里另配一个服务商。",
+		"primary": "知道了",
+		"close": "关闭",
+		"guide": "查看插件说明",
+		"guideEyebrow": "Magpie 接入指南",
+		"guideTitle": "在 Magpie 里接入 Centfox",
+		"guideDescription": "Magpie 的模型由 Magpie 统一管理：在 Magpie 里打开 Centfox，模型自动出现在这里；关掉即移除。Centfox 这里只展示接入状态。"
+	},
 	"routeError": {
 		"bannerTitle": "当前页面遇到问题",
 		"pageTitle": "页面内容没有正常加载",

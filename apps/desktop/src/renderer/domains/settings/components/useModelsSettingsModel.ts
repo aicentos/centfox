@@ -543,7 +543,7 @@ export function useModelsSettingsModel(): ModelsSettingsModel {
 
 	const providerNames = useMemo(
 		() =>
-			// 预设采纳的和历史遗留的 source: "magpie" 条目都在「预设服务商」里展示,这里只列用户自建的。
+			// 预设采纳的和 Magpie 写进来的都在「预设服务商」里展示,这里只列用户自建的。
 			config
 				? Object.keys(config.providers).filter((name) => {
 						const source = config.providers[name]?.source;

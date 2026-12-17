@@ -54,7 +54,7 @@ const pillClass =
 
 /**
  * 「导出诊断包」引导弹窗：说明 Centfox 不收集数据、包里有什么、怎么把它发给开发者。
- * 外观为大圆角面板、静态横幅、编号步骤、通栏胶囊主按钮。
+ * 外观沿用 Magpie 接入弹窗：大圆角面板、静态横幅、编号步骤、通栏胶囊主按钮。
  * 主按钮随阶段变化：导出 → 正在打包 → 在文件夹中显示。
  */
 export function DiagnosticsExportDialogView({

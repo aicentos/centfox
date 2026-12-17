@@ -17,6 +17,7 @@ const config = {
 		"packages/coding-agent/examples/**",
 		"apps/desktop",
 		"packages/markdown",
+		"packages/magpie-centfox",
 		"packages/plugins/**",
 		"packages/runtime-*",
 		"packages/theme-*",

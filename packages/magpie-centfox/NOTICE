@@ -1,0 +1,14 @@
+magpie-centfox
+Copyright (c) 2026 aicentosai
+
+This plugin is adapted from magpie-astravia
+(https://github.com/maomaochong-ai/magpie-astravia), the official Magpie
+plugin for Astravia Desktop, which is licensed under the MIT License:
+
+Copyright (c) 2026 wshiqyuan
+Copyright (c) 2026 maomaochong-ai
+
+The agent descriptor shape, the connect() model mapping and the test layout
+follow that project; the identity, paths, icon and copy are Centfox's own.
+See LICENSE for the full MIT license text, which applies to both the
+upstream work and this adaptation.

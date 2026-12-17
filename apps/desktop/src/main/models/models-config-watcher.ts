@@ -26,7 +26,7 @@ function stableStringify(value: unknown): string {
 }
 
 /**
- * 监听 models.json 被应用外的程序改动（如用户手改或外部工具写入）。
+ * 监听 models.json 被应用外的程序改动（如 Magpie 在 Agents 页接入或断开 Centfox）。
  *
  * Centfox 自己写盘后要调用 `noteWritten`，否则自己的保存也会被当成外部改动再通知一遍。
  * 监听的是所在目录而不是文件本身：改名式写入会换掉文件，盯着旧文件就再也收不到事件。

@@ -239,7 +239,7 @@ export function planProviderImport(
 		const config = cloneConfig(entry.config);
 		delete (config as Record<string, unknown>).credentialRef;
 		if (config.apiKey === MASKED_API_KEY || config.apiKey === "") delete config.apiKey;
-		// 历史遗留的 magpie 标记跨机不成立：导入后按普通条目处理，避免只读锁死。
+		// Magpie 管理标记跨机不成立：导入后按普通条目处理，避免只读锁死。
 		if (config.source === "magpie") delete config.source;
 		config.displayName = displayName;
 		plan.push({ sourceId: entry.id, id, displayName, renamed, config });

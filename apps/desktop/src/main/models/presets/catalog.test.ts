@@ -2,19 +2,16 @@ import { describe, expect, it } from "vitest";
 import { getPresetProvider, PRESET_PROVIDERS, presetCatalogId } from "./catalog";
 
 describe("本机代理预设", () => {
-	it("指向回环地址的普通本地网关预设：手动启用，不再预填密钥", () => {
+	it("指向回环地址且由 Magpie 接入管理，不再预填密钥", () => {
 		const magpie = getPresetProvider("magpie");
 		expect(magpie).toMatchObject({
 			id: "magpie",
 			icon: "magpie",
 			api: "openai-completions",
 			baseUrl: "http://127.0.0.1:3425/v1",
-			fetcher: "openai-compatible",
+			managedBy: "magpie",
 		});
 		expect(magpie).not.toHaveProperty("defaultApiKey");
-		expect(magpie).not.toHaveProperty("managedBy");
-		expect(magpie?.isChatModel("gpt-5")).toBe(true);
-		expect(magpie?.isChatModel("text-embedding-3")).toBe(false);
 	});
 
 	it("只有一个本机代理：回环地址上的预设不允许再出现第二个", () => {

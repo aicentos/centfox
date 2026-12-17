@@ -1,6 +1,7 @@
 import type { PresetProviderModelTestState } from "@centfox-org/theme-ui/settings";
 import type { ModelsConfigData, PresetError, PresetProviderInfo } from "@preload/api.js";
 import { confirmDialogAtom } from "@shared/store/atoms";
+import { magpieHandoverDialogAtom } from "@shared/store/magpie-handover-atoms";
 import { showToast } from "@shared/store/toast-atoms";
 import type { TFunction } from "i18next";
 import { useSetAtom } from "jotai";
@@ -33,6 +34,8 @@ export interface PresetProviderRow {
 	api: string;
 	baseUrl?: string;
 	icon?: string;
+	/** 由外部程序接入并管理(如 Magpie):只展示是否已接入与模型,不能启用、改 key 或删除。 */
+	managedBy?: "magpie";
 	models: NonNullable<ProviderEntry["models"]>;
 	modelRows: PresetProviderModelRow[];
 	offline: boolean;
@@ -67,6 +70,12 @@ export interface PresetProvidersSectionLabels {
 	testModel: (model: string) => string;
 	testOk: string;
 	testFailed: string;
+	/** 外部管理且已接入时，副标题里模型数后面的说明，如「由 Magpie 管理」。 */
+	managedConnected: string;
+	/** 外部管理但还没接入时的副标题，告诉用户去哪里接入。 */
+	managedNotConnected: string;
+	/** 外部管理的行右侧按钮，打开接入说明。 */
+	managedGuide: string;
 	/** API Key 弹窗里的字段名。 */
 	apiKeyLabel: string;
 	apiKeyDirect: (provider: string) => string;
@@ -122,6 +131,8 @@ export interface PresetProvidersSectionModel {
 	defaultModel?: string;
 	/** 每行上次批量操作结果文案（测试/启用/同步），工具栏下方展示。 */
 	lastBatchResults: Readonly<Record<string, string>>;
+	/** 外部管理的行(Magpie)打开接入说明弹窗。 */
+	onOpenManagedGuide: () => void;
 	/** 手动重拉公共目录(models.dev)。 */
 	refreshingCatalog: boolean;
 	onRefreshCatalog: () => Promise<void>;
@@ -138,6 +149,7 @@ export function usePresetProvidersSectionModel({
 }): PresetProvidersSectionModel {
 	const { t, i18n } = useTranslation("settings");
 	const setConfirm = useSetAtom(confirmDialogAtom);
+	const setMagpieHandoverDialog = useSetAtom(magpieHandoverDialogAtom);
 	const [presets, setPresets] = useState<PresetProviderInfo[]>([]);
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
@@ -208,16 +220,20 @@ export function usePresetProvidersSectionModel({
 			api: preset.api,
 			baseUrl: config.providers[preset.id]?.baseUrl ?? preset.baseUrl,
 			icon: preset.icon,
+			managedBy: preset.managedBy,
 			// 已启用的用账号实际可用的 /models 结果,未启用的展示 models.dev 公共目录。
-			models: config.providers[preset.id]?.models ?? preset.catalogModels,
+			// 外部管理的只认它自己写进来的那一条,没接入就是空的。
+			models: preset.managedBy
+				? config.providers[preset.id]?.source === preset.managedBy
+					? (config.providers[preset.id]?.models ?? [])
+					: []
+				: (config.providers[preset.id]?.models ?? preset.catalogModels),
 			offline: false,
 		}));
 
 		return [...presetRows, ...orphaned].map((row) => {
-			// 历史遗留的 source: "magpie" 条目(已无写入方)也算已采纳:模型照常可用,
-			// 用户可在这里停用/删除,或改 key 后转成普通 template 条目,不能把它锁死在只读状态。
-			const source = config.providers[row.id]?.source;
-			const adopted = source === "template" || source === "magpie";
+			// 外部管理的以它写进来的条目为准,其余以 Centfox 采纳的预设为准。
+			const adopted = config.providers[row.id]?.source === (row.managedBy ?? "template");
 			const isExpanded = expandedId === row.id;
 			return {
 				...row,
@@ -613,7 +629,7 @@ export function usePresetProvidersSectionModel({
 			const provider = config.providers[row.id];
 			// 未采纳时开关是「关」，拨开等于启用：打开填 key 的弹窗。
 			// 只关闭是空操作——没启用过的东西没有「暂停」可言。
-			if (!row.adopted || (provider?.source !== "template" && provider?.source !== "magpie")) {
+			if (!row.adopted || provider?.source !== "template") {
 				if (!enabled) return;
 				handleToggleEditor(row);
 				return;
@@ -692,6 +708,9 @@ export function usePresetProvidersSectionModel({
 			testOk: t("testOk"),
 			testFailed: t("testFailed"),
 			toggleProvider: (provider: string) => t("toggleProvider", { provider }),
+			managedConnected: t("managedByMagpie"),
+			managedNotConnected: t("connectInMagpie"),
+			managedGuide: t("magpieGuide"),
 		},
 		onToggleExpanded: handleToggleExpanded,
 		onToggleEditor: handleToggleEditor,
@@ -709,6 +728,7 @@ export function usePresetProvidersSectionModel({
 		onCopyApiKey: copyApiKey,
 		defaultModel: config.defaultModel,
 		lastBatchResults,
+		onOpenManagedGuide: () => setMagpieHandoverDialog({ reason: "guide" }),
 		refreshingCatalog,
 		onRefreshCatalog: refreshCatalog,
 	};
@@ -737,6 +757,7 @@ interface BaseRow {
 	api: string;
 	baseUrl?: string;
 	icon?: string;
+	managedBy?: "magpie";
 	models: NonNullable<ProviderEntry["models"]>;
 	offline: boolean;
 }

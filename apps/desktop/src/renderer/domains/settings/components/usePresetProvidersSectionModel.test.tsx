@@ -27,17 +27,14 @@ const magpiePreset: PresetProviderInfo = {
 	api: "openai-completions",
 	baseUrl: "http://127.0.0.1:3425/v1",
 	icon: "magpie",
+	managedBy: "magpie",
 	catalogModels: [],
 };
 
 const models = {
 	listPresets: vi.fn(async () => ({ providers: [deepseekPreset, magpiePreset], catalogSource: "live" as const })),
 	onPresetsUpdated: vi.fn(() => () => {}),
-	refreshPresetModels: vi.fn(async (providerId: string) =>
-		providerId === "magpie"
-			? { models: [{ id: "gpt-5" }] }
-			: { models: [{ id: "deepseek-chat" }, { id: "deepseek-reasoner" }] },
-	),
+	refreshPresetModels: vi.fn(async () => ({ models: [{ id: "deepseek-chat" }, { id: "deepseek-reasoner" }] })),
 	testModel: vi.fn(async (_provider: string, model: string) =>
 		model === "deepseek-chat"
 			? { ok: true, durationMs: 12 }
@@ -77,70 +74,23 @@ describe("预设服务商启用", () => {
 		});
 	});
 
-	it("Magpie 作为普通预设可手动填 key 启用并拉模型", async () => {
-		const saved: ModelsConfigData[] = [];
-		const saveConfig = async (next: ModelsConfigData) => {
-			saved.push(next);
-		};
-		const { result } = renderHook(() =>
-			usePresetProvidersSectionModel({ config: { providers: {} }, saveConfig }),
-		);
-		await waitFor(() => expect(result.current.rows.some((row) => row.id === "magpie")).toBe(true));
-		const row = result.current.rows.find((item) => item.id === "magpie");
-		if (!row) throw new Error("missing magpie row");
-		expect(row).toMatchObject({ adopted: false, enabled: false, models: [] });
-		act(() => result.current.onDraftKeyChange("magpie", "mk-local"));
-		await act(async () => {
-			await result.current.onAdopt(row);
-		});
-		expect(models.refreshPresetModels).toHaveBeenCalledWith(
-			"magpie",
-			"mk-local",
-			"http://127.0.0.1:3425/v1",
-			undefined,
-		);
-		expect(saved).toHaveLength(1);
-		expect(saved[0]?.providers.magpie).toMatchObject({
-			source: "template",
-			templateId: "magpie",
-			baseUrl: "http://127.0.0.1:3425/v1",
-			apiKey: "mk-local",
-			models: [{ id: "gpt-5" }],
-		});
-	});
-
-	it("历史遗留的 source: magpie 条目算已采纳、可停用,同名自建条目不算采纳", async () => {
-		const saved: ModelsConfigData[] = [];
-		const saveConfig = async (next: ModelsConfigData) => {
-			saved.push(next);
-		};
+	it("Magpie 写进来的条目算已接入并展示它的模型,同名的自建条目不算", async () => {
+		const saveConfig = vi.fn(async (_next: ModelsConfigData) => {});
 		const connected: ModelsConfigData = {
-			defaultModel: "magpie/codex/gpt-6.1-sol",
 			providers: { magpie: { source: "magpie", apiKey: "***", models: [{ id: "codex/gpt-6.1-sol" }] } },
 		};
 		const { result, rerender } = renderHook(({ config }) => usePresetProvidersSectionModel({ config, saveConfig }), {
 			initialProps: { config: connected },
 		});
 		await waitFor(() => expect(result.current.rows.some((row) => row.id === "magpie")).toBe(true));
-		const row = result.current.rows.find((item) => item.id === "magpie");
-		expect(row).toMatchObject({
+		expect(result.current.rows.find((row) => row.id === "magpie")).toMatchObject({
+			managedBy: "magpie",
 			adopted: true,
-			enabled: true,
 			models: [{ id: "codex/gpt-6.1-sol" }],
 		});
-		if (!row) throw new Error("missing magpie row");
-		// 遗留条目不能被锁死在只读:开关可停用,默认模型随之清掉。
-		await act(async () => {
-			await result.current.onToggleEnabled(row, false);
-		});
-		expect(saved[0]?.providers.magpie).toMatchObject({ source: "magpie", disabled: true });
-		expect(saved[0]?.defaultModel).toBeUndefined();
 
 		rerender({ config: { providers: { magpie: { baseUrl: "http://127.0.0.1:3425/v1", models: [{ id: "x" }] } } } });
-		expect(result.current.rows.find((item) => item.id === "magpie")).toMatchObject({
-			adopted: false,
-			models: [{ id: "x" }],
-		});
+		expect(result.current.rows.find((row) => row.id === "magpie")).toMatchObject({ adopted: false, models: [] });
 	});
 
 	it("折叠中的预设服务商跳过模型行映射，展开后才生成 modelRows", async () => {

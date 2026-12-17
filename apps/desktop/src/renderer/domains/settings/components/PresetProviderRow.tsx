@@ -19,6 +19,7 @@ export function PresetProviderRow({
 	onAdopt,
 	onRemove,
 	onToggleEnabled,
+	onOpenManagedGuide,
 	onTestModel,
 	testStates,
 	onRefreshModels,
@@ -41,6 +42,7 @@ export function PresetProviderRow({
 	onAdopt: (row: PresetProviderRowModel) => Promise<void>;
 	onRemove: (row: PresetProviderRowModel) => Promise<void>;
 	onToggleEnabled: (row: PresetProviderRowModel, enabled: boolean) => Promise<void>;
+	onOpenManagedGuide: () => void;
 	onTestModel: (rowId: string, model: string) => Promise<void>;
 	testStates: Readonly<Record<string, PresetProviderModelTestState>>;
 	onRefreshModels: (row: PresetProviderRowModel) => Promise<void>;
@@ -68,6 +70,7 @@ export function PresetProviderRow({
 			onAdopt={() => void onAdopt(row)}
 			onRemove={() => void onRemove(row)}
 			onToggleEnabled={(enabled) => void onToggleEnabled(row, enabled)}
+			onOpenManagedGuide={row.managedBy ? onOpenManagedGuide : undefined}
 			onRefreshModels={() => void onRefreshModels(row)}
 			onCopyApiKey={() => void onCopyApiKey(row)}
 			icon={

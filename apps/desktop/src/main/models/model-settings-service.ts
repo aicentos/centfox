@@ -31,9 +31,8 @@ export interface ProviderConfig {
 	contextManagement?: "external";
 	displayName?: string;
 	/**
-	 * "template" = 由预设服务商采纳而来;"magpie" = 历史遗留的外部写入标记,已无写入方
-	 * (不存在所谓 Magpie 插件,见 ADR-0203 2026-12-17 核实),只作只读兼容保留:
-	 * 已有条目的密钥不擅自挪走或删除,用户在设置里改 key 重新启用后即转成 "template"。
+	 * "template" = 由预设服务商采纳而来;"magpie" = 由 Magpie 在其 Agents 页写入并负责还原,
+	 * Centfox 只读不改,密钥也留在文件里(Magpie 以此判断是否仍连接着)。
 	 */
 	source?: "template" | "magpie";
 	templateId?: string;
@@ -297,7 +296,7 @@ export class ModelSettingsService {
 	}
 
 	/**
-	 * models.json 被应用外的程序改过（如用户手改或外部工具写入）之后调用：
+	 * models.json 被应用外的程序改过（如 Magpie 在 Agents 页接入或断开 Centfox）之后调用：
 	 * 不写盘，只让运行时重读并通知各处刷新，否则要重启 Centfox 才看得到。
 	 */
 	async reloadAfterExternalChange(providerIds: readonly string[]): Promise<void> {
@@ -510,7 +509,7 @@ export class ModelSettingsService {
 				delete provider.credentialRef;
 				continue;
 			}
-			if (isLegacyMagpieEntry(provider)) continue;
+			if (isManagedByMagpie(provider)) continue;
 
 			if (!this.options.credentials.isAvailable() && !currentRef && currentProvider?.apiKey === value) {
 				provider.apiKey = value;
@@ -589,7 +588,7 @@ export class ModelSettingsService {
 		const changedProviderIds: string[] = [];
 		try {
 			for (const [providerId, provider] of Object.entries(migrated.providers)) {
-				if (!provider.apiKey || isLegacyMagpieEntry(provider)) continue;
+				if (!provider.apiKey || isManagedByMagpie(provider)) continue;
 				const externalSource = normalizeExternalApiKeySource(provider.apiKey);
 				if (externalSource) {
 					if (provider.apiKey !== externalSource || provider.credentialRef !== undefined) changed = true;
@@ -653,11 +652,10 @@ export class ModelSettingsService {
 }
 
 /**
- * 历史遗留的 source: "magpie" 条目:密钥原样留在文件里,不进钥匙串迁移。
- * 写入方已不存在,但已有用户的条目可能仍在用这把本机网关密钥;擅自挪走会让条目
- * 在用户不知情时失效。用户改 key 重新启用(转 "template")后自然走正常凭据路径。
+ * Magpie 写进来的服务商:密钥必须原样留在文件里。Magpie 以「它写的密钥还在」判断 Centfox 是否仍连接,
+ * 挪进钥匙串会让它认为被手改过;关闭时它还要按原值还原。这把密钥只在本机网关上有效。
  */
-function isLegacyMagpieEntry(provider: ProviderConfig): boolean {
+function isManagedByMagpie(provider: ProviderConfig): boolean {
 	return provider.source === "magpie";
 }
 

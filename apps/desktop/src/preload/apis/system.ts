@@ -216,6 +216,7 @@ export function createSystemApi(
 			copyApiKey: (providerId) => ipc.invoke("centfox:models:copy-api-key", providerId),
 			fetchRemote: () => ipc.invoke("centfox:models:fetch-remote"),
 			listPresets: () => ipc.invoke("centfox:models:list-presets"),
+			takeMagpieHandoverNotice: () => ipc.invoke("centfox:models:take-magpie-handover-notice"),
 			refreshPresetModels: (providerId, apiKey, baseUrl, savedProviderId) =>
 				ipc.invoke("centfox:models:refresh-preset-models", providerId, apiKey, baseUrl, savedProviderId),
 			testModel: (providerId, modelId) => ipc.invoke("centfox:models:test-model", providerId, modelId),
