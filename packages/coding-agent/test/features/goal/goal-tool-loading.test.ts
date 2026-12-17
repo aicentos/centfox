@@ -37,8 +37,9 @@ describe("goal tools stay loaded while a goal is active", () => {
 		const prepared = await composition.features[0]?.prepare({ signal });
 		if (!prepared) throw new Error("Expected goal feature");
 		disposals.push(() => prepared.dispose());
-		const provider = (await prepared.contribute({ signal })).modelCallProviders?.[0];
-		if (!provider) throw new Error("Expected goal model-call provider");
+		const goalProvider = (await prepared.contribute({ signal })).modelCallProviders?.[0];
+		if (!goalProvider) throw new Error("Expected goal model-call provider");
+		const provider = goalProvider;
 
 		/** One model call: the goal contributes, then disclosure partitions the eligible tools. */
 		async function modelCall() {
