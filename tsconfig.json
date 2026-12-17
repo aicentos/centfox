@@ -141,6 +141,7 @@
 			"@centfox/runtime-node/mcp": ["./packages/runtime-node/src/mcp/index.ts"],
 			"@centfox/runtime-node/host": ["./packages/runtime-node/src/host/index.ts"],
 			"@centfox/runtime-node/sandbox": ["./packages/runtime-node/src/sandbox/index.ts"],
+			"@centfox/runtime-node/working-copy": ["./packages/runtime-node/src/working-copy/index.ts"],
 			"@centfox/runtime-node/*": ["./packages/runtime-node/src/*"],
 			"@centfox/runtime-telemetry": ["./packages/runtime-telemetry/src/index.ts"],
 			"@centfox/runtime-telemetry/langfuse": ["./packages/runtime-telemetry/src/langfuse.ts"],

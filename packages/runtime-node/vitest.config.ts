@@ -10,6 +10,7 @@ export default defineConfig({
 			),
 			"@centfox/runtime-node/host": fileURLToPath(new URL("./src/host/index.ts", import.meta.url)),
 			"@centfox/runtime-node/sandbox": fileURLToPath(new URL("./src/sandbox/index.ts", import.meta.url)),
+			"@centfox/runtime-node/working-copy": fileURLToPath(new URL("./src/working-copy/index.ts", import.meta.url)),
 			"@centfox/runtime-node/coding": fileURLToPath(new URL("./src/coding/index.ts", import.meta.url)),
 			"@centfox/runtime-node/mcp": fileURLToPath(new URL("./src/mcp/index.ts", import.meta.url)),
 			"@centfox/runtime-node/conversation": fileURLToPath(
