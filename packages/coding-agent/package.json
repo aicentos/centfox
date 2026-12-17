@@ -152,7 +152,20 @@
 		"strip-ansi": "^7.1.0",
 		"typebox": "1.3.7",
 		"yaml": "^2.8.2",
-		"zod": "^4.4.3"
+		"zod": "^4.4.3",
+		"@centfox/action-rpc": "workspace:*",
+		"@centfox/agent-core": "workspace:*",
+		"@centfox/ai": "workspace:*",
+		"@centfox/ecosystem-adapter": "workspace:*",
+		"@centfox/runtime-core": "workspace:*",
+		"@centfox/runtime-mcp": "workspace:*",
+		"@centfox/runtime-node": "workspace:*",
+		"@centfox/runtime-knowledge": "workspace:*",
+		"@centfox/runtime-storage": "workspace:*",
+		"@centfox/runtime-subagents": "workspace:*",
+		"@centfox/runtime-swarm": "workspace:*",
+		"@centfox/runtime-telemetry": "workspace:*",
+		"@centfox/runtime-tools": "workspace:*"
 	},
 	"overrides": {
 		"rimraf": "6.1.2",
