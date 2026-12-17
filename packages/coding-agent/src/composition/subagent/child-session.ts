@@ -22,6 +22,7 @@ export interface CodingAgentSubagentChildSessionOptions extends CodingAgentChild
 	readonly initialTodos?: readonly string[];
 	readonly sessionRuntimeTools?: readonly CodingAgentRuntimeToolRegistration[];
 	readonly backgroundNotifications?: "continue" | "append";
+	readonly deniedToolNames?: readonly string[];
 }
 
 export interface CodingAgentSubagentChildCompositionRequest {
@@ -80,6 +81,13 @@ export interface CodingAgentChildSessionOpenRequest {
 	 * its notice and emits `background_settled`, and the child does not continue on its own.
 	 */
 	readonly backgroundNotifications?: "continue" | "append";
+	/** Tools the child never offers its model, on top of what its profile leaves out. */
+	readonly deniedToolNames?: readonly string[];
+	/**
+	 * Called once the child session is open; the returned function runs when the handle is disposed.
+	 * For callers that watch the session itself, such as a usage monitor.
+	 */
+	readonly onSessionOpened?: (session: RuntimeActiveSession) => (() => void) | undefined;
 	/**
 	 * Runs after the child composition is disposed (or when opening fails). Leave it out when the
 	 * caller owns the workspace: disposing the handle then never touches the working directory.
@@ -149,12 +157,14 @@ export async function openCodingAgentChildSession(
 				operation === "create" && resolvedProfile.todoPolicy.mode === "enabled" ? todo.initialItems : undefined,
 			sessionRuntimeTools,
 			...(request.backgroundNotifications ? { backgroundNotifications: request.backgroundNotifications } : {}),
+			...(request.deniedToolNames?.length ? { deniedToolNames: request.deniedToolNames } : {}),
 		};
 		const childSession =
 			operation === "create"
 				? await childComposition.createSession(childOptions)
 				: await childComposition.resumeSession(childOptions);
 		const childSessionFile = childSession.sessionPath;
+		const stopWatching = request.onSessionOpened?.(childSession);
 		return createCodingAgentSubagentChildHandle({
 			session: childSession,
 			sessionFile: childSessionFile,
@@ -165,6 +175,7 @@ export async function openCodingAgentChildSession(
 			onTodoItemsChanged:
 				resolvedProfile.todoPolicy.mode === "enabled" ? (items) => todo.onItemsChanged(items) : undefined,
 			disposeComposition: async () => {
+				stopWatching?.();
 				try {
 					await childComposition.dispose();
 				} finally {
