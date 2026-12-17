@@ -1,6 +1,6 @@
-import { useWorktreeRemoval } from "@domains/conversation/components/worktree-cleanup";
 import { formatFileSize as formatSize } from "@centfox-org/theme-ui/knowledge";
 import type { StorageSettingsViewProps, StorageTabView } from "@centfox-org/theme-ui/settings";
+import { useWorktreeRemoval } from "@domains/conversation/components/worktree-cleanup";
 import { useProjectActions } from "@domains/project/hooks/useProjects";
 import type { StorageCandidate, StorageScan } from "@preload/api";
 import { useModelOptions } from "@shared/components/ModelSelect";

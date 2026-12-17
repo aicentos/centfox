@@ -1,5 +1,5 @@
-import type { NewSessionHeroIdentity } from "@centfox-org/theme-ui";
 import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
+import type { NewSessionHeroIdentity } from "@centfox-org/theme-ui";
 import { useProjectActions } from "@domains/project/hooks/useProjects";
 import { decodeNewSessionCwd } from "@shared/app-shell/new-session-route";
 import { i18n } from "@shared/i18n";

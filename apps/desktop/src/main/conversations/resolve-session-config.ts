@@ -7,8 +7,8 @@ import type {
 	CodingAgentRuntimeToolRegistration,
 } from "@centfox/coding-agent/runtime";
 import type { SessionConfig } from "@centfox/runtime-core";
-import type { DesktopConfig } from "../config/desktop-config-store.js";
 import { WORKTREE_REMOVED_ERROR } from "../../shared/worktrees-ipc.js";
+import type { DesktopConfig } from "../config/desktop-config-store.js";
 import { allowProjectRoot, readDesktopConfig } from "../ipc/fs.js";
 import { resolveWorktreeSessionCwd } from "../worktrees/worktree-service.js";
 import { projectCwdForWorktreeSession } from "../worktrees/worktree-state.js";

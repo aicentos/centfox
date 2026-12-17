@@ -22,6 +22,7 @@ import { getAppLogger } from "../logger.js";
 import { WORKTREE_TRASH_MARK } from "../storage/storage-rules.js";
 import {
 	branchDirName,
+	CENTFOX_BRANCH_PREFIX,
 	decideApply,
 	isInside,
 	looksBinary,
@@ -40,7 +41,6 @@ import {
 	setupConfigHash,
 	suggestBranchName,
 	uniqueBranchName,
-	CENTFOX_BRANCH_PREFIX,
 	type WorktreeEntry,
 } from "./worktree-model.js";
 import {
