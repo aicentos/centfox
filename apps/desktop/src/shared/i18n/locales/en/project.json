@@ -142,7 +142,9 @@
 			"manage": "Manage tags…"
 		},
 		"createAutomation": "Create automation from this session",
-		"manageSessions": "Manage sessions"
+		"manageSessions": "Manage sessions",
+		"moveToWorktree": "Move to new worktree",
+		"moveToProject": "Move back to project directory"
 	},
 	"tagEditor": {
 		"createTitle": "New tag",
@@ -464,5 +466,15 @@
 	},
 	"sessionExport.menu": "Export session",
 	"sessionExport.done": "Exported {{count}} messages to {{path}}",
-	"sessionExport.failed": "Export failed: {{message}}"
+	"sessionExport.failed": "Export failed: {{message}}",
+	"spaces": {
+		"intro": {
+			"group": {},
+			"switch": {},
+			"resume": {},
+			"safe": {}
+		},
+		"icons": {},
+		"activity": {}
+	}
 }

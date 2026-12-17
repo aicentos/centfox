@@ -142,7 +142,9 @@
 			"manage": "管理标签…"
 		},
 		"createAutomation": "基于此会话创建自动化",
-		"manageSessions": "管理会话"
+		"manageSessions": "管理会话",
+		"moveToWorktree": "搬到新 worktree",
+		"moveToProject": "搬回项目目录"
 	},
 	"tagEditor": {
 		"createTitle": "新建标签",
@@ -488,5 +490,15 @@
 	},
 	"sessionExport.menu": "导出会话",
 	"sessionExport.done": "已导出 {{count}} 条消息到 {{path}}",
-	"sessionExport.failed": "导出失败：{{message}}"
+	"sessionExport.failed": "导出失败：{{message}}",
+	"spaces": {
+		"intro": {
+			"group": {},
+			"switch": {},
+			"resume": {},
+			"safe": {}
+		},
+		"icons": {},
+		"activity": {}
+	}
 }
