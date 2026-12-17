@@ -8,6 +8,7 @@ export default defineConfig({
 				new URL("./src/public-api/resources.ts", import.meta.url),
 			),
 			"@centfox/agent-core": fileURLToPath(new URL("../agent/src/index.ts", import.meta.url)),
+			"@centfox/ai/testing": fileURLToPath(new URL("../ai/src/testing/index.ts", import.meta.url)),
 			"@centfox/ai": fileURLToPath(new URL("../ai/src/index.ts", import.meta.url)),
 			"@centfox/ecosystem-adapter/hooks": fileURLToPath(
 				new URL("../ecosystem-adapter/src/hooks/index.ts", import.meta.url),
