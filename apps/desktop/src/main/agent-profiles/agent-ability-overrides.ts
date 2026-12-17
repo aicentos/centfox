@@ -1,4 +1,4 @@
-import type { AgentAbilitySelection } from "@centfox/agent-team";
+import type { AgentAbilitySelection } from "../../shared/agent-profiles.js";
 
 export interface PinnedAbilityContext {
 	/** Blueprint 强制随该专家激活的插件。 */

@@ -4,6 +4,7 @@ import "./telemetry.js";
 import type { DesktopApi } from "./api.js";
 import { createAbilitiesApi } from "./apis/abilities.js";
 import { createActionApprovalApi } from "./apis/action-approval.js";
+import { createAgentProfilesApi } from "./apis/agent-profiles.js";
 import { createAgentTeamRetirementApi } from "./apis/agent-team-retirement.js";
 import { createAgentTeamsApi } from "./apis/agent-teams.js";
 import { createAppIconApi } from "./apis/app-icon.js";
@@ -53,6 +54,7 @@ const rawApi: Omit<DesktopApi, "hostAccess"> = {
 	...createMessageAnnotationsApi(ipcRenderer),
 	...createAbilitiesApi(ipcRenderer),
 	...createMarkdownApi(ipcRenderer),
+	...createAgentProfilesApi(ipcRenderer),
 	...createAgentTeamsApi(ipcRenderer),
 	...createAgentTeamRetirementApi(ipcRenderer),
 	...createActionApprovalApi(ipcRenderer),
