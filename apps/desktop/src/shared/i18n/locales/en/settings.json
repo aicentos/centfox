@@ -1664,8 +1664,12 @@
 	"defaultModelSection": {
 		"description": "Used for new sessions, scheduled tasks, and anywhere else no model is specified.",
 		"rowTitle": "Default model",
-		"rowDescription": "Used when you have not picked a model; a model chosen in the input bar takes precedence.",
+		"rowDescription": "Set a model for new chats or follow the current chat. You can still pick a different model in the composer.",
 		"unset": "Not set",
+		"followSession": "Follow current chat",
+		"followingModel": "Following the chat model ({{model}})",
+		"fallback": "{{unavailable}} is no longer available. New chats will use {{model}}.",
+		"noFallback": "{{unavailable}} is no longer available. Add or enable a model to continue.",
 		"providerStatus": "Provider: {{provider}} · {{model}}, available",
 		"unavailable": {
 			"provider-disabled": "Default model {{model}} belongs to {{provider}}, which is disabled.",

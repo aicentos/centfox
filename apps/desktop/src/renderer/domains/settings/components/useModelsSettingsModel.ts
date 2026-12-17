@@ -1,7 +1,6 @@
 import type { FetchedProviderModel, ModelsConfigData, ModelsDiagnosticsSnapshot } from "@preload/api.js";
 import { waitForCommittedPaint } from "@shared/lib/committed-paint";
 import { localModelsConfigAtom, modelCatalog } from "@shared/store/model-catalog";
-import { writeSelectedModel } from "@shared/store/selected-model-storage";
 import { showToast } from "@shared/store/toast-atoms";
 import { useAtomValue } from "jotai";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -274,7 +273,11 @@ export function useModelsSettingsModel(): ModelsSettingsModel {
 				...providerData,
 			};
 
-			await saveConfig({ ...config, providers: newProviders });
+			const prefix = `${oldName}/`;
+			const defaultModel = config.defaultModel?.startsWith(prefix)
+				? `${nextName}/${config.defaultModel.slice(prefix.length)}`
+				: config.defaultModel;
+			await saveConfig({ ...config, defaultModel, providers: newProviders });
 			setEditingProvider(null);
 			setProviderForm({ ...emptyProvider });
 			if (oldName !== nextName) {
@@ -433,9 +436,7 @@ export function useModelsSettingsModel(): ModelsSettingsModel {
 			const next = modelKey ?? undefined;
 			if (config.defaultModel === next) return;
 			await saveConfig({ ...config, defaultModel: next });
-			// 新会话优先读本地记住的选择：设了默认就同步，清空默认就一并删掉。
-			// 只改 `config.defaultModel` 的话，设置页显示「未设置」、新会话却仍按记忆的模型发消息。
-			writeSelectedModel(next);
+			// 固定默认与上次使用是不同的选择。切回跟随模式时保留后者。
 			recordSettingsUsage({ tab: "models", action: next ? "selected" : "reset", target: "default-model" });
 		},
 		[config, saveConfig],

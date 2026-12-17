@@ -131,14 +131,12 @@ export function useModelOptions(): UseModelOptionsResult {
 		[config, remoteProviders],
 	);
 
-	// 默认模型所属服务商被暂停时不再算默认，否则新会话会挑一个已经关掉的提供方。
-	const defaultKey = (() => {
-		const key = config?.defaultModel;
-		if (!key) return undefined;
-		const providerId = key.slice(0, Math.max(0, key.indexOf("/")));
-		const provider = providerId ? config?.providers[providerId] : undefined;
-		return provider?.disabled ? undefined : key;
-	})();
+	// 默认模型只在当前目录可选时才允许被自动应用；所属服务商被暂停时也不再算默认，
+	// 否则新会话会挑一个已经关掉的提供方。
+	const defaultModel = config?.defaultModel;
+	const defaultProviderId = defaultModel ? defaultModel.slice(0, Math.max(0, defaultModel.indexOf("/"))) : "";
+	const defaultProvider = defaultProviderId ? config?.providers[defaultProviderId] : undefined;
+	const defaultKey = defaultProvider?.disabled ? undefined : options.find(({ key }) => key === defaultModel)?.key;
 
 	return { options, grouped, defaultKey, iconFor, labelFor };
 }

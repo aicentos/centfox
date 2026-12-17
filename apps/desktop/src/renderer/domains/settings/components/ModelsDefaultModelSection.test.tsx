@@ -75,7 +75,7 @@ describe("默认模型选择器", () => {
 		render(<ModelsDefaultModelSection model={model({ onChangeDefaultModel })} />);
 
 		expect(screen.getByTestId("value").textContent).toBe("null");
-		await userEvent.click(screen.getByRole("button", { name: "defaultModelSection.unset" }));
+		await userEvent.click(screen.getByRole("button", { name: "defaultModelSection.followSession" }));
 		expect(onChangeDefaultModel).toHaveBeenCalledWith(null);
 	}, 20_000);
 
