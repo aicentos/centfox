@@ -384,10 +384,11 @@ export function useSessionOpener(): SessionOpenerController {
 			});
 			// 分叉等新落盘会话在 session.create 完成前尚未进入侧边栏列表；远程项目的 session.create
 			// 需要走远端 SSH 资源扫描，不能等到它返回才读本机列表，否则侧边栏长时间无条目也无选中反馈。
+			let preOpenRefresh: Promise<void> | undefined;
 			if (sessionPath !== undefined) {
 				const listed = getDefaultStore().get(sessionsMapAtom).get(requestedBucketCwd) ?? [];
 				if (!listed.some((s) => s.path === sessionPath)) {
-					void loadSessions(requestedBucketCwd).catch((err) => {
+					preOpenRefresh = loadSessions(requestedBucketCwd).catch((err) => {
 						console.warn("[useSessionManager] pre-open session list refresh failed", err);
 					});
 				}
@@ -772,30 +773,36 @@ export function useSessionOpener(): SessionOpenerController {
 				cachedKey !== undefined &&
 				(getDefaultStore().get(sessionsMapAtom).get(bucketCwd) ?? []).some((item) => item.path === cachedKey);
 			if (!alreadyListed) {
-				void loadSessions(bucketCwd)
-					.then(() => {
-						// 乐观兜底：fork 刚写出的文件若 list 未收录，再插入一次（已有则不动，避免改 modifiedAt 排序）。
-						if (!cachedKey) return;
-						const listed = getDefaultStore().get(sessionsMapAtom).get(bucketCwd) ?? [];
-						if (listed.some((s) => s.path === cachedKey)) return;
-						const firstUser = getDefaultStore()
-							.get(chatMessagesAtom)
-							.find((message) => message.kind === "user");
-						const firstMessage =
-							(firstUser?.text ?? "").trim().slice(0, 80) || i18n.t("chat:session.emptyMessageLabel");
-						ensureLocalSession(bucketCwd, {
-							id: sessionId,
-							path: cachedKey,
-							cwd: effectiveCwd,
-							firstMessage,
-							modifiedAt: Date.now(),
-							parentSessionPath,
-							parentEntryId,
-						});
-					})
-					.catch((err) => {
-						console.warn("[useSessionManager] background session list refresh failed", err);
+				const ensureListed = () => {
+					// 乐观兜底：fork 刚写出的文件若 list 未收录，再插入一次（已有则不动，避免改 modifiedAt 排序）。
+					if (!cachedKey) return;
+					const listed = getDefaultStore().get(sessionsMapAtom).get(bucketCwd) ?? [];
+					if (listed.some((s) => s.path === cachedKey)) return;
+					const firstUser = getDefaultStore()
+						.get(chatMessagesAtom)
+						.find((message) => message.kind === "user");
+					const firstMessage =
+						(firstUser?.text ?? "").trim().slice(0, 80) || i18n.t("chat:session.emptyMessageLabel");
+					ensureLocalSession(bucketCwd, {
+						id: sessionId,
+						path: cachedKey,
+						cwd: effectiveCwd,
+						firstMessage,
+						modifiedAt: Date.now(),
+						parentSessionPath,
+						parentEntryId,
 					});
+				};
+				if (preOpenRefresh && requestedBucketCwd === bucketCwd) {
+					// 打开前已刷新过同一 bucket，不再重扫；等它落定后只做乐观兜底插入。
+					void preOpenRefresh.then(ensureListed);
+				} else {
+					void loadSessions(bucketCwd)
+						.then(ensureListed)
+						.catch((err) => {
+							console.warn("[useSessionManager] background session list refresh failed", err);
+						});
+				}
 			}
 		},
 		[
