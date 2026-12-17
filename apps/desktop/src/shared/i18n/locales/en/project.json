@@ -75,9 +75,6 @@
 			"deleteBatchTitle": "Delete batch project",
 			"deleteBatchMessage": "Delete batch project \"{{name}}\"? This cannot be undone.",
 			"deleteConfirm": "Delete",
-			"removeTitle": "Remove from list",
-			"removeMessage": "Remove \"{{name}}\" from the project list? This will not delete files on disk.",
-			"removeConfirm": "Remove",
 			"clearConversationTitle": "Clear sessions",
 			"clearConversationMessage": "This will delete {{count}} conversation session(s) under Chat while keeping artifacts. Claw sessions are not affected. This cannot be undone.",
 			"clearClawTitle": "Clear Claw records",
@@ -232,14 +229,6 @@
 			"newSession": "New session here",
 			"more": "More actions",
 			"remove": "Remove worktree",
-			"removeTitle": "Remove the worktree for {{branch}}?",
-			"removeMessage": "This deletes {{path}}. A branch Centfox created goes too if it has no new commits; branches with commits stay.",
-			"removeDirty": "{{count}} files have uncommitted changes, which will be lost.",
-			"removeSessions": "{{count}} sessions run in this worktree and won't open after it is removed.",
-			"removeConfirm": "Remove",
-			"removeFailed": "Couldn't remove the worktree",
-			"removed": "Worktree removed",
-			"removedWithBranch": "Removed the worktree and branch {{branch}}",
 			"created": "Created worktree {{branch}}"
 		}
 	},
@@ -410,7 +399,6 @@
 		"editorDescription": "Choose a name and icon for this workspace.",
 		"siblingProjectsDescription": "Sessions in this space know which other projects share it and can read their files without asking each time; changes still need your approval. Turning this off stops that, but doesn't isolate projects. SSH remote projects aren't included.",
 		"remove": "Remove workspace",
-		"removeTitle": "Remove {{name}}?",
 		"removeDescription": "Removing only the workspace moves its projects and conversations back to the main workspace.",
 		"icons": {
 			"folder": "Folder",

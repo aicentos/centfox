@@ -75,9 +75,6 @@
 			"deleteBatchTitle": "删除批量项目",
 			"deleteBatchMessage": "确定要删除批量项目「{{name}}」吗？此操作不可撤回。",
 			"deleteConfirm": "删除",
-			"removeTitle": "从列表中移除",
-			"removeMessage": "确定要将「{{name}}」从项目列表中移除吗？此操作不会删除磁盘上的文件。",
-			"removeConfirm": "移除",
 			"clearConversationTitle": "清空会话",
 			"clearConversationMessage": "将删除「对话」项目下 {{count}} 个会话（保留产物，Claw 会话不受影响），此操作不可恢复。",
 			"clearClawTitle": "清空 Claw 记录",
@@ -210,14 +207,6 @@
 			"newSession": "在这里开新会话",
 			"more": "更多操作",
 			"remove": "删除 worktree",
-			"removeTitle": "删除 {{branch}} 的 worktree？",
-			"removeMessage": "会删除目录 {{path}}。Centfox 建的分支如果没有新提交会一起删除，有提交的保留。",
-			"removeDirty": "其中 {{count}} 个文件的改动还没提交，会一起丢失。",
-			"removeSessions": "有 {{count}} 个会话在这个 worktree 里运行，删除后这些会话打不开。",
-			"removeConfirm": "删除",
-			"removeFailed": "删除 worktree 失败",
-			"removed": "已删除 worktree",
-			"removedWithBranch": "已删除 worktree 和分支 {{branch}}",
 			"created": "已创建 worktree {{branch}}"
 		},
 		"context": {
@@ -434,7 +423,6 @@
 		"editorDescription": "为工作空间选择名称和图标。",
 		"siblingProjectsDescription": "这个空间里的会话会知道同空间还有哪些项目，读取其中的文件不再逐次确认，修改仍需你同意。关闭后不再告知，但这不是隔离。SSH 远程项目不在此列。",
 		"remove": "移除工作空间",
-		"removeTitle": "移除「{{name}}」？",
 		"removeDescription": "仅移除工作空间时，其中的项目和对话会移回主工作空间。",
 		"icons": {
 			"folder": "文件夹",
