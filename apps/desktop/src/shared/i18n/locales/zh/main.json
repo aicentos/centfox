@@ -125,5 +125,9 @@
 	},
 	"runtime": {
 		"noAvailableModel": "当前没有可用的模型。请先在设置里添加模型，再重试。"
+	},
+	"dialog": {
+		"selectFiles": "选择文件",
+		"selectFile": "选择文件"
 	}
 }

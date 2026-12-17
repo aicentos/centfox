@@ -45,6 +45,7 @@ export function createSystemApi(
 			selectFiles: (defaultPath) => ipc.invoke("centfox:dialog:select-files", defaultPath),
 			openFileContents: (options) => ipc.invoke("centfox:dialog:open-file-contents", options),
 			saveHtml: (defaultFileName, content) => ipc.invoke("centfox:dialog:save-html", defaultFileName, content),
+			selectFile: (options) => ipc.invoke("centfox:dialog:select-file", options),
 			saveData: (defaultFileName, content, encoding, options) =>
 				ipc.invoke("centfox:dialog:save-data", defaultFileName, content, encoding, options),
 			saveCopy: (sourcePath, options) => ipc.invoke("centfox:dialog:save-copy", sourcePath, options),

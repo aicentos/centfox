@@ -3,6 +3,7 @@ import type { SshHostInput } from "@centfox/ssh-transport";
 import { ipcMain } from "electron";
 import { getDesktopCredentialVault } from "../credentials/desktop-credential-vault.js";
 import { getAppLogger } from "../logger.js";
+import { inspectIdentityFile } from "../ssh/identity-file.js";
 import { getSshPortForwardService } from "../ssh/port-forward-service.js";
 import { probeSshHost } from "../ssh/ssh-host-probe.js";
 import { SshHostRebindError } from "../ssh/ssh-host-service.js";
@@ -27,6 +28,7 @@ const CHANNELS = {
 	OPEN_FORWARD: "centfox:ssh:open-port-forward",
 	CLOSE_FORWARD: "centfox:ssh:close-port-forward",
 	TERMINATE_PROCESS: "centfox:ssh:terminate-process",
+	INSPECT_IDENTITY_FILE: "centfox:ssh:inspect-identity-file",
 } as const;
 
 function asString(value: unknown): string {
@@ -166,6 +168,10 @@ export function registerSshIpc(): () => void {
 		const scope = asString(hostId);
 		return getSshPortForwardService().list(scope === "" ? undefined : scope);
 	});
+
+	// 表单填写或从文件选择器选中私钥后，立刻告诉用户这份路径能不能用、权限是否过宽。
+	// 只做检查，不阻止保存：ssh-agent 与 ssh config 仍可能提供可用身份，保存本身是用户的决定。
+	ipcMain.handle(CHANNELS.INSPECT_IDENTITY_FILE, (_event, path: unknown) => inspectIdentityFile(asString(path)));
 
 	ipcMain.handle(CHANNELS.OPEN_FORWARD, (_event, input: unknown) => {
 		const raw = (input ?? {}) as Record<string, unknown>;

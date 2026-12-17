@@ -125,5 +125,9 @@
 	},
 	"runtime": {
 		"noAvailableModel": "No model is available. Add a model in Settings, then try again."
+	},
+	"dialog": {
+		"selectFiles": "Select Files",
+		"selectFile": "Select File"
 	}
 }
