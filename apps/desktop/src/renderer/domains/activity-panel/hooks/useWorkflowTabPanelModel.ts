@@ -12,10 +12,9 @@ import {
 	workflowDisplayName,
 } from "@shared/store/atoms";
 import { useAtom, useAtomValue } from "jotai";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { fullHistoryToChat } from "../../conversation/services/chat-service";
-import { applyViewerHistoryDelta } from "../../conversation/services/viewer-history-delta";
+import { useSessionHistoryViewer } from "../../conversation/hooks/useSessionHistoryViewer";
 import { useActivityRuntimeIds } from "../registry/context";
 import { collectRuntimeScoped } from "../services/runtime-scope";
 
@@ -35,7 +34,6 @@ export function useWorkflowTabPanelModel(): WorkflowTabPanelModel {
 	const runtimeIds = useActivityRuntimeIds();
 	const subagentsMap = useAtomValue(subagentsBySessionAtom);
 	const [selectedId, setSelectedId] = useAtom(selectedWorkflowIdAtom);
-	const [messages, setMessages] = useState<ChatConversationItem[]>([]);
 
 	// Workspaces that aggregate several runtimes (Team) need each workflow's owning
 	// runtime to route the interrupt back to the member that spawned it.
@@ -80,34 +78,9 @@ export function useWorkflowTabPanelModel(): WorkflowTabPanelModel {
 		[workflows, selected?.id, t],
 	);
 
-	// Read-only live transcript: reuse the no-lock session viewer channel on the
-	// child's own jsonl (fs-watch pushes fresh snapshots while the child runs).
-	const sessionFile = selected?.sessionFile;
-	useEffect(() => {
-		setMessages([]);
-		if (!sessionFile) return;
-		let cancelled = false;
-		let unsubscribe: (() => void) | undefined;
-
-		(async () => {
-			try {
-				const initial = await window.centfox.session.openViewer(sessionFile);
-				if (cancelled) return;
-				setMessages(fullHistoryToChat(initial.history));
-				unsubscribe = await window.centfox.session.subscribeViewer(sessionFile, (delta) => {
-					setMessages((prev) => applyViewerHistoryDelta(prev, delta));
-				});
-				if (cancelled) unsubscribe?.();
-			} catch {
-				// Child file may not exist yet (queued / just spawning); keep empty state.
-			}
-		})();
-
-		return () => {
-			cancelled = true;
-			unsubscribe?.();
-		};
-	}, [sessionFile]);
+	// Read-only live transcript of the child's own jsonl; the child file may not exist
+	// yet (queued / just spawning), which leaves the transcript empty.
+	const { messages } = useSessionHistoryViewer(selected?.sessionFile);
 
 	const onSelect = useCallback((id: string) => setSelectedId(id), [setSelectedId]);
 	const onStop = useCallback(

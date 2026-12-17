@@ -1,5 +1,5 @@
-﻿import { randomUUID } from "node:crypto";
-import { type Dirent, type FSWatcher, watch } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { type Dirent, watch } from "node:fs";
 import { mkdir, readdir, rm } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
 import type {
@@ -77,12 +77,11 @@ import { getDesktopPlanReviewBroker } from "../conversations/plan-review-broker.
 import { parsePromptRequest } from "../conversations/prompt-request-schema.js";
 import type { DesktopCodingAgentSessionConfig } from "../conversations/resolve-session-config.js";
 import { getDesktopSandboxAuthorizationBroker } from "../conversations/sandbox-authorization-broker.js";
+import { openSessionHistoryViewer, type SessionHistoryViewer } from "../conversations/session-history-viewer.js";
 import { isConversationSubCwd, readSessionCwdFromHeader } from "../conversations/session-paths.js";
 import { listRuntimeSessionProjects, listSessionHistory } from "../conversations/session-query-service.js";
 import { slimSessionEventForIpc } from "../conversations/slim-session-event-for-ipc.js";
 import { getDesktopUserQuestionBroker } from "../conversations/user-question-broker.js";
-import { createViewerChangeGate } from "../conversations/viewer-change-gate";
-import { createEmitCoalescer } from "../conversations/viewer-emit-coalescer";
 import { type DebugRequestData, writeDebugRequest } from "../debug-writer.js";
 import { getAppLogger } from "../logger.js";
 import { getDesktopMcpAppRegistry } from "../mcp/mcp-app-runtime.js";
@@ -300,7 +299,6 @@ const CHANNELS = {
  * 最小间隔决定「最多多频地重投影一次」——4 MB 会话单次投影约 190 ms，别让它连着跑。
  */
 const VIEWER_DEBOUNCE_MS = 200;
-const VIEWER_MIN_INTERVAL_MS = 400;
 
 /**
  * 成片阻塞时抓一段 CPU 采样。窗口要盖住至少两次阻塞，否则采到的全是「等下一次定时器」的空转。
@@ -1978,16 +1976,9 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 	webContents.on("render-process-gone", onRenderGone);
 
 	// ----- read-only viewer (no lock) -----------------------------------
-	// Tracks live fs watchers per subscription id so the renderer can
-	// open/close many concurrent viewers (e.g. preview hover) without
-	// leaking watchers.
-	interface ViewerSub {
-		watcher: FSWatcher;
-		path: string;
-		/** 取消挂起的合并定时器；不调用的话订阅释放后还会再读一次文件。 */
-		dispose: () => void;
-	}
-	const viewerSubs = new Map<string, ViewerSub>();
+	// One viewer per subscription id so the renderer can open/close many concurrent
+	// viewers (e.g. several workflow transcripts) without leaking watchers.
+	const viewerSubs = new Map<string, SessionHistoryViewer>();
 	let viewerSeq = 0;
 
 	ipcMain.handle(CHANNELS.VIEWER_OPEN, async (_event, path: unknown) => {
@@ -2017,70 +2008,24 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 
 	ipcMain.handle(CHANNELS.VIEWER_SUBSCRIBE, async (_event, path: unknown) => {
 		assertNonEmptyString(path, "path");
-		const abs = resolve(path);
 		viewerSeq += 1;
 		const subscriptionId = `viewer-${viewerSeq}`;
-		// 流式输出期间每一段文本都会追写一次文件；每次都整份重读 + 重投影会把主线程
-		// 持续占住（4 MB 会话约 190 ms/次），而这条通道只是「看一眼历史」。
-		// 合并策略见 emit-coalescer：窗口内多次变更只投影一次，且最后一次一定会补发。
-		// 读历史走异步入口：同步版会在主线程上把整份文件读入、解析、投影
-		// （4 MB 约 190 ms，20 MB 上秒级）。流式输出期间文件每几百毫秒变一次，
-		// 同步读等于持续把主线程按住——用户看到的就是整个应用转圈/无响应。
-		let reading = false;
-		// 上一次推出去的游标：之后只推新增条目。整份历史过 IPC 是一次按体积线性增长的
-		// 结构化克隆（实测 76 MB 会话单次序列化 460–690 ms），而驱动这次推送的往往只是
-		// 尾部追加的一条消息。主进程算不出增量时（改写/变短/游标失效）自动回 full。
-		let sentCursor: HistoryCursor | null = null;
-		// 文件没变就不重读、不推送：fs.watch 会为一次写入报多个事件，而每推一次都要
-		// 把整份历史结构化克隆过 IPC。
-		const changed = createViewerChangeGate(abs);
-		const coalescer = createEmitCoalescer({
+		const viewer = await openSessionHistoryViewer(resolve(path), {
 			debounceMs: VIEWER_DEBOUNCE_MS,
-			minIntervalMs: VIEWER_MIN_INTERVAL_MS,
-			emit: () => {
-				if (webContents.isDestroyed() || reading || !changed.hasChanged()) return;
-				reading = true;
-				loopLagProbe.tag("viewer-history-read");
-				void getRuntime().readSessionHistoryFromFile(abs)
-					.then((snapshot) => {
-						if (webContents.isDestroyed()) return;
-						const delta = historyDelta(snapshot.history, sentCursor);
-						if (delta.mode === "unchanged") {
-							changed.commit();
-							return;
-						}
-						sentCursor = { length: delta.length, anchorEntryId: delta.anchorEntryId };
-						// 先记账再发：只有读取成功的那个版本才算「已推送」。
-						changed.commit();
-						webContents.send(CHANNELS.VIEWER_EVENT, subscriptionId, delta);
-					})
-					.catch(() => {
-						// 文件可能正好被删除或替换；下一次变更会再来一次。
-					})
-					.finally(() => {
-						reading = false;
-					});
+			read: (sessionPath) => getRuntime().readSessionHistoryFromFile(sessionPath),
+			watch: (sessionPath, onChange) => watch(sessionPath, { persistent: false }, onChange),
+			send: (patch) => {
+				if (!webContents.isDestroyed()) webContents.send(CHANNELS.VIEWER_EVENT, subscriptionId, patch);
 			},
 		});
-		const watcher = watch(abs, { persistent: false }, () => {
-			coalescer.schedule();
-		});
-		viewerSubs.set(subscriptionId, { watcher, path: abs, dispose: () => coalescer.dispose() });
-		return { subscriptionId };
+		viewerSubs.set(subscriptionId, viewer);
+		return { subscriptionId, initial: viewer.initial };
 	});
 
 	ipcMain.handle(CHANNELS.VIEWER_UNSUBSCRIBE, (_event, subscriptionId: unknown) => {
 		if (typeof subscriptionId !== "string") return;
-		const sub = viewerSubs.get(subscriptionId);
-		if (sub) {
-			sub.dispose();
-			try {
-				sub.watcher.close();
-			} catch {
-				// already closed
-			}
-			viewerSubs.delete(subscriptionId);
-		}
+		viewerSubs.get(subscriptionId)?.close();
+		viewerSubs.delete(subscriptionId);
 	});
 
 	return {
@@ -2098,13 +2043,7 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 			loopLagReporter.dispose();
 			ipcMain.removeHandler(CHANNELS.VIEWER_OPEN_TAIL);
 			pluginToolRendererHost.dispose();
-			for (const sub of viewerSubs.values()) {
-				try {
-					sub.watcher.close();
-				} catch {
-					// ignore
-				}
-			}
+			for (const viewer of viewerSubs.values()) viewer.close();
 			viewerSubs.clear();
 			unsubscribeRunning?.();
 			unsubscribeTeamRunning();

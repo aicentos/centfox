@@ -8,10 +8,9 @@ import {
 } from "@shared/store/atoms";
 import { useParams } from "@tanstack/react-router";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { fullHistoryToChat } from "../services/chat-service";
-import { applyViewerHistoryDelta } from "../services/viewer-history-delta";
+import { useSessionHistoryViewer } from "./useSessionHistoryViewer";
 
 /**
  * 判断 filePath 是否位于 dir 目录之下，分隔符无关（Windows 上 session path 用反斜杠、
@@ -47,8 +46,7 @@ export function useSessionViewerPageModel(): SessionViewerPageModel {
 	const encodedPath = params.path as string | undefined;
 	const path = encodedPath ? decodeURIComponent(encodedPath) : "";
 
-	const [messages, setMessages] = useState<ChatConversationItem[]>([]);
-	const [error, setError] = useState<string | null>(null);
+	const { messages, error } = useSessionHistoryViewer(path || undefined);
 	const [exporting, setExporting] = useState(false);
 	const imCwd = useAtomValue(defaultImConversationCwdAtom);
 	const kbCwd = useAtomValue(knowledgeProcessingCwdAtom);
@@ -74,35 +72,9 @@ export function useSessionViewerPageModel(): SessionViewerPageModel {
 		setPanelOpen((o) => !o);
 	}, [inlinePreviewActive, closeInlinePreview, setPanelOpen]);
 
-	useEffect(() => {
-		if (!path) return;
-		let cancelled = false;
-		let unsubscribe: (() => void) | undefined;
-
-		(async () => {
-			try {
-				const initial = await window.centfox.session.openViewer(path);
-				if (cancelled) return;
-				setMessages(fullHistoryToChat(initial.history));
-
-				unsubscribe = await window.centfox.session.subscribeViewer(path, (delta) => {
-					setMessages((prev) => applyViewerHistoryDelta(prev, delta));
-				});
-				if (cancelled) unsubscribe?.();
-			} catch (err) {
-				if (!cancelled) setError((err as Error).message);
-			}
-		})();
-
-		return () => {
-			cancelled = true;
-			unsubscribe?.();
-		};
-	}, [path]);
-
 	return {
 		path,
-		error,
+		error: error ?? null,
 		messages,
 		exporting,
 		exportTitle,

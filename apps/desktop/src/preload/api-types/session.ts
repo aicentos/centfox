@@ -28,6 +28,7 @@ import type {
 	SessionStateSnapshot,
 	SettingsPatch,
 } from "@centfox/runtime-core";
+import type { HistoryPatch } from "@centfox/runtime-core/conversation";
 import type { HistoryCursor, HistoryDelta } from "../../shared/history-delta.js";
 import type { DesktopMcpAppResourceRead, DesktopMcpAppSurface, DesktopMcpAppToolCall } from "../../shared/mcp-app.js";
 import type {
@@ -375,14 +376,13 @@ export interface DesktopSessionApi {
 	 */
 	openViewerTail(path: string, tailBytes?: number): Promise<{ history: HistoryEntry[]; truncated: boolean }>;
 	/**
-	 * Subscribe to live updates for a viewer-mode session. Handler fires
-	 * whenever the underlying .jsonl is written, carrying only the entries
-	 * appended since the previous push (`mode: "delta"`); `mode: "full"`
-	 * means the caller must replace what it has (rewrite, truncation, or a
-	 * cursor the main process could not honour). Returns an unsubscribe
-	 * function — caller MUST call it on unmount to release the fs.watch.
+	 * Subscribe to live updates for a viewer-mode session. The handler first
+	 * receives the whole history (`start` 0), then only what changed each time
+	 * the underlying .jsonl is written: keep the first `start` entries and
+	 * replace the rest with `entries`. Returns an unsubscribe function — caller
+	 * MUST call it on unmount to release the fs.watch.
 	 */
-	subscribeViewer(path: string, handler: (delta: HistoryDelta) => void): Promise<() => void>;
+	subscribeViewer(path: string, handler: (patch: HistoryPatch) => void): Promise<() => void>;
 	/** 扫描本机 Claude Code / Codex 会话（只读），返回可导入列表。 */
 	scanExternalSessions(): Promise<ExternalSessionMeta[]>;
 	previewExternalSession(
