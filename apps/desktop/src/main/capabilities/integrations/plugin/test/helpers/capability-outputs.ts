@@ -190,7 +190,7 @@ function domainOutput(capabilityId: CapabilityId): unknown {
 		capabilityId === DOMAIN_AGENT_SETTINGS_CAPABILITIES.GET_EXPERIMENTAL.id ||
 		capabilityId === DOMAIN_AGENT_SETTINGS_CAPABILITIES.SET_EXPERIMENTAL.id
 	) {
-		return { centfoxCli: true, promptPrediction: false, agentSkills: true };
+		return { centfoxCli: true, promptPrediction: false, agentSkills: true, swarm: false };
 	}
 	if (capabilityId === DOMAIN_GENERAL_SETTINGS_CAPABILITIES.GET.id) {
 		return {

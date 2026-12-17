@@ -51,6 +51,7 @@ function normalizeAgentExperimentalSettings(value: unknown): AgentExperimentalSe
 		centfoxCli: settings.centfoxCli ?? true,
 		promptPrediction: settings.promptPrediction ?? false,
 		agentSkills: settings.agentSkills ?? true,
+		swarm: settings.swarm ?? false,
 	};
 }
 

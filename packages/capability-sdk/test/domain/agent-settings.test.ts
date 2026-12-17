@@ -20,12 +20,14 @@ describe("agent settings domain capabilities", () => {
 				centfoxCli: true,
 				promptPrediction: false,
 				agentSkills: true,
+				swarm: false,
 				ignored: true,
 			}),
-		).toEqual({ centfoxCli: true, promptPrediction: false, agentSkills: true });
+		).toEqual({ centfoxCli: true, promptPrediction: false, agentSkills: true, swarm: false });
 		expect(DOMAIN_AGENT_SETTINGS_CAPABILITIES.SET_EXPERIMENTAL.parseInput({ promptPrediction: true })).toEqual({
 			promptPrediction: true,
 		});
+		expect(DOMAIN_AGENT_SETTINGS_CAPABILITIES.SET_EXPERIMENTAL.parseInput({ swarm: true })).toEqual({ swarm: true });
 		expect(() => DOMAIN_AGENT_SETTINGS_CAPABILITIES.SET_EXPERIMENTAL.parseInput({})).toThrowError(
 			expect.objectContaining({ code: CAPABILITY_ERROR_CODES.INVALID_INPUT }),
 		);
@@ -84,7 +86,7 @@ describe("agent settings domain capabilities", () => {
 		expect(DOMAIN_AGENT_SETTINGS_CAPABILITY_CATALOG[0]?.outputSchema).toMatchObject({
 			type: "object",
 			additionalProperties: false,
-			required: ["centfoxCli", "promptPrediction", "agentSkills"],
+			required: ["centfoxCli", "promptPrediction", "agentSkills", "swarm"],
 		});
 		expect(DOMAIN_AGENT_SETTINGS_CAPABILITY_CATALOG[1]?.inputSchema).toMatchObject({
 			type: "object",

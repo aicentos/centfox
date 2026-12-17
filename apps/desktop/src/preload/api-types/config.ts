@@ -3,6 +3,7 @@ import type {
 	DesktopSessionAssistancePatch,
 	DesktopSessionAssistancePreferences,
 } from "../../shared/session-assistance-preferences.js";
+import type { SwarmSettings } from "../../shared/swarm-settings.js";
 import type { WorktreeCleanupSettings } from "../../shared/worktrees-ipc.js";
 import type { ProjectEntry } from "./shared.js";
 
@@ -97,7 +98,11 @@ export interface DesktopConfigData {
 		 * 关掉等于全量下发（旧行为）。
 		 */
 		deferredTools?: boolean;
+		/** Centfox Swarm 开关。缺省关；只对之后新建的会话生效。 */
+		swarm?: boolean;
 	};
+	/** 蜂群的上限、花费暂停线与危险参数；主进程读出时已归一化。 */
+	swarm?: SwarmSettings;
 	/** 图片生成 Provider 偏好；空值表示自动选择。 */
 	imageGeneration?: {
 		textToImageProviderId?: string | null;
@@ -179,9 +184,11 @@ export interface DesktopConfigData {
 	proxy?: DesktopProxyConfigData;
 }
 
-/** `config.set` 的补丁形态：proxy 与 sessionAssistance 走补丁语义，其余字段整体覆盖。 */
-export type DesktopConfigPatchData = Partial<Omit<DesktopConfigData, "proxy" | "sessionAssistance">> & {
+/** `config.set` 的补丁形态；辅助任务可按组更新或清除。 */
+export type DesktopConfigPatchData = Partial<Omit<DesktopConfigData, "proxy" | "sessionAssistance" | "swarm">> & {
 	proxy?: DesktopProxyConfigPatchData;
+	/** 按字段合并；`costPauseLimit: null` 关闭花费暂停线。 */
+	swarm?: Partial<SwarmSettings>;
 	sessionAssistance?: DesktopSessionAssistancePatch;
 };
 

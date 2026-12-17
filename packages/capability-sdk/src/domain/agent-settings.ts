@@ -10,6 +10,7 @@ const agentExperimentalSettingsType = Type.Object(
 		centfoxCli: Type.Boolean(),
 		promptPrediction: Type.Boolean(),
 		agentSkills: Type.Boolean(),
+		swarm: Type.Boolean(),
 	},
 	{ additionalProperties: false },
 );
@@ -19,6 +20,7 @@ const agentExperimentalSettingsUpdateType = Type.Object(
 		centfoxCli: Type.Optional(Type.Boolean()),
 		promptPrediction: Type.Optional(Type.Boolean()),
 		agentSkills: Type.Optional(Type.Boolean()),
+		swarm: Type.Optional(Type.Boolean()),
 	},
 	{ additionalProperties: false, minProperties: 1 },
 );

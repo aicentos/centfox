@@ -14,6 +14,7 @@ import {
 } from "../../shared/notification-preferences.js";
 import type { DesktopSessionAssistancePreferences } from "../../shared/session-assistance-preferences.js";
 import { normalizeShortcutsConfig, type ShortcutsConfig } from "../../shared/shortcuts.js";
+import { normalizeSwarmSettings, type SwarmSettings } from "../../shared/swarm-settings.js";
 import { normalizeWorktreeCleanup, type WorktreeCleanupSettings } from "../../shared/worktrees-ipc.js";
 import { isAgentMode } from "../agent-modes/index.js";
 import { DEFAULT_PROXY_CONFIG, type DesktopProxyConfig, normalizeProxyConfig } from "../proxy/proxy-settings.js";
@@ -35,6 +36,8 @@ export interface ExperimentalConfig {
 	agentSkills?: boolean;
 	/** 按需加载工具：非核心工具只留索引。缺省开。 */
 	deferredTools?: boolean;
+	/** Centfox Swarm（docs/swarm）。缺省关；只对之后新建的会话生效。 */
+	swarm?: boolean;
 }
 
 /** Agent 图片生成 Provider 偏好；未设置时沿用内置 Provider 优先策略。 */
@@ -105,6 +108,8 @@ export interface DesktopConfig {
 	sshHosts?: SshHost[];
 	/** 自动清理 Centfox 建的 worktree（设置 → 存储，#165）。缺省不清理。 */
 	worktreeCleanup?: WorktreeCleanupSettings;
+	/** 蜂群的上限、花费暂停线与危险参数（设置 → Agent配置）；开关在 experimental.swarm。 */
+	swarm?: SwarmSettings;
 }
 
 export interface RemoteControlDeviceRecord {
@@ -293,6 +298,7 @@ export function normalizeExperimental(value: unknown): ExperimentalConfig {
 			centfoxCli: true,
 			promptPrediction: false,
 			agentSkills: true,
+			swarm: false,
 		};
 	}
 	const input = value as Record<string, unknown>;
@@ -301,6 +307,7 @@ export function normalizeExperimental(value: unknown): ExperimentalConfig {
 		centfoxCli: true,
 		promptPrediction: typeof input.promptPrediction === "boolean" ? input.promptPrediction : false,
 		agentSkills: typeof input.agentSkills === "boolean" ? input.agentSkills : true,
+		swarm: input.swarm === true,
 	};
 }
 
@@ -529,6 +536,7 @@ function parseDesktopConfig(parsed: Record<string, unknown>, sshHosts: SshHost[]
 		remoteControl: normalizeRemoteControl(parsed.remoteControl),
 		sshHosts,
 		worktreeCleanup: normalizeWorktreeCleanup(parsed.worktreeCleanup),
+		swarm: normalizeSwarmSettings(parsed.swarm),
 	};
 }
 
