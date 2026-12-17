@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from "vitest";
  * 这里沿用同一策略：菜单树的渲染与回调路由是被测对象，定位行为交给 radix。
  * 菜单组件按子路径导入，mock 目标必须与导入路径一致才会生效。
  */
-vi.mock("@centfox-org/ui/utils", () => ({
+const mockDropdown = vi.hoisted(() => () => ({
 	cn: (...classes: unknown[]) => classes.filter(Boolean).join(" "),
 }));
 
@@ -31,6 +31,7 @@ vi.mock("@centfox-org/ui/dropdown-menu", () => ({
 	),
 	DropdownMenuSubContent: ({ children }: { children: ReactNode }) => <div role="menu">{children}</div>,
 }));
+vi.mock("@centfox-org/ui/utils", mockDropdown);
 
 const { SessionContextMenuView } = await import("@centfox-org/theme-ui/project");
 
@@ -145,5 +146,59 @@ describe("SessionContextMenuView", () => {
 		expect(screen.queryByRole("menuitem", { name: "Open folder" })).toBeNull();
 		expect(screen.queryByRole("menuitem", { name: "Rename" })).not.toBeNull();
 		expect(screen.queryByRole("menuitem", { name: "Pin" })).not.toBeNull();
+	});
+
+	it("renders archive action on active sessions and only unarchive/delete on archived sessions", () => {
+		const actions: string[] = [];
+		const onToggleArchive = () => actions.push("toggle-archive");
+		const onDelete = () => actions.push("delete");
+		const { rerender } = render(
+			<SessionContextMenuView
+				canDelete
+				canRename
+				labels={{ pin: "Pin", rename: "Rename", openInFolder: "Open folder", archive: "Archive", delete: "Delete" }}
+				onClose={vi.fn()}
+				onDelete={onDelete}
+				onOpenInFolder={vi.fn()}
+				onRename={vi.fn()}
+				onToggleArchive={onToggleArchive}
+				onTogglePin={vi.fn()}
+				x={10}
+				y={10}
+			/>,
+		);
+
+		fireEvent.click(screen.getByRole("menuitem", { name: "Archive" }));
+		expect(actions).toEqual(["toggle-archive"]);
+
+		rerender(
+			<SessionContextMenuView
+				archived
+				canDelete
+				canRename
+				labels={{
+					pin: "Pin",
+					rename: "Rename",
+					openInFolder: "Open folder",
+					archive: "Unarchive",
+					delete: "Delete",
+				}}
+				onClose={vi.fn()}
+				onDelete={onDelete}
+				onOpenInFolder={vi.fn()}
+				onRename={vi.fn()}
+				onToggleArchive={onToggleArchive}
+				onTogglePin={vi.fn()}
+				x={10}
+				y={10}
+			/>,
+		);
+
+		expect(screen.queryByRole("menuitem", { name: "Pin" })).toBeNull();
+		expect(screen.queryByRole("menuitem", { name: "Rename" })).toBeNull();
+		expect(screen.queryByRole("menuitem", { name: "Open folder" })).toBeNull();
+		fireEvent.click(screen.getByRole("menuitem", { name: "Unarchive" }));
+		fireEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+		expect(actions).toEqual(["toggle-archive", "toggle-archive", "delete"]);
 	});
 });

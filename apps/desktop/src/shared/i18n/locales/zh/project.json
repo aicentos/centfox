@@ -37,6 +37,9 @@
 		},
 		"clawConnected": "Claw 已连接",
 		"hide": "隐藏侧边栏",
+		"archived": {
+			"title": "已归档"
+		},
 		"empty": {
 			"title": "还没有项目",
 			"description": "点击上方 + 新建项目"
@@ -137,6 +140,8 @@
 		"rename": "重命名",
 		"pin": "置顶会话",
 		"unpin": "取消置顶",
+		"archive": "归档",
+		"unarchive": "取消归档",
 		"openArtifactDir": "打开产物目录",
 		"delete": "删除",
 		"tags": {

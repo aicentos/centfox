@@ -11,6 +11,7 @@ import {
 	projectsAtom,
 	projectsInitializedAtom,
 	rememberWorktreeSessionProject,
+	removeArchivedSessionsAtom,
 	removePinnedSessionsAtom,
 	type SessionInfo,
 	scheduledRecordsVersionAtom,
@@ -136,6 +137,7 @@ export function useProjectActions() {
 	const setSessionLoadingCwds = useSetAtom(sessionLoadingCwdsAtom);
 	const setScheduledRecordsVersion = useSetAtom(scheduledRecordsVersionAtom);
 	const setExpandedProjects = useSetAtom(expandedProjectsAtom);
+	const removeArchivedSessions = useSetAtom(removeArchivedSessionsAtom);
 	const removePinnedSessions = useSetAtom(removePinnedSessionsAtom);
 
 	const loadSessions = useCallback(
@@ -449,6 +451,7 @@ export function useProjectActions() {
 		async (_cwd: string, sessionPath: string) => {
 			await window.centfox.session.delete(sessionPath);
 			removePinnedSessions([sessionPath]);
+			removeArchivedSessions([sessionPath]);
 			// 自动化的执行记录与绑定关系由主进程在删除会话时一并处理；这里只驱动
 			// 正在展示的执行历史重新拉取。
 			if (store.get(scheduledSessionPathsAtom).has(sessionPath)) {
@@ -466,7 +469,7 @@ export function useProjectActions() {
 				return next;
 			});
 		},
-		[removePinnedSessions, setSessionsMap, store, setScheduledRecordsVersion],
+		[removeArchivedSessions, removePinnedSessions, setSessionsMap, store, setScheduledRecordsVersion],
 	);
 
 	/**
@@ -561,6 +564,7 @@ export function useProjectActions() {
 		renameSession,
 		applyLocalRename,
 		ensureLocalSession,
+		removeArchivedSessions,
 		removePinnedSessions,
 	};
 }

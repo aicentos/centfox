@@ -6,6 +6,7 @@ import { pathBasename } from "@shared/lib/utils";
 import type { SessionInfo } from "@shared/store/atoms";
 import {
 	activeSessionAtom,
+	archivedSessionPathsAtom,
 	batchProjectsAtom,
 	confirmDialogAtom,
 	conversationFilterSource,
@@ -37,7 +38,7 @@ import {
 } from "../../../../services/sidebar-conversation-projection";
 import { flattenSidebarConversations } from "../../../../services/sidebar-flat-conversations";
 import { resolveSidebarSelectionState } from "./sidebar-selection-state";
-import type { BatchProjectEntry, ProjectsPanelModel, ProjectsPanelProps } from "./types";
+import type { ArchivedSidebarSessionEntry, BatchProjectEntry, ProjectsPanelModel, ProjectsPanelProps } from "./types";
 import { useSidebarSelectionIntent } from "./useSidebarSelectionIntent";
 
 const EMPTY_SESSIONS: SessionInfo[] = [];
@@ -69,8 +70,10 @@ export function useProjectsPanelModel({
 		archiveProject,
 		removeProject,
 		loadSessions,
+		removeArchivedSessions,
 		removePinnedSessions,
 	} = useProjects();
+	const archivedSessionPaths = useAtomValue(archivedSessionPathsAtom);
 	const teamSidebar = useTeamSidebarConversations();
 	const activeSessionPathValue = useAtomValue(activeSessionPathAtom);
 	const pendingSessionPath = useAtomValue(pendingSessionPathAtom);
@@ -459,7 +462,11 @@ export function useProjectsPanelModel({
 					}
 					const removedPaths = new Set(paths.map((session) => session.path));
 					removePinnedSessions(removedPaths);
-					if (removedPaths.has(activeSessionPathValue) || (activeSessionCwd === cwd && !removedPaths.size)) {
+					removeArchivedSessions?.(removedPaths);
+					if (
+						removedPaths.has(activeSessionPathValue) ||
+						(spacesState.selected === MAIN_SPACE && activeSessionCwd === cwd && !removedPaths.size)
+					) {
 						setActiveSession(null);
 						void navigate(newSessionTarget(cwd));
 					}
@@ -477,6 +484,7 @@ export function useProjectsPanelModel({
 			setActiveSession,
 			navigate,
 			loadSessions,
+			removeArchivedSessions,
 			removePinnedSessions,
 			t,
 		],
@@ -494,6 +502,7 @@ export function useProjectsPanelModel({
 					await window.centfox.session.clearDefaultConversation("claw");
 					const removedPaths = new Set(imSessions.map((session) => session.path));
 					removePinnedSessions(removedPaths);
+					removeArchivedSessions?.(removedPaths);
 					if (removedPaths.has(activeSessionPathValue)) {
 						setActiveSession(null);
 						void navigate(newSessionTarget(cwd));
@@ -510,6 +519,7 @@ export function useProjectsPanelModel({
 			setActiveSession,
 			navigate,
 			loadSessions,
+			removeArchivedSessions,
 			removePinnedSessions,
 			t,
 		],
@@ -553,7 +563,7 @@ export function useProjectsPanelModel({
 	const ordinaryDefaultSessions = defaultSessionsCwd
 		? (sessionsMap.get(defaultSessionsCwd) ?? EMPTY_SESSIONS)
 		: EMPTY_SESSIONS;
-	const defaultSessions = useMemo(
+	const allDefaultSessions = useMemo(
 		() =>
 			sessionsInSelectedSpace(
 				projectSidebarConversations(
@@ -565,7 +575,14 @@ export function useProjectsPanelModel({
 			),
 		[defaultConversationSource, ordinaryDefaultSessions, teamSidebar.conversations, spacesState],
 	);
-	const projectSidebarSessions = useMemo(() => {
+	const defaultSessions = useMemo(
+		() =>
+			archivedSessionPaths.size === 0
+				? allDefaultSessions
+				: allDefaultSessions.filter((session) => !archivedSessionPaths.has(session.path)),
+		[allDefaultSessions, archivedSessionPaths],
+	);
+	const allProjectSidebarSessions = useMemo(() => {
 		const result = new Map<string, SidebarConversationInfo[]>();
 		for (const project of filteredProjects) {
 			result.set(
@@ -579,6 +596,85 @@ export function useProjectsPanelModel({
 		return result;
 	}, [filteredProjects, sessionsMap, teamSidebar.conversations]);
 
+	const projectSidebarSessions = useMemo(() => {
+		if (archivedSessionPaths.size === 0) return allProjectSidebarSessions;
+		const result = new Map<string, SidebarConversationInfo[]>();
+		for (const [cwd, sessions] of allProjectSidebarSessions) {
+			result.set(
+				cwd,
+				sessions.filter((session) => !archivedSessionPaths.has(session.path)),
+			);
+		}
+		return result;
+	}, [allProjectSidebarSessions, archivedSessionPaths]);
+	const archivedSessions = useMemo<ArchivedSidebarSessionEntry[]>(() => {
+		if (archivedSessionPaths.size === 0) return [];
+		const entries: ArchivedSidebarSessionEntry[] = [];
+		const seen = new Set<string>();
+		const defaultCwdValue = defaultSessionsCwd ?? "";
+		const allowDefaultMutations = defaultConversationSource !== "claw";
+		for (const session of allDefaultSessions) {
+			const archivedAt = archivedSessionPaths.get(session.path);
+			if (archivedAt === undefined || seen.has(session.path)) continue;
+			seen.add(session.path);
+			entries.push({
+				archivedAt,
+				allowMutations: allowDefaultMutations,
+				cwd: defaultCwdValue,
+				session,
+			});
+		}
+		for (const project of filteredProjects) {
+			const projectLabel = project.name ?? pathBasename(project.cwd);
+			for (const session of allProjectSidebarSessions.get(project.cwd) ?? []) {
+				const archivedAt = archivedSessionPaths.get(session.path);
+				if (archivedAt === undefined || seen.has(session.path)) continue;
+				seen.add(session.path);
+				entries.push({
+					archivedAt,
+					allowMutations: true,
+					cwd: project.cwd,
+					projectLabel,
+					session,
+				});
+			}
+		}
+		entries.sort((a, b) => b.archivedAt - a.archivedAt);
+		return entries;
+	}, [
+		allDefaultSessions,
+		allProjectSidebarSessions,
+		archivedSessionPaths,
+		defaultConversationSource,
+		defaultSessionsCwd,
+		filteredProjects,
+	]);
+	// 存在已归档会话但尚未在已加载列表中找到时，首帧绘制后补读未展开的项目，避免重启后丢失已归档入口。
+	const requestedArchivedCwdsRef = useRef(new Set<string>());
+	useEffect(() => {
+		if (archivedSessionPaths.size === 0) {
+			requestedArchivedCwdsRef.current.clear();
+			return;
+		}
+		const loadedPaths = new Set<string>();
+		for (const sessions of sessionsMap.values()) {
+			for (const session of sessions) loadedPaths.add(session.path);
+		}
+		for (const session of teamSidebar.conversations) loadedPaths.add(session.coordinationSessionPath);
+		let hasUnresolved = false;
+		for (const path of archivedSessionPaths.keys()) {
+			if (!loadedPaths.has(path)) {
+				hasUnresolved = true;
+				break;
+			}
+		}
+		if (!hasUnresolved) return;
+		for (const { cwd } of filteredProjects) {
+			if (sessionsMap.has(cwd) || requestedArchivedCwdsRef.current.has(cwd)) continue;
+			requestedArchivedCwdsRef.current.add(cwd);
+			void loadSessions(cwd, true);
+		}
+	}, [archivedSessionPaths, loadSessions, sessionsMap, teamSidebar.conversations, filteredProjects]);
 	// 平铺：把各项目会话并进默认对话区；项目区随之隐藏。首帧之后再逐个项目补读，避免打开侧栏就卡。
 	const grouping = useAtomValue(sidebarSessionGroupingAtom);
 	// 平铺列表里的行来自不同项目，选中/重命名必须回到行所属项目的 cwd。
@@ -624,6 +720,7 @@ export function useProjectsPanelModel({
 	return {
 		activeSessionPath,
 		activeTeamSessionId,
+		archivedSessions,
 		batchProjects: spaceScopedBatchProjects,
 		defaultConversationFilter,
 		defaultProject,

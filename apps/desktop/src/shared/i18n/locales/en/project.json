@@ -37,6 +37,9 @@
 		},
 		"clawConnected": "Claw connected",
 		"hide": "Hide sidebar",
+		"archived": {
+			"title": "Archived"
+		},
 		"empty": {
 			"title": "No projects yet",
 			"description": "Click + above to create a project"
@@ -137,6 +140,8 @@
 		"rename": "Rename",
 		"pin": "Pin conversation",
 		"unpin": "Unpin",
+		"archive": "Archive",
+		"unarchive": "Unarchive",
 		"openArtifactDir": "Open artifact folder",
 		"delete": "Delete",
 		"tags": {
