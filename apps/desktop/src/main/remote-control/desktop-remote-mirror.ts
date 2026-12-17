@@ -11,6 +11,7 @@ import type {
 	RemoteRequest,
 	RemoteSessionState,
 	RemoteSessionSummary,
+	RemoteSessionWorktree,
 	RemoteSkillOption,
 	RemoteSpace,
 	RemoteToolEvent,
@@ -119,6 +120,8 @@ export interface DesktopRemoteMirrorOptions {
 	readonly onCatalogChanged?: (listener: () => void) => () => void;
 	/** Desktop workspaces (ADR-0155); absent where the phone should see none. */
 	readonly spaces?: RemoteMirrorSpaces;
+	/** Which sessions run in a Git worktree (ADR-0172); absent where there are none. */
+	readonly worktrees?: RemoteMirrorWorktrees;
 	readonly hardware?: () => { cpu?: string; ram?: string };
 	/** Plugin actions offered to phones (`action.run`); absent where the App Action system is not up. */
 	readonly actions?: RemoteActionHost;
@@ -126,6 +129,13 @@ export interface DesktopRemoteMirrorOptions {
 	readonly coalesceMs?: number;
 	readonly listRefreshMs?: number;
 	readonly now?: () => number;
+}
+
+export interface RemoteMirrorWorktrees {
+	/** Undefined for a session that runs in its project directory. */
+	readonly label: (sessionCwd: string) => RemoteSessionWorktree | undefined;
+	/** A worktree was created, removed or had its branch renamed. */
+	readonly onChanged?: (listener: () => void) => () => void;
 }
 
 export interface RemoteMirrorSpaces {
@@ -234,6 +244,7 @@ export class DesktopRemoteMirror {
 			this.options.pins.onChanged(() => this.scheduleListRefresh()),
 			this.options.onCatalogChanged?.(() => this.scheduleListRefresh()) ?? (() => undefined),
 			this.options.spaces?.onChanged?.(() => this.scheduleListRefresh()) ?? (() => undefined),
+			this.options.worktrees?.onChanged?.(() => this.scheduleListRefresh()) ?? (() => undefined),
 		);
 		// Turns already in flight when the first phone arrives must be visible
 		// too: open them (the runtime dedupes by path) and subscribe.
@@ -518,6 +529,7 @@ export class DesktopRemoteMirror {
 		spaceId: string | undefined,
 	): RemoteSessionSummary {
 		const tracked = handle.sessionId ? this.tracked.get(handle.sessionId) : undefined;
+		const worktree = this.options.worktrees?.label(handle.cwd);
 		return {
 			id: handle.key,
 			projectCwd: handle.projectCwd,
@@ -529,6 +541,7 @@ export class DesktopRemoteMirror {
 			live: tracked !== undefined || running.has(handle.path),
 			...(pinnedAt === undefined ? {} : { pinnedAt }),
 			...(spaceId ? { spaceId } : {}),
+			...(worktree ? { worktree } : {}),
 		};
 	}
 
@@ -545,6 +558,7 @@ export class DesktopRemoteMirror {
 		if (found) return found;
 		const state = this.stateFor(handle);
 		const spaceId = this.spaceIdFor(await this.loadSpaces(), handle);
+		const worktree = this.options.worktrees?.label(handle.cwd);
 		return {
 			id: handle.key,
 			projectCwd: handle.projectCwd,
@@ -554,6 +568,7 @@ export class DesktopRemoteMirror {
 			status: state.status,
 			live: handle.sessionId !== undefined,
 			...(spaceId ? { spaceId } : {}),
+			...(worktree ? { worktree } : {}),
 		};
 	}
 
