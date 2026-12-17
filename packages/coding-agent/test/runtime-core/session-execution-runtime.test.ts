@@ -1,10 +1,18 @@
-import type { RuntimeSessionObservationEvent } from "@centfox/runtime-core";
+import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { InMemoryRuntimeSessionValueIndex, type RuntimeSessionObservationEvent } from "@centfox/runtime-core";
 import type { AgentSession, ModelCallContributionContext, SessionContextRecord } from "@centfox/runtime-core/kernel";
 import { createNodeSandboxCodingToolEnvironment, type ForegroundCommandOperations } from "@centfox/runtime-node/coding";
 import type { CodingToolCatalogEntry } from "@centfox/runtime-tools";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { parseCodingAgentRuntimeSessionConfiguration } from "../../src/composition/contracts/index.js";
+import { routeReadOnlyToolsThroughExecutionRuntime } from "../../src/composition/tool-surface/runtime-tool-surface.js";
 import type { CodingAgentSandboxAuthorizationPort } from "../../src/execution/sandbox/authorization-contract.js";
-import { CodingAgentSessionExecutionRuntime } from "../../src/execution/session/runtime.js";
+import {
+	CodingAgentSessionExecutionRuntime,
+	type CodingAgentSessionExecutionRuntimeOptions,
+} from "../../src/execution/session/runtime.js";
 import { createCodingAgentNodeSessionExecutionEnvironment } from "../../src/host/tool-environment/node/node-session-execution-environment.js";
 
 describe("CodingAgentSessionExecutionRuntime", () => {
@@ -161,11 +169,47 @@ describe("CodingAgentSessionExecutionRuntime", () => {
 			await Promise.all([first.runtime.dispose(), second.runtime.dispose()]);
 		}
 	});
+
+	it("accepts only continue or append as a session's background notification setting", () => {
+		expect(parseCodingAgentRuntimeSessionConfiguration({ backgroundNotifications: "append" })).toMatchObject({
+			backgroundNotifications: "append",
+		});
+		expect(() => parseCodingAgentRuntimeSessionConfiguration({ backgroundNotifications: "wake" })).toThrow(
+			/backgroundNotifications/,
+		);
+	});
+
+	it("only appends the notice of a finished background command when its scheduler owns the next turn", async () => {
+		const fixture = createRuntimeFixture("scheduled-child", undefined, { backgroundNotifications: "append" });
+		const command = process.platform === "win32" ? "Write-Output done" : "true";
+
+		try {
+			const task = fixture.runtime.backgroundService.spawn({ command, cwd: process.cwd(), env: { ...process.env } });
+			await fixture.runtime.backgroundService.wait(task.id, { maxMs: 5_000 });
+
+			await vi.waitFor(() =>
+				expect(fixture.observations).toEqual(
+					expect.arrayContaining([
+						expect.objectContaining({
+							extensionId: "coding-agent.background-work",
+							event: "task.settled",
+							payload: expect.objectContaining({ id: task.id, status: "completed" }),
+						}),
+					]),
+				),
+			);
+			expect(fixture.records).toEqual([expect.objectContaining({ type: "task-notification", modelVisible: true })]);
+			expect(fixture.asyncDeliveries).toBe(0);
+		} finally {
+			await fixture.runtime.dispose();
+		}
+	});
 });
 
 function createRuntimeFixture(
 	sessionId: string,
 	resolveToolEntry?: (toolName: string) => CodingToolCatalogEntry | undefined,
+	overrides: Pick<Partial<CodingAgentSessionExecutionRuntimeOptions>, "backgroundNotifications"> = {},
 ): {
 	readonly runtime: CodingAgentSessionExecutionRuntime;
 	readonly observations: RuntimeSessionObservationEvent[];
@@ -214,6 +258,7 @@ function createRuntimeFixture(
 		},
 		readSessionId: () => sessionId,
 		resolveToolEntry,
+		...overrides,
 		resourceContext: {
 			operation: "create",
 			contextAppender: {

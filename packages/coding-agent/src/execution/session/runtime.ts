@@ -28,7 +28,10 @@ import {
 	selectCodingAgentToolRegistrations,
 } from "../../runtime-contracts/index.js";
 import { declareCodingAgentPlatformTools } from "../../tool-policy/platform-tool-declarations.js";
-import { CODING_AGENT_BACKGROUND_TASKS_OBSERVATION } from "../background/background-work-session-extension-contract.js";
+import {
+	CODING_AGENT_BACKGROUND_TASK_SETTLED_OBSERVATION,
+	CODING_AGENT_BACKGROUND_TASKS_OBSERVATION,
+} from "../background/background-work-session-extension-contract.js";
 import {
 	buildCodingAgentBackgroundCommandNotification,
 	CODING_AGENT_BACKGROUND_TASK_NOTIFICATION,
@@ -38,11 +41,19 @@ import { createCodingAgentSandboxToolRegistrations } from "../sandbox/tool-regis
 
 const SESSION_EXECUTION_FEATURE_ID = "coding-session-execution-tools";
 
+/**
+ * What a finished background command does to its session. `continue` delivers the notice and wakes
+ * or continues the session; `append` only adds the notice and reports it, for sessions whose turns a
+ * scheduler starts.
+ */
+export type CodingAgentBackgroundNotificationDelivery = "continue" | "append";
+
 export interface CodingAgentSessionExecutionRuntimeOptions {
 	readonly cwd: string;
 	readonly activation: CodingAgentToolActivation;
 	readonly environment: CodingAgentSessionExecutionEnvironment;
 	readonly enableBackgroundTasks?: boolean;
+	readonly backgroundNotifications?: CodingAgentBackgroundNotificationDelivery;
 	readonly initialMode?: SessionExecutionMode;
 	readonly sandboxHostPath?: string;
 	readonly linuxBubblewrapPath?: string;
@@ -143,20 +154,29 @@ export class CodingAgentSessionExecutionRuntime {
 				});
 		});
 		this.disposeTaskNotifications = this.backgroundService.subscribeNotifications((task) => {
-			void this.options.resourceContext
-				.deliverAsyncContext([
-					{
-						type: CODING_AGENT_BACKGROUND_TASK_NOTIFICATION,
-						content: [{ type: "text", text: buildCodingAgentBackgroundCommandNotification(task) }],
-						modelVisible: true,
-						// 任务完成通知是内部控制信号：模型需要被唤醒，但它不该作为对话消息插入用户
-						// 的聊天流，用户通过后台任务面板与角标获知结果（issue #3）。
-						display: false,
-					},
-				])
-				.catch((error: unknown) => {
-					console.warn("[coding-agent-runtime] failed to deliver background task notification", error);
-				});
+			const records = [
+				{
+					type: CODING_AGENT_BACKGROUND_TASK_NOTIFICATION,
+					content: [{ type: "text" as const, text: buildCodingAgentBackgroundCommandNotification(task) }],
+					modelVisible: true,
+					display: false, // centfox: 内部控制信号不进聊天流（issue #3）
+				},
+			];
+			if (this.options.backgroundNotifications === "append") {
+				this.options.resourceContext.contextAppender.append(records);
+				void this.options.resourceContext
+					.reportObservation({
+						...sessionExtensionObservation(CODING_AGENT_BACKGROUND_TASK_SETTLED_OBSERVATION, task),
+						source: "tool",
+					})
+					.catch((error: unknown) => {
+						console.warn("[coding-agent-runtime] failed to report settled background task", error);
+					});
+				return;
+			}
+			void this.options.resourceContext.deliverAsyncContext(records).catch((error: unknown) => {
+				console.warn("[coding-agent-runtime] failed to deliver background task notification", error);
+			});
 		});
 	}
 

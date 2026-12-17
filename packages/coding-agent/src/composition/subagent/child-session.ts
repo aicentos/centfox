@@ -21,6 +21,7 @@ export interface CodingAgentSubagentChildSessionOptions extends CodingAgentChild
 	readonly forkContextMessages?: readonly Message[];
 	readonly initialTodos?: readonly string[];
 	readonly sessionRuntimeTools?: readonly CodingAgentRuntimeToolRegistration[];
+	readonly backgroundNotifications?: "continue" | "append";
 }
 
 export interface CodingAgentSubagentChildCompositionRequest {
@@ -71,6 +72,11 @@ export interface CodingAgentChildSessionOpenRequest {
 	readonly todo: CodingAgentSubagentChildTodoBinding;
 	/** Caller tools added after the profile's own runtime tools. */
 	readonly runtimeTools?: readonly CodingAgentRuntimeToolRegistration[];
+	/**
+	 * `append` for a child whose turns a scheduler starts: a finished background command then only adds
+	 * its notice and emits `background_settled`, and the child does not continue on its own.
+	 */
+	readonly backgroundNotifications?: "continue" | "append";
 	/**
 	 * Runs after the child composition is disposed (or when opening fails). Leave it out when the
 	 * caller owns the workspace: disposing the handle then never touches the working directory.
@@ -138,6 +144,8 @@ export async function openCodingAgentChildSession(
 			forkContextMessages: operation === "create" ? request.forkContext : undefined,
 			initialTodos:
 				operation === "create" && resolvedProfile.todoPolicy.mode === "enabled" ? todo.initialItems : undefined,
+			sessionRuntimeTools,
+			...(request.backgroundNotifications ? { backgroundNotifications: request.backgroundNotifications } : {}),
 		};
 		const childSession =
 			operation === "create"
