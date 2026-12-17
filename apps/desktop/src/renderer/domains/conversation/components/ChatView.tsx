@@ -18,6 +18,7 @@ import { ConversationHeaderActions } from "@domains/header-actions/ConversationH
 import { BackgroundTasksBadge } from "./BackgroundTasksBadge";
 import { countRunningShellCommands } from "../services/running-shell-commands";
 import { SandboxGrantsBadge } from "./SandboxGrantsBadge";
+import { WorktreeBadge } from "./WorktreeBadge";
 import { ChatHeaderNewSessionButton } from "./chat-view/ChatHeaderNewSessionButton";
 import { DefaultChatView, ChatComposer } from "./chat-view/DefaultChatView";
 import { SessionConversation } from "../session-conversation/SessionConversation";
@@ -124,6 +125,7 @@ export function ChatView(props: ChatViewProps): JSX.Element {
 					runningCommands={runningCommands}
 				/>
 				<SandboxGrantsBadge runtimeIds={runtimeIds} />
+				<WorktreeBadge cwd={model.cwd ?? null} />
 				<ConversationHeaderActions
 					builtins={builtinHeaderActions}
 					cwd={model.cwd ?? null}

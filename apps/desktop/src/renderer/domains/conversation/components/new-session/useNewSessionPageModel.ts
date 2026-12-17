@@ -1,4 +1,5 @@
 import type { NewSessionHeroIdentity } from "@centfox-org/theme-ui";
+import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
 import { useProjectActions } from "@domains/project/hooks/useProjects";
 import { decodeNewSessionCwd } from "@shared/app-shell/new-session-route";
 import { i18n } from "@shared/i18n";
@@ -55,6 +56,7 @@ import { useNewSessionSend } from "./useNewSessionSend";
 import { useNewSessionTargetIdentity } from "./useNewSessionTargetIdentity";
 import { useNewSessionTeamDraft } from "./useNewSessionTeamDraft";
 import { useShortViewport } from "./useShortViewport";
+import { type NewSessionWorktreeModel, useNewSessionWorktree } from "./worktree/useNewSessionWorktree";
 
 interface NewSessionPageModel {
 	/** 右侧活动面板是否展开（与会话页、项目详情页共用同一状态）。 */
@@ -93,6 +95,8 @@ interface NewSessionPageModel {
 	targetKey: NewSessionTargetKey | null;
 	/** 插件上下文区：由选中的目标或输入框里提到的能力唤起。 */
 	contextBlock: NewSessionContextBlockModel;
+	/** 分支 chip：本机 Git 项目里选会话在项目目录还是 worktree 里运行（ADR-0172）。 */
+	worktree: NewSessionWorktreeModel;
 	teamComposer: { readonly model: TeamChatViewModel | null; readonly actions: TeamChatActions | null };
 	panelTitle: string;
 	pinTitle: string;
@@ -183,10 +187,18 @@ export function useNewSessionPageModel(): NewSessionPageModel {
 		[applyCreatedProject, contextCwd, createProject, currentSelection, setConfirm],
 	);
 
+	// 团队、远程项目与普通对话不提供 worktree：团队成员各有运行目录，远端要另行设计。
+	const worktree = useNewSessionWorktree(
+		currentSelection?.kind === "project" && !selectedTeamKey && !isSshProjectUri(currentSelection.cwd)
+			? currentSelection.cwd
+			: null,
+	);
+
 	const newSessionSend = useNewSessionSend({
 		cwd: contextCwd,
 		executionMode,
 		prepareCwd,
+		prepareWorktree: worktree.prepare,
 		openSession,
 		sendMessage,
 		...(selectedAgentProfileId ? { agentProfileId: selectedAgentProfileId } : {}),
@@ -337,6 +349,7 @@ export function useNewSessionPageModel(): NewSessionPageModel {
 		projectSelection: projectSelection.selection,
 		projectTakenNames: projectSelection.takenNames,
 		targetKey,
+		worktree,
 		teamComposer: { model: teamDraft.model, actions: teamDraft.actions },
 		panelTitle: activityOpen ? t("chat:chatView.panelButton.open") : t("chat:chatView.panelButton.closed"),
 		pinTitle: pinned ? t("chat:chatView.pinButton.pinned") : t("chat:chatView.pinButton.unpinned"),

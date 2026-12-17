@@ -17,6 +17,11 @@ interface NewSessionSendOptions {
 	 * 不传则直接用 {@link NewSessionSendOptions.cwd}。
 	 */
 	readonly prepareCwd?: () => Promise<string | null>;
+	/**
+	 * 目标 cwd 确定后、建会话前的一步：返回会话要运行的 worktree（ADR-0172）。
+	 * undefined 表示照旧在项目目录运行，null 表示放弃本次发送。
+	 */
+	readonly prepareWorktree?: (cwd: string) => Promise<string | null | undefined>;
 	readonly openSession: (
 		cwd: string,
 		sessionPath?: string,
@@ -36,7 +41,7 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 	readonly startGoal: StartNewSessionGoal;
 } {
 	const sendingRef = useRef(false);
-	const { cwd, executionMode, prepareCwd, openSession, sendMessage, agentProfileId } = options;
+	const { cwd, executionMode, prepareCwd, prepareWorktree, openSession, sendMessage, agentProfileId } = options;
 
 	const send = useCallback(
 		async (overrideText?: string, context?: SendInteractionContext): Promise<void> => {
@@ -48,6 +53,8 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 				// 准备阶段也在闸门内：连点两下发送不会创建出两个项目。
 				const targetCwd = prepareCwd ? await prepareCwd() : cwd;
 				if (!targetCwd) return;
+				const worktreePath = prepareWorktree ? await prepareWorktree(targetCwd) : undefined;
+				if (worktreePath === null) return;
 				const stagedInput = stageNewSessionSend(overrideText, interactionId);
 				if (!stagedInput) return;
 				getDefaultStore().set(pendingSessionSendAtom, {
@@ -60,6 +67,7 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 				await openSession(targetCwd, undefined, executionMode, {
 					interactionId,
 					...(agentProfileId ? { agentProfileId } : {}),
+					...(worktreePath ? { worktreePath } : {}),
 					navigateBeforeCreate: true,
 					preserveMessagesBeforeCreate: true,
 					onCreateError: () => {
@@ -76,7 +84,7 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 				sendingRef.current = false;
 			}
 		},
-		[agentProfileId, cwd, executionMode, prepareCwd, openSession, sendMessage],
+		[agentProfileId, cwd, executionMode, prepareCwd, prepareWorktree, openSession, sendMessage],
 	);
 
 	const startGoal = useCallback<StartNewSessionGoal>(
@@ -88,10 +96,13 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 			try {
 				const targetCwd = prepareCwd ? await prepareCwd() : cwd;
 				if (!targetCwd) return null;
+				const worktreePath = prepareWorktree ? await prepareWorktree(targetCwd) : undefined;
+				if (worktreePath === null) return null;
 				let startPromise: ReturnType<StartNewSessionGoal> | undefined;
 				await openSession(targetCwd, undefined, executionMode, {
 					interactionId,
 					...(agentProfileId ? { agentProfileId } : {}),
+					...(worktreePath ? { worktreePath } : {}),
 					navigateBeforeCreate: true,
 					onPromptReady: (sessionId) => {
 						startPromise = window.centfox.session
@@ -105,7 +116,7 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 				sendingRef.current = false;
 			}
 		},
-		[agentProfileId, cwd, executionMode, openSession, prepareCwd],
+		[agentProfileId, cwd, executionMode, openSession, prepareCwd, prepareWorktree],
 	);
 
 	return { send, startGoal };
