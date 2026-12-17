@@ -26,7 +26,9 @@ import { awaitCommandsIdle, gitAsync, gitOk } from "./git-run";
 
 /** 一个不受 git 管理的项目目录（SVN 检出，或普通文件夹）。 */
 let root: string;
-/** 顶替用户 home：影子仓库落在 `<home>/.centfox/turn-snapshots`。 */
+/** The review the conversation `id` sees in the fixture directory. */
+const reviewOf = (id = "s1") => getTurnReview({ id, cwd: root });
+/** Stands in for the user's home: shadow repositories go to `<home>/.centfox/turn-snapshots`. */
 let home: string;
 const storageFiles = new Map<string, string>();
 
@@ -105,19 +107,19 @@ describe("不是 Git 仓库的目录里的本轮审阅", () => {
 		rmSync(join(root, "gone.ts"));
 		await endTurn();
 
-		const review = getTurnReview(root);
+		const review = reviewOf();
 		expect(review?.repo.kind).toBe("shadow");
 		expect(review?.files.map((file) => `${file.code} ${file.path}`).sort()).toEqual(["A fresh.ts", "D gone.ts", "M app.ts"]);
 		const app = review!.files.find((file) => file.path === "app.ts")!;
 		expect(await snapshotFileDiff(review!.repo, review!.before, review!.after, app)).toContain("+changed");
 
 		const all = review!.files.map((file) => file.path);
-		expect(await applyTurnFiles(root, all, "revert")).toEqual({ status: "done" });
+		expect(await applyTurnFiles("s1", all, "revert")).toEqual({ status: "done" });
 		expect(read("app.ts")).toBe("one\ntwo\nthree\n");
 		expect(read("gone.ts")).toBe("bye\n");
 		expect(existsSync(join(root, "fresh.ts"))).toBe(false);
 
-		expect(await applyTurnFiles(root, all, "restore")).toEqual({ status: "done" });
+		expect(await applyTurnFiles("s1", all, "restore")).toEqual({ status: "done" });
 		expect(read("app.ts")).toBe("one\nchanged\nthree\n");
 		expect(read("fresh.ts")).toBe("brand new\n");
 		expect(existsSync(join(root, "gone.ts"))).toBe(false);
@@ -134,7 +136,7 @@ describe("不是 Git 仓库的目录里的本轮审阅", () => {
 		write("src/feature.ts", "export {};\n");
 		await endTurn();
 
-		expect(getTurnReview(root)?.files.map((file) => file.path)).toEqual(["src/feature.ts"]);
+		expect(reviewOf()?.files.map((file) => file.path)).toEqual(["src/feature.ts"]);
 	});
 
 	it("列出新出现的大文件但不存内容，因此也撤不回", async () => {
@@ -143,30 +145,28 @@ describe("不是 Git 仓库的目录里的本轮审阅", () => {
 		write("app.ts", "edited\n");
 		await endTurn();
 
-		const review = getTurnReview(root)!;
+		const review = reviewOf()!;
 		const video = review.files.find((file) => file.path === "assets/video.bin");
 		expect(video).toMatchObject({ code: "A", skipped: true });
-		expect(await applyTurnFiles(root, ["assets/video.bin"], "revert")).toEqual({ status: "done" });
+		expect(await applyTurnFiles("s1", ["assets/video.bin"], "revert")).toEqual({ status: "done" });
 		expect(existsSync(join(root, "assets/video.bin"))).toBe(true);
-		expect(getTurnReview(root)?.reverted.has("assets/video.bin")).toBe(false);
-		// 它的字节不会留在存储里。
-		expect(Number(/size: (\d+)/.exec(await shadowGit("count-objects", "-v"))?.[1]) * 1024).toBeLessThan(
-			SHADOW_LARGE_FILE_BYTES,
-		);
+		expect(reviewOf()?.reverted.has("assets/video.bin")).toBe(false);
+		// Its bytes never stay in the store.
+		expect(Number(/size: (\d+)/.exec(shadowGit("count-objects", "-v"))?.[1]) * 1024).toBeLessThan(SHADOW_LARGE_FILE_BYTES);
 
 		// 后续轮次既不重新哈希它，也不把它报成改动。
 		await startTurn();
 		write("assets/video.bin", Buffer.alloc(SHADOW_LARGE_FILE_BYTES + 1, 8));
 		write("app.ts", "edited again\n");
 		await endTurn();
-		expect(getTurnReview(root)?.files.map((file) => file.path)).toEqual(["app.ts"]);
+		expect(reviewOf()?.files.map((file) => file.path)).toEqual(["app.ts"]);
 	});
 
 	it("只留最新一份审阅需要的东西", async () => {
 		await startTurn();
 		write("app.ts", "first turn\n");
 		await endTurn();
-		const first = getTurnReview(root)!;
+		const first = reviewOf()!;
 
 		await startTurn();
 		write("app.ts", "second turn\n");
@@ -175,13 +175,35 @@ describe("不是 Git 仓库的目录里的本轮审阅", () => {
 		write("app.ts", "third turn\n");
 		await endTurn();
 
-		const latest = getTurnReview(root)!;
-		await expect(shadowGit("cat-file", "-e", `${first.before}^{tree}`)).rejects.toThrow();
-		expect(await shadowGit("cat-file", "-t", latest.before)).toBe("tree");
-		expect(await shadowGit("cat-file", "-t", latest.after)).toBe("tree");
+		const latest = reviewOf()!;
+		expect(() => shadowGit("cat-file", "-e", `${first.before}^{tree}`)).toThrow();
+		expect(shadowGit("cat-file", "-t", latest.before)).toBe("tree");
+		expect(shadowGit("cat-file", "-t", latest.after)).toBe("tree");
 	});
 
-	it("重启后仍在", async () => {
+	it("keeps what another conversation's review needs while this one runs turns", async () => {
+		await startTurn();
+		write("app.ts", "from s1\n");
+		await endTurn();
+		const kept = reviewOf()!;
+
+		await handleConversationEvent({
+			type: "conversation-changed",
+			conversation: { id: "s2", cwd: root, sessionPath: null, model: null, isStreaming: false },
+		});
+		for (const n of [1, 2, 3, 4]) {
+			await startTurn();
+			write(`s2-${n}.txt`, "from s2\n");
+			await endTurn();
+		}
+
+		expect(shadowGit("cat-file", "-t", kept.before)).toBe("tree");
+		expect(shadowGit("cat-file", "-t", kept.after)).toBe("tree");
+		expect(await applyTurnFiles("s1", ["app.ts"], "revert")).toEqual({ status: "done" });
+		expect(readFileSync(join(root, "app.ts"), "utf8")).toBe("one\ntwo\nthree\n");
+	});
+
+	it("comes back after a restart", async () => {
 		await startTurn();
 		write("app.ts", "edited\n");
 		await endTurn();
@@ -189,11 +211,9 @@ describe("不是 Git 仓库的目录里的本轮审阅", () => {
 		resetTurnReviews();
 		await hydrateTurnReviews();
 
-		const review = getTurnReview(root);
-		// gitDir 由 git 展开的 home 拼出，Windows 上是正斜杠；只比较来源与位置。
-		expect(review?.repo).toMatchObject({ kind: "shadow", root });
-		expect(existsSync(join(shadowDir(), "HEAD"))).toBe(true);
-		expect(await applyTurnFiles(root, ["app.ts"], "revert")).toEqual({ status: "done" });
+		const review = reviewOf();
+		expect(review?.repo).toEqual({ kind: "shadow", root, gitDir: shadowDir() });
+		expect(await applyTurnFiles("s1", ["app.ts"], "revert")).toEqual({ status: "done" });
 		expect(read("app.ts")).toBe("one\ntwo\nthree\n");
 	});
 
@@ -205,28 +225,28 @@ describe("不是 Git 仓库的目录里的本轮审阅", () => {
 		write("app.ts", "edited\n");
 		await endTurn();
 
-		expect(getTurnReview(root)?.files.map((file) => file.path)).toEqual(["app.ts"]);
+		expect(reviewOf()?.files.map((file) => file.path)).toEqual(["app.ts"]);
 	});
 
 	it("目录被停用后审阅立刻下线", async () => {
 		await startTurn();
 		write("app.ts", "edited\n");
 		await endTurn();
-		expect(getTurnReview(root)).not.toBeNull();
+		expect(reviewOf()).not.toBeNull();
 
 		// 用户塞进一个巨大的目录：下一次快照（撤回前的冲突检查）就会放弃。
 		for (let i = 0; i <= SHADOW_MAX_NEW_FILES; i++) write(`many/${i}.txt`, "");
-		await expect(applyTurnFiles(root, ["app.ts"], "revert")).rejects.toThrow();
+		await expect(applyTurnFiles("s1", ["app.ts"], "revert")).rejects.toThrow();
 
-		expect(getTurnReview(root)).toBeNull();
+		expect(reviewOf()).toBeNull();
 		expect(read("app.ts")).toBe("edited\n");
 		// 永久停用：后续轮次不再取快照。
 		await startTurn();
 		write("app.ts", "edited again\n");
 		await endTurn();
-		expect(getTurnReview(root)).toBeNull();
-		expect(await shadowGit("for-each-ref", "refs/centfox/")).toBe("");
-	}, 120_000);
+		expect(reviewOf()).toBeNull();
+		expect(shadowGit("for-each-ref", "refs/centfox/")).toBe("");
+	}, 60_000);
 
 	it("设置 → 存储空间删掉快照后会自动重建", async () => {
 		await startTurn();
@@ -242,7 +262,7 @@ describe("不是 Git 仓库的目录里的本轮审阅", () => {
 		write("app.ts", "edited a third time\n");
 		await endTurn();
 
-		expect(getTurnReview(root)?.files.map((file) => file.path)).toEqual(["app.ts"]);
+		expect(reviewOf()?.files.map((file) => file.path)).toEqual(["app.ts"]);
 		expect(existsSync(join(shadowDir(), "HEAD"))).toBe(true);
 	});
 
@@ -257,8 +277,8 @@ describe("不是 Git 仓库的目录里的本轮审阅", () => {
 		write("notes.md", "written by the agent\n");
 		await endTurn();
 
-		expect(getTurnReview(root)).toBeNull();
-		expect(existsSync(join(shadowDir()))).toBe(false);
+		expect(reviewOf("s2")).toBeNull();
+		expect(existsSync(shadowDir())).toBe(false);
 	});
 
 	it("设置限成「仅 Git 仓库」时不开影子仓库", async () => {
@@ -275,8 +295,8 @@ describe("不是 Git 仓库的目录里的本轮审阅", () => {
 		write("report.docx", "final");
 		await endTurn();
 
-		expect(getTurnReview(root)).toBeNull();
-		expect(existsSync(join(shadowDir()))).toBe(false);
+		expect(reviewOf("s2")).toBeNull();
+		expect(existsSync(shadowDir())).toBe(false);
 	});
 
 	it("改成「仅 Git 仓库」后，普通目录的卡片立即消失", async () => {
@@ -284,11 +304,11 @@ describe("不是 Git 仓库的目录里的本轮审阅", () => {
 		await startTurn();
 		write("app.ts", "changed\n");
 		await endTurn();
-		expect(getTurnReview(root)).not.toBeNull();
+		expect(reviewOf()).not.toBeNull();
 
 		await saveSettings({ ...DEFAULT_SETTINGS, turnReview: "git" });
 
-		expect(getTurnReview(root)).toBeNull();
+		expect(reviewOf()).toBeNull();
 	});
 
 	it("审阅位于默认工作区目录（在数据目录下）里的项目", async () => {
@@ -303,8 +323,8 @@ describe("不是 Git 仓库的目录里的本轮审阅", () => {
 		write("notes.txt", "旧备注\n新备注\n");
 		await endTurn();
 
-		expect(getTurnReview(root)?.files.map((file) => file.path)).toEqual(["notes.txt"]);
-		expect(existsSync(join(shadowDir()))).toBe(true);
+		expect(reviewOf("s2")?.files.map((file) => file.path)).toEqual(["notes.txt"]);
+		expect(existsSync(shadowDir())).toBe(true);
 	});
 
 	it("文件太多时永久停止给该目录取快照", async () => {
@@ -313,9 +333,9 @@ describe("不是 Git 仓库的目录里的本轮审阅", () => {
 		write("app.ts", "edited\n");
 		await endTurn();
 
-		expect(getTurnReview(root)).toBeNull();
-		expect(await shadowGit("config", "--get", "centfox.disabled")).toBe("true");
-	}, 120_000);
+		expect(reviewOf()).toBeNull();
+		expect(shadowGit("config", "--get", "centfox.disabled")).toBe("true");
+	}, 60_000);
 });
 
 describe("parseIndexSizes", () => {

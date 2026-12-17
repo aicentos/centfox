@@ -13,6 +13,7 @@ import {
 	flushTurnReviewSaves,
 	getTurnReview,
 	handleConversationEvent,
+	handleSessionRunning,
 	hydrateTurnReviews,
 	resetTurnReviews,
 	settleTurnReviews,
@@ -25,6 +26,8 @@ import { saveReviews } from "../src/git/turnReviewStore";
 
 const PREFIX = join(tmpdir(), "centfox-git-turn-");
 let root: string;
+/** The review the conversation `id` sees in the fixture directory. */
+const reviewOf = (id = "s1") => getTurnReview({ id, cwd: root });
 /** Plugin storage kept in memory; it outlives `resetTurnReviews`, as the disk outlives a restart. */
 const storageFiles = new Map<string, string>();
 
@@ -156,7 +159,7 @@ describe("turn review over real snapshots", () => {
 		write("app.ts", "one\nTWO (user)\nthree\nfour (agent)\n");
 		await endTurn();
 
-		const review = getTurnReview(root);
+		const review = reviewOf();
 		expect(review?.files).toEqual([
 			expect.objectContaining({ path: "app.ts", code: "M", additions: 1, deletions: 0 }),
 		]);
@@ -164,6 +167,43 @@ describe("turn review over real snapshots", () => {
 		const patch = await snapshotFileDiff(review!.repo, review!.before, review!.after, review!.files[0]!);
 		expect(patch).toContain("+four (agent)");
 		expect(patch).not.toContain("+TWO (user)");
+	});
+
+	it("leaves out the lock files Office and LibreOffice keep beside open documents", async () => {
+		// Word was open on the report when the turn started, and closed by the time it ended.
+		write("~$report.docx", "owner");
+		await startTurn();
+		write("report.docx", "rewritten");
+		unlinkSync(join(root, "~$report.docx"));
+		write(".~lock.sheet.xlsx#", "lock");
+		write("~WRL0001.tmp", "autosave");
+		await endTurn();
+
+		expect(reviewOf()?.files.map((file) => file.path)).toEqual(["report.docx"]);
+	});
+
+	it("shows no card when the only files that changed were Office lock files", async () => {
+		await startTurn();
+		write("~$report.docx", "owner");
+		await endTurn();
+
+		expect(reviewOf()).toBeNull();
+	});
+
+	it("takes the card down and stops snapshotting once it is turned off in settings", async () => {
+		await hydrateTurnReviews();
+		await startTurn();
+		write("app.ts", "changed by the agent\n");
+		await endTurn();
+		expect(reviewOf()).not.toBeNull();
+
+		await saveSettings({ ...DEFAULT_SETTINGS, turnReview: "off" });
+		expect(reviewOf()).toBeNull();
+
+		await startTurn();
+		write("app.ts", "changed again\n");
+		await endTurn();
+		expect(reviewOf()).toBeNull();
 	});
 
 	it("reverts a whole turn and restores it again without touching the index", async () => {
@@ -176,13 +216,13 @@ describe("turn review over real snapshots", () => {
 		write("fresh.ts", "brand new\n");
 		await endTurn();
 
-		const review = getTurnReview(root)!;
+		const review = reviewOf()!;
 		const listed = review.files.map((file) => `${file.code} ${file.origPath ? `${file.origPath} -> ` : ""}${file.path}`);
 		expect(listed.sort()).toEqual(["A fresh.ts", "D gone.ts", "M app.ts", "R old-name.ts -> new-name.ts"]);
 		const indexBefore = await git("diff", "--cached", "--name-status");
 
 		const all = review.files.map((file) => file.path);
-		expect(await applyTurnFiles(root, all, "revert")).toEqual({ status: "done" });
+		expect(await applyTurnFiles("s1", all, "revert")).toEqual({ status: "done" });
 		expect(read("app.ts")).toBe("one\ntwo\nthree\n");
 		expect(read("gone.ts")).toBe("bye\n");
 		expect(read("old-name.ts")).toBe("keep me\n");
@@ -190,15 +230,15 @@ describe("turn review over real snapshots", () => {
 		expect(existsSync(join(root, "fresh.ts"))).toBe(false);
 		// Work the user staged before the turn is untouched, and so is the index.
 		expect(read("staged-by-user.ts")).toBe("mine\n");
-		expect(await git("diff", "--cached", "--name-status")).toBe(indexBefore);
-		expect(getTurnReview(root)?.reverted.size).toBe(4);
+		expect(git("diff", "--cached", "--name-status")).toBe(indexBefore);
+		expect(reviewOf()?.reverted.size).toBe(4);
 
-		expect(await applyTurnFiles(root, all, "restore")).toEqual({ status: "done" });
+		expect(await applyTurnFiles("s1", all, "restore")).toEqual({ status: "done" });
 		expect(read("app.ts")).toBe("one\nchanged\nthree\n");
 		expect(read("fresh.ts")).toBe("brand new\n");
 		expect(read("new-name.ts")).toBe("keep me\n");
 		expect(existsSync(join(root, "gone.ts"))).toBe(false);
-		expect(getTurnReview(root)?.reverted.size).toBe(0);
+		expect(reviewOf()?.reverted.size).toBe(0);
 	});
 
 	it("refuses to overwrite edits made after the turn unless forced", async () => {
@@ -207,10 +247,10 @@ describe("turn review over real snapshots", () => {
 		await endTurn();
 		write("app.ts", "user fixed it afterwards\n");
 
-		expect(await applyTurnFiles(root, ["app.ts"], "revert")).toEqual({ status: "conflict", paths: ["app.ts"] });
+		expect(await applyTurnFiles("s1", ["app.ts"], "revert")).toEqual({ status: "conflict", paths: ["app.ts"] });
 		expect(read("app.ts")).toBe("user fixed it afterwards\n");
 
-		expect(await applyTurnFiles(root, ["app.ts"], "revert", true)).toEqual({ status: "done" });
+		expect(await applyTurnFiles("s1", ["app.ts"], "revert", true)).toEqual({ status: "done" });
 		expect(read("app.ts")).toBe("one\ntwo\nthree\n");
 	});
 
@@ -218,32 +258,20 @@ describe("turn review over real snapshots", () => {
 		await startTurn();
 		write("app.ts", "edited\n");
 		await endTurn();
-		expect(getTurnReview(root)).not.toBeNull();
+		expect(reviewOf()).not.toBeNull();
 
 		await startTurn();
-		expect(getTurnReview(root)).toBeNull();
+		expect(reviewOf()).toBeNull();
 		await endTurn();
-		expect(getTurnReview(root)).toBeNull();
+		expect(reviewOf()).toBeNull();
 	});
 
 	it("never leaves the snapshot in git's own index", async () => {
 		await startTurn();
 		write("untracked.ts", "x\n");
 		await endTurn();
-		expect(getTurnReview(root)?.files.map((file) => file.path)).toEqual(["untracked.ts"]);
-		expect(await git("status", "--porcelain")).toBe("?? untracked.ts");
-	});
-
-	// 用户开着 Word 时，Office 会在文档旁放一个 `~$report.docx`：它出现在快照里，
-	// 但不是 agent 改的东西，不能计入「本轮改了哪些文件」。
-	it("leaves Office lock files out of the turn's files", async () => {
-		await startTurn();
-		write("app.ts", "one\nchanged\nthree\n");
-		write("~$report.docx", "owner\n");
-		write("~WRL0001.tmp", "autosave\n");
-		await endTurn();
-
-		expect(getTurnReview(root)?.files.map((file) => file.path)).toEqual(["app.ts"]);
+		expect(reviewOf()?.files.map((file) => file.path)).toEqual(["untracked.ts"]);
+		expect(git("status", "--porcelain")).toBe("?? untracked.ts");
 	});
 });
 
@@ -260,23 +288,23 @@ describe("turn review across an app restart", () => {
 		write("app.ts", "one\nchanged\nthree\n");
 		write("fresh.ts", "brand new\n");
 		await endTurn();
-		expect(await applyTurnFiles(root, ["fresh.ts"], "revert")).toEqual({ status: "done" });
-		addReviewComment(root, { path: "app.ts", side: "additions", start: 2, end: 2, body: "why?", excerpt: ["changed"] });
-		setReviewNote(root, "overall");
+		expect(await applyTurnFiles("s1", ["fresh.ts"], "revert")).toEqual({ status: "done" });
+		addReviewComment("s1", { path: "app.ts", side: "additions", start: 2, end: 2, body: "why?", excerpt: ["changed"] });
+		setReviewNote("s1", "overall");
 
 		await restart();
 
-		const review = getTurnReview(root);
+		const review = reviewOf();
 		expect(review?.files.map((file) => file.path).sort()).toEqual(["app.ts", "fresh.ts"]);
 		expect([...review!.reverted]).toEqual(["fresh.ts"]);
 		expect(review?.comments).toEqual([expect.objectContaining({ id: "c1", body: "why?" })]);
 		expect(review?.note).toBe("overall");
 		// The restored review still drives the worktree: put the reverted file forward again.
-		expect(await applyTurnFiles(root, ["fresh.ts"], "restore")).toEqual({ status: "done" });
+		expect(await applyTurnFiles("s1", ["fresh.ts"], "restore")).toEqual({ status: "done" });
 		expect(read("fresh.ts")).toBe("brand new\n");
 		// Ids keep counting past the saved ones, so removing one never removes another.
-		addReviewComment(root, { path: "app.ts", side: "additions", start: 1, end: 1, body: "more", excerpt: ["one"] });
-		expect(getTurnReview(root)?.comments.map((comment) => comment.id)).toEqual(["c1", "c2"]);
+		addReviewComment("s1", { path: "app.ts", side: "additions", start: 1, end: 1, body: "more", excerpt: ["one"] });
+		expect(reviewOf()?.comments.map((comment) => comment.id)).toEqual(["c1", "c2"]);
 	});
 
 	it("does not bring back a review the next turn already replaced", async () => {
@@ -292,7 +320,7 @@ describe("turn review across an app restart", () => {
 		// A turn starts before the saved state has been read back.
 		await startTurn();
 		await hydrateTurnReviews();
-		expect(getTurnReview(root)).toBeNull();
+		expect(reviewOf()).toBeNull();
 	});
 
 	it("drops a saved review whose snapshots git no longer has", async () => {
@@ -302,11 +330,130 @@ describe("turn review across an app restart", () => {
 		await flushTurnReviewSaves();
 		const saved = storageFiles.get("turn-reviews.json")!;
 		const missing = "0".repeat(40);
-		storageFiles.set("turn-reviews.json", saved.replaceAll(getTurnReview(root)!.before, missing));
+		storageFiles.set("turn-reviews.json", saved.replaceAll(reviewOf()!.before, missing));
 
 		resetTurnReviews();
 		await hydrateTurnReviews();
-		expect(getTurnReview(root)).toBeNull();
+		expect(reviewOf()).toBeNull();
+	});
+});
+
+describe("turn review per conversation in one directory", () => {
+	const paths = (id: string): string[] | undefined => reviewOf(id)?.files.map((file) => file.path).sort();
+
+	async function showConversation(id: string): Promise<void> {
+		await handleConversationEvent({
+			type: "conversation-changed",
+			conversation: { id, cwd: root, sessionPath: `/sessions/${id}.jsonl`, model: null, isStreaming: false },
+		});
+	}
+
+	function running(id: string, isRunning: boolean): Promise<void> {
+		return handleSessionRunning({ sessionId: id, sessionPath: `/sessions/${id}.jsonl`, running: isRunning, cwd: root });
+	}
+
+	it("keeps each conversation's card when the other one runs a turn", async () => {
+		await showConversation("s1");
+		await startTurn();
+		write("app.ts", "from s1\n");
+		await endTurn();
+
+		await showConversation("s2");
+		await startTurn();
+		write("fresh.ts", "from s2\n");
+		await endTurn();
+
+		expect(paths("s1")).toEqual(["app.ts"]);
+		expect(paths("s2")).toEqual(["fresh.ts"]);
+		// Putting one conversation's file back leaves the other's card as it was.
+		expect(await applyTurnFiles("s1", ["app.ts"], "revert")).toEqual({ status: "done" });
+		expect(reviewOf("s2")?.reverted.size).toBe(0);
+	});
+
+	it("reviews a conversation that ran in the background", async () => {
+		await showConversation("s1");
+		await startTurn();
+		write("app.ts", "from s1\n");
+		await endTurn();
+
+		// s2 is not on screen: only the host's running-state broadcast tells of its turn.
+		await running("s2", true);
+		write("fresh.ts", "from s2\n");
+		await running("s2", false);
+
+		expect(paths("s1")).toEqual(["app.ts"]);
+		expect(paths("s2")).toEqual(["fresh.ts"]);
+	});
+
+	it("reviews a turn the user switched away from before it ended", async () => {
+		await showConversation("s1");
+		await running("s1", true);
+		await startTurn();
+		write("app.ts", "from s1\n");
+		await showConversation("s2");
+		await running("s1", false);
+
+		expect(paths("s1")).toEqual(["app.ts"]);
+		expect(reviewOf("s2")).toBeNull();
+	});
+
+	it("takes the feed and the broadcast reporting one turn as one turn", async () => {
+		await showConversation("s1");
+		await startTurn();
+		await running("s1", true);
+		write("app.ts", "from s1\n");
+		await endTurn();
+		// A second report of the same end must not be read as a turn that changed nothing.
+		await running("s1", false);
+		await endTurn();
+
+		expect(paths("s1")).toEqual(["app.ts"]);
+	});
+
+	it("finds a conversation's card after it reopens under another session id", async () => {
+		await showConversation("s1");
+		await startTurn();
+		write("app.ts", "from s1\n");
+		await endTurn();
+
+		expect(getTurnReview({ id: "s1-reopened", cwd: root, sessionPath: "/sessions/s1.jsonl" })?.key).toBe("s1");
+		expect(getTurnReview({ id: "s3", cwd: root, sessionPath: "/sessions/s3.jsonl" })).toBeNull();
+	});
+
+	it("ignores a broadcast without a directory, as older hosts send it", async () => {
+		await handleSessionRunning({ sessionId: "s2", sessionPath: "/sessions/s2.jsonl", running: true });
+		write("fresh.ts", "from s2\n");
+		await handleSessionRunning({ sessionId: "s2", sessionPath: "/sessions/s2.jsonl", running: false });
+
+		expect(reviewOf("s2")).toBeNull();
+	});
+
+	it("shows a review saved by an older version to every conversation there until one runs a turn", async () => {
+		await startTurn();
+		write("app.ts", "edited\n");
+		await endTurn();
+		await flushTurnReviewSaves();
+		// Rewrite the saved file as version 1 wrote it: one review per directory, no key.
+		const saved = JSON.parse(storageFiles.get("turn-reviews.json")!);
+		const v1 = saved.reviews.map(({ key: _key, sessionPath: _path, ...rest }: Record<string, unknown>) => rest);
+		storageFiles.set("turn-reviews.json", JSON.stringify({ version: 1, reviews: v1 }));
+		resetTurnReviews();
+		await hydrateTurnReviews();
+
+		expect(paths("s1")).toEqual(["app.ts"]);
+		expect(paths("s2")).toEqual(["app.ts"]);
+
+		await showConversation("s2");
+		await startTurn();
+		write("fresh.ts", "from s2\n");
+		await endTurn();
+		await flushTurnReviewSaves();
+
+		expect(paths("s1")).toBeUndefined();
+		expect(paths("s2")).toEqual(["fresh.ts"]);
+		const rewritten = JSON.parse(storageFiles.get("turn-reviews.json")!);
+		expect(rewritten.version).toBe(2);
+		expect(rewritten.reviews.map((review: { key: string }) => review.key)).toEqual(["s2"]);
 	});
 });
 
@@ -364,7 +511,8 @@ describe("turn review alongside other writers in the same directory", () => {
 		await hooks.get("PostToolUse")?.(context("PostToolUse"));
 	}
 	const sources = () =>
-		Object.fromEntries((getTurnReview(root)?.files ?? []).map((file) => [file.path, file.source ?? "turn"]));
+		Object.fromEntries((reviewOf()?.files ?? []).map((file) => [file.path, file.source ?? "turn"]));
+
 	it("lists another agent's files apart and never puts them back", async () => {
 		await startTurn();
 		await tool("t1", () => write("app.ts", "one\ntwo\nthree\nfour (agent)\n"));
@@ -373,11 +521,11 @@ describe("turn review alongside other writers in the same directory", () => {
 		write("gone.ts", "rewritten by them\n");
 		await endTurn();
 		expect(sources()).toEqual({ "app.ts": "turn", "other-agent.ts": "other", "gone.ts": "other" });
-		const review = getTurnReview(root)!;
+		const review = reviewOf()!;
 		expect(review.additions).toBe(1);
 		expect(turnFileGroups(review).revertable.map((file) => file.path)).toEqual(["app.ts"]);
 		// "Revert all" on everything the card shows only touches the turn's own file.
-		await applyTurnFiles(root, review.files.map((file) => file.path), "revert");
+		await applyTurnFiles("s1", review.files.map((file) => file.path), "revert");
 		expect(read("app.ts")).toBe("one\ntwo\nthree\n");
 		expect(read("other-agent.ts")).toBe("theirs\n");
 		expect(read("gone.ts")).toBe("rewritten by them\n");
@@ -385,7 +533,9 @@ describe("turn review alongside other writers in the same directory", () => {
 		write("app.ts", "one\ntwo (them)\nthree\n");
 		await tool("t1", () => write("app.ts", "one\ntwo (them)\nthree\nfour (agent)\n"));
 		expect(sources()).toEqual({ "app.ts": "mixed" });
-		expect(turnFileGroups(getTurnReview(root)!).revertable).toEqual([]);
+		expect(turnFileGroups(reviewOf()!).revertable).toEqual([]);
+	});
+
 	it("credits a shell command with every file it wrote", async () => {
 		await tool("b1", () => {
 			write("generated.ts", "codegen\n");
@@ -395,7 +545,10 @@ describe("turn review alongside other writers in the same directory", () => {
 	it("shows no card when only something else changed files", async () => {
 		await tool("r1", () => {}, { name: "read" });
 		write("app.ts", "edited in the user's editor\n");
-		expect(getTurnReview(root)).toBeNull();
+		await endTurn();
+		expect(reviewOf()).toBeNull();
+	});
+
 	it("does not credit a tool call of another session working in the same directory", async () => {
 		await tool("t1", () => write("app.ts", "mine\n"));
 		await tool("x1", () => write("gone.ts", "another session\n"), { session: "s2", seen: false });
@@ -406,11 +559,15 @@ describe("turn review alongside other writers in the same directory", () => {
 			() => tool("cm#1", () => write("fresh.ts", "from a script\n"), { session: "continued", name: "write", seen: false }),
 			{ session: "continued", name: "codemode" },
 		expect(sources()).toEqual({ "fresh.ts": "turn" });
-		expect(getTurnReview(root)?.unverified).toBe(false);
+		expect(reviewOf()?.unverified).toBe(false);
+	});
+
 	it("falls back to listing everything as the turn's when a call left no record", async () => {
 		// The conversation saw an edit the hooks never reported.
 		await handleConversationEvent({ type: "tool-call-start", toolCallId: "lost", toolName: "edit" });
 		write("app.ts", "edited by the lost call\n");
+		await endTurn();
+		const review = reviewOf()!;
 		expect(sources()).toEqual({ "app.ts": "turn" });
 		expect(review.unverified).toBe(true);
 	it("keeps who changed what across an app restart", async () => {

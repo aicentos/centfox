@@ -27,9 +27,11 @@ import { loadSavedReviews, saveReviews } from "./turnReviewStore";
  *
  * Owned here rather than by the turn card, so the card, the panel's review view
  * and the conversation-event wiring in `activate` all read one source. State is
- * keyed by conversation cwd and survives session switches and remounts; it is
- * also saved to plugin storage (see `turnReviewStore`) and read back on start,
- * so an app restart does not take the card and the review view with it.
+ * keyed by conversation (its session id; the cwd when the host names none), so
+ * two conversations in one directory each keep their own card, and survives
+ * session switches and remounts; it is also saved to plugin storage (see
+ * `turnReviewStore`) and read back on start, so an app restart does not take
+ * the card and the review view with it.
  */
 
 /** Batch saves: typing a note or toggling several files writes the file once. */
@@ -41,6 +43,9 @@ const SAVE_DEBOUNCE_MS = 300;
  * before it was taken, so the call's changes are recorded as unknown.
  */
 export const TOOL_SNAPSHOT_BUDGET_MS = 9_000;
+
+/** Reviews kept per directory: each conversation working there has its own. */
+const MAX_REVIEWS_PER_CWD = 5;
 
 /** Tool calls remembered at most, and for how long: only a running turn reads them. */
 const LEDGER_MAX = 1_000;
@@ -63,6 +68,10 @@ export interface ReviewComment {
 }
 
 export interface TurnReview {
+	/** Where the review is kept: the conversation's session id, or its cwd when the host names none. */
+	key: string;
+	/** Session file of the conversation, to find the review again when it reopens under another id. */
+	sessionPath: string | null;
 	cwd: string;
 	/** 快照存在哪里：项目自己的 Git 仓库，或者数据目录里的影子仓库。 */
 	repo: SnapshotRepo;
@@ -85,14 +94,25 @@ export interface TurnReview {
 	unverified: boolean;
 }
 
+/** Which conversation to show a review for. */
+export interface ReviewTarget {
+	id: string | null | undefined;
+	cwd: string | null | undefined;
+	sessionPath?: string | null;
+}
+
 interface Snapshot {
 	repo: SnapshotRepo;
 	tree: string;
 }
 
 interface PendingTurn {
+	key: string;
+	sessionPath: string | null;
 	cwd: string;
 	before: Promise<Snapshot | null>;
+	/** `before` once taken: a shadow store prunes around it while the turn runs. */
+	settled: Snapshot | null;
 	startedAt: number;
 	/** Session id of the conversation the turn runs in. */
 	session: string | null;
@@ -112,7 +132,15 @@ interface ReviewState {
 	listeners: Set<() => void>;
 	activeCwd: string | null;
 	activeSession: string | null;
-	pending: PendingTurn | null;
+	activeSessionPath: string | null;
+	/** Running turns by review key. */
+	pending: Map<string, PendingTurn>;
+	/**
+	 * Keys whose last turn already ended. The conversation feed and the host's
+	 * running-state broadcast both report the active conversation's turns; the
+	 * second report of an end must not be taken for a turn whose start was missed.
+	 */
+	ended: Set<string>;
 	/**
 	 * Tool calls of every session, keyed by session and call id. Only consulted
 	 * once tool hooks are registered (`ledgerActive`); without them every file a
@@ -124,9 +152,9 @@ interface ReviewState {
 	lastKnown: Map<string, Promise<Snapshot | null>>;
 	reviewRequests: Set<() => void>;
 	/** Latest unanswered "show the review" request; the panel may not be mounted yet. */
-	pendingRequest: { cwd: string; path: string | null } | null;
+	pendingRequest: { key: string; path: string | null } | null;
 	nextCommentId: number;
-	/** cwds whose review this process set or cleared, and when; saved reviews never override them. */
+	/** Review keys this process set or cleared, and when; saved reviews never override them. */
 	changedAt: Map<string, number>;
 	saveTimer: ReturnType<typeof setTimeout> | null;
 	/** Tail of the save chain, so two saves never interleave their read-modify-write. */
@@ -151,7 +179,9 @@ function state(): ReviewState {
 		listeners: new Set(),
 		activeCwd: null,
 		activeSession: null,
-		pending: null,
+		activeSessionPath: null,
+		pending: new Map(),
+		ended: new Set(),
 		ledger: new Map(),
 		ledgerActive: false,
 		lastKnown: new Map(),
@@ -179,16 +209,22 @@ function scheduleSave(): void {
 	}, SAVE_DEBOUNCE_MS);
 }
 
-function publish(cwd: string, review: TurnReview | null): void {
+function publish(key: string, review: TurnReview | null): void {
 	const s = state();
 	const key = reviewStateKey(cwd);
 	// Marked even when there was nothing to clear: a turn that started here must
 	// not have an older saved review resurrected under it by a late hydration.
-	s.changedAt.set(key, Date.now());
+	const now = Date.now();
+	s.changedAt.set(key, now);
 	if (review) {
-		// 新的一轮顶替旧的：藏起来的旧审阅再放回去就是错的。
-		s.hidden.delete(key);
 		s.reviews.set(key, review);
+		// Bounded per directory: the conversations that worked there last keep theirs.
+		const sameCwd = [...s.reviews.values()].filter((other) => other.cwd === review.cwd);
+		sameCwd.sort((a, b) => (s.changedAt.get(b.key) ?? 0) - (s.changedAt.get(a.key) ?? 0));
+		for (const dropped of sameCwd.slice(MAX_REVIEWS_PER_CWD)) {
+			s.reviews.delete(dropped.key);
+			s.changedAt.set(dropped.key, now);
+		}
 	} else if (!s.reviews.delete(key)) return;
 	scheduleSave();
 	for (const listener of s.listeners) listener();
@@ -200,9 +236,25 @@ function allowedIn(scope: TurnReviewScope, repo: SnapshotRepo): boolean {
 }
 
 /**
- * Read saved reviews back (once per process; wired from `activate`), then follow
- * the settings page. A directory whose review already changed in this process
- * keeps the newer state.
+ * Follow the settings page: snapshot every directory, Git repositories only, or
+ * nothing. Reviews the new scope no longer covers disappear at once, together
+ * with the baselines they would have been compared against.
+ */
+export function setTurnReviewScope(scope: TurnReviewScope): void {
+	const s = state();
+	s.scope = scope;
+	for (const [key, review] of [...s.reviews]) {
+		if (allowedIn(scope, review.repo)) continue;
+		s.lastKnown.delete(review.cwd);
+		publish(key, null);
+	}
+	if (scope === "off") s.lastKnown.clear();
+}
+
+/**
+ * Read the scope setting and saved reviews back (once per process; wired from
+ * `activate`), then follow scope changes. A conversation whose review already
+ * changed in this process keeps the newer state.
  */
 export function hydrateTurnReviews(): Promise<void> {
 	const s = state();
@@ -212,8 +264,7 @@ export function hydrateTurnReviews(): Promise<void> {
 		onSettingsChanged((settings) => setTurnReviewScope(settings.turnReview));
 		s.hydration = Promise.all([loadSavedReviews(), s.scopeLoaded]).then(([saved]) => {
 			let added = false;
-			for (const [cwd, review] of saved) {
-				const key = reviewStateKey(cwd);
+			for (const [key, review] of saved) {
 				if (s.changedAt.has(key) || s.reviews.has(key) || !allowedIn(s.scope, review.repo)) continue;
 				s.reviews.set(key, review);
 				added = true;
@@ -241,23 +292,9 @@ export async function flushTurnReviewSaves(): Promise<void> {
 	await s.saving;
 }
 
-/**
- * Test hook：等已经排队的快照与写盘全部结束。
- *
- * 快照是后台工作（`lastKnown` 里挂着 promise）。测试拆夹具目录时如果还有 git 子进程在
- * 读写那个目录，Windows 会报 `EBUSY: resource busy or locked`——那不是用例失败。
- * 等完再删，就没有这个窗口；真泄漏了仍然会红。
- */
-export async function settleTurnReviews(): Promise<void> {
-	const s = state();
-	const queued = [...s.lastKnown.values(), ...(s.pending ? [s.pending.before] : [])];
-	await Promise.all(queued.map((pending) => pending.catch(() => null)));
-	await flushTurnReviewSaves();
-}
-
-function update(cwd: string, change: (review: TurnReview) => TurnReview): void {
-	const current = state().reviews.get(reviewStateKey(cwd));
-	if (current) publish(cwd, change(current));
+function update(key: string, change: (review: TurnReview) => TurnReview): void {
+	const current = state().reviews.get(key);
+	if (current) publish(key, change(current));
 }
 
 /**
@@ -281,41 +318,29 @@ export function turnFileGroups(review: TurnReview): {
 	};
 }
 
-export function getTurnReview(cwd: string | null | undefined): TurnReview | null {
-	return cwd ? (state().reviews.get(reviewStateKey(cwd)) ?? null) : null;
+/**
+ * The review of a conversation's last turn. Found by session id; else by session
+ * file, for a conversation reopened under another id; else the directory's review
+ * from before reviews were kept per conversation (or from a host that names no
+ * conversation), which every conversation there shares until a new turn.
+ */
+export function getTurnReview(target: ReviewTarget | null | undefined): TurnReview | null {
+	const cwd = target?.cwd;
+	if (!cwd) return null;
+	const reviews = state().reviews;
+	const own = target.id ? reviews.get(target.id) : undefined;
+	if (own) return own.cwd === cwd ? own : null;
+	if (target.sessionPath) {
+		for (const review of reviews.values()) {
+			if (review.sessionPath === target.sessionPath && review.cwd === cwd) return review;
+		}
+	}
+	return reviews.get(cwd) ?? null;
 }
 
-/**
- * Follow the settings page: snapshot every directory, Git repositories only, or
- * nothing. Reviews the new scope no longer covers disappear at once, together
- * with the baselines they would have been compared against.
- */
-export function setTurnReviewScope(scope: TurnReviewScope): void {
-	const s = state();
-	s.scope = scope;
-	for (const [key, review] of [...s.reviews]) {
-		if (allowedIn(scope, review.repo)) continue;
-		// 只是不显示，不丢：同一次设置改回来时它要能原样回来。
-		s.hidden.set(key, review);
-		s.lastKnown.delete(key);
-		publish(key, null);
-	}
-	// 放宽作用范围：把因设置收起的审阅放回去。已有更新的审阅占着同一个 cwd 时不恢复
-	// （那一轮已经过去了）。基线不在这里提前取：下一轮 `turn-start` 没有基线时会自己
-	// 拍一份，那就是它该比的起点；在这里多拍一份只是白扫一遍磁盘。
-	let restored = false;
-	for (const [key, review] of [...s.hidden]) {
-		if (!allowedIn(scope, review.repo)) continue;
-		s.hidden.delete(key);
-		if (s.reviews.has(key)) continue;
-		s.reviews.set(key, review);
-		restored = true;
-	}
-	if (scope === "off") s.lastKnown.clear();
-	if (restored) {
-		scheduleSave();
-		for (const listener of s.listeners) listener();
-	}
+/** The review kept under `key` (see {@link TurnReview.key}). */
+export function getTurnReviewByKey(key: string | null | undefined): TurnReview | null {
+	return key ? (state().reviews.get(key) ?? null) : null;
 }
 
 /** Subscribe to review changes (for `useSyncExternalStore`). */
@@ -384,24 +409,44 @@ async function attributeFiles(
 	};
 }
 
-/** Trees of tool calls still running; a shadow store must not prune them under the call. */
-function runningTrees(repo: SnapshotRepo): string[] {
+/**
+ * Trees a shadow store must keep: other conversations' reviews, the baselines of
+ * turns still running, and those of tool calls still running.
+ */
+function treesInUse(repo: SnapshotRepo): string[] {
+	const s = state();
 	const trees: string[] = [];
-	for (const entry of state().ledger.values()) {
+	for (const review of s.reviews.values()) {
+		if (sameRepo(review.repo, repo)) trees.push(review.before, review.after);
+	}
+	for (const turn of s.pending.values()) {
+		if (turn.settled && sameRepo(turn.settled.repo, repo)) trees.push(turn.settled.tree);
+	}
+	for (const entry of s.ledger.values()) {
 		if (entry.before && entry.record.changes === null && sameRepo(entry.before.repo, repo)) trees.push(entry.before.tree);
 	}
 	return trees;
 }
 
-async function finishTurn(cwd: string, beforePromise: Promise<Snapshot | null>, turn: PendingTurn | null): Promise<void> {
-	const records = takeTurnRecords(turn);
+interface FinishingTurn {
+	key: string;
+	sessionPath: string | null;
+	cwd: string;
+	before: Promise<Snapshot | null>;
+	/** Null when the turn's start was missed: no window to attribute changes in. */
+	pending: PendingTurn | null;
+}
+
+async function finishTurn(turn: FinishingTurn): Promise<void> {
+	const { key, cwd } = turn;
+	const records = takeTurnRecords(turn.pending);
 	const afterPromise = takeSnapshot(cwd);
-	state().lastKnown.set(reviewStateKey(cwd), afterPromise);
-	const [before, after] = await Promise.all([beforePromise, afterPromise]);
-	// A newer turn has started meanwhile; its own end will publish.
-	if (state().pending?.cwd === cwd) return;
+	state().lastKnown.set(cwd, afterPromise);
+	const [before, after] = await Promise.all([turn.before, afterPromise]);
+	// A newer turn of this conversation has started meanwhile; its own end will publish.
+	if (state().pending.has(key)) return;
 	if (!before || !after || !sameRepo(before.repo, after.repo)) {
-		publish(cwd, null);
+		publish(key, null);
 		return;
 	}
 	let changed: TurnFileChange[];
@@ -411,18 +456,20 @@ async function finishTurn(cwd: string, beforePromise: Promise<Snapshot | null>, 
 		changed = [];
 	}
 	const { files, unverified } = await attributeFiles(after.repo, before.tree, after.tree, changed, records);
-	if (state().pending?.cwd === cwd) return;
+	if (state().pending.has(key)) return;
 	// Prune before publishing: past the size cap the store is switched off and these
 	// very trees are dropped, and a card that cannot show or revert anything must not appear.
-	// A shadow store serves one directory, whose only review is the one being replaced.
-	const kept = await releaseSnapshots(after.repo, [before.tree, after.tree, ...runningTrees(after.repo)]).catch(() => true);
-	if (state().pending?.cwd === cwd) return;
+	// The conversation's own older review was hidden when this turn started, so its trees may go.
+	const kept = await releaseSnapshots(after.repo, [before.tree, after.tree, ...treesInUse(after.repo)]).catch(() => true);
+	if (state().pending.has(key)) return;
 	// Only what this conversation changed makes a card; others' changes ride along for reference.
 	const claimed = files.filter((file) => file.source !== "other");
 	if (claimed.length === 0 || !kept) {
-		publish(cwd, null);
+		publish(key, null);
 	} else {
-		publish(cwd, {
+		publish(key, {
+			key,
+			sessionPath: turn.sessionPath,
 			cwd,
 			repo: after.repo,
 			before: before.tree,
@@ -494,9 +541,73 @@ function sameRepo(a: SnapshotRepo, b: SnapshotRepo): boolean {
 	return a.kind === b.kind && a.root === b.root;
 }
 
+/** Where a turn runs and whose it is. */
+export interface TurnOwner {
+	/** Session id of the conversation; null when the host names none. */
+	session: string | null;
+	sessionPath: string | null;
+	cwd: string;
+}
+
+function keyOf(owner: TurnOwner): string {
+	return owner.session || owner.cwd;
+}
+
+function startTurn(owner: TurnOwner): Promise<void> {
+	const s = state();
+	const key = keyOf(owner);
+	// Already started by the other report of the same turn.
+	const running = s.pending.get(key);
+	if (running) return running.before.then(() => undefined);
+	s.ended.delete(key);
+	// The card belongs under the turn that made the changes; a new turn hides the
+	// conversation's last one, wherever it is kept.
+	publish(key, null);
+	for (const review of [...s.reviews.values()]) {
+		if (owner.sessionPath && review.sessionPath === owner.sessionPath) publish(review.key, null);
+	}
+	// So does the directory's review from before reviews were per conversation.
+	if (key !== owner.cwd) publish(owner.cwd, null);
+	const before = takeSnapshot(owner.cwd);
+	const turn: PendingTurn = {
+		key,
+		sessionPath: owner.sessionPath,
+		cwd: owner.cwd,
+		before,
+		settled: null,
+		startedAt: Date.now(),
+		session: owner.session,
+		calls: new Set(),
+	};
+	s.pending.set(key, turn);
+	return before.then((snapshot) => {
+		turn.settled = snapshot;
+	});
+}
+
+function endTurn(owner: TurnOwner): Promise<void> {
+	const s = state();
+	const key = keyOf(owner);
+	const pending = s.pending.get(key) ?? null;
+	if (!pending && s.ended.has(key)) return Promise.resolve();
+	s.pending.delete(key);
+	s.ended.add(key);
+	const cwd = pending?.cwd ?? owner.cwd;
+	const before = pending?.before ?? s.lastKnown.get(cwd);
+	if (!before) {
+		// Never saw this directory before: this end becomes the next turn's baseline.
+		s.lastKnown.set(cwd, takeSnapshot(cwd));
+		return Promise.resolve();
+	}
+	// A turn whose start was missed has no time window to attribute changes in: all its files count as its own.
+	return finishTurn({ key, sessionPath: pending?.sessionPath ?? owner.sessionPath, cwd, before, pending });
+}
+
 /**
- * Feed conversation events in (wired once from `activate`). Resolves when the
- * work an event started is done, so tests can await it; production ignores it.
+ * Feed conversation events in (wired once from `activate`). They cover the
+ * conversation on screen only; {@link handleSessionRunning} covers the rest.
+ * Resolves when the work an event started is done, so tests can await it;
+ * production ignores it.
  */
 export function handleConversationEvent(event: ConversationEvent): Promise<void> {
 	const s = state();
@@ -504,6 +615,7 @@ export function handleConversationEvent(event: ConversationEvent): Promise<void>
 		const cwd = event.conversation.cwd;
 		s.activeCwd = cwd;
 		s.activeSession = event.conversation.id;
+		s.activeSessionPath = event.conversation.sessionPath;
 		// Prime the private index for this directory so the turn-start snapshot is
 		// a stat sweep rather than a full hash of the repository.
 		if (cwd && !s.lastKnown.has(reviewStateKey(cwd))) {
@@ -513,34 +625,37 @@ export function handleConversationEvent(event: ConversationEvent): Promise<void>
 		}
 		return Promise.resolve();
 	}
-	if (event.type === "turn-start") {
-		const cwd = s.activeCwd;
-		if (!cwd) return Promise.resolve();
-		// The card belongs under the turn that made the changes; a new turn hides it.
-		publish(cwd, null);
-		const before = takeSnapshot(cwd);
-		s.pending = { cwd, before, startedAt: Date.now(), session: s.activeSession, calls: new Set() };
-		return before.then(() => undefined);
-	}
+	const cwd = s.activeCwd;
+	if (!cwd) return Promise.resolve();
+	const owner: TurnOwner = { session: s.activeSession, sessionPath: s.activeSessionPath, cwd };
+	if (event.type === "turn-start") return startTurn(owner);
 	if (event.type === "tool-call-start") {
-		if (s.pending && writesFiles(event.toolName)) s.pending.calls.add(event.toolCallId);
+		const pending = s.pending.get(keyOf(owner));
+		if (pending && writesFiles(event.toolName)) pending.calls.add(event.toolCallId);
 		return Promise.resolve();
 	}
-	if (event.type === "turn-end") {
-		const pending = s.pending;
-		s.pending = null;
-		const cwd = pending?.cwd ?? s.activeCwd;
-		if (!cwd) return Promise.resolve();
-		const before = pending?.before ?? s.lastKnown.get(reviewStateKey(cwd));
-		if (!before) {
-			// Never saw this directory before: this end becomes the next turn's baseline.
-			s.lastKnown.set(reviewStateKey(cwd), takeSnapshot(cwd));
-			return Promise.resolve();
-		}
-		// A turn whose start was missed has no time window to attribute changes in: all its files count as its own.
-		return finishTurn(cwd, before, pending);
-	}
+	if (event.type === "turn-end") return endTurn(owner);
 	return Promise.resolve();
+}
+
+/** A session started or stopped running, as the host broadcasts it for every session. */
+export interface SessionRunningEvent {
+	sessionId?: string;
+	sessionPath: string;
+	running: boolean;
+	cwd?: string;
+}
+
+/**
+ * Feed the host's running-state broadcast in, so a conversation that runs in
+ * the background, or is switched away from mid-turn, still gets its review.
+ * Hosts that leave out the cwd are skipped: only the conversation on screen is
+ * reviewed there, through {@link handleConversationEvent}.
+ */
+export function handleSessionRunning(event: SessionRunningEvent): Promise<void> {
+	if (!event.sessionId || !event.cwd) return Promise.resolve();
+	const owner: TurnOwner = { session: event.sessionId, sessionPath: event.sessionPath || null, cwd: event.cwd };
+	return event.running ? startTurn(owner) : endTurn(owner);
 }
 
 /** Outcome of putting files back (or forward): paths edited since, when it was refused. */
@@ -554,12 +669,12 @@ export type ApplyResult = { status: "done" } | { status: "conflict"; paths: stri
  * reported instead of overwritten, unless `force` says the user has seen them.
  */
 export async function applyTurnFiles(
-	cwd: string,
+	key: string,
 	paths: readonly string[],
 	direction: "revert" | "restore",
 	force = false,
 ): Promise<ApplyResult> {
-	const review = getTurnReview(cwd);
+	const review = getTurnReviewByKey(key);
 	if (!review) return { status: "done" };
 	const wanted = new Set(paths);
 	// 影子快照没收进来的大文件没有可回写的内容：既不撤回也不恢复。
@@ -582,11 +697,11 @@ export async function applyTurnFiles(
 		}
 		await applyTreeToPaths(review.repo, target, touched);
 	} catch (error) {
-		// 这份审阅背后的快照随存储一起被清掉了：没有可审的东西了。
-		if (error instanceof ShadowRepoDisabled) publish(cwd, null);
+		// The snapshots behind this review were dropped with the store: nothing left to review.
+		if (error instanceof ShadowRepoDisabled) publish(key, null);
 		throw error;
 	}
-	update(cwd, (current) => {
+	update(key, (current) => {
 		const reverted = new Set(current.reverted);
 		for (const change of changes) {
 			if (direction === "revert") reverted.add(change.path);
@@ -598,42 +713,41 @@ export async function applyTurnFiles(
 	return { status: "done" };
 }
 
-export function addReviewComment(cwd: string, comment: Omit<ReviewComment, "id">): void {
+export function addReviewComment(key: string, comment: Omit<ReviewComment, "id">): void {
 	const id = `c${state().nextCommentId++}`;
-	update(cwd, (review) => ({ ...review, comments: [...review.comments, { ...comment, id }] }));
+	update(key, (review) => ({ ...review, comments: [...review.comments, { ...comment, id }] }));
 }
 
-export function removeReviewComment(cwd: string, id: string): void {
-	update(cwd, (review) => ({ ...review, comments: review.comments.filter((comment) => comment.id !== id) }));
+export function removeReviewComment(key: string, id: string): void {
+	update(key, (review) => ({ ...review, comments: review.comments.filter((comment) => comment.id !== id) }));
 }
 
-export function setReviewNote(cwd: string, note: string): void {
-	update(cwd, (review) => (review.note === note ? review : { ...review, note }));
+export function setReviewNote(key: string, note: string): void {
+	update(key, (review) => (review.note === note ? review : { ...review, note }));
 }
 
 /** Drop sent feedback; the changes themselves stay reviewable. */
-export function clearReviewFeedback(cwd: string): void {
-	update(cwd, (review) => ({ ...review, comments: [], note: "" }));
+export function clearReviewFeedback(key: string): void {
+	update(key, (review) => ({ ...review, comments: [], note: "" }));
 }
 
 /**
  * Ask the Git panel to show the review view, optionally focused on one file.
  *
  * Opening the panel mounts it asynchronously, so the request is parked until a
- * panel for that cwd takes it ({@link takeReviewRequest}) — on mount or when
- * notified, whichever comes first.
+ * panel showing that review takes it ({@link takeReviewRequest}) — on mount or
+ * when notified, whichever comes first.
  */
-export function requestReview(cwd: string, path: string | null = null): void {
+export function requestReview(key: string, path: string | null = null): void {
 	const s = state();
-	// 存归一化后的键：请求来自 turn 卡的会话 cwd，领取来自面板的 cwd，两者可能只差分隔符。
-	s.pendingRequest = { cwd: reviewStateKey(cwd), path };
+	s.pendingRequest = { key, path };
 	for (const listener of s.reviewRequests) listener();
 }
 
-/** Claim a parked request for `cwd`; `undefined` when there is none. */
-export function takeReviewRequest(cwd: string | null | undefined): { path: string | null } | undefined {
+/** Claim a parked request for the review kept under `key`; `undefined` when there is none. */
+export function takeReviewRequest(key: string | null | undefined): { path: string | null } | undefined {
 	const s = state();
-	if (!cwd || s.pendingRequest?.cwd !== reviewStateKey(cwd)) return undefined;
+	if (!key || s.pendingRequest?.key !== key) return undefined;
 	const { path } = s.pendingRequest;
 	s.pendingRequest = null;
 	return { path };
@@ -650,10 +764,12 @@ export function resetTurnReviews(): void {
 	const s = state();
 	s.reviews.clear();
 	s.lastKnown.clear();
-	s.pending = null;
+	s.pending.clear();
+	s.ended.clear();
 	s.pendingRequest = null;
 	s.activeCwd = null;
 	s.activeSession = null;
+	s.activeSessionPath = null;
 	s.ledger.clear();
 	s.ledgerActive = false;
 	s.changedAt.clear();

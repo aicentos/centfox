@@ -27,7 +27,7 @@ import { resolveRepoAnchor, statusPorcelain } from "./git/run";
 import { FileStatusBadges } from "./git/statusBadges";
 import { createStatusRefresher, type StatusRefresher } from "./git/statusRefresher";
 import { registerTurnLedger } from "./git/turnLedger";
-import { handleConversationEvent, hydrateTurnReviews } from "./git/turnReview";
+import { handleConversationEvent, handleSessionRunning, hydrateTurnReviews } from "./git/turnReview";
 import { CHANGES_TAB_ID, probeGitTab } from "./git/tab-visibility";
 
 /**
@@ -69,6 +69,8 @@ interface StatusBadgeRuntime {
 
 /** 反注册 activate 里手工订阅的东西；contributions 由宿主按插件生命周期回收。 */
 let statusBadges: StatusBadgeRuntime | null = null;
+/** 运行态广播是宿主的原始订阅，不随 ctx 一起回收，deactivate 时退订。 */
+let stopRunningFeed: (() => void) | null = null;
 
 export default definePlugin({
 	activate(ctx) {
@@ -92,6 +94,17 @@ export default definePlugin({
 		void hydrateTurnReviews();
 		// 本轮审阅只认领本会话工具改的文件：同目录里别的 Agent、编辑器写的改动只读展示。
 		registerTurnLedger(ctx.agent);
+
+		// 会话事件只有屏幕上那一个会话的。后台跑完、或跑到一半被切走的会话，靠宿主对所有
+		// 会话的运行态广播收尾，切回去才看得到它自己的本轮审阅。旧宿主的广播不带目录，
+		// handleSessionRunning 会跳过，退回只审阅当前会话。订阅不上（宿主拒绝）同样退回，不拖垮激活。
+		try {
+			stopRunningFeed = ctx.official.sessions.onRunningChanged((event) => {
+				void handleSessionRunning(event);
+			});
+		} catch (error) {
+			console.warn("[git] background turn reviews unavailable", error);
+		}
 
 		statusBadges = startStatusBadges(ctx);
 
@@ -181,6 +194,8 @@ export default definePlugin({
 		});
 	},
 	deactivate() {
+		stopRunningFeed?.();
+		stopRunningFeed = null;
 		statusBadges?.dispose();
 		statusBadges = null;
 	},

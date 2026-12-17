@@ -43,7 +43,8 @@ describe("BinaryFilePreview", () => {
 		const first = versions("report.docx");
 		render(<BinaryFilePreview versions={first} />);
 
-		await waitFor(() => expect(requested()).toEqual([first.after]));
+		requestReview("s1", "验收报告.docx");
+		renderWithHost(<GitPanel />);
 
 		fireEvent.click(screen.getByText("binaryPreview.before"));
 		await waitFor(() => expect(requested()).toEqual([first.after, first.before]));
