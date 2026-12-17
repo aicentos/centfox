@@ -9,6 +9,7 @@ import type { CodingAgentRuntimeToolRegistration, CodingAgentToolActivation } fr
 import type {
 	CodingAgentChildExecutionPolicy,
 	CodingAgentSandboxScope,
+	CodingAgentSubagentMcpPolicy,
 	CodingAgentSubagentProfile,
 } from "../contracts/index.js";
 import { createCodingAgentSubagentChildHandle } from "./child-handle.js";
@@ -123,10 +124,7 @@ export async function openCodingAgentChildSession(
 	const childConversationDir = request.sessionFile
 		? dirname(request.sessionFile, parent.pathPort)
 		: subagentConversationDir(parent.readParentSessionPath(), parentSessionId, parent.pathPort);
-	const inheritedMcpView =
-		resolvedProfile.mcpPolicy.mode === "inherit"
-			? filterDeniedMcpTools(await parent.readInheritedMcpView(), resolvedProfile.mcpPolicy.denyNamePrefixes)
-			: EMPTY_MCP_TOOL_VIEW;
+	const inheritedMcpView = await readChildMcpView(parent, resolvedProfile.mcpPolicy);
 	const sessionRuntimeTools = filterDeniedRuntimeTools(
 		[...(profile.createRuntimeTools?.(childCwd) ?? []), ...(request.runtimeTools ?? [])],
 		resolvedProfile.mcpPolicy.mode === "inherit" ? resolvedProfile.mcpPolicy.denyNamePrefixes : undefined,
@@ -232,6 +230,26 @@ function filterDeniedRuntimeTools(
 ): readonly CodingAgentRuntimeToolRegistration[] {
 	if (!prefixes || prefixes.length === 0) return registrations;
 	return registrations.filter(({ tool }) => !prefixes.some((prefix) => tool.name.startsWith(prefix)));
+}
+
+async function readChildMcpView(
+	parent: CodingAgentChildSessionParent,
+	policy: CodingAgentSubagentMcpPolicy,
+): Promise<McpRuntimeToolView> {
+	switch (policy.mode) {
+		case "none":
+			return EMPTY_MCP_TOOL_VIEW;
+		case "inherit":
+			return filterDeniedMcpTools(await parent.readInheritedMcpView(), policy.denyNamePrefixes);
+		case "allow": {
+			const view = await parent.readInheritedMcpView();
+			return {
+				tools: view.tools.filter(
+					({ serverName }) => serverName !== undefined && policy.serverNames.includes(serverName),
+				),
+			};
+		}
+	}
 }
 
 function filterDeniedMcpTools(view: McpRuntimeToolView, prefixes: readonly string[] | undefined): McpRuntimeToolView {
