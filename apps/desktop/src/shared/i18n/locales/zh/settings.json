@@ -479,9 +479,6 @@
 					"title": "文字识别（OCR）",
 					"description": "配置 Agent、拾墨和其它能力共用的文字识别服务。默认在本地使用 PP-OCRv5。"
 				}
-			},
-			"centfox": {
-				"ocr": {}
 			}
 		},
 		"fields": {

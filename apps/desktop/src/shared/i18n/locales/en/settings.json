@@ -479,9 +479,6 @@
 					"title": "Text recognition (OCR)",
 					"description": "Configure the text-recognition service shared by Agent, Shimo, and other capabilities. PP-OCRv5 runs locally by default."
 				}
-			},
-			"centfox": {
-				"ocr": {}
 			}
 		},
 		"fields": {
