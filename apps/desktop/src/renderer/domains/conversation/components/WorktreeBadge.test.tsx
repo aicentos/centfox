@@ -17,16 +17,22 @@ vi.mock("react-i18next", () => ({
 
 const WORKTREE = "/home/.centfox/worktrees/repo/centfox-abc";
 
-function mockApi(): { described: string[]; applied: string[] } {
+function mockApi(): { described: string[]; applied: string[]; rename: (branch: string) => void } {
 	const described: string[] = [];
 	const applied: string[] = [];
+	const listeners = new Set<() => void>();
+	let branch = "centfox/abc";
 	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: {
 			worktrees: {
 				describeSession: async (cwd: string) => {
 					described.push(cwd);
-					return cwd === WORKTREE ? { worktreePath: WORKTREE, branch: "centfox/abc", managed: true, dirty: true } : null;
+					return cwd === WORKTREE ? { worktreePath: WORKTREE, branch, managed: true, dirty: true } : null;
+				},
+				onChanged: (listener: () => void) => {
+					listeners.add(listener);
+					return () => listeners.delete(listener);
 				},
 				applyToProject: async (path: string) => {
 					applied.push(path);
@@ -36,7 +42,14 @@ function mockApi(): { described: string[]; applied: string[] } {
 			shell: { showItemInFolder: async () => undefined },
 		},
 	});
-	return { described, applied };
+	return {
+		described,
+		applied,
+		rename: (next) => {
+			branch = next;
+			for (const listener of listeners) listener();
+		},
+	};
 }
 
 afterEach(cleanup);
@@ -81,5 +94,15 @@ describe("the worktree badge in the session header", () => {
 		await vi.waitFor(() =>
 			expect(getDefaultStore().get(toastsAtom).at(-1)).toMatchObject({ variant: "warning", message: "b.ts" }),
 		);
+	});
+
+	it("shows the name AI gave the branch once the first message renamed it", async () => {
+		const { rename } = mockApi();
+		render(<WorktreeBadge cwd={WORKTREE} />);
+		await screen.findByRole("button", { name: "worktreeBadge.title centfox/abc" });
+
+		await act(async () => rename("centfox/fix-login-timeout"));
+
+		expect(await screen.findByRole("button", { name: "worktreeBadge.title centfox/fix-login-timeout" })).toBeDefined();
 	});
 });

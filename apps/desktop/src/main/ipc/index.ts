@@ -170,7 +170,7 @@ export function registerAllIpc(
 		teardownRemotePairing: registerRemotePairingIpc(options.remoteAccessManager),
 		teardownStorage: registerStorageIpc(),
 		teardownSessionTransfer: registerSessionTransferIpc(),
-		teardownWorktrees: registerWorktreesIpc(),
+		teardownWorktrees: registerWorktreesIpc(webContents),
 	};
 }
 

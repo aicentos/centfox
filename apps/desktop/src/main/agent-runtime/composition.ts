@@ -242,7 +242,10 @@ export function createDesktopRuntimeComposition(): DesktopRuntimeComposition {
 				// 每次调用现读配置：用户改完下一轮就生效，不必重启会话。
 				readSessionAssistancePreference: async (operation) => {
 					const { sessionAssistance } = await readDesktopConfig();
-					return operation === "title.generate" ? sessionAssistance?.title : sessionAssistance?.promptPrediction;
+					// 分支命名和标题一样是一次性的短输出，跟随标题的模型设置。
+					return operation === "next-prompts.generate"
+						? sessionAssistance?.promptPrediction
+						: sessionAssistance?.title;
 				},
 				createPluginRuntime: () => getDesktopCodingAgentPluginRuntimeSource(),
 				// 工作模式注册表归 desktop 所有（修订）：coding-agent 只保留 core.mode
