@@ -14,7 +14,7 @@ import type {
 	AgentPluginToolInvoker,
 	AgentPluginTurnHandlerLeaseProvider,
 } from "../../model-context/plugin-runtime.js";
-import { type ConversationScenario, isConversationScenario } from "../../profiles/index.js";
+import { type ConversationScenario, isConversationScenario, type SwarmSessionSettings } from "../../profiles/index.js";
 import type {
 	CodingAgentPinnedModelContextBinder,
 	CodingAgentRuntimeToolRegistration,
@@ -39,6 +39,11 @@ export interface CodingAgentRuntimeSessionOptions {
 	readonly includeAgentSkills?: boolean;
 	/** 按需加载工具：非核心工具只留索引，用到再加载。缺省开（= 与产品默认一致）。 */
 	readonly deferredTools?: boolean;
+	/**
+	 * Swarm settings fixed when the host opened this session; undefined while the experiment is off.
+	 * Only desktop conversations and projects act on it (`shouldEnableCodingAgentSwarm`).
+	 */
+	readonly swarm?: SwarmSessionSettings;
 	/** Disable Runtime-host retries when an outer durable task scheduler owns retry policy. */
 	readonly automaticRetry?: boolean;
 	readonly agentPlugins?: AgentPluginRuntimeConfig;
@@ -150,12 +155,29 @@ export function parseCodingAgentRuntimeSessionConfiguration(value: unknown): Cod
 		"sessionExtensionFunctions",
 		"knowledgePageWriter",
 	]);
+	if (value.swarm !== undefined) assertSwarmSessionSettings(value.swarm);
 	if (value.env !== undefined) {
 		if (!isRecord(value.env) || Object.values(value.env).some((item) => typeof item !== "string")) {
 			throw new Error("Coding Agent Runtime Session field env must contain only string values");
 		}
 	}
 	return { ...value, ...(agentConfiguration ? { agentConfiguration } : {}) } as CodingAgentRuntimeSessionConfiguration;
+}
+
+function assertSwarmSessionSettings(value: unknown): void {
+	const isCount = (field: unknown) => typeof field === "number" && Number.isInteger(field) && field >= 1;
+	if (
+		!isRecord(value) ||
+		!isCount(value.maxActiveWorkers) ||
+		!isCount(value.maxWorkersPerSwarm) ||
+		!(value.costPauseLimit === null || (typeof value.costPauseLimit === "number" && value.costPauseLimit > 0)) ||
+		!Array.isArray(value.dangerousCommandFlags) ||
+		value.dangerousCommandFlags.some((flag) => typeof flag !== "string")
+	) {
+		throw new Error(
+			"Coding Agent Runtime Session field swarm must hold positive worker limits, a positive or null cost limit and string flags",
+		);
+	}
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

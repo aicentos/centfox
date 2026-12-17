@@ -14,7 +14,7 @@ import type { CodingAgentExtensionRunBridge } from "../../extensions/runtime/ext
 import { CodingAgentSessionAssistanceRuntime } from "../../features/session-assistance/session-assistance-runtime.js";
 import { CODING_AGENT_SESSION_ASSISTANCE_RUNTIME_OWNER } from "../../features/session-assistance/session-assistance-session-extension.js";
 import { type CodingAgentMemoryController, CodingAgentSessionMemoryController } from "../../memory/index.js";
-import type { ConversationScenario } from "../../profiles/index.js";
+import { type ConversationScenario, shouldEnableCodingAgentSwarm } from "../../profiles/index.js";
 import type { CodingAgentContextRuntime } from "../../runtime-contracts/index.js";
 import type { CodingAgentConversationSessionPathAssessment } from "../contracts/conversation-persistence.js";
 import type { CodingAgentRuntimeSessionOptions } from "../contracts/index.js";
@@ -194,6 +194,7 @@ export function createCodingAgentSessionContextAssembly(
 		}),
 		workspacePort: profile.subagentWorkspacePort,
 		typeRegistry: profile.subagentTypeRegistry,
+		workflowDispatch: !shouldEnableCodingAgentSwarm(options.scenario, sessionOptions.swarm),
 		createChildFactory: profile.createSubagentChildFactory,
 		createChildComposition: options.createChildComposition,
 		assessChildSessionPath: options.assessChildSessionPath,
