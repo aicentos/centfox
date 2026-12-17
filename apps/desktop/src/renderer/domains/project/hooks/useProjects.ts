@@ -19,12 +19,12 @@ import {
 	sessionLoadingCwdsAtom,
 	sessionsMapAtom,
 } from "@shared/store/atoms";
-import { spaceOf } from "@shared/store/spaces";
+import { forgetRemovedSessionReferences } from "@shared/store/session-reference-cleanup";
+import { spaceOf, spacesAtom } from "@shared/store/spaces";
 import {
 	assignWorkspaceAtom,
 	PRIMARY_WORKSPACE_ID,
 	selectWorkspaceAtom,
-	spacesAtom,
 	workspaceStateAtom,
 } from "@shared/workspace/workspace-atoms";
 import { getDefaultStore, useAtomValue, useSetAtom } from "jotai";
@@ -450,6 +450,7 @@ export function useProjectActions() {
 	const deleteSession = useCallback(
 		async (_cwd: string, sessionPath: string) => {
 			await window.centfox.session.delete(sessionPath);
+			forgetRemovedSessionReferences(store, [sessionPath]);
 			removePinnedSessions([sessionPath]);
 			removeArchivedSessions([sessionPath]);
 			// 自动化的执行记录与绑定关系由主进程在删除会话时一并处理；这里只驱动

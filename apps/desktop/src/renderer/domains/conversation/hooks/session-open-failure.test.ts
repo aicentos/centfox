@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isNoAvailableModelError, sessionOpenFailureToast } from "./session-open-failure";
+import { isMissingSessionError, isNoAvailableModelError, sessionOpenFailureToast } from "./session-open-failure";
 
 const t = (key: string, params?: { reason?: string }) => (params?.reason ? `${key}:${params.reason}` : key);
 // 主进程经 IPC 抛回来的原样报错。
@@ -12,7 +12,22 @@ describe("打开会话失败的提示", () => {
 		expect(isNoAvailableModelError("Session is managed by Agent Team.")).toBe(false);
 	});
 
-	it("没有可用模型时说人话，并给一个去模型设置的入口", () => {
+	it("认出会话文件已不存在的报错,别的报错不算", () => {
+		expect(
+			isMissingSessionError(
+				"Error invoking remote method 'centfox:session:create': Error: No RuntimeHost session backend owns /Users/s2/.centfox/conversation/.centfox/sessions/abc.conversation.jsonl",
+			),
+		).toBe(true);
+		expect(
+			isMissingSessionError(
+				"Error invoking remote method 'centfox:session:create': Error: Session file does not exist.",
+			),
+		).toBe(true);
+		expect(isMissingSessionError("Session is managed by Agent Team.")).toBe(false);
+		expect(isMissingSessionError(NO_MODEL_IPC_ERROR)).toBe(false);
+	});
+
+	it("没有可用模型时说人话,并给一个去模型设置的入口", () => {
 		let settingsOpened = 0;
 		const toast = sessionOpenFailureToast({
 			message: NO_MODEL_IPC_ERROR,

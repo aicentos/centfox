@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { INITIAL_SPACES, MAIN_SPACE, readSpaces, reorderSpace, SPACE_ICON_VALUES, type SpaceState } from "./spaces";
+import {
+	forgetRemovedConversationPaths,
+	INITIAL_SPACES,
+	MAIN_SPACE,
+	readSpaces,
+	reorderSpace,
+	SPACE_ICON_VALUES,
+	spaceShowsSiblingProjects,
+	type SpaceState,
+} from "./spaces";
 import { migrateLegacyWorkspaces } from "./spaces-migration";
 
 /**
@@ -121,5 +130,29 @@ describe("工作空间配置读取", () => {
 
 		expect(state.projects).toEqual({ "/work/a": "keep" });
 		expect(state.selected).toBe(MAIN_SPACE);
+	});
+});
+
+describe("spaces store: 清理已删除会话的引用", () => {
+	const deletedPath = "/conversation/.vetta/sessions/deleted.conversation.jsonl";
+	const keptPath = "/conversation/.vetta/sessions/kept.conversation.jsonl";
+	const state = readSpaces({
+		spaces: [{ id: "work", name: "Work", icon }],
+		conversations: { [deletedPath]: "work", [keptPath]: "work" },
+		locations: {
+			main: { kind: "conversation", path: deletedPath, cwd: "/conversation/sub-a" },
+			work: { kind: "conversation", path: keptPath, cwd: "/conversation/sub-b" },
+		},
+	});
+
+	it("移除指向已删除会话的位置与空间归属，保留其它会话", () => {
+		const next = forgetRemovedConversationPaths(state, new Set([deletedPath]));
+
+		expect(next.locations).toEqual({
+			work: { kind: "conversation", path: keptPath, cwd: "/conversation/sub-b" },
+		});
+		expect(next.conversations).toEqual({ [keptPath]: "work" });
+		// 不涉及删除时返回同一引用，避免无意义的持久化写入。
+		expect(forgetRemovedConversationPaths(state, new Set(["/other.jsonl"]))).toBe(state);
 	});
 });
