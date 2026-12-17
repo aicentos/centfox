@@ -136,7 +136,8 @@
 	},
 	"dialog": {
 		"selectFiles": "选择文件",
-		"selectFile": "选择文件"
+		"selectFile": "选择文件",
+		"exportHtml": "导出会话 HTML"
 	},
 	"knowledgeBase": {
 		"invalidName": "非法名称: {{name}}",
