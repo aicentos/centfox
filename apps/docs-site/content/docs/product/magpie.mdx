@@ -1,0 +1,47 @@
+---
+title: Magpie 接入
+description: 通过 Magpie 把模型、MCP 与 Skills 接入 Centfox：由 Magpie 统一管理开关，Centfox 设置里只展示接入状态与引导。
+---
+
+<Takeaways>
+  <li>Magpie 的模型、MCP 与 Skills 由 Magpie 统一管理</li>
+  <li>在 Magpie 里打开 Centfox 即接入，关掉即移除，无需重启</li>
+  <li>Centfox 设置里只展示状态与接入说明，不再单独启用 Magpie</li>
+</Takeaways>
+
+Magpie 是一个统一管理模型与能力的工具。通过 Magpie 接入后，它的模型会出现在 Centfox 的模型选择器里，MCP 与 Skills 也随之可用；接入的开关在 Magpie 一侧，Centfox 不再单独维护一份 Magpie 配置。
+
+## 接入方式
+
+<Steps>
+  <Step>
+    ### 安装 Centfox 的 Magpie 插件
+
+    接入靠一个 Magpie 插件（magpie-centfox）完成。发布后在 Magpie 里安装该插件即可。
+  </Step>
+  <Step>
+    ### 在 Magpie 里打开 Centfox
+
+    到 Magpie 的 Agents 页打开 Centfox 开关，模型、MCP 与 Skills 自动同步到 Centfox。
+  </Step>
+  <Step>
+    ### 回到 Centfox 使用
+
+    在模型选择器里选择 Magpie 的模型即可，无需重启。关掉 Magpie 里的开关，对应模型与能力随之移除。
+  </Step>
+</Steps>
+
+<Callout type="warn" title="插件 npm 发布待完成">
+  magpie-centfox 插件的 npm 发布尚未完成，目前还不能通过安装命令获取。在发布完成之前，这条接入路径暂不可用；请先在 **设置 → 模型配置** 里添加其他服务商使用。发布后本文会更新为可执行的安装方式。
+</Callout>
+
+## 在 Centfox 里看状态
+
+打开 **设置 → 模型配置**，Magpie 条目会标明「由 Magpie 管理」，并显示当前状态：
+
+- **已接入**：Magpie 的模型出现在模型选择器中，可直接选用并设为默认。
+- **未接入**：条目提示在 Magpie 的 Agents 页打开 Centfox 即可接入，并提供接入说明入口。
+
+以前在 Centfox 设置里单独启用的 Magpie 已移除，改为由 Magpie 统一管理；如果你的默认模型原本是 Magpie 的模型，接入后需要重新选一次。如果 Magpie 是你唯一的模型来源，接入之前旧对话只能查看、不能继续发消息，也可以先在设置里另配一个服务商。
+
+相关阅读：[配置模型](/product/models/)、[MCP 连接器](/product/mcp/)、[能力](/product/abilities/)。

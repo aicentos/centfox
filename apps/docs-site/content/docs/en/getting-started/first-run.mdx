@@ -1,0 +1,64 @@
+---
+title: First-run wizard
+description: The full first-launch path — sign in to Aicentos inside the app, create a key in the recommended group and import it in one click, pick a default model, and send your first message. Skippable, with a do-not-show-again option.
+---
+
+<Takeaways>
+  <li>The wizard chains sign-in, key creation, import, and model choice into one path</li>
+  <li>No manual Base URL entry; a key from the recommended group imports in one click</li>
+  <li>Every step can be skipped, and the wizard can be set to never show again</li>
+</Takeaways>
+
+The first time you launch Centfox, a first-run wizard appears with one goal: get you from an empty app to sending your first message within minutes. It all happens inside the app — no separate browser, and no copying Base URLs or secrets by hand.
+
+## The full path
+
+<Steps>
+  <Step>
+    ### Sign in to Aicentos inside the app
+
+    The wizard embeds the Aicentos site. Sign in to your account, register first if you do not have one, or continue with GitHub. The sign-in is remembered, so you will not need to sign in again next launch.
+  </Step>
+  <Step>
+    ### Create a key in the recommended group
+
+    The wizard recommends a group suited to new users (the group decides available models and pricing multipliers), so you can create an API key without studying the group table yourself.
+  </Step>
+  <Step>
+    ### Import in one click
+
+    Click import and the key is written into Centfox's model configuration. Choose the protocol formats during import — multiple selections are allowed: whichever of the Claude and OpenAI formats has available models is saved, and a format without models is skipped with a notice.
+  </Step>
+  <Step>
+    ### Pick a default model
+
+    Choose one of the imported models as the default, and new sessions will use it automatically instead of asking every time.
+  </Step>
+  <Step>
+    ### Send your first message
+
+    The wizard ends in a conversation. Send your first message to verify the path end to end; a reply means the account, key, and model are all in place.
+  </Step>
+</Steps>
+
+## The two protocol endpoints
+
+For manual configuration or troubleshooting, remember the two Aicentos protocol endpoints; the same key works for both:
+
+| Format | Base URL |
+| --- | --- |
+| Claude format | `https://aicentos.com` (no `/v1`) |
+| OpenAI format | `https://aicentos.com/v1` |
+
+Adding `/v1` to the Claude format is the most common misconfiguration. The import wizard handles this for you; you only type these when adding a provider manually. See [Configure models](/product/models/).
+
+## Skip and do not show again
+
+- **Skip**: any step can be skipped to enter the main interface first. To finish setup later, the **Aicentos** entry in the sidebar offers the same sign-in and key import path; see [Quick start](/getting-started/).
+- **Do not show again**: once your models are configured and you no longer want the wizard, choose to not show it again and future launches go straight to the main interface.
+
+<Callout type="info" title="Existing configuration is never overwritten">
+  Every import adds a new configuration and leaves existing ones untouched. Importing more keys or other protocols after the wizard does not interfere with what is already set up.
+</Callout>
+
+After the wizard, pick a project directory and really start with [Run your first task](/getting-started/first-task/); to bring history over from other tools, see [Session migration and export](/product/session-migration/).

@@ -37,6 +37,8 @@ Open **Automations** in the sidebar. The page includes templates such as morning
 | Prompt | A complete task that can be understood without session memory |
 | Worktree | A conversation or existing project directory |
 | Model | The model used for each run |
+| Agent | Leave unset for an ordinary session; when set, each new session runs as that agent, with its persona and capabilities |
+| Pre-check | Optional command; the run continues only on exit code 0, see pre-checks below |
 | Schedule | One time, daily, or every N hours / days |
 | Sandbox | Follow default, full access, or sandboxed |
 | Enabled | Whether saving permits the scheduler to trigger it |
@@ -64,9 +66,19 @@ Open **Automations** in the sidebar. The page includes templates such as morning
   </Step>
 </Steps>
 
+## Pre-checks and skipped records
+
+A task can define a **pre-check** command, for example `git diff --quiet`. At the scheduled time Centfox first runs it in the project directory with your identity and permissions, without asking for confirmation:
+
+- **Exit code 0**: the condition holds, so the session is created and the task runs.
+- **Any other exit code**: this run is skipped — no session is created and no model is called. Execution history keeps a **skipped** record with the reason shown, and you can inspect the pre-check output.
+- **Timeout**: set a timeout in seconds, or leave it empty for the 30-second default; a timeout counts as a failed run, not a skip.
+
+Pre-checks fit "only run when something changed" tasks: no new commits or no updated data file means skipping instead of spending a model call. Leave the pre-check empty to run at every scheduled time without checking.
+
 ## State and recovery
 
-Task details include execution history with success, failure, running, and aborted states. Common actions are:
+Task details include execution history with success, failure, running, aborted, and skipped (pre-check not passed) states. **Run now** asks for confirmation before starting an extra run, so it cannot fire by accident; confirming does not change the schedule. Common actions are:
 
 - **Pause** keeps the configuration but blocks future triggers.
 - **Enable** resumes future runs and does not replay missed times.

@@ -1,0 +1,44 @@
+---
+title: Update center
+description: Client and official plugin updates live in one update center — a sidebar badge, an entry under Settings About, and an official plugin section with one-click install, updates, and rollback.
+---
+
+<Takeaways>
+  <li>Client updates and official plugin updates are unified in the update center</li>
+  <li>A sidebar badge appears when updates are waiting; click it to open the update center</li>
+  <li>The official plugin section shows formats and install state, with one-click install, update, and rollback</li>
+</Takeaways>
+
+Client upgrades and plugin upgrades used to have separate entry points. Now they are unified in the **update center**: Centfox client updates and official plugin updates are all reviewed and installed here.
+
+## Entry points
+
+- **Sidebar badge**: when updates are waiting, a badge shows how many, and clicking it opens the update center.
+- **Settings → About**: the update center entry on the About page carries the same pending count, for checking proactively.
+
+## Client updates
+
+The top of the update center is the Centfox client: it shows the current version and the next step for its state — up to date, a new version available, downloading with progress, downloaded and ready on restart, or a failed update with a reason and retry. **Check all updates** refreshes both client and official plugin checks at once.
+
+## Official plugin updates
+
+Below that is the official plugins area: each installed official plugin shows its installed-to-latest version change. Update them one by one, or use **Update all** for every pending plugin at once; when everything is current it says so explicitly. If plugin update information fails to load, it asks you to retry later without affecting client updates.
+
+## Official plugin section
+
+Official optional plugins are presented in one section where you can see, before installing:
+
+| Information | Meaning |
+| --- | --- |
+| Formats | The file formats or capability type the plugin supports, such as the extensions a 3D model preview handles |
+| Install state | Not installed, or installed with its version; a badge marks available updates |
+| One-click install | Install and enable in one click, without hunting for packages elsewhere |
+| Rollback | If an update does not suit you, roll back to the previous version |
+
+For example, opening a 3D model file with no local renderer makes file preview dynamically recommend the official model3d-viewer; its install, updates, and rollback all land in this same official plugin management. See [File preview](/product/file-preview/).
+
+<Callout type="info" title="Official plugins only">
+  The update center manages the client and official plugins. Third-party plugins and skills are still managed under [Abilities](/product/abilities/), on their own sources' schedules.
+</Callout>
+
+For installer choices and upgrade notes, see [Installation, updates, and data migration](/getting-started/installation-and-updates/).

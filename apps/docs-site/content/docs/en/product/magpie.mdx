@@ -1,0 +1,47 @@
+---
+title: Magpie integration
+description: Bring models, MCP, and Skills into Centfox through Magpie — Magpie manages the switch, and Centfox settings only show connection status and guidance.
+---
+
+<Takeaways>
+  <li>Magpie's models, MCP, and Skills are managed by Magpie</li>
+  <li>Switch Centfox on in Magpie to connect, off to remove; no restart needed</li>
+  <li>Centfox settings only show status and connection guidance; there is no separate Magpie toggle</li>
+</Takeaways>
+
+Magpie is a tool that manages models and capabilities in one place. Once connected through Magpie, its models appear in Centfox's model picker, and its MCP and Skills become available too. The switch lives on the Magpie side; Centfox no longer keeps a separate Magpie configuration.
+
+## How to connect
+
+<Steps>
+  <Step>
+    ### Install the Centfox plugin for Magpie
+
+    The connection is provided by a Magpie plugin (magpie-centfox). Once published, install that plugin in Magpie.
+  </Step>
+  <Step>
+    ### Switch Centfox on in Magpie
+
+    On Magpie's Agents page, switch Centfox on, and its models, MCP, and Skills sync into Centfox automatically.
+  </Step>
+  <Step>
+    ### Use it back in Centfox
+
+    Pick a Magpie model in the model picker; no restart is needed. Switching it off in Magpie removes the corresponding models and capabilities.
+  </Step>
+</Steps>
+
+<Callout type="warn" title="Plugin npm publishing is still pending">
+  The magpie-centfox plugin has not been published to npm yet, so it cannot currently be obtained through an install command. Until publishing is complete, this connection path is unavailable; add another provider under **Settings → Model settings** in the meantime. This page will be updated with the executable install method once it is published.
+</Callout>
+
+## Check status in Centfox
+
+Open **Settings → Model settings** and the Magpie entry is marked as managed by Magpie, showing its current state:
+
+- **Connected**: Magpie's models appear in the model picker and can be selected and set as default.
+- **Not connected**: the entry explains that switching Centfox on in Magpie's Agents page connects it, with a link to the connection guide.
+
+The Magpie provider that used to be enabled separately in Centfox settings has been removed in favor of Magpie managing it. If your default model was a Magpie model, pick it again after connecting. If Magpie was your only model source, past conversations stay readable but cannot continue until you connect, or you can add another provider in settings first.
+
+See also: [Configure models](/product/models/), [MCP connectors](/product/mcp/), and [Abilities](/product/abilities/).

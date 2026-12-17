@@ -1,0 +1,66 @@
+---
+title: 在 Git worktree 中运行会话
+description: 让会话在独立的 Git worktree 里改代码，与项目目录互不干扰；收尾应用回项目，删除有快照可恢复，闲置 worktree 可自动清理。
+---
+
+<Takeaways>
+  <li>每个 worktree 会话有自己的分支和工作目录，不污染项目主目录</li>
+  <li>收尾把改动应用回项目；冲突交给智能体处理</li>
+  <li>删除前留快照可恢复；闲置自动清理不动运行中与置顶的 worktree</li>
+</Takeaways>
+
+多个任务同时改同一个仓库时，直接在项目目录里跑会互相踩文件。worktree 会话把每个任务放进独立的 Git worktree：自己的分支、自己的工作目录，改动先隔离，确认后再应用回项目。
+
+## 开始一个 worktree 会话
+
+<Steps>
+  <Step>
+    ### 新建，或从 PR 开始
+
+    在项目里新建会话时选择在 worktree 中运行；也可以从一个已有的 Pull Request 开始，Centfox 会为该 PR 准备对应的 worktree。
+  </Step>
+  <Step>
+    ### AI 分支命名
+
+    分支名由 AI 根据任务内容生成，能一眼看出这个 worktree 在做什么；不需要自己想名字，也不会和已有分支撞名。
+  </Step>
+  <Step>
+    ### 正常对话改代码
+
+    会话里的文件读写、命令执行都发生在 worktree 目录内，项目主目录保持原样，其他会话不受影响。
+  </Step>
+</Steps>
+
+## 收尾：应用回项目
+
+任务完成后执行收尾，把 worktree 的改动应用回项目目录：
+
+- **无冲突**：改动直接应用到项目，worktree 随之收尾。
+- **有冲突**：不要求你手工解冲突，冲突会交给智能体处理，处理结果再由你确认。
+- **撤销一次**：应用错了可以撤销最近一次应用，回到应用前的状态。
+
+## 删除与快照恢复
+
+删除 worktree 前 Centfox 会先存一份快照。之后打开在该 worktree 里运行过的会话时，可以从快照恢复，不必担心删早了找不回改动。会话本身在删除 worktree 后仍然保留。
+
+## 自动清理闲置 worktree
+
+worktree 攒多了占磁盘。在 **设置 → 存储空间 → 自动清理 worktree** 里可以开启自动清理：
+
+| 设置 | 说明 |
+| --- | --- |
+| 闲置时长 | 按 worktree 里会话最后一条消息或最近一次 Git 操作计算，超过该时长视为闲置 |
+| 保留数量 | 最多保留多少个 worktree，超出部分按闲置程度清理 |
+| 快照 | 清理前同样存快照，之后可恢复 |
+
+自动清理有两条硬边界：**有会话正在运行的 worktree 不清理**，**已置顶的 worktree 不清理**。
+
+<Callout type="info" title="清理不等于丢会话">
+  被清理的只是 worktree 目录。会话记录保留，打开会话时可从快照恢复 worktree 继续工作。
+</Callout>
+
+## 在项目与 worktree 间搬移会话
+
+会话不是绑死在出生地的：可以在项目目录与 worktree 之间搬移。先在项目里聊出方案、再搬进 worktree 动手，或在 worktree 里验证完搬回项目继续，都不用重开会话丢上下文。
+
+相关阅读：[项目、工作区与会话](/core/workspaces-and-sessions/)、[会话迁移与导出](/product/session-migration/)。

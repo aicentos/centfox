@@ -1,0 +1,55 @@
+---
+title: Codemode
+description: Codemode is now a stable feature, defaulting to Prefer — the model writes a small JavaScript script that calls several tools inside a sandbox, and only the result returns to the conversation.
+---
+
+<Takeaways>
+  <li>Codemode has graduated from experimental; the default level is Prefer</li>
+  <li>Multi-step tool calls run as one script in a sandbox; intermediate output stays out of the context</li>
+  <li>Adjust the level under Settings → Agent settings → Enhancements; it takes effect from the next turn</li>
+</Takeaways>
+
+With Codemode the model can write a small JavaScript script that calls several tools inside a sandbox. Only the script's result comes back into the conversation. It fits multi-step work such as scanning a batch of files, processing each one, and summarizing the outcome:
+
+- **Fewer model round trips**, so tasks finish sooner.
+- **Intermediate tool output stays out of the context**, so long tasks use fewer tokens.
+- **Loops and parallel calls run in a single step** instead of waiting one by one.
+
+The cost is that the model must write correct JavaScript, and weaker models produce more failing scripts. Each Codemode call in a session has its own entry; open it to see which tools the script called, with arguments and results, so failures can be located.
+
+## Levels
+
+Entry point: **Settings → Agent settings**, where **Codemode** is the first item in the **Enhancements** group at the top. Pick a level and it saves immediately, taking effect from the next turn.
+
+| Level | Behavior |
+| --- | --- |
+| Off | Codemode is not offered. The model does everything by calling tools one at a time |
+| Auto | Codemode is offered and the model decides when to use it, mostly still calling tools one by one. Fits most models |
+| Prefer (default) | The model is told to script multi-step work, which saves the most context. Suits strong coding models; weaker ones fail more |
+| Script only | Codemode is the only direct tool offered; every tool call must happen inside a script. Saves the most context; suits strong coding models that write long scripts reliably |
+
+<Callout type="info" title="Switching levels and the prompt cache">
+  Switching level rebuilds the prompt cache once, then it hits again. Do not avoid adjusting the level out of cache concerns; pick one and keep it long-term.
+</Callout>
+
+## How to choose
+
+<Steps>
+  <Step>
+    ### Keep the default Prefer first
+
+    The default targets strong coding models, and most coding and batch-processing tasks benefit directly.
+  </Step>
+  <Step>
+    ### Drop to Auto if scripts keep failing
+
+    If the current model often writes scripts that do not run, switch to Auto and let the model decide, mostly calling tools one by one.
+  </Step>
+  <Step>
+    ### Try Script only for long tasks on strong models
+
+    It saves the most context, but every tool call must happen inside a script; only recommended for models that write long scripts reliably.
+  </Step>
+</Steps>
+
+The Enhancements group also holds on-demand tool loading, input prediction, referencing MCP from the composer, and generic Agent Skill adaptation, managed alongside Codemode. See also: [Context, tools, and permissions](/core/context-tools-and-permissions/) and [Goal](/product/goal/).

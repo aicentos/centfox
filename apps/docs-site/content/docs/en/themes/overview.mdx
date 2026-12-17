@@ -25,6 +25,12 @@ Themes load through Module Federation. React, the Theme SDK, and host UI package
 
 The appearance page may be controlled by a feature flag, and only themes bundled with the application can be selected.
 
+## Declarative color themes from plugins
+
+Beyond theme modules, a plugin can also **declare color themes** in its manifest via `themes` (alongside `backgrounds` for page backgrounds and `ornaments` for decorative elements). Colors are validated by the host in the main process, and broken theme files are rejected at install and packaging time. No code is required — an appearance-only plugin may even omit its entry point.
+
+Color themes carried by enabled plugins appear in the theme picker under **Settings → Appearance**, after the built-in themes, ready to select. Disabling or uninstalling the plugin removes its themes. This declaration style is supported since plugin API 2.20; see [plugin manifest and permissions](/plugins/manifest-and-permissions/) for development details.
+
 ## Next steps
 
 <Cards>

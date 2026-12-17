@@ -1,0 +1,51 @@
+---
+title: Goal
+description: Set a goal for a session and the Agent keeps pushing autonomously until it is complete, blocked, or paused; inspect details in the stage dialog, with prompt caching keeping long goals affordable.
+---
+
+<Takeaways>
+  <li>A goal drives the Agent to keep going until complete, blocked, or paused by you</li>
+  <li>Open the stage dialog for status, duration, usage, and auto-continuation count</li>
+  <li>Tool preloading and cache-preserving wrap-up keep long goals from rebuilding the prompt cache every round</li>
+</Takeaways>
+
+An ordinary session is one question, one answer. A Goal sets an endpoint for the session: the goal drives the Agent to keep pushing autonomously, continuing automatically when one round is not enough, until it is complete, blocked, or you pause it manually. It fits work that needs several iterations, such as finishing a module migration or fixing code until the tests pass.
+
+## Set and manage a goal
+
+Enable goal mode in a session and write the goal prompt: what to achieve, what the acceptance criteria are, and what not to touch. The more verifiable the goal, the easier it is for the Agent to tell whether it is actually done.
+
+While a goal runs you can at any time:
+
+- **Pause goal**: stop auto-continuation; resume later.
+- **Resume goal**: continue pushing from where it paused.
+- **Clear goal**: end the goal and return the session to ordinary question and answer.
+- **Copy prompt**: copy the goal prompt to reuse or edit it.
+
+## Inspect details in the stage dialog
+
+Open the current goal to see the stage dialog:
+
+| Item | Meaning |
+| --- | --- |
+| Status | Active / blocked / complete / paused / usage limited |
+| Goal prompt | The full text of the current goal |
+| Duration and usage | Elapsed time and token usage |
+| Auto-continuations | How many times it has continued automatically |
+
+States that need you are called out explicitly: a goal restored after a session interruption needs a manual resume; three consecutive failed rounds mean checking the failure cause first; three auto-continuations with no usable result (spinning or failing midway) mean checking whether the goal itself is executable before continuing.
+
+## Prompt caching: long goals do not pay full price
+
+When a goal continues for many rounds, resending the full prompt every round gets expensive. Centfox optimizes caching for Goal:
+
+- **Tool preloading**: tools the goal needs are preloaded into the prompt at the start, so later rounds do not add or remove tool definitions midway and invalidate the cache.
+- **Cache-preserving wrap-up**: the finishing phase keeps the prompt structure stable, so the last round still hits the cache instead of paying full price at the final step.
+
+No setup is needed on your side; the effect is faster continuations and lower usage on long goals. The usage figure in the stage dialog shows the actual consumption.
+
+<Callout type="info" title="A goal is not an unattended service">
+  A goal advances inside the current session and does not continue while Centfox is closed or the device sleeps. For scheduled unattended work, use [Automation](/product/automation/).
+</Callout>
+
+See also: [Codemode](/product/codemode/) (scripting multi-step tool calls, which stacks with goal continuations to save more context) and [Progress, results, and recovery](/core/progress-results-and-recovery/).

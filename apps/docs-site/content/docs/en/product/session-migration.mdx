@@ -1,0 +1,79 @@
+---
+title: Session migration and export
+description: Scan Claude Code, Codex, Gemini, OpenCode, and OpenClaw histories read-only and import them into Centfox, then export, bundle, and re-import your own sessions.
+---
+
+<Takeaways>
+  <li>Five sources scan in parallel, read-only, without touching the original tools' data</li>
+  <li>Filter, search, preview, then select and import, tool calls included</li>
+  <li>Export your own sessions as Markdown, JSON, or a multi-session bundle; bundle imports dedupe by fingerprint</li>
+</Takeaways>
+
+Losing history is the worst part of switching tools. Session migration finds the local histories of other Agent tools, lets you preview them, and imports them as Centfox sessions you can keep talking to. Your own Centfox sessions can also be exported to files and imported back on another machine or by a teammate.
+
+Entry point: **Settings → Storage → Session migration**.
+
+## Import from other tools
+
+Five sources are supported: **Claude Code**, **Codex**, **Gemini**, **OpenCode**, and **OpenClaw**. They scan in parallel and never block each other. Scanning is read-only: it does not modify or delete anything in the original tools, and a source that is not installed or has no history is simply skipped.
+
+<Steps>
+  <Step>
+    ### Wait for the scan
+
+    Each source reports its own results, so you can start with whichever finishes first.
+  </Step>
+  <Step>
+    ### Filter and search
+
+    Narrow by source, project, or time, or search titles and content by keyword to find the sessions worth bringing over.
+  </Step>
+  <Step>
+    ### Preview before selecting
+
+    Open any session to preview the full conversation, then select it. Multiple sessions can be imported in one batch.
+  </Step>
+  <Step>
+    ### Import
+
+    Selected sessions become Centfox sessions in the sidebar, including tool call records, not just plain question-and-answer text.
+  </Step>
+</Steps>
+
+Importing the same session twice does not create a copy: Centfox recognizes sessions it already imported and dedupes them, so re-running an import is safe.
+
+<Callout type="info" title="History is what migrates">
+  You get a Centfox session you can continue, but the original tool's runtime state (background processes, unfinished tasks) does not migrate. The original data stays untouched; sessions created there later need another scan and import.
+</Callout>
+
+## Export your own sessions
+
+Centfox sessions export in three forms:
+
+| Form | Good for |
+| --- | --- |
+| Markdown | Reading, archiving, pasting into docs or tickets |
+| JSON | Programmatic processing with full structure preserved |
+| Multi-session bundle | Packing many sessions at once for a new machine or bulk sharing |
+
+**Right-click** a session in the sidebar to export a single session. Batch export and bundle import live under **Settings → Storage → Session migration**.
+
+## Import a session bundle
+
+Bundle imports compare every session by content fingerprint:
+
+- **Already present**: identical fingerprints are skipped, with no duplicate copies.
+- **Conflict**: same name or origin but different content can be skipped or imported as a copy; nothing is overwritten either way.
+- **New**: sessions you do not have import normally.
+
+The same bundle can therefore be imported repeatedly, or partially now and completed later.
+
+## Common issues
+
+| Symptom | Check |
+| --- | --- |
+| A source finds no sessions | The tool was used on this machine and its history is still local; the read-only scan does not fetch from the cloud |
+| An imported session is missing | Look under the matching project in the sidebar or search by title; it may have been deduped |
+| Bundle import reports a conflict | Choose skip or import as a copy; neither overwrites existing sessions |
+
+After migrating, continue with [Run your first task](/getting-started/first-task/) or learn how sessions are organized in [Projects, workspaces, and sessions](/core/workspaces-and-sessions/).

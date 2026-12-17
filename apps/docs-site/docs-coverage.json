@@ -6,7 +6,7 @@
 			"id": "onboarding-auth",
 			"source": "apps/desktop/src/renderer/onboarding and domains/auth",
 			"status": "complete",
-			"pages": ["/getting-started/"]
+			"pages": ["/getting-started/", "/getting-started/first-run/"]
 		},
 		{
 			"id": "core-workflow",
@@ -128,7 +128,8 @@
 			"id": "themes",
 			"source": "packages/themes",
 			"status": "complete",
-			"pages": ["/themes/overview/", "/themes/getting-started/", "/themes/module-reference/"]
+			"pages": ["/themes/overview/", "/themes/getting-started/", "/themes/module-reference/"],
+			"note": "主题模块与插件声明式配色主题（清单 themes/backgrounds/ornaments，插件 API 2.20）。"
 		},
 		{
 			"id": "settings",
@@ -164,6 +165,43 @@
 			"source": ["packages/plugins/plugin-sdk", "packages/plugins/plugin-vite", "packages/plugins/plugin-cli", "docs/plugin"],
 			"status": "partial",
 			"pages": ["/plugins/overview/", "/plugins/getting-started/", "/plugins/manifest-and-permissions/", "/plugins/extension-points/", "/plugins/capabilities/"]
+		},
+		{
+			"id": "session-migration",
+			"source": "apps/desktop/src/renderer/domains/settings (storage)",
+			"status": "complete",
+			"pages": ["/product/session-migration/"]
+		},
+		{
+			"id": "worktree-sessions",
+			"source": "apps/desktop/src/renderer/domains/conversation and settings (storage)",
+			"status": "complete",
+			"pages": ["/product/worktree/"]
+		},
+		{
+			"id": "codemode",
+			"source": "packages/coding-agent/src/features/codemode and apps/desktop settings enhancements",
+			"status": "complete",
+			"pages": ["/product/codemode/"]
+		},
+		{
+			"id": "goal",
+			"source": "packages/coding-agent goal mode and apps/desktop conversation",
+			"status": "complete",
+			"pages": ["/product/goal/"]
+		},
+		{
+			"id": "update-center",
+			"source": "apps/desktop update center and official plugin source",
+			"status": "complete",
+			"pages": ["/product/update-center/", "/product/file-preview/"]
+		},
+		{
+			"id": "magpie",
+			"source": "apps/desktop Magpie handover and settings model providers",
+			"status": "partial",
+			"pages": ["/product/magpie/"],
+			"note": "magpie-centfox 插件 npm 发布待完成，接入路径暂不可用，文档已如实标注。"
 		},
 		{
 			"id": "internal-operations",
