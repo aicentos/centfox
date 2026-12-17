@@ -1,6 +1,6 @@
 ---
 title: Configuration and data paths
-description: Locate model, settings, MCP, capability, session, and project configuration while preserving ownership boundaries.
+description: Locate model, settings, MCP, ability, session, agent, workspace, and project configuration while preserving ownership boundaries.
 ---
 
 In the tables below, `~` means the current system user's home directory. The desktop UI is the preferred configuration entry point; direct file edits are for development, diagnosis, and controlled migration.
@@ -11,12 +11,18 @@ In the tables below, `~` means the current system user's home directory. The des
 | --- | --- |
 | `~/.centfox/agent/settings.json` | Global Coding Agent settings |
 | `~/.centfox/agent/models.json` | Custom providers and model overrides |
-| `~/.centfox/agent/auth.json` | Login, OAuth, or manually configured credentials |
-| `~/.centfox/agent/mcp.json` | MCP server configuration |
+| `~/.centfox/agent/auth.json` | OAuth or manually configured credentials for model providers |
+| `~/.centfox/agent/mcp.json` | Global MCP server configuration |
+| `~/.centfox/agent/mcp-auth/` | OAuth authorization state for MCP servers |
 | `~/.centfox/agent/sessions/` | Session files organized by safe cwd |
-| `~/.centfox/abilities.json` | Installed capability index |
+| `~/.centfox/abilities.json` | Installed ability index |
 | `~/.centfox/skills/` | User-level skills |
 | `~/.centfox/plugins/` | User-level plugins |
+| `~/.centfox/agent-profiles/` | Agent profiles (`profiles.json`); avatars are in `~/.centfox/agent-avatars/` |
+| `~/.centfox/archive/agent-team/` | Former agent team data moved here on upgrade: the old `~/.centfox/agent-teams/` configuration and member execution records. Centfox no longer reads it; see [Agents](/product/agents/) |
+| `~/.centfox/knowledges/` | Knowledge base sources and processed results |
+| `~/.centfox/spaces.v1.json` | Sidebar workspaces, which projects and sessions belong to each, and each space's "Conversations can see projects in this space" switch |
+| `~/.centfox/ssh-hosts.json` | Registered SSH hosts (name, connection target, port, private key path, authentication method), without passwords |
 
 Set `CENTFOX_CODING_AGENT_DIR` to override the Agent directory. The host, sidecar, and migration tools must use the same value or sessions and configuration will split across directories.
 

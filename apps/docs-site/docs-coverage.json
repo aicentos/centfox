@@ -63,10 +63,10 @@
 			"pages": ["/product/design/"]
 		},
 		{
-			"id": "agent-teams",
-			"source": "packages/agent-team and apps/desktop/src/main/agent-teams",
+			"id": "agents",
+			"source": ["apps/desktop/src/main/agent-profiles", "apps/desktop/src/main/agent-team-retirement", "packages/plugins/presets/preset-agent"],
 			"status": "complete",
-			"pages": ["/product/agent-teams/"]
+			"pages": ["/product/agents/"]
 		},
 		{
 			"id": "batch-tasks",
