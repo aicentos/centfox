@@ -25,7 +25,9 @@ description: |
 
 on:
   push:
-    branches: [main]
+    # centfox 是本仓库的开发/发布分支，官网与 /docs 都从它部署；
+    # 只挂 main 时 docs 变更推送后不会自动上线（2026-12-17 ecosystem 页 404 教训）。
+    branches: [main, centfox]
     paths:
       - "website/**"
       - "apps/docs-site/**"

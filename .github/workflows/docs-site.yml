@@ -1,4 +1,7 @@
 # Docs site: verify on path changes. Vercel Git deploys the site.
+# 注意：本 workflow 只构建验证、不部署。centfox.aicentos.com/docs 的实际部署
+# 由 deploy-website.yml 把 docs 静态导出合并进官网 dist 后发布；docs 变更
+# 推送到 centfox 分支会触发它（paths 含 apps/docs-site/**），或手动 dispatch。
 #
 # - PR / push touching apps/docs-site: `next build`
 # - Typecheck and tests are owned by the repository quality workflow.
