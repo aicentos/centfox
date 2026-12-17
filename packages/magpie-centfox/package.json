@@ -35,12 +35,13 @@
 	"scripts": {
 		"build": "tsgo -p tsconfig.build.json",
 		"typecheck": "tsgo --noEmit -p tsconfig.json && tsgo --noEmit -p tsconfig.tools.json",
-		"test": "bun ../../scripts/quality/run-vitest.mjs --run"
+		"test": "vitest run"
 	},
 	"devDependencies": {
 		"@types/node": "^22.10.5",
 		"typescript": "^5.9.2",
-		"vitest": "^3.2.4"
+		"vitest": "^3.2.4",
+		"@typescript/native-preview": "^7.0.0-dev.20251216.1"
 	},
 	"files": [
 		"assets",
