@@ -35,7 +35,7 @@
 	"scripts": {
 		"build": "tsgo -p tsconfig.build.json",
 		"typecheck": "tsgo --noEmit -p tsconfig.json && tsgo --noEmit -p tsconfig.tools.json",
-		"test": "vitest run"
+		"test": "bun ../../scripts/quality/run-vitest.mjs --run"
 	},
 	"devDependencies": {
 		"@types/node": "^22.10.5",
