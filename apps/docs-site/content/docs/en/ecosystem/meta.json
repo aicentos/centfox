@@ -6,6 +6,10 @@
 		"centfox-plugins",
 		"centfox-official-marketplace",
 		"centfox-design-system-templates",
-		"magpie-centfox"
+		"magpie-centfox",
+		"centfox-skills",
+		"centfox-themes",
+		"centfox-examples",
+		"homebrew-tap"
 	]
 }
