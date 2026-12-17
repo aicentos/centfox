@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -63,6 +64,26 @@ import org.centfox.android.resources.space_main
 import org.centfox.android.resources.work_conversation
 import org.centfox.android.resources.work_kind_project
 import org.centfox.android.ui.design.CentfoxSheet
+import org.centfox.android.ui.design.springClickable
+import org.centfox.android.ui.work.workColors
+import org.centfox.android.domain.work.MirrorState
+import org.centfox.android.domain.work.ProjectDigest
+import org.centfox.android.domain.work.ProjectPicker
+import org.centfox.android.domain.work.ProjectScope
+import org.centfox.android.domain.work.Workspaces
+import org.centfox.android.domain.remote.RemoteSpaceIcon
+import org.centfox.android.resources.Res
+import org.centfox.android.resources.home_all_sessions
+import org.centfox.android.resources.home_no_results
+import org.centfox.android.resources.home_no_results_hint
+import org.centfox.android.resources.home_pick_project
+import org.centfox.android.resources.home_search
+import org.centfox.android.resources.home_session_count
+import org.centfox.android.resources.space_all_sessions
+import org.centfox.android.resources.space_main
+import org.centfox.android.resources.work_conversation
+import org.centfox.android.resources.work_kind_project
+import org.centfox.android.ui.design.horizontalEdgeFade
 import org.centfox.android.ui.design.springClickable
 import org.centfox.android.ui.work.workColors
 
@@ -100,7 +121,7 @@ fun ProjectSheet(
         SheetSearchField(query, { query = it }, Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
         LazyColumn(
             Modifier.fillMaxWidth().navigationBarsPadding(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            contentPadding = PaddingValues(horizontal = ListSidePadding, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (!searching) {
@@ -163,13 +184,30 @@ fun ProjectSheet(
     }
 }
 
+/** The list's side padding, which the workspace switcher reaches over. */
+private val ListSidePadding = 16.dp
+
 /** The main workspace's icon is the desktop's `home`; it has no entry in the desktop's list. */
 private val MAIN_ICON = RemoteSpaceIcon("solar", "home")
 
 /** The workspaces side by side, the main one first; flat, the chosen one on the card colour. */
 @Composable
 private fun WorkspaceSwitcher(workspaces: Workspaces, viewed: String, mainName: String, onView: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    // Reaches out over the list's side padding to the sheet's edges and fades there, so chips
+    // slide away softly instead of being cut at the padding; at rest they sit where they did.
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .layout { measurable, constraints ->
+                val bleed = ListSidePadding.roundToPx()
+                val placeable = measurable.measure(constraints.copy(minWidth = constraints.minWidth + bleed * 2, maxWidth = constraints.maxWidth + bleed * 2))
+                layout(constraints.maxWidth, placeable.height) { placeable.place(-bleed, 0) }
+            }
+            .horizontalEdgeFade(ListSidePadding)
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = ListSidePadding + 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         workspaces.ids.forEach { id ->
             val space = workspaces.space(id)
             WorkspaceChip(space?.icon ?: MAIN_ICON, space?.name ?: mainName, id == viewed, "projectSheet.workspace.$id") { onView(id) }
