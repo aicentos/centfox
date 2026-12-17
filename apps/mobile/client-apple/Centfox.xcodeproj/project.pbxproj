@@ -680,7 +680,7 @@
 				INFOPLIST_FILE = CentfoxWidgets/Info.plist;
 				PRODUCT_BUNDLE_IDENTIFIER = com.centfox.mobile.widgets;
 				PRODUCT_NAME = CentfoxWidgets;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -694,7 +694,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.centfox.mobile;
 				PRODUCT_NAME = Centfox;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -735,7 +735,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.centfox.mobile;
 				PRODUCT_NAME = Centfox;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -745,7 +745,7 @@
 				INFOPLIST_FILE = CentfoxWidgets/Info.plist;
 				PRODUCT_BUNDLE_IDENTIFIER = com.centfox.mobile.widgets;
 				PRODUCT_NAME = CentfoxWidgets;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
