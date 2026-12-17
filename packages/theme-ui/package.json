@@ -852,6 +852,10 @@
 			"types": "./src/skills/skill-icon.tsx",
 			"import": "./src/skills/skill-icon.tsx"
 		},
+		"./swarm": {
+			"types": "./src/swarm/index.ts",
+			"import": "./src/swarm/index.ts"
+		},
 		"./styles.css": "./src/styles.css"
 	},
 	"files": [
