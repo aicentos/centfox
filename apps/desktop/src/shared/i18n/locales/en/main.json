@@ -211,5 +211,8 @@
 		"httpError": "The API returned {{status}} {{statusText}}",
 		"noModels": "The API did not return a recognizable model list",
 		"fetchFailed": "Fetch failed: {{detail}}"
+	},
+	"webhook": {
+		"defaultTitle": "Notification"
 	}
 }

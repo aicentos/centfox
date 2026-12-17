@@ -211,5 +211,8 @@
 		"httpError": "接口返回 {{status}} {{statusText}}",
 		"noModels": "接口未返回可识别的模型列表",
 		"fetchFailed": "拉取失败：{{detail}}"
+	},
+	"webhook": {
+		"defaultTitle": "通知"
 	}
 }
