@@ -412,7 +412,7 @@ describe("Coding Agent continuation orchestration", () => {
 			modelRegistry: modelRegistry(),
 			initialModel: MODEL,
 			initialThinkingLevel: "off",
-			activation: { mode: "explicit", toolNames: [] },
+			activation: { mode: "explicit", toolNames: ["get_goal", "create_goal", "update_goal"] },
 			streamFn: (_model, context) => {
 				calls.push(structuredClone(context));
 				if (responseIndex === 4) {
