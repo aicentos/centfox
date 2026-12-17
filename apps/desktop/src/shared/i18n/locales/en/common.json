@@ -1318,7 +1318,7 @@
 		"title": "Magpie's models now connect from Magpie",
 		"description": "The Magpie provider you enabled in Centfox's settings has been removed. Magpie manages it from now on: switch Centfox on in Magpie and its models appear here; switch it off and they're removed.",
 		"stepInstall": "Install the Centfox plugin for Magpie: run magpie plugin add npm:magpie-centfox",
-		"stepConnect": "Switch Centfox on in Magpie's Agents page",
+		"stepConnect": "Installing the plugin alone doesn't connect it: open Magpie's Agent page and switch Centfox on",
 		"stepUse": "Back in Centfox, pick a Magpie model in the model picker. No restart needed",
 		"pluginPublisher": "Published by aicentos",
 		"copy": "Copy plugin name",
