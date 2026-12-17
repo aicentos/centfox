@@ -8,6 +8,7 @@ import type {
 } from "@centfox/coding-agent/runtime";
 import type { SessionConfig } from "@centfox/runtime-core";
 import type { DesktopConfig } from "../config/desktop-config-store.js";
+import { WORKTREE_REMOVED_ERROR } from "../../shared/worktrees-ipc.js";
 import { allowProjectRoot, readDesktopConfig } from "../ipc/fs.js";
 import { resolveWorktreeSessionCwd } from "../worktrees/worktree-service.js";
 import { projectCwdForWorktreeSession } from "../worktrees/worktree-state.js";
@@ -90,13 +91,14 @@ export async function resolveDesktopSessionConfig(
 	allowProjectRoot(requestedCwd);
 	const injectedSessionDir = config?.sessionDir ?? resolveSessionDirForCwd(requestedCwd);
 	const cwdFromExistingHeader = config?.sessionPath ? await readSessionCwdFromHeader(config.sessionPath) : undefined;
-	// 运行目录是一个已删除的 worktree：不能像别的目录那样 mkdir 出一个空目录接着跑。
+	// 运行目录是一个已删除的 worktree：不能像别的目录那样 mkdir 出一个空目录接着跑。报错由界面认出来，
+	// 回到项目并说明原因。
 	if (
 		cwdFromExistingHeader &&
 		!existsSync(cwdFromExistingHeader) &&
 		projectCwdForWorktreeSession(cwdFromExistingHeader)
 	) {
-		throw new Error(`The worktree this conversation ran in has been removed: ${cwdFromExistingHeader}`);
+		throw new Error(`${WORKTREE_REMOVED_ERROR}${cwdFromExistingHeader}`);
 	}
 	const worktreeCwd =
 		!cwdFromExistingHeader && config?.worktreePath
