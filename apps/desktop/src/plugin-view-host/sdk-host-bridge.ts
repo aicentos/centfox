@@ -12,7 +12,7 @@ import { createConversationApi, IDLE_CONVERSATION } from "./render-ctx";
 // 钩子每次渲染都读它们，返回值必须引用稳定，否则会被当成「每次都变了」。
 const NO_MESSAGES: ConversationMessage[] = [];
 /** 手机没有侧边栏：不收起、很窄、不占位，三者互相一致。 */
-const NO_SIDEBAR: PluginSidebarState = Object.freeze({ collapsed: false, narrow: true, visible: false });
+const NO_SIDEBAR: PluginSidebarState = Object.freeze({ collapsed: false, narrow: true, visible: false, width: 0 });
 
 /**
  * 给 SDK 的 React 钩子装宿主桥。插件和宿主共享同一份 SDK 实例，所以这里装的桥就是插件钩子读到的。

@@ -16,7 +16,7 @@ export function applyMode(mode: ViewMode, root: HTMLElement = document.documentE
 	root.setAttribute("data-mode", mode);
 	root.setAttribute("data-theme", monoTheme.id);
 	for (const key of Object.keys(TOKEN_CSS_VAR) as (keyof typeof tokens)[]) {
-		root.style.setProperty(TOKEN_CSS_VAR[key], tokens[key]);
+		root.style.setProperty(TOKEN_CSS_VAR[key], tokens[key] ?? null);
 	}
-	root.style.setProperty(TOKEN_CSS_VAR.fontSans, MOBILE_FONT_SANS);
+	root.style.setProperty("--font-sans", MOBILE_FONT_SANS);
 }

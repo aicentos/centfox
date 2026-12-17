@@ -13,11 +13,9 @@ import {
 	sessionContextMenuAtom,
 	sessionDisplayLabel,
 } from "@shared/store/atoms";
+import { isWorktreeRunCwd } from "@shared/store/project-atoms";
 import { waitingSessionPathsAtom } from "@shared/store/session-waiting-atoms";
 import { sidebarSessionSortAtom } from "@shared/store/sidebar-session-view-atoms";
-import { isWorktreeRunCwd } from "@shared/store/project-atoms";
-import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
-import { DEFAULT_VISIBLE_SESSIONS } from "@centfox-org/theme-ui/project/types";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

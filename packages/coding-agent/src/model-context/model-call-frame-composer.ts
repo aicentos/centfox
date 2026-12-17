@@ -291,7 +291,8 @@ export class CodingAgentModelCallFrameComposer implements ModelCallFrameComposer
 		const codemodeLevel = this.offeredCodemodeLevel(prepared.activation, prepared.override);
 		let toolsWithCodemode = tools;
 		if (codemodeLevel !== "off") {
-			const callable = new Map(tools);
+			// 界面工具（presentsUi）不进脚本可调用集合：脚本里执行时界面不会出现，模型改为直接调用。
+			const callable = new Map([...tools].filter(([, tool]) => tool.presentsUi !== true));
 			callable.delete(CODEMODE_TOOL_NAME);
 			callable.delete(TOOL_SEARCH_TOOL_NAME);
 			const codemode = createCodemodeTool({
@@ -367,27 +368,6 @@ export class CodingAgentModelCallFrameComposer implements ModelCallFrameComposer
 		};
 	}
 
-	/**
-	 * Adds `codemode` to the listed tools. Scripts call every eligible tool, loaded or not, through the
-	 * turn's wrapper, so they get the same gates and hooks as a call the model makes itself. The deferred
-	 * index is built before this and never sees the tool; the prompt only learns the level, for the
-	 * `prefer` guideline.
-	 */
-	private withCodemode(
-		listed: ReadonlyMap<string, RuntimeToolDefinition>,
-		eligible: ReadonlyMap<string, RuntimeToolDefinition>,
-		prepared: PreparedModelCallFrame,
-	): ReadonlyMap<string, RuntimeToolDefinition> {
-		const level = this.offeredCodemodeLevel(prepared.activation, prepared.override);
-		if (level === "off") return listed;
-		const callable = new Map([...eligible].filter(([, tool]) => tool.presentsUi !== true));
-		callable.delete(CODEMODE_TOOL_NAME);
-		callable.delete(TOOL_SEARCH_TOOL_NAME);
-		const wrapped = this.options.wrapTools?.(callable, prepared.effectiveContext) ?? callable;
-		const codemode = createCodemodeTool({ level, callable: wrapped, assets: this.options.codemodeSandboxAssets });
-		return new Map([...listed, [CODEMODE_TOOL_NAME, codemode]]);
-	}
-
 	/** The level this call offers codemode at; the prompt and the tool list read the same answer. */
 	private offeredCodemodeLevel(
 		activation: CodingAgentToolActivation,
@@ -414,19 +394,6 @@ export class CodingAgentModelCallFrameComposer implements ModelCallFrameComposer
 		const systemPrompt = compiledPrompt.content;
 		this.options.extensionEvents?.recordSystemPrompt(systemPrompt);
 		return systemPrompt;
-	}
-
-	/** The level this call offers codemode at; the prompt and the tool list read the same answer. */
-	private offeredCodemodeLevel(
-		activation: CodingAgentToolActivation,
-		override: readonly string[] | undefined,
-	): CodemodeLevel {
-		const level = this.options.readCodemodeLevel?.() ?? "off";
-		if (level === "off") return "off";
-		// An explicit tool list is the caller's complete tool surface.
-		if (activation.mode === "explicit" || override) return "off";
-		if (this.options.allowsTool && !this.options.allowsTool(CODEMODE_TOOL_NAME)) return "off";
-		return level;
 	}
 
 	private async prepare(context: ModelCallFrameCompositionContext): Promise<PreparedModelCallFrame> {

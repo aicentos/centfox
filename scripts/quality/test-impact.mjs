@@ -299,6 +299,14 @@ const RETIRED_APP_ICON_TESTS = desktopTests(
  * 由关于页的组件测试继续钉住。
  */
 const RETIRED_UPDATER_SETTINGS_TESTS = desktopTests("src/renderer/domains/settings/components/AboutSettings.test.tsx");
+/**
+ * microcompact（每次调用前清空较早 thinking）下线后，前缀稳定性由
+ * model-call-context-projection 的用例接管，压缩整体行为由 compaction 用例钉住。
+ */
+const RETIRED_MICROCOMPACT_TESTS = {
+	workspaceKey: "coding-agent",
+	tests: ["test/runtime-core/context-runtime/model-call-context-projection.test.ts", "test/compaction.test.ts"],
+};
 const RETIRED_SOURCE_TESTS = new Map([
 	["apps/desktop/build/icons/classic/default-win.png", RETIRED_APP_ICON_TESTS],
 	["apps/desktop/build/icons/classic/default.ico", RETIRED_APP_ICON_TESTS],
@@ -336,6 +344,8 @@ const RETIRED_SOURCE_TESTS = new Map([
 	["packages/theme-ui/src/skills/SkillDetailDialogView.tsx", RETIRED_SCENE_TESTS],
 	["packages/theme-ui/src/skills/SkillTagGroupView.tsx", RETIRED_SCENE_TESTS],
 	["packages/theme-ui/src/skills/SkillToggleSwitch.tsx", RETIRED_SCENE_TESTS],
+	["packages/coding-agent/src/compaction/microcompact.ts", RETIRED_MICROCOMPACT_TESTS],
+	["packages/coding-agent/test/microcompact-prefix-stability.test.ts", RETIRED_MICROCOMPACT_TESTS],
 ]);
 
 function workspaceForFile(file) {

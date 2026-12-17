@@ -1,5 +1,5 @@
-import { createInstance, type ModuleFederation } from "@module-federation/enhanced/runtime";
 import type { PluginI18nContextValue, PluginLocales, PluginToolCallSlotContribution } from "@centfox-org/plugin-sdk";
+import { createInstance, type ModuleFederation } from "@module-federation/enhanced/runtime";
 import { normalizePluginModule } from "../renderer/domains/plugins/runtime/plugin-module-contract";
 import { createPluginRuntimeShared } from "../renderer/domains/plugins/runtime/plugin-shared-modules";
 import type { LocaleStore } from "./locale-store";

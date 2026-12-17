@@ -9,10 +9,10 @@ import WebKit
 /// WebKit runs ES modules and Module Federation over the custom scheme.
 ///
 ///     cd apps/desktop && bun run build:plugin-view-host
-///     VETTA_PLUGIN_VIEW_HOST_DIR=$PWD/dist/plugin-view-host \
-///     VETTA_PLUGIN_DIR=~/.centfox/plugins/centfox-generative-ui/versions/0.1.1 \
+///     CENTFOX_PLUGIN_VIEW_HOST_DIR=$PWD/dist/plugin-view-host \
+///     CENTFOX_PLUGIN_DIR=~/.centfox/plugins/centfox-generative-ui/versions/0.1.1 \
 ///       swift test --no-parallel --filter PluginViewHostSpike
-@Suite(.serialized, .enabled(if: SpikeEnvironment.available, "needs VETTA_PLUGIN_VIEW_HOST_DIR and VETTA_PLUGIN_DIR"))
+@Suite(.serialized, .enabled(if: SpikeEnvironment.available, "needs CENTFOX_PLUGIN_VIEW_HOST_DIR and CENTFOX_PLUGIN_DIR"))
 struct PluginViewHostSpikeTests {
 	@Test func hostPageLoadsARealPluginAndDrawsItsView() async throws {
 		let environment = try #require(SpikeEnvironment.read())
@@ -61,7 +61,7 @@ nonisolated struct SpikeEnvironment: Sendable {
 
 	static func read() -> SpikeEnvironment? {
 		let env = ProcessInfo.processInfo.environment
-		guard let host = env["VETTA_PLUGIN_VIEW_HOST_DIR"], let plugin = env["VETTA_PLUGIN_DIR"], !host.isEmpty, !plugin.isEmpty else { return nil }
+		guard let host = env["CENTFOX_PLUGIN_VIEW_HOST_DIR"], let plugin = env["CENTFOX_PLUGIN_DIR"], !host.isEmpty, !plugin.isEmpty else { return nil }
 		return SpikeEnvironment(
 			hostDir: URL(fileURLWithPath: (host as NSString).expandingTildeInPath),
 			pluginDir: URL(fileURLWithPath: (plugin as NSString).expandingTildeInPath)

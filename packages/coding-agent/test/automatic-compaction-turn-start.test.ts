@@ -42,8 +42,8 @@ function assistantWithUsage(totalTokens: number): AssistantMessage {
 		provider: "fixture",
 		model: "fixture-model",
 		usage: {
-			input: totalTokens,
-			output: 0,
+			input: totalTokens - 1,
+			output: 1,
 			cacheRead: 0,
 			cacheWrite: 0,
 			totalTokens,

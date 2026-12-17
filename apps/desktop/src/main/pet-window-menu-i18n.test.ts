@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { CENTFOX_HOME_ENV } from "@centfox/action-rpc";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-// 语言偏好走真实的 desktop-config-store，落在临时 VETTA_HOME 里；桌宠配置与日志也都落在同一个临时目录。
+// 语言偏好走真实的 desktop-config-store，落在临时 CENTFOX_HOME 里；桌宠配置与日志也都落在同一个临时目录。
 // 只替换 Electron 这个进程外边界：用一个会登记事件处理器的假 BrowserWindow，
 // 再从真实的 createPetWindow 走到真实的右键菜单，截获交给 Menu.buildFromTemplate 的模板。
 const state = vi.hoisted(() => ({
@@ -122,8 +122,8 @@ const labels = (items: Array<Record<string, unknown>>): string[] =>
 		return [...own, ...children];
 	});
 
-// 首次 import 要转译整个主进程模块图，每个用例又要 resetModules 重新读取随 VETTA_HOME 变化的路径，
-// 所以先热身一次。pet-window 在加载时会初始化日志，因此热身之前必须先把 VETTA_HOME 指到临时目录，
+// 首次 import 要转译整个主进程模块图，每个用例又要 resetModules 重新读取随 CENTFOX_HOME 变化的路径，
+// 所以先热身一次。pet-window 在加载时会初始化日志，因此热身之前必须先把 CENTFOX_HOME 指到临时目录，
 // 否则这些副作用会落在用户真实的应用目录里。
 beforeAll(async () => {
 	const warmupHome = mkdtempSync(join(tmpdir(), "centfox-pet-i18n-warmup-"));

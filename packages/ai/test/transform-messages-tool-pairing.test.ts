@@ -83,7 +83,10 @@ describe("transformMessages tool call pairing", () => {
 		expect(synthetic).toMatchObject({
 			role: "tool",
 			tool_call_id: "c2",
-			content: "No result provided",
+			content:
+				'No result was recorded for the "read" tool call, so its output is unavailable ' +
+				"(the call was interrupted, cancelled, or its result was lost before it was stored). " +
+				"Re-run the tool if you still need that output.",
 		});
 	});
 

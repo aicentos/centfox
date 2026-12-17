@@ -672,7 +672,7 @@ export function useProjectsPanelModel({
 		for (const { cwd } of filteredProjects) {
 			if (sessionsMap.has(cwd) || requestedArchivedCwdsRef.current.has(cwd)) continue;
 			requestedArchivedCwdsRef.current.add(cwd);
-			void loadSessions(cwd, true);
+			void loadSessions(cwd);
 		}
 	}, [archivedSessionPaths, loadSessions, sessionsMap, teamSidebar.conversations, filteredProjects]);
 	// 平铺：把各项目会话并进默认对话区；项目区随之隐藏。首帧之后再逐个项目补读，避免打开侧栏就卡。

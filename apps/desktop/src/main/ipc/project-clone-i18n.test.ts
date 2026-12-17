@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { CENTFOX_HOME_ENV } from "@centfox/action-rpc";
 import { afterAll, describe, expect, it, vi } from "vitest";
 
-// 语言偏好走真实的 desktop-config-store，落在临时 VETTA_HOME 里，这样「按已保存的偏好选语言」也被覆盖。
+// 语言偏好走真实的 desktop-config-store，落在临时 CENTFOX_HOME 里，这样「按已保存的偏好选语言」也被覆盖。
 // 只替换进程外边界：git 子进程、Electron，以及与 project-clone.test.ts 一致的运行时管理器
 // （它会触发 Git 安装等与本测试无关的重型依赖）。
 const mocks = vi.hoisted(() => ({ exitCode: 128 }));

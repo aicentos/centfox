@@ -190,7 +190,7 @@ describe("Token calculation / usage anchor", () => {
 	it("does not count the fixed prefix twice when usage already includes it", () => {
 		const messages: AgentMessage[] = [
 			createUserMessage("x".repeat(40 * 1024)), // 逐字 10240
-			createAssistantMessage("回复", createMockUsage(20_000, 0)),
+			createAssistantMessage("回复", createMockUsage(19_999, 1)),
 			createUserMessage("y".repeat(4 * 1024)), // trailing 1024
 		];
 
@@ -220,7 +220,7 @@ describe("Token calculation / usage anchor", () => {
 	it("matches the pre-anchor total when the literal estimate already agrees", () => {
 		const messages: AgentMessage[] = [
 			createUserMessage("x".repeat(40 * 1024)), // 10240
-			createAssistantMessage("回复", createMockUsage(10_240, 0)),
+			createAssistantMessage("回复", createMockUsage(10_239, 1)),
 			createUserMessage("y".repeat(4 * 1024)), // trailing 1024
 		];
 
@@ -230,7 +230,7 @@ describe("Token calculation / usage anchor", () => {
 	it("trusts usage below the literal estimate instead of inflating it", () => {
 		const messages: AgentMessage[] = [
 			createUserMessage("x".repeat(40 * 1024)), // 10240
-			createAssistantMessage("回复", createMockUsage(1_000, 0)),
+			createAssistantMessage("回复", createMockUsage(999, 1)),
 			createUserMessage("y".repeat(4 * 1024)), // trailing 1024
 		];
 

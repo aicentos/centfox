@@ -5,7 +5,7 @@ import { CENTFOX_HOME_ENV } from "@centfox/action-rpc";
 import AdmZip from "adm-zip";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-// 桌面配置（含语言偏好和工作区路径）走真实的 desktop-config-store，落在临时 VETTA_HOME 里；
+// 桌面配置（含语言偏好和工作区路径）走真实的 desktop-config-store，落在临时 CENTFOX_HOME 里；
 // 只替换 Electron 这个进程外边界（原生文件对话框与 IPC）。
 const state = vi.hoisted(() => ({
 	handlers: new Map<string, (...args: unknown[]) => Promise<unknown>>(),
@@ -94,9 +94,9 @@ async function call(channel: string, ...args: unknown[]): Promise<Result> {
 }
 
 // 首次 import 要转译整个主进程模块图（本机约 3 秒，CI 更慢）。每个用例都要 resetModules 重新读取
-// 随 VETTA_HOME 变化的配置路径，所以先在这里热身一次，让用例里的重新加载复用已转译的代码。
+// 随 CENTFOX_HOME 变化的配置路径，所以先在这里热身一次，让用例里的重新加载复用已转译的代码。
 // project-export 在加载时就会初始化日志（logger.ts 在模块加载时算出日志目录，并迁移旧日志、安排清理），
-// 因此热身之前必须先把 VETTA_HOME 指到临时目录，否则这些副作用会落在用户真实的应用目录里。
+// 因此热身之前必须先把 CENTFOX_HOME 指到临时目录，否则这些副作用会落在用户真实的应用目录里。
 beforeAll(async () => {
 	const warmupHome = mkdtempSync(join(tmpdir(), "centfox-project-i18n-warmup-"));
 	roots.push(warmupHome);

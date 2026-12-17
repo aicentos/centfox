@@ -590,7 +590,11 @@ describe("pull requests", () => {
 		remote = join(scratch, "remote.git");
 		git(scratch, "init", "--bare", "-b", "main", remote);
 		git(repo, "remote", "add", "origin", "https://github.com/acme/widgets.git");
-		git(repo, "config", `url.${remote}.insteadOf`, "https://github.com/acme/widgets.git");
+		// insteadOf 走环境注入而不是写进 .git/config：部分沙箱的 git 包装器会把
+		// url 重写这类配置当作不可信条目剥掉，push 就真的打到 github.com 上。
+		process.env.GIT_CONFIG_COUNT = "1";
+		process.env.GIT_CONFIG_KEY_0 = `url.${remote}.insteadOf`;
+		process.env.GIT_CONFIG_VALUE_0 = "https://github.com/acme/widgets.git";
 		git(repo, "push", "origin", "main");
 		// A branch of the repository itself, and a fork's change that only exists as refs/pull/9/head.
 		git(repo, "switch", "-c", "feature-x");
@@ -603,6 +607,12 @@ describe("pull requests", () => {
 		git(repo, "push", "origin", "fork-work:refs/pull/9/head");
 		git(repo, "switch", "main");
 		git(repo, "branch", "-D", "feature-x", "fork-work");
+	});
+
+	afterEach(() => {
+		delete process.env.GIT_CONFIG_COUNT;
+		delete process.env.GIT_CONFIG_KEY_0;
+		delete process.env.GIT_CONFIG_VALUE_0;
 	});
 
 	const api =

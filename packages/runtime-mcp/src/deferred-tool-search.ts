@@ -110,7 +110,9 @@ export function createMcpToolSearchRuntimeTool(
 				}
 			}
 			if (result.candidates && result.candidates.length > 0) {
-				lines.push("Matching MCP tools, not loaded yet. Load only the ones this task needs with select: [name_a, name_b]:");
+				lines.push(
+					"Matching MCP tools, not loaded yet. Load only the ones this task needs with select: [name_a, name_b]:",
+				);
 				for (const tool of result.candidates) {
 					lines.push(`- ${tool.name}: ${tool.description}`);
 				}

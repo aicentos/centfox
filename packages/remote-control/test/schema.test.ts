@@ -111,6 +111,8 @@ describe("remote control JSON Schema", () => {
 		expect(validate({ ...ack, peerDeviceName: "x".repeat(129) })).toBe(false);
 		expect(validate({ ...ack, peerClientKind: "web" })).toBe(true);
 		expect(validate({ ...ack, peerClientKind: "tablet" })).toBe(false);
+	});
+
 	it("accepts the pluginViews capability and the plugin.views event", () => {
 		expect(
 			validate({

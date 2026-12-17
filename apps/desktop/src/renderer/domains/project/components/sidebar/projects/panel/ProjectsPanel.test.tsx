@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { INITIAL_SPACES, spacesAtom } from "@shared/store/spaces";
-import { SpaceSwitcher } from "../../SpaceSwitcher";
+import { WorkspaceSwitcher } from "../../WorkspaceSwitcher";
 import {
 	archivedSessionPathsAtom,
 	batchProjectsAtom,
@@ -8,13 +8,13 @@ import {
 	pinnedSessionPathsAtom,
 	setSessionArchivedAtom,
 	sidebarArchivedOpenAtom,
-	sidebarSessionViewAtom,
 	projectsAtom,
 	projectsInitializedAtom,
 	sessionsMapAtom,
 	type SessionInfo,
 } from "@shared/store/atoms";
-import { pendingInteractionPathsAtom } from "@shared/store/pending-interactions-atoms";
+import { sidebarSessionGroupingAtom } from "@shared/store/sidebar-session-view-atoms";
+import { activeSessionAtom, pendingQuestionsAtom } from "@shared/store/chat-atoms";
 import { runningSessionPathsAtom } from "@shared/store/running-sessions-atoms";
 import project from "@/shared/i18n/locales/en/project.json";
 import { shortcutParts } from "@shared/lib/platform";
@@ -44,6 +44,7 @@ vi.mock("@tanstack/react-router", () => ({
 	useLocation: () => routedPath.value,
 	useMatches: () => [{ pathname: "/", params: {} }],
 	useNavigate: () => navigate,
+	useSearch: () => ({}),
 }));
 
 let availableSidebarWidth: number | undefined;
@@ -100,7 +101,7 @@ function renderPanel(withSpaces = false, extraSpaces = false, extraSpaceCount = 
 	return {
 		...render(
 			<I18nextProvider i18n={i18n}>
-				<Provider store={store}>{withSpaces && <SpaceSwitcher />}<ProjectsPanel onOpenSession={vi.fn()} /></Provider>
+				<Provider store={store}>{withSpaces && <WorkspaceSwitcher />}<ProjectsPanel filter="all" onOpenSession={vi.fn()} /></Provider>
 			</I18nextProvider>,
 		),
 		store,
@@ -135,7 +136,7 @@ beforeEach(() => {
 		},
 		conversationTags: { list: async () => ({ tags: [], assignments: {} }), onChanged: subscribe },
 		im: { onSessionChanged: subscribe },
-		session: { onSessionsChanged: subscribe, listSessions },
+		session: { onSessionsChanged: subscribe, listSessions, openViewer: async () => undefined },
 	});
 });
 
@@ -161,7 +162,8 @@ describe("ProjectsPanel project disclosure", () => {
 		fireEvent.click(toggle(false));
 		expect(toggle(true).getAttribute("aria-busy")).toBe("true");
 		expect(listSessions).not.toHaveBeenCalled();
-		expect(navigate).not.toHaveBeenCalled();
+		// Centfox 点项目行即导航到项目页，历史读取仍延后到下一帧。
+		expect(navigate).toHaveBeenCalledWith({ to: "/project/$cwd", params: { cwd: "%2Ftest%2Fnormal-project" } });
 		await act(async () => {
 			advanceFrame();
 			advanceFrame();
@@ -171,7 +173,7 @@ describe("ProjectsPanel project disclosure", () => {
 		expect(toggle(true).getAttribute("aria-busy")).toBe("false");
 		fireEvent.click(toggle(true));
 		expect(screen.queryByRole("button", { name: "Loaded project session" })).toBeNull();
-		fireEvent.click(screen.getByText("second-project", { selector: "button" }));
+		fireEvent.click(screen.getByRole("button", { name: "second-project", expanded: false }));
 		expect(screen.getByRole("button", { name: "second-project", expanded: true })).toBeDefined();
 		expect(navigate).toHaveBeenCalledWith({ to: "/project/$cwd", params: { cwd: "%2Ftest%2Fsecond-project" } });
 		expect(listSessions).not.toHaveBeenCalledWith("/test/second-project");
@@ -190,9 +192,10 @@ describe("ProjectsPanel project disclosure", () => {
 	});
 
 	it("keeps the conversation filter usable when the projects are collapsed", async () => {
-		localStorage.setItem(STORAGE_KEY, "false");
 		renderPanel();
 		await screen.findByRole("button", { name: "Existing conversation" });
+		// Centfox 的项目区折叠不持久化，靠点击标题行收起。
+		fireEvent.click(screen.getByRole("button", { name: "Projects", expanded: true }));
 		const filter = screen.getByRole("button", { name: "Chat", expanded: false });
 		expect(filter.querySelector('[aria-hidden="true"]')?.classList).toContain("icon-[solar--alt-arrow-right-linear]");
 		fireEvent.click(filter);
@@ -206,7 +209,7 @@ describe("ProjectsPanel project disclosure", () => {
 		expect(screen.getByRole("button", { name: "Projects" }).getAttribute("aria-expanded")).toBe("false");
 	});
 
-	it("shows both project types by default, keeps conversations accessible, and restores both saved states", async () => {
+	it("shows both project types by default, keeps conversations accessible, and resets disclosure on remount", async () => {
 		const first = renderPanel();
 		const trigger = () => screen.getByRole("button", { name: "Projects" });
 		const normal = () => screen.queryByRole("button", { name: "normal-project", expanded: false });
@@ -235,19 +238,13 @@ describe("ProjectsPanel project disclosure", () => {
 		expect(document.activeElement).toBe(conversation);
 
 		first.unmount();
+		// Centfox 的折叠状态只活在本次会话的 atom 里，不落存储：重挂载回到展开。
 		const second = renderPanel();
-		await screen.findByRole("button", { name: "Existing conversation" });
-		expect(trigger().getAttribute("aria-expanded")).toBe("false");
-		expect(normal()).toBeNull();
-		fireEvent.click(trigger());
-		expect(normal()).not.toBeNull();
-		expect(batch()).not.toBeNull();
-		second.unmount();
-
-		renderPanel();
 		await screen.findByRole("button", { name: "Existing conversation" });
 		expect(trigger().getAttribute("aria-expanded")).toBe("true");
 		expect(normal()).not.toBeNull();
+		expect(batch()).not.toBeNull();
+		second.unmount();
 	});
 });
 
@@ -310,9 +307,11 @@ describe("ProjectsPanel add project entry (opencentfox/open-centfox#94)", () => 
 	it("moves the add project button to the Chat header in the flat list", async () => {
 		const { store } = renderPanel();
 		await screen.findByRole("button", { name: "Existing conversation" });
-		act(() => store.set(sidebarSessionViewAtom, { grouping: "flat" }));
+		act(() => store.set(sidebarSessionGroupingAtom, "flat"));
 
-		await waitFor(() => expect(screen.queryByRole("button", { name: "Projects" })).toBeNull());
+		// Centfox 平铺时项目区标题行仍在（视图菜单与添加入口都在那一行），只是不列项目行。
+		await waitFor(() => expect(screen.queryByRole("button", { name: "normal-project", expanded: false })).toBeNull());
+		expect(screen.getByRole("button", { name: "Projects" })).toBeDefined();
 		expect(addProjectTrigger()?.dataset.reveal).toBe("hover");
 	});
 });
@@ -378,10 +377,14 @@ it("flips a session row between running and waiting without reselecting it", asy
 	act(() => store.set(runningSessionPathsAtom, new Set([sessionPath])));
 	await waitFor(() => expect(leading()?.classList.contains("project-running-icon")).toBe(true));
 
-	act(() => store.set(pendingInteractionPathsAtom, new Map([[sessionPath, 1]])));
+	// Centfox 的 waiting 由活动会话的待办派生（waitingSessionPathsAtom）。
+	act(() => {
+		store.set(activeSessionAtom, { cwd: DEFAULT_CWD, sessionPath, runtimeId: "runtime-1" });
+		store.set(pendingQuestionsAtom, { "runtime-1": {} as never });
+	});
 	await waitFor(() => expect(leading()?.getAttribute("data-session-waiting")).toBe("true"));
 
-	act(() => store.set(pendingInteractionPathsAtom, new Map()));
+	act(() => store.set(pendingQuestionsAtom, {}));
 	await waitFor(() => expect(leading()?.getAttribute("data-session-waiting")).toBeNull());
 	expect(leading()?.classList.contains("project-running-icon")).toBe(true);
 });
@@ -402,9 +405,8 @@ describe("ProjectsPanel session view settings", () => {
 		await screen.findByRole("button", { name: "Existing conversation" });
 		expect(screen.getByRole("button", { name: "Projects" })).toBeDefined();
 
-		chooseViewOption(screen.getByRole("button", { name: "View options" }), "Group by", "Flat list");
+		chooseViewOption(screen.getByRole("button", { name: "Conversation view" }), "Grouping", "All conversations");
 
-		expect(screen.queryByRole("button", { name: "Projects" })).toBeNull();
 		expect(screen.queryByRole("button", { name: "My batch project", expanded: false })).toBeNull();
 		// 两个项目平时未展开、会话未读取；平铺后各自补读，行内标注所属项目。
 		const projectRows = await screen.findAllByRole("button", { name: /Loaded project session/ });
@@ -413,10 +415,7 @@ describe("ProjectsPanel session view settings", () => {
 		);
 		expect(screen.getByRole("button", { name: "Existing conversation" }).textContent).toBe("Existing conversation");
 
-		// 项目区收起后，视图设置改由「对话」区的更多菜单提供。
-		// 标题行的「更多」在 DOM 上先于各会话行的「更多」。
-		const [sectionMore] = screen.getAllByRole("button", { name: "More" });
-		chooseViewOption(sectionMore as HTMLElement, "Group by", "Project");
+		chooseViewOption(screen.getByRole("button", { name: "Conversation view" }), "Grouping", "By project");
 		expect(await screen.findByRole("button", { name: "Projects" })).toBeDefined();
 		expect(screen.queryByRole("button", { name: /Loaded project session/ })).toBeNull();
 	});
@@ -424,13 +423,13 @@ describe("ProjectsPanel session view settings", () => {
 	it("returns keyboard focus to the view options button when its menu is dismissed", async () => {
 		renderPanel();
 		await screen.findByRole("button", { name: "Existing conversation" });
-		const trigger = screen.getByRole("button", { name: "View options" });
+		const trigger = screen.getByRole("button", { name: "Conversation view" });
 
 		fireEvent.click(trigger);
 		expect(trigger.getAttribute("aria-expanded")).toBe("true");
-		fireEvent.keyDown(screen.getByRole("menuitem", { name: "Group by" }), { key: "Escape" });
+		fireEvent.keyDown(screen.getByRole("menuitem", { name: "Grouping" }), { key: "Escape" });
 
-		await waitFor(() => expect(screen.queryByRole("menuitem", { name: "Group by" })).toBeNull());
+		await waitFor(() => expect(screen.queryByRole("menuitem", { name: "Grouping" })).toBeNull());
 		expect(trigger.getAttribute("aria-expanded")).toBe("false");
 		expect(document.activeElement).toBe(trigger);
 	});
@@ -444,7 +443,7 @@ describe("ProjectsPanel session view settings", () => {
 			})),
 		);
 		const { store } = renderPanel();
-		act(() => store.set(sidebarSessionViewAtom, { grouping: "flat" }));
+		act(() => store.set(sidebarSessionGroupingAtom, "flat"));
 		const rows = await screen.findAllByRole("button", { name: /Loaded project session/ });
 		const row = rows.find((candidate) => candidate.textContent?.endsWith("normal-project"));
 
@@ -467,10 +466,10 @@ describe("ProjectsPanel session view settings", () => {
 		act(() => store.set(runningSessionPathsAtom, new Set([`${DEFAULT_CWD}/b.jsonl`])));
 		await waitFor(() => expect(rowTitles()).toEqual(["Beta", "Alpha"]));
 
-		chooseViewOption(screen.getByRole("button", { name: "View options" }), "Sort by", "Created");
+		chooseViewOption(screen.getByRole("button", { name: "Conversation view" }), "Sort by", "Date created");
 		act(() => store.set(runningSessionPathsAtom, new Set([`${DEFAULT_CWD}/a.jsonl`])));
 		await waitFor(() => expect(rowTitles()).toEqual(["Beta", "Alpha"]));
-		expect(JSON.parse(localStorage.getItem(VIEW_STORAGE_KEY) as string)).toMatchObject({ sort: "created" });
+		expect(localStorage.getItem("centfox-sidebar-session-sort")).toBe("created");
 	});
 });
 
@@ -486,7 +485,7 @@ it("renders loaded regular sessions immediately while team sidebar conversations
 		},
 		conversationTags: { list: async () => ({ tags: [], assignments: {} }), onChanged: subscribe },
 		im: { onSessionChanged: subscribe },
-		session: { onSessionsChanged: subscribe, listSessions },
+		session: { onSessionsChanged: subscribe, listSessions, openViewer: async () => undefined },
 	});
 
 	renderPanel();
@@ -515,7 +514,7 @@ describe("ProjectsPanel archived sessions", () => {
 			},
 			conversationTags: { list: async () => ({ tags: [], assignments: {} }), onChanged: subscribe },
 			im: { onSessionChanged: subscribe },
-			session: { onSessionsChanged: subscribe, listSessions },
+			session: { onSessionsChanged: subscribe, listSessions, openViewer: async () => undefined },
 			sessionArchives: { list: async () => ({ archives: [] }), set: archiveSet, forget: vi.fn(), onChanged: subscribe },
 		});
 
@@ -544,7 +543,7 @@ describe("ProjectsPanel archived sessions", () => {
 		render(
 			<I18nextProvider i18n={i18n}>
 				<Provider store={store}>
-					<ProjectsPanel onOpenSession={onOpenSession} />
+					<ProjectsPanel filter="all" onOpenSession={onOpenSession} />
 				</Provider>
 			</I18nextProvider>,
 		);
@@ -565,7 +564,7 @@ describe("ProjectsPanel archived sessions", () => {
 		await waitFor(() => expect(opened).toEqual([[DEFAULT_CWD, chatPath]]));
 
 		// Flat view also keeps archived sessions out of the main list.
-		act(() => store.set(sidebarSessionViewAtom, { grouping: "flat" }));
+		act(() => store.set(sidebarSessionGroupingAtom, "flat"));
 		expect(screen.getByRole("button", { name: /Project thread/ })).toBeDefined();
 		expect(screen.getAllByRole("button", { name: "Existing conversation" })).toHaveLength(1);
 

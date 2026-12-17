@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { CENTFOX_HOME_ENV } from "@centfox/action-rpc";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-// 语言偏好走真实的 desktop-config-store，落在临时 VETTA_HOME 里；设备存储与密钥库用内存实现，
+// 语言偏好走真实的 desktop-config-store，落在临时 CENTFOX_HOME 里；设备存储与密钥库用内存实现，
 // 局域网服务器、中继、镜像等进程外边界都用测试接缝替换，再加上 Electron 这一个进程外边界。
 vi.mock("electron", () => ({ app: { getSystemLocale: () => "en-US", getLocale: () => "en-US" } }));
 
@@ -69,8 +69,8 @@ async function buildManager(mods: Modules, lanStart: () => Promise<number>) {
 	});
 }
 
-// 首次 import 要转译整个主进程模块图，每个用例又要 resetModules 重新读取随 VETTA_HOME 变化的路径，
-// 所以先热身一次。manager 在加载时会初始化日志，因此热身之前必须先把 VETTA_HOME 指到临时目录，
+// 首次 import 要转译整个主进程模块图，每个用例又要 resetModules 重新读取随 CENTFOX_HOME 变化的路径，
+// 所以先热身一次。manager 在加载时会初始化日志，因此热身之前必须先把 CENTFOX_HOME 指到临时目录，
 // 否则这些副作用会落在用户真实的应用目录里。
 beforeAll(async () => {
 	const warmupHome = mkdtempSync(join(tmpdir(), "centfox-remote-i18n-warmup-"));

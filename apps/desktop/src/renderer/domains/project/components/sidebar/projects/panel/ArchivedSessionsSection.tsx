@@ -124,6 +124,8 @@ export function ArchivedSessionsSection({
 				session: entry.session,
 				allowMutations: entry.allowMutations,
 				canTag: false,
+				// 已归档会话不给「移动到空间」入口（SessionContextMenu 也会按 archived 抑制）。
+				independent: false,
 			});
 		},
 		[setContextMenu, setRenamingSessionPath],

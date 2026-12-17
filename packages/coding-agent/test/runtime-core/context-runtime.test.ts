@@ -1588,7 +1588,7 @@ describe("DefaultCodingAgentContextRuntime", () => {
 			userMessage("one", 3),
 			userMessage("two", 4),
 			userMessage("three", 5),
-			anchoredAssistantMessage("done", { input: 60, cacheRead: 0, output: 0 }, 6),
+			anchoredAssistantMessage("done", { input: 59, cacheRead: 0, output: 1 }, 6),
 		];
 		const input = {
 			sessionId: "session-1",
@@ -1604,7 +1604,7 @@ describe("DefaultCodingAgentContextRuntime", () => {
 		// 决策，这里就会把原文放回去，使刚刚发出的整个前缀失效。
 		const grown: Message[] = [
 			...messages,
-			anchoredAssistantMessage("ack", { input: 30, cacheRead: 0, output: 0 }, 7),
+			anchoredAssistantMessage("ack", { input: 29, cacheRead: 0, output: 1 }, 7),
 		];
 		const second = await runtime.transform({ ...input, messages: grown }, new AbortController().signal);
 
@@ -1636,7 +1636,7 @@ describe("DefaultCodingAgentContextRuntime", () => {
 			userMessage("one", 3),
 			userMessage("two", 4),
 			userMessage("three", 5),
-			anchoredAssistantMessage("done", { input: 90, cacheRead: 0, output: 0 }, 6),
+			anchoredAssistantMessage("done", { input: 89, cacheRead: 0, output: 1 }, 6),
 		];
 		const input = {
 			sessionId: "session-1",
@@ -1663,7 +1663,7 @@ describe("DefaultCodingAgentContextRuntime", () => {
 			userMessage("one", 3),
 			userMessage("two", 4),
 			userMessage("three", 5),
-			anchoredAssistantMessage("done", { input: 40, cacheRead: 0, output: 0 }, 6),
+			anchoredAssistantMessage("done", { input: 39, cacheRead: 0, output: 1 }, 6),
 		];
 		const afterCommit = await runtime.transform({ ...input, messages: fresh }, new AbortController().signal);
 

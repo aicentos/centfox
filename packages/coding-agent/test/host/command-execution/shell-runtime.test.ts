@@ -23,6 +23,7 @@ function createFixture(initial: ShellSettingsSnapshot): {
 	let settings = initial;
 	let calls = 0;
 	const runtime = createShellRuntime({
+		platform: "win32",
 		readShellSettings: () => settings,
 		settingsPath: "C:\\fake\\settings.json",
 		resolve: (options = {}) => {

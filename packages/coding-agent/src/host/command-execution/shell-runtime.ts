@@ -31,6 +31,8 @@ export interface ShellRuntimeDeps {
 	readShellSettings(): ShellSettingsSnapshot;
 	readonly settingsPath?: string;
 	readonly resolve?: typeof resolveNodeShell;
+	/** 平台判定（PowerShell UTF-8 前缀只在 win32 加）；测试注入以免依赖宿主平台。 */
+	readonly platform?: NodeJS.Platform;
 }
 
 export interface ShellRuntime {
@@ -64,7 +66,11 @@ export function createShellRuntime(deps: ShellRuntimeDeps): ShellRuntime {
 	function getShellConfigFor(customShellPath: string | undefined): ShellCommand {
 		const key = customShellPath ?? "";
 		if (cached && cachedKey === key) return cached;
-		const resolved = resolve({ customShellPath, settingsPath: deps.settingsPath ?? getSettingsPath() });
+		const resolved = resolve({
+			customShellPath,
+			settingsPath: deps.settingsPath ?? getSettingsPath(),
+			platform: deps.platform,
+		});
 		cached = { shell: resolved.executable, args: [...resolved.args] };
 		cachedKey = key;
 		return cached;
@@ -78,7 +84,7 @@ export function createShellRuntime(deps: ShellRuntimeDeps): ShellRuntime {
 			return {
 				executable: shell,
 				args,
-				commandPrefix: resolveNodeShellCommandPrefix(shell, settings.shellCommandPrefix),
+				commandPrefix: resolveNodeShellCommandPrefix(shell, settings.shellCommandPrefix, deps.platform),
 			};
 		},
 	};

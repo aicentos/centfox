@@ -57,10 +57,9 @@ export async function probeModelProvider(ref: {
 	if (!provider) {
 		return {
 			ok: false,
-			error: mainT(
-				cloud ? "modelProvider.notInModelsJsonOrCloud" : "modelProvider.notInModelsJson",
-				{ provider: ref.provider },
-			),
+			error: mainT(cloud ? "modelProvider.notInModelsJsonOrCloud" : "modelProvider.notInModelsJson", {
+				provider: ref.provider,
+			}),
 		};
 	}
 	if (!provider.baseUrl) {
@@ -85,9 +84,7 @@ export async function probeModelProvider(ref: {
 		await net.fetch(origin, { method: "GET", signal: controller.signal });
 		return {
 			ok: true,
-			message: mainT(
-				source === "remote" ? "modelProvider.reachableRemote" : "modelProvider.reachableLocal",
-			),
+			message: mainT(source === "remote" ? "modelProvider.reachableRemote" : "modelProvider.reachableLocal"),
 		};
 	} catch (err) {
 		const msg = err instanceof Error ? err.message : String(err);

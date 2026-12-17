@@ -53,7 +53,7 @@ describe("SDK host bridge on mobile", () => {
 		expect(conversation.result.current).toMatchObject({ id: null, cwd: null, isStreaming: false });
 		expect(messages.result.current).toEqual([]);
 		expect(attachment.result.current).toBeNull();
-		expect(sidebar.result.current).toEqual({ collapsed: false, narrow: true, visible: false });
+		expect(sidebar.result.current).toEqual({ collapsed: false, narrow: true, visible: false, width: 0 });
 	});
 
 	it("returns the same objects on every render, so effects keyed on them do not loop", () => {

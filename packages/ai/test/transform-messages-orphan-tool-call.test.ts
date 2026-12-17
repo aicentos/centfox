@@ -95,7 +95,7 @@ describe("orphaned tool calls during message transformation", () => {
 		expect(result.map((message) => message.role)).toEqual(["user", "assistant", "toolResult", "user"]);
 	});
 
-	it("invents no result for a still-in-flight trailing tool call", () => {
+	it("补齐历史结尾缺失的工具结果，避免服务商报 tool_call_mismatch", () => {
 		const messages: Message[] = [
 			{ role: "user", content: "run a command", timestamp: 1 },
 			assistantWithToolCall("call-1", "bash"),
@@ -103,7 +103,10 @@ describe("orphaned tool calls during message transformation", () => {
 
 		const result = transformMessages(messages, makeModel());
 
-		expect(syntheticToolResults(result)).toEqual([]);
+		expect(result.map((message) => message.role)).toEqual(["user", "assistant", "toolResult"]);
+		expect(syntheticToolResults(result)).toEqual([
+			expect.objectContaining({ toolCallId: "call-1", toolName: "bash", isError: true }),
+		]);
 	});
 
 	it("drops errored and aborted assistant turns without adding their tool calls", () => {
