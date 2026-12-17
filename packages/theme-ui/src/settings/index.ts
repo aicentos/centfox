@@ -261,7 +261,9 @@ export type {
 export { StorageExplorer } from "./StorageExplorer";
 export { StorageReadout } from "./StorageReadout";
 export type {
+	StorageAutoCleanupView,
 	StorageCleanActionView,
+	StorageSettingSelectView,
 	StorageSettingsViewLabels,
 	StorageSettingsViewProps,
 	StorageShareItemView,

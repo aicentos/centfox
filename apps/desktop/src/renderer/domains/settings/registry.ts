@@ -343,6 +343,12 @@ export const SETTINGS_SECTIONS = [
 	{ tab: "environment", id: "environment-mirrors", title: "镜像源", titleKey: "section_environment-mirrors" },
 	{ tab: "storage", id: "storage-overview", title: "占用概览", titleKey: "section_storage-overview" },
 	{ tab: "storage", id: "storage-clean", title: "清理", titleKey: "section_storage-clean" },
+	{
+		tab: "storage",
+		id: "storage-worktree-cleanup",
+		title: "自动清理 worktree",
+		titleKey: "section_storage-worktree-cleanup",
+	},
 	{ tab: "storage", id: "storage-largest", title: "占用最大的对话和项目", titleKey: "section_storage-largest" },
 	{ tab: "storage", id: "storage-session-transfer", title: "会话迁移", titleKey: "section_storage-session-transfer" },
 	{ tab: "permissions", id: "permissions-system", title: "系统权限", titleKey: "section_permissions-system" },

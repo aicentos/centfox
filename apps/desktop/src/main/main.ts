@@ -124,6 +124,7 @@ import {
 	setMainWindow,
 	showMainWindow,
 } from "./window-manager.js";
+import { startDesktopWorktreeAutoCleanup } from "./worktrees/worktree-auto-cleanup-host.js";
 
 configureRemoteVideoEncoding(app.commandLine, process.platform, process.versions.chrome ?? "");
 
@@ -283,6 +284,7 @@ let ipcTeardown: IpcTeardown | undefined;
 let teardownSchedulerIpc: (() => void) | undefined;
 let teardownBatchTasksIpc: (() => void) | undefined;
 let stopPresetAutoSync: (() => void) | undefined;
+let stopWorktreeAutoCleanup: (() => void) | undefined;
 let localRpcServer: DesktopLocalRpcServerHandle | undefined;
 let appMonitorInitializationPromise: Promise<void> | undefined;
 
@@ -340,6 +342,8 @@ function attachMainWindowLifecycle(mainWindow: BrowserWindow): void {
 			teardownBatchTasksIpc();
 			teardownBatchTasksIpc = undefined;
 		}
+		stopWorktreeAutoCleanup?.();
+		stopWorktreeAutoCleanup = undefined;
 		if (stopPresetAutoSync) {
 			stopPresetAutoSync();
 			stopPresetAutoSync = undefined;
@@ -990,7 +994,11 @@ if (!gotSingleLock) {
 					stopPresetAutoSync = startPresetModelsAutoSync();
 				}
 
-				// 语音识别宿主延迟到冷启动安静期再预热；若用户在此之前主动点击语音输入，start() 会按需立即初始化。
+				// 按「设置 → 存储」里的规则自动清理 Centfox 建的 worktree（#165）；首次在启动两分钟后。
+				stopWorktreeAutoCleanup ??= startDesktopWorktreeAutoCleanup();
+
+				// 语音识别宿主（Windows 上加载 sherpa-onnx DLL + Zipformer 权重）延迟到冷启动安静期再预热；
+				// 若用户在此之前主动点击语音输入，start() 会按需立即初始化。
 				const speechPreloadTimer = setTimeout(() => {
 					if (mainWindow.isDestroyed()) return;
 					void ipcTeardown?.preloadSpeechInput();
@@ -1085,6 +1093,8 @@ setQuitCleanup(async () => {
 		teardownBatchTasksIpc();
 		teardownBatchTasksIpc = undefined;
 	}
+	stopWorktreeAutoCleanup?.();
+	stopWorktreeAutoCleanup = undefined;
 	if (stopPresetAutoSync) {
 		stopPresetAutoSync();
 		stopPresetAutoSync = undefined;

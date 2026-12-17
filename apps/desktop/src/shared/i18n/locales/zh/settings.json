@@ -479,6 +479,9 @@
 					"title": "文字识别（OCR）",
 					"description": "配置 Agent、拾墨和其它能力共用的文字识别服务。默认在本地使用 PP-OCRv5。"
 				}
+			},
+			"centfox": {
+				"ocr": {}
 			}
 		},
 		"fields": {
@@ -1937,7 +1940,19 @@
 		"assistAction": "开始对话",
 		"assistNoModel": "需要先配置模型，Centfox 才能帮你清理。",
 		"assistSetupModel": "配置模型",
-		"assistMessage": "@skill:centfox-storage-cleanup 帮我看看 Centfox 占用了多少空间，列出可以清理的内容"
+		"assistMessage": "@skill:centfox-storage-cleanup 帮我看看 Centfox 占用了多少空间，列出可以清理的内容",
+		"worktreeCleanup": {
+			"description": "Centfox 建的 worktree 多了会占磁盘。删除前会存成快照，在里面运行过的会话保留，打开时可以恢复。有会话正在运行或已置顶的 worktree 不清理。",
+			"maxKept": "每个仓库最多保留",
+			"maxKeptDescription": "超出的按最近使用时间，从最久没用的开始清理。",
+			"idleDays": "闲置多久后清理",
+			"idleDaysDescription": "按 worktree 里会话最后一条消息或最近一次 git 操作计算。",
+			"unlimited": "不限",
+			"never": "不清理",
+			"count": "{{count}} 个",
+			"days": "{{count}} 天",
+			"saveFailed": "没能保存自动清理设置"
+		}
 	},
 	"aiAssist": {
 		"cta": "让Centfox帮您配置",
@@ -3290,5 +3305,6 @@
 	"sessionTransferConflictSkip": "跳过已存在",
 	"sessionTransferConflictCopy": "另存副本",
 	"sessionTransferExportPackage": "导出完整包（{{count}}）",
-	"sessionTransferPackageExported": "已导出 {{sessions}} 个会话（{{count}} 条消息）到 {{path}}"
+	"sessionTransferPackageExported": "已导出 {{sessions}} 个会话（{{count}} 条消息）到 {{path}}",
+	"section_storage-worktree-cleanup": "自动清理 worktree"
 }
