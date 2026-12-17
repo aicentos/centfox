@@ -12,7 +12,11 @@ const mocks = vi.hoisted(() => ({
 	ensureLocalSession: vi.fn(),
 	loadSessions: vi.fn(async () => undefined),
 	navigate: vi.fn(async () => undefined),
-	prompt: vi.fn(async (): Promise<unknown> => ({ status: "completed" })),
+	prompt: vi.fn(
+		async (_runtimeId?: string, _req?: Record<string, unknown>): Promise<unknown> => ({
+			status: "completed",
+		}),
+	),
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -740,4 +744,312 @@ it("失败收尾：agent_end 的落后历史快照不会清掉刚显示的错误
 		blocks: [expect.objectContaining({ type: "error", turnId: "turn-failed-1", text: "供应商额度已用完" })],
 	});
 	expect(autoTitle).not.toHaveBeenCalled();
+});
+
+it("运行时创建期间连续暂存的两条截图在首次图片读取延迟时仍按顺序发送", { timeout: 30_000 }, async () => {
+	const store = await mount("first", false);
+	const {
+		activeInputDraftKeyAtom,
+		browserCapturesAtom,
+		inputValueAtom,
+		modelSupportsImagesAtom,
+		pendingSessionCreationAtom,
+		chatMessagesAtom,
+	} = await import("@shared/store/atoms");
+	const capture = {
+		version: 1 as const,
+		id: "first",
+		imagePath: "/cache/first.png",
+		url: "https://example.test/",
+		title: "Example",
+		mode: "region" as const,
+		width: 20,
+		height: 20,
+		viewport: { width: 20, height: 20 },
+		rect: { x: 0, y: 0, width: 10, height: 10 },
+		note: "first note",
+	};
+	const started = deferred<void>();
+	const release = deferred<void>();
+	vi.stubGlobal("fetch", async () => {
+		started.resolve(undefined);
+		await release.promise;
+		return { ok: true, blob: async () => new Blob([new Uint8Array([1])]) };
+	});
+	await act(async () => {
+		store.set(activeInputDraftKeyAtom, sessionPath);
+		store.set(modelSupportsImagesAtom, true);
+		store.set(pendingSessionCreationAtom, { cwd, interactionId: "two-sends" });
+		store.set(browserCapturesAtom, [capture]);
+		const first = manager?.sendMessage();
+		store.set(inputValueAtom, "second");
+		store.set(browserCapturesAtom, [
+			{ ...capture, id: "second", imagePath: "/cache/second.png", note: "second note" },
+		]);
+		const second = manager?.sendMessage();
+		store.set(pendingSessionCreationAtom, null);
+		await started.promise;
+		expect(store.get(chatMessagesAtom).map((message) => message.kind)).toEqual(["user", "user"]);
+		release.resolve(undefined);
+		await Promise.all([first, second]);
+	});
+	for (const [index, text] of ["first", "second"].entries()) {
+		expect(mocks.prompt.mock.calls[index]).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({
+					text,
+					context: [
+						expect.objectContaining({
+							metadata: expect.objectContaining({
+								captures: [expect.objectContaining({ id: text, note: `${text} note` })],
+							}),
+						}),
+					],
+				}),
+			]),
+		);
+	}
+});
+
+it.each([
+	{ stagedSupport: true, currentSupport: false },
+	{ stagedSupport: false, currentSupport: true },
+])(
+	"暂存发送按暂存时所选模型的图片能力决定是否附带截图（暂存 $stagedSupport，当前 $currentSupport）",
+	{ timeout: 30_000 },
+	async ({ stagedSupport, currentSupport }) => {
+		const store = await mount("检查这个页面", false);
+		const { activeInputDraftKeyAtom, browserCapturesAtom, modelSupportsImagesAtom, newSessionInputDraftKey } =
+			await import("@shared/store/atoms");
+		const { stageNewSessionSend } = await import("../services/staged-new-session-send");
+		const capture = {
+			version: 1 as const,
+			id: "capture-model",
+			imagePath: "/cache/capture-model.png",
+			url: "https://example.test/",
+			title: "Example",
+			mode: "region" as const,
+			width: 20,
+			height: 20,
+			viewport: { width: 20, height: 20 },
+			rect: { x: 0, y: 0, width: 10, height: 10 },
+			note: "note",
+		};
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => ({ ok: true, blob: async () => new Blob([new Uint8Array([1])]) })),
+		);
+		store.set(activeInputDraftKeyAtom, newSessionInputDraftKey(cwd));
+		store.set(browserCapturesAtom, [capture]);
+		store.set(modelSupportsImagesAtom, stagedSupport);
+		const stagedInput = stageNewSessionSend(undefined, "model-switch");
+		if (!stagedInput) throw new Error("New-session send should have been staged");
+		// 运行时创建期间用户切到另一个模型，选择器把图片能力同步成新模型的值。
+		store.set(modelSupportsImagesAtom, currentSupport);
+
+		await act(async () => {
+			await manager?.sendMessage(undefined, { stagedInput, stagedInputOrigin: "new-session" });
+		});
+
+		const [, request] = mocks.prompt.mock.calls[0] as unknown as [string, { images?: unknown[] }];
+		expect(request.images ?? []).toHaveLength(stagedSupport ? 1 : 0);
+	},
+);
+
+it.each(["rejected", "failed"] as const)(
+	"排队中的截图消息发送失败（%s）后，正文、截图和备注回到输入框",
+	async (failure) => {
+		if (failure === "rejected") {
+			mocks.prompt.mockImplementation(async () => {
+				throw new Error("IPC 断开");
+			});
+		} else {
+			mocks.prompt.mockImplementation(async () => ({ status: "failed", error: { message: "队列已满" } }));
+		}
+		const store = await mount("排队消息", true);
+		const {
+			activeInputDraftKeyAtom,
+			browserCapturesAtom,
+			conversationFeedAtom,
+			inputValueAtom,
+			modelSupportsImagesAtom,
+		} = await import("@shared/store/atoms");
+		const capture = {
+			version: 1 as const,
+			id: "capture-queued",
+			imagePath: "/cache/capture-queued.png",
+			url: "https://example.test/",
+			title: "Example",
+			mode: "region" as const,
+			width: 20,
+			height: 20,
+			viewport: { width: 20, height: 20 },
+			rect: { x: 0, y: 0, width: 10, height: 10 },
+			note: "看右上角",
+		};
+		store.set(activeInputDraftKeyAtom, sessionPath);
+		store.set(modelSupportsImagesAtom, false);
+		store.set(browserCapturesAtom, [capture]);
+
+		let result: Awaited<ReturnType<SessionManagerProbe["sendMessage"]>>;
+		await act(async () => {
+			result = await manager?.sendMessage();
+		});
+
+		expect(result?.status).toBe("failed");
+		expect(store.get(conversationFeedAtom).queuedUsers).toEqual([]);
+		expect(store.get(inputValueAtom)).toBe("排队消息");
+		expect(store.get(browserCapturesAtom)).toEqual([capture]);
+	},
+);
+
+it("排队消息失败时用户已在写下一条，新草稿保留、失败的消息进入可找回列表", async () => {
+	const promptStarted = deferred<void>();
+	const promptResult = deferred<unknown>();
+	mocks.prompt.mockImplementation(async () => {
+		promptStarted.resolve(undefined);
+		return promptResult.promise;
+	});
+	const store = await mount("排队消息", true);
+	const { activeInputDraftKeyAtom, browserCapturesAtom, inputSegmentsAtom, inputValueAtom, modelSupportsImagesAtom } =
+		await import("@shared/store/atoms");
+	const capture = {
+		version: 1 as const,
+		id: "capture-queued-newer",
+		imagePath: "/cache/capture-queued-newer.png",
+		url: "https://example.test/",
+		title: "Example",
+		mode: "region" as const,
+		width: 20,
+		height: 20,
+		viewport: { width: 20, height: 20 },
+		rect: { x: 0, y: 0, width: 10, height: 10 },
+		note: "看右上角",
+	};
+	store.set(activeInputDraftKeyAtom, sessionPath);
+	store.set(modelSupportsImagesAtom, false);
+	store.set(browserCapturesAtom, [capture]);
+
+	const send = manager?.sendMessage();
+	await promptStarted.promise;
+	store.set(inputValueAtom, "下一条");
+	store.set(inputSegmentsAtom, [{ kind: "text", text: "下一条" }]);
+	promptResult.resolve({ status: "failed", error: { message: "队列已满" } });
+	await act(async () => {
+		await send;
+	});
+
+	expect(store.get(inputValueAtom)).toBe("下一条");
+	expect(store.get(browserCapturesAtom)).toEqual([]);
+});
+
+it("排队消息已开始一轮、这一轮失败时，不把消息还原回输入框，免得重发成两条", async () => {
+	// 带 turnId 的失败回执：这一轮已经收下这条消息，它留在历史里，失败只体现为错误块。
+	mocks.prompt.mockImplementation(async () => ({
+		status: "failed",
+		turnId: "turn-1",
+		error: { message: "模型调用失败" },
+	}));
+	const store = await mount("排队消息", true);
+	const {
+		activeInputDraftKeyAtom,
+		browserCapturesAtom,
+		conversationFeedAtom,
+		inputValueAtom,
+		modelSupportsImagesAtom,
+	} = await import("@shared/store/atoms");
+	const capture = {
+		version: 1 as const,
+		id: "capture-turn-failed",
+		imagePath: "/cache/capture-turn-failed.png",
+		url: "https://example.test/",
+		title: "Example",
+		mode: "region" as const,
+		width: 20,
+		height: 20,
+		viewport: { width: 20, height: 20 },
+		rect: { x: 0, y: 0, width: 10, height: 10 },
+		note: "看右上角",
+	};
+	store.set(activeInputDraftKeyAtom, sessionPath);
+	store.set(modelSupportsImagesAtom, false);
+	store.set(browserCapturesAtom, [capture]);
+
+	let result: Awaited<ReturnType<SessionManagerProbe["sendMessage"]>>;
+	await act(async () => {
+		result = await manager?.sendMessage();
+	});
+
+	expect(result?.status).toBe("failed");
+	expect(store.get(inputValueAtom)).toBe("");
+	expect(store.get(browserCapturesAtom)).toEqual([]);
+	expect(JSON.stringify(store.get(conversationFeedAtom))).toContain("模型调用失败");
+});
+
+it("欢迎页选中画布元素发送首条消息时，即便切页卸载清掉了 promptAttachmentAtom，发送给 Agent 的请求仍携带选中元素上下文", async () => {
+	const sentRequests: Array<Record<string, unknown>> = [];
+	mocks.prompt.mockImplementation(async (_runtimeId, req) => {
+		if (req) sentRequests.push(req);
+		return { status: "completed" };
+	});
+	const store = await mount("把这个按钮改成红色", false);
+	const { activeInputDraftKeyAtom, inputSegmentsAtom, inputValueAtom, newSessionInputDraftKey, promptAttachmentAtom } =
+		await import("@shared/store/atoms");
+	const { stageNewSessionSend } = await import("../services/staged-new-session-send");
+
+	const canvasAttachment = {
+		id: "centfox-ui-design:canvas-selection",
+		label: "button · 登录页",
+		labels: ["button · 登录页"],
+		lifecycle: "sticky" as const,
+		ownerPluginId: "centfox-ui-design",
+		instructions: ["Start from selection.element.source."],
+		context: {
+			schema: "centfox.ui-design.canvas-selection",
+			version: 1,
+			payload: {
+				format: "centfox.ui-design.canvas-selection",
+				schemaVersion: 1,
+				selection: {
+					frameIds: ["login"],
+					element: { frameId: "login", tag: "button", source: "frames/login.tsx:42" },
+				},
+			},
+		},
+	};
+
+	store.set(activeInputDraftKeyAtom, newSessionInputDraftKey(cwd));
+	store.set(inputValueAtom, "把这个按钮改成红色");
+	store.set(inputSegmentsAtom, [{ kind: "text", text: "把这个按钮改成红色" }]);
+	store.set(promptAttachmentAtom, canvasAttachment);
+
+	// 1) 在欢迎页按下回车：冻结输入快照
+	const stagedInput = stageNewSessionSend(undefined, "new-session-canvas-send");
+	if (!stagedInput) throw new Error("expected staged input");
+
+	// 2) 模拟 navigateBeforeCreate 立刻卸载 NewSessionPage 上的 DesignCanvas，清掉全局 promptAttachmentAtom
+	store.set(promptAttachmentAtom, null);
+
+	// 3) 会话创建就绪后，onPromptReady 派发首条消息
+	await act(async () => {
+		await manager?.sendMessage(undefined, { stagedInput, stagedInputOrigin: "new-session" });
+	});
+
+	expect(sentRequests).toHaveLength(1);
+	expect(sentRequests[0]?.metadata).toMatchObject({
+		pluginInstructions: ["Start from selection.element.source."],
+		pluginPromptContexts: [
+			{
+				pluginId: "centfox-ui-design",
+				schema: "centfox.ui-design.canvas-selection",
+				version: 1,
+				payload: {
+					selection: {
+						frameIds: ["login"],
+						element: { frameId: "login", tag: "button", source: "frames/login.tsx:42" },
+					},
+				},
+			},
+		],
+	});
 });
