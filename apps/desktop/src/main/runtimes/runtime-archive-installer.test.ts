@@ -123,7 +123,7 @@ describe("installRuntimeDirectory", () => {
 		await expect(lstat(copiedLink).then((info) => info.isSymbolicLink())).resolves.toBe(true);
 		await expect(readlink(copiedLink)).resolves.toBe("python3.13");
 		const mode = (await lstat(join(targetDirectory, "bin", "python3.13"))).mode & 0o777;
-		expect(mode & 0o111).not.toBe(0);
+		if (process.platform !== "win32") expect(mode & 0o111).not.toBe(0);
 	});
 
 	it("preserves an existing runtime when the source is missing", async () => {
