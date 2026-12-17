@@ -136,6 +136,26 @@ enum Vectors {
 		#expect(sessions.map(\.pinned) == [true, false])
 	}
 
+	@Test func readsWhichWorktreeASessionRunsInAndWhetherItIsGone() throws {
+		let sessions = RemoteAPI.readSessionSummaries(try JSONValue.parse(#"""
+		{"sessions":[
+			{"id":"a","projectCwd":"/p","worktree":{"branch":"centfox/fix-login"}},
+			{"id":"b","projectCwd":"/p","worktree":{"removed":true}},
+			{"id":"c","projectCwd":"/p","worktree":"centfox/fix-login"},
+			{"id":"d","projectCwd":"/p"}
+		]}
+		"""#))
+		#expect(sessions.map(\.worktree) == [
+			RemoteSessionWorktree(branch: "centfox/fix-login"),
+			RemoteSessionWorktree(removed: true),
+			nil,
+			nil,
+		])
+		// Kept across launches with the cached list.
+		let cached = try JSONDecoder().decode([RemoteSessionSummary].self, from: JSONEncoder().encode(sessions))
+		#expect(cached == sessions)
+	}
+
 	@Test func readsModelOptionsAndTheSessionsCurrentChoice() throws {
 		let models = RemoteAPI.readModelOptions(try JSONValue.parse(#"""
 		{"models":[
