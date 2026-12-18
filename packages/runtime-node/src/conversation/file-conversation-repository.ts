@@ -69,7 +69,7 @@ import { nodeErrorCode } from "./node-error-code.js";
  * 缓存的源文件字节上限。长会话（数十 MB）每解析一次就要秒级，
  * 但也不能无上限驻留，因此超出后按访问顺序淘汰。
  */
-const MAX_CACHED_CONVERSATION_BYTES = 64 * 1024 * 1024;
+const MAX_CACHED_CONVERSATION_BYTES = 16 * 1024 * 1024;
 
 export interface FileConversationRepositoryOptions {
 	readonly rootDir: string;
