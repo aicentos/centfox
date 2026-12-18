@@ -51,16 +51,18 @@ function status(overrides: Partial<PluginServiceStatus> = {}): PluginServiceStat
 
 function ensurer(plugins: InstalledPlugin[], serviceStatus: PluginServiceStatus) {
 	const start = vi.fn(async () => status({ phase: "ready" }));
+	const installBundled = vi.fn(async () => status({ installed: true }));
 	const getStatus = vi.fn(async () => serviceStatus);
 	const logger = { debug: vi.fn(), warn: vi.fn() };
 	const instance = new PluginServiceMcpEnsurer({
 		listPlugins: () => plugins,
 		isContributionModeActive: () => true,
 		getStatus,
+		installBundled,
 		start,
 		logger,
 	});
-	return { instance, start, getStatus, logger };
+	return { instance, start, installBundled, getStatus, logger };
 }
 
 describe("collectPluginServiceMcpTargets", () => {
@@ -98,10 +100,18 @@ describe("PluginServiceMcpEnsurer", () => {
 		await vi.waitFor(() => expect(start).toHaveBeenCalledWith("open-ai-canvas", "open-ai-canvas"));
 	});
 
-	it("does not start a service whose runtime payload is not installed yet", async () => {
-		const { instance, start, getStatus } = ensurer([plugin()], status({ installed: false }));
+	it("auto-installs the bundled payload then starts when the runtime is not installed yet", async () => {
+		const { instance, start, installBundled } = ensurer([plugin()], status({ installed: false }));
 		instance.ensureEnabled();
-		await vi.waitFor(() => expect(getStatus).toHaveBeenCalled());
+		await vi.waitFor(() => expect(start).toHaveBeenCalledWith("open-ai-canvas", "open-ai-canvas"));
+		expect(installBundled).toHaveBeenCalledWith("open-ai-canvas", "open-ai-canvas");
+	});
+
+	it("leaves the plugin install flow in charge when the bundled payload is missing", async () => {
+		const { instance, start, installBundled } = ensurer([plugin()], status({ installed: false }));
+		installBundled.mockRejectedValueOnce(new Error("Bundled service artifact missing"));
+		instance.ensureEnabled();
+		await vi.waitFor(() => expect(installBundled).toHaveBeenCalled());
 		expect(start).not.toHaveBeenCalled();
 	});
 

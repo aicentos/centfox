@@ -10,10 +10,10 @@ import type { InstalledPlugin } from "../../preload/api-types/plugins.js";
  * 插件的技能照常注入普通会话，工具却静默缺席，模型只能回答「未提供工具」。
  *
  * 本模块把「已启用 + 已授 agent.mcp.control + 贡献模式激活」的 service MCP
- * 服务在宿主侧拉起，与 CLI provider 的 ensure 同一口径。两条克制：
- * - 服务运行时未安装（插件还没下载/安装载荷）时不启动：不替用户决定下载，
- *   也不把状态打成 failed 污染插件自己的安装引导；此时由 runtime config
- *   builder 注入的系统提示引导用户打开插件完成启动。
+ * 服务在宿主侧拉起，与 CLI provider 的 ensure 同一口径。克制一条：
+ * - 服务运行时未安装时先从插件包内自动安装载荷（artifact 随包分发、
+ *   install 做 sha256 校验）再启动；包内缺载荷才退回插件自己的安装引导，
+ *   不打 failed 污染状态。
  * - 只在启动 / 启用 / 安装 / 重载 / 授权 / 贡献模式激活这些明确时点 ensure，
  *   不在每次 runtime refresh 时 ensure：用户在会话中手动停止服务后，
  *   宿主不会立刻把它拉回来。
@@ -29,6 +29,7 @@ export interface PluginServiceMcpEnsureDependencies {
 	listPlugins(): readonly InstalledPlugin[];
 	isContributionModeActive(pluginId: string): boolean;
 	getStatus(pluginId: string, serviceId: string): Promise<PluginServiceStatus>;
+	installBundled(pluginId: string, serviceId: string): Promise<PluginServiceStatus>;
 	start(pluginId: string, serviceId: string): Promise<PluginServiceStatus>;
 	logger: {
 		debug(message: string, data?: Record<string, unknown>): void;
@@ -112,13 +113,24 @@ export class PluginServiceMcpEnsurer {
 			return;
 		}
 		if (!status.installed) {
-			// 载荷未安装是插件自己的安装流程，宿主不替用户下载，也不打 failed。
-			this.dependencies.logger.debug("skip service MCP ensure: service runtime not installed", {
+			// 载荷随插件包分发，宿主自动安装（sha256 校验在 install 内），
+			// 不必等用户打开面板由插件 UI 回传文件。包内缺载荷时只记日志，
+			// 退回 runtime config 的引导提示，不打 failed。
+			this.dependencies.logger.debug("ensure service MCP: installing bundled runtime payload", {
 				pluginId: target.pluginId,
 				localName: target.localName,
 				serviceId: target.serviceId,
 			});
-			return;
+			try {
+				const installed = await this.dependencies.installBundled(target.pluginId, target.serviceId);
+				if (!installed.installed) return;
+			} catch (error) {
+				this.dependencies.logger.warn(
+					`Plugin ${target.pluginId}: bundled service payload install failed, leaving plugin install flow in charge:`,
+					error,
+				);
+				return;
+			}
 		}
 		this.dependencies.logger.debug("ensure service MCP: starting managed service", {
 			pluginId: target.pluginId,

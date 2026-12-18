@@ -48,6 +48,7 @@ const pluginServiceMcpEnsurer = new PluginServiceMcpEnsurer({
 	listPlugins,
 	isContributionModeActive: (pluginId) => pluginAgentContributionService.isContributionModeActive(pluginId),
 	getStatus: (pluginId, serviceId) => pluginServiceProviderService.getStatus(pluginId, serviceId),
+	installBundled: (pluginId, serviceId) => pluginServiceProviderService.installBundledArtifacts(pluginId, serviceId),
 	start: (pluginId, serviceId) => pluginServiceProviderService.start(pluginId, serviceId),
 	logger: getAppLogger("plugin"),
 });

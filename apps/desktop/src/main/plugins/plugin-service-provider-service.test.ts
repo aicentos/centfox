@@ -113,6 +113,51 @@ async function fixture() {
 }
 
 describe("PluginServiceProviderService", () => {
+	it("resolves legacy ASTRAVIA_SERVICE_* tokens and env for upstream marketplace plugins", async () => {
+		const f = await fixture();
+		f.plugin.serviceProviders = [
+			{
+				...f.manifest,
+				process: {
+					args: [],
+					env: {
+						ASTRAVIA_SERVICE_PORT: `\${ASTRAVIA_SERVICE_PORT}`,
+						ASTRAVIA_SERVICE_DATA_DIR: `\${ASTRAVIA_SERVICE_DATA_DIR}`,
+					},
+				},
+			},
+		];
+		await f.service.start(f.plugin.id, "bridge");
+		const spawnOptions = f.spawnProcess.mock.calls[0]?.[2] as { env: Record<string, string> };
+		expect(spawnOptions.env.ASTRAVIA_SERVICE_PORT).toMatch(/^\d+$/);
+		expect(spawnOptions.env.ASTRAVIA_SERVICE_DATA_DIR).toBe(f.paths().dataDirectory);
+		expect(spawnOptions.env.CENTFOX_SERVICE_PORT).toBe(spawnOptions.env.ASTRAVIA_SERVICE_PORT);
+	});
+
+	it("installs the bundled payload from the plugin package without the plugin UI", async () => {
+		const f = await fixture();
+		f.plugin.serviceProviders = [
+			{
+				...f.manifest,
+				runtime: {
+					version: "1.0.0",
+					platforms: {
+						"win32-x64": {
+							executable: "config.tpl",
+							artifacts: [{ sha256: "0".repeat(64), archive: "file", destination: "config.tpl" }],
+						},
+					},
+				},
+			},
+		];
+		const status = await f.service.installBundledArtifacts(f.plugin.id, "bridge");
+		expect(status.installed).toBe(true);
+		const artifacts = f.installRuntime.mock.calls[0]?.[2] as Array<{ destination: string; data: string }>;
+		expect(artifacts).toHaveLength(1);
+		expect(artifacts[0]?.destination).toBe("config.tpl");
+		expect(Buffer.from(artifacts[0]?.data ?? "", "base64").toString("utf8")).toContain("CENTFOX_SERVICE_PORT");
+	});
+
 	it("regenerates the current port and runtime while preserving data and credentials across restarts and upgrades", async () => {
 		const f = await fixture();
 		await f.service.start(f.plugin.id, "bridge");

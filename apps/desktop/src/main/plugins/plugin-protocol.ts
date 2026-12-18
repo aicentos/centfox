@@ -253,7 +253,28 @@ export const cn = ui.cn;
  * registerSchemesAsPrivileged 整个进程只能调用一次，
  * 故此处只导出特权声明，由 main.ts 合并所有自定义 scheme 统一注册。
  */
+// 上游市场插件仍以 astravia-plugin:// / astravia-host 读包内文件与宿主模块
+// （影策读 server/boot.mjs 载荷即走此协议），改名后保留旧 scheme 别名，
+// 否则插件 UI 取不到载荷、服务永远装不上。
 export const PLUGIN_PROTOCOL_PRIVILEGES: CustomScheme[] = [
+	{
+		scheme: "astravia-plugin",
+		privileges: {
+			standard: true,
+			secure: true,
+			supportFetchAPI: true,
+			corsEnabled: true,
+		},
+	},
+	{
+		scheme: "astravia-host",
+		privileges: {
+			standard: true,
+			secure: true,
+			supportFetchAPI: true,
+			corsEnabled: true,
+		},
+	},
 	{
 		scheme: "centfox-plugin",
 		privileges: {
@@ -275,7 +296,7 @@ export const PLUGIN_PROTOCOL_PRIVILEGES: CustomScheme[] = [
 ];
 
 export function registerPluginProtocols(): void {
-	protocol.handle("centfox-plugin", async (request) => {
+	const pluginFileHandler = async (request: Request) => {
 		const url = new URL(request.url);
 		const pluginId = url.hostname;
 		const relativePath = decodeURIComponent(url.pathname.replace(/^\/+/, ""));
@@ -291,11 +312,15 @@ export function registerPluginProtocols(): void {
 				"cache-control": "no-store",
 			},
 		});
-	});
+	};
+	protocol.handle("centfox-plugin", pluginFileHandler);
+	protocol.handle("astravia-plugin", pluginFileHandler);
 
-	protocol.handle("centfox-host", async (request) => {
+	const hostModuleHandler = async (request: Request) => {
 		const url = new URL(request.url);
 		const moduleName = `${url.hostname}${url.pathname}`.replace(/\/$/, "");
 		return hostModuleResponse(moduleName);
-	});
+	};
+	protocol.handle("centfox-host", hostModuleHandler);
+	protocol.handle("astravia-host", hostModuleHandler);
 }

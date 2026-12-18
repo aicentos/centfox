@@ -37,7 +37,9 @@ const MAX_REQUEST_TIMEOUT_MS = 5 * 60_000;
 const STOP_GRACE_MS = 3_000;
 const TRANSPORT_READY_WAIT_MS = 15_000;
 const TRANSPORT_READY_POLL_MS = 50;
-const TOKEN_PATTERN = /\$\{CENTFOX_SERVICE_(PORT|RUNTIME_DIR|DATA_DIR|CACHE_DIR|SECRET_([A-Z0-9_]+))\}/g;
+// 上游市场插件（影策等）清单仍用 ASTRAVIA_SERVICE_* 令牌与环境变量名，
+// 宿主改名后必须双前缀兼容，否则端口/数据目录令牌不替换、服务进程直接退出。
+const TOKEN_PATTERN = /\$\{(?:CENTFOX|ASTRAVIA)_SERVICE_(PORT|RUNTIME_DIR|DATA_DIR|CACHE_DIR|SECRET_([A-Z0-9_]+))\}/g;
 
 interface ServiceSecrets {
 	schemaVersion: 1;
@@ -345,6 +347,31 @@ export class PluginServiceProviderService {
 			});
 		record.operation = operation;
 		return operation;
+	}
+
+	/**
+	 * 从插件包内自动安装服务载荷：当前平台声明的每个 artifact 都以
+	 * destination 同名路径随包分发（影策的 server/boot.mjs 即如此），
+	 * 宿主直接读包内文件走既有 install 的 sha256 校验，不必等用户
+	 * 打开插件面板由插件 UI 读文件再回传。包内缺文件时抛错，调用方
+	 * 退回插件自己的安装引导。
+	 */
+	async installBundledArtifacts(pluginId: string, serviceId: string): Promise<PluginServiceStatus> {
+		const { plugin, service } = this.requireService(pluginId, serviceId);
+		const platform = service.runtime.platforms[this.getPlatform().tag];
+		if (!platform) throw new Error(`Service runtime does not support this platform: ${pluginId}/${serviceId}`);
+		const artifacts: PluginServiceArtifactPayload[] = [];
+		for (const artifact of platform.artifacts) {
+			const source = resolve(plugin.rootPath, artifact.destination);
+			if (!isContained(plugin.rootPath, source)) {
+				throw new Error(`Unsafe bundled service artifact path: ${artifact.destination}`);
+			}
+			const bytes = await readFile(source).catch(() => {
+				throw new Error(`Bundled service artifact missing from plugin package: ${artifact.destination}`);
+			});
+			artifacts.push({ destination: artifact.destination, data: bytes.toString("base64") });
+		}
+		return this.install(pluginId, serviceId, artifacts);
 	}
 
 	async start(pluginId: string, serviceId: string): Promise<PluginServiceStatus> {
@@ -673,9 +700,20 @@ export class PluginServiceProviderService {
 			await materializeTemplates(pluginRoot, paths, record.service, values);
 			if (record.generation !== generation) return record.status;
 			const args = (record.service.process.args ?? []).map((value) => replaceTokens(value, values));
-			const env = Object.fromEntries(
-				Object.entries(record.service.process.env ?? {}).map(([key, value]) => [key, replaceTokens(value, values)]),
-			);
+			// 双前缀注入标准变量：清单没声明 env 的旧插件也能读到端口/目录/密钥。
+			const standardEnv: Record<string, string> = {};
+			for (const prefix of ["CENTFOX", "ASTRAVIA"]) {
+				for (const [key, value] of Object.entries(values)) standardEnv[`${prefix}_SERVICE_${key}`] = value;
+			}
+			const env = {
+				...standardEnv,
+				...Object.fromEntries(
+					Object.entries(record.service.process.env ?? {}).map(([key, value]) => [
+						key,
+						replaceTokens(value, values),
+					]),
+				),
+			};
 			const launchExecutable =
 				paths.runtimeKind === "host-node" ? this.dependencies.resolveHostNodeExecutable() : paths.executable;
 			const launchArgs = paths.runtimeKind === "host-node" ? [paths.entry ?? "", ...args] : args;
