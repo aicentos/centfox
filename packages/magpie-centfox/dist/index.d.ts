@@ -13,6 +13,12 @@
 export declare const agent: {
     id: string;
     name: string;
+    website: string;
+    description: string;
+    descriptions: {
+        zh: string;
+        en: string;
+    };
     icon: string;
     ua: string[];
     dir: string;

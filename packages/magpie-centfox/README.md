@@ -2,7 +2,7 @@
 
 Centfox 官方维护的 Magpie 插件，为 [Centfox Desktop](https://github.com/aicentos/centfox) 提供 Magpie Agent 集成。在 Magpie 的 Agents 页打开 Centfox，Magpie 的模型就会出现在 Centfox 里，关掉即移除；同时通过 Library 向 Centfox 分发全局指令、MCP 服务器和 Skills。
 
-> **状态：待发布。** 插件源码目前随 Centfox 主仓库的 `packages/magpie-centfox/` 开发；独立仓库 `aicentos/magpie-centfox`、npm 包 `magpie-centfox` 与 Magpie 发现页收录尚未完成。发布前请按下面「源码本地安装」使用，不要在 Magpie 发现页里找它。
+> **状态：独立仓库已建，npm 与发现页待发布。** 源码在 Centfox 主仓库 `packages/magpie-centfox/` 开发，独立仓库 [aicentos/magpie-centfox](https://github.com/aicentos/magpie-centfox) 已同步（含 CI/Release workflow）；npm 包 `magpie-centfox` 与 Magpie 发现页收录尚未完成。发布前请按下面「源码本地安装」使用，不要在 Magpie 发现页里找它。
 
 ## 功能
 
@@ -57,13 +57,28 @@ MCP 使用 `mcpServers` 配置格式。资源由 Magpie Library 管理；通过 
 
 插件使用 Centfox 默认目录 `~/.centfox/agent` 与 `~/.centfox/skills`。旧目录和自定义目录（`CENTFOX_HOME` / `CENTFOX_CONFIG_DIR` 覆盖）需要由用户自行迁移或管理。
 
-## 发布
+## 发布与独立仓库同步
 
-待办（发布前逐项完成）：
+事实源是 Centfox 主仓库的 `packages/magpie-centfox/`；独立仓库
+[aicentos/magpie-centfox](https://github.com/aicentos/magpie-centfox) 是它的
+发布镜像。每次改动按下面顺序同步，不要只改一边：
 
-1. 建独立仓库 `aicentos/magpie-centfox`，把本包内容同步过去并打 `magpie-plugin` topic。
-2. 发布 npm 包 `magpie-centfox`（改 `package.json` 的 `version`，运行构建并把 `dist/` 一起提交——Magpie 从 GitHub 发现插件时读的是仓库里的 `dist/`）。
-3. 向 `magpie-community/plugins` 的 `registry.json` 提交收录条目，合并并等发现页清单刷新后，用户才能在发现页搜到。
+1. 在主仓库改 `src/`（及 `tests/`、`README.md`、`package.json`），跑
+   `bun run --cwd packages/magpie-centfox build` 重新生成 `dist/` 并一起提交
+   ——Magpie 从 GitHub 发现插件时读的是仓库里的 `dist/`，`dist/` 过期等于没发。
+2. 把本目录整份同步到独立仓库（排除 `node_modules/`），在独立仓库跑
+   `bun install && bun run typecheck && bun run test && bun run build`，
+   确认 `dist/` 无 diff 后提交。独立仓库自带 `.github/`（CI + tag Release）
+   与 `tsconfig.base.json`，同步时不要删。
+3. 发版时两边同步抬 `package.json` 的 `version`，独立仓库打 `v<version>` tag
+   触发 Release；npm 发布由 tag workflow 在配置 `NPM_TOKEN` 后执行，
+   未配置时只发 GitHub Release（是否发 npm 由维护者决定，不自动发）。
+4. 向 `magpie-community/plugins` 的 `registry.json` 提交收录条目，合并并等
+   发现页清单刷新后，用户才能在发现页搜到（待办）。
+
+上游对照：本插件改编自 magpie-astravia v0.3.2（2026-12-11），功能等价；
+另按 Magpie 宿主最新合同补了 agent 的 `website`/`description`/`descriptions`
+与 `package.json` 的 `magpie.summary`（Agents 页详情），上游尚未补这两处。
 
 ## 鸣谢
 

@@ -13,7 +13,7 @@ describe("Centfox Skill distribution", () => {
 		const icon = await readFile(new URL("../assets/centfox-icon.png", import.meta.url));
 		const manifest = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8")) as {
 			name: string;
-			magpie: { agent: string; icon: string };
+			magpie: { agent: string; icon: string; summary: { en: string; zh: string } };
 			keywords: string[];
 		};
 
@@ -22,6 +22,9 @@ describe("Centfox Skill distribution", () => {
 		expect(manifest.magpie.agent).toBe("./dist/index.js");
 		expect(manifest.magpie.icon).toBe(agent.icon);
 		expect(manifest.keywords).toEqual(expect.arrayContaining(["magpie", "magpie-agent", "magpie-plugin"]));
+		// Host fallback for the Agents-page Details view.
+		expect(manifest.magpie.summary.en).toContain("Centfox Desktop");
+		expect(manifest.magpie.summary.zh).toContain("Centfox");
 	});
 
 	it("declares Centfox's dedicated Skills directory", () => {

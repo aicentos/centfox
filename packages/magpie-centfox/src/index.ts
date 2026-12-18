@@ -15,6 +15,15 @@ import { centfoxIcon } from "./centfox-icon.js";
 export const agent = {
 	id: "centfox",
 	name: "Centfox",
+	// Agents-page Details (Magpie host reads website/description/descriptions
+	// from the agent export, falling back to package.json magpie.summary).
+	website: "https://github.com/aicentos/centfox",
+	description:
+		"Centfox Desktop by Aicentos: an AI agent desktop client with models, MCP servers and Skills distributed through Magpie.",
+	descriptions: {
+		zh: "Aicentos 的 Centfox 桌面端：AI Agent 桌面客户端，通过 Magpie 分发模型、MCP 服务器与 Skills。",
+		en: "Centfox Desktop by Aicentos: an AI agent desktop client with models, MCP servers and Skills distributed through Magpie.",
+	},
 	icon: centfoxIcon,
 	ua: ["centfox"],
 	dir: "~/.centfox/agent",

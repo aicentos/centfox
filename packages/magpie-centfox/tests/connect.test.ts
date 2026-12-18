@@ -18,6 +18,13 @@ describe("Centfox model connection", () => {
 		expect(agent).not.toHaveProperty("model");
 	});
 
+	it("declares Agents-page details the Magpie host reads (website/description/descriptions)", () => {
+		expect(agent.website).toBe("https://github.com/aicentos/centfox");
+		expect(agent.description).toContain("Centfox Desktop");
+		expect(agent.descriptions.zh).toContain("Centfox");
+		expect(agent.descriptions.en).toBe(agent.description);
+	});
+
 	it("declares Centfox's Library paths as the host actually lays them out", () => {
 		expect(agent.library).toEqual({
 			instructions: "~/.centfox/agent/AGENTS.md",
