@@ -145,8 +145,9 @@ describe("models.dev 目录", () => {
 		const catalog = await fetchCatalog();
 
 		expect(Object.keys(catalog.providers).sort()).toEqual(["claude", "deepseek", "gemini"]);
-		// 不吐文本的模型(视频/音乐/图像生成)不进目录。
-		expect(Object.keys(catalog.providers.gemini)).toEqual(["gemini-3.5-flash"]);
+		// 非对话模型也进目录并分类(视频/音乐/图像生成不再被过滤)。
+		expect(Object.keys(catalog.providers.gemini).sort()).toEqual(["gemini-3.5-flash", "veo-3.1-generate-preview"]);
+		expect(catalog.providers.gemini["veo-3.1-generate-preview"].model.kind).toBe("video");
 		// 上游明确标记 deprecated 的文本模型也不应继续出现在公共目录。
 		expect(catalog.providers.claude["claude-3-opus"]).toBeUndefined();
 		expect(catalog.providers.deepseek["deepseek-v4-flash"].model).toEqual({

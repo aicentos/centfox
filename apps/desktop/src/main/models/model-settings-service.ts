@@ -12,6 +12,7 @@ import type {
 	ModelProviderDetail,
 	ModelProviderUpsertData,
 } from "@centfox-org/capability-sdk";
+import type { ModelKind } from "../../shared/model-kind.js";
 import type { ModelCredentialStore } from "./model-credential-store.js";
 
 export interface ModelsConfig {
@@ -63,6 +64,11 @@ export interface ModelDefinition {
 	contextWindow?: number;
 	maxTokens?: number;
 	cost?: { input: number; output: number; cacheRead: number; cacheWrite: number };
+	/**
+	 * 模型类型（拉取列表时分类写入）：非 `chat` 的在设置页分类展示，
+	 * 不进对话运行时注册表。缺省视为 `chat`（手搓配置与旧数据）。
+	 */
+	kind?: ModelKind;
 	/** 模型级停用：保留在列表里但不进运行时注册表。缺省视为启用。 */
 	disabled?: boolean;
 }

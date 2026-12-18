@@ -28,6 +28,9 @@ export function enrichFetchedModel(
 
 	const { entry } = hit;
 	const enriched: FetchedProviderModel = { ...model };
+	// 目录按输出模态判定的非对话类型比 id 猜测可信，覆盖之；对话判定不覆盖。
+	if (entry.kind && entry.kind !== "chat") enriched.kind = entry.kind;
+	else if (!enriched.kind && entry.kind) enriched.kind = entry.kind;
 	if (!enriched.name && entry.name) enriched.name = entry.name;
 	if (enriched.reasoning === undefined && (entry.reasoning || entry.reasoningLevels?.length)) {
 		enriched.reasoning = true;

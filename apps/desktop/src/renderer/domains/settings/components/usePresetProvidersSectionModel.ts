@@ -1,5 +1,5 @@
 import type { PresetProviderModelTestState } from "@centfox-org/theme-ui/settings";
-import type { ModelsConfigData, PresetError, PresetProviderInfo } from "@preload/api.js";
+import type { ModelKind, ModelsConfigData, PresetError, PresetProviderInfo } from "@preload/api.js";
 import { confirmDialogAtom } from "@shared/store/atoms";
 import { magpieHandoverDialogAtom } from "@shared/store/magpie-handover-atoms";
 import { showToast } from "@shared/store/toast-atoms";
@@ -18,6 +18,7 @@ type CostLabelKey = "costInput" | "costCacheRead" | "costCacheWrite" | "costOutp
 export interface PresetProviderModelRow {
 	reasoningLevels?: readonly string[];
 	disabled?: boolean;
+	kind?: ModelKind;
 	id: string;
 	name: string;
 	contextWindow?: number;
@@ -594,7 +595,9 @@ export function usePresetProvidersSectionModel({
 				return;
 			}
 			const models = applyTestResults(provider.models, results);
-			const enabledCount = models.filter((model) => !model.disabled).length;
+			const enabledCount = models.filter(
+				(model) => !model.disabled && (model.kind === undefined || model.kind === "chat"),
+			).length;
 			try {
 				await saveConfig({
 					...config,
@@ -741,6 +744,7 @@ function toModelRow(
 	return {
 		id: model.id,
 		...(model.disabled ? { disabled: true } : {}),
+		...(model.kind ? { kind: model.kind } : {}),
 		name: model.name || model.id,
 		contextWindow: model.contextWindow,
 		hasVision: model.input?.includes("image") ?? false,

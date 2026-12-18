@@ -17,13 +17,18 @@ export interface PresetProviderDef {
 	readonly managedBy?: "magpie";
 	/** 与另一个预设共用 models.dev 目录时填它的 id(同一家的不同区域站点,模型阵容一致)。 */
 	readonly catalogId?: string;
-	/** 上游 /models 会混入 embedding / tts / 图像等非对话模型,按此过滤。 */
+	/**
+	 * 该预设的协议下能当普通对话模型用的判定。**不再用于过滤列表**——上游返回的
+	 * 全部模型都列出并按类型分类（见 shared/model-kind.ts）；这个判定只决定一个
+	 * 对话类模型在此预设下算 `chat` 还是 `other`（如 Aicentos Claude 协议下的
+	 * GPT 模型列出但不进对话注册表，避免拿 Anthropic 格式去调它）。
+	 */
 	readonly isChatModel: (id: string) => boolean;
 }
 
 // live / realtime 走独立的双向流式接口,veo / lyria / imagen 是视频音乐图像生成模型,
-// deep-research / computer-use / 角色定制版走各自的专用接口或专用参数,当普通对话模型用会报错,
-// 都不能当普通对话模型用,一并滤掉。
+// deep-research / computer-use / 角色定制版走各自的专用接口或专用参数,当普通对话模型用会报错。
+// 这些模型不再从列表里滤掉,而是分类为非 chat 列出;此正则只参与 chat 判定。
 const NON_CHAT =
 	/embedding|embed|whisper|tts|audio|realtime|-live-|moderation|dall-e|image|transcribe|rerank|vision-ocr|veo-|lyria|imagen|deep-research|computer-use|-character|livetranslate/i;
 

@@ -1,4 +1,5 @@
 import type { FetchedProviderModel } from "../../preload/api-types/models.js";
+import { classifyModelKind } from "../../shared/model-kind.js";
 
 /**
  * 解析 OpenAI 兼容 `GET {baseUrl}/models` 的响应体。
@@ -43,7 +44,11 @@ export function parseProviderModels(body: unknown): FetchedProviderModel[] {
 }
 
 function parseProviderModel(entry: unknown): FetchedProviderModel | undefined {
-	if (typeof entry === "string") return { id: entry };
+	if (typeof entry === "string") {
+		if (!entry) return undefined;
+		const kind = classifyModelKind(entry);
+		return kind === "chat" ? { id: entry } : { id: entry, kind };
+	}
 	const record = asRecord(entry);
 	if (!record) return undefined;
 
@@ -52,7 +57,13 @@ function parseProviderModel(entry: unknown): FetchedProviderModel | undefined {
 
 	const rawName = readString(record.name);
 	const displayName = readString(record.display_name) ?? (rawName === id ? undefined : rawName);
-	const model: FetchedProviderModel = { id };
+	// 全部模型都列出并分类（图像/视频/embedding 等不再被过滤），类型供设置页
+	// 分组展示；对话模型不写 kind（缺省即 chat）。
+	const kind = classifyModelKind(id, {
+		type: readString(record.type) ?? readString(record.model_type) ?? readString(record.kind),
+		outputModalities: readOutputModalities(record),
+	});
+	const model: FetchedProviderModel = { id, ...(kind === "chat" ? {} : { kind }) };
 	if (displayName) model.name = displayName;
 
 	const limit = asRecord(record.limit);
@@ -178,4 +189,14 @@ function readLevelFromRecord(entry: Record<string, unknown>): string | undefined
 		if (value) return value;
 	}
 	return undefined;
+}
+
+/** 输出模态的几种写法：`modalities.output` / `architecture.output_modalities` / `output_modalities`。 */
+function readOutputModalities(record: Record<string, unknown>): string[] | undefined {
+	const modalities = asRecord(record.modalities);
+	const architecture = asRecord(record.architecture);
+	const output = modalities?.output ?? architecture?.output_modalities ?? record.output_modalities;
+	if (!Array.isArray(output)) return undefined;
+	const values = output.filter((item): item is string => typeof item === "string");
+	return values.length > 0 ? values : undefined;
 }

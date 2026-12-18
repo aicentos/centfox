@@ -15,7 +15,8 @@ const ENDPOINT_API_BY_NPM: Readonly<Record<string, string>> = {
 /**
  * 预设服务商只有一个默认协议与地址，网关却会把个别模型放在别的协议上。
  *
- * 模型可以单独指定协议和 baseUrl；未知的 SDK 包无法确定请求格式，返回 `null` 不展示。
+ * 模型可以单独指定协议和 baseUrl；未知的 SDK 包无法确定请求格式，对话模型返回
+ * `null` 不展示，非对话模型不走对话协议、保留原样列出。
  */
 export function applyModelEndpoint(
 	model: ModelDefinition,
@@ -27,7 +28,7 @@ export function applyModelEndpoint(
 		if (endpoint.npm === "@ai-sdk/openai-compatible") {
 			return endpoint.baseUrl === undefined ? model : { ...model, baseUrl: endpoint.baseUrl };
 		}
-		return null;
+		return model.kind !== undefined && model.kind !== "chat" ? model : null;
 	}
 	return {
 		...model,

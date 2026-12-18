@@ -2,6 +2,7 @@ import { DetailDrawer } from "@centfox-org/theme-ui/overlays";
 import { type FetchedModelRowView, ModelsFetchedModelsDrawerView } from "@centfox-org/theme-ui/settings";
 import { useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { isChatModelKind } from "../../../../shared/model-kind";
 import { filterFetchedModels } from "./fetched-models";
 import type { FetchedModelsState, ModelsSettingsModel } from "./useModelsSettingsModel";
 
@@ -36,9 +37,10 @@ export function ModelsFetchedModelsDrawer({ model }: { model: ModelsSettingsMode
 			reasoningLevels: item.reasoningLevels,
 			selected: visibleState.selected.includes(item.id),
 			alreadyAdded: existing.has(item.id),
+			...(isChatModelKind(item.kind) ? {} : { kindLabel: t(`modelKind.${item.kind}`) }),
 			test: visibleState.tests[item.id],
 		}));
-	}, [provider, visibleState]);
+	}, [provider, t, visibleState]);
 
 	if (!visibleState) return null;
 

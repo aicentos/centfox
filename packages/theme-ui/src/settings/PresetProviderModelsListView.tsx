@@ -18,6 +18,10 @@ export interface PresetProviderModelRowView {
 	readonly isDefault?: boolean;
 	/** 系列分组名（宿主已本地化）；与上一行不同时渲染分组头。 */
 	readonly groupLabel?: string;
+	/** 非对话模型的类型徽标（宿主已本地化，如「图像」「Embedding」）；对话模型留空。 */
+	readonly kindLabel?: string;
+	/** 是否可做对话连通测试；非对话模型为 false，不渲染勾选与测试按钮。缺省 true。 */
+	readonly testable?: boolean;
 	/** 上次测试时间文案（宿主格式化）；无测试记录时留空。 */
 	readonly testedAtLabel?: string;
 }
@@ -115,7 +119,7 @@ export function PresetProviderModelsListView({
 	controls,
 	selection,
 }: PresetProviderModelsListViewProps): JSX.Element {
-	const visibleIds = modelRows.filter((model) => !model.disabled).map(({ id }) => id);
+	const visibleIds = modelRows.filter((model) => !model.disabled && model.testable !== false).map(({ id }) => id);
 	const allChecked = visibleIds.length > 0 && visibleIds.every((id) => selection?.selected.has(id));
 	return (
 		<div className="border-t border-border bg-secondary/30">
@@ -278,7 +282,7 @@ export function PresetProviderModelsListView({
 						key={model.id}
 						className="flex items-start gap-2 border-b border-border/50 px-5 py-2 pl-12 [content-visibility:auto] [contain-intrinsic-size:auto_44px] last:border-b-0"
 					>
-						{selection && (
+						{selection && model.testable !== false && (
 							<input
 								type="checkbox"
 								className="mt-0.5 shrink-0 accent-primary"
@@ -294,6 +298,11 @@ export function PresetProviderModelsListView({
 								{model.isDefault && (
 									<span className="shrink-0 rounded bg-primary/10 px-1 py-0.5 text-[9px] text-primary">
 										{labels.defaultModelBadge}
+									</span>
+								)}
+								{model.kindLabel && (
+									<span className="shrink-0 rounded bg-accent px-1 py-0.5 text-[9px] text-muted-foreground">
+										{model.kindLabel}
 									</span>
 								)}
 							</div>

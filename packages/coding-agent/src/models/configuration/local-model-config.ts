@@ -143,6 +143,8 @@ function parseModels(
 		providerNames.add(providerName);
 		for (const definition of definitions) {
 			if (definition.disabled === true) continue;
+			// 非对话模型（图像/视频/embedding 等）只在设置页分类展示，不进对话注册表。
+			if (definition.kind !== undefined && definition.kind !== "chat") continue;
 			const rawApi = definition.api || provider.api;
 			if (!rawApi) continue;
 			const providerHeaders = configurationValueResolver.resolveHeaders(provider.headers);

@@ -1,4 +1,5 @@
 import type { ModelsConfigData } from "@preload/api.js";
+import { isChatModelKind, type ModelKind, NON_CHAT_MODEL_KIND_ORDER } from "../../../../shared/model-kind";
 
 /**
  * 模型设置页列表体验纯逻辑：延迟分档、系列分组、过滤排序、默认模型可用性。
@@ -60,6 +61,7 @@ export function modelFamily(modelId: string): ModelFamily {
 export interface ModelListRowLike {
 	readonly id: string;
 	readonly disabled?: boolean;
+	readonly kind?: ModelKind;
 }
 
 export interface ModelListViewOptions {
@@ -76,18 +78,24 @@ export interface ModelListViewOptions {
 export function arrangeModelRows<T extends ModelListRowLike>(
 	rows: readonly T[],
 	options: ModelListViewOptions,
-): Array<{ row: T; family: ModelFamily }> {
+): Array<{ row: T; family: ModelFamily; kind: ModelKind }> {
 	const visible = rows.filter((row) => {
 		if (options.onlyEnabled && row.disabled) return false;
 		if (options.collapseDisabled && row.disabled) return false;
 		return true;
 	});
 	const familyRank = new Map(MODEL_FAMILY_ORDER.map((key, index) => [key, index]));
+	const kindRank = new Map(NON_CHAT_MODEL_KIND_ORDER.map((key, index) => [key, index]));
+	// 对话模型按系列分组排在前；非对话模型按类型分组排在后（图像/视频/音频/…）。
+	const groupRank = (row: T): number =>
+		isChatModelKind(row.kind)
+			? (familyRank.get(modelFamily(row.id)) ?? 99)
+			: 100 + (kindRank.get(row.kind as Exclude<ModelKind, "chat">) ?? 99);
 	return visible
-		.map((row, index) => ({ row, family: modelFamily(row.id), index }))
+		.map((row, index) => ({ row, family: modelFamily(row.id), kind: row.kind ?? ("chat" as ModelKind), index }))
 		.sort((a, b) => {
-			const byFamily = (familyRank.get(a.family) ?? 99) - (familyRank.get(b.family) ?? 99);
-			if (byFamily !== 0) return byFamily;
+			const byGroup = groupRank(a.row) - groupRank(b.row);
+			if (byGroup !== 0) return byGroup;
 			if (options.sortByLatency) {
 				const la = options.latencyById[a.row.id];
 				const lb = options.latencyById[b.row.id];
@@ -97,7 +105,7 @@ export function arrangeModelRows<T extends ModelListRowLike>(
 			}
 			return a.index - b.index;
 		})
-		.map(({ row, family }) => ({ row, family }));
+		.map(({ row, family, kind }) => ({ row, family, kind }));
 }
 
 /** 已禁用模型不保留勾选：状态一致，批量测试不会再测到禁用行。 */
@@ -118,7 +126,7 @@ export type DefaultModelStatus =
 			providerId: string;
 			providerName: string;
 			modelId: string;
-			reason: "provider-disabled" | "model-disabled" | "missing";
+			reason: "provider-disabled" | "model-disabled" | "model-non-chat" | "missing";
 	  };
 
 /** 默认模型（provider/modelId）的所属服务商与可用状态。 */
@@ -139,6 +147,9 @@ export function resolveDefaultModelStatus(config: ModelsConfigData | null | unde
 	if (model.disabled) {
 		return { kind: "unavailable", providerId, providerName, modelId, reason: "model-disabled" };
 	}
+	if (!isChatModelKind(model.kind)) {
+		return { kind: "unavailable", providerId, providerName, modelId, reason: "model-non-chat" };
+	}
 	return { kind: "ok", providerId, providerName, modelId };
 }
 
@@ -147,7 +158,7 @@ export function firstAvailableModelKey(config: ModelsConfigData | null | undefin
 	if (!config) return null;
 	for (const [providerId, provider] of Object.entries(config.providers ?? {})) {
 		if (provider.disabled) continue;
-		const model = provider.models?.find((entry) => !entry.disabled);
+		const model = provider.models?.find((entry) => !entry.disabled && isChatModelKind(entry.kind));
 		if (model) return `${providerId}/${model.id}`;
 	}
 	return null;

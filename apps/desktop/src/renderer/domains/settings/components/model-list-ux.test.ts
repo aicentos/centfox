@@ -100,6 +100,41 @@ describe("resolveDefaultModelStatus / firstAvailableModelKey", () => {
 		});
 		expect(resolveDefaultModelStatus({ providers: {} })).toEqual({ kind: "unset" });
 	});
+	it("非对话模型按类型分组排在对话系列之后", () => {
+		const rows = [
+			{ id: "text-embedding-3-small", kind: "embedding" as const },
+			{ id: "gpt-image-1", kind: "image" as const },
+			{ id: "claude-sonnet-4-5" },
+			{ id: "sora-2", kind: "video" as const },
+		];
+		const arranged = arrangeModelRows(rows, {
+			onlyEnabled: false,
+			collapseDisabled: false,
+			sortByLatency: false,
+			latencyById: {},
+		});
+		expect(arranged.map((entry) => [entry.row.id, entry.kind])).toEqual([
+			["claude-sonnet-4-5", "chat"],
+			["gpt-image-1", "image"],
+			["sora-2", "video"],
+			["text-embedding-3-small", "embedding"],
+		]);
+	});
+
+	it("默认模型是非对话模型时报 model-non-chat，一键切换跳过非对话模型", () => {
+		const withImage = {
+			defaultModel: "aicentos/gpt-image-1",
+			providers: {
+				aicentos: { models: [{ id: "gpt-image-1", kind: "image" as const }, { id: "gpt-5.1" }] },
+			},
+		};
+		expect(resolveDefaultModelStatus(withImage)).toMatchObject({
+			kind: "unavailable",
+			reason: "model-non-chat",
+		});
+		expect(firstAvailableModelKey(withImage)).toBe("aicentos/gpt-5.1");
+	});
+
 	it("一键切换跳过停用服务商与禁用模型", () => {
 		expect(firstAvailableModelKey(config)).toBe("aicentos-claude/claude-fable-5.1");
 		expect(firstAvailableModelKey({ providers: {} })).toBeNull();

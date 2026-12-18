@@ -20,6 +20,8 @@ export interface FetchedModelRowView {
 	readonly reasoningLevels?: readonly string[];
 	readonly selected: boolean;
 	readonly alreadyAdded: boolean;
+	/** 非对话模型的类型徽标（宿主已本地化）；对话模型留空。 */
+	readonly kindLabel?: string;
 	readonly test?: FetchedModelTestView;
 }
 
@@ -224,6 +226,11 @@ const FetchedModelRow = memo(function FetchedModelRow({
 						{row.alreadyAdded && (
 							<span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[9px] text-muted-foreground">
 								{labels.alreadyAdded}
+							</span>
+						)}
+						{row.kindLabel && (
+							<span className="shrink-0 rounded-full bg-accent px-1.5 py-0.5 text-[9px] text-muted-foreground">
+								{row.kindLabel}
 							</span>
 						)}
 					</span>

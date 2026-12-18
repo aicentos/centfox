@@ -66,7 +66,7 @@ describe("fetchPresetModels", () => {
 		expect(opus?.cost).toBeUndefined();
 	});
 
-	it("过滤 OpenAI 的非对话模型", async () => {
+	it("OpenAI 的非对话模型也列出并分类，不再过滤", async () => {
 		const fetchImpl = stubFetch(() => ({
 			data: [
 				{ id: "gpt-5.1" },
@@ -79,7 +79,37 @@ describe("fetchPresetModels", () => {
 
 		const result = await fetchPresetModels(def("openai"), "sk-test", fetchImpl);
 
-		expect(result.models.map((model) => model.id)).toEqual(["gpt-4.1-mini", "gpt-5.1"]);
+		expect(result.models.map((model) => [model.id, model.kind ?? "chat"])).toEqual([
+			["dall-e-3", "image"],
+			["gpt-4.1-mini", "chat"],
+			["gpt-5.1", "chat"],
+			["text-embedding-3-large", "embedding"],
+			["whisper-1", "audio"],
+		]);
+	});
+
+	it("Aicentos Claude 列出全部模型：非 Claude 对话模型归 other，图像/视频按类型分类", async () => {
+		const fetchImpl = stubFetch(() => ({
+			data: [
+				{ id: "claude-sonnet-4-5" },
+				{ id: "gpt-5.1-codex" },
+				{ id: "gemini-2.5-pro" },
+				{ id: "gpt-image-1" },
+				{ id: "sora-2" },
+				{ id: "text-embedding-3-small" },
+			],
+		}));
+
+		const result = await fetchPresetModels(def("aicentos-claude"), "sk-test", fetchImpl);
+
+		expect(result.models.map((model) => [model.id, model.kind ?? "chat"])).toEqual([
+			["claude-sonnet-4-5", "chat"],
+			["gemini-2.5-pro", "other"],
+			["gpt-5.1-codex", "other"],
+			["gpt-image-1", "image"],
+			["sora-2", "video"],
+			["text-embedding-3-small", "embedding"],
+		]);
 	});
 
 	it("解析 Kimi 返回的能力位", async () => {
@@ -99,7 +129,7 @@ describe("fetchPresetModels", () => {
 		});
 	});
 
-	it("Gemini 只保留支持 generateContent 的模型,并剥掉 models/ 前缀", async () => {
+	it("Gemini 全部模型都列出并按生成方法分类,并剥掉 models/ 前缀", async () => {
 		const fetchImpl = stubFetch((url) => {
 			expect(url).toContain("key=sk-test");
 			return {
@@ -122,7 +152,10 @@ describe("fetchPresetModels", () => {
 
 		const result = await fetchPresetModels(def("gemini"), "sk-test", fetchImpl);
 
-		expect(result.models).toHaveLength(1);
+		expect(result.models.map((model) => [model.id, model.kind ?? "chat"])).toEqual([
+			["gemini-2.5-pro", "chat"],
+			["text-embedding-004", "embedding"],
+		]);
 		expect(result.models[0]).toMatchObject({
 			id: "gemini-2.5-pro",
 			name: "Gemini 2.5 Pro",
@@ -196,7 +229,10 @@ describe("Magpie 本机代理预设", () => {
 			1000,
 		);
 		expect(calls).toEqual(["http://127.0.0.1:3425/v1/models"]);
-		expect(result.models.map((m) => m.id)).toEqual(["gpt-5"]);
+		expect(result.models.map((m) => [m.id, m.kind ?? "chat"])).toEqual([
+			["gpt-5", "chat"],
+			["text-embedding-3", "embedding"],
+		]);
 	});
 
 	it("保留 Magpie /models 带的思考档位、模态与上下文,而不是只认 supports_* 写法", async () => {
@@ -237,7 +273,7 @@ describe("Magpie 本机代理预设", () => {
 });
 
 describe("OpenCode Go 预设", () => {
-	it("过滤掉 decision 与 embedding 模型，并保留聊天模型的上下文、模态与思考档位", async () => {
+	it("decision 与 embedding 模型分类列出，并保留聊天模型的上下文、模态与思考档位", async () => {
 		const opencodeGo = def("opencode-go");
 		const calls: string[] = [];
 		const result = await fetchPresetModels(
@@ -277,6 +313,10 @@ describe("OpenCode Go 预设", () => {
 				contextWindow: 1000000,
 				maxTokens: 384000,
 			},
+			{ id: "gemini-decision-1", kind: "other" },
+			{ id: "gpt-6-luna-decision", kind: "other" },
+			{ id: "jev-1.14", kind: "other" },
+			{ id: "text-embedding-3-small", kind: "embedding" },
 		]);
 	});
 });

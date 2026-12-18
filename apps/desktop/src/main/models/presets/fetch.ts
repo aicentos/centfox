@@ -1,3 +1,4 @@
+import { classifyModelKind } from "../../../shared/model-kind.js";
 import type { ModelDefinition } from "../model-settings-service.js";
 import { parseProviderModels } from "../parse-provider-models.js";
 import type { PresetProviderDef } from "./catalog.js";
@@ -28,7 +29,17 @@ export async function fetchPresetModels(
 ): Promise<PresetModelsResult> {
 	try {
 		const raw = await fetchByAdapter(def, apiKey, fetchImpl, signal);
-		const models = raw.filter((model) => def.isChatModel(model.id)).sort((a, b) => a.id.localeCompare(b.id));
+		// 全部模型都保留并分类：非对话模型（图像/视频/音频/embedding 等）列出展示，
+		// 只是不进对话注册表。分类为对话、但在此预设协议下调不了的（如 Claude 协议
+		// 下的 GPT）归 other，同样列出但不当对话模型用。
+		const models = raw
+			.map((model) => {
+				const classified = model.kind ?? classifyModelKind(model.id);
+				const kind = classified === "chat" && !def.isChatModel(model.id) ? ("other" as const) : classified;
+				const { kind: _previous, ...rest } = model;
+				return kind === "chat" ? rest : { ...rest, kind };
+			})
+			.sort((a, b) => a.id.localeCompare(b.id));
 		if (models.length === 0) return { models: [], error: { code: "empty-models" } };
 		return { models };
 	} catch (err) {
@@ -190,6 +201,7 @@ export function parseOpenAICompatibleModel(raw: OpenAICompatibleModel | string):
 	const name = raw.display_name ?? rich?.name;
 	return {
 		id: raw.id,
+		...(rich?.kind ? { kind: rich.kind } : {}),
 		...(name ? { name } : {}),
 		...(reasoning === undefined ? {} : { reasoning }),
 		...(vision === undefined ? {} : { input: vision ? ["text", "image"] : ["text"] }),
@@ -256,11 +268,12 @@ interface GeminiModel {
 
 export function parseGeminiModel(raw: GeminiModel): ModelDefinition | null {
 	if (!raw.name) return null;
-	// 只保留能走 generateContent 的对话模型,滤掉 embedding / tuning 等。
-	const methods = raw.supportedGenerationMethods;
-	if (methods && !methods.includes("generateContent")) return null;
+	const id = raw.name.replace(/^models\//, "");
+	// embedding / imagen / veo 等不走 generateContent 的也列出,按生成方法分类。
+	const kind = classifyModelKind(id, { generationMethods: raw.supportedGenerationMethods });
 	return {
-		id: raw.name.replace(/^models\//, ""),
+		id,
+		...(kind === "chat" ? {} : { kind }),
 		...(raw.displayName ? { name: raw.displayName } : {}),
 		...(raw.thinking === undefined ? {} : { reasoning: raw.thinking }),
 		...(raw.inputTokenLimit ? { contextWindow: raw.inputTokenLimit } : {}),

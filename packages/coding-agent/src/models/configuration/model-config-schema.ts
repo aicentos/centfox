@@ -46,6 +46,19 @@ export const ModelDefinitionSchema = Type.Object({
 	maxTokens: Type.Optional(Type.Number()),
 	headers: Type.Optional(Type.Record(Type.String(), Type.String())),
 	compat: Type.Optional(OpenAICompatSchema),
+	/** 模型类型：非 chat 的只在设置页分类展示，不进对话注册表。缺省视为 chat。 */
+	kind: Type.Optional(
+		Type.Union([
+			Type.Literal("chat"),
+			Type.Literal("image"),
+			Type.Literal("video"),
+			Type.Literal("audio"),
+			Type.Literal("embedding"),
+			Type.Literal("rerank"),
+			Type.Literal("moderation"),
+			Type.Literal("other"),
+		]),
+	),
 	/** 模型级停用：保留配置但不进注册表。 */
 	disabled: Type.Optional(Type.Boolean()),
 });

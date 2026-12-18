@@ -1670,6 +1670,7 @@
 		"unavailable": {
 			"provider-disabled": "Default model {{model}} belongs to {{provider}}, which is disabled.",
 			"model-disabled": "Default model {{model}} ({{provider}}) is disabled.",
+			"model-non-chat": "Default model {{model}} ({{provider}}) is not a chat model and cannot be used in new sessions.",
 			"missing": "Default model {{model}} ({{provider}}) no longer exists."
 		},
 		"switchToAvailable": "Switch to {{model}}"
@@ -3212,6 +3213,16 @@
 		"grok": "Grok",
 		"llama": "Llama",
 		"mistral": "Mistral",
+		"other": "Other"
+	},
+	"modelKind": {
+		"chat": "Chat",
+		"image": "Image",
+		"video": "Video",
+		"audio": "Audio",
+		"embedding": "Embedding",
+		"rerank": "Rerank",
+		"moderation": "Moderation",
 		"other": "Other"
 	},
 	"lastBatchTestResult": "Last test {{time}}: {{ok}}/{{total}} passed, {{fail}} failed",

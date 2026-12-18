@@ -1,9 +1,11 @@
+import type { ModelKind } from "../../shared/model-kind.js";
 import type {
 	ProviderConfigExportResult,
 	ProviderConfigImportPreview,
 	ProviderConfigImportResult,
 } from "../../shared/provider-config-transfer.js";
 
+export type { ModelKind } from "../../shared/model-kind.js";
 export type {
 	ProviderConfigExportResult,
 	ProviderConfigImportPreview,
@@ -58,6 +60,8 @@ export interface ModelsConfigData {
 				maxTokens?: number;
 				/** 价格($/百万 tokens):input=输入未命中, cacheRead=输入命中, output=输出, cacheWrite=缓存写入。 */
 				cost?: { input: number; output: number; cacheRead: number; cacheWrite: number };
+				/** 模型类型：非 `chat` 的分类展示、不进对话注册表。缺省视为 `chat`。 */
+				kind?: ModelKind;
 				/** 模型级停用：保留在列表里但不进运行时注册表。缺省视为启用。 */
 				disabled?: boolean;
 			}>;
@@ -84,6 +88,8 @@ export interface FetchedProviderModel {
 	reasoningLevels?: string[];
 	/** 上游模型归属方，网关列出上百个模型时用于区分厂商。 */
 	ownedBy?: string;
+	/** 模型类型分类（对话/图像/视频/音频/embedding 等），拉取时判定。 */
+	kind?: ModelKind;
 }
 
 /** 按 model id 在 models.dev 目录里查到的元数据（"添加模型"一键同步参数用）。 */

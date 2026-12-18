@@ -736,6 +736,7 @@ function fetchedModelToDefinition(model: FetchedProviderModel): ModelEntry {
 		input: model.vision ? ["text", "image"] : ["text"],
 	};
 	if (model.name) definition.name = model.name;
+	if (model.kind) definition.kind = model.kind;
 	if (model.reasoning || model.reasoningLevels?.length) definition.reasoning = true;
 	if (model.reasoningLevels?.length) definition.reasoningLevels = [...model.reasoningLevels];
 	if (model.contextWindow) definition.contextWindow = model.contextWindow;

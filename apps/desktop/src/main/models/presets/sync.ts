@@ -77,9 +77,8 @@ export async function listPresetProviders(): Promise<PresetProvidersResult> {
 function catalogModelsFor(catalog: ModelsDevCatalog | null, def: PresetProviderDef): ModelDefinition[] {
 	const entries = catalog?.providers[presetCatalogId(def)];
 	if (!entries) return [];
-	const models = Object.values(entries)
-		.filter((entry) => def.isChatModel(entry.model.id))
-		.map((entry) => entry.model);
+	// 全部类型都展示（带 kind 分类），不再按对话模型过滤。
+	const models = Object.values(entries).map((entry) => entry.model);
 	return enrichModelsFromCatalog(catalog, presetCatalogId(def), models);
 }
 
@@ -212,7 +211,8 @@ export async function refreshPresetModels(
 
 	const catalog = await ensureCatalog();
 	const catalogId = presetCatalogId(def);
-	// 走不了预设协议的模型（见 model-endpoints.ts）要么改协议、要么不列出。
+	// 走不了预设协议的对话模型（见 model-endpoints.ts）要么改协议、要么不列出；
+	// 非对话模型不走对话协议，未知 SDK 也保留列出。
 	const endpoints = catalog?.modelEndpoints[catalogId];
 	const routable = result.models.flatMap((model) => applyModelEndpoint(model, endpoints?.[model.id]) ?? []);
 	if (routable.length === 0) return { models: [], error: { code: "empty-models" } };

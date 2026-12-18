@@ -164,4 +164,25 @@ describe("parseProviderModels", () => {
 			},
 		]);
 	});
+	it("keeps non-chat models and classifies them by type, output modalities and id", () => {
+		const models = parseProviderModels({
+			data: [
+				{ id: "gpt-5.1" },
+				{ id: "gpt-image-1" },
+				{ id: "sora-2" },
+				{ id: "mystery-embed", type: "embedding" },
+				{ id: "mystery-pic", modalities: { input: ["text"], output: ["image"] } },
+				"whisper-1",
+			],
+		});
+
+		expect(models.map((model) => [model.id, model.kind ?? "chat"])).toEqual([
+			["gpt-5.1", "chat"],
+			["gpt-image-1", "image"],
+			["mystery-embed", "embedding"],
+			["mystery-pic", "image"],
+			["sora-2", "video"],
+			["whisper-1", "audio"],
+		]);
+	});
 });

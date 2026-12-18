@@ -164,7 +164,12 @@ export function ModelsProviderRow({
 													<span className="truncate text-[12px] font-medium text-foreground" title={displayName}>
 														{displayName}
 													</span>
-													{item.input?.includes("image") && (
+													{item.kind && item.kind !== "chat" && (
+												<span className="shrink-0 rounded bg-accent px-1 py-px text-[9px] text-muted-foreground">
+													{t(`modelKind.${item.kind}`)}
+												</span>
+											)}
+											{item.input?.includes("image") && (
 														<span className="shrink-0 rounded bg-primary/10 px-1 py-px text-[9px] text-primary">
 															{t("vision")}
 														</span>

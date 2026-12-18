@@ -1669,6 +1669,7 @@
 		"unavailable": {
 			"provider-disabled": "默认模型 {{model}} 所属服务商 {{provider}} 已停用，新会话将无法使用。",
 			"model-disabled": "默认模型 {{model}}（{{provider}}）已被禁用，新会话将无法使用。",
+			"model-non-chat": "默认模型 {{model}}（{{provider}}）不是对话模型，新会话将无法使用。",
 			"missing": "默认模型 {{model}}（{{provider}}）已不存在，请重新选择。"
 		},
 		"switchToAvailable": "切换到 {{model}}"
@@ -3206,6 +3207,16 @@
 		"llama": "Llama 系列",
 		"mistral": "Mistral 系列",
 		"other": "其他"
+	},
+	"modelKind": {
+		"chat": "对话",
+		"image": "图像",
+		"video": "视频",
+		"audio": "音频",
+		"embedding": "Embedding",
+		"rerank": "重排序",
+		"moderation": "内容审核",
+		"other": "其他类型"
 	},
 	"lastBatchTestResult": "上次测试 {{time}}：通过 {{ok}}/{{total}}，失败 {{fail}}",
 	"lastEnableAvailableResult": "上次一键启用 {{time}}：启用 {{enabled}}/{{total}}",

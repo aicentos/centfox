@@ -3,7 +3,7 @@
 import type { ModelsDevCatalog } from "./models-dev.js";
 
 export const MODELS_DEV_SNAPSHOT: ModelsDevCatalog = {
-	version: 11,
+	version: 12,
 	fetchedAt: "2026-12-15T05:32:43.043Z",
 	providers: {
 		claude: {

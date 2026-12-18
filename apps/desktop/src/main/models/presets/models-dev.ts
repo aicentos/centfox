@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { getCentfoxHomePath } from "@centfox/action-rpc";
 import { atomicWriteJSON } from "@centfox/toolkit/atomic-write";
+import { classifyModelKind, type ModelKind } from "../../../shared/model-kind.js";
 import type { ModelDefinition } from "../model-settings-service.js";
 import { getPresetProvider } from "./catalog.js";
 import type { FetchImpl } from "./fetch.js";
@@ -32,7 +33,7 @@ const CATALOG_PATH = join(getCentfoxHomePath(), "agent", "models-dev-cache.json"
  * 新加的预设服务商就会一直显示 0 个模型(最长 12 小时)。+1 让老缓存整份作废,
  * 先退到随包快照(已含新家)再后台重拉。
  */
-const CATALOG_VERSION = 11;
+const CATALOG_VERSION = 12;
 
 /** 目录只读缓存：内存 → 磁盘 → 随包快照。进程内只读一次盘。 */
 let catalogMemo: ModelsDevCatalog | null = null;
@@ -126,6 +127,7 @@ const LOOKUP_PROVIDER_RANK: readonly string[] = LOOKUP_PROVIDER_KEYS;
  */
 export interface CatalogLookupEntry {
 	name?: string;
+	kind?: ModelKind;
 	reasoning?: boolean;
 	reasoningLevels?: string[];
 	contextWindow?: number;
@@ -168,7 +170,7 @@ export interface CatalogEntry {
 export interface ModelsDevCatalog {
 	version: number;
 	fetchedAt: string;
-	/** 预设标识 → 模型 id → 目录条目。展示口径：已过滤非对话模型并做代际收敛。 */
+	/** 预设标识 → 模型 id → 目录条目。展示口径：全部类型都收（带 kind 分类），对话模型做代际收敛。 */
 	providers: Record<string, Record<string, CatalogEntry>>;
 	/** 元数据查找投影（见 `buildLookup`）。不收敛、按各家原始 model key 存，只服务 id→元数据。 */
 	lookup: Record<string, Record<string, CatalogLookupEntry>>;
@@ -221,21 +223,19 @@ function shrink(body: RawCatalog): ModelsDevCatalog["providers"] {
 	for (const [presetId, key] of Object.entries(PROVIDER_KEYS)) {
 		const models = body[key]?.models;
 		if (!models) continue;
-		// 代际收敛必须在非对话模型剔除之后跑:否则 gpt-realtime-2.1 这类会作为该组「最新一代」
-		// 把同组的对话模型顶掉,自己再被 isChatModel 滤掉,整组就一个不剩。
 		const isChatModel = getPresetProvider(presetId)?.isChatModel ?? (() => true);
-		const usable = Object.entries(models).filter(([id, raw]) => {
-			// models.dev 已明确标记下线的模型不再作为免 Key 的可选项展示。
-			if (raw.status?.toLowerCase() === "deprecated") return false;
-			if (!isChatModel(id)) return false;
-			// 只留会吐文本的模型:滤掉视频(veo)、音乐(lyria)、TTS、纯图像生成等。
-			// 与带 key 时 Gemini 按 generateContent 过滤的口径一致。
-			return !raw.modalities?.output || raw.modalities.output.includes("text");
-		});
-		// 还在售但已被新一代取代的直接不收进目录(见 model-tiers.ts)。代际判定需要看到全集,
-		// 所以过滤发生在这里而不是更早——不知道有哪些新模型就判不出谁旧。
+		// 全部类型都收进目录并分类展示（图像/视频/音频/embedding 等不再过滤）；
+		// 只有 models.dev 已明确标记下线的模型不作为免 Key 的可选项展示。
+		const usable = Object.entries(models).filter(([, raw]) => raw.status?.toLowerCase() !== "deprecated");
+		const kindOf = (id: string, raw: RawModel): ModelKind => {
+			const kind = classifyModelKind(id, { outputModalities: raw.modalities?.output });
+			return kind === "chat" && !isChatModel(id) ? "other" : kind;
+		};
+		// 代际收敛只作用于对话模型(见 model-tiers.ts)：非对话模型没有「被新一代
+		// 取代就下架」的口径，全部保留。代际判定需要看到对话全集，所以在这里跑。
+		const chatUsable = usable.filter(([id, raw]) => kindOf(id, raw) === "chat");
 		const current = selectCurrentModelIds(
-			usable.map(([id, raw]) => ({
+			chatUsable.map(([id, raw]) => ({
 				id,
 				family: raw.family,
 				releaseDate: raw.release_date,
@@ -244,8 +244,12 @@ function shrink(body: RawCatalog): ModelsDevCatalog["providers"] {
 		);
 		const entries: Record<string, CatalogEntry> = {};
 		for (const [id, raw] of usable) {
-			if (!current.has(id)) continue;
-			const model = applyModelEndpoint(toModelDefinition(id, raw), readModelEndpoint(body[key], raw));
+			const kind = kindOf(id, raw);
+			if (kind === "chat" && !current.has(id)) continue;
+			const model = applyModelEndpoint(
+				{ ...toModelDefinition(id, raw), ...(kind === "chat" ? {} : { kind }) },
+				readModelEndpoint(body[key], raw),
+			);
 			if (!model) continue;
 			entries[id] = {
 				model,
@@ -328,7 +332,7 @@ function buildLookup(body: RawCatalog): ModelsDevCatalog["lookup"] {
 		if (!models) continue;
 		const entries: Record<string, CatalogLookupEntry> = {};
 		for (const [modelKey, raw] of Object.entries(models)) {
-			const entry = toLookupEntry(raw);
+			const entry = toLookupEntry(modelKey, raw);
 			if (Object.keys(entry).length > 0) entries[modelKey] = entry;
 		}
 		lookup[providerKey] = entries;
@@ -336,10 +340,12 @@ function buildLookup(body: RawCatalog): ModelsDevCatalog["lookup"] {
 	return lookup;
 }
 
-function toLookupEntry(raw: RawModel): CatalogLookupEntry {
+function toLookupEntry(id: string, raw: RawModel): CatalogLookupEntry {
 	const levels = raw.reasoning_options?.find((option) => option.type === "effort")?.values;
 	const entry: CatalogLookupEntry = {};
 	if (raw.name) entry.name = raw.name;
+	const kind = classifyModelKind(id, { outputModalities: raw.modalities?.output });
+	if (kind !== "chat") entry.kind = kind;
 	if (raw.reasoning) entry.reasoning = true;
 	if (levels?.length) entry.reasoningLevels = levels;
 	if (raw.limit?.context) entry.contextWindow = raw.limit.context;
@@ -477,6 +483,9 @@ export function enrichFromCatalog(
 	const meta = lookupCatalogModel(catalog, presetId, model.id)?.model;
 	return {
 		...model,
+		...((model.kind === undefined || (meta?.kind !== undefined && meta.kind !== "chat")) && meta?.kind !== undefined
+			? { kind: meta.kind }
+			: {}),
 		...(model.name === undefined && meta?.name !== undefined ? { name: meta.name } : {}),
 		...(model.reasoning === undefined && meta?.reasoning !== undefined ? { reasoning: meta.reasoning } : {}),
 		...(model.reasoningLevels === undefined && meta?.reasoningLevels !== undefined
