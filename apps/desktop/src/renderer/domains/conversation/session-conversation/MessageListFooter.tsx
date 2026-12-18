@@ -23,7 +23,7 @@ export const MessageListFooter = memo(function MessageListFooter({
 }) {
 	const { t } = useTranslation("chat");
 	const retryProgress = useAtomValue(retryProgressAtom);
-	const retryKind = retryProgress ? classifyChatError(retryProgress.errorMessage) : undefined;
+	const retryKind = retryProgress ? classifyChatError(retryProgress.errorMessage, retryProgress.details) : undefined;
 	const retryLabel = retryProgress
 		? retryProgress.maxAttempts < 0
 			? t("messageList.retryIndicatorUnlimited", { attempt: retryProgress.attempt })

@@ -454,7 +454,6 @@ export function useSessionOpener(): SessionOpenerController {
 				resolvedWorktreePath = prepared;
 				updatePendingStatus(null);
 			}
-			let createResult: Awaited<ReturnType<typeof window.centfox.session.create>>;
 			try {
 				perfSendMark("session-create-start", interactionId);
 				markSessionSwitch("session-create-start");
@@ -501,9 +500,6 @@ export function useSessionOpener(): SessionOpenerController {
 				activeSessionRef.current = null;
 				setChatStreamOwner(null);
 				const removedWorktree = removedWorktreeOf(message);
-				const diagnostics = isNoAvailableModelError(message)
-					? await window.centfox?.models?.getDiagnostics?.().catch(() => null)
-					: null;
 				const notifyOpenFailure = () =>
 					showToast(
 						sessionOpenFailureToast({

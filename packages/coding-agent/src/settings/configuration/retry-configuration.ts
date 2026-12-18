@@ -1,5 +1,8 @@
 import { RUNTIME_UNLIMITED_RETRIES } from "@centfox/runtime-core";
-import type { RuntimeConfigurationDefinition, RuntimeConfigurationJsonObject } from "@centfox/runtime-core/configuration";
+import type {
+	RuntimeConfigurationDefinition,
+	RuntimeConfigurationJsonObject,
+} from "@centfox/runtime-core/configuration";
 
 export const CODING_AGENT_RETRY_CONFIGURATION_ID = "coding.retry";
 export const DEFAULT_CODING_AGENT_MAX_RETRIES = 3;

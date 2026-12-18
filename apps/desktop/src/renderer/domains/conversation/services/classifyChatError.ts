@@ -69,11 +69,31 @@ const KIND_BY_CODE: Readonly<Record<string, ChatErrorKind>> = {
  * 「等等就好」）。server 早于 network：`upstream connect error` 一类同时含连接
  * 词和上游语义，归到服务端更接近真相。
  */
-export function classifyChatError(text: string, code?: string): ChatErrorKind {
-	if (code) {
-		const known = KIND_BY_CODE[code];
+export interface ChatErrorClassificationDetails {
+	readonly code?: string;
+	readonly origin?: string;
+	readonly statusCode?: number;
+}
+
+export function classifyChatError(
+	text: string,
+	codeOrDetails?: string | ChatErrorClassificationDetails,
+): ChatErrorKind {
+	const details = typeof codeOrDetails === "string" ? { code: codeOrDetails } : codeOrDetails;
+	if (details?.code) {
+		const known = KIND_BY_CODE[details.code];
 		if (known) return known;
 	}
+	// 明确来自本地非 provider（runtime / tool / extension）且未携带 HTTP statusCode
+	// 的错误直接归为 unknown，避免把版本号、行号等普通数字误判成 HTTP 状态码。
+	if (details?.origin && details.origin !== "provider" && details.statusCode === undefined) {
+		return "unknown";
+	}
+	const statusCode = details?.statusCode;
+	if (statusCode === 402) return "quota";
+	if (statusCode === 401 || statusCode === 403) return "auth";
+	if (statusCode === 429) return "rate_limit";
+	if (statusCode !== undefined && statusCode >= 500 && statusCode < 600) return "server";
 	if (!text) return "unknown";
 	if (LENGTH_TRUNCATED.test(text)) return "truncated";
 	if (QUOTA.test(text)) return "quota";

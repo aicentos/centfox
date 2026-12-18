@@ -14,6 +14,7 @@ vi.mock("react-i18next", () => ({
 			if (key === "messageList.dismissNotice") return "关闭提示";
 			if (key === "messageList.retryReason") return `上次请求失败：${values?.reason}`;
 			if (key === "messageList.errorBlock.kinds.server.title") return "服务暂时出了点问题";
+			if (key === "messageList.errorBlock.kinds.unknown.title") return "请求没有成功";
 			return key;
 		},
 	}),

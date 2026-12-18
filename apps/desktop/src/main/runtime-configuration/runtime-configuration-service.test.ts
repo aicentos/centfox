@@ -140,7 +140,6 @@ describe("DesktopRuntimeConfigurationService", () => {
 		await harness.service.close();
 	});
 
-
 	it("defaults codemode to prefer and persists the level to settings.experimental", async () => {
 		const harness = createHarness();
 		expect(harness.service.readCodemodeLevel()).toBe("prefer");

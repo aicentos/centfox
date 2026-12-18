@@ -6,7 +6,6 @@ import {
 	readSpaces,
 	reorderSpace,
 	SPACE_ICON_VALUES,
-	spaceShowsSiblingProjects,
 	type SpaceState,
 } from "./spaces";
 import { migrateLegacyWorkspaces } from "./spaces-migration";
@@ -137,7 +136,7 @@ describe("spaces store: 清理已删除会话的引用", () => {
 	const deletedPath = "/conversation/.centfox/sessions/deleted.conversation.jsonl";
 	const keptPath = "/conversation/.centfox/sessions/kept.conversation.jsonl";
 	const state = readSpaces({
-		spaces: [{ id: "work", name: "Work", icon }],
+		spaces: [{ id: "work", name: "Work", icon: { kind: "solar", value: "folder" } }],
 		conversations: { [deletedPath]: "work", [keptPath]: "work" },
 		locations: {
 			main: { kind: "conversation", path: deletedPath, cwd: "/conversation/sub-a" },

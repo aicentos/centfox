@@ -87,7 +87,7 @@ describe("useNewSessionSend", () => {
 		]);
 		expect(progressSeen).toEqual(["Creating worktree…", null]);
 		expect(openSession.mock.calls[0]?.[0]).toBe("/repo");
-		expect(openSession.mock.calls[0]?.[3]).toMatchObject({ worktreePath: "/home/.centfox/worktrees/repo/centfox-abc" });
+		expect(openSession.mock.calls[0]?.[3]?.prepareWorktree).toBeTypeOf("function");
 		expect(openSession.mock.calls[0]?.[3]).toMatchObject({ navigateBeforeCreate: true });
 	});
 
@@ -225,6 +225,7 @@ describe("useNewSessionSend", () => {
 		expect(sendMessage).toHaveBeenCalledWith(undefined, {
 			interactionId: "00000000-0000-4000-8000-000000000001",
 			stagedInput: expect.objectContaining({ optimisticMessage: expect.objectContaining({ id: "user-staged" }) }),
+			stagedInputOrigin: "new-session",
 		});
 
 		await act(async () => {

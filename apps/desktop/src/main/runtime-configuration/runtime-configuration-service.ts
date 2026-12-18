@@ -143,7 +143,7 @@ export class DesktopRuntimeConfigurationService {
 				settings.compaction = toPersistedCompactionSettings(
 					CODING_AGENT_COMPACTION_CONFIGURATION.codec.decode(decoded),
 				);
-			else if (configurationId === CODING_AGENT_EXPERIMENTAL_CONFIGURATION.id) settings.experimental = decoded;
+			} else if (configurationId === CODING_AGENT_EXPERIMENTAL_CONFIGURATION.id) settings.experimental = decoded;
 			else if (configurationId === CODING_AGENT_RETRY_CONFIGURATION.id) {
 				const retry = CODING_AGENT_RETRY_CONFIGURATION.codec.decode(decoded);
 				const currentRetry = isRecord(settings.retry) ? settings.retry : {};

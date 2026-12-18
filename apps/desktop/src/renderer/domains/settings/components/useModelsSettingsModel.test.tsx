@@ -246,8 +246,8 @@ describe("useModelsSettingsModel clear provider models", () => {
 });
 
 /**
- * 「默认模型」与「上次选择的模型」是两个事实源：设置页读前者，新会话读后者。
- * 清空默认却只清前者，用户会看到「未设置」，而新会话继续按记忆里的模型发消息。
+ * 「默认模型」与「上次选择的模型」是两个事实源：清空默认回到跟随会话，
+ * 上次选择的模型保留给跟随模式使用（open-vetta v0.6.60 语义）。
  */
 describe("useModelsSettingsModel 清空默认模型", () => {
 	const DEFAULTS = { providers: { local: { baseUrl: "http://localhost:11434/v1", models: [{ id: "qwen3" }] } } };
@@ -257,7 +257,7 @@ describe("useModelsSettingsModel 清空默认模型", () => {
 		localStorage.removeItem(SELECTED_MODEL_STORAGE_KEY);
 	});
 
-	it("清空默认模型时一并删掉新会话读取的记忆键", async () => {
+	it("清空默认模型回到跟随会话，保留上次选择的记忆键", async () => {
 		const { set } = mockModelsApi();
 		getDefaultStore().set(localModelsConfigAtom, { ...DEFAULTS, defaultModel: "local/qwen3" });
 		localStorage.setItem(SELECTED_MODEL_STORAGE_KEY, "local/qwen3");
@@ -266,7 +266,7 @@ describe("useModelsSettingsModel 清空默认模型", () => {
 		await act(() => result.current.onChangeDefaultModel(null));
 
 		expect(set).toHaveBeenCalledWith(expect.objectContaining({ defaultModel: undefined }));
-		expect(localStorage.getItem(SELECTED_MODEL_STORAGE_KEY)).toBeNull();
+		expect(localStorage.getItem(SELECTED_MODEL_STORAGE_KEY)).toBe("local/qwen3");
 	});
 });
 

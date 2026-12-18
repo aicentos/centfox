@@ -121,9 +121,9 @@ describe("默认模型选择器", () => {
 				})}
 			/>,
 		);
-		expect(screen.getByText("defaultModelSection.unavailable.model-disabled")).toBeTruthy();
+		expect(screen.getByText("defaultModelSection.unavailable.model-disabled:Aicentos:claude-haiku-4-5")).toBeTruthy();
 		await userEvent.click(
-			screen.getByRole("button", { name: "defaultModelSection.switchToAvailable" }),
+			screen.getByRole("button", { name: "defaultModelSection.switchToAvailable:aicentos/claude-fable-5.1" }),
 		);
 		expect(onChangeDefaultModel).toHaveBeenCalledWith("aicentos/claude-fable-5.1");
 	}, 20_000);
