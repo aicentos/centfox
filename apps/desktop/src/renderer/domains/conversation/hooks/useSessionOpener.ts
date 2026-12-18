@@ -475,9 +475,20 @@ export function useSessionOpener(): SessionOpenerController {
 			} catch (error) {
 				perfSendMark("session-create-failed", interactionId);
 				markSessionSwitch("session-create-failed");
-				if (isExistingSessionOpen) perfSessionSwitchComplete("failed", interactionId);
 				const message = error instanceof Error ? error.message : String(error);
 				console.error("[useSessionOpener] session.create failed:", error);
+				if (myOpenToken !== getOpenSessionToken()) {
+					finishCancelledOpen();
+					return;
+				}
+				const diagnostics = isNoAvailableModelError(message)
+					? await window.vetta?.models?.getDiagnostics?.().catch(() => null)
+					: null;
+				if (myOpenToken !== getOpenSessionToken()) {
+					finishCancelledOpen();
+					return;
+				}
+				if (isExistingSessionOpen) perfSessionSwitchComplete("failed", interactionId);
 				const missingSession = isMissingSessionError(message);
 				const silentMissing = missingSession && options?.quietMissingSession === true;
 				if (missingSession && sessionPath) {
