@@ -101,15 +101,16 @@ describe("installLiveAnimations", () => {
 		expect(created).toHaveLength(0);
 	});
 
-	it("drives sidebar running/waiting indicators on the shared stepped clock and ignores unrelated leaf nodes", async () => {
+	it("drives sidebar waiting/ripple indicators on the shared stepped clock and ignores unrelated leaf nodes", async () => {
 		uninstall = installLiveAnimations();
-		const spin = mount("centfox-live-spin");
 		const pulse = mount("centfox-live-pulse");
 		const ping = mount("centfox-live-ping");
+		mount("centfox-live-spin");
 		const leaf = mount("streaming-fade");
 		leaf.textContent = "token";
 		await flush();
-		expect(created.map((entry) => entry.element)).toEqual([spin, pulse, ping]);
+		// 旋转图标改用 CSS animate-spin，不再由步进时钟驱动。
+		expect(created.map((entry) => entry.element)).toEqual([pulse, ping]);
 		for (const { animation } of created) {
 			expect(animation.options.easing).toBe("steps(16, end)");
 			expect(animation.startTime).toBe(0);
