@@ -22,7 +22,7 @@ import { Icon } from "../app/ui";
 import { type LocalizedText, useLang } from "../app/lang";
 
 // 构建时版本只作首屏与离线回退；页面打开后以 GitHub Releases 最新版为准实时同步。
-export const DOWNLOAD_VERSION = "0.1.10";
+export const DOWNLOAD_VERSION = "0.1.11";
 
 /** GitHub 主源命中时用资产直链下载；资产缺失才按更新源文件名拼链接。 */
 function assetHref(assets: readonly ReleaseAsset[], fileName: string): string {
