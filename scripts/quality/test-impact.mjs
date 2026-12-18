@@ -115,6 +115,10 @@ const EXPLICIT_SOURCE_TESTS = new Map([
 		},
 	]),
 	[
+		"packages/plugins/plugin-sdk/src/index.ts",
+		desktopTests("src/renderer/domains/plugins/runtime/plugin-official-agent.test.ts"),
+	],
+	[
 		"packages/ai/src/providers/google-stream/request.ts",
 		{ workspaceKey: "ai", tests: ["test/google-native-adapters.test.ts"] },
 	],
@@ -307,7 +311,29 @@ const RETIRED_MICROCOMPACT_TESTS = {
 	workspaceKey: "coding-agent",
 	tests: ["test/runtime-core/context-runtime/model-call-context-projection.test.ts", "test/compaction.test.ts"],
 };
+const RETIRED_PERMISSIONS_TESTS = desktopTests(
+	"src/renderer/domains/abilities/components/detail/PluginPermissionsStage.test.tsx",
+);
+const RETIRED_CODEMODE_TESTS = desktopTests(
+	"src/renderer/domains/conversation/components/blocks/ToolCallBlock.codemode.test.tsx",
+	"src/renderer/domains/conversation/session-conversation/MessageListFooter.test.tsx",
+);
+const RETIRED_AGENT_TEAM_DIRECTORY_TESTS = desktopTests("src/renderer/shared/agent-teams/agent-team-directory.test.ts");
 const RETIRED_SOURCE_TESTS = new Map([
+	[
+		"apps/desktop/src/renderer/domains/abilities/components/detail/PluginPermissionsView.tsx",
+		RETIRED_PERMISSIONS_TESTS,
+	],
+	["apps/desktop/src/renderer/domains/conversation/components/codemode/CodemodeBadge.tsx", RETIRED_CODEMODE_TESTS],
+	["apps/desktop/src/renderer/domains/conversation/session-conversation/CodemodeTurnCard.tsx", RETIRED_CODEMODE_TESTS],
+	[
+		"apps/desktop/src/renderer/domains/conversation/session-conversation/CodemodeTurnCard.test.tsx",
+		RETIRED_CODEMODE_TESTS,
+	],
+	[
+		"apps/desktop/src/renderer/domains/conversation/components/new-session/agent-team-directory.ts",
+		RETIRED_AGENT_TEAM_DIRECTORY_TESTS,
+	],
 	["apps/desktop/build/icons/classic/default-win.png", RETIRED_APP_ICON_TESTS],
 	["apps/desktop/build/icons/classic/default.ico", RETIRED_APP_ICON_TESTS],
 	["apps/desktop/build/icons/classic/default.png", RETIRED_APP_ICON_TESTS],
