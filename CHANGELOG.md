@@ -2,6 +2,11 @@
 
 Centfox 使用独立版本号，与上游 Open Astravia 的版本号不对应；每版在此记录对应的上游基线。
 
+## [0.1.9] - 2026-12-18
+
+- 内容创作短剧工作台（BETA）：项目/剧本/分镜/SRT 字幕/逐镜提示词与 ffmpeg 合成脚本，衔接 video-gen 生成；侧栏画布入口内嵌 CentCanvas。
+- 同步 open-vetta 0.6.59 与 open-astravia 0.6.52 差量：侧栏归档会话、手机插件视图、worktree 进仓库 .centfox/worktrees、缓存改进、Git 顶栏状态、品牌残留清洗。
+
 ## [0.1.8] - 2026-12-17
 
 - 同步 open-vetta 0.6.56–0.6.58：会话 Git worktree 隔离（新建/PR 开始、AI 分支命名、应用回项目、冲突交 Agent）、删除快照恢复与应用撤销、worktree 自动清理与会话搬移、自动化前置检查、Goal 预加载缓存与舞台弹窗、渲染性能与远程/SSH 修复（品牌/云端/遥测跳过）。
