@@ -2,7 +2,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { getDefaultStore } from "jotai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { lastActiveSessionAtom, PROJECTS_CACHE_STORAGE_KEY } from "@shared/store/atoms";
+import { lastActiveSessionAtom } from "@shared/store/atoms";
 import { INITIAL_SPACES, MAIN_SPACE, readSpaces, spaceOf, spacesAtom } from "@shared/store/spaces";
 import { selectWorkspaceAtom } from "@shared/workspace/workspace-atoms";
 import { useProjectActions } from "./useProjects";

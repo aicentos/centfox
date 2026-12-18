@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import type { ModelsConfigData } from "@preload/api";
 import { SELECTED_MODEL_STORAGE_KEY } from "@shared/store/chat-atoms";
 import { localModelsConfigAtom } from "@shared/store/model-catalog";
 import { act, renderHook, waitFor } from "@testing-library/react";
