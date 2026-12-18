@@ -10,6 +10,7 @@ import {
 } from "@centfox/action-rpc";
 import type { SandboxShellGrant } from "@centfox/runtime-core/sandbox";
 import type { ForegroundCommandOperations } from "@centfox/runtime-tools";
+import { lowerChildProcessPriority } from "../../coding/host/process-tree.js";
 import { getSandboxShellGrant } from "../sandbox-permissions.js";
 import type { NodeSandboxEnvironment, NodeSandboxShell } from "./contracts.js";
 import { resolveGitGlobalConfig } from "./git-config.js";
@@ -227,6 +228,7 @@ export function createMacosSeatbeltCommandOperations(
 						env: buildSandboxEnv(cwd, tempRoot, env, centfoxShimDir, actionServer),
 						stdio: ["ignore", "pipe", "pipe"],
 					});
+					lowerChildProcessPriority(child.pid);
 					let timedOut = false;
 					let timeoutHandle: NodeJS.Timeout | undefined;
 					if (typeof timeout === "number" && timeout > 0) {
