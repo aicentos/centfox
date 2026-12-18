@@ -64,7 +64,8 @@ interface PluginServiceProviderDependencies {
 	installer: Pick<PluginServiceRuntimeInstaller, "getPlatform" | "install" | "resolve">;
 	fetchClient: (url: string, init?: RequestInit) => Promise<Response>;
 	spawnProcess: typeof spawnCrossPlatformCommand;
-	resolveHostNodeExecutable: () => string;
+	/** 等托管 Node 就绪（seed/下载）后返回可执行文件；冷启动时可能耗时。 */
+	resolveHostNodeExecutable: () => Promise<string>;
 	killProcess: typeof killTree;
 	allocatePort: typeof allocateLoopbackPort;
 	broadcast(channel: string, payload: unknown): void;
@@ -266,7 +267,7 @@ export class PluginServiceProviderService {
 				installer: new PluginServiceRuntimeInstaller(rootDirectory),
 				fetchClient: fetch,
 				spawnProcess: spawnCrossPlatformCommand,
-				resolveHostNodeExecutable: () => getRuntimeManager().getExecutable("node"),
+				resolveHostNodeExecutable: () => getRuntimeManager().ensureExecutable("node"),
 				killProcess: killTree,
 				allocatePort: allocateLoopbackPort,
 				broadcast,
@@ -715,7 +716,9 @@ export class PluginServiceProviderService {
 				),
 			};
 			const launchExecutable =
-				paths.runtimeKind === "host-node" ? this.dependencies.resolveHostNodeExecutable() : paths.executable;
+				paths.runtimeKind === "host-node" ? await this.dependencies.resolveHostNodeExecutable() : paths.executable;
+			// 等 Node seed/下载期间用户可能已停止服务，不要再把进程拉起来。
+			if (record.generation !== generation) return record.status;
 			const launchArgs = paths.runtimeKind === "host-node" ? [paths.entry ?? "", ...args] : args;
 			if (paths.runtimeKind === "host-node" && !paths.entry) throw new Error("Host-node service entry is missing");
 			const child = this.dependencies.spawnProcess(launchExecutable, launchArgs, {

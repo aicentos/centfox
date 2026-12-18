@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AsyncCommandResult, AsyncCommandRunner } from "./exec-async.js";
 import { ensureDirIfMissingSync, writeFileIfChanged, writeFileIfChangedSync } from "./fs-utils.js";
@@ -223,6 +223,31 @@ describe("RuntimeManager Windows warm-start and async detection", () => {
 			calls.filter((call) => call.command === pythonExe && call.args.join(" ") === "-m pip --version"),
 		).toHaveLength(1);
 		expect(readFileSync(pipCmd, "utf-8")).toContain(`"${pythonExe}" -m pip %*`);
+	});
+
+	it("ensureExecutable downloads the managed runtime when vendor seed cannot make it ready", async () => {
+		// 无 vendor（process.resourcesPath 下没有 vendor 目录）且未预置托管 node：
+		// 同步 getExecutable 会抛 not ready，ensureExecutable 应走下载兜底并合并并发调用。
+		let downloads = 0;
+		const manager = new RuntimeManager({
+			execCommand: async () => ({ status: 1, stdout: "", stderr: "" }),
+			git: createStubGitManager(),
+			downloadRuntime: async (type) => {
+				downloads += 1;
+				const exe = executablePathFor(type);
+				mkdirSync(dirname(exe), { recursive: true });
+				writeFileSync(exe, "node");
+				return true;
+			},
+		});
+		expect(() => manager.getExecutable("node")).toThrow("Managed node runtime is not ready");
+		const [first, second] = await Promise.all([manager.ensureExecutable("node"), manager.ensureExecutable("node")]);
+		expect(first).toBe(executablePathFor("node"));
+		expect(second).toBe(first);
+		expect(downloads).toBe(1);
+		// 就绪后再 ensure 不重复下载。
+		await expect(manager.ensureExecutable("node")).resolves.toBe(first);
+		expect(downloads).toBe(1);
 	});
 
 	it("runs node, python, and git detection concurrently during initialize() and redetect()", async () => {

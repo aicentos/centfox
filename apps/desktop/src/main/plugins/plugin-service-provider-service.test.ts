@@ -1,8 +1,12 @@
-import { ChildProcess } from "node:child_process";
+import { ChildProcess, type SpawnOptions } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PluginServiceProviderManifest, PluginServiceRuntimeKind } from "@centfox-org/plugin-sdk";
+import type {
+	PluginServiceArtifactPayload,
+	PluginServiceProviderManifest,
+	PluginServiceRuntimeKind,
+} from "@centfox-org/plugin-sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { InstalledPlugin } from "../../preload/api-types/plugins.js";
 import { PluginServiceProviderService } from "./plugin-service-provider-service.js";
@@ -76,9 +80,12 @@ async function fixture() {
 		runtimeKind: "managed-binary" as PluginServiceRuntimeKind,
 	});
 	const resolveRuntime = vi.fn(async () => paths());
-	const installRuntime = vi.fn(async () => paths());
+	const installRuntime = vi.fn(
+		async (_pluginId: string, _service: PluginServiceProviderManifest, _payloads: PluginServiceArtifactPayload[]) =>
+			paths(),
+	);
 	const children: ChildProcess[] = [];
-	const spawnProcess = vi.fn(() => {
+	const spawnProcess = vi.fn((_file: string, _args: readonly string[], _options: SpawnOptions) => {
 		const child = new ChildProcess();
 		children.push(child);
 		return child;
@@ -87,13 +94,14 @@ async function fixture() {
 		child.emit("exit", 0, null);
 	});
 	const fetchClient = vi.fn(async (_url: string, _init?: RequestInit) => new Response("{}", { status: 200 }));
+	const resolveHostNodeExecutable = vi.fn(async () => "C:/centfox/node.exe");
 	let port = 19000;
 	const service = new PluginServiceProviderService({
 		listPlugins: () => [plugin],
 		installer: { getPlatform: () => ({ tag: "win32-x64" }), install: installRuntime, resolve: resolveRuntime },
 		fetchClient,
 		spawnProcess,
-		resolveHostNodeExecutable: () => "C:/centfox/node.exe",
+		resolveHostNodeExecutable,
 		killProcess,
 		allocatePort: async () => ++port,
 		broadcast: vi.fn(),
@@ -108,6 +116,7 @@ async function fixture() {
 		spawnProcess,
 		children,
 		fetchClient,
+		resolveHostNodeExecutable,
 		killProcess,
 	};
 }
@@ -128,10 +137,10 @@ describe("PluginServiceProviderService", () => {
 			},
 		];
 		await f.service.start(f.plugin.id, "bridge");
-		const spawnOptions = f.spawnProcess.mock.calls[0]?.[2] as { env: Record<string, string> };
-		expect(spawnOptions.env.ASTRAVIA_SERVICE_PORT).toMatch(/^\d+$/);
-		expect(spawnOptions.env.ASTRAVIA_SERVICE_DATA_DIR).toBe(f.paths().dataDirectory);
-		expect(spawnOptions.env.CENTFOX_SERVICE_PORT).toBe(spawnOptions.env.ASTRAVIA_SERVICE_PORT);
+		const spawnEnv = f.spawnProcess.mock.calls[0]?.[2].env;
+		expect(spawnEnv?.ASTRAVIA_SERVICE_PORT).toMatch(/^\d+$/);
+		expect(spawnEnv?.ASTRAVIA_SERVICE_DATA_DIR).toBe(f.paths().dataDirectory);
+		expect(spawnEnv?.CENTFOX_SERVICE_PORT).toBe(spawnEnv?.ASTRAVIA_SERVICE_PORT);
 	});
 
 	it("installs the bundled payload from the plugin package without the plugin UI", async () => {
@@ -152,7 +161,7 @@ describe("PluginServiceProviderService", () => {
 		];
 		const status = await f.service.installBundledArtifacts(f.plugin.id, "bridge");
 		expect(status.installed).toBe(true);
-		const artifacts = f.installRuntime.mock.calls[0]?.[2] as Array<{ destination: string; data: string }>;
+		const artifacts = f.installRuntime.mock.calls[0]?.[2] ?? [];
 		expect(artifacts).toHaveLength(1);
 		expect(artifacts[0]?.destination).toBe("config.tpl");
 		expect(Buffer.from(artifacts[0]?.data ?? "", "base64").toString("utf8")).toContain("CENTFOX_SERVICE_PORT");
@@ -311,7 +320,19 @@ describe("PluginServiceProviderService", () => {
 			runtimeKind: "host-node",
 			entry: join(f.paths().runtimeDirectory, "service", "main.mjs"),
 		}));
-		await f.service.start(f.plugin.id, "bridge");
+		// 冷启动时托管 Node 还在 seed/下载：start 必须等它就绪，而不是同步抛 not ready。
+		let releaseNode!: () => void;
+		f.resolveHostNodeExecutable.mockImplementationOnce(async () => {
+			await new Promise<void>((resolve) => {
+				releaseNode = resolve;
+			});
+			return "C:/centfox/node.exe";
+		});
+		const starting = f.service.start(f.plugin.id, "bridge");
+		await vi.waitFor(() => expect(f.resolveHostNodeExecutable).toHaveBeenCalled());
+		expect(f.spawnProcess).not.toHaveBeenCalled();
+		releaseNode();
+		await starting;
 		expect(f.spawnProcess).toHaveBeenCalledWith(
 			"C:/centfox/node.exe",
 			expect.arrayContaining([join(f.paths().runtimeDirectory, "service", "main.mjs")]),

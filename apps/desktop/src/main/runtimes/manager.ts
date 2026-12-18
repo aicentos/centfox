@@ -111,16 +111,22 @@ function parseVersion(raw: string): string | undefined {
 export interface RuntimeManagerOptions {
 	execCommand?: AsyncCommandRunner;
 	git?: GitToolManager;
+	/** 测试注入点：替代真实下载兜底（vendor 缺失时由 ensureExecutable 调用）。 */
+	downloadRuntime?: (type: RuntimeType) => Promise<boolean>;
 }
 
 export class RuntimeManager {
 	private data: RuntimeRegistryData = emptyRegistry();
 	private readonly git: GitToolManager;
 	private readonly execCommand: AsyncCommandRunner;
+	private readonly downloadRuntimeOverride?: (type: RuntimeType) => Promise<boolean>;
+	private initializePromise: Promise<void> | null = null;
+	private readonly ensureExecutablePromises = new Map<RuntimeType, Promise<string>>();
 
 	constructor(options: RuntimeManagerOptions = {}) {
 		this.execCommand = options.execCommand ?? execCommandAsync;
 		this.git = options.git ?? new GitToolManager();
+		this.downloadRuntimeOverride = options.downloadRuntime;
 	}
 
 	private loadRegistry(): void {
@@ -289,6 +295,50 @@ export class RuntimeManager {
 	getExecutable(type: RuntimeType): string {
 		if (!this.isReady(type)) throw new Error(`Managed ${type} runtime is not ready`);
 		return executablePathFor(type);
+	}
+
+	/**
+	 * 等托管运行时真正就绪后返回可执行文件：先等启动期 vendor seed
+	 * （initialize 与首帧后的延迟初始化并发时只跑一份），vendor 缺失或
+	 * seed 失败时走下载兜底，而不是让调用方立刻拿到 not ready。
+	 *
+	 * 背景：host-node 插件服务（open-ai-canvas）在启动 ensure 时同步取
+	 * node，冷启动 seed 还没完成、或安装包里没有 vendor 时直接抛
+	 * `Managed node runtime is not ready`，服务永远起不来且无人重试。
+	 * 同一运行时的并发 ensure 合并为一次 seed/下载。
+	 */
+	ensureExecutable(type: RuntimeType): Promise<string> {
+		if (this.isReady(type)) return Promise.resolve(executablePathFor(type));
+		const current = this.ensureExecutablePromises.get(type);
+		if (current) return current;
+		let operation: Promise<string>;
+		operation = this.performEnsureExecutable(type).finally(() => {
+			if (this.ensureExecutablePromises.get(type) === operation) {
+				this.ensureExecutablePromises.delete(type);
+			}
+		});
+		this.ensureExecutablePromises.set(type, operation);
+		return operation;
+	}
+
+	private async performEnsureExecutable(type: RuntimeType): Promise<string> {
+		await this.initialize();
+		if (!this.isReady(type)) {
+			log.info(`${type} not ready after vendor seed; downloading managed runtime on demand`);
+			try {
+				await (this.downloadRuntimeOverride ? this.downloadRuntimeOverride(type) : this.download(type));
+			} catch (err) {
+				log.warn(`download ${type} on demand failed`, err);
+			}
+			if (this.isReady(type)) {
+				this.recordManaged(type);
+				await this.ensureNpm(type);
+				await this.ensurePip(type);
+				this.saveRegistry();
+				this.applyEnv();
+			}
+		}
+		return this.getExecutable(type);
 	}
 
 	private npmConfigPath(): string {
@@ -640,8 +690,9 @@ export class RuntimeManager {
 
 	private async ensureManagedRuntime(type: RuntimeType): Promise<void> {
 		try {
-			// 启动只走零网络的 vendor 归档解压;下载是面板触发的次要路径(见 reinstall),
-			// 不在启动阻塞,避免无内置 vendor 的开发态/异常环境卡在 180s 超时。
+			// 启动只走零网络的 vendor 归档解压;下载走面板 reinstall 或
+			// ensureExecutable 按需触发,不在启动阻塞,避免无内置 vendor 的
+			// 开发态/异常环境卡在下载超时。
 			if (!this.isReady(type)) {
 				await this.seedFromVendor(type);
 			}
@@ -651,7 +702,7 @@ export class RuntimeManager {
 				await this.ensurePip(type);
 			} else {
 				delete this.data.binaries[type];
-				log.warn(`${type} not ready (vendor absent); deferring to panel-driven download`);
+				log.warn(`${type} not ready (vendor absent); deferring to on-demand download`);
 			}
 		} catch (err) {
 			log.error(`ensure ${type} failed`, err);
@@ -666,14 +717,26 @@ export class RuntimeManager {
 		}
 	}
 
-	/** 探测系统 + 首启 seed(失败回退下载)。不抛错:任一运行时失败不阻断启动。 */
-	async initialize(): Promise<void> {
-		this.loadRegistry();
-		await Promise.all([
-			...RUNTIME_TYPES.flatMap((type) => [this.detectSystemSafe(type), this.ensureManagedRuntime(type)]),
-			this.detectGitSafe(),
-		]);
-		this.saveRegistry();
+	/**
+	 * 探测系统 + 首启 seed。不抛错:任一运行时失败不阻断启动。
+	 * 并发调用合并为同一份（启动延迟初始化与 ensureExecutable 可能同时触发），
+	 * 完成后再调用仍会重新探测/修复 shim。
+	 */
+	initialize(): Promise<void> {
+		if (this.initializePromise) return this.initializePromise;
+		let operation: Promise<void>;
+		operation = (async () => {
+			this.loadRegistry();
+			await Promise.all([
+				...RUNTIME_TYPES.flatMap((type) => [this.detectSystemSafe(type), this.ensureManagedRuntime(type)]),
+				this.detectGitSafe(),
+			]);
+			this.saveRegistry();
+		})().finally(() => {
+			if (this.initializePromise === operation) this.initializePromise = null;
+		});
+		this.initializePromise = operation;
+		return operation;
 	}
 
 	/**
