@@ -542,12 +542,13 @@ describe("Team delegation message-to-UI flow", () => {
 
 		await waitFor(() => expect(screen.getByText(finalText)).toBeTruthy());
 		expect(assistantRows()).toHaveLength(1);
+		const completedCollapsedSignature = visibleConversationSignature();
 		expandFoldedProcess();
 		expect(screen.getAllByText("委派架构设计")).toHaveLength(1);
 		expect(screen.getAllByTestId("team-member-reply-card")).toHaveLength(1);
 		expect(within(screen.getByTestId("team-member-reply-card")).getByText("已完成")).toBeTruthy();
 
-		const completedSignature = visibleConversationSignature();
+		const completedExpandedSignature = visibleConversationSignature();
 		const reopenedSnapshot: DesktopTeamSessionSnapshot = {
 			...finalSnapshot,
 			display: {
@@ -588,7 +589,9 @@ describe("Team delegation message-to-UI flow", () => {
 		expandFoldedProcess();
 		// Compare the two timelines in the same fold state.
 
-		expect(visibleConversationSignature()).toEqual(completedSignature);
+		expect(visibleConversationSignature()).toEqual(completedCollapsedSignature);
+		fireEvent.click(screen.getByRole("button", { expanded: false }));
+		expect(visibleConversationSignature()).toEqual(completedExpandedSignature);
 		expect(screen.queryByText("正在探索实现路径")).toBeNull();
 		expect(screen.getAllByTestId("team-member-reply-card")).toHaveLength(1);
 	});
