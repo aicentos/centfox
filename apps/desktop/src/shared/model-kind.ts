@@ -129,7 +129,7 @@ function classifyById(id: string): ModelKind {
 	return "chat";
 }
 
-/** 缺省（手搓配置、旧数据）视为对话模型。 */
-export function isChatModelKind(kind: ModelKind | undefined): boolean {
+/** 缺省（手搓配置、旧数据）视为对话模型。类型谓词让 else 分支能收窄出非对话类型。 */
+export function isChatModelKind(kind: ModelKind | undefined): kind is "chat" | undefined {
 	return kind === undefined || kind === "chat";
 }
