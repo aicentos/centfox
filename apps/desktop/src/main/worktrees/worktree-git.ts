@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, realpathSync } from "node:fs";
-import { appendFile, copyFile, mkdir, readFile, stat, utimes } from "node:fs/promises";
+import { appendFile, copyFile, mkdir, readFile, realpath, stat, utimes } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { NESTED_WORKTREES_DIR } from "../../shared/worktrees-ipc.js";
 import { isInside, parseWorktreeList, repoDirName, type WorktreeEntry } from "./worktree-model.js";
@@ -155,13 +155,17 @@ export interface Checkout {
 	bareRepo: string | null;
 }
 
-export async function locate(projectCwd: string): Promise<Checkout | null> {
-	if (!existsSync(projectCwd)) return null;
-	const realProject = real(projectCwd);
+export async function locate(projectCwd: string, options?: { prune?: boolean }): Promise<Checkout | null> {
+	let realProject: string;
+	try {
+		realProject = await realpath(projectCwd);
+	} catch {
+		return null;
+	}
 	const top = await git(realProject, ["rev-parse", "--show-toplevel"]);
 	if (top.code !== 0) return null;
 	const toplevel = resolve(top.stdout.trim());
-	await git(toplevel, ["worktree", "prune"]);
+	if (options?.prune !== false) await git(toplevel, ["worktree", "prune"]);
 	const list = await git(toplevel, ["worktree", "list", "--porcelain"]);
 	if (list.code !== 0) return null;
 	const listed = parseWorktreeList(list.stdout);

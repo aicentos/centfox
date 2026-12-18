@@ -43,6 +43,7 @@ import {
 } from "@shared/store/atoms";
 import { setQueueForSessionAtom, setQueuePausedAtom } from "@shared/store/message-queue-atoms";
 import { forgetRemovedSessionReferences } from "@shared/store/session-reference-cleanup";
+import { assignSpace, spacesAtom } from "@shared/store/spaces";
 import { dismissToast, showToast } from "@shared/store/toast-atoms";
 import { useNavigate } from "@tanstack/react-router";
 import { getDefaultStore, useAtomValue, useSetAtom } from "jotai";
@@ -410,6 +411,50 @@ export function useSessionOpener(): SessionOpenerController {
 						});
 					}, REMOTE_SESSION_LOADING_NOTICE_DELAY_MS)
 				: undefined;
+			let resolvedWorktreePath = options?.worktreePath;
+			if (!resolvedWorktreePath && options?.prepareWorktree) {
+				const updatePendingStatus = (statusLabel: string | null): void => {
+					if (myOpenToken !== getOpenSessionToken()) return;
+					setPendingSessionCreation((current) =>
+						current?.interactionId === (interactionId ?? "")
+							? {
+									cwd: current.cwd,
+									interactionId: current.interactionId,
+									...(statusLabel ? { statusLabel } : {}),
+								}
+							: current,
+					);
+				};
+				let prepared: string | null | undefined;
+				try {
+					prepared = await options.prepareWorktree(updatePendingStatus);
+				} catch (error) {
+					console.error("[useSessionOpener] prepareWorktree failed:", error);
+					prepared = null;
+				}
+				if (myOpenToken !== getOpenSessionToken()) {
+					finishCancelledOpen();
+					return;
+				}
+				if (prepared === null) {
+					clearOwnPendingTransition();
+					try {
+						options?.onCreateError?.(new Error("Worktree preparation cancelled"));
+					} catch (restoreError) {
+						console.error("[useSessionOpener] staged input restore failed:", restoreError);
+					}
+					if (navigateBeforeCreate) {
+						void navigate({
+							to: "/new-session/$cwd",
+							params: { cwd: encodeURIComponent(cwd) },
+						});
+					}
+					return;
+				}
+				resolvedWorktreePath = prepared;
+				updatePendingStatus(null);
+			}
+			let createResult: Awaited<ReturnType<typeof window.vetta.session.create>>;
 			try {
 				perfSendMark("session-create-start", interactionId);
 				markSessionSwitch("session-create-start");
@@ -420,7 +465,7 @@ export function useSessionOpener(): SessionOpenerController {
 						executionMode,
 						scenario,
 						...(options?.agentProfileId ? { agentProfileId: options.agentProfileId } : {}),
-						...(options?.worktreePath ? { worktreePath: options.worktreePath } : {}),
+						...(resolvedWorktreePath ? { worktreePath: resolvedWorktreePath } : {}),
 					},
 					sessionKind,
 					interactionId ? { interactionId } : undefined,
@@ -536,7 +581,15 @@ export function useSessionOpener(): SessionOpenerController {
 			// 这里以 main 返回的 effective cwd 为准，保证 FilesPanel/调试 cwd 都指向子目录。
 			const effectiveCwd = createResult.cwd ?? cwd;
 			// worktree 会话（ADR-0172）跑在 worktree 里，侧边栏仍列在项目下：乐观行、改名、刷新列表都按项目找。
-			if (options?.worktreePath) rememberWorktreeSessionProject(effectiveCwd, cwd);
+			if (resolvedWorktreePath) rememberWorktreeSessionProject(effectiveCwd, cwd);
+			const spaceId = options?.newConversationSpace;
+			const assignNewConversation = (path: string): void => {
+				if (isExistingSessionOpen || !spaceId || !path) return;
+				getDefaultStore().set(spacesAtom, (state) =>
+					assignSpace(state, { kind: "conversation", key: path }, spaceId),
+				);
+			};
+			assignNewConversation(canonicalSessionPath);
 
 			// 拿到 sessionId 就立即写 activeSession；默认再 navigate 到 ChatView。
 			// main 返回 Runtime 实际持有的 canonical sessionPath；历史会话导入时它不同于

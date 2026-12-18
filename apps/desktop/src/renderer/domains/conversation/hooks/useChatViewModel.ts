@@ -222,7 +222,9 @@ export function useChatViewModel(): ChatViewModelResult {
 			exportTitle: sessionTitle ?? t("chatView.defaultSessionTitle"),
 			header,
 			isStreaming,
-			pendingLabel: pendingSessionCreation ? t("messageList.assistantMessage.creatingSession") : undefined,
+			pendingLabel: pendingSessionCreation
+				? (pendingSessionCreation.statusLabel ?? t("messageList.assistantMessage.creatingSession"))
+				: undefined,
 			rootClassName: surface?.rootClassName,
 			runningCommands,
 			// pending path is the visual identity. It avoids old -> null -> target

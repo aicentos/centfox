@@ -18,10 +18,14 @@ interface NewSessionSendOptions {
 	 */
 	readonly prepareCwd?: () => Promise<string | null>;
 	/**
-	 * 目标 cwd 确定后、建会话前的一步：返回会话要运行的 worktree（ADR-0172）。
+	 * 建会话前的 worktree 准备（ADR-0172）：交给 openSession 在导航并首帧绘制后执行，
+	 * 避免 git worktree add 与 setup 命令阻塞新会话页跳转。
 	 * undefined 表示照旧在项目目录运行，null 表示放弃本次发送。
 	 */
-	readonly prepareWorktree?: (cwd: string) => Promise<string | null | undefined>;
+	readonly prepareWorktree?: (
+		cwd: string,
+		onProgress?: (label: string | null) => void,
+	) => Promise<string | null | undefined>;
 	readonly openSession: (
 		cwd: string,
 		sessionPath?: string,
@@ -53,33 +57,53 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 				// 准备阶段也在闸门内：连点两下发送不会创建出两个项目。
 				const targetCwd = prepareCwd ? await prepareCwd() : cwd;
 				if (!targetCwd) return;
-				const worktreePath = prepareWorktree ? await prepareWorktree(targetCwd) : undefined;
-				if (worktreePath === null) return;
 				const stagedInput = stageNewSessionSend(overrideText, interactionId);
 				if (!stagedInput) return;
-				getDefaultStore().set(pendingSessionSendAtom, {
-					messageId: stagedInput.optimisticMessage.id,
-					interactionId,
-				});
+				const messageId = stagedInput.optimisticMessage.id;
+				const releasePending = (): void => {
+					const store = getDefaultStore();
+					if (store.get(pendingSessionSendAtom)?.messageId === messageId) store.set(pendingSessionSendAtom, null);
+				};
+				let settled = false;
+				getDefaultStore().set(pendingSessionSendAtom, { messageId, interactionId });
 				// 发送意图确认后立即建立 assistant 草稿，头像/名称与暂停按钮同帧出现；
-				// 后续 session.create、订阅和 prompt 只负责让该草稿进入正式流式生命周期。
+				// 后续 worktree 准备、session.create、订阅和 prompt 只负责让该草稿进入正式流式生命周期。
 				dispatchConversationFeed({ type: "turn.pending", startedAt: Date.now() });
-				await openSession(targetCwd, undefined, executionMode, {
-					interactionId,
-					...(agentProfileId ? { agentProfileId } : {}),
-					...(worktreePath ? { worktreePath } : {}),
-					navigateBeforeCreate: true,
-					preserveMessagesBeforeCreate: true,
-					onCreateError: () => {
-						getDefaultStore().set(pendingSessionSendAtom, null);
+				try {
+					await openSession(targetCwd, undefined, executionMode, {
+						interactionId,
+						...(agentProfileId ? { agentProfileId } : {}),
+						...(prepareWorktree
+							? { prepareWorktree: (onProgress) => prepareWorktree(targetCwd, onProgress) }
+							: {}),
+						navigateBeforeCreate: true,
+						preserveMessagesBeforeCreate: true,
+						onCreateError: () => {
+							settled = true;
+							releasePending();
+							restoreStagedNewSessionSend(stagedInput);
+						},
+						onPromptReady: async () => {
+							settled = true;
+							await sendMessage(undefined, {
+								interactionId,
+								stagedInput,
+								stagedInputOrigin: "new-session",
+							})
+								.catch((error: unknown) => {
+									console.error("[useNewSessionSend] prompt-ready send failed", error);
+								})
+								.finally(releasePending);
+						},
+					});
+				} finally {
+					// 打开被后来的切换取代（或水合失败）时 openSession 静默返回，首条消息从未派发：
+					// 释放忙碌态，并把消息退回新会话草稿（已离开则留作可恢复项）。
+					if (!settled) {
+						releasePending();
 						restoreStagedNewSessionSend(stagedInput);
-					},
-					onPromptReady: async () => {
-						await sendMessage(undefined, { interactionId, stagedInput }).catch((error: unknown) => {
-							console.error("[useNewSessionSend] prompt-ready send failed", error);
-						});
-					},
-				});
+					}
+				}
 			} finally {
 				sendingRef.current = false;
 			}
@@ -97,14 +121,12 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 			try {
 				const targetCwd = prepareCwd ? await prepareCwd() : cwd;
 				if (!targetCwd) return null;
-				const worktreePath = prepareWorktree ? await prepareWorktree(targetCwd) : undefined;
-				if (worktreePath === null) return null;
 				let startPromise: ReturnType<StartNewSessionGoal> | undefined;
 				await openSession(targetCwd, undefined, executionMode, {
 					interactionId,
 					...(modelKey ? { initialGoalModelKey: modelKey } : {}),
 					...(agentProfileId ? { agentProfileId } : {}),
-					...(worktreePath ? { worktreePath } : {}),
+					...(prepareWorktree ? { prepareWorktree: (onProgress) => prepareWorktree(targetCwd, onProgress) } : {}),
 					navigateBeforeCreate: true,
 					onPromptReady: (sessionId) => {
 						startPromise = (async () => {

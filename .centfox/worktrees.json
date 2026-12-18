@@ -5,5 +5,8 @@
 		"apps/desktop/.env.production",
 		"apps/desktop/.env.test"
 	],
-	"setup": ["bun install", "bun run build", "bunx turbo run build --filter=@centfox/cli-host"]
+	"setup": [
+		"bun install",
+		"bunx turbo run build --filter='./packages/*' --filter=@centfox-org/plugin-cli --filter=@centfox-org/plugin-vite --filter=@centfox/cli-host && bun run build:preset:prebuilt"
+	]
 }
