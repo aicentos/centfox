@@ -32,6 +32,9 @@ vi.mock("react-i18next", () => ({
 				"chat.memberActivity.failed": "处理失败",
 				"chat.memberActivity.cancelled": "已取消",
 				"chat.memberActivity.completed": "已完成",
+				"messageList.assistantFoldTip.work.expandZero": "展开过程",
+				"messageList.assistantFoldTip.work.collapseZero": "收起过程",
+				"messageList.assistantFoldTip.done": "完成",
 			};
 			if (key === "chat.delegation") return `${values?.from} -> ${values?.to}`;
 			if (key === "chat.memberActivity.openSession") return `打开 ${values?.name} 的成员会话`;
@@ -542,13 +545,12 @@ describe("Team delegation message-to-UI flow", () => {
 
 		await waitFor(() => expect(screen.getByText(finalText)).toBeTruthy());
 		expect(assistantRows()).toHaveLength(1);
-		const completedCollapsedSignature = visibleConversationSignature();
-		expandFoldedProcess();
+
+		const completedSignature = visibleConversationSignature();
+		fireEvent.click(screen.getByRole("button", { name: "展开过程" }));
 		expect(screen.getAllByText("委派架构设计")).toHaveLength(1);
 		expect(screen.getAllByTestId("team-member-reply-card")).toHaveLength(1);
 		expect(within(screen.getByTestId("team-member-reply-card")).getByText("已完成")).toBeTruthy();
-
-		const completedExpandedSignature = visibleConversationSignature();
 		const reopenedSnapshot: DesktopTeamSessionSnapshot = {
 			...finalSnapshot,
 			display: {
@@ -586,13 +588,10 @@ describe("Team delegation message-to-UI flow", () => {
 		view.unmount();
 		render(<TeamFlow />);
 		await waitFor(() => expect(screen.getByText(finalText)).toBeTruthy());
-		expandFoldedProcess();
-		// Compare the two timelines in the same fold state.
 
-		expect(visibleConversationSignature()).toEqual(completedCollapsedSignature);
-		fireEvent.click(screen.getByRole("button", { expanded: false }));
-		expect(visibleConversationSignature()).toEqual(completedExpandedSignature);
+		expect(visibleConversationSignature()).toEqual(completedSignature);
 		expect(screen.queryByText("正在探索实现路径")).toBeNull();
+		fireEvent.click(screen.getByRole("button", { name: "展开过程" }));
 		expect(screen.getAllByTestId("team-member-reply-card")).toHaveLength(1);
 	});
 
