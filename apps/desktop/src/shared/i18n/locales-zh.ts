@@ -5,6 +5,7 @@ import zhAutomation from "./locales/zh/automation.json";
 import zhBatchTasks from "./locales/zh/batch-tasks.json";
 import zhChat from "./locales/zh/chat.json";
 import zhCommon from "./locales/zh/common.json";
+import zhContentStudio from "./locales/zh/content-studio.json";
 import zhMain from "./locales/zh/main.json";
 import zhMessage from "./locales/zh/message.json";
 import zhPet from "./locales/zh/pet.json";
@@ -22,6 +23,7 @@ export const zhResources = {
 	message: zhMessage,
 	skills: zhSkills,
 	aicentos: zhAicentos,
+	"content-studio": zhContentStudio,
 	abilities: zhAbilities,
 	"batch-tasks": zhBatchTasks,
 	automation: zhAutomation,

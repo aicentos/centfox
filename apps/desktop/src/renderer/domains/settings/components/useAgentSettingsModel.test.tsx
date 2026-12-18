@@ -8,7 +8,7 @@ import { useAgentSettingsModel } from "./useAgentSettingsModel";
 initI18n();
 
 /** 假配置存储：set 合并进 saved，断言最终落盘的内容。 */
-function installVetta(config: Record<string, unknown>) {
+function installCentfox(config: Record<string, unknown>) {
 	const saved: Record<string, unknown> = {};
 	const set = async (patch: Record<string, unknown>) => {
 		Object.assign(saved, patch);
@@ -29,7 +29,7 @@ function installVetta(config: Record<string, unknown>) {
 
 describe("在输入框中引用 MCP", () => {
 	it("缺省关闭，打开后写入顶层 inputMcpReferences 而不是 experimental", async () => {
-		const { saved } = installVetta({});
+		const { saved } = installCentfox({});
 		const { result } = renderHook(() => useAgentSettingsModel());
 		await waitFor(() => expect(result.current.labels.inputMcpReferences).toBeTruthy());
 		expect(result.current.inputMcpReferencesEnabled).toBe(false);
@@ -41,7 +41,7 @@ describe("在输入框中引用 MCP", () => {
 	});
 
 	it("读出已保存的开启状态", async () => {
-		installVetta({ inputMcpReferences: true });
+		installCentfox({ inputMcpReferences: true });
 		const { result } = renderHook(() => useAgentSettingsModel());
 		await waitFor(() => expect(result.current.inputMcpReferencesEnabled).toBe(true));
 	});
@@ -49,7 +49,7 @@ describe("在输入框中引用 MCP", () => {
 
 describe("按需加载工具", () => {
 	it("缺省开启；关掉后把 experimental.deferredTools 写进配置", async () => {
-		const { saved } = installVetta({});
+		const { saved } = installCentfox({});
 		const { result } = renderHook(() => useAgentSettingsModel());
 		await waitFor(() => expect(result.current.labels.deferredTools).toBeTruthy());
 		expect(result.current.deferredToolsEnabled).toBe(true);
@@ -61,12 +61,12 @@ describe("按需加载工具", () => {
 	});
 
 	it("读出已保存的关闭状态（只认 false，缺省与 true 都算开）", async () => {
-		installVetta({ experimental: { deferredTools: false } });
+		installCentfox({ experimental: { deferredTools: false } });
 		const { result, unmount } = renderHook(() => useAgentSettingsModel());
 		await waitFor(() => expect(result.current.deferredToolsEnabled).toBe(false));
 		unmount();
 
-		installVetta({ experimental: { agentSkills: true } });
+		installCentfox({ experimental: { agentSkills: true } });
 		const second = renderHook(() => useAgentSettingsModel());
 		await waitFor(() => expect(second.result.current.labels.deferredTools).toBeTruthy());
 		expect(second.result.current.deferredToolsEnabled).toBe(true);

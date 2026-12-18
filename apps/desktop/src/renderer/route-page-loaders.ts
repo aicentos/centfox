@@ -39,6 +39,10 @@ export const loadCanvasPage = async () => ({
 	default: (await import("./domains/canvas/components/CanvasPage")).CanvasPage,
 });
 
+export const loadContentStudioPage = async () => ({
+	default: (await import("./domains/content-studio/components/ContentStudioPage")).ContentStudioPage,
+});
+
 export const loadPluginWorkspaceViewRoute = async () => ({
 	default: (await import("./domains/plugins/components/PluginWorkspaceViewRoute")).PluginWorkspaceViewRoute,
 });

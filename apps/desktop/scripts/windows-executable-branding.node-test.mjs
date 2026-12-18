@@ -6,7 +6,7 @@ import test from "node:test";
 import { Data, NtExecutable, NtExecutableResource, Resource } from "resedit";
 import { verifyWindowsLayoutBranding } from "./windows-executable-branding.mjs";
 
-const vettaIconPath = join(import.meta.dirname, "..", "build", "icon.ico");
+const centfoxIconPath = join(import.meta.dirname, "..", "build", "icon.ico");
 const otherIconPath = join(import.meta.dirname, "..", "build", "tray", "win", "tray-dark-taskbar.ico");
 
 async function writeExecutable(path, { productName, iconPath }) {
@@ -28,11 +28,11 @@ test("Windows layout branding rejects an unbranded application behind a branded 
 	const applicationPath = join(root, "versions", "1.2.3", "Centfox.exe");
 	try {
 		await mkdir(join(root, "versions", "1.2.3"), { recursive: true });
-		await writeExecutable(launcherPath, { productName: "Centfox", iconPath: vettaIconPath });
-		await writeExecutable(applicationPath, { productName: "Centfox", iconPath: vettaIconPath });
+		await writeExecutable(launcherPath, { productName: "Centfox", iconPath: centfoxIconPath });
+		await writeExecutable(applicationPath, { productName: "Centfox", iconPath: centfoxIconPath });
 		await verifyWindowsLayoutBranding(root, "1.2.3");
 
-		await writeExecutable(applicationPath, { productName: "Electron", iconPath: vettaIconPath });
+		await writeExecutable(applicationPath, { productName: "Electron", iconPath: centfoxIconPath });
 		await assert.rejects(() => verifyWindowsLayoutBranding(root, "1.2.3"), /has product name Electron/);
 
 		await writeExecutable(applicationPath, { productName: "Centfox", iconPath: otherIconPath });

@@ -5,6 +5,7 @@ import enAutomation from "./locales/en/automation.json";
 import enBatchTasks from "./locales/en/batch-tasks.json";
 import enChat from "./locales/en/chat.json";
 import enCommon from "./locales/en/common.json";
+import enContentStudio from "./locales/en/content-studio.json";
 import enMain from "./locales/en/main.json";
 import enMessage from "./locales/en/message.json";
 import enPet from "./locales/en/pet.json";
@@ -22,6 +23,7 @@ export const enResources = {
 	message: enMessage,
 	skills: enSkills,
 	aicentos: enAicentos,
+	"content-studio": enContentStudio,
 	abilities: enAbilities,
 	"batch-tasks": enBatchTasks,
 	automation: enAutomation,

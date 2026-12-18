@@ -202,7 +202,7 @@ export function createWindowsSandboxCommandOperations(
 		exec: (command, cwd, { onData, signal, timeout, env }) =>
 			new Promise<{ exitCode: number | null }>((resolve, reject) => {
 				void (async () => {
-					const tempRoot = await mkdtemp(join(tmpdir(), "astravia-windows-sandbox-"));
+					const tempRoot = await mkdtemp(join(tmpdir(), "centfox-windows-sandbox-"));
 					const directories = new Set([join(tempRoot, "home"), ...Object.values(writableEnv(tempRoot))]);
 					directories.delete(tempRoot);
 					await Promise.all(Array.from(directories, (path) => mkdir(path, { recursive: true })));

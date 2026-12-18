@@ -32,6 +32,7 @@ export type SidebarLabelKey =
 	| "sidebar.nav.agents"
 	| "sidebar.nav.aicentos"
 	| "sidebar.nav.canvas"
+	| "sidebar.nav.contentStudio"
 	| "sidebar.nav.plugins"
 	| "sidebar.nav.modelSettings"
 	| "sidebar.nav.agentSettings"
@@ -97,7 +98,8 @@ export interface SidebarNavItem {
 		| "/plugins"
 		| "/agents"
 		| "/aicentos"
-		| "/canvas";
+		| "/canvas"
+		| "/content-studio";
 	/** 直达设置页某个 tab（`/settings/$tab`）；与 `path` 互斥。 */
 	readonly settingsTab?: string;
 	readonly title?: string;

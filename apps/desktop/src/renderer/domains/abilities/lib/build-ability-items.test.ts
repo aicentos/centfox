@@ -96,13 +96,13 @@ const trPlugin: PluginTextResolver = (_pluginId, raw, catalog) => {
 
 function installedPlugin(overrides?: Partial<InstalledPlugin>): InstalledPlugin {
 	return {
-		id: "cowart-vetta",
+		id: "cowart-centfox",
 		name: "%plugin.name%",
 		description: "%plugin.description%",
 		version: "0.1.7",
 		activeVersion: "0.1.7",
 		pluginApiVersion: "^2.0.0",
-		entryUrl: "vetta-plugin://cowart-vetta/mf-manifest.json",
+		entryUrl: "centfox-plugin://cowart-centfox/mf-manifest.json",
 		moduleFederation: { remoteName: "cowart_vetta", expose: "./plugin" },
 		styleUrls: [],
 		permissions: [],
@@ -237,13 +237,13 @@ describe("buildSkillAbilities", () => {
 				localSkills: [
 					{ name: "internal", description: "Internal", source: "plugin", type: "skill" },
 					{
-						name: "vetta-ui-design",
+						name: "centfox-ui-design",
 						description: "Internal description",
 						source: "plugin",
 						type: "skill",
 						presentation: {
 							defaultVisibility: "visible",
-							displayName: "Vetta 设计",
+							displayName: "Centfox 设计",
 							displayDescription: "设计产品界面",
 						},
 					},
@@ -253,8 +253,8 @@ describe("buildSkillAbilities", () => {
 
 		expect(items).toHaveLength(1);
 		expect(items[0]).toMatchObject({
-			slug: "vetta-ui-design",
-			title: "Vetta 设计",
+			slug: "centfox-ui-design",
+			title: "Centfox 设计",
 			description: "设计产品界面",
 		});
 	});
@@ -285,23 +285,23 @@ describe("buildSkillAbilities", () => {
 						description: "",
 						source: "builtin",
 						type: "skill",
-						icon: "vetta-file://local/system-skills/create-skill/assets/icon.svg",
+						icon: "centfox-file://local/system-skills/create-skill/assets/icon.svg",
 					},
 				],
 			}),
 		);
 
-		expect(item?.icon).toBe("vetta-file://local/system-skills/create-skill/assets/icon.svg");
+		expect(item?.icon).toBe("centfox-file://local/system-skills/create-skill/assets/icon.svg");
 	});
 
 	it("uses host plugin icon for plugin-contributed skills", () => {
-		const pluginIcon = "vetta-plugin://vetta-ui-design/versions/0.1.0/icon.png?v=0.1.0";
+		const pluginIcon = "centfox-plugin://centfox-ui-design/versions/0.1.0/icon.png?v=0.1.0";
 		const items = buildSkillAbilities(
 			[],
 			createState({
 				localSkills: [
 					{
-						name: "vetta-ui-design",
+						name: "centfox-ui-design",
 						description: "",
 						source: "plugin",
 						type: "skill",

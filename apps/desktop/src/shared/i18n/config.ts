@@ -40,6 +40,7 @@ export const NAMESPACES = [
 	"automation",
 	"agent-teams",
 	"aicentos",
+	"content-studio",
 ] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 

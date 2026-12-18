@@ -7,6 +7,7 @@ import type automation from "@/shared/i18n/locales/zh/automation.json";
 import type batchTasks from "@/shared/i18n/locales/zh/batch-tasks.json";
 import type chat from "@/shared/i18n/locales/zh/chat.json";
 import type common from "@/shared/i18n/locales/zh/common.json";
+import type contentStudio from "@/shared/i18n/locales/zh/content-studio.json";
 import type main from "@/shared/i18n/locales/zh/main.json";
 import type message from "@/shared/i18n/locales/zh/message.json";
 import type pet from "@/shared/i18n/locales/zh/pet.json";
@@ -31,6 +32,7 @@ declare module "i18next" {
 			automation: typeof automation;
 			"agent-teams": typeof agentTeams;
 			aicentos: typeof aicentos;
+			"content-studio": typeof contentStudio;
 		};
 	}
 }

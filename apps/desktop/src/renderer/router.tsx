@@ -10,6 +10,7 @@ import {
 	loadAutomationPage,
 	loadBatchTasksPage,
 	loadChatPage,
+	loadContentStudioPage,
 	loadKnowledgeBasePage,
 	loadNewSessionPage,
 	loadPluginWorkspaceViewRoute,
@@ -43,6 +44,7 @@ const ProjectDetailPage = lazyRoutePage(async () => ({
 	default: (await import("./domains/project/components/ProjectDetailPage")).ProjectDetailPage,
 }));
 const KnowledgeBasePage = lazyRoutePage(loadKnowledgeBasePage);
+const ContentStudioPage = lazyRoutePage(loadContentStudioPage);
 const KnowledgeBaseListPage = lazyRoutePage(async () => ({
 	default: (await import("./domains/knowledge-base/components/KnowledgeBaseListPage")).KnowledgeBaseListPage,
 }));
@@ -216,6 +218,13 @@ const canvasRoute = createRoute({
 	pendingComponent: NoPendingComponent,
 });
 
+const contentStudioRoute = createRoute({
+	getParentRoute: () => rootRoute,
+	path: "/content-studio",
+	component: ContentStudioPage,
+	pendingComponent: NoPendingComponent,
+});
+
 const knowledgeListRoute = createRoute({
 	getParentRoute: () => rootRoute,
 	path: "/knowledge/all",
@@ -309,6 +318,7 @@ const routeTree = rootRoute.addChildren([
 	knowledgeListRoute,
 	aicentosRoute,
 	canvasRoute,
+	contentStudioRoute,
 	abilitiesRoute,
 	abilityDetailRedirectRoute,
 	skillsRedirectRoute,

@@ -96,6 +96,13 @@ const BUILTIN_NAV_ITEMS = [
 	},
 	{
 		type: "route",
+		path: "/content-studio" as const,
+		labelKey: "sidebar.nav.contentStudio",
+		icon: "icon-[solar--clapperboard-play-linear]",
+		badgeKey: "sidebar.nav.betaBadge",
+	},
+	{
+		type: "route",
 		settingsTab: "models" as const,
 		labelKey: "sidebar.nav.modelSettings",
 		icon: "icon-[solar--cpu-bolt-linear]",
