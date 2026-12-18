@@ -22,10 +22,17 @@ import { isInside, type PendingFile } from "./worktree-model.js";
  */
 
 /**
- * State keys use one spelling: native realpath expands Windows 8.3 short names
+ * Matching uses one spelling: native realpath expands Windows 8.3 short names
  * Git never reports. A removed worktree no longer exists to realpath, so expand
  * its nearest existing ancestor instead — otherwise forgetting or looking it up
  * by the short spelling misses the key stored while it existed.
+ *
+ * `sessions` keys are the exception: they keep the spelling the session ran
+ * under, because that spelling is what the session shard directory is encoded
+ * from. Rewriting it to the expanded form points the project's session list at
+ * a shard that was never written, and the worktree's sessions vanish from it.
+ * Lookups into `sessions` therefore compare through this function instead of
+ * indexing by it.
  */
 function keyOf(path: string): string {
 	try {
@@ -251,14 +258,19 @@ function save(state: WorktreeStateFile): void {
 	cache = { path, state };
 }
 
-/** Remember that sessions of `projectCwd` run in `sessionCwd`. */
+/** Remember that sessions of `projectCwd` run in `sessionCwd`, under that exact spelling. */
 export function rememberWorktreeSession(sessionCwd: string, projectCwd: string): void {
 	const state = load();
-	if (state.sessions[keyOf(sessionCwd)] === projectCwd) return;
-	save({ ...state, sessions: { ...state.sessions, [keyOf(sessionCwd)]: projectCwd } });
+	const key = resolve(sessionCwd);
+	if (state.sessions[key] === projectCwd) return;
+	save({ ...state, sessions: { ...state.sessions, [key]: projectCwd } });
 }
 
-/** Where the sessions of `projectCwd` that run in a worktree run. */
+/**
+ * Where the sessions of `projectCwd` that run in a worktree run, in the
+ * spelling each session ran under — the shard holding its records is encoded
+ * from that spelling, so it must not be normalized away here.
+ */
 export function worktreeSessionCwdsOf(projectCwd: string): string[] {
 	const project = keyOf(projectCwd);
 	return Object.entries(load().sessions)
@@ -268,7 +280,13 @@ export function worktreeSessionCwdsOf(projectCwd: string): string[] {
 
 /** The project a worktree session belongs to; undefined for any other cwd. */
 export function projectCwdForWorktreeSession(sessionCwd: string): string | undefined {
-	return load().sessions[keyOf(sessionCwd)];
+	const sessions = load().sessions;
+	const exact = sessions[resolve(sessionCwd)];
+	if (exact !== undefined) return exact;
+	// The caller may spell the same directory the other way (Git's long name
+	// for a session remembered by its 8.3 short name, or the reverse).
+	const key = keyOf(sessionCwd);
+	return Object.entries(sessions).find(([remembered]) => keyOf(remembered) === key)?.[1];
 }
 
 /** The project whose sessions run in this worktree; undefined when none ever did. */
