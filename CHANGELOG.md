@@ -2,6 +2,10 @@
 
 Centfox 使用独立版本号，与上游 Open Astravia 的版本号不对应；每版在此记录对应的上游基线。
 
+## [0.1.12] - 2026-12-18
+
+- host-node 插件服务等托管 Node 运行时就绪后再启动，内置副本不可用时按需下载，修复影策服务报「Managed node runtime is not ready」；插件宿主协议补齐预览工具栏与 Popover 气泡导出。
+
 ## [0.1.11] - 2026-12-18
 
 - 修复影策（open-ai-canvas）服务自启动：自动安装包内载荷（SHA-256 校验），兼容上游 ASTRAVIA_SERVICE_* 令牌与 astravia-plugin:// 旧协议，画布工具可注入普通会话。
