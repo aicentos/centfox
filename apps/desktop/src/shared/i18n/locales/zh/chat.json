@@ -937,6 +937,7 @@
 			"noApiKey": "缺少摘要模型 API 密钥"
 		},
 		"retryIndicator": "正在重新连接（{{attempt}}/{{maxAttempts}}）",
+		"retryIndicatorUnlimited": "正在重新连接（第 {{attempt}} 次）",
 		"retryReason": "上次请求失败：{{reason}}",
 		"streamingPhrases": [
 			"Centfox 正在回复…",

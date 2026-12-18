@@ -940,6 +940,7 @@
 			"noApiKey": "Missing summary model API key"
 		},
 		"retryIndicator": "Reconnecting ({{attempt}}/{{maxAttempts}})",
+		"retryIndicatorUnlimited": "Reconnecting (attempt {{attempt}})",
 		"retryReason": "Last request failed: {{reason}}",
 		"streamingPhrases": [
 			"Centfox is replying…",
