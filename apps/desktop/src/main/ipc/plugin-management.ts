@@ -5,7 +5,7 @@ import { getDesktopCapabilityHost } from "../capabilities/capability-host.js";
 import type { PluginActionService } from "../plugins/plugin-action-service.js";
 import { listPlugins, pluginAgentContributionService } from "../plugins/plugin-catalog.js";
 import { startPluginDevWatch } from "../plugins/plugin-dev-watch.js";
-import { createPluginLifecycleService } from "../plugins/plugin-lifecycle-production.js";
+import { createPluginLifecycleService, ensurePluginServiceMcp } from "../plugins/plugin-lifecycle-production.js";
 import { refreshAgentPlugins } from "../plugins/plugin-runtime-service.js";
 import {
 	asArchiveBuffer,
@@ -41,6 +41,9 @@ export function registerPluginManagementIpc(pluginActionService: PluginActionSer
 	ipcMain.handle(PLUGIN_MANAGEMENT_CHANNELS.SET_CONTRIBUTION_MODE, (_event, id: unknown, active: unknown) => {
 		const pluginId = asPluginId(id);
 		pluginAgentContributionService.setContributionMode(pluginId, active === true);
+		// 硬隔离插件被用户在会话里激活时，顺带拉起其 service 型 MCP 服务，
+		// 否则贡献模式开了、工具仍因服务未 ready 被 defer。
+		if (active === true) ensurePluginServiceMcp(pluginId);
 		refreshAgentPlugins({ reason: "management:set-contribution-mode", pluginId });
 	});
 	ipcMain.handle(PLUGIN_MANAGEMENT_CHANNELS.UNINSTALL, (_event, id: unknown) => lifecycle.uninstall(asPluginId(id)));

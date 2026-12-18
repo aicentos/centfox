@@ -183,7 +183,7 @@ describe("buildPluginRuntimeConfig", () => {
 		expect(config?.skillPathContributions?.[0]?.presentation).toEqual({ defaultVisibility: "visible" });
 	});
 
-	it("defers a service MCP quietly until its managed service is ready", () => {
+	it("defers a service MCP until ready but injects guidance instead of dropping it silently", () => {
 		const contributions = new PluginAgentContributionRegistry(new DesktopPluginHookRegistry());
 		const logger = { debug: vi.fn(), warn: vi.fn() };
 		const resolveServiceMcp = vi.fn<() => string | undefined>().mockReturnValue(undefined);
@@ -210,7 +210,17 @@ describe("buildPluginRuntimeConfig", () => {
 			logger,
 		};
 
-		expect(buildPluginRuntimeConfig(dependencies)).toBeUndefined();
+		const deferred = buildPluginRuntimeConfig(dependencies);
+		// 工具还没注入，但不能静默：技能照常进会话，模型需要知道去引导用户启动服务。
+		expect(deferred?.mcpServerContributions).toBeUndefined();
+		const guidance = deferred?.systemPromptContributions?.[0]?.operations[0];
+		expect(guidance?.type).toBe("addBlock");
+		if (guidance?.type === "addBlock") {
+			expect(guidance.block.content).toContain("demo");
+			expect(guidance.block.content).toContain("xiaohongshu");
+			expect(guidance.block.content).toContain("NOT available in this session");
+			expect(guidance.block.content).toContain("open the plugin's panel");
+		}
 		expect(logger.warn).not.toHaveBeenCalled();
 		expect(logger.debug).toHaveBeenCalledWith(
 			"defer mcp contribution: plugin service is not ready",
@@ -218,7 +228,10 @@ describe("buildPluginRuntimeConfig", () => {
 		);
 
 		resolveServiceMcp.mockReturnValue("http://127.0.0.1:57341/mcp");
-		expect(buildPluginRuntimeConfig(dependencies)?.mcpServerContributions).toEqual([
+		const ready = buildPluginRuntimeConfig(dependencies);
+		// 服务就绪后引导块消失，工具正常注入。
+		expect(ready?.systemPromptContributions).toBeUndefined();
+		expect(ready?.mcpServerContributions).toEqual([
 			expect.objectContaining({
 				pluginId: "demo",
 				localName: "xiaohongshu",

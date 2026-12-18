@@ -75,6 +75,7 @@ function createHarness(plugin = installedPlugin()) {
 		stopDevWatch: vi.fn(() => events.push("stop-watch")),
 		stopSpawns: vi.fn(() => events.push("stop-spawns")),
 		ensureCliProviders: vi.fn(() => events.push("ensure-cli-providers")),
+		ensureServiceMcp: vi.fn(),
 		stopCliProviders: vi.fn(() => events.push("stop-cli-providers")),
 		stopServices: vi.fn(() => events.push("stop-services")),
 		destroyOffscreenSessions: vi.fn(() => events.push("destroy-offscreen")),
@@ -94,6 +95,8 @@ describe("PluginLifecycleService", () => {
 
 		await harness.service.installArchive(new ArrayBuffer(0));
 		expect(harness.events).toEqual(["record-event", "ensure-cli-providers", "refresh-runtime"]);
+		// 已启用插件的 service 型 MCP 随安装拉起，工具才能注入普通会话。
+		expect(harness.dependencies.ensureServiceMcp).toHaveBeenCalledWith("demo");
 	});
 
 	it("records plugin-cli package provenance on a completed install", async () => {
@@ -197,6 +200,7 @@ describe("PluginLifecycleService", () => {
 		expect(harness.dependencies.applySetup).toHaveBeenCalledOnce();
 		expect(harness.dependencies.refreshRuntime).toHaveBeenCalledOnce();
 		expect(harness.dependencies.ensureCliProviders).toHaveBeenCalledWith("demo");
+		expect(harness.dependencies.ensureServiceMcp).toHaveBeenCalledWith("demo");
 		expect(harness.dependencies.recordEvent.mock.calls.map(([event]) => event)).toEqual([
 			expect.objectContaining({ operation: "enabled" }),
 			expect.objectContaining({ operation: "permissions-granted", permissionCount: 1 }),

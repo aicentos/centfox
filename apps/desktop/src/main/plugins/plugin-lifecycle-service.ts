@@ -26,6 +26,8 @@ export interface PluginLifecycleDependencies {
 	stopDevWatch(id: string): void;
 	stopSpawns(id: string): void;
 	ensureCliProviders(id: string): void;
+	/** 拉起已启用插件的 service 型 MCP 服务，使其工具注入普通会话（见 plugin-service-mcp-ensure）。 */
+	ensureServiceMcp?(id: string): void;
 	stopCliProviders(id: string): void;
 	stopServices(id: string): void;
 	destroyOffscreenSessions(id: string): void;
@@ -100,6 +102,7 @@ export class PluginLifecycleService {
 		const plugin = this.dependencies.setEnabled(id, enabled);
 		if (plugin.enabled) {
 			this.dependencies.ensureCliProviders(id);
+			this.dependencies.ensureServiceMcp?.(id);
 		}
 		if (!plugin.enabled) this.actionService.clear(id);
 		this.dependencies.refreshRuntime();
@@ -110,6 +113,7 @@ export class PluginLifecycleService {
 	grantPermissions(id: string, permissions: PluginPermission[]): InstalledPlugin {
 		const previous = this.findPlugin(id)?.grantedPermissions ?? [];
 		const plugin = this.dependencies.grantPermissions(id, permissions);
+		if (plugin.enabled) this.dependencies.ensureServiceMcp?.(id);
 		this.dependencies.refreshRuntime();
 		this.recordPluginEvent(plugin, "permissions-granted", {
 			permissionCount: countAdded(previous, plugin.grantedPermissions),
@@ -181,8 +185,10 @@ export class PluginLifecycleService {
 		if (previous && !plugin.grantedPermissions.includes("agent.tools.register")) {
 			this.dependencies.hardRevokeAgentHandlers(id, "Plugin Agent permission was revoked", ["tool"]);
 		}
-		if (plugin.enabled) this.dependencies.ensureCliProviders(id);
-		else this.actionService.clear(id);
+		if (plugin.enabled) {
+			this.dependencies.ensureCliProviders(id);
+			this.dependencies.ensureServiceMcp?.(id);
+		} else this.actionService.clear(id);
 		this.dependencies.refreshRuntime();
 		if (previous?.enabled !== plugin.enabled) {
 			this.recordPluginEvent(plugin, plugin.enabled ? "enabled" : "disabled");
@@ -211,6 +217,7 @@ export class PluginLifecycleService {
 		const plugin = this.dependencies.reload(id);
 		if (plugin.enabled) {
 			this.dependencies.ensureCliProviders(id);
+			this.dependencies.ensureServiceMcp?.(id);
 		}
 		this.dependencies.refreshRuntime();
 		this.recordPluginEvent(plugin, "reloaded");
@@ -248,6 +255,7 @@ export class PluginLifecycleService {
 		);
 		if (plugin.enabled) {
 			this.dependencies.ensureCliProviders(plugin.id);
+			this.dependencies.ensureServiceMcp?.(plugin.id);
 		}
 		this.dependencies.refreshRuntime();
 		return plugin;

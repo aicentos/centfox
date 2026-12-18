@@ -30,6 +30,7 @@ import {
 	setPluginSecret,
 } from "../plugins/plugin-catalog.js";
 import { pluginCliProviderService } from "../plugins/plugin-cli-provider-service.js";
+import { ensureEnabledPluginServiceMcp } from "../plugins/plugin-lifecycle-production.js";
 import { pluginServiceProviderService } from "../plugins/plugin-service-provider-service.js";
 import { asPluginId, asRequiredString } from "./plugin-input-parsers.js";
 
@@ -62,6 +63,8 @@ export function registerPluginExecutionIpc(): () => void {
 	const secretsPluginId = (sessionId: unknown, permission: string): string =>
 		capabilityAdapter.pluginIdForSession(asPluginId(sessionId), { permission });
 	pluginCliProviderService.ensureEnabledProviders();
+	// 已启用插件的 service 型 MCP 随启动拉起，工具才能注入普通会话（技能不依赖服务、早已注入）。
+	ensureEnabledPluginServiceMcp();
 
 	ipcMain.handle(
 		PLUGIN_EXECUTION_CHANNELS.COMMAND_RUN,

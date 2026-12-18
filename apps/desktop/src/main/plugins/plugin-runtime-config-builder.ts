@@ -112,7 +112,22 @@ export function buildPluginRuntimeConfig(
 					deny: agent.toolPolicy.deny,
 				});
 			}
-			if (agent.mcpServers) mcpServerContributions.push(...buildMcpContributions(dependencies, plugin));
+			if (agent.mcpServers) {
+				const mcp = buildMcpContributions(dependencies, plugin);
+				mcpServerContributions.push(...mcp.contributions);
+				// service 型 MCP 被 defer 时不能静默丢弃：同一插件的技能仍会注入会话，
+				// 模型照技能找工具却找不到，只会回答「未提供工具」。注入一条宿主引导，
+				// 让模型明确告诉用户去启动插件服务，而不是假装工具不存在或编造调用。
+				if (mcp.deferred.length > 0) {
+					systemPromptContributions.push({
+						pluginId: plugin.id,
+						operations: mcp.deferred.map((deferred, index) => ({
+							type: "addBlock" as const,
+							block: deferredServiceMcpGuidanceBlock(plugin, deferred, index),
+						})),
+					});
+				}
+			}
 		} catch (error) {
 			dependencies.logger.warn(`Skipping agent contribution for ${plugin.id}:`, error);
 		}
@@ -182,15 +197,27 @@ function normalizeMcpNameSegment(raw: string): string {
 	return normalized;
 }
 
+interface DeferredServiceMcp {
+	localName: string;
+	serviceId: string;
+	displayName?: string;
+	description?: string;
+}
+
+interface McpContributionResult {
+	contributions: McpServerContribution[];
+	deferred: DeferredServiceMcp[];
+}
+
 function buildMcpContributions(
 	dependencies: PluginRuntimeConfigDependencies,
 	plugin: InstalledPlugin,
-): McpServerContribution[] {
+): McpContributionResult {
 	const declared = plugin.agent?.mcpServers;
-	if (!declared) return [];
+	if (!declared) return { contributions: [], deferred: [] };
 	if (!hasGrantedPermission(plugin, "agent.mcp.control")) {
 		dependencies.logger.debug("skip mcp contributions: missing agent.mcp.control", { pluginId: plugin.id });
-		return [];
+		return { contributions: [], deferred: [] };
 	}
 
 	let servers: Record<string, PluginMcpServerConfig>;
@@ -199,17 +226,17 @@ function buildMcpContributions(
 			const configPath = dependencies.resolveResource(plugin, declared);
 			if (!existsSync(configPath)) {
 				dependencies.logger.warn(`Plugin ${plugin.id}: MCP config missing at ${declared}`);
-				return [];
+				return { contributions: [], deferred: [] };
 			}
 			const parsed: unknown = JSON.parse(readFileSync(configPath, "utf-8"));
 			if (parsed == null || typeof parsed !== "object" || Array.isArray(parsed)) {
 				dependencies.logger.warn(`Plugin ${plugin.id}: MCP config is not an object`);
-				return [];
+				return { contributions: [], deferred: [] };
 			}
 			const map = (parsed as Record<string, unknown>).mcpServers;
 			if (map == null || typeof map !== "object" || Array.isArray(map)) {
 				dependencies.logger.warn(`Plugin ${plugin.id}: MCP config missing mcpServers object`);
-				return [];
+				return { contributions: [], deferred: [] };
 			}
 			servers = {};
 			for (const [name, value] of Object.entries(map as Record<string, unknown>)) {
@@ -220,10 +247,11 @@ function buildMcpContributions(
 		}
 	} catch (error) {
 		dependencies.logger.warn(`Plugin ${plugin.id}: failed to load MCP servers:`, error);
-		return [];
+		return { contributions: [], deferred: [] };
 	}
 
 	const contributions: McpServerContribution[] = [];
+	const deferred: DeferredServiceMcp[] = [];
 	for (const [localName, config] of Object.entries(servers)) {
 		try {
 			const resolved = resolveMcpServerConfig(dependencies, plugin, config);
@@ -233,6 +261,15 @@ function buildMcpContributions(
 					localName,
 					serviceId: config.type === "service" ? config.serviceId : undefined,
 				});
+				// 清单里显式 disabled 的 server 是作者意图关闭，不需要引导用户去启动。
+				if (config.type === "service" && !config.disabled) {
+					deferred.push({
+						localName,
+						serviceId: config.serviceId,
+						displayName: config.displayName,
+						description: config.description,
+					});
+				}
 				continue;
 			}
 			contributions.push({
@@ -245,7 +282,51 @@ function buildMcpContributions(
 			dependencies.logger.warn(`Plugin ${plugin.id}: skip MCP server '${localName}':`, error);
 		}
 	}
-	return contributions;
+	return { contributions, deferred };
+}
+
+/**
+ * service MCP 未就绪时的宿主引导块。
+ *
+ * 插件技能与工具是两条独立注入路径：技能不依赖服务、照常进会话，工具却要等
+ * 服务 ready。没有这块，模型只看到技能里列的工具名、工具面里却没有，只能
+ * 回答「未提供工具」且不给下一步。文案只用插件 id 与清单 displayName
+ * （单行化、限长，避免清单文本把系统提示撑成多段指令）。
+ */
+function deferredServiceMcpGuidanceBlock(
+	plugin: InstalledPlugin,
+	deferred: DeferredServiceMcp,
+	index: number,
+): SystemPromptBlock {
+	const label = singleLine(deferred.displayName) || deferred.localName;
+	const description = singleLine(deferred.description);
+	const lines = [
+		`# Plugin tools unavailable: ${plugin.id} / ${label}`,
+		"",
+		`The enabled plugin "${plugin.id}" declares MCP tools (${label}${description ? `: ${description}` : ""}), ` +
+			"but its managed local service is not ready yet, so those tools are NOT available in this session. " +
+			"The plugin's skills may still be loaded and may reference these tools by name.",
+		"",
+		"- Do not claim the tools do not exist, and do not invent or simulate calls to them.",
+		"- If the user's request needs these tools, tell them plainly (in their language) that the plugin " +
+			"service has not started, and ask them to open the plugin's panel in Centfox (or toggle its " +
+			"input-bar action) to start/finish setting up the service, then send the request again. " +
+			"Once the service is ready, the tools are injected automatically into subsequent turns.",
+		"- Work that does not need these tools can proceed normally.",
+	];
+	return {
+		id: `plugin.${plugin.id}.serviceMcpUnavailable.${index + 1}`,
+		type: "plugin",
+		source: { kind: "plugin", pluginId: plugin.id },
+		content: lines.join("\n"),
+		priority: 850,
+		enabled: true,
+	};
+}
+
+function singleLine(value: string | undefined): string {
+	if (!value) return "";
+	return value.replace(/\s+/g, " ").trim().slice(0, 200);
 }
 
 function resolveMcpServerConfig(
