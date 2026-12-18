@@ -51,7 +51,7 @@ describe("useSessionOpener UI-first worktree preparation", () => {
 		mocks.paint.current = null;
 		createdSessions = [];
 		store.set(pendingSessionCreationAtom, null);
-		vi.stubGlobal("vetta", {
+		vi.stubGlobal("centfox", {
 			session: {
 				create: async (input: { cwd: string; worktreePath?: string }, kind: string, meta?: unknown) => {
 					createdSessions.push({ input, kind, meta });
@@ -134,12 +134,12 @@ describe("useSessionOpener UI-first worktree preparation", () => {
 
 		// Finish worktree preparation -> session.create receives the prepared worktreePath.
 		await act(async () => {
-			worktreeGate.resolve("/repo/.vetta/worktrees/vetta-1");
+			worktreeGate.resolve("/repo/.centfox/worktrees/centfox-1");
 			await openPromise;
 		});
 		expect(createdSessions).toEqual([
 			{
-				input: expect.objectContaining({ cwd: "/repo", worktreePath: "/repo/.vetta/worktrees/vetta-1" }),
+				input: expect.objectContaining({ cwd: "/repo", worktreePath: "/repo/.centfox/worktrees/centfox-1" }),
 				kind: "conversation",
 				meta: { interactionId: "int-1" },
 			},
@@ -191,7 +191,7 @@ describe("useSessionOpener UI-first worktree preparation", () => {
 		bumpOpenSessionToken();
 
 		await act(async () => {
-			worktreeGate.resolve("/repo/.vetta/worktrees/vetta-stale");
+			worktreeGate.resolve("/repo/.centfox/worktrees/centfox-stale");
 			await openPromise;
 		});
 

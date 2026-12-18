@@ -97,8 +97,8 @@ describe("侧边栏的项目写入", () => {
 
 	it("删除会话时清掉空间位置与上次活跃会话里的旧路径", async () => {
 		const store = getDefaultStore();
-		const deleted = "/conversation/.vetta/sessions/deleted.conversation.jsonl";
-		const kept = "/conversation/.vetta/sessions/kept.conversation.jsonl";
+		const deleted = "/conversation/.centfox/sessions/deleted.conversation.jsonl";
+		const kept = "/conversation/.centfox/sessions/kept.conversation.jsonl";
 		const location = { kind: "conversation" as const, cwd: "/conversation/sub-a", path: deleted };
 		const keptLocation = { kind: "conversation" as const, cwd: "/conversation/sub-b", path: kept };
 		store.set(spacesAtom, {

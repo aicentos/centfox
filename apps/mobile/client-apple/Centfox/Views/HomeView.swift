@@ -70,7 +70,7 @@ struct HomeView: View {
 	private var topBar: some View {
 		HStack {
 			HStack(spacing: 4) {
-				Image("VettaMark")
+				Image("CentfoxMark")
 					.resizable()
 					.scaledToFit()
 					.frame(width: 26, height: 26)

@@ -1310,7 +1310,7 @@
 	},
 	"session": {
 		"emptyMessageLabel": "(image)",
-		"connectingRemote": "Connecting to remote host and restoring session…"
+		"connectingRemote": "Connecting to remote host and restoring session…",
 		"unavailableNotice": "This session's file is damaged and can't be opened. You can delete it from its context menu."
 	},
 	"sessionOpenFailed": {

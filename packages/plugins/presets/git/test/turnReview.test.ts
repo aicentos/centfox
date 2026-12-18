@@ -629,7 +629,7 @@ describe("turn review alongside other writers in the same directory", () => {
 		// First tool call hits the budget and triggers cooldown for this cwd.
 		const firstStart = Date.now();
 		await beginToolCall(
-			{ id: "slow-1", session: "s-remote", cwd: "ssh://host-1/opt/vetta", tool: "bash" },
+			{ id: "slow-1", session: "s-remote", cwd: "ssh://host-1/opt/centfox", tool: "bash" },
 			{ budgetMs: 40, cooldownMs: 120 },
 		);
 		expect(Date.now() - firstStart).toBeLessThan(500);
@@ -639,7 +639,7 @@ describe("turn review alongside other writers in the same directory", () => {
 		// Subsequent tool calls during cooldown return immediately without invoking git.
 		const secondStart = Date.now();
 		await beginToolCall(
-			{ id: "slow-2", session: "s-remote", cwd: "ssh://host-1/opt/vetta", tool: "bash" },
+			{ id: "slow-2", session: "s-remote", cwd: "ssh://host-1/opt/centfox", tool: "bash" },
 			{ budgetMs: 40, cooldownMs: 120 },
 		);
 		expect(Date.now() - secondStart).toBeLessThan(30);
@@ -649,7 +649,7 @@ describe("turn review alongside other writers in the same directory", () => {
 		stall = false;
 		await new Promise((resolve) => setTimeout(resolve, 140));
 		await beginToolCall(
-			{ id: "slow-3", session: "s-remote", cwd: "ssh://host-1/opt/vetta", tool: "bash" },
+			{ id: "slow-3", session: "s-remote", cwd: "ssh://host-1/opt/centfox", tool: "bash" },
 			{ budgetMs: 40, cooldownMs: 120 },
 		);
 		expect(commandCalls).toBeGreaterThan(callsAfterFirst);

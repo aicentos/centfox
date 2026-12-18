@@ -454,7 +454,7 @@ export function useSessionOpener(): SessionOpenerController {
 				resolvedWorktreePath = prepared;
 				updatePendingStatus(null);
 			}
-			let createResult: Awaited<ReturnType<typeof window.vetta.session.create>>;
+			let createResult: Awaited<ReturnType<typeof window.centfox.session.create>>;
 			try {
 				perfSendMark("session-create-start", interactionId);
 				markSessionSwitch("session-create-start");
@@ -482,7 +482,7 @@ export function useSessionOpener(): SessionOpenerController {
 					return;
 				}
 				const diagnostics = isNoAvailableModelError(message)
-					? await window.vetta?.models?.getDiagnostics?.().catch(() => null)
+					? await window.centfox?.models?.getDiagnostics?.().catch(() => null)
 					: null;
 				if (myOpenToken !== getOpenSessionToken()) {
 					finishCancelledOpen();

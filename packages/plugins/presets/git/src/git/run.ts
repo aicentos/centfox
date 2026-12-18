@@ -24,7 +24,7 @@ function git(
 }
 
 /** Private index file inside the worktree's git dir used to diff untracked directory symlinks. */
-const UNTRACKED_DIFF_INDEX_NAME = "vetta-untracked-diff.index";
+const UNTRACKED_DIFF_INDEX_NAME = "centfox-untracked-diff.index";
 
 let untrackedDiffQueue: Promise<void> = Promise.resolve();
 

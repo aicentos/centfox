@@ -1307,6 +1307,7 @@
 	},
 	"session": {
 		"emptyMessageLabel": "(图片)",
+		"connectingRemote": "正在连接远程主机并恢复会话…",
 		"unavailableNotice": "这个会话的文件已经损坏，打不开。可以在它的右键菜单里删除。"
 	},
 	"sessionOpenFailed": {

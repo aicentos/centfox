@@ -1,7 +1,7 @@
 import Foundation
 
 /// Block-level Markdown structure parsed from an assistant reply.
-/// Lives in `VettaKit` so long settled replies can be expanded into individual
+/// Lives in `CentfoxKit` so long settled replies can be expanded into individual
 /// lazy list rows without inflating an entire reply into one giant scroll item.
 public enum MarkdownBlock: Equatable, Hashable, Sendable {
 	case heading(Int, String)

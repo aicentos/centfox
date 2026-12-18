@@ -1340,13 +1340,13 @@ it("启动恢复指向已删除的会话时清掉旧位置并静默退回", { ti
 	const missingPath = "C:\\sessions\\deleted.conversation.jsonl";
 	const savedLocation = { kind: "conversation" as const, cwd, path: missingPath };
 	const failure = new Error(
-		`Error invoking remote method 'vetta:session:create': Error: No RuntimeHost session backend owns ${missingPath}`,
+		`Error invoking remote method 'centfox:session:create': Error: No RuntimeHost session backend owns ${missingPath}`,
 	);
 	store.set(spacesAtom, { ...INITIAL_SPACES, locations: { main: savedLocation } });
 	store.set(lastActiveSessionAtom, { cwd, sessionPath: missingPath });
 	store.set(activeSessionAtom, null);
 	store.set(toastsAtom, []);
-	Object.defineProperty(window, "vetta", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: {
 			batchTasks: { resumeTaskWithText: vi.fn() },

@@ -2,13 +2,13 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { PluginCommandApi } from "@vetta-org/plugin-sdk";
+import type { PluginCommandApi } from "@centfox-org/plugin-sdk";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parseStatus } from "../src/git/parseStatus";
 import { fileDiff, statusPorcelain } from "../src/git/run";
 import { setGitCommand } from "../src/git/runtime";
 
-const PREFIX = join(tmpdir(), "vetta-git-file-diff-");
+const PREFIX = join(tmpdir(), "centfox-git-file-diff-");
 const REPO_ROOT = resolve(__dirname, "../../../../..");
 
 let scratch: string;
@@ -108,8 +108,8 @@ describe("fileDiff for untracked directory symlinks", () => {
 	});
 
 	it("ignores symlinked root and workspace node_modules under the repository .gitignore", async () => {
-		const main = join(scratch, "vetta-main");
-		const wt = join(scratch, "vetta-wt");
+		const main = join(scratch, "centfox-main");
+		const wt = join(scratch, "centfox-wt");
 		initRepo(main);
 		writeFileSync(join(main, ".gitignore"), readFileSync(join(REPO_ROOT, ".gitignore"), "utf8"));
 		mkdirSync(join(main, "apps", "desktop"), { recursive: true });

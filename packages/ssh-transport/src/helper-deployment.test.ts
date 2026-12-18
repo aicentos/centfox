@@ -12,9 +12,9 @@ import type { SshHost } from "./ssh-host.js";
 const tempDirs: string[] = [];
 
 function createFakeBinary(): string {
-	const dir = mkdtempSync(join(tmpdir(), "vetta-helper-deploy-test-"));
+	const dir = mkdtempSync(join(tmpdir(), "centfox-helper-deploy-test-"));
 	tempDirs.push(dir);
-	const file = join(dir, "vetta-ssh-helper");
+	const file = join(dir, "centfox-ssh-helper");
 	writeFileSync(file, "fake-helper-binary");
 	return file;
 }
@@ -114,7 +114,7 @@ describe("SshConnection viaHelper callTimeoutMs", () => {
 				const { createHash } = await import("node:crypto");
 				const { readFileSync } = await import("node:fs");
 				const digest = createHash("sha256").update(readFileSync(localBinary)).digest("hex");
-				const stdout = Buffer.from(`${digest}  /root/.cache/vetta/helper/1.1.0/vetta-ssh-helper\n`);
+				const stdout = Buffer.from(`${digest}  /root/.cache/centfox/helper/1.1.0/centfox-ssh-helper\n`);
 				onStdout?.(stdout);
 				return { exitCode: 0, stdout, stderr: "", aborted: false };
 			},
@@ -163,7 +163,7 @@ describe("SshConnection viaHelper callTimeoutMs", () => {
 		});
 
 		expect(await connection.helper(), diagnostics.join("\n")).toBeDefined();
-		await expect(connection.stat("/opt/vetta")).rejects.toThrowError(SshOperationAbortedError);
+		await expect(connection.stat("/opt/centfox")).rejects.toThrowError(SshOperationAbortedError);
 		expect(killCount).toBe(1);
 	});
 });

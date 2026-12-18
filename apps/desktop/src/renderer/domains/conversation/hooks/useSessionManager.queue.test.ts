@@ -176,7 +176,7 @@ async function mount(input: string, streaming: boolean): Promise<ReturnType<type
 }
 
 it("目标模型设置尚未完成时，水合不会发起重复设置", { timeout: 30_000 }, async () => {
-	const sessionApi = (window as unknown as { vetta: { session: Record<string, unknown> } }).vetta.session;
+	const sessionApi = (window as unknown as { centfox: { session: Record<string, unknown> } }).centfox.session;
 	const modelUpdate = deferred<void>();
 	const updates: string[] = [];
 	sessionApi.create = vi.fn(async () => ({ cwd, sessionId: runtimeId, sessionPath }));
@@ -226,7 +226,7 @@ it("目标模型设置尚未完成时，水合不会发起重复设置", { timeo
 });
 
 it("打开已有会话时把后端模型记为最近使用", { timeout: 30_000 }, async () => {
-	const sessionApi = (window as unknown as { vetta: { session: Record<string, unknown> } }).vetta.session;
+	const sessionApi = (window as unknown as { centfox: { session: Record<string, unknown> } }).centfox.session;
 	sessionApi.create = vi.fn(async () => ({ cwd, sessionId: runtimeId, sessionPath }));
 	sessionApi.getSessionPath = vi.fn(async () => sessionPath);
 	sessionApi.getState = vi.fn(async () => ({
@@ -252,7 +252,7 @@ it("打开已有会话时把后端模型记为最近使用", { timeout: 30_000 }
 });
 
 it("新建会话时把输入栏所选模型记为最近使用", { timeout: 30_000 }, async () => {
-	const sessionApi = (window as unknown as { vetta: { session: Record<string, unknown> } }).vetta.session;
+	const sessionApi = (window as unknown as { centfox: { session: Record<string, unknown> } }).centfox.session;
 	sessionApi.create = vi.fn(async () => ({ cwd, sessionId: runtimeId, sessionPath }));
 	sessionApi.getSessionPath = vi.fn(async () => sessionPath);
 	sessionApi.getState = vi.fn(async () => ({

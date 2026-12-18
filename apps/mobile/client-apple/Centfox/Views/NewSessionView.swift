@@ -85,7 +85,7 @@ struct NewSessionView: View {
 			if isRegular { Spacer(minLength: 28) }
 			VStack(alignment: isRegular ? .center : .leading, spacing: 0) {
 				if isRegular {
-					Image("VettaMark")
+					Image("CentfoxMark")
 						.resizable()
 						.scaledToFit()
 						.frame(width: 44, height: 44)

@@ -112,7 +112,7 @@ public final class SQLiteSessionCache: SessionCache {
 private nonisolated final class SQLiteStorage: @unchecked Sendable {
 	/// Shared FIFO queue across instances so reopening the same SQLite file immediately
 	/// after an async write observes the committed write without blocking the main thread.
-	private static let queue = DispatchQueue(label: "com.openvetta.session-cache", qos: .utility)
+	private static let queue = DispatchQueue(label: "com.centfox.session-cache", qos: .utility)
 	private var queue: DispatchQueue { Self.queue }
 	private var db: OpaquePointer?
 	private let encoder = JSONEncoder()

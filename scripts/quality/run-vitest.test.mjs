@@ -18,12 +18,12 @@ describe("run-vitest default worker cap", () => {
 		expect(resolveDefaultMaxWorkers({ CI: "0" }, 12)).toBe(4);
 	});
 
-	it("respects VETTA_VITEST_MAX_WORKERS overrides including opt-out", () => {
-		expect(resolveDefaultMaxWorkers({ VETTA_VITEST_MAX_WORKERS: "2" }, 12)).toBe(2);
-		expect(resolveDefaultMaxWorkers({ CI: "true", VETTA_VITEST_MAX_WORKERS: "3" }, 12)).toBe(3);
-		expect(resolveDefaultMaxWorkers({ VETTA_VITEST_MAX_WORKERS: "auto" }, 12)).toBeUndefined();
-		expect(resolveDefaultMaxWorkers({ VETTA_VITEST_MAX_WORKERS: "0" }, 12)).toBeUndefined();
-		expect(resolveDefaultMaxWorkers({ VETTA_VITEST_MAX_WORKERS: "invalid" }, 12)).toBe(4);
+	it("respects CENTFOX_VITEST_MAX_WORKERS overrides including opt-out", () => {
+		expect(resolveDefaultMaxWorkers({ CENTFOX_VITEST_MAX_WORKERS: "2" }, 12)).toBe(2);
+		expect(resolveDefaultMaxWorkers({ CI: "true", CENTFOX_VITEST_MAX_WORKERS: "3" }, 12)).toBe(3);
+		expect(resolveDefaultMaxWorkers({ CENTFOX_VITEST_MAX_WORKERS: "auto" }, 12)).toBeUndefined();
+		expect(resolveDefaultMaxWorkers({ CENTFOX_VITEST_MAX_WORKERS: "0" }, 12)).toBeUndefined();
+		expect(resolveDefaultMaxWorkers({ CENTFOX_VITEST_MAX_WORKERS: "invalid" }, 12)).toBe(4);
 	});
 
 	it("injects --maxWorkers after leading subcommands and before --run flags", () => {

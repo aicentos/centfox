@@ -221,7 +221,7 @@ describe("useNewSessionPageModel 进入欢迎页时的会话状态重置", () =>
 			}),
 			updateSettings: vi.fn(async () => undefined),
 		};
-		Object.defineProperty(window, "vetta", {
+		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: {
 				batchTasks: { resumeTaskWithText: vi.fn() },
@@ -313,7 +313,7 @@ describe("useNewSessionPageModel 进入欢迎页时的会话状态重置", () =>
 			subscribe: vi.fn(async () => unsubscribe),
 			updateSettings: vi.fn(async () => undefined),
 		};
-		Object.defineProperty(window, "vetta", {
+		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: {
 				batchTasks: { resumeTaskWithText: vi.fn() },
@@ -391,7 +391,7 @@ describe("useNewSessionPageModel 进入欢迎页时的会话状态重置", () =>
 			subscribe: vi.fn(async () => vi.fn()),
 			updateSettings: vi.fn(async () => undefined),
 		};
-		Object.defineProperty(window, "vetta", {
+		Object.defineProperty(window, "centfox", {
 			configurable: true,
 			value: {
 				batchTasks: { resumeTaskWithText: vi.fn() },

@@ -68,10 +68,10 @@ describe("远程项目会话的资源发现", () => {
 	}, 30_000);
 
 	it("远端扫描超时时在预算内返回并保留 deferredResourceRefresh", async () => {
-		const testHome = mkdtempSync(join(tmpdir(), "vetta-resource-home-timeout-"));
-		vi.stubEnv("VETTA_HOME", testHome);
+		const testHome = mkdtempSync(join(tmpdir(), "centfox-resource-home-timeout-"));
+		vi.stubEnv("CENTFOX_HOME", testHome);
 		vi.stubEnv(process.platform === "win32" ? "USERPROFILE" : "HOME", testHome);
-		const agentDir = mkdtempSync(join(tmpdir(), "vetta-agent-dir-timeout-"));
+		const agentDir = mkdtempSync(join(tmpdir(), "centfox-agent-dir-timeout-"));
 		const statSpy = vi.spyOn(connection, "stat").mockImplementation(() => new Promise(() => {}));
 		const warnings: string[] = [];
 		const warnSpy = vi.spyOn(console, "warn").mockImplementation((message) => {
@@ -81,7 +81,7 @@ describe("远程项目会话的资源发现", () => {
 			const startedAt = Date.now();
 			const sources = await createDesktopPromptRuntimeSources(
 				{
-					cwd: "ssh://build-01/opt/vetta",
+					cwd: "ssh://build-01/opt/centfox",
 					agentDir,
 					sessionOptions: { includeAgentSkills: true },
 					runtimeSkillPaths: [],

@@ -381,10 +381,10 @@ describe("setting a new worktree up", () => {
 		try {
 			write(join(repo, "turbo.json"), JSON.stringify({ tasks: {} }));
 			write(
-				join(repo, ".vetta", "worktrees.json"),
+				join(repo, ".centfox", "worktrees.json"),
 				JSON.stringify({ setup: ['node -e "console.log(process.env.TURBO_CACHE_DIR ?? \\"\\")"'] }),
 			);
-			const created = await createProjectWorktree({ projectCwd: repo, branch: "vetta/setup-turbo" });
+			const created = await createProjectWorktree({ projectCwd: repo, branch: "centfox/setup-turbo" });
 			await approveWorktreeSetup(created.worktreePath, (await readWorktreeSetup(created.worktreePath))!.hash);
 
 			const shared = await runWorktreeSetupCommand(created.worktreePath, 0);

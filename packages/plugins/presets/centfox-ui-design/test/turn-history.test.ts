@@ -5,7 +5,7 @@
 import type { PluginContext, PluginFsApi } from "@centfox-org/plugin-sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { resetDesignPaths } from "../src/vetd/design-presence";
+import { resetDesignPaths } from "../src/centfox-design/design-presence";
 
 const commitHistory = vi.fn();
 
@@ -119,7 +119,7 @@ describe("hook 接线", () => {
 
 	it("远程 ssh:// 工作区缓存未就绪时 UserPromptSubmit 不阻塞，后台预热后 Stop 可提交", async () => {
 		let resolveScan!: (items: { name: string; path: string; relPath: string }[]) => void;
-		const remoteCwd = "ssh://host-1/opt/vetta";
+		const remoteCwd = "ssh://host-1/opt/centfox";
 		const ctx = {
 			fs: {
 				listFilesRecursive: () =>
@@ -138,14 +138,14 @@ describe("hook 接线", () => {
 
 		// 后台预热完成后，Stop 能命中缓存并提交。
 		resolveScan([
-			{ name: "design.json", path: `${remoteCwd}/a.vetd/design.json`, relPath: "a.vetd/design.json" },
+			{ name: "design.json", path: `${remoteCwd}/a.astd/design.json`, relPath: "a.astd/design.json" },
 		]);
 		await new Promise((resolve) => setTimeout(resolve, 0));
 
 		await hooks.get("Stop")?.handler({ session, event: {} });
 		expect(commitHistory.mock.calls.at(-1)).toEqual([
 			ctx,
-			`${remoteCwd}/a.vetd`,
+			`${remoteCwd}/a.astd`,
 			"继续，以新版为准",
 			{ skipManifestOnly: true },
 		]);

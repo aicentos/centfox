@@ -6,7 +6,6 @@ import { getCentfoxHomePath } from "@centfox/action-rpc";
 import type { SandboxShellGrant } from "@centfox/runtime-core/sandbox";
 import type { ForegroundCommandOperations } from "@centfox/runtime-tools";
 import { lowerChildProcessPriority } from "../../coding/host/process-tree.js";
-import { findUnixExecutableOnPath, resolveLinuxBubblewrapPath } from "../executables.js";
 import { getSandboxShellGrant } from "../sandbox-permissions.js";
 import type { NodeSandboxEnvironment, NodeSandboxShell } from "./contracts.js";
 import { resolveGitGlobalConfig } from "./git-config.js";

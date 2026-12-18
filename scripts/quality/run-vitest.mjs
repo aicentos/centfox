@@ -48,7 +48,7 @@ function isCiEnvironment(env) {
 }
 
 export function resolveDefaultMaxWorkers(env = process.env, cpuCount = availableParallelism()) {
-	const override = env?.VETTA_VITEST_MAX_WORKERS?.trim();
+	const override = env?.CENTFOX_VITEST_MAX_WORKERS?.trim();
 	if (override) {
 		if (/^(?:auto|unlimited|0)$/i.test(override)) return undefined;
 		if (/^[1-9]\d*$/.test(override)) return Number.parseInt(override, 10);

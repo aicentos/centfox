@@ -172,9 +172,9 @@ describe("设计工具闸门", () => {
 			},
 		} as unknown as PluginContext;
 		registerToolGate(ctx);
-		const gate = providers.find((provider) => provider.id === "vetd-tool-gate") as Provider;
-		const principles = providers.find((provider) => provider.id === "vetd-core-principles") as Provider;
-		const remoteCwd = "ssh://host-1/opt/vetta";
+		const gate = providers.find((provider) => provider.id === "centfox-design-tool-gate") as Provider;
+		const principles = providers.find((provider) => provider.id === "centfox-design-core-principles") as Provider;
+		const remoteCwd = "ssh://host-1/opt/centfox";
 
 		// 远端 listFilesRecursive 尚未返回时，两个 provider 都立即完成而不挂起。
 		const firstGate = await run(gate, remoteCwd);
@@ -187,8 +187,8 @@ describe("设计工具闸门", () => {
 		resolveScan([
 			{
 				name: "design.json",
-				path: `${remoteCwd}/app.vetd/design.json`,
-				relPath: "app.vetd/design.json",
+				path: `${remoteCwd}/app.astd/design.json`,
+				relPath: "app.astd/design.json",
 			} as PluginFsFileRef,
 		]);
 		await new Promise((resolve) => setTimeout(resolve, 0));

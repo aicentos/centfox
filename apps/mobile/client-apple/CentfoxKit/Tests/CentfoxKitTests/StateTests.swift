@@ -223,7 +223,7 @@ import Testing
 	}
 
 	@Test func sqliteCacheLoadsTranscriptAsynchronouslyAfterBackgroundWrite() async {
-		let path = FileManager.default.temporaryDirectory.appendingPathComponent("vetta-async-\(UUID().uuidString).sqlite").path
+		let path = FileManager.default.temporaryDirectory.appendingPathComponent("centfox-async-\(UUID().uuidString).sqlite").path
 		defer { try? FileManager.default.removeItem(atPath: path) }
 		let cache = SQLiteSessionCache(path: path)
 		cache.saveSessions("d1", [session(1)])

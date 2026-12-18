@@ -164,7 +164,7 @@ describe("useModelsSettingsModel default model references", () => {
 			defaultModel: "local/qwen3",
 			providers: { local: { baseUrl: "http://localhost:11434/v1", models: [{ id: "qwen3" }] } },
 		});
-		(window as unknown as { vetta: unknown }).vetta = {
+		(window as unknown as { centfox: unknown }).centfox = {
 			models: {
 				set: vi.fn(async (next: ModelsConfigData) => {
 					store.set(localModelsConfigAtom, next);
@@ -195,7 +195,7 @@ describe("useModelsSettingsModel default model references", () => {
 		const set = vi.fn(async (next: ModelsConfigData) => {
 			store.set(localModelsConfigAtom, next);
 		});
-		(window as unknown as { vetta: unknown }).vetta = {
+		(window as unknown as { centfox: unknown }).centfox = {
 			models: {
 				set,
 				fetchProviderModels: vi.fn(async () => ({ models: FETCHED })),

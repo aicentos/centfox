@@ -70,7 +70,7 @@ knip.config.ts                 Knip（可选）
 | `check` | 并行变更 lint + 全部 types + 全部 guards（只读） |
 | `check:full` | 并行全量 lint + types + guards（只读），CI/发布入口 |
 | `fix` | Biome 变更文件格式化与安全修复；全量需显式 `--full` |
-| `vitest` | 用 Node 启动仓库 Vitest；等价于 `bun scripts/quality/run-vitest.mjs`（本地默认限并发 worker 上限 4，可用 `VETTA_VITEST_MAX_WORKERS` 或 `--maxWorkers` 覆盖） |
+| `vitest` | 用 Node 启动仓库 Vitest；等价于 `bun scripts/quality/run-vitest.mjs`（本地默认限并发 worker 上限 4，可用 `CENTFOX_VITEST_MAX_WORKERS` 或 `--maxWorkers` 覆盖） |
 | `test:quality` | 质量脚本定向测试 |
 | `test` / `test:unit` | 默认按任务影响选择，等价于 `test:impact`；支持显式文件 |
 | `test:full` | 显式全量入口；从 workspace manifest 自动发现并顺序运行所有声明 `test` 的包 |
