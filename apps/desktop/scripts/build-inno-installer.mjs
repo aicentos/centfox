@@ -134,7 +134,7 @@ async function main() {
 	// 编译后再签只能签外层，临时自拷贝仍会被安全软件拦截（Error 5: 拒绝访问）。
 	const signTool = signing
 		? {
-				name: "astravia",
+				name: "centfox",
 				command: buildInnoSignToolCommand(process.execPath, fileURLToPath(new URL("./inno-sign-file.mjs", import.meta.url))),
 			}
 		: undefined;

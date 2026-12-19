@@ -85,10 +85,10 @@ test("passes a signing tool to Inno so temporary setup copies are signed too", (
 		releaseDir: "C:\\release",
 		arch: "x64",
 		installerScript: "C:\\build\\installer.iss",
-		signTool: { name: "astravia", command: "$qnode$q $qsign.mjs$q $f" },
+		signTool: { name: "centfox", command: "$qnode$q $qsign.mjs$q $f" },
 	});
-	assert.ok(args.includes("/DSignToolName=astravia"));
-	assert.ok(args.includes("--signtool=astravia=$qnode$q $qsign.mjs$q $f"));
+	assert.ok(args.includes("/DSignToolName=centfox"));
+	assert.ok(args.includes("--signtool=centfox=$qnode$q $qsign.mjs$q $f"));
 	assert.equal(args.at(-1), "C:\\build\\installer.iss");
 });
 
