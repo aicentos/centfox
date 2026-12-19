@@ -1,8 +1,8 @@
 import { usePromptAttachment, useTranslation } from "@centfox-org/plugin-sdk";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getPluginCtx } from "../plugin-context";
-import type { DesignSession } from "../vetd/design-session";
-import type { VetdFrameEntry } from "../vetd/manifest-types";
+import type { DesignSession } from "../centfox-design/design-session";
+import type { VetdFrameEntry } from "../centfox-design/manifest-types";
 import type { CanvasSelection } from "./DesignCanvas";
 import {
 	buildDesignSelectionLabels,

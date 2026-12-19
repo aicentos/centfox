@@ -1,5 +1,5 @@
 import { definePluginPromptContext, type PluginPromptAttachment } from "@centfox-org/plugin-sdk";
-import type { VetdFrameEntry } from "../vetd/manifest-types";
+import type { VetdFrameEntry } from "../centfox-design/manifest-types";
 import type { SelectedElementPayload } from "./bridge-client";
 
 export const DESIGN_SELECTION_PROMPT_ATTACHMENT_ID = "centfox-ui-design:canvas-selection";

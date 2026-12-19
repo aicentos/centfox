@@ -8,8 +8,8 @@ import {
 } from "@centfox-org/ui";
 import { useState } from "react";
 import { categoryIcons } from "../canvas/FrameSizeUi";
-import type { InteractionMode } from "../vetd/interaction-mode";
-import { formatSize, type Orientation, presetSize, SIZE_CATEGORIES } from "../vetd/size-presets";
+import type { InteractionMode } from "../centfox-design/interaction-mode";
+import { formatSize, type Orientation, presetSize, SIZE_CATEGORIES } from "../centfox-design/size-presets";
 import { type DeviceChoice, defaultCategory, resolveChoice } from "./device-choice";
 
 interface DevicePopoverProps {

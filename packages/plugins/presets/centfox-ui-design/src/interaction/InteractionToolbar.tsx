@@ -7,7 +7,7 @@ import {
 	DropdownMenuTrigger,
 } from "@centfox-org/ui";
 import { type JSX, type ReactNode, useEffect, useState } from "react";
-import type { InteractionMode } from "../vetd/interaction-mode";
+import type { InteractionMode } from "../centfox-design/interaction-mode";
 import { type DeviceChoice } from "./device-choice";
 import { DevicePopover } from "./DevicePopover";
 
