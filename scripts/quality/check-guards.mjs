@@ -25,6 +25,7 @@ const FULL_STEPS = Object.freeze([
 	["source-path-maps", "scripts/quality/check-source-path-maps.mjs"],
 	["package-instances", "scripts/quality/check-single-package-instances.mjs"],
 	["turbo-config", "scripts/quality/check-turbo-config.mjs"],
+	["sync-release-guards", "scripts/quality/check-sync-release-guards.mjs"],
 	["theme-ui-subpath-exports", "packages/theme-ui/scripts/verify-subpath-exports.mjs"],
 ]);
 
