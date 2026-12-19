@@ -55,7 +55,7 @@ function render(canCopyFull: boolean): void {
 const item = (label: string): HTMLElement | undefined =>
 	[...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((element) => element.textContent === label);
 
-it("uses the Vetta DropdownMenu and copies the first screen or the whole page", () => {
+it("uses the Centfox DropdownMenu and copies the first screen or the whole page", () => {
 	render(true);
 	expect(document.body.querySelector('[data-slot="dropdown-menu-content"]')).not.toBeNull();
 	act(() => item("canvas.frame.menu.copyImage")?.click());

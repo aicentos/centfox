@@ -67,7 +67,7 @@ describe("InteractionToolbar", () => {
 			expect(host.textContent).not.toContain(label);
 			expect(has(host, label)).toBe(true);
 		}
-		// 路由这一组用 Vetta ButtonGroup 胶囊，里面的按钮各自没有边框（不要一颗一颗分开）。
+		// 路由这一组用 Centfox ButtonGroup 胶囊，里面的按钮各自没有边框（不要一颗一颗分开）。
 		const back = host.querySelector<HTMLElement>('button[aria-label="interaction.back"]');
 		const group = back?.parentElement;
 		expect(group?.getAttribute("data-slot")).toBe("button-group");
@@ -78,7 +78,7 @@ describe("InteractionToolbar", () => {
 			expect(button?.parentElement).toBe(group);
 			expect(button?.className).not.toMatch(/\bborder\b/);
 		}
-		// 设备和浏览器打开收在 Vetta ButtonGroup 胶囊里，不再各自带边框。
+		// 设备和浏览器打开收在 Centfox ButtonGroup 胶囊里，不再各自带边框。
 		const deviceButton = host.querySelector<HTMLElement>('button[aria-label="interaction.switchDevice"]');
 		const rightGroup = deviceButton?.parentElement;
 		expect(rightGroup?.getAttribute("data-slot")).toBe("button-group");

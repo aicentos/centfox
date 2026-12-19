@@ -27,7 +27,7 @@ function endpoint(kind: "dingtalk" | "feishu") {
 }
 
 async function load(language: "en" | "zh"): Promise<Providers> {
-	const home = mkdtempSync(join(tmpdir(), "vetta-webhook-i18n-"));
+	const home = mkdtempSync(join(tmpdir(), "centfox-webhook-i18n-"));
 	roots.push(home);
 	writeFileSync(join(home, "desktop-config.json"), JSON.stringify({ language }), "utf8");
 	process.env[CENTFOX_HOME_ENV] = home;
@@ -60,7 +60,7 @@ async function sendFeishu(p: Providers, message: Record<string, unknown>) {
 // 所以先热身一次。provider 的依赖会在加载时初始化日志，因此热身之前必须先把 CENTFOX_HOME 指到临时目录，
 // 否则这些副作用会落在用户真实的应用目录里。
 beforeAll(async () => {
-	const warmupHome = mkdtempSync(join(tmpdir(), "vetta-webhook-i18n-warmup-"));
+	const warmupHome = mkdtempSync(join(tmpdir(), "centfox-webhook-i18n-warmup-"));
 	roots.push(warmupHome);
 	process.env[CENTFOX_HOME_ENV] = warmupHome;
 	await import("../i18n/index.js");
@@ -137,13 +137,13 @@ describe("webhook default title follows the app language", () => {
 	it("puts the DingTalk keyword in front of the translated title", async () => {
 		const p = await load("en");
 		const result = await p.dingtalk.dingtalkProvider.send(
-			{ ...endpoint("dingtalk"), dingtalk: { keyword: "Vetta" } },
+			{ ...endpoint("dingtalk"), dingtalk: { keyword: "Centfox" } },
 			{ webhookUrl: DINGTALK_URL },
 			{ text: "hello", level: "info" } as never,
 		);
 		const body = sent.at(-1)?.body as { markdown: { title: string } };
 
 		expect(result).toEqual({ ok: true });
-		expect(body.markdown.title).toBe("[Vetta] Notification");
+		expect(body.markdown.title).toBe("[Centfox] Notification");
 	});
 });

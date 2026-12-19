@@ -13,12 +13,12 @@ function createPosixHost(homeDirectory: string | undefined): ToolPathHost {
 
 describe("command search guard", () => {
 	const host = createPosixHost("/Users/m4");
-	const cwd = "/Volumes/attach1/dev/opensource/vetta-proj/openvetta";
+	const cwd = "/Volumes/attach1/dev/opensource/centfox-proj/centfox";
 
 	it.each([
 		[
 			"incident command scanning $HOME/Library/Application Support",
-			'grep -rl "审查并合并 PR 190" "$HOME/Library/Application Support" 2>/dev/null | head -5; ls ~/Library/Application\\ Support/Vetta 2>/dev/null | head',
+			'grep -rl "审查并合并 PR 190" "$HOME/Library/Application Support" 2>/dev/null | head -5; ls ~/Library/Application\\ Support/Centfox 2>/dev/null | head',
 			"$HOME/Library/Application Support",
 		],
 		["recursive grep on ~", "grep -rn foo ~", "~"],
@@ -44,8 +44,8 @@ describe("command search guard", () => {
 	});
 
 	it.each([
-		["specific Application Support subdirectory", 'grep -rl "PR 190" "$HOME/Library/Application Support/Vetta"'],
-		["specific .vetta subdirectory", 'grep -rl "PR 190" ~/.vetta/agent/sessions'],
+		["specific Application Support subdirectory", 'grep -rl "PR 190" "$HOME/Library/Application Support/Centfox"'],
+		["specific .centfox subdirectory", 'grep -rl "PR 190" ~/.centfox/agent/sessions'],
 		["workspace relative directory", 'grep -rn "BackgroundCommandService" packages/runtime-node'],
 		["non-recursive grep on file in home", 'grep "PATH" ~/.zshrc'],
 		["piped grep without directory target", "ls -la ~ | grep Library"],

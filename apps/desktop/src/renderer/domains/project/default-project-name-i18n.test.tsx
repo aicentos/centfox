@@ -18,7 +18,7 @@ import { buildProjectEntries } from "../command-menu/lib/sources";
 // 真实的 i18n 与真实的面包屑组件；只替换路由和 window.centfox 这两个进程外边界。
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => () => undefined }));
 
-const DEFAULT_CWD = "/home/me/.vetta/conversation";
+const DEFAULT_CWD = "/home/me/.centfox/conversation";
 // 默认「对话」项目：useProjects 虚拟注入，名字是写死的中文占位，并带 isDefault。
 const defaultProject: Project = {
 	cwd: DEFAULT_CWD,
@@ -38,7 +38,7 @@ beforeEach(() => {
 			disconnect(): void {}
 		},
 	);
-	Object.defineProperty(window, "vetta", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: {
 			config: { get: async () => ({ projects: [], archivedProjects: [] }), onProjectsChanged: () => () => {} },

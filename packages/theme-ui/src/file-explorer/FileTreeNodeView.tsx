@@ -294,8 +294,9 @@ function handleRenameKeyDown(e: React.KeyboardEvent) {
 				/>
 			) : (
 				<span className="h-3 w-3 shrink-0" />
+			)}
 
-				{decoration?.icon ? (
+			{decoration?.icon ? (
 					<span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center">{decoration.icon}</span>
 				) : (
 					<span

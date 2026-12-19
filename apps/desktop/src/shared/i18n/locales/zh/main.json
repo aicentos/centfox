@@ -218,7 +218,7 @@
 		"fetchFailed": "拉取失败：{{detail}}"
 	},
 	"webhook": {
-		"defaultTitle": "通知"
+		"defaultTitle": "消息推送"
 	},
 	"batchTask": {
 		"task": {

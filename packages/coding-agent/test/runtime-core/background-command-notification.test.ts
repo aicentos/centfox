@@ -4,6 +4,7 @@ import {
 	buildCodingAgentBackgroundCommandNotification,
 	readCodingAgentBackgroundTaskNotification,
 } from "../../src/execution/background/notification.js";
+import { readCodingAgentBackgroundTasksObservation } from "../../src/execution/background/background-work-session-extension-contract.js";
 
 function task(overrides: Partial<BackgroundCommandSnapshot>): BackgroundCommandSnapshot {
 	return {
@@ -80,7 +81,6 @@ describe("Coding Agent background command notification", () => {
 		const notification = buildCodingAgentBackgroundCommandNotification(stopped);
 		expect(notification).toContain("The user manually stopped");
 		expect(notification).toContain("<status>killed</status>");
-	});
 	});
 
 	it("explains automatic termination when an auto-promoted task exceeds its time limit", () => {

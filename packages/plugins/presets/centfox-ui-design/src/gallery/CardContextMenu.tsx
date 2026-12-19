@@ -46,7 +46,7 @@ const archiveIcon = (
 );
 
 /**
- * 卡片右键菜单，使用宿主 Vetta 的 DropdownMenu。
+ * 卡片右键菜单，使用宿主 Centfox 的 DropdownMenu。
  *
  * 导出是**设计**级动作而卡片是**项目**级的：只有一份设计时直接导，多份时把歧义
  * 显式摊开给用户选，而不是替他挑一份。

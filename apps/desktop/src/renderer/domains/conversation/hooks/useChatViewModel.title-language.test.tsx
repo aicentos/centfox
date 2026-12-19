@@ -8,10 +8,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 const atoms = await import("@shared/store/atoms");
 const { useChatViewModel } = await import("./useChatViewModel.js");
 
-const DEFAULT_CWD = "/home/me/.vetta/conversation";
+const DEFAULT_CWD = "/home/me/.centfox/conversation";
 
-function stubVettaWindow(): void {
-	Object.defineProperty(window, "vetta", {
+function stubCentfoxWindow(): void {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: {
 			terminal: { capabilities: async () => ({ localPty: true }) },
@@ -23,7 +23,7 @@ function stubVettaWindow(): void {
 
 describe("the chat header title of the default project follows the app language", () => {
 	beforeEach(() => {
-		stubVettaWindow();
+		stubCentfoxWindow();
 		initI18n();
 		const store = getDefaultStore();
 		store.set(atoms.defaultConversationCwdAtom, DEFAULT_CWD);

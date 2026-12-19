@@ -59,7 +59,7 @@ const icons = {
 };
 
 /**
- * Frame 的右键菜单，使用宿主 Vetta 的 DropdownMenu。
+ * Frame 的右键菜单，使用宿主 Centfox 的 DropdownMenu。
  * 以光标处一个 0×0 的虚拟锚点驱动 radix 菜单，保留「全局单例 + 视口坐标」模型。
  */
 export function FrameContextMenu({

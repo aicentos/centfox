@@ -29,7 +29,7 @@ const FOLLOW_VALUE = "__follow__";
  * 再留一个独立的类型选择就会和预设互相冲突。
  * 预设与画布底部的尺寸面板同源（SIZE_CATEGORIES：Phone / Desktop / Watch / 纸张 / iPad），
  * 名称、像素、圆角、iPad 的横竖屏都一样，都能选。选了预设，交互视图的视口就是它的尺寸。
- * 分类与横竖屏用 Vetta ButtonGroup，预设列表用 Vetta 单选菜单项。
+ * 分类与横竖屏用 Centfox ButtonGroup，预设列表用 Centfox 单选菜单项。
  */
 export function DevicePopover({ mode, device, onPickDevice }: DevicePopoverProps) {
 	const { t } = useTranslation();

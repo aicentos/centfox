@@ -84,7 +84,7 @@ function item(text: string): HTMLElement | null {
 }
 
 describe("CardContextMenu", () => {
-	it("使用 Vetta DropdownMenu 渲染菜单项并执行导出、定位与归档", () => {
+	it("使用 Centfox DropdownMenu 渲染菜单项并执行导出、定位与归档", () => {
 		const calls: string[] = [];
 		mount(card(1), {
 			onExport: (design) => calls.push(`export:${design.name}`),

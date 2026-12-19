@@ -43,7 +43,7 @@ const roots: string[] = [];
 const previousHome = process.env[CENTFOX_HOME_ENV];
 
 async function register(language: "en" | "zh") {
-	const home = mkdtempSync(join(tmpdir(), "vetta-dialog-i18n-"));
+	const home = mkdtempSync(join(tmpdir(), "centfox-dialog-i18n-"));
 	roots.push(home);
 	writeFileSync(join(home, "desktop-config.json"), JSON.stringify({ language }), "utf8");
 	process.env[CENTFOX_HOME_ENV] = home;
@@ -56,19 +56,19 @@ async function register(language: "en" | "zh") {
 	const { registerDialogIpc } = await import("./dialog.js");
 	registerDialogIpc();
 	return {
-		openFileContents: (options: unknown) => electron.handlers.get("vetta:dialog:open-file-contents")?.({}, options),
-		saveHtml: () => electron.handlers.get("vetta:dialog:save-html")?.({}, "chat.html", "<p>x</p>"),
-		selectImages: () => electron.handlers.get("vetta:dialog:select-images")?.({}),
-		selectProjectFolder: () => electron.handlers.get("vetta:dialog:select-folder")?.({}),
-		selectFolders: () => electron.handlers.get("vetta:dialog:select-folders")?.({}),
-		saveData: () => electron.handlers.get("vetta:dialog:save-data")?.({}, "report.csv", "a,b"),
+		openFileContents: (options: unknown) => electron.handlers.get("centfox:dialog:open-file-contents")?.({}, options),
+		saveHtml: () => electron.handlers.get("centfox:dialog:save-html")?.({}, "chat.html", "<p>x</p>"),
+		selectImages: () => electron.handlers.get("centfox:dialog:select-images")?.({}),
+		selectProjectFolder: () => electron.handlers.get("centfox:dialog:select-folder")?.({}),
+		selectFolders: () => electron.handlers.get("centfox:dialog:select-folders")?.({}),
+		saveData: () => electron.handlers.get("centfox:dialog:save-data")?.({}, "report.csv", "a,b"),
 	};
 }
 
 // logger.ts 在加载时就确定日志目录，所以热身之前必须先把 CENTFOX_HOME 指到临时目录；
 // 首次 import 还要转译整个对话框模块图，放在 beforeAll 里不占用例自己的超时。
 beforeAll(async () => {
-	const warmupHome = mkdtempSync(join(tmpdir(), "vetta-dialog-i18n-warmup-"));
+	const warmupHome = mkdtempSync(join(tmpdir(), "centfox-dialog-i18n-warmup-"));
 	roots.push(warmupHome);
 	process.env[CENTFOX_HOME_ENV] = warmupHome;
 	await import("../i18n/index.js");

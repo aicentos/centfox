@@ -116,10 +116,9 @@ export interface AppFileDragIconEntry {
  */
 export async function cacheAppFileDragIcons(
 	entries: readonly AppFileDragIconEntry[],
+	iconTheme = "builtin",
 	cacheDragIcon: (path: string, pngDataUrl: string) => void = (path, png) =>
 		window.centfox.fs.cacheDragIcon(path, png),
-	iconTheme = "builtin",
-	cacheDragIcon: (path: string, pngDataUrl: string) => void = (path, png) => window.centfox.fs.cacheDragIcon(path, png),
 ): Promise<void> {
 	const seen = new Set<string>();
 	for (const entry of entries) {

@@ -75,7 +75,7 @@ interface Item {
 }
 
 /**
- * 画布右上角的「导出」下拉，整颗按钮与菜单都用宿主 Vetta 的 ButtonGroupItem / DropdownMenu：
+ * 画布右上角的「导出」下拉，整颗按钮与菜单都用宿主 Centfox 的 ButtonGroupItem / DropdownMenu：
  * 「制作渲染图」进工作台排版；「导出 Frame」展开二级菜单，直接落文件。二级的四个选项按
  * 「图片 / PDF」分两组，各组里先选中后全部。没选中时选中项禁用而不是隐藏——让人知道这个能力存在。
  */

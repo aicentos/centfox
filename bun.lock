@@ -473,6 +473,7 @@
       "version": "0.1.0",
       "devDependencies": {
         "@types/node": "^22.10.5",
+        "@typescript/native-preview": "^7.0.0-dev.20251216.1",
         "typescript": "^5.9.2",
         "vitest": "^3.2.4",
       },
@@ -758,12 +759,12 @@
       "devDependencies": {
         "@centfox-org/plugin-sdk": "workspace:*",
         "@centfox-org/plugin-vite": "workspace:*",
+        "@centfox-org/theme-ui": "workspace:*",
+        "@centfox-org/ui": "workspace:*",
         "@tailwindcss/vite": "^4.1.12",
         "@types/node": "^22.10.5",
         "@types/react": "^19.1.1",
         "@types/react-dom": "^19.1.1",
-        "@centfox-org/theme-ui": "workspace:*",
-        "@centfox-org/ui": "workspace:*",
         "devices.css": "0.2.0",
         "happy-dom": "^20.11.1",
         "motion": "^12.23.12",

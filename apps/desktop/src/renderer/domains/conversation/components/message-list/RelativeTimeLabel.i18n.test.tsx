@@ -14,7 +14,7 @@ const MIN = 60_000;
 beforeEach(() => {
 	vi.useFakeTimers();
 	vi.setSystemTime(NOW);
-	Object.defineProperty(window, "vetta", {
+	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: { i18n: { initialState: { preference: "en", language: "en" }, onLanguageChanged: () => () => {} } },
 	});

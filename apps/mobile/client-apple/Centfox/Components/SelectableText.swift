@@ -1,6 +1,6 @@
 import SwiftUI
 import UIKit
-import VettaKit
+import CentfoxKit
 
 /// Read-only text the user can long-press to select any part of, with the
 /// system's handles and Copy menu; SwiftUI's `Text` on iOS only copies all of it.

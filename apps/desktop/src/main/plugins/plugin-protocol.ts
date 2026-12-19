@@ -143,6 +143,8 @@ export const ModelPicker = sdk.ModelPicker;
 		return moduleResponse(`
 const themeUi = globalThis.__CENTFOX_PLUGIN_HOST__.themeUiPlugin;
 export const Kbd = themeUi.Kbd;
+export const FileIconThemeProvider = themeUi.FileIconThemeProvider;
+export const useFileIconThemeId = themeUi.useFileIconThemeId;
 export const ModelSelectorView = themeUi.ModelSelectorView;
 export const MultiplierTag = themeUi.MultiplierTag;
 export const fmtMultiplier = themeUi.fmtMultiplier;

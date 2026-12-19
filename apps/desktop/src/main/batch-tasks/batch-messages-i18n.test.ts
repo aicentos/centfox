@@ -26,7 +26,7 @@ async function load(language: "en" | "zh"): Promise<{
 	templates: Templates;
 	state: State;
 }> {
-	const home = mkdtempSync(join(tmpdir(), "vetta-batch-i18n-"));
+	const home = mkdtempSync(join(tmpdir(), "centfox-batch-i18n-"));
 	roots.push(home);
 	writeFileSync(join(home, "desktop-config.json"), JSON.stringify({ language }), "utf8");
 	process.env[CENTFOX_HOME_ENV] = home;
@@ -44,7 +44,7 @@ async function load(language: "en" | "zh"): Promise<{
 // 首次 import 要转译整个执行器模块图；每个用例又要 resetModules 重新读取随 CENTFOX_HOME 变化的路径，
 // 所以先热身一次。logger.ts 在加载时就确定日志目录，热身之前必须先把 CENTFOX_HOME 指到临时目录。
 beforeAll(async () => {
-	const warmupHome = mkdtempSync(join(tmpdir(), "vetta-batch-i18n-warmup-"));
+	const warmupHome = mkdtempSync(join(tmpdir(), "centfox-batch-i18n-warmup-"));
 	roots.push(warmupHome);
 	process.env[CENTFOX_HOME_ENV] = warmupHome;
 	await import("../i18n/index.js");
@@ -123,7 +123,7 @@ async function runToFailure(
 	let finishPrompt: () => void = () => {};
 	const runtime = {
 		createSession: async () => ({ sessionId: "s1" }),
-		getSessionPath: () => join(dir, ".vetta", "sessions", "s1.jsonl"),
+		getSessionPath: () => join(dir, ".centfox", "sessions", "s1.jsonl"),
 		getMessages: () => [assistant(options.stopReason)],
 		renameSessionById: async () => {},
 		subscribe: () => () => {},
@@ -173,13 +173,13 @@ describe("batch task errors follow the app language", () => {
 	it("marks tasks left running by a crash with an English reason", async () => {
 		const { home, state } = await load("en");
 		const dir = join(home, "workspace", "Reports");
-		mkdirSync(join(dir, ".vetta"), { recursive: true });
+		mkdirSync(join(dir, ".centfox"), { recursive: true });
 		writeFileSync(
-			join(dir, ".vetta", "meta.json"),
+			join(dir, ".centfox", "meta.json"),
 			JSON.stringify({ type: "batch", prompt: "p", concurrency: 1, items: [], createdAt: 1, updatedAt: 1 }),
 		);
 		writeFileSync(
-			join(dir, ".vetta", "task-states.json"),
+			join(dir, ".centfox", "task-states.json"),
 			JSON.stringify({ t1: { taskId: "t1", status: "running", lastModified: 1 } }),
 		);
 

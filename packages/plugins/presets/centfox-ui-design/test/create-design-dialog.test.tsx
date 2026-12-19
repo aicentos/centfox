@@ -108,7 +108,7 @@ describe("CreateDesignDialog", () => {
 			);
 		});
 		expect(document.body.querySelector('[data-slot="dialog-stage"]')).not.toBeNull();
-		expect(document.body.querySelectorAll("[data-vetta-plugin-root='centfox-ui-design']").length).toBeGreaterThanOrEqual(2);
+		expect(document.body.querySelectorAll("[data-centfox-plugin-root='centfox-ui-design']").length).toBeGreaterThanOrEqual(2);
 		act(() => {
 			document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
 		});
