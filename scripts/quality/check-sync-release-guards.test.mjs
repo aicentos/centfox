@@ -18,7 +18,10 @@ describe("sync-release guards", () => {
 	});
 	it("flags version drift and missing legacy alias", () => {
 		const bad = { ...files, "website/src/pages/download.tsx": 'DOWNLOAD_VERSION = "0.1.11"' };
-		const violations = collectViolations((rel) => bad[rel] ?? "", () => false);
+		const violations = collectViolations(
+			(rel) => bad[rel] ?? "",
+			() => false,
+		);
 		expect(violations.some((v) => v.includes("DOWNLOAD_VERSION"))).toBe(true);
 		expect(violations.some((v) => v.includes("release notes"))).toBe(true);
 	});
