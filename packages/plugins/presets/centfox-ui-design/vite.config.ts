@@ -8,6 +8,8 @@ export default defineConfig({
 		centfoxPluginFederation({
 			name: "centfox_ui_design",
 			entry: "./src/index.tsx",
+			hostUi: true,
+			hostThemeUi: true,
 		}),
 	],
 	esbuild: {
