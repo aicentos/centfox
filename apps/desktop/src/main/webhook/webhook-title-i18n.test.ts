@@ -1,16 +1,16 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { VETTA_HOME_ENV } from "@vetta/action-rpc";
+import { CENTFOX_HOME_ENV } from "@centfox/action-rpc";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-// 语言偏好走真实的 desktop-config-store，落在临时 VETTA_HOME 里；
+// 语言偏好走真实的 desktop-config-store，落在临时 CENTFOX_HOME 里；
 // 只替换进程外的边界：Electron，以及真正把请求发给钉钉 / 飞书的 fetch。
 vi.mock("electron", () => ({ app: { getSystemLocale: () => "en-US", getLocale: () => "en-US" } }));
 
 const HAN = /[\u4e00-\u9fff]/;
 const roots: string[] = [];
-const previousHome = process.env[VETTA_HOME_ENV];
+const previousHome = process.env[CENTFOX_HOME_ENV];
 const sent: Array<{ url: string; body: Record<string, unknown> }> = [];
 
 type Providers = {
@@ -30,7 +30,7 @@ async function load(language: "en" | "zh"): Promise<Providers> {
 	const home = mkdtempSync(join(tmpdir(), "vetta-webhook-i18n-"));
 	roots.push(home);
 	writeFileSync(join(home, "desktop-config.json"), JSON.stringify({ language }), "utf8");
-	process.env[VETTA_HOME_ENV] = home;
+	process.env[CENTFOX_HOME_ENV] = home;
 	vi.resetModules();
 	const { initAppLanguage } = await import("../i18n/index.js");
 	initAppLanguage();
@@ -56,13 +56,13 @@ async function sendFeishu(p: Providers, message: Record<string, unknown>) {
 	return sent.at(-1)?.body ?? {};
 }
 
-// 首次 import 要转译整个主进程模块图；每个用例又要 resetModules 重新读取随 VETTA_HOME 变化的路径，
-// 所以先热身一次。provider 的依赖会在加载时初始化日志，因此热身之前必须先把 VETTA_HOME 指到临时目录，
+// 首次 import 要转译整个主进程模块图；每个用例又要 resetModules 重新读取随 CENTFOX_HOME 变化的路径，
+// 所以先热身一次。provider 的依赖会在加载时初始化日志，因此热身之前必须先把 CENTFOX_HOME 指到临时目录，
 // 否则这些副作用会落在用户真实的应用目录里。
 beforeAll(async () => {
 	const warmupHome = mkdtempSync(join(tmpdir(), "vetta-webhook-i18n-warmup-"));
 	roots.push(warmupHome);
-	process.env[VETTA_HOME_ENV] = warmupHome;
+	process.env[CENTFOX_HOME_ENV] = warmupHome;
 	await import("../i18n/index.js");
 	await import("./providers/dingtalk.js");
 	await import("./providers/feishu.js");
@@ -82,8 +82,8 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 afterAll(() => {
-	if (previousHome === undefined) delete process.env[VETTA_HOME_ENV];
-	else process.env[VETTA_HOME_ENV] = previousHome;
+	if (previousHome === undefined) delete process.env[CENTFOX_HOME_ENV];
+	else process.env[CENTFOX_HOME_ENV] = previousHome;
 	for (const root of roots) rmSync(root, { recursive: true, force: true });
 });
 

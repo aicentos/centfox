@@ -15,7 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SessionHeaderCrumb } from "../conversation/components/SessionHeaderCrumb";
 import { buildProjectEntries } from "../command-menu/lib/sources";
 
-// 真实的 i18n 与真实的面包屑组件；只替换路由和 window.vetta 这两个进程外边界。
+// 真实的 i18n 与真实的面包屑组件；只替换路由和 window.centfox 这两个进程外边界。
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => () => undefined }));
 
 const DEFAULT_CWD = "/home/me/.vetta/conversation";

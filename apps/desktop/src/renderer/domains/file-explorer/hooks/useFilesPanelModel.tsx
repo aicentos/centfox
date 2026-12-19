@@ -21,6 +21,7 @@ import {
 	fileContextMenuAtom,
 	clearFileExplorerRevealRequestAtom,
 	fileExplorerRevealRequestAtom,
+	fileExplorerPreferencesAtom,
 	filePreviewAtom,
 	fileTreeCacheAtom,
 	getProjectDisplayName,
@@ -153,6 +154,7 @@ export function useFilesPanelModel(
 	const imCwd = useAtomValue(defaultImConversationCwdAtom);
 	const setConfirm = useSetAtom(confirmDialogAtom);
 	const pluginToolbarActions = useAtomValue(pluginFileExplorerToolbarActionsAtom);
+	const fileIconThemeId = useAtomValue(fileExplorerPreferencesAtom).iconTheme;
 	const resolvePluginText = usePluginTextResolver();
 	const [creatingEntry, setCreatingEntry] = useState<FileExplorerCreatingEntry | null>(null);
 	const setRenamingPath = useSetAtom(renamingPathAtom);
@@ -587,10 +589,13 @@ export function useFilesPanelModel(
 		window.centfox.fs.startDrag(paths);
 	}, []);
 
-	const onPrefetchNativeDragIcons = useCallback((entries: readonly FileExplorerDragEntry[]) => {
-		if (entries.length === 0) return;
-		void cacheAppFileDragIcons(entries);
-	}, []);
+	const onPrefetchNativeDragIcons = useCallback(
+		(entries: readonly FileExplorerDragEntry[]) => {
+			if (entries.length === 0) return;
+			void cacheAppFileDragIcons(entries, fileIconThemeId);
+		},
+		[fileIconThemeId],
+	);
 
 	// Multi-select / keyboard selection: warm app type icons before the user starts dragging.
 	useEffect(() => {
@@ -600,8 +605,8 @@ export function useFilesPanelModel(
 			isDirectory: entry.isDirectory,
 		}));
 		if (entries.length === 0) return;
-		void cacheAppFileDragIcons(entries);
-	}, [selection.selectedEntries]);
+		void cacheAppFileDragIcons(entries, fileIconThemeId);
+	}, [selection.selectedEntries, fileIconThemeId]);
 
 	const cancelTransfer = useCallback(() => {
 		if (!transferPlan || transferBusyRef.current) return;

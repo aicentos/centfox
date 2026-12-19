@@ -4,6 +4,7 @@ import { useImeCompositionGuard } from "../shared/useImeCompositionGuard";
 import { FILE_TREE_NODE_DROP_CLASS, isDragLeavingElement } from "./drag-target";
 import { getFileIcon } from "./fileIcons";
 import { detectFileTreeDropKind, parseInternalDragPaths, readDroppedFilePaths } from "./drop-payload";
+import { useFileIconThemeId } from "../shared/FileIconThemeContext";
 import { beginNativeFileDrag } from "./nativeFileDrag";
 import type {
 	FileExplorerDragEntry,
@@ -29,7 +30,6 @@ export interface FileTreeNodeViewProps {
 	isExpanded: boolean;
 	isLoading: boolean;
 	isSelected: boolean;
-	isFocused?: boolean;
 	isRenaming: boolean;
 	/**
 	 * Tree-owned rename draft. When set, the input is controlled and a remount
@@ -98,7 +98,6 @@ export function FileTreeNodeView({
 	isExpanded,
 	isLoading,
 	isSelected,
-	isFocused = false,
 	isRenaming,
 	renameValue: draftValue,
 	renameError,
@@ -121,7 +120,8 @@ export function FileTreeNodeView({
 	const renameValue = draftValue ?? localRenameValue;
 	const inputRef = useRef<HTMLInputElement>(null);
 	const ime = useImeCompositionGuard();
-	const icon = getFileIcon(entry.name, entry.isDirectory, isExpanded);
+	const iconThemeId = useFileIconThemeId();
+	const icon = getFileIcon(entry.name, entry.isDirectory, isExpanded, iconThemeId);
 
 	const hasDraftRef = useRef(draftValue !== undefined);
 	hasDraftRef.current = draftValue !== undefined;
@@ -259,43 +259,41 @@ function handleRenameKeyDown(e: React.KeyboardEvent) {
 
 	return (
 		<>
-			<div
-				id={rowId}
-				role="treeitem"
-				aria-selected={isSelected}
-				data-file-path={entry.path}
-				draggable={!isRenaming}
-				onClick={handleClick}
-				onContextMenu={handleContextMenu}
-				onPointerDown={handlePointerDown}
-				onDragStart={handleDragStart}
-				onDragOver={handleDragOver}
-				onDragLeave={handleDragLeave}
-				onDrop={handleDrop}
-				className={cn(
-					"flex items-center gap-1.5 rounded-md px-1.5 py-[3px] text-[12px] cursor-default select-none transition-colors",
-					isSelected && !isRenaming ? "bg-accent text-foreground" : "text-foreground hover:bg-accent/50",
-					isFocused && !isRenaming ? "ring-1 ring-inset ring-primary/40" : null,
-					dragOver && FILE_TREE_NODE_DROP_CLASS,
-				)}
-				style={{ paddingLeft: `${depth * 16 + 6}px` }}
-				title={decoration?.tooltip}
-				aria-description={decoration?.tooltip}
-			>
-				{entry.isDirectory ? (
-					<span
-						className={cn(
-							"h-3 w-3 shrink-0 transition-transform",
-							isLoading
-								? "icon-[solar--refresh-linear] animate-spin text-muted-foreground"
-								: isExpanded
-									? "icon-[solar--alt-arrow-down-linear]"
-									: "icon-[solar--alt-arrow-right-linear]",
-						)}
-					/>
-				) : (
-					<span className="h-3 w-3 shrink-0" />
-				)}
+		<div
+			id={rowId}
+			role="treeitem"
+			aria-selected={isSelected}
+			data-file-path={entry.path}
+			draggable={!isRenaming}
+			onClick={handleClick}
+			onContextMenu={handleContextMenu}
+			onPointerDown={handlePointerDown}
+			onDragStart={handleDragStart}
+			onDragOver={handleDragOver}
+			onDragLeave={handleDragLeave}
+			onDrop={handleDrop}
+			className={cn(
+				"flex items-center gap-1.5 rounded-md px-1.5 py-[3px] text-[12px] cursor-default select-none transition-colors",
+				isSelected && !isRenaming ? "rounded-none bg-accent text-foreground" : "text-foreground hover:bg-accent/50",
+				dragOver && FILE_TREE_NODE_DROP_CLASS,
+			)}
+			style={{ paddingLeft: `${depth * 16 + 6}px` }}
+			title={decoration?.tooltip}
+			aria-description={decoration?.tooltip}
+		>
+			{entry.isDirectory ? (
+				<span
+					className={cn(
+						"h-3 w-3 shrink-0 transition-transform",
+						isLoading
+							? "icon-[solar--refresh-linear] animate-spin text-muted-foreground"
+							: isExpanded
+								? "icon-[solar--alt-arrow-down-linear]"
+								: "icon-[solar--alt-arrow-right-linear]",
+					)}
+				/>
+			) : (
+				<span className="h-3 w-3 shrink-0" />
 
 				{decoration?.icon ? (
 					<span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center">{decoration.icon}</span>

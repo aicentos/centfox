@@ -118,12 +118,14 @@ export async function cacheAppFileDragIcons(
 	entries: readonly AppFileDragIconEntry[],
 	cacheDragIcon: (path: string, pngDataUrl: string) => void = (path, png) =>
 		window.centfox.fs.cacheDragIcon(path, png),
+	iconTheme = "builtin",
+	cacheDragIcon: (path: string, pngDataUrl: string) => void = (path, png) => window.centfox.fs.cacheDragIcon(path, png),
 ): Promise<void> {
 	const seen = new Set<string>();
 	for (const entry of entries) {
 		if (!entry.path || seen.has(entry.path)) continue;
 		seen.add(entry.path);
-		const iconClass = getFileIcon(entry.name, entry.isDirectory, false);
+		const iconClass = getFileIcon(entry.name, entry.isDirectory, false, iconTheme);
 		const png = await rasterizeAppFileIconClass(iconClass);
 		if (png) cacheDragIcon(entry.path, png);
 	}

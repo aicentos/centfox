@@ -2,7 +2,7 @@
 
 import { i18n, initI18n } from "@shared/i18n";
 import { act, cleanup, render } from "@testing-library/react";
-import { formatRelativeTime } from "@vetta-org/theme-ui/chat/MessageActions";
+import { formatRelativeTime } from "@centfox-org/theme-ui/chat/MessageActions";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RelativeTimeLabel } from "./MessageActions";
 

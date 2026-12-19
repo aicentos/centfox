@@ -4,7 +4,7 @@ import { act, renderHook } from "@testing-library/react";
 import { getDefaultStore } from "jotai";
 import { beforeEach, describe, expect, it } from "vitest";
 
-// 真实的 i18n 与真实的 useChatViewModel；只给 window.vetta 放最小桩（进程外边界）。
+// 真实的 i18n 与真实的 useChatViewModel；只给 window.centfox 放最小桩（进程外边界）。
 const atoms = await import("@shared/store/atoms");
 const { useChatViewModel } = await import("./useChatViewModel.js");
 

@@ -40,6 +40,8 @@ export { FileIcon } from "../shared/FileIcon";
 export type { KbdProps, KbdSize, KbdVariant } from "../shared/Kbd";
 export { Kbd } from "../shared/Kbd";
 export type { KbdKey, KbdPlatform } from "../shared/kbd-keys";
+export { FileIconThemeProvider, useFileIconThemeId } from "../shared/FileIconThemeContext";
+export type { KbdKey, KbdPlatform } from "../shared/kbd-keys";
 export type { MultiplierTagProps } from "../shared/MultiplierTag";
 export { fmtMultiplier, MultiplierTag } from "../shared/MultiplierTag";
 export { getProviderIcon, PROVIDER_ICONS, ProviderIcon } from "../shared/provider-icon";

@@ -1,10 +1,10 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { VETTA_HOME_ENV } from "@vetta/action-rpc";
+import { CENTFOX_HOME_ENV } from "@centfox/action-rpc";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-// 语言偏好走真实的桌面配置（临时 VETTA_HOME），文案走真实的 mainT；
+// 语言偏好走真实的桌面配置（临时 CENTFOX_HOME），文案走真实的 mainT；
 // 只替换 Electron 这个进程外边界，记录原生对话框收到的参数。
 const electron = vi.hoisted(() => ({
 	handlers: new Map<string, (...args: unknown[]) => unknown>(),
@@ -40,13 +40,13 @@ vi.mock("./linux-portal-dialog.js", () => ({
 
 const HAN = /[\u4e00-\u9fff]/;
 const roots: string[] = [];
-const previousHome = process.env[VETTA_HOME_ENV];
+const previousHome = process.env[CENTFOX_HOME_ENV];
 
 async function register(language: "en" | "zh") {
 	const home = mkdtempSync(join(tmpdir(), "vetta-dialog-i18n-"));
 	roots.push(home);
 	writeFileSync(join(home, "desktop-config.json"), JSON.stringify({ language }), "utf8");
-	process.env[VETTA_HOME_ENV] = home;
+	process.env[CENTFOX_HOME_ENV] = home;
 	vi.resetModules();
 	electron.handlers.clear();
 	electron.openOptions.length = 0;
@@ -65,19 +65,19 @@ async function register(language: "en" | "zh") {
 	};
 }
 
-// logger.ts 在加载时就确定日志目录，所以热身之前必须先把 VETTA_HOME 指到临时目录；
+// logger.ts 在加载时就确定日志目录，所以热身之前必须先把 CENTFOX_HOME 指到临时目录；
 // 首次 import 还要转译整个对话框模块图，放在 beforeAll 里不占用例自己的超时。
 beforeAll(async () => {
 	const warmupHome = mkdtempSync(join(tmpdir(), "vetta-dialog-i18n-warmup-"));
 	roots.push(warmupHome);
-	process.env[VETTA_HOME_ENV] = warmupHome;
+	process.env[CENTFOX_HOME_ENV] = warmupHome;
 	await import("../i18n/index.js");
 	await import("./dialog.js");
 }, 60_000);
 
 afterAll(() => {
-	if (previousHome === undefined) delete process.env[VETTA_HOME_ENV];
-	else process.env[VETTA_HOME_ENV] = previousHome;
+	if (previousHome === undefined) delete process.env[CENTFOX_HOME_ENV];
+	else process.env[CENTFOX_HOME_ENV] = previousHome;
 	for (const root of roots) rmSync(root, { recursive: true, force: true });
 });
 
