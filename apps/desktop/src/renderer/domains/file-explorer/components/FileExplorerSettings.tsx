@@ -2,8 +2,6 @@ import {
 	DEFAULT_FILE_EXPLORER_PREFERENCES,
 	type FileExplorerPreferences,
 } from "@shared/lib/file-explorer-preferences";
-import { fileExplorerPreferencesAtom, pluginFileIconThemesAtom } from "@shared/store/atoms";
-import { FileExplorerSettingsView } from "@centfox-org/theme-ui/file-explorer/FileExplorerSettingsView";
 import { fileExplorerPreferencesAtom, pluginFileIconThemesAtom, resolvedThemeAtom, type RegisteredFileIconTheme } from "@shared/store/atoms";
 import { FILE_ICON_PRESET_IDS, type FileIconPresetId, getFileIcon } from "@centfox-org/theme-ui/shared/fileIcons";
 import { FileExplorerSettingsView } from "@centfox-org/theme-ui/file-explorer/FileExplorerSettingsView";

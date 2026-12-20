@@ -36,9 +36,7 @@ export function InputBarLeadingActions({
 	 * 因为槽里的组件可能在加载后返回 null，这里不能仅凭传了节点就画线。
 	 */
 	const otherContentVisible =
-		attachmentsVisible ||
-		model.activeActions.length > 0 ||
-		(!menuFooter && model.leadingTools.length > 0);
+		attachmentsVisible || (!menuFooter && model.leadingTools.length > 0 && !slashOpen);
 	return (
 		<InputBarToolbarChipsProvider value={model.activeActions.length > 0}>
 			{/*

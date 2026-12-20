@@ -101,6 +101,15 @@ export function FileContextMenuView({
 			onSelect: onOpenInFolder,
 		});
 	}
+	if (showEntryActions && onOpenInNewTab && labels.openInNewTab) {
+		items.push({
+			kind: "item",
+			id: "open-in-new-tab",
+			label: labels.openInNewTab,
+			iconClassName: "icon-[solar--square-top-down-linear]",
+			onSelect: onOpenInNewTab,
+		});
+	}
 	if (showEntryActions) {
 		items.push({
 			kind: "item",

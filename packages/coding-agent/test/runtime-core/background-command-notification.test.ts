@@ -1,10 +1,10 @@
 import type { BackgroundCommandSnapshot } from "@centfox/runtime-tools";
 import { describe, expect, it } from "vitest";
+import { readCodingAgentBackgroundTasksObservation } from "../../src/execution/background/background-work-session-extension-contract.js";
 import {
 	buildCodingAgentBackgroundCommandNotification,
 	readCodingAgentBackgroundTaskNotification,
 } from "../../src/execution/background/notification.js";
-import { readCodingAgentBackgroundTasksObservation } from "../../src/execution/background/background-work-session-extension-contract.js";
 
 function task(overrides: Partial<BackgroundCommandSnapshot>): BackgroundCommandSnapshot {
 	return {

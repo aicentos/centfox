@@ -81,6 +81,15 @@ const goalTests = {
 	],
 };
 const EXPLICIT_SOURCE_TESTS = new Map([
+	// runtime-tools 的后台命令服务合同由 runtime-node 的运行时合同测试穿过真实实现钉住，
+	// 本包内没有对应测试，依赖图选择会落空。
+	[
+		"packages/runtime-tools/src/coding/host/background-command-service.ts",
+		{
+			workspaceKey: "runtime-node",
+			tests: ["test/coding-suite/command/background-command-runtime-contract.test.ts"],
+		},
+	],
 	["apps/desktop/src/renderer/remote-desktop-host.ts", desktopTests("src/renderer/remote-desktop-host.test.ts")],
 	// contracts.ts 只导出类型，Vitest 依赖图选不出关联测试；会话历史摘要由 Node 会话目录生产，
 	// 用其合同测试兜底，避免这类纯类型合同变更没有任何测试可跑。
@@ -265,7 +274,15 @@ const PLATFORM_NATIVE_PACKAGE_TESTS = [
 	"scripts/packaged-native-dependencies.test.mjs",
 	"src/main/speech-input/platforms.test.ts",
 ];
+/**
+ * Iconify 图标数据包由 @iconify/tailwind4 在构建期按 icon-[集合--图标] 类名消费，
+ * 源码里没有静态 import；文件图标主题的类名合同由文件显示流程测试钉住。
+ */
+const ICONIFY_FILE_ICON_TESTS = ["src/renderer/domains/file-explorer/file-explorer-display.flow.test.tsx"];
 const EXPLICIT_DEPENDENCY_SOURCES = new Map([
+	["@iconify-json/catppuccin", ICONIFY_FILE_ICON_TESTS],
+	["@iconify-json/fluent-emoji-flat", ICONIFY_FILE_ICON_TESTS],
+	["@iconify-json/material-icon-theme", ICONIFY_FILE_ICON_TESTS],
 	["sherpa-onnx-win-x64", PLATFORM_NATIVE_PACKAGE_TESTS],
 	["sherpa-onnx-darwin-arm64", PLATFORM_NATIVE_PACKAGE_TESTS],
 	["sherpa-onnx-darwin-x64", PLATFORM_NATIVE_PACKAGE_TESTS],
@@ -325,7 +342,25 @@ const RETIRED_CODEMODE_TESTS = desktopTests(
 	"src/renderer/domains/conversation/session-conversation/MessageListFooter.test.tsx",
 );
 const RETIRED_AGENT_TEAM_DIRECTORY_TESTS = desktopTests("src/renderer/shared/agent-teams/agent-team-directory.test.ts");
+/**
+ * Vetta 0.6.61 同步下线的旧组件：右键菜单统一改用宿主菜单组件、ui-design 画廊/舞台重做，
+ * 行为分别由文件右键菜单、会话选区、画廊与设计体系舞台的现存测试接管。
+ */
+const RETIRED_CONTEXT_MENU_TESTS = desktopTests(
+	"src/renderer/domains/file-explorer/file-context-menu-remote.test.tsx",
+	"src/renderer/domains/file-explorer/FileTreeView.test.tsx",
+);
+const RETIRED_SELECTION_MENU_TESTS = desktopTests("src/renderer/domains/conversation/conversation-view/parts.test.tsx");
+const RETIRED_UI_DESIGN_GALLERY_TESTS = {
+	workspaceKey: "presets/centfox-ui-design",
+	tests: ["test/gallery-model.test.ts", "test/design-system-detail-dialog.test.tsx", "test/interaction-stage.test.ts"],
+};
 const RETIRED_SOURCE_TESTS = new Map([
+	["apps/desktop/src/renderer/domains/file-explorer/file-context-menu-position.test.tsx", RETIRED_CONTEXT_MENU_TESTS],
+	["packages/theme-ui/src/chat/MessageSelectionContextMenuView.tsx", RETIRED_SELECTION_MENU_TESTS],
+	["packages/plugins/presets/centfox-ui-design/src/cards/TemplateGalleryDialog.tsx", RETIRED_UI_DESIGN_GALLERY_TESTS],
+	["packages/plugins/presets/centfox-ui-design/src/gallery/HeroArtwork.tsx", RETIRED_UI_DESIGN_GALLERY_TESTS],
+	["packages/plugins/presets/centfox-ui-design/src/interaction/Capsule.tsx", RETIRED_UI_DESIGN_GALLERY_TESTS],
 	[
 		"apps/desktop/src/renderer/domains/abilities/components/detail/PluginPermissionsView.tsx",
 		RETIRED_PERMISSIONS_TESTS,

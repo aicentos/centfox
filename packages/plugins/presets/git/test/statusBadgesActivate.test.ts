@@ -39,6 +39,7 @@ function createHostContext(workspaceRoot: string): {
 		official: {},
 		storage: { get: async () => null, set: async () => {}, delete: async () => {} },
 		ai: {},
+		agent: { registerHook: () => disposable },
 		ui: {
 			registerActivityTab: () => disposable,
 			registerHeaderAction: () => disposable,

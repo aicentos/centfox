@@ -41,6 +41,7 @@ vi.mock("./useProjectsPanelModel", () => ({
 	useProjectsPanelModel: () =>
 		({
 			activeSessionPath: "",
+			archivedSessions: [],
 			activeTeamSessionId: "",
 			batchProjects: [],
 			defaultConversationFilter: "conversation",

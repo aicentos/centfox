@@ -116,8 +116,8 @@ describe("能力页布局", () => {
 		render(<AbilitiesPageView model={makeModel({ setScope })} />);
 		const scope = document.querySelector('[data-tour="capabilities-scope"]');
 		expect(scope).toBeTruthy();
-		// 页头槽位在滚动容器之外。
-		expect(scope?.closest(".overflow-y-auto")).toBeNull();
+		// 页头吸顶：切换位于滚动容器内的 sticky 页头里。
+		expect(scope?.closest(".sticky")).toBeTruthy();
 		fireEvent.click(screen.getByRole("button", { name: "个人" }));
 		expect(setScope).toHaveBeenCalledWith("mine");
 	});

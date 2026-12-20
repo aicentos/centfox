@@ -258,7 +258,7 @@ export function AbilitiesPageView({ model }: AbilitiesPageViewProps): JSX.Elemen
 											)}
 											<div className="grid grid-cols-1 gap-x-3 gap-y-0.5 min-[800px]:grid-cols-2">
 												{group.items.map((item) => (
-													<AbilityCard key={item.id} item={item} model={cardModel} />
+													<AbilityCard key={item.id} item={item} actions={cardActions} />
 												))}
 											</div>
 										</section>

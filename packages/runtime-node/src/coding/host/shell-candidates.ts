@@ -41,6 +41,8 @@ export interface ShellVersionProbeResult {
 export interface ProbeShellVersionsOptions {
 	/** 替换真正的进程探测；测试用它避免启动 pwsh。 */
 	readonly run?: (file: string, args: readonly string[]) => Promise<ShellVersionProbeResult>;
+	/** 路径所属平台；缺省按路径形态推断（盘符/.exe 视为 Windows），不依赖宿主平台。 */
+	readonly platform?: NodeJS.Platform;
 }
 
 /**
@@ -226,7 +228,9 @@ export async function probeShellPaths(
 	options: ProbeShellVersionsOptions = {},
 ): Promise<ShellCandidate[]> {
 	const probe = options.run ?? defaultProbe;
-	const platform = process.platform;
+	const platform =
+		options.platform ??
+		(paths.some((path) => /^[a-zA-Z]:[\\/]/.test(path) || /\.exe$/i.test(path)) ? "win32" : process.platform);
 	return Promise.all(paths.map(async (path) => describeCandidate(path, platform, await probeVersion(probe, path))));
 }
 

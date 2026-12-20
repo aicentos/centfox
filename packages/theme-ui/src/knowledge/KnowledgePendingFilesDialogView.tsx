@@ -1,6 +1,5 @@
 import type { JSX } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@centfox-org/ui";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@centfox-org/ui";
 import { useFileIconThemeId } from "../shared/FileIconThemeContext";
 import { getColoredFileIcon } from "./coloredFileIcons";
 

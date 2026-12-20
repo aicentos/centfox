@@ -9,6 +9,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
 	handleConversationEvent: vi.fn(async (_event: unknown) => {}),
 	hydrateTurnReviews: vi.fn(async () => {}),
+	handleSessionRunning: vi.fn(),
+	activateToolLedger: vi.fn(),
+	beginToolCall: vi.fn(async () => {}),
+	endToolCall: vi.fn(async () => {}),
+	TOOL_SNAPSHOT_BUDGET_MS: 9_000,
 }));
 vi.mock("../src/git/turnReview", () => mocks);
 
@@ -39,6 +44,7 @@ function createHostContext(): { ctx: PluginContext; emit: (event: unknown) => vo
 		official: {},
 		storage: { get: async () => null, set: async () => {}, delete: async () => {} },
 		ai: {},
+		agent: { registerHook: () => disposable },
 		ui: {
 			registerActivityTab: () => disposable,
 			registerHeaderAction: () => disposable,

@@ -77,6 +77,7 @@ function spawnBackgroundCommand(options: SpawnBackgroundCommandProcessOptions) {
 		cwd: options.cwd,
 		env: options.env,
 		shell: true,
+		detached: process.platform !== "win32",
 		windowsHide: true,
 	});
 	const decoder = new TextDecoder();
@@ -95,6 +96,15 @@ function stopProcessTree(child: ChildProcess): void {
 	if (process.platform === "win32" && child.pid !== undefined) {
 		spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { windowsHide: true });
 		return;
+	}
+	// 与生产 host 一致杀整个进程组：只杀 shell 时孙进程仍占着 stdout 管道，close 永不触发。
+	if (child.pid !== undefined) {
+		try {
+			process.kill(-child.pid, "SIGTERM");
+			return;
+		} catch {
+			// 进程组已退出时落到单进程 kill。
+		}
 	}
 	child.kill();
 }

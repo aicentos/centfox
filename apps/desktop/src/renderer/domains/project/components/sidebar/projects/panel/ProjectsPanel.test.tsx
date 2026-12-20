@@ -23,6 +23,7 @@ import { createInstance } from "i18next";
 import { createStore, Provider } from "jotai";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { TooltipProvider } from "../../../../../../shared/components/ui/tooltip";
 import { ProjectsPanel } from "./ProjectsPanel";
 
 const STORAGE_KEY = "centfox-sidebar-projects-open";
@@ -101,7 +102,9 @@ function renderPanel(withSpaces = false, extraSpaces = false, extraSpaceCount = 
 	return {
 		...render(
 			<I18nextProvider i18n={i18n}>
-				<Provider store={store}>{withSpaces && <WorkspaceSwitcher />}<ProjectsPanel filter="all" onOpenSession={vi.fn()} /></Provider>
+				<TooltipProvider>
+					<Provider store={store}>{withSpaces && <WorkspaceSwitcher />}<ProjectsPanel filter="all" onOpenSession={vi.fn()} /></Provider>
+				</TooltipProvider>
 			</I18nextProvider>,
 		),
 		store,
@@ -542,9 +545,11 @@ describe("ProjectsPanel archived sessions", () => {
 
 		render(
 			<I18nextProvider i18n={i18n}>
-				<Provider store={store}>
-					<ProjectsPanel filter="all" onOpenSession={onOpenSession} />
-				</Provider>
+				<TooltipProvider>
+					<Provider store={store}>
+						<ProjectsPanel filter="all" onOpenSession={onOpenSession} />
+					</Provider>
+				</TooltipProvider>
 			</I18nextProvider>,
 		);
 
