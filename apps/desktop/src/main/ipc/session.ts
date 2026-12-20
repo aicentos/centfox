@@ -60,6 +60,10 @@ import {
 } from "../conversations/desktop-session-commands.js";
 import { desktopSessionSearch } from "../conversations/desktop-session-search.js";
 import {
+	externalizeHistoryImagesForIpc,
+	externalizeMessagesImagesForIpc,
+} from "../conversations/externalize-images-for-ipc.js";
+import {
 	collectRunningInteractiveSessionIds,
 	InteractiveSessionResidencyTracker,
 	reconcileIdleInteractiveSessions,
@@ -1354,14 +1358,14 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 	ipcMain.handle(CHANNELS.GET_MESSAGES, async (_event, sessionId: unknown) => {
 		assertNonEmptyString(sessionId, "sessionId");
 		loopLagProbe.tag("session-get-messages");
-		return getRuntime().getMessages(sessionId);
+		return externalizeMessagesImagesForIpc(getRuntime().getMessages(sessionId));
 	});
 
 	ipcMain.handle(CHANNELS.GET_FULL_HISTORY, async (_event, sessionId: unknown) => {
 		assertNonEmptyString(sessionId, "sessionId");
 		// 完整历史可能触发整份解析 + 投影，是长会话切卡的常见同步阻塞点。
 		loopLagProbe.tag("session-get-full-history");
-		return getRuntime().getFullHistory(sessionId);
+		return externalizeHistoryImagesForIpc(getRuntime().getFullHistory(sessionId));
 	});
 
 	ipcMain.handle(CHANNELS.GET_HISTORY_SINCE, async (_event, sessionId: unknown, cursor: unknown) => {
