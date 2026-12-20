@@ -96,16 +96,16 @@ describe("invite codes", () => {
 		expect(inviteBoxUrl("WSS://RELAY.EXAMPLE/", "box")).toBe("https://RELAY.EXAMPLE/v2/invite/box");
 		expect(inviteBoxUrl("WS://127.0.0.1:8787///", "box")).toBe("http://127.0.0.1:8787/v2/invite/box");
 
-		expect(parseInviteQr("VETTA://PAIR/K7Q29MXD/482913?relay=WSS%3A%2F%2FRELAY.MINE.TEST%2F")).toEqual({
+		expect(parseInviteQr("CENTFOX://PAIR/K7Q29MXD/482913?relay=WSS%3A%2F%2FRELAY.MINE.TEST%2F")).toEqual({
 			code: "K7Q29MXD",
 			password: "482913",
 			relayBaseUrl: "wss://relay.mine.test",
 		});
-		expect(parseInviteQr("VETTA://PAIR/K7Q29MXD/482913?relay=wss%3A%2F%2Frelay.mine.test%20evil")).toBeUndefined();
-		expect(parseInviteQr("VETTA://PAIR/K7Q29MXD/482913?relay=wss%3A%2F%2F%5Bbroken")).toBeUndefined();
-		expect(parseInviteQr("VETTA://PAIR/K7Q29MXD/482913?relay=wss://relay.mine.test?injected=1")).toBeUndefined();
+		expect(parseInviteQr("CENTFOX://PAIR/K7Q29MXD/482913?relay=wss%3A%2F%2Frelay.mine.test%20evil")).toBeUndefined();
+		expect(parseInviteQr("CENTFOX://PAIR/K7Q29MXD/482913?relay=wss%3A%2F%2F%5Bbroken")).toBeUndefined();
+		expect(parseInviteQr("CENTFOX://PAIR/K7Q29MXD/482913?relay=wss://relay.mine.test?injected=1")).toBeUndefined();
 		expect(
-			parseInviteQr("VETTA://PAIR/K7Q29MXD/482913?relay=wss%3A%2F%2Fuser%3Apass%40relay.mine.test"),
+			parseInviteQr("CENTFOX://PAIR/K7Q29MXD/482913?relay=wss%3A%2F%2Fuser%3Apass%40relay.mine.test"),
 		).toBeUndefined();
 	});
 });

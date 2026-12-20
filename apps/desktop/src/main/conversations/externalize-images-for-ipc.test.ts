@@ -1,14 +1,15 @@
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { HistoryEntry, Message } from "@vetta/runtime-core";
+import type { Message } from "@centfox/ai";
+import type { HistoryEntry } from "@centfox/runtime-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { externalizeHistoryImagesForIpc, externalizeMessagesImagesForIpc } from "./externalize-images-for-ipc.js";
 
 const tempDirs: string[] = [];
 
 async function createTempDir(): Promise<string> {
-	const dir = await mkdtemp(join(tmpdir(), "vetta-ext-img-"));
+	const dir = await mkdtemp(join(tmpdir(), "centfox-ext-img-"));
 	tempDirs.push(dir);
 	return dir;
 }
@@ -72,23 +73,20 @@ describe("externalize-images-for-ipc", () => {
 		const history: HistoryEntry[] = [
 			{
 				type: "message",
-				id: "e1",
+				entryId: "e1",
 				parentId: null,
-				timestamp: "2026-01-01T00:00:00.000Z",
 				message: makeToolResultMessage(big, "image/jpeg"),
 			},
 			{
 				type: "message",
-				id: "e2",
+				entryId: "e2",
 				parentId: "e1",
-				timestamp: "2026-01-01T00:00:01.000Z",
 				message: makeToolResultMessage(big, "image/jpeg"),
 			},
 			{
 				type: "message",
-				id: "e3",
+				entryId: "e3",
 				parentId: "e2",
-				timestamp: "2026-01-01T00:00:02.000Z",
 				message: makeToolResultMessage(tiny, "image/png"),
 			},
 		];

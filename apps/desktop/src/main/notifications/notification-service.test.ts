@@ -129,7 +129,7 @@ describe("Dock attention badge", () => {
 		expect(mocks.dock.label).toBe("2");
 		expect(mocks.dock.bounces).toBe(0);
 
-		// 用户切回 Vetta 并打开 a。
+		// 用户切回 Centfox 并打开 a。
 		mocks.isFocused.mockReturnValue(true);
 		svc.handleMainWindowFocused();
 		svc.setForegroundSessionPath("a.jsonl");
@@ -197,7 +197,7 @@ describe("Dock attention badge", () => {
 
 describe("session title resolution", () => {
 	it("reads v2 session.name.set from the head of a large conversation file", async () => {
-		const dir = await mkdtemp(join(tmpdir(), "vetta-notif-title-"));
+		const dir = await mkdtemp(join(tmpdir(), "centfox-notif-title-"));
 		try {
 			const sessionPath = join(dir, "large.conversation.jsonl");
 			const lines = [
@@ -228,7 +228,7 @@ describe("session title resolution", () => {
 	});
 
 	it("falls back to first v2 user message when no session name exists in head", async () => {
-		const dir = await mkdtemp(join(tmpdir(), "vetta-notif-title-"));
+		const dir = await mkdtemp(join(tmpdir(), "centfox-notif-title-"));
 		try {
 			const sessionPath = join(dir, "unnamed.conversation.jsonl");
 			const lines = [
