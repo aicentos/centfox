@@ -472,7 +472,9 @@ ctx.ui.openActivityTab(tabId, options?: { width?: number | "max"; cwd?: string }
 ctx.ui.openActivityTab("preview", { width: "max", cwd: session.cwd });
 ```
 
-`width` **只在该 tab 首次 attach 时生效**：tab 已 attach 的重复调用（含 reload/热更新导致的 `activate()` 重放）只做激活，不会覆盖用户手动拖出的面板宽度。
+工具的其它副作用要不要落到用户眼前，用 `ctx.ui.isSessionInView?.(session.id)` 判断（即正在显示的那个会话；旧宿主没有这个方法）。
+
+面板宽度跟着选中的标签卡走（Plugin API `^2.14.0`）：`width` 是这张卡的**默认宽度**，与注册时的 `defaultWidth` 同义（首选在注册时声明）。用户在这张卡上拖过就以用户为准，别的标签卡各用各的宽度；重复调用（含 `activate()` 重放）不会冲掉用户的宽度。没有声明宽度的卡共用用户给普通卡定的宽度（默认 360），双击分隔条回到默认。标签卡内部切换模式时的临时宽度用 `setActivityPanelWidth`：只对本插件正在显示的卡生效，切走即失效。
 
 示例：`packages/plugins/presets/git`、`externals/mobile-ui-preview`。
 
@@ -741,16 +743,14 @@ ctx.ui.registerNewSessionContext({
 
 | 字段 | 含义 |
 | --- | --- |
-| `agents` | 本插件在 manifest `agent.agents` 里声明的专家 id（**不带 `plugin:` 前缀**）。省略表示「本插件的任意专家」。 |
-| `teams` | 把团队命中收窄到指定团队。团队本身按**成员**推导：队里有本插件贡献的角色就算相关，通常省略即可。 |
+| `agents` | 本插件在 manifest `agent.agents` 里声明的智能体 id（**不带 `plugin:` 前缀**）。省略表示「本插件的任意智能体」。 |
 | `skills` | 本插件提供的 skill 名；用户在输入框里提到时命中。 |
 | `mcpServers` | 本插件提供的 MCP server 名。 |
 
 - 各字段取**并集**：任意一条命中即激活。
 - **至少要声明一条**：全空等于「任何新会话都上屏」，那不是上下文区该有的行为，宿主直接抛错。
+- `teams` 已随团队一起移除：存量插件只写了 `teams` 时，宿主跳过这块上下文区而不抛错。
 - 上屏顺序：选中目标（`target`）排在提及能力（`mention`）之前——选了设计师，设计资源就该是第一个 tab，而不是因为另一个插件装得早就抢到首位；同强度按插件 id 与注册顺序稳定排序。
-
-> ⚠️ `teams` 当前按**宿主团队 id** 比对，而插件贡献的团队在宿主侧用的是推导 id，写 manifest 里的团队 id 匹配不上。要按团队激活，先靠成员推导（省略 `teams`）。
 
 ### 渲染上下文
 
@@ -758,7 +758,7 @@ ctx.ui.registerNewSessionContext({
 
 ```ts
 interface PluginNewSessionContext {
-  target: { kind: "agent" | "team"; id: string; contributedId?: string } | null;
+  target: { kind: "agent"; id: string; contributedId?: string } | null;
   mentionedAbilities: { skills: readonly string[]; mcpServers: readonly string[] };
   draft: string;          // 需 conversation.draft.read，未授予时恒为空串
   cwd: string | null;     // 未选择项目时 null
@@ -780,43 +780,6 @@ interface PluginNewSessionContext {
 - `width: "wide"` 铺满页面可用宽度（窄窗口铺满、宽屏取八成），留给画廊、素材墙这类「内容本身就是主角」的东西。
 - 该区在输入栏**下方**独立成块，跟着内容长高；命令面板展开时整块让位——那是打断式交互。
 - 没有贡献上屏时连槽位都不给，页面不会留一块空白。
-
-### 团队会话
-
-团队会话与单专家会话一样会把**工作区**与**轮次开始**报给插件，因此本区里挂的东西（附件、插入的文本）在团队会话里同样有去处。
-
-## 外部应用 ctx.shell
-
-把本机路径交给本机的编辑器、文件管理器或终端。权限 `shell.open-external-app`，要求 Plugin API `^2.10.0`。
-
-```ts
-interface PluginShellApi {
-  /** 列出能打开该路径的应用；传 null 只列本机装了哪些。 */
-  listExternalApplications(targetPath: string | null): Promise<PluginExternalApplication[]>;
-  openPathWithApplication(targetPath: string | null, appId: string, kind: PluginExternalApplicationKind): Promise<void>;
-  openPathWithDefaultApplication(targetPath: string): Promise<void>;
-}
-
-interface PluginExternalApplication {
-  id: string;             // 平台内稳定标识，原样回传给 openPathWithApplication
-  name: string;           // 菜单里显示的名字
-  kind: "editor" | "file-manager" | "terminal" | "other";
-  iconUrl?: string;       // 应用自己的图标（PNG data URL），拿不到时省略
-  isDefault: boolean;     // 系统对目录的默认处理程序
-}
-```
-
-平台差异全部由宿主处理，插件不要自己拼命令：
-
-| 平台 | 探测 | 启动 |
-| --- | --- | --- |
-| macOS | 标准应用目录 + LaunchServices | `open`（文件管理器直接打开目录本身） |
-| Windows | 注册表 App Paths / `HKCR\Applications` / 安装目录扫描 | 直接启动 exe；`explorer.exe`、`wt.exe`、控制台程序各有对应处理 |
-| Linux | `.desktop`（声明 `inode/directory`） | 执行 `.desktop` 里的 Exec |
-
-`targetPath` 传 `null` 时只启动应用、不打开目录（例如「先开编辑器」）。SSH 远程项目的目录不在本机，插件应自行判断并返回 `null` 的顶栏声明，而不是把 `ssh://…` 交给宿主。
-
-官方示例见 `packages/plugins/presets/open-in-app`。
 
 ## 会话页顶栏动作 registerHeaderAction
 
@@ -915,7 +878,47 @@ function useHistory() {
 
 ### 工程上的限制一览
 
-| 项 | 限制 |
+## 输入框按钮 registerComposerAction
+
+在输入框**模型选择器左侧**放一个图标按钮，点它直接执行、弹菜单或弹气泡。适合「对我正在写的这段话做点什么」：优化提示词、套模板、翻译草稿。需要 Plugin API `^2.15.0`。
+
+- 权限：`ui.slot.composer-action`（缺权限 **warn + noop**）
+- 读草稿要 `conversation.draft.read`，改写草稿要 `conversation.draft.write`；未授予时读到空串、写入被忽略并在控制台警告
+- 会话页与新会话页都会出现，`surfaces` 可以收窄
+
+与 [输入栏动作 registerInputAction](#输入栏动作-registerinputaction) 的分工：那是输入框下方的**开关**，开着时给下一次发送加料；这是一次性的**动作**，点了就做完。
+
+声明方式与 [顶栏动作](#会话页顶栏动作-registerheaderaction) 相同：`useAction` 是一个 React hook，返回此刻的声明，`onClick` / `menuItems` / `popover` 三选一，校验与截断规则一样。区别有三点：没有文字（`label` 不生效，名称全靠 `title`），多了 `busy`，多了提示卡入口 `tooltipLinks` 与说明 `tooltipDescription`。
+
+```tsx
+ctx.ui.registerComposerAction({
+  id: "polish",
+  order: 10,
+  useAction: ({ hasDraft, draft }) => {
+    const [busy, setBusy] = useState(false);
+    return {
+      title: t("polish.title"),
+      icon: <span className="icon-[solar--magic-stick-3-linear]" />,
+      disabled: !hasDraft,
+      disabledReason: t("polish.empty"),
+      busy,
+      onClick: async () => {
+        setBusy(true);
+        try {
+          const { text } = await ctx.ai.complete({ prompt: draft.read() });
+          draft.replace(text);
+        } finally {
+          setBusy(false);
+        }
+      },
+    };
+  },
+});
+```
+
+上下文（`PluginComposerActionContext`）：
+
+| 字段 | 说明 |
 | --- | --- |
 | 贡献 id | 本插件内唯一，≤ 64 字符，重复注册抛错 |
 | `title` | 必填，≤ 40 字 |
