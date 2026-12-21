@@ -351,7 +351,9 @@ export function createLinuxBubblewrapCommandOperations(
 					getSandboxShellGrant(cwd),
 					centfoxCliShim?.hostPath,
 					{
-						...(options.scope?.writableRoots ? { writableRoots: options.scope.writableRoots() } : {}),
+						...(options.scope?.writableRoots
+							? { writableRoots: options.scope.writableRoots({ command, cwd }) }
+							: {}),
 						...(options.scope?.readOnlyPaths ? { readOnlyPaths: options.scope.readOnlyPaths } : {}),
 					},
 				);
