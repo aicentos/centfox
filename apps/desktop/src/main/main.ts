@@ -59,7 +59,7 @@ import {
 	teardownAllIpc,
 } from "./ipc/index.js";
 import { syncQuickPanelTrigger } from "./ipc/quickpanel.js";
-import { disposeAllTerminals } from "./ipc/terminal.js";
+import { disposeAllTerminals, hasActiveTerminals } from "./ipc/terminal.js";
 import { registerKnowledgeIpc } from "./knowledge/ipc.js";
 import { reloadKnowledgePoller, shutdownKnowledgePoller } from "./knowledge/poller.js";
 import { getLocalRpcServerEndpointFilePath } from "./local-rpc/endpoint-file.js";
@@ -100,7 +100,13 @@ import { RemotePluginCallBridge } from "./remote-control/remote-plugin-call.js";
 import { RemotePluginViewsHost } from "./remote-control/remote-plugin-views.js";
 import { configureRemoteVideoEncoding } from "./remote-control/remote-video-encoding.js";
 import { startRendererAfterSessionPreparation } from "./renderer-startup.js";
-import { beginSharedRuntimeShutdown, disposeSharedRuntime, getSharedRuntime } from "./runtime.js";
+import {
+	beginSharedRuntimeShutdown,
+	disposeSharedRuntime,
+	getSharedRuntime,
+	onSharedRuntimeCreated,
+	peekSharedRuntime,
+} from "./runtime.js";
 import { getRuntimeManager } from "./runtimes/manager.js";
 import { initializeSandboxCapability } from "./sandbox/capability.js";
 import { createDesktopSchedulerDependencies } from "./scheduler/desktop-scheduler-wiring.js";
@@ -127,9 +133,13 @@ import {
 	createWindow,
 	getMainWindow,
 	loadMainWindow,
+	markMainWindowRendererReady,
 	revealMainWindow,
 	setMainWindow,
+	setRendererSuspensionBlocked,
+	setRendererSuspensionBlocker,
 	showMainWindow,
+	wakeSuspendedMainWindowRenderer,
 } from "./window-manager.js";
 import { startDesktopWorktreeAutoCleanup } from "./worktrees/worktree-auto-cleanup-host.js";
 
@@ -529,7 +539,10 @@ if (!gotSingleLock) {
 		// 若晚于 createWindow 注册会与异步 page-load 抢跑、读到 undefined 回落错语言（首帧闪）。
 		// i18n IPC 与具体窗口无关（广播给全部窗口），故脱离 registerAllIpc 独立早注册、app 级常驻。
 		registerI18nIpc();
-		const appLifecycle = registerAppLifecycleIpc();
+		const appLifecycle = registerAppLifecycleIpc({
+			onRendererSuspensionBlocked: (blocked) => setRendererSuspensionBlocked(blocked),
+			onRendererIpcReady: () => markMainWindowRendererReady(),
+		});
 
 		// 必须放在 whenReady 之后：早于 ready 调用时主进程 bundle identity
 		// 尚未在 launchd/TCC 子系统注册，syscall 关联不到 com.aicentos.centfox，
@@ -863,6 +876,17 @@ if (!gotSingleLock) {
 
 		if (mainWindow.isDestroyed()) return;
 		const actionApprovalBroker = new ActionApprovalBroker(mainWindow.webContents);
+		setRendererSuspensionBlocker(
+			() =>
+				(peekSharedRuntime()?.getRunningSessionPaths().length ?? 0) > 0 ||
+				hasActiveTerminals() ||
+				actionApprovalBroker.hasPendingRequests(),
+		);
+		onSharedRuntimeCreated((runtime) => {
+			runtime.onRunningChanged((_sessionPath, running) => {
+				if (running) wakeSuspendedMainWindowRenderer();
+			});
+		});
 		const batchTaskService = initializeDesktopBatchTaskService(getSharedRuntime);
 		// 批量项目元数据参与恢复会话的 scenario 判定，需要尽早加载；初始化 Promise
 		// 本身不作为 appLifecycle ready 的门闩。
