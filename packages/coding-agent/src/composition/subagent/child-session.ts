@@ -81,6 +81,8 @@ export interface CodingAgentChildSessionParent {
 export interface CodingAgentChildSessionOpenRequest {
 	readonly operation: "create" | "resume";
 	readonly sessionId: string;
+	/** Who the user sees asking on this child's sandbox approvals in the parent session. */
+	readonly requester: { readonly kind: "subagent" | "swarm-worker"; readonly name: string };
 	/** Transcript of the child being resumed; its directory is reused. */
 	readonly sessionFile?: string;
 	/** Display name used when routing sandbox approvals to the parent session UI. */
@@ -160,7 +162,8 @@ export async function openCodingAgentChildSession(
 			sandboxAuthorizationRoute: {
 				parentSessionId,
 				subagentSessionId: childSessionId,
-				taskName: request.taskName ?? childSessionId,
+				taskName: request.requester.name,
+				originKind: request.requester.kind,
 			},
 		});
 	} catch (error) {
