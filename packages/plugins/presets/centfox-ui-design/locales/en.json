@@ -349,7 +349,6 @@
 	"history.peek.failed": "Could not open that version",
 	"history.peek.alreadyCurrent": "That is already the current version",
 	"history.loading": "Loading…",
-	"agent.designer.name": "Designer",
 	"agent.designer.description": "Designs the UI on the Centfox canvas: screens, landing pages, slides, posters",
 	"newSession.styles.title": "Design resources",
 	"newSession.styles.pick": "Use the {{name}} style",
@@ -381,5 +380,16 @@
 	"gallery.delete.description": "The design files in this project are removed from disk, and the project leaves the sidebar and gallery. This cannot be undone.",
 	"gallery.delete.confirmHint": "Type the project name “{{name}}” to confirm",
 	"gallery.delete.confirm": "Delete permanently",
-	"gallery.delete.failed": "Could not delete the project"
+	"gallery.delete.failed": "Could not delete the project",
+	"tool.vetd_create": "New design",
+	"tool.vetd_screenshot": "Design screenshot",
+	"tool.vetd_sizes": "Preset sizes",
+	"tool.vetd_status": "Design status",
+	"tool.vetd_install": "Install design dependencies",
+	"tool.vetd_notes": "Design notes",
+	"tool.vetd_history": "Design history",
+	"tool.vetd_restore": "Restore design version",
+	"tool.vetd_export": "Export design",
+	"tool.vetd_direction": "Design direction",
+	"tool.vetd_assets": "Design pictures"
 }
