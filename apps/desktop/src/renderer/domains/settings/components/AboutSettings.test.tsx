@@ -11,6 +11,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { getDefaultStore, useAtomValue } from "jotai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { updaterCurrentNotesDialogOpenAtom, updaterStateAtom } from "@shared/store/updater-atoms";
+import { LAUNCH_TIPS_REPLAY_EVENT } from "@domains/launch-tips";
 import { AboutSettings } from "./AboutSettings";
 
 vi.mock("react-i18next", () => ({
@@ -179,4 +180,15 @@ describe("设置页「关于」", () => {
 		}
 		expect(writeText).not.toHaveBeenCalled();
 	});
+	it("当前版本有启动提示时可以在关于页重播", async () => {
+		let replayRequests = 0;
+		const listener = () => { replayRequests += 1; };
+		window.addEventListener(LAUNCH_TIPS_REPLAY_EVENT, listener);
+		getDefaultStore().set(updaterStateAtom, { phase: "idle", currentVersion: "0.1.15" });
+		render(<AboutSettings />);
+		fireEvent.click(screen.getByRole("button", { name: "aboutLaunchTipsReplay" }));
+		window.removeEventListener(LAUNCH_TIPS_REPLAY_EVENT, listener);
+		expect(replayRequests).toBe(1);
+	});
+
 });

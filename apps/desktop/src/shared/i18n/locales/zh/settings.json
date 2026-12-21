@@ -3399,5 +3399,7 @@
 		"decrease": "减少"
 	},
 	"tabSwarm": "蜂巢模式",
-	"section_swarm-mode": "蜂巢模式"
+	"section_swarm-mode": "蜂巢模式",
+	"aboutLaunchTips": "启动提示",
+	"aboutLaunchTipsReplay": "重播"
 }

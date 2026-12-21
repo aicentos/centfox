@@ -5,6 +5,7 @@ import { WorktreeWrapUpStage } from "../domains/conversation/components/Worktree
 import { FilePreviewDialog } from "../domains/file-preview/components/FilePreviewDialog";
 import { KnowledgeDropOverlay } from "../domains/knowledge-base/components/KnowledgeDropOverlay";
 import { NotificationCenterDialog } from "../domains/message/components/notification-center/NotificationCenterDialog";
+import { LaunchTipsDialog } from "../domains/launch-tips";
 import { PluginGlobalSlotHost } from "../domains/plugins/components/PluginGlobalSlotHost";
 import { SpaceEditorDialog } from "../domains/project/components/SpaceEditorDialog";
 import { ExecutionModeMigrationDialog } from "../domains/settings/components/execution-mode-migration/ExecutionModeMigrationDialog";
@@ -57,6 +58,7 @@ export function RootOverlayViews(): JSX.Element {
 		SchedulerExecutionApproval,
 	);
 	const ThemedKnowledgeDropOverlay = useThemeComponent("root.knowledgeDropOverlay", KnowledgeDropOverlay);
+	const ThemedLaunchTipsDialog = useThemeComponent("root.launchTipsDialog", LaunchTipsDialog);
 	const ThemedToaster = useThemeComponent("root.toaster", Toaster);
 	const ThemedDiagnosticsExportDialog = useThemeComponent("root.diagnosticsExportDialog", DiagnosticsExportDialog);
 
@@ -89,6 +91,7 @@ export function RootOverlayViews(): JSX.Element {
 			{/* 通知中心
 			<NotificationCenterDialog />
 			<ThemedKnowledgeDropOverlay />
+			<ThemedLaunchTipsDialog />
 			<ThemedToaster />
 			<ExecutionModeMigrationDialog />
 			{/* 首次启动引导：盖在其它 overlay 之上；完成后写 localStorage 并通知 SidebarTour */}

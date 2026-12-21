@@ -3406,5 +3406,7 @@
 		"decrease": "Decrease"
 	},
 	"tabSwarm": "Swarm mode",
-	"section_swarm-mode": "Swarm mode"
+	"section_swarm-mode": "Swarm mode",
+	"aboutLaunchTips": "Launch tips",
+	"aboutLaunchTipsReplay": "Replay"
 }

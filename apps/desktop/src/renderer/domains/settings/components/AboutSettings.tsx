@@ -1,4 +1,5 @@
 import { CENTFOX_DOWNLOAD_URL, CENTFOX_FEEDBACK_URL, CENTFOX_WEBSITE_URL, openCentfoxDocs } from "@shared/centfox-links";
+import { LAUNCH_TIPS, openLaunchTipsReplay, selectLatestLaunchTips } from "@domains/launch-tips";
 import { useAppIcon } from "@shared/hooks/useAppIcon";
 import { useUpdateCheckerModel } from "@shared/hooks/useUpdateCheckerModel";
 import { shouldShowUpdateDetail, UpdateCheckerAction, UpdateCheckerDetail } from "@centfox-org/theme-ui/overlays";
@@ -27,6 +28,9 @@ export function AboutSettings(): JSX.Element {
 	const { iconId: appIconId } = useAppIcon();
 	const appIconPreview = useAppIconPreview(appIconId);
 	useSettingsPageHeader({ title: t("tabAbout") });
+	const launchTips = updates.currentVersion
+		? selectLatestLaunchTips(LAUNCH_TIPS, updates.currentVersion)
+		: undefined;
 
 	const links: AboutSettingsLink[] = [
 		{
@@ -120,6 +124,14 @@ export function AboutSettings(): JSX.Element {
 						releaseNote={updates.releaseNote}
 					/>
 				) : undefined
+			launchTipsAction={
+				launchTips
+					? {
+							title: t("aboutLaunchTips"),
+							actionLabel: t("aboutLaunchTipsReplay"),
+							onReplay: openLaunchTipsReplay,
+						}
+					: undefined
 			}
 			links={links}
 		/>
