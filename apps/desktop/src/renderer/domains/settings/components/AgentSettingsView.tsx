@@ -24,7 +24,6 @@ import { ImageGenerationSettingsSection } from "./ImageGenerationSettingsSection
 import type { ImageGenerationSettingsModel } from "./useImageGenerationSettingsModel";
 import { RuntimeConfigurationSections } from "./RuntimeConfigurationSections";
 import { SessionAssistanceModelRow } from "./SessionAssistanceModelRow";
-import { SwarmSettingsRows } from "./SwarmSettingsRows";
 import { type AgentSettingsModel, CODEMODE_LEVELS } from "./useAgentSettingsModel";
 import type { RuntimeConfigurationModel } from "./useRuntimeConfigurationModel";
 import type { SessionAssistanceSettingsModel } from "./useSessionAssistanceSettingsModel";
@@ -46,7 +45,6 @@ export interface AgentSettingsViewProps {
 	videoGeneration: VideoGenerationSettingsModel;
 	runtimeConfiguration: RuntimeConfigurationModel;
 	sessionAssistance: SessionAssistanceSettingsModel;
-	swarm: SwarmSettingsModel;
 }
 
 /**
@@ -106,7 +104,6 @@ export function AgentSettingsView({
 	videoGeneration,
 	runtimeConfiguration,
 	sessionAssistance,
-	swarm,
 }: AgentSettingsViewProps): JSX.Element {
 	useSettingsPageHeader({ title: model.labels.title, action: <SettingsAiAssist tabId="agent" /> });
 	const personaOptions = useMemo(
@@ -183,14 +180,17 @@ export function AgentSettingsView({
 						aria-label={model.labels.inputMcpReferences}
 					/>
 				</SettingRow>
-				<SettingRow title={model.labels.agentSkill} description={model.labels.agentSkillDescription}>
+				<SettingRow
+					title={model.labels.agentSkill}
+					description={model.labels.agentSkillDescription}
+					border={false}
+				>
 					<Switch
 						checked={model.agentSkillsEnabled}
 						onCheckedChange={model.actions.toggleAgentSkills}
 						aria-label={model.labels.agentSkill}
 					/>
 				</SettingRow>
-				<SwarmSettingsRows model={swarm} border={false} />
 			</SettingSection>
 
 			<SettingSection

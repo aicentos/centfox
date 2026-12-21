@@ -3,6 +3,7 @@ import enSettings from "../../../shared/i18n/locales/en/settings.json";
 import zhSettings from "../../../shared/i18n/locales/zh/settings.json";
 import {
 	filterVisibleSettingsTabs,
+	getSettingsSectionsByTab,
 	groupVisibleSettingsTabs,
 	SETTINGS_SECTIONS,
 	SETTINGS_TAB_GROUPS,
@@ -61,6 +62,19 @@ describe("更多选项入口", () => {
 	it("不带平台或登录限制，任何环境都能进插件页面", () => {
 		expect(visibleKeys({})).toContain("extensions");
 		expect(visibleKeys({ hasAuthUser: false, isPersonal: false })).toContain("extensions");
+	});
+});
+
+describe("蜂巢模式入口", () => {
+	it("在每个平台的 Agent 组里紧跟 Agent 配置，并能被设置搜索定位", () => {
+		for (const context of [{ isMac: true }, { isWindows: true }, {}]) {
+			const agent = groupVisibleSettingsTabs(SETTINGS_TABS, { ...BASE, ...context }).find(
+				(section) => section.key === "agent",
+			);
+			const keys = agent?.tabs.map((tab) => tab.key) ?? [];
+			expect(keys.slice(0, 2)).toEqual(["context", "swarm"]);
+		}
+		expect(getSettingsSectionsByTab("swarm").map((section) => section.id)).toEqual(["swarm-mode"]);
 	});
 });
 

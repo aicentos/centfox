@@ -81,6 +81,7 @@ export type SettingsTab =
 	| "archive"
 	| "team"
 	| "context"
+	| "swarm"
 	| "knowledge"
 	| "pet"
 	| "remote"

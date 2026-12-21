@@ -5,6 +5,7 @@ export type SettingsTabLabelKey =
 	| "tabGeneral"
 	| "tabAppearance"
 	| "tabContext"
+	| "tabSwarm"
 	| "tabModels"
 	| "tabIm"
 	| "tabWebhook"
@@ -154,6 +155,14 @@ export const SETTINGS_TABS: readonly SettingsTabRegistration[] = [
 		labelKey: "tabContext",
 		icon: "icon-[mdi--robot-outline]",
 		iconBackgroundClass: "bg-settings-icon-1",
+		group: "agent",
+	},
+	{
+		key: "swarm",
+		label: "蜂巢模式",
+		labelKey: "tabSwarm",
+		icon: "icon-[mdi--hexagon-multiple-outline]",
+		iconBackgroundClass: "bg-settings-icon-6",
 		group: "agent",
 	},
 	{
@@ -368,6 +377,7 @@ export const SETTINGS_SECTIONS = [
 	{ tab: "context", id: "agent-video", title: "视频", titleKey: "section_agent-video" },
 	{ tab: "context", id: "agent-runtime", title: "运行时", titleKey: "section_agent-runtime" },
 	{ tab: "context", id: "agent-memory", title: "记忆", titleKey: "section_agent-memory" },
+	{ tab: "swarm", id: "swarm-mode", title: "蜂巢模式", titleKey: "section_swarm-mode" },
 	{ tab: "knowledge", id: "knowledge-processing", title: "后台加工", titleKey: "section_knowledge-processing" },
 	{ tab: "knowledge", id: "knowledge-actions", title: "手动操作", titleKey: "section_knowledge-actions" },
 	{
