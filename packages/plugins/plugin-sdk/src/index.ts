@@ -118,7 +118,6 @@ export type {
 	PluginNewSessionContext,
 	PluginNewSessionContextActivation,
 	PluginNewSessionContextContribution,
-	PluginNewSessionTarget,
 	CardDescriptor,
 	PluginPendingToolCall,
 	PluginCardProps,
