@@ -16,6 +16,8 @@ import {
 	adaptApiProvider,
 	type Context,
 	createToolArgumentValidator,
+	decodeToolProxyStream,
+	encodeToolProxy,
 	type Message,
 	type Model,
 	streamSimple,
@@ -164,6 +166,88 @@ export class StatelessAgentCoreTurnEngine implements TurnEnginePort {
 			return frame;
 		};
 
+		const composeContext = async (
+			frame: ModelCallFrame,
+			callMessages: readonly Message[],
+			tools: readonly AgentRuntimeToolDefinition[],
+			signal: AbortSignal,
+		): Promise<Context> => {
+			const runtimeMessages = toRuntimeMessages(callMessages, identities);
+			const finalizedMessages = request.snapshot.modelCallMessageFinalizer
+				? [
+						...(await request.snapshot.modelCallMessageFinalizer.finalize(
+							{
+								sessionId: request.sessionId,
+								turnId: request.turnId,
+								messages: runtimeMessages,
+								modelBinding: request.modelBinding ?? {
+									model,
+									reasoning: this.options.streamOptions?.reasoning,
+								},
+							},
+							signal,
+						)),
+					]
+				: runtimeMessages;
+			// instructionOverride 替换整段 Prompt，Frame 上算出的稳定前缀长度随即失效，必须丢弃。
+			const stableLength = request.instructionOverride ? 0 : frame.systemPromptStableLength;
+			const promptCacheSystemPromptBlocks = request.instructionOverride
+				? undefined
+				: frame.promptCacheSystemPromptBlocks;
+			const context: Context = {
+				systemPrompt: composeModelCallSystemPrompt({
+					instructions: request.instructionOverride ?? frame.instructions,
+				}),
+				...(stableLength !== undefined ? { systemPromptStableLength: stableLength } : {}),
+				...(promptCacheSystemPromptBlocks ? { promptCacheSystemPromptBlocks } : {}),
+				messages: finalizedMessages,
+				// Unlisted tools stay executable, but the provider only ever sees the advertised ones.
+				tools: tools.filter(({ name }) => frame.tools.has(name)).map(toModelTool),
+			};
+			// Everything downstream of here, diagnostics included, sees the request as the provider gets it.
+			return frame.toolProxy ? encodeToolProxy(context, frame.toolProxy) : context;
+		};
+		/** The proxy is a wire detail: whoever reads a response sees the real tool names. */
+		const decodeResponse = (frame: ModelCallFrame, response: Awaited<ReturnType<StreamFn>>) =>
+			frame.toolProxy ? decodeToolProxyStream(response, frame.toolProxy) : response;
+		const frameStreamOptions = (frame: ModelCallFrame) => ({
+			...this.options.streamOptions,
+			...(request.modelBinding ? { reasoning: request.modelBinding.reasoning } : {}),
+			sessionId: request.sessionId,
+			...(frame.promptCacheKey ? { promptCacheKey: frame.promptCacheKey } : {}),
+		});
+		const resolveApiKey = async () =>
+			request.modelBinding?.credential
+				? await request.modelBinding.credential.resolve()
+				: this.options.resolveApiKey
+					? await this.options.resolveApiKey(model)
+					: await this.options.getApiKey?.(model.provider);
+		const sideRequestFactory = (modelCallIndex: number): ModelCallSideRequestFactory | undefined => {
+			const frame = frames.get(modelCallIndex);
+			const tools = toolsByCall.get(modelCallIndex);
+			if (!frame || !tools) return undefined;
+			return async (sideMessages, signal) => {
+				const context = await composeContext(frame, sideMessages, tools, signal);
+				const streamOptions = frameStreamOptions(frame);
+				const apiKey = await resolveApiKey();
+				// Side requests skip the model-call lifecycle: they are not part of the visible Turn.
+				const stream = this.options.streamFn ?? streamSimple;
+				return {
+					context,
+					stream: async ({ maxTokens, signal: streamSignal }) =>
+						decodeResponse(
+							frame,
+							await stream(model, context, {
+								...streamOptions,
+								...(maxTokens === undefined ? {} : { maxTokens }),
+								apiKey: apiKey || this.options.streamOptions?.apiKey,
+								signal: streamSignal,
+							}),
+						),
+				};
+			};
+		};
+
 		return {
 			messages,
 			limits: resolveLimits(this.options.limits),
@@ -231,7 +315,7 @@ export class StatelessAgentCoreTurnEngine implements TurnEnginePort {
 					signal.throwIfAborted();
 					await request.reportObservation?.({ type: "model.request.started", modelCallIndex, source: "agent" });
 					signal.throwIfAborted();
-					return (this.options.streamFn ?? streamSimple)(...args);
+					return decodeResponse(frame, await (this.options.streamFn ?? streamSimple)(...args));
 				};
 				const streamFn = lifecycle ? wrapStreamFnWithModelCallLifecycle(lifecycle, providerStream) : providerStream;
 				const response = await (async () => {

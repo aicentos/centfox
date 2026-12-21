@@ -8,6 +8,7 @@ import type {
 	SimpleStreamOptions,
 	StopReason,
 	TextContent,
+	ToolProxy,
 	UserMessage,
 } from "@centfox/ai";
 import type {
@@ -455,6 +456,14 @@ export interface ModelCallFrame {
 	 * 与 `tools` 互斥：同一个名字不能同时出现在两边。执行分派两边都查；请求只带 `tools`。
 	 */
 	readonly unlistedTools?: ReadonlyMap<string, RuntimeToolDefinition>;
+	/**
+	 * The proxy through which the model reaches tools the product keeps out of `tools`. Every request
+	 * of this frame declares it after `tools`, replays `proxied` calls as calls to it, and every
+	 * response is decoded, so the Runtime and its observers only ever see the real tool names.
+	 * The proxy's name must not be one of `tools`; an `unlistedTools` entry under it can answer a call
+	 * the codec could not decode.
+	 */
+	readonly toolProxy?: ToolProxy;
 	/**
 	 * `instructions` 合成后的系统提示词中，稳定前缀的字符长度。Provider 可据此切出缓存断点。
 	 *

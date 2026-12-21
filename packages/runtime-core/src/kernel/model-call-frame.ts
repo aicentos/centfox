@@ -1,3 +1,4 @@
+import type { ToolProxy } from "@centfox/ai";
 import type { ContextCompositionSectionInput } from "../context-composition/contracts.js";
 import { runtimeObservationFailure } from "../observation/index.js";
 import type {
@@ -70,6 +71,8 @@ export async function resolveModelCallFrame(
 			[...composed.tools.values()],
 			composed.contextCompositionSections,
 			composed.promptCacheKey,
+			composed.unlistedTools ? [...composed.unlistedTools.values()] : undefined,
+			composed.toolProxy,
 		);
 		const resolved = resolveComposedPromptCacheLayout(
 			composedFrame,
@@ -191,7 +194,12 @@ function createModelCallFrame(
 	toolValues: readonly RuntimeToolDefinition[],
 	contextCompositionSections?: readonly ContextCompositionSectionInput[],
 	promptCacheKey?: string,
+	unlistedToolValues?: readonly RuntimeToolDefinition[],
+	toolProxy?: ToolProxy,
 ): ModelCallFrame {
+	if (toolProxy && toolValues.some(({ name }) => name === toolProxy.name)) {
+		throw featureConflictError(`Tool proxy name is also a tool id: ${toolProxy.name}`);
+	}
 	const instructions = uniqueValues("instruction", instructionValues, ({ id }) => id)
 		.sort(compareInstruction)
 		.map(freezeInstruction);
@@ -210,6 +218,7 @@ function createModelCallFrame(
 		...(unlisted.length > 0
 			? { unlistedTools: new ImmutableReadonlyMap(unlisted.map((tool) => [tool.name, tool])) }
 			: {}),
+		...(toolProxy ? { toolProxy: Object.freeze({ ...toolProxy }) } : {}),
 		...(promptCacheKey !== undefined ? { promptCacheKey } : {}),
 		contextCompositionSections: contextCompositionSections
 			? Object.freeze(
