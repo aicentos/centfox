@@ -31,12 +31,16 @@ export function InputBarLeadingActions({
 	const leadingVisible = Boolean(leading) && !slashOpen;
 	/**
 	 * 竖线只用来分组：右侧没有任何可见控件时就撤掉，避免留下悬空的断线。
-	 * 已激活的胶囊、工具栏里的执行模式、命令面板展开后的图片/附件按钮都算右侧内容；
-	 * 宿主扩展槽自己负责内部的分隔（例如分支 chip 自带 command 按钮右侧的竖线），
-	 * 因为槽里的组件可能在加载后返回 null，这里不能仅凭传了节点就画线。
+	 * 工具栏里的执行模式、命令面板展开后的图片/附件按钮算右侧内容；已激活的胶囊
+	 * 只在宿主扩展槽在场时才算——没有扩展槽时胶囊直接跟在添加按钮后面，
+	 * 中间再画一条就是加号右侧的孤立竖线（见 InputBarToolbarActions.test.tsx）。
+	 * 扩展槽在场时则必须分隔，否则分支 chip 会紧贴胶囊、看起来像同一组。
+	 * 槽里的组件可能在加载后返回 null，但空槽有 empty:hidden 兜底，
+	 * 且此时左侧还有命令按钮，竖线不会悬空到行首。
 	 */
 	const otherContentVisible =
 		attachmentsVisible || (!menuFooter && model.leadingTools.length > 0 && !slashOpen);
+	const leadingCapsuleDivider = leadingVisible && model.activeActions.length > 0;
 	return (
 		<InputBarToolbarChipsProvider value={model.activeActions.length > 0}>
 			{/*
@@ -64,7 +68,7 @@ export function InputBarLeadingActions({
 					{leading}
 				</div>
 			) : null}
-			{commands && otherContentVisible ? <InputBarToolbarDivider /> : null}
+			{commands && (otherContentVisible || leadingCapsuleDivider) ? <InputBarToolbarDivider /> : null}
 			{/* 两组控件保持挂载、只切 display，避免展开动画首帧重建复杂 selector。 */}
 			<InputBarAttachmentActions
 				disabled={!model.hasSession}
@@ -93,9 +97,16 @@ export function InputBarLeadingActions({
 			 * 否则胶囊紧贴执行模式控件，看起来像同一组的另一颗按钮。
 			 *
 			 * 执行模式已移进模型菜单时这里没有左侧兄弟，竖线会挂在行首变成一根悬空短线，
-			 * 因此只有工具栏里确实渲染了前一组控件时才画。
+			 * 因此只有工具栏里确实渲染了前一组控件时才画。上面那条竖线若已因
+			 * 「扩展槽 + 胶囊」画出、且中间没有附件/执行模式控件，这里再画就是双线，
+			 * 这种情况同样撤掉。
 			 */}
-			{!menuFooter && model.activeActions.length > 0 && !slashOpen ? <InputBarToolbarDivider /> : null}
+			{!menuFooter &&
+			model.activeActions.length > 0 &&
+			!slashOpen &&
+			!(commands && leadingCapsuleDivider && !otherContentVisible) ? (
+				<InputBarToolbarDivider />
+			) : null}
 			<InputBarActiveActions
 				items={model.activeActions}
 				removeHint={model.labels.capsule.removeDefault}

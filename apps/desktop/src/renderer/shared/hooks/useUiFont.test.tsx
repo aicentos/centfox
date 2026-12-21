@@ -8,7 +8,7 @@ import { Provider, createStore } from "jotai";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { FONT_STORAGE_KEY } from "../theme/ui-font";
+import { FONT_STORAGE_KEY, MONO_FALLBACK_STACK } from "../theme/ui-font";
 import { useUiFont } from "./useUiFont";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -63,8 +63,9 @@ describe("useUiFont 的写入路径", () => {
 		expect(localStorage.getItem(FONT_STORAGE_KEY)).toBe("rounded");
 		expect(document.documentElement.dataset.font).toBe("rounded");
 		expect(document.documentElement.style.getPropertyValue("--font-sans")).toContain("SF Pro Rounded");
-		// 代码块、diff 与终端读的是同一个令牌，不能只换界面那一侧。
-		expect(document.documentElement.style.getPropertyValue("--font-mono")).toContain("SF Pro Rounded");
+		// 代码块、diff 与终端读 --font-mono：比例字体档下它恒为等宽栈，不跟随界面字族，
+		// 否则代码列对齐与终端字符宽都会乱（见 ui-font.ts 的 MONO_FALLBACK_STACK）。
+		expect(document.documentElement.style.getPropertyValue("--font-mono")).toBe(MONO_FALLBACK_STACK);
 
 		mounted.unmount();
 	});

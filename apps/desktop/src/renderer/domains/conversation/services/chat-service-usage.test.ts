@@ -90,18 +90,24 @@ describe("chat message usage projection", () => {
 				turnId: "turn-1",
 				modelCallIndex,
 				type: "done",
-				reason: "stop",
+				reason: message.stopReason === "toolUse" ? "toolUse" : "stop",
 				message,
 			}) as SessionEvent;
+		// 同一 Turn 的中间模型调用以 toolUse 停下跑工具、只有末次调用以 stop 收尾；
+		// 两次都写 stop 会让首个 done 把消息置为已结束，第二个 done 按迟到事件被丢弃。
 		const live = reduceConversationFeed(createConversationFeedState(), {
 			type: "runtime.events",
-			events: [done(assistant("working", first), 0), done(assistant("done", second), 1)],
+			events: [done(assistant("working", first, "toolUse"), 0), done(assistant("done", second), 1)],
 		});
 		expect(live.items[0]).toMatchObject({ kind: "agent", usages: [first, second] });
 	});
 });
 
-function assistant(text: string, messageUsage: Usage): AssistantMessage {
+function assistant(
+	text: string,
+	messageUsage: Usage,
+	stopReason: AssistantMessage["stopReason"] = "stop",
+): AssistantMessage {
 	return {
 		role: "assistant",
 		content: [{ type: "text", text }],
@@ -109,7 +115,7 @@ function assistant(text: string, messageUsage: Usage): AssistantMessage {
 		provider: "openai",
 		model: "test-model",
 		usage: messageUsage,
-		stopReason: "stop",
+		stopReason,
 		timestamp: 2,
 	};
 }

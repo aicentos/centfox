@@ -203,6 +203,15 @@ describe("MCP deferred tool contract", () => {
 			input: { query: "docs" },
 			signal: new AbortController().signal,
 		});
+		// Keyword queries only list candidates; loading takes an exact-name select.
+		expect(controller.isToolVisible("mcp_docs_lookup")).toBe(false);
+		await search.execute({
+			sessionId: "session",
+			turnId: "turn",
+			toolCallId: "call-select",
+			input: { select: ["mcp_docs_lookup"] },
+			signal: new AbortController().signal,
+		});
 		expect(controller.isToolVisible("mcp_docs_lookup")).toBe(true);
 
 		controller.refresh({ revision: 2, tools: [tools[1]!] });
@@ -237,6 +246,15 @@ describe("MCP deferred tool contract", () => {
 			turnId: "turn",
 			toolCallId: "call",
 			input: { query: "docs" },
+			signal: new AbortController().signal,
+		});
+		// Keyword queries only list candidates; loading takes an exact-name select.
+		expect(visibility("mcp_docs_lookup")).toBe(false);
+		await search.execute({
+			sessionId: "session",
+			turnId: "turn",
+			toolCallId: "call-select",
+			input: { select: ["mcp_docs_lookup"] },
 			signal: new AbortController().signal,
 		});
 		expect(visibility("mcp_docs_lookup")).toBe(true);
