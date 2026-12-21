@@ -3,6 +3,7 @@ import type { RuntimeActiveSession, SessionConfig } from "@centfox/runtime-core"
 import type { SessionContextRecord } from "@centfox/runtime-core/kernel";
 import type { McpRuntimeToolView } from "@centfox/runtime-mcp";
 import type { SubagentChildHandle } from "@centfox/runtime-subagents";
+import type { CodingAgentSubagentSandboxAuthorizationRoute } from "../../execution/sandbox/authorization-routing.js";
 import type { CodingAgentToolInterceptor } from "../../interception/tool/contracts.js";
 import type { ConversationScenario } from "../../profiles/index.js";
 import type { CodingAgentRuntimeToolRegistration, CodingAgentToolActivation } from "../../runtime-contracts/index.js";
@@ -38,6 +39,7 @@ export interface CodingAgentSubagentChildCompositionRequest {
 	readonly activation: CodingAgentToolActivation;
 	readonly inheritedMcpView: McpRuntimeToolView;
 	readonly skillPolicy: NonNullable<CodingAgentSubagentProfile["skillPolicy"]>;
+	readonly sandboxAuthorizationRoute: CodingAgentSubagentSandboxAuthorizationRoute;
 }
 
 export interface CodingAgentSubagentChildComposition {
@@ -74,6 +76,8 @@ export interface CodingAgentChildSessionOpenRequest {
 	readonly sessionId: string;
 	/** Transcript of the child being resumed; its directory is reused. */
 	readonly sessionFile?: string;
+	/** Display name used when routing sandbox approvals to the parent session UI. */
+	readonly taskName?: string;
 	readonly profile: CodingAgentSubagentProfile;
 	/** Working directory chosen by the caller (the parent's, a lease's, or a working copy). */
 	readonly cwd: string;
@@ -146,6 +150,11 @@ export async function openCodingAgentChildSession(
 			),
 			inheritedMcpView,
 			skillPolicy: resolvedProfile.skillPolicy,
+			sandboxAuthorizationRoute: {
+				parentSessionId,
+				subagentSessionId: childSessionId,
+				taskName: request.taskName ?? childSessionId,
+			},
 		});
 	} catch (error) {
 		await releaseWorkspace();

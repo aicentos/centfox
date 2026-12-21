@@ -235,6 +235,7 @@ async function openChild(
 		operation,
 		sessionId: childSessionId,
 		sessionFile: snapshot?.sessionFile,
+		taskName: requestOrSnapshot.taskName,
 		profile: type.profile,
 		cwd: workspaceLease.cwd,
 		forkContext,
