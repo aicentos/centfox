@@ -37,7 +37,7 @@ export interface ExperimentalConfig {
 	agentSkills?: boolean;
 	/** 按需加载工具：非核心工具只留索引。缺省开。 */
 	deferredTools?: boolean;
-	/** Centfox Swarm（docs/swarm）。缺省关；只对之后新建的会话生效。 */
+	/** Centfox Swarm（docs/swarm）。没写过时开启，写过的值原样保留；只对之后新建的会话生效。 */
 	swarm?: boolean;
 }
 
@@ -312,7 +312,7 @@ export function normalizeExperimental(value: unknown): ExperimentalConfig {
 			centfoxCli: true,
 			promptPrediction: false,
 			agentSkills: true,
-			swarm: false,
+			swarm: true,
 		};
 	}
 	const input = value as Record<string, unknown>;
@@ -321,7 +321,7 @@ export function normalizeExperimental(value: unknown): ExperimentalConfig {
 		centfoxCli: true,
 		promptPrediction: typeof input.promptPrediction === "boolean" ? input.promptPrediction : false,
 		agentSkills: typeof input.agentSkills === "boolean" ? input.agentSkills : true,
-		swarm: input.swarm === true,
+		swarm: typeof input.swarm === "boolean" ? input.swarm : true,
 	};
 }
 
