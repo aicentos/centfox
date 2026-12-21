@@ -1,6 +1,10 @@
-import type { AgentBlueprint, AgentProfile, AgentResourceSource } from "@centfox/agent-team";
-import { parsePluginBlueprintId } from "@centfox/agent-team";
 import { resolvePluginText } from "@centfox-org/plugin-sdk";
+import {
+	type AgentBlueprint,
+	type AgentProfile,
+	type AgentResourceSource,
+	parsePluginBlueprintId,
+} from "@/shared/agent-profiles";
 
 export interface BlueprintDisplayPlugin {
 	readonly id: string;

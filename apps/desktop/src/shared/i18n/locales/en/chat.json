@@ -1105,7 +1105,6 @@
 		"greetingTitle": "Hi, {{nickname}}",
 		"subtitle": "Just say the word and I'm on it.",
 		"defaultContext": "General conversation",
-		"teamNewWorkspaceContext": "New workspace",
 		"projectContext": "Project · {{name}}",
 		"mascot": {
 			"menuTrigger": "Mascot settings",
@@ -1142,7 +1141,6 @@
 			"agentInvalid": "This expert is no longer available. Choose another one.",
 			"retry": "Retry",
 			"memberCount": "{{count}} members",
-			"groupTeams": "Teams",
 			"groupAgents": "Experts",
 			"pick": "Switch expert",
 			"pickTitle": "Pick a team or a single expert for this task",
@@ -1542,8 +1540,7 @@
 			"tree": "Directory tree",
 			"wait_agent": "Wait agent",
 			"write": "Write",
-			"codemode": "Run script",
-			"easy_use_centfoxApp": "Use app"
+			"codemode": "Run script"
 		},
 		"knowledgeBase": {
 			"filterByTags": "Knowledge · Filter by tags",

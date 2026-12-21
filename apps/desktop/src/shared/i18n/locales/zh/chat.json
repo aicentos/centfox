@@ -1102,7 +1102,6 @@
 		"greetingTitle": "你好，{{nickname}}",
 		"subtitle": "说一声，我这就开工。",
 		"defaultContext": "普通会话",
-		"teamNewWorkspaceContext": "新工作空间",
 		"projectContext": "项目 · {{name}}",
 		"mascot": {
 			"menuTrigger": "吉祥物设置",
@@ -1139,7 +1138,6 @@
 			"agentInvalid": "这个专家已不可用，请重新选择",
 			"retry": "重试",
 			"memberCount": "{{count}} 位成员",
-			"groupTeams": "团队",
 			"groupAgents": "专家",
 			"pick": "切换专家",
 			"pickTitle": "指定一个团队或单个专家来完成这次任务",
@@ -1539,8 +1537,7 @@
 			"tree": "目录树",
 			"wait_agent": "等待子代理",
 			"write": "写入",
-			"codemode": "运行脚本",
-			"easy_use_centfoxApp": "使用应用"
+			"codemode": "运行脚本"
 		},
 		"knowledgeBase": {
 			"filterByTags": "知识库·标签筛选",

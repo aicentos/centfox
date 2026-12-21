@@ -1,22 +1,18 @@
-import type { ContextMenuNode } from "@centfox-org/theme-ui/shared";
-import type { SessionContextMenuSession } from "@shared/store/atoms";
-import { showToast } from "@shared/store/toast-atoms";
-import { useTranslation } from "react-i18next";
+import type { SessionInfo } from "@shared/store/atoms";
 import { SessionContextMenuView } from "@centfox-org/theme-ui/project/SessionContextMenuView";
-import { useMoveSpaceMenu } from "../hooks/useMoveSpaceMenu";
 import { createPortal } from "react-dom";
 import { useSessionContextMenuModel } from "../hooks/useSessionContextMenuModel";
 
 interface SessionContextMenuProps {
 	x: number;
 	y: number;
-	session: SessionContextMenuSession;
+	session: SessionInfo;
 	allowMutations: boolean;
 	canTag: boolean;
 	/** 项目内会话跟着项目走，不给单独的「移动到空间」菜单。 */
 	independent: boolean;
 	onClose: () => void;
-	onDelete: (session: SessionContextMenuSession) => void;
+	onDelete: (session: SessionInfo) => void;
 }
 
 export function SessionContextMenu({
@@ -35,7 +31,7 @@ export function SessionContextMenu({
 	// 已归档会话也不给移动入口，先恢复再说。
 	const move = useMoveSpaceMenu(
 		independent && !model.archived
-			? { kind: "conversation", key: "teamSessionId" in session ? session.teamSessionId : session.path }
+			? { kind: "conversation", key: session.path }
 			: undefined,
 		onClose,
 	);

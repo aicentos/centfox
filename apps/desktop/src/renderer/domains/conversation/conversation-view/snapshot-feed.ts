@@ -13,14 +13,10 @@ export interface SnapshotConversationFeedInput {
 	readonly workspace: ActivityWorkspace;
 	readonly participants?: readonly ConversationParticipantViewModel[];
 	readonly pendingLabel?: string;
-	readonly openTeamMember?: (memberId: string) => void;
-	/** 团队会话也有自己的用户消息命令（编辑/删除/分叉），不是只读快照。 */
-	readonly capabilities?: ConversationCapabilities;
 }
 
 /**
- * A feed over messages the caller already holds (a transcript read from disk, a
- * Team timeline). It offers no session commands; a new message array replaces
+ * A feed over messages the caller already holds (a transcript read from disk). It offers no session commands; a new message array replaces
  * the feed's items while the feed object itself stays the same.
  */
 export function useSnapshotConversationFeed({
@@ -30,8 +26,6 @@ export function useSnapshotConversationFeed({
 	workspace,
 	participants,
 	pendingLabel,
-	openTeamMember,
-	capabilities,
 }: SnapshotConversationFeedInput): ConversationFeed {
 	const store = useStore();
 	// 一次列表生命周期内只允许一个 feed：行从 context 读它，每个 token 都新建一份
@@ -56,11 +50,8 @@ export function useSnapshotConversationFeed({
 				workspace,
 				...(participants ? { participants } : {}),
 				...(pendingLabel ? { pendingLabel } : {}),
-				capabilities: {
-					...(openTeamMember ? { openTeamMember } : {}),
-					...(capabilities ?? {}),
-				},
+				capabilities: {},
 			}),
-		[key, items, streaming, workspace, participants, pendingLabel, openTeamMember, capabilities],
+		[key, items, streaming, workspace, participants, pendingLabel],
 	);
 }

@@ -177,6 +177,18 @@ export function useRootLayoutModel(): RootLayoutModel {
 	// 接力消费，renderer 不再需要全局出队调度器。
 	// 会话打开/发送的唯一挂载点。ChatPage 与新会话页走模块级 ref，避免再挂一份。
 	const { openSession, sendMessage } = useSessionManager();
+	const switchSpace = useSpaceNavigation();
+	const activePath = activeSession?.sessionPath;
+	const activeCwd = activeSession?.cwd;
+	useEffect(() => {
+		if (!defaultConversationCwd) return;
+		const store = getDefaultStore();
+		if (currentPath === "/" && activePath && activeCwd) {
+			rememberSpaceLocation(store, { kind: "conversation", path: activePath, cwd: activeCwd });
+		} else if (currentPath.startsWith("/project/")) {
+			rememberSpaceLocation(store, { kind: "project", cwd: decodeRouteValue(currentPath.slice(9)) });
+		}
+	}, [activeCwd, activePath, currentPath, defaultConversationCwd]);
 
 	useEffect(() => {
 		if (!hasUnsavedFileChanges) return;

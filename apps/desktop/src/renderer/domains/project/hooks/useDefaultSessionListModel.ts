@@ -1,4 +1,3 @@
-import { notifyTeamSessionsChanged } from "@shared/agent-teams/team-session-events";
 import type { DefaultConversationFilter } from "@shared/store/atoms";
 import {
 	automationSessionLinksAtom,
@@ -74,7 +73,6 @@ export interface DefaultSessionListItemView extends AutomationGroupRowFields {
 
 interface UseDefaultSessionListModelArgs {
 	activeSessionPath: string;
-	activeTeamSessionId: string;
 	cwd: string;
 	filter: DefaultConversationFilter;
 	onNewSession?: () => void;
@@ -87,7 +85,6 @@ interface UseDefaultSessionListModelArgs {
 
 export function useDefaultSessionListModel({
 	activeSessionPath,
-	activeTeamSessionId,
 	cwd,
 	filter,
 	onNewSession,
@@ -96,7 +93,7 @@ export function useDefaultSessionListModel({
 	projectOrigins,
 	sessions,
 }: UseDefaultSessionListModelArgs) {
-	const { t, i18n } = useTranslation("project");
+	const { t } = useTranslation("project");
 	const setContextMenu = useSetAtom(sessionContextMenuAtom);
 	const viewCacheRef = useRef(new Map<string, DefaultSessionListItemView>());
 	const [renamingSessionPath, setRenamingSessionPath] = useAtom(renamingSessionPathAtom);
@@ -155,11 +152,7 @@ export function useDefaultSessionListModel({
 		setShowAll(false);
 	}
 
-	const activeConversationKey = activeTeamSessionId
-		? `agent-team:${activeTeamSessionId}`
-		: activeSessionPath
-			? `conversation:${activeSessionPath}`
-			: "";
+	const activeConversationKey = activeSessionPath ? `conversation:${activeSessionPath}` : "";
 	// 换了排序方式，正在看的会话位置随之改变，需要按新顺序再判断一次是否要展开；
 	// 同一排序下的普通刷新（运行状态变化等）不再重复展开，尊重用户手动收起。
 	const revealDecisionKey = activeConversationKey ? `${sessionSort}|${activeConversationKey}` : "";
@@ -170,9 +163,7 @@ export function useDefaultSessionListModel({
 		}
 		if (revealedActiveSessionRef.current === revealDecisionKey) return;
 		// 正在看的会话藏在会话组里时展开该组，并以组的位置判断是否要「显示更多」。
-		const groupTaskId = activeTeamSessionId
-			? undefined
-			: automationGroupContaining(collapsed.groupsByHeadPath, activeSessionPath);
+		const groupTaskId = automationGroupContaining(collapsed.groupsByHeadPath, activeSessionPath);
 		const groupHeadPath = groupTaskId
 			? [...collapsed.groupsByHeadPath].find(([, group]) => group.taskId === groupTaskId)?.[0]
 			: undefined;
@@ -194,7 +185,6 @@ export function useDefaultSessionListModel({
 		activeConversationKey,
 		revealDecisionKey,
 		activeSessionPath,
-		activeTeamSessionId,
 		collapsed,
 		ordering.all,
 		pinnedSessionPaths,
@@ -204,21 +194,17 @@ export function useDefaultSessionListModel({
 
 	const isClaw = filter === "claw";
 
-	// t 在 changeLanguage 后可能保持同一引用；读 i18n.language 强制语言切换时重算未命名团队会话文案。
 	const { allViews, visibleKeys } = useMemo(() => {
-		void i18n.language;
 		const toView = (session: SidebarConversationInfo): DefaultSessionListItemView => {
 			const identity = sidebarConversationIdentity(session, {
-				conversationLabel: session.kind === "conversation" ? sessionDisplayLabel(session) : undefined,
-				untitledTeamLabel: t("sidebar.session.untitledTeam"),
+				conversationLabel: sessionDisplayLabel(session),
 			});
-			const isActive = isSidebarConversationActive(session, activeSessionPath, activeTeamSessionId);
-			const isRenaming = identity.mutable && renamingSessionPath === session.path;
+			const isActive = isSidebarConversationActive(session, activeSessionPath);
+			const isRenaming = renamingSessionPath === session.path;
 			const isRunning = runningSessionPaths.has(session.path);
 			const isSchedule =
-				identity.mutable &&
-				(scheduledSessionPaths.has(session.path) ||
-					scheduledBasenames.has(session.path.slice(session.path.lastIndexOf("/") + 1)));
+				scheduledSessionPaths.has(session.path) ||
+				scheduledBasenames.has(session.path.slice(session.path.lastIndexOf("/") + 1));
 			return {
 				key: identity.key,
 				path: session.path,
@@ -229,11 +215,6 @@ export function useDefaultSessionListModel({
 				running: isRunning,
 				waiting: waitingSessionPaths.has(session.path),
 				scheduled: isSchedule,
-				iconClassName: identity.iconClassName,
-				trailingAvatarUrls: identity.trailingAvatarUrls,
-				// 平铺列表里会话自带项目名（由合并步骤写入）；按项目分组时退回身份自带的那条。
-				titleExtra: session.titleExtra ?? identity.titleExtra,
-				projectLabel: session.titleExtra ?? undefined,
 				tagColors: tagFilterId === null ? sessionTagColors(tags, tagColorById, session.path) : undefined,
 				session,
 			};
@@ -265,11 +246,9 @@ export function useDefaultSessionListModel({
 		};
 	}, [
 		activeSessionPath,
-		activeTeamSessionId,
 		collapsed.groupsByHeadPath,
 		expandedTaskIds,
 		ordering.visible,
-		i18n.language,
 		renamingSessionPath,
 		runningSessionPaths,
 		waitingSessionPaths,
@@ -280,7 +259,6 @@ export function useDefaultSessionListModel({
 		tagColorById,
 		tagFilterId,
 		tags,
-		t,
 	]);
 
 	const visibleViews = allViews.filter(({ key }) => visibleKeys.has(key));
@@ -309,15 +287,7 @@ export function useDefaultSessionListModel({
 	);
 	const rename = useCallback(
 		(session: SidebarConversationInfo, name: string) => {
-			if (session.kind === "conversation") {
-				onRenameSession(sessionCwd(session), session.path, name);
-				return;
-			}
-			void window.centfox.agentTeams
-				.renameSession({ id: session.teamSessionId, coordinationSessionPath: session.path }, name)
-				.then(() => {
-					notifyTeamSessionsChanged(session.teamId);
-				});
+			onRenameSession(sessionCwd(session), session.path, name);
 		},
 		[onRenameSession, sessionCwd],
 	);

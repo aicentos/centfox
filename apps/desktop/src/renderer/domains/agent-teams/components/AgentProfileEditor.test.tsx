@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { AgentBlueprint, AgentProfile, AgentProfileUpdateImpact } from "@centfox/agent-team";
+import type { AgentBlueprint, AgentProfile } from "@/shared/agent-profiles";
 import { type ReactNode, useState } from "react";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -13,7 +13,8 @@ vi.mock("react-i18next", () => ({
 			`${key}${options?.name ?? options?.plugin ?? options?.count ?? options?.index ?? ""}`,
 	}),
 }));
-vi.mock("@centfox-org/ui", () => ({
+vi.mock("@centfox-org/ui", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@centfox-org/ui")>()),
 	Button: ({ children, ...props }: { children: ReactNode } & Record<string, unknown>) => (
 		<button {...props}>{children}</button>
 	),
@@ -72,7 +73,6 @@ const agent: AgentProfile = {
 	mentionHandle: "researcher",
 	blueprintId: "researcher",
 	abilities: { skills: [], mcpServers: [], plugins: [] },
-	scope: { kind: "library" },
 	createdAt: 0,
 	updatedAt: 0,
 };
@@ -87,12 +87,6 @@ const blueprint: AgentBlueprint = {
 	source: { kind: "plugin", pluginId: "preset-agent" },
 };
 
-const impact: AgentProfileUpdateImpact = {
-	agentProfileId: agent.id,
-	teamIds: ["team-a", "team-b"],
-	teamNames: ["A", "B"],
-};
-
 afterEach(cleanup);
 
 describe("AgentProfileEditor", () => {
@@ -102,8 +96,7 @@ describe("AgentProfileEditor", () => {
 			<AgentProfileEditor
 				agent={agent}
 				capabilities={[]}
-				onPreview={vi.fn(async () => ({ ...impact, teamIds: [], teamNames: [] }))}
-				onSave={vi.fn(async () => ({ updated: agent, impact }))}
+				onSave={vi.fn(async () => agent)}
 			/>,
 		);
 
@@ -122,8 +115,7 @@ describe("AgentProfileEditor", () => {
 			<AgentProfileEditor
 				agent={agent}
 				capabilities={[]}
-				onPreview={vi.fn(async () => ({ ...impact, teamIds: [], teamNames: [] }))}
-				onSave={vi.fn(async () => ({ updated: agent, impact }))}
+				onSave={vi.fn(async () => agent)}
 			/>,
 		);
 
@@ -139,12 +131,11 @@ describe("AgentProfileEditor", () => {
 
 	it("edits and persists the file-backed system prompt", async () => {
 		const user = userEvent.setup();
-		const onSave = vi.fn(async () => ({ updated: agent, impact }));
+		const onSave = vi.fn(async () => agent);
 		render(
 			<AgentProfileEditor
 				agent={agent}
 				capabilities={[]}
-				onPreview={vi.fn(async () => ({ ...impact, teamIds: [], teamNames: [] }))}
 				onSave={onSave}
 			/>,
 		);
@@ -163,8 +154,7 @@ describe("AgentProfileEditor", () => {
 				agent={agent}
 				blueprint={blueprint}
 				capabilities={[]}
-				onPreview={vi.fn(async () => ({ ...impact, teamIds: [], teamNames: [] }))}
-				onSave={vi.fn(async () => ({ updated: agent, impact }))}
+				onSave={vi.fn(async () => agent)}
 			/>,
 		);
 
@@ -174,13 +164,12 @@ describe("AgentProfileEditor", () => {
 
 	it("saves no override while the prompt still matches the blueprint default", async () => {
 		const user = userEvent.setup();
-		const onSave = vi.fn(async () => ({ updated: agent, impact }));
+		const onSave = vi.fn(async () => agent);
 		render(
 			<AgentProfileEditor
 				agent={agent}
 				blueprint={blueprint}
 				capabilities={[]}
-				onPreview={vi.fn(async () => ({ ...impact, teamIds: [], teamNames: [] }))}
 				onSave={onSave}
 			/>,
 		);
@@ -193,13 +182,12 @@ describe("AgentProfileEditor", () => {
 
 	it("keeps the prompt an override once the user edits it", async () => {
 		const user = userEvent.setup();
-		const onSave = vi.fn(async () => ({ updated: agent, impact }));
+		const onSave = vi.fn(async () => agent);
 		render(
 			<AgentProfileEditor
 				agent={agent}
 				blueprint={blueprint}
 				capabilities={[]}
-				onPreview={vi.fn(async () => ({ ...impact, teamIds: [], teamNames: [] }))}
 				onSave={onSave}
 			/>,
 		);
@@ -215,26 +203,6 @@ describe("AgentProfileEditor", () => {
 		);
 	});
 
-	it("requires confirmation before saving a profile shared by multiple teams", async () => {
-		const user = userEvent.setup();
-		const onPreview = vi.fn(async () => impact);
-		const onSave = vi.fn(async () => ({ updated: agent, impact }));
-		render(
-			<AgentProfileEditor
-				agent={agent}
-				capabilities={[]}
-				onPreview={onPreview}
-				onSave={onSave}
-			/>,
-		);
-
-		await user.click(screen.getByRole("button", { name: "profile.save" }));
-		await waitFor(() => expect(screen.getByText(/profile.sharedImpact2/)).toBeTruthy());
-		expect(onSave).not.toHaveBeenCalled();
-		await user.click(screen.getByRole("button", { name: "profile.confirmSharedSave" }));
-		await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
-	});
-
 	it("renders globally disabled capabilities as unavailable", () => {
 		render(
 			<AgentProfileEditor
@@ -248,8 +216,7 @@ describe("AgentProfileEditor", () => {
 						enabledGlobally: false,
 					},
 				]}
-				onPreview={vi.fn(async () => ({ ...impact, teamIds: [], teamNames: [] }))}
-				onSave={vi.fn(async () => ({ updated: agent, impact }))}
+				onSave={vi.fn(async () => agent)}
 			/>,
 		);
 		const abilitySwitch = screen.getByRole("switch") as HTMLButtonElement;
@@ -277,8 +244,7 @@ describe("AgentProfileEditor", () => {
 						enabledGlobally: true,
 					},
 				]}
-				onPreview={vi.fn(async () => ({ ...impact, teamIds: [], teamNames: [] }))}
-				onSave={vi.fn(async () => ({ updated: agent, impact }))}
+				onSave={vi.fn(async () => agent)}
 			/>,
 		);
 
@@ -291,7 +257,7 @@ describe("AgentProfileEditor", () => {
 
 	it("hides an internal plugin skill but keeps it linked when the owning plugin is selected", async () => {
 		const user = userEvent.setup();
-		const onSave = vi.fn(async () => ({ updated: agent, impact: { ...impact, teamIds: [], teamNames: [] } }));
+		const onSave = vi.fn(async () => agent);
 		render(
 			<AgentProfileEditor
 				agent={agent}
@@ -314,7 +280,6 @@ describe("AgentProfileEditor", () => {
 						enabledGlobally: true,
 					},
 				]}
-				onPreview={vi.fn(async () => ({ ...impact, teamIds: [], teamNames: [] }))}
 				onSave={onSave}
 			/>,
 		);
@@ -338,7 +303,7 @@ describe("AgentProfileEditor", () => {
 
 	it("edits identity fields in the sheet layout and saves them", async () => {
 		const user = userEvent.setup();
-		const onSave = vi.fn(async () => ({ updated: agent, impact }));
+		const onSave = vi.fn(async () => agent);
 		function SheetHarness(): JSX.Element {
 			const [saveRequest, setSaveRequest] = useState(0);
 			return (
@@ -354,7 +319,6 @@ describe("AgentProfileEditor", () => {
 						hideSaveAction
 						saveRequest={saveRequest}
 						onDraftChange={vi.fn()}
-						onPreview={vi.fn(async () => ({ ...impact, teamIds: [], teamNames: [] }))}
 						onSave={onSave}
 					/>
 				</>
@@ -382,14 +346,13 @@ describe("AgentProfileEditor", () => {
 
 	it("uploads a picture and saves it as the avatar", async () => {
 		const user = userEvent.setup();
-		const onSave = vi.fn(async () => ({ updated: agent, impact }));
+		const onSave = vi.fn(async () => agent);
 		const uploadAvatar = vi.fn(async () => "centfox-file://local/home/pictures/mine.png");
-		vi.stubGlobal("centfox", { agentTeams: { uploadAvatar } });
+		vi.stubGlobal("centfox", { agentProfiles: { uploadAvatar } });
 		render(
 			<AgentProfileEditor
 				agent={agent}
 				capabilities={[]}
-				onPreview={vi.fn(async () => ({ ...impact, teamIds: [], teamNames: [] }))}
 				onSave={onSave}
 			/>,
 		);
@@ -412,13 +375,12 @@ describe("AgentProfileEditor", () => {
 
 	it("keeps the profile unchanged when the upload dialog is cancelled", async () => {
 		const user = userEvent.setup();
-		const onSave = vi.fn(async () => ({ updated: agent, impact }));
-		vi.stubGlobal("centfox", { agentTeams: { uploadAvatar: vi.fn(async () => undefined) } });
+		const onSave = vi.fn(async () => agent);
+		vi.stubGlobal("centfox", { agentProfiles: { uploadAvatar: vi.fn(async () => undefined) } });
 		render(
 			<AgentProfileEditor
 				agent={agent}
 				capabilities={[]}
-				onPreview={vi.fn(async () => ({ ...impact, teamIds: [], teamNames: [] }))}
 				onSave={onSave}
 			/>,
 		);
@@ -432,12 +394,11 @@ describe("AgentProfileEditor", () => {
 
 	it("offers every built-in avatar and saves the selected stable asset path", async () => {
 		const user = userEvent.setup();
-		const onSave = vi.fn(async () => ({ updated: agent, impact }));
+		const onSave = vi.fn(async () => agent);
 		render(
 			<AgentProfileEditor
 				agent={agent}
 				capabilities={[]}
-				onPreview={vi.fn(async () => ({ ...impact, teamIds: [], teamNames: [] }))}
 				onSave={onSave}
 			/>,
 		);

@@ -1,7 +1,4 @@
 import { useBatchTasks } from "@domains/batch-tasks/hooks/useBatchTasks";
-import { notifyTeamSessionsChanged } from "@shared/agent-teams/team-session-events";
-import { decodeNewSessionCwd, newSessionTarget } from "@shared/app-shell/new-session-route";
-import { i18n } from "@shared/i18n";
 import { pathBasename } from "@shared/lib/utils";
 import type { SessionInfo } from "@shared/store/atoms";
 import {
@@ -31,7 +28,6 @@ import { resolveProjectGoneCleanup } from "../../../../hooks/project-gone-cleanu
 import { resolveSessionOpenTarget } from "../../../../hooks/session-open-target";
 import { useProjects } from "../../../../hooks/useProjects";
 import { rememberSpaceLocation } from "../../../../hooks/useSpaceNavigation";
-import { useTeamSidebarConversations } from "../../../../hooks/useTeamSidebarConversations";
 import {
 	projectSidebarConversations,
 	type SidebarConversationInfo,
@@ -75,7 +71,6 @@ export function useProjectsPanelModel({
 		removePinnedSessions,
 	} = useProjects();
 	const archivedSessionPaths = useAtomValue(archivedSessionPathsAtom);
-	const teamSidebar = useTeamSidebarConversations();
 	const activeSessionPathValue = useAtomValue(activeSessionPathAtom);
 	const pendingSessionPath = useAtomValue(pendingSessionPathAtom);
 	const activeSessionCwd = useAtomValue(activeSessionCwdAtom);
@@ -87,34 +82,19 @@ export function useProjectsPanelModel({
 	const navigate = useNavigate();
 	const matches = useMatches();
 	const currentPath = matches[matches.length - 1]?.pathname ?? "/";
-	const routeParams = matches[matches.length - 1]?.params as
-		| { path?: string; cwd?: string; sessionId?: string }
-		| undefined;
+	const routeParams = matches[matches.length - 1]?.params as { path?: string; cwd?: string } | undefined;
 	const viewerSessionPath = routeParams?.path ? decodeURIComponent(routeParams.path) : "";
-	const newSessionSearchCwd = useSearch({ strict: false }) as { cwd?: string };
-	/**
-	 * `/project/$cwd` 的参数值本身是编码过的（见导航处的 encodeURIComponent）；
-	 * 新会话页则把 cwd 放在 search 上，没有 `$cwd` 路径参数。两者都要落到同一个「当前路由
-	 * 属于哪个项目」上，否则项目被移除时守卫认不出还停在该项目的新会话页。
-	 */
-	const routeCwd = routeParams?.cwd
-		? decodeURIComponent(routeParams.cwd)
-		: (decodeNewSessionCwd(newSessionSearchCwd.cwd) ?? "");
-	const routeActiveTeamSessionId =
-		currentPath.startsWith("/agent-teams/") && routeParams?.sessionId
-			? decodeURIComponent(routeParams.sessionId)
-			: "";
+	/** `/project/$cwd` 与 `/new-session/$cwd` 的参数值本身是编码过的（见导航处的 encodeURIComponent）。 */
+	const routeCwd = routeParams?.cwd ? decodeURIComponent(routeParams.cwd) : "";
 	const { fallbackSelection, settledSelection } = resolveSidebarSelectionState({
 		currentPath,
 		activeSessionPath: activeSessionPathValue,
 		pendingSessionPath,
 		viewerSessionPath,
-		routeTeamSessionId: routeActiveTeamSessionId,
 	});
 	const { selectionIntent: sidebarSelectionIntent, selectAfterPaint } = useSidebarSelectionIntent(settledSelection);
 	const selectedSession = sidebarSelectionIntent ?? fallbackSelection;
-	const activeSessionPath = selectedSession?.kind === "conversation" ? selectedSession.path : "";
-	const activeTeamSessionId = selectedSession?.kind === "agent-team" ? selectedSession.sessionId : "";
+	const activeSessionPath = selectedSession?.path ?? "";
 	const batchProjects = useAtomValue(batchProjectsAtom);
 	const [expandedBatchProjects, setExpandedBatchProjects] = useAtom(expandedBatchProjectsAtom);
 	const { deleteTask: deleteBatchTask, deleteProject: deleteBatchProject } = useBatchTasks();
@@ -273,19 +253,8 @@ export function useProjectsPanelModel({
 	);
 
 	const selectSidebarSession = useCallback(
-		(cwd: string, session: SidebarConversationInfo) => {
-			if (session.kind === "agent-team") {
-				selectAfterPaint({ kind: "agent-team", sessionId: session.teamSessionId }, () =>
-					navigate({
-						to: "/agent-teams/$teamId/sessions/$sessionId",
-						params: { teamId: session.teamId, sessionId: session.teamSessionId },
-					}),
-				);
-				return;
-			}
-			openSessionByTarget(cwd, session.path);
-		},
-		[navigate, openSessionByTarget, selectAfterPaint],
+		(cwd: string, session: SidebarConversationInfo) => openSessionByTarget(cwd, session.path),
+		[openSessionByTarget],
 	);
 
 	const selectBatchSession = useCallback(
@@ -307,16 +276,6 @@ export function useProjectsPanelModel({
 
 	const deletePanelSession = useCallback(
 		(session: SidebarConversationInfo) => {
-			if (session.kind === "agent-team") {
-				const wasActive = activeTeamSessionId === session.teamSessionId;
-				void window.centfox.agentTeams
-					.deleteSession({ id: session.teamSessionId, coordinationSessionPath: session.path })
-					.then(() => {
-						notifyTeamSessionsChanged(session.teamId);
-						if (wasActive) void navigate({ to: "/" });
-					});
-				return;
-			}
 			const wasActive = activeSessionPathValue === session.path;
 			const goToProjectDetail = (projectCwd: string): void => {
 				if (!wasActive) return;
@@ -339,16 +298,7 @@ export function useProjectsPanelModel({
 			void deleteSession(session.cwd, session.path);
 			goToProjectDetail(session.cwd);
 		},
-		[
-			activeSessionPathValue,
-			activeTeamSessionId,
-			batchProjects,
-			deleteBatchTask,
-			deleteSession,
-			setActiveSession,
-			currentPath,
-			navigate,
-		],
+		[activeSessionPathValue, batchProjects, deleteBatchTask, deleteSession, setActiveSession, currentPath, navigate],
 	);
 
 	const renamePanelSession = useCallback(
@@ -569,15 +519,10 @@ export function useProjectsPanelModel({
 		: EMPTY_SESSIONS;
 	const allDefaultSessions = useMemo(
 		() =>
-			sessionsInSelectedSpace(
-				projectSidebarConversations(
-					ordinaryDefaultSessions,
-					defaultConversationSource === "conversation" ? teamSidebar.conversations : [],
-					{ kind: "default" },
-				),
-				spacesState,
+			projectSidebarConversations(ordinaryDefaultSessions).filter(
+				(session) => spaceOf(spaces, { kind: "conversation", key: session.path }) === spaces.selected,
 			),
-		[defaultConversationSource, ordinaryDefaultSessions, teamSidebar.conversations, spacesState],
+		[ordinaryDefaultSessions, spaces],
 	);
 	const defaultSessions = useMemo(
 		() =>
@@ -588,18 +533,11 @@ export function useProjectsPanelModel({
 	);
 	const allProjectSidebarSessions = useMemo(() => {
 		const result = new Map<string, SidebarConversationInfo[]>();
-		for (const project of filteredProjects) {
-			result.set(
-				project.cwd,
-				projectSidebarConversations(sessionsMap.get(project.cwd) ?? EMPTY_SESSIONS, teamSidebar.conversations, {
-					kind: "project",
-					projectPath: project.cwd,
-				}),
-			);
+		for (const project of userProjects) {
+			result.set(project.cwd, projectSidebarConversations(sessionsMap.get(project.cwd) ?? EMPTY_SESSIONS));
 		}
 		return result;
-	}, [filteredProjects, sessionsMap, teamSidebar.conversations]);
-
+	}, [userProjects, sessionsMap]);
 	const projectSidebarSessions = useMemo(() => {
 		if (archivedSessionPaths.size === 0) return allProjectSidebarSessions;
 		const result = new Map<string, SidebarConversationInfo[]>();
@@ -664,7 +602,6 @@ export function useProjectsPanelModel({
 		for (const sessions of sessionsMap.values()) {
 			for (const session of sessions) loadedPaths.add(session.path);
 		}
-		for (const session of teamSidebar.conversations) loadedPaths.add(session.coordinationSessionPath);
 		let hasUnresolved = false;
 		for (const path of archivedSessionPaths.keys()) {
 			if (!loadedPaths.has(path)) {
@@ -678,52 +615,19 @@ export function useProjectsPanelModel({
 			requestedArchivedCwdsRef.current.add(cwd);
 			void loadSessions(cwd);
 		}
-	}, [archivedSessionPaths, loadSessions, sessionsMap, teamSidebar.conversations, filteredProjects]);
-	// 平铺：把各项目会话并进默认对话区；项目区随之隐藏。首帧之后再逐个项目补读，避免打开侧栏就卡。
-	const grouping = useAtomValue(sidebarSessionGroupingAtom);
-	// 平铺列表里的行来自不同项目，选中/重命名必须回到行所属项目的 cwd。
-	// 合并结果里的 projectOrigins 就是这个映射，早先只取 .sessions 把它丢掉了，
-	// 导致项目会话被当成默认区会话：查不到 access，于是用默认区 cwd 起了一次错误的运行时。
-	const flatConversations = useMemo(
-		() =>
-			grouping === "flat"
-				? flattenSidebarConversations(
-						defaultSessions,
-						filteredProjects.map((project) => ({
-							project,
-							sessions: projectSidebarSessions.get(project.cwd) ?? [],
-						})),
-					)
-				: undefined,
-		[defaultSessions, filteredProjects, grouping, projectSidebarSessions],
-	);
-	const flatSessions = flatConversations?.sessions ?? defaultSessions;
-	const defaultProjectOrigins = flatConversations?.projectOrigins;
-	useEffect(() => {
-		if (grouping !== "flat") return;
-		for (const project of filteredProjects) {
-			if (sessionsMap.has(project.cwd) || sessionLoadingCwds.has(project.cwd)) continue;
-			void loadSessions(project.cwd);
-		}
-	}, [filteredProjects, grouping, loadSessions, sessionLoadingCwds, sessionsMap]);
-	useEffect(() => {
-		if (!activeTeamSessionId) return;
-		for (const [cwd, sessions] of projectSidebarSessions) {
-			if (
-				!expandedProjects.has(cwd) &&
-				sessions.some((session) => session.kind === "agent-team" && session.teamSessionId === activeTeamSessionId)
-			) {
-				expandProject(cwd);
-				return;
-			}
-		}
-	}, [activeTeamSessionId, expandProject, expandedProjects, projectSidebarSessions]);
-
+	}, [archivedSessionPaths, loadSessions, sessionsMap, visibleUserProjects]);
+	const flatConversations = useFlatSidebarConversations({
+		enabled: sessionGrouping === "flat" && defaultConversationSource === "conversation",
+		defaultSessions,
+		projects: visibleUserProjects,
+		projectSessions: projectSidebarSessions,
+		sessionsMap,
+		loadSessions,
+	});
 	const defaultSessionsLoaded = Boolean(defaultSessionsCwd && sessionsMap.has(defaultSessionsCwd));
 
 	return {
 		activeSessionPath,
-		activeTeamSessionId,
 		archivedSessions,
 		batchProjects: spaceScopedBatchProjects,
 		defaultConversationFilter,
@@ -732,9 +636,9 @@ export function useProjectsPanelModel({
 		defaultSessions: flatSessions,
 		defaultProjectOrigins,
 		defaultSessionsCwd: defaultSessionsCwd ?? "",
-		defaultSessionsLoading:
-			Boolean(defaultSessionsCwd && sessionLoadingCwds.has(defaultSessionsCwd) && !defaultSessionsLoaded) ||
-			(defaultConversationSource === "conversation" && !defaultSessionsLoaded && teamSidebar.loading),
+		defaultSessionsLoading: Boolean(
+			defaultSessionsCwd && sessionLoadingCwds.has(defaultSessionsCwd) && !defaultSessionsLoaded,
+		),
 		expandedBatchProjects,
 		expandedProjects,
 		filteredProjects,
@@ -742,7 +646,7 @@ export function useProjectsPanelModel({
 		imCwd,
 		noOtherProjects,
 		projectSessions: (cwd) => projectSidebarSessions.get(cwd) ?? [],
-		projectSessionsLoading: (cwd) => !sessionsMap.has(cwd) && (sessionLoadingCwds.has(cwd) || teamSidebar.loading),
+		projectSessionsLoading: (cwd) => !sessionsMap.has(cwd) && sessionLoadingCwds.has(cwd),
 		projectsLoading: !projectsInitialized,
 		showBatchGroup,
 		actions: {

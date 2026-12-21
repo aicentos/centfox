@@ -36,9 +36,6 @@ const AutomationPage = lazyRoutePage(loadAutomationPage);
 const BatchTasksPage = lazyRoutePage(loadBatchTasksPage);
 const AbilitiesPage = lazyRoutePage(loadAbilitiesPage);
 const AgentCenterPage = lazyRoutePage(loadAgentCenterPage);
-const TeamChatPage = lazyRoutePage(async () => ({
-	default: (await import("./domains/conversation/connectors/team/TeamChatPage")).TeamChatPage,
-}));
 const SettingsPage = lazyRoutePage(loadSettingsPage);
 const ProjectDetailPage = lazyRoutePage(async () => ({
 	default: (await import("./domains/project/components/ProjectDetailPage")).ProjectDetailPage,
@@ -103,10 +100,9 @@ const agentCenterRoute = createRoute({
 	path: "/agents",
 	component: AgentCenterPage,
 	pendingComponent: NoPendingComponent,
-	// 专家档案与团队设置都是抽屉，用 search 驱动，Esc 与返回键即关闭。
+	// 智能体档案是抽屉，用 search 驱动，Esc 与返回键即关闭。
 	validateSearch: (search: Record<string, unknown>) => ({
 		...(typeof search.agent === "string" ? { agent: search.agent } : {}),
-		...(typeof search.team === "string" ? { team: search.team } : {}),
 	}),
 });
 
@@ -116,44 +112,6 @@ const teamListRedirectRoute = createRoute({
 	path: "/agent-teams",
 	beforeLoad: () => {
 		throw redirect({ to: "/agents", replace: true });
-	},
-});
-
-const teamChatRoute = createRoute({
-	getParentRoute: () => rootRoute,
-	path: "/agent-teams/$teamId",
-	component: TeamChatPage,
-	pendingComponent: NoPendingComponent,
-});
-
-const teamSessionRoute = createRoute({
-	getParentRoute: () => rootRoute,
-	path: "/agent-teams/$teamId/sessions/$sessionId",
-	component: TeamChatPage,
-	pendingComponent: NoPendingComponent,
-});
-
-const teamNewSessionRoute = createRoute({
-	getParentRoute: () => rootRoute,
-	path: "/agent-teams/$teamId/new",
-	beforeLoad: ({ params }) => {
-		throw redirect({ to: "/new-session", search: { target: `team:${params.teamId}` } });
-	},
-});
-
-const teamMemberSessionRoute = createRoute({
-	getParentRoute: () => rootRoute,
-	path: "/agent-teams/$teamId/sessions/$sessionId/members/$memberId",
-	component: TeamChatPage,
-	pendingComponent: NoPendingComponent,
-});
-
-/** 团队设置已改为专家团的抽屉，深链保持可用。 */
-const teamSettingsRedirectRoute = createRoute({
-	getParentRoute: () => rootRoute,
-	path: "/agent-teams/$teamId/settings",
-	beforeLoad: ({ params }) => {
-		throw redirect({ to: "/agents", search: { team: params.teamId }, replace: true });
 	},
 });
 
@@ -309,11 +267,6 @@ const routeTree = rootRoute.addChildren([
 	batchTasksRoute,
 	agentCenterRoute,
 	teamListRedirectRoute,
-	teamChatRoute,
-	teamNewSessionRoute,
-	teamSessionRoute,
-	teamMemberSessionRoute,
-	teamSettingsRedirectRoute,
 	knowledgeRoute,
 	knowledgeListRoute,
 	aicentosRoute,

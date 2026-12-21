@@ -1,5 +1,5 @@
 import { useAgentAvatarResolver } from "@shared/agent-teams/agent-avatar";
-import type { AgentProfile } from "@centfox/agent-team";
+import type { AgentProfile } from "@/shared/agent-profiles";
 import { AgentAvatarView } from "@centfox-org/theme-ui/chat";
 import { motion, useReducedMotion } from "motion/react";
 import { useWindowActive } from "@centfox-org/theme-ui/shared";

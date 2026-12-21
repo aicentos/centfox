@@ -46,15 +46,6 @@ export interface ConversationCapabilities {
 	readonly userMessageCommands?: UserMessageCommands;
 	/** Stop the running Turn, e.g. before replacing the last user message. */
 	readonly abort?: () => void;
-	/** Open the conversation of a Team member. */
-	readonly openTeamMember?: (memberId: string) => void;
-	/**
-	 * Start a new Turn from the existing history without a user message, e.g. after the
-	 * network dropped mid-reply. Absent when the feed cannot write (read-only snapshots).
-	 */
-	readonly resumeInterruptedTurn?: () => void;
-	/** Retry the failed Turn behind the tail error card, e.g. after a model provider error. */
-	readonly retryFailedTurn?: () => void;
 	/** Runtime whose subagent observations belong to this conversation. */
 	readonly subagentRuntimeId?: string;
 }

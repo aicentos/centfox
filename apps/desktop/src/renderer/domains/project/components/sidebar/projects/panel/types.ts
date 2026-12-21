@@ -1,8 +1,8 @@
 import type {
 	DefaultConversationFilter,
 	Project,
-	SessionContextMenuSession,
 	SessionExecutionMode,
+	SessionInfo,
 	SidebarFilter,
 } from "@shared/store/atoms";
 import type { SidebarSessionGrouping } from "@shared/store/sidebar-session-view-atoms";
@@ -31,7 +31,6 @@ export interface ArchivedSidebarSessionEntry {
 
 export interface ProjectsPanelModel {
 	activeSessionPath: string;
-	activeTeamSessionId: string;
 	archivedSessions: ArchivedSidebarSessionEntry[];
 	batchProjects: BatchProjectEntry[];
 	defaultConversationFilter: DefaultConversationFilter;
@@ -63,7 +62,7 @@ export interface ProjectsPanelModel {
 		clearConversation(cwd: string): void;
 		collapseBatchProject(cwd: string): void;
 		collapseProject(cwd: string): void;
-		deleteSession(session: SessionContextMenuSession): void;
+		deleteSession(session: SessionInfo): void;
 		defaultNewSession(cwd: string): void;
 		defaultSelectSession(cwd: string, session: SidebarConversationInfo): void;
 		expandBatchProject(cwd: string): void;
