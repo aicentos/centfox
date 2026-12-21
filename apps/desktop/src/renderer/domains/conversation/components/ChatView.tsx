@@ -6,7 +6,6 @@ import { pageHeaderLeftActionsAtom, pageHeaderLeftSlotAtom, pageHeaderRightSlotA
 import { useActiveSessionRuntimeIds } from "@shared/workspace/active-session-runtime";
 import { createConversationActivityWorkspace } from "@shared/workspace/activity-workspace";
 import type { WorkSurfaceScope } from "@shared/workspace/work-surface";
-import { useBoundAgentParticipants } from "../hooks/useBoundAgentParticipants";
 import { useChatViewModel } from "../hooks/useChatViewModel";
 import { useWindowPinAction } from "../hooks/useWindowPinAction";
 import { useNotificationHeaderAction } from "@domains/message/hooks/useNotificationHeaderAction";
@@ -50,7 +49,6 @@ export const DefaultChatComposer = memo(function DefaultChatComposer({
 export function ChatView(props: ChatViewProps): JSX.Element {
 	const { t } = useTranslation("chat");
 	const { actions, model } = useChatViewModel();
-	const participants = useBoundAgentParticipants();
 	const runtimeIds = useActiveSessionRuntimeIds();
 	const runningCommands = model.runningCommands;
 	const pin = useWindowPinAction();
@@ -182,17 +180,12 @@ export function ChatView(props: ChatViewProps): JSX.Element {
 			workspace={workspace}
 			workSurface={model.workSurface}
 			rootClassName={model.rootClassName}
-			exportState={
-				model.exporting
-					? { title: model.exportTitle, participants, onFinished: actions.finishExport }
-					: undefined
-			}
+			exportState={model.exporting ? { title: model.exportTitle, onFinished: actions.finishExport } : undefined}
 		>
 			<SessionFeed
 				workspace={workspace}
 				pendingLabel={model.pendingLabel}
 				sessionId={model.sessionId}
-				participants={participants}
 				onSend={props.onSend}
 				onAbort={onAbort}
 			/>

@@ -318,8 +318,6 @@ export { ModelSelectorView } from "./ModelSelectorView";
 export type {
 	NewSessionGuidingWordsGroup,
 	NewSessionGuidingWordsProps,
-	NewSessionHeroAvatar,
-	NewSessionHeroIdentity,
 	NewSessionHeroProps,
 	NewSessionSelection,
 	NewSessionSkillBadgeRowLabels,

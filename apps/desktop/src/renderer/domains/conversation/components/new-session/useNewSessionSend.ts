@@ -33,11 +33,6 @@ interface NewSessionSendOptions {
 		options?: OpenSessionOptions,
 	) => Promise<void>;
 	readonly sendMessage: (overrideText?: string, options?: SendMessageOptions) => Promise<unknown>;
-	/**
-	 * 选中单个专家时带上它的身份。只传身份不传能力：主进程按身份查表裁剪
-	 * 技能 / MCP / 插件白名单，渲染层不经手任何能力字段。
-	 */
-	readonly agentProfileId?: string;
 }
 
 export function useNewSessionSend(options: NewSessionSendOptions): {
@@ -45,7 +40,17 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 	readonly startGoal: StartNewSessionGoal;
 } {
 	const sendingRef = useRef(false);
-	const { cwd, executionMode, prepareCwd, prepareWorktree, openSession, sendMessage, agentProfileId } = options;
+	const {
+		cwd,
+		defaultConversationCwd,
+		spaceId,
+		draftKey,
+		executionMode,
+		prepareCwd,
+		prepareWorktree,
+		openSession,
+		sendMessage,
+	} = options;
 
 	const send = useCallback(
 		async (overrideText?: string, context?: SendInteractionContext): Promise<void> => {
@@ -72,7 +77,6 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 				try {
 					await openSession(targetCwd, undefined, executionMode, {
 						interactionId,
-						...(agentProfileId ? { agentProfileId } : {}),
 						...(prepareWorktree
 							? { prepareWorktree: (onProgress) => prepareWorktree(targetCwd, onProgress) }
 							: {}),
@@ -108,7 +112,17 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 				sendingRef.current = false;
 			}
 		},
-		[agentProfileId, cwd, executionMode, prepareCwd, prepareWorktree, openSession, sendMessage],
+		[
+			cwd,
+			defaultConversationCwd,
+			draftKey,
+			spaceId,
+			executionMode,
+			prepareCwd,
+			prepareWorktree,
+			openSession,
+			sendMessage,
+		],
 	);
 
 	const startGoal = useCallback<StartNewSessionGoal>(
@@ -125,7 +139,6 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 				await openSession(targetCwd, undefined, executionMode, {
 					interactionId,
 					...(modelKey ? { initialGoalModelKey: modelKey } : {}),
-					...(agentProfileId ? { agentProfileId } : {}),
 					...(prepareWorktree ? { prepareWorktree: (onProgress) => prepareWorktree(targetCwd, onProgress) } : {}),
 					navigateBeforeCreate: true,
 					onPromptReady: (sessionId) => {
@@ -142,7 +155,7 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 				sendingRef.current = false;
 			}
 		},
-		[agentProfileId, cwd, executionMode, openSession, prepareCwd, prepareWorktree],
+		[cwd, defaultConversationCwd, draftKey, spaceId, executionMode, openSession, prepareCwd, prepareWorktree],
 	);
 
 	return { send, startGoal };

@@ -1,10 +1,8 @@
 import { BotAvatar } from "@shared/components/BotAvatar";
-import type { ConversationParticipantViewModel } from "@shared/conversation";
 import type { ChatAgentMessageViewModel } from "@shared/store/chat-atoms";
 import type { Usage } from "@centfox/ai/protocol";
 import { useThemeSurface } from "@centfox-org/theme-sdk/appearance";
 import { ThemeSurface } from "@centfox-org/theme-ui/appearance/ThemeSurface";
-import { AgentAvatarView } from "@centfox-org/theme-ui/chat/AgentAvatarView";
 import { AssistantMessage as AssistantMessagePrimitive } from "@centfox-org/theme-ui/chat/AssistantMessageView";
 import { Message } from "@centfox-org/theme-ui/chat/MessageView";
 import { MessageLayout } from "@centfox-org/theme-ui/chat/MessageLayoutView";
@@ -36,7 +34,6 @@ export interface AgentMessageInput {
 	readonly isStreaming: boolean;
 	readonly exportMode?: boolean;
 	readonly pendingLabel?: string;
-	readonly participant?: ConversationParticipantViewModel;
 	readonly predicting?: boolean;
 	readonly sessionUsages?: readonly Usage[];
 	/** Place in a reply the agent resumed without a user message; absent for a reply of one message. */
@@ -214,7 +211,6 @@ function AgentMessageRoot({ children }: { readonly children?: ReactNode }) {
 				predicting,
 				sessionUsages,
 				...(awaitingOutput && feed.pendingLabel ? { pendingLabel: feed.pendingLabel } : {}),
-				...(row.participant ? { participant: row.participant } : {}),
 				...(row.replySegment ? { replySegment: row.replySegment } : {}),
 			}}
 		>
@@ -227,7 +223,7 @@ function AgentMessageRoot({ children }: { readonly children?: ReactNode }) {
 function AgentMessageHeader() {
 	const { t } = useTranslation("chat");
 	const { input, model, labels, isAwaitingFirstActivity, awaitingLabel } = useAgentMessagePart("AgentMessage.Header");
-	const { message, participant } = input;
+	const { message } = input;
 	const resumes = input.replySegment?.resumes;
 	if (resumes) {
 		return (
@@ -244,18 +240,9 @@ function AgentMessageHeader() {
 	return (
 		<MessageLayout.Header>
 			<MessageLayout.HeaderLeading asChild>
-				{participant ? (
-					<AgentAvatarView
-						name={participant.name}
-						avatar={participant.avatar}
-						active={model.isCurrentlyStreaming}
-						size="lg"
-					/>
-				) : (
-					<BotAvatar active={model.isCurrentlyStreaming} />
-				)}
+				<BotAvatar active={model.isCurrentlyStreaming} />
 			</MessageLayout.HeaderLeading>
-			<Message.Author>{participant?.name ?? "Centfox"}</Message.Author>
+			<Message.Author>Centfox</Message.Author>
 			{message.timestamp ? <Message.Meta>{formatTime(message.timestamp)}</Message.Meta> : null}
 			{model.durationAvailable ? (
 				<>

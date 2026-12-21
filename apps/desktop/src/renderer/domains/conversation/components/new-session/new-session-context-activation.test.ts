@@ -2,7 +2,6 @@ import type { AgentProfile, TeamDefinition } from "@centfox/agent-team";
 import { pluginBlueprintId } from "@centfox/agent-team";
 import type { RegisteredNewSessionContext } from "@shared/store/plugin-atoms";
 import { describe, expect, it } from "vitest";
-import { type AgentProfile, pluginBlueprintId } from "@/shared/agent-profiles";
 import { resolveNewSessionContexts } from "./new-session-context-activation";
 
 function contribution(overrides: Partial<RegisteredNewSessionContext> = {}): RegisteredNewSessionContext {
@@ -11,7 +10,7 @@ function contribution(overrides: Partial<RegisteredNewSessionContext> = {}): Reg
 		pluginName: "Centfox 设计",
 		contextId: "centfox-ui-design:design-resources",
 		label: "设计资源",
-		activateWhen: { agents: ["designer"] },
+		activateWhen: { skills: ["centfox-ui-design"] },
 		width: "input",
 		render: () => null,
 		order: 0,
@@ -20,92 +19,49 @@ function contribution(overrides: Partial<RegisteredNewSessionContext> = {}): Reg
 	};
 }
 
-function agent(blueprintId: string, id = "agent-1"): AgentProfile {
-	return {
-		id,
-		revision: 1,
-		name: "设计师",
-		description: "",
-		mentionHandle: "designer",
-		blueprintId,
-		abilities: { selectionMode: "all", skills: [], mcpServers: [], plugins: [] },
-		createdAt: 0,
-		updatedAt: 0,
-	};
-}
-
-const DESIGNER_BLUEPRINT = pluginBlueprintId("centfox-ui-design", "designer");
-
 describe("new session context activation", () => {
-	it("activates when the selected agent is one the plugin contributed", () => {
-		const active = resolveNewSessionContexts({
-			contributions: [contribution()],
-			targetAgent: agent(DESIGNER_BLUEPRINT),
-		});
-
-		expect(active).toHaveLength(1);
-		expect(active[0]?.strength).toBe("target");
-		expect(active[0]?.targetContributedId).toBe("designer");
-	});
-
-	it("stays hidden for an unrelated agent", () => {
-		expect(resolveNewSessionContexts({ contributions: [contribution()], targetAgent: agent("master") })).toEqual([]);
-	});
-
-	it("cannot be activated by another plugin's agent", () => {
-		// 声明别人的 id 不该生效，否则插件能把别人的使用场景劫持过来。
-		const hijacker = contribution({
-			pluginId: "some-other-plugin",
-			contextId: "some-other-plugin:hijack",
-			activateWhen: { agents: ["designer"] },
-		});
-
-		expect(resolveNewSessionContexts({ contributions: [hijacker], targetAgent: agent(DESIGNER_BLUEPRINT) })).toEqual(
-			[],
-		);
-	});
-
 	it("activates on a mentioned skill and reports which ones matched", () => {
 		const active = resolveNewSessionContexts({
-			contributions: [contribution({ activateWhen: { skills: ["centfox-ui-design"] } })],
+			contributions: [contribution()],
 			mentionedSkills: ["centfox-ui-design", "something-else"],
 		});
 
 		expect(active).toHaveLength(1);
-		expect(active[0]?.strength).toBe("mention");
 		expect(active[0]?.mentionedSkills).toEqual(["centfox-ui-design"]);
 	});
 
-	it("orders the selected target's plugin ahead of a merely mentioned one", () => {
-		const byTarget = contribution();
-		const byMention = contribution({
-			pluginId: "another-plugin",
-			contextId: "another-plugin:notes",
-			activateWhen: { skills: ["notes"] },
-		});
-
+	it("activates on a mentioned MCP server", () => {
 		const active = resolveNewSessionContexts({
-			contributions: [byMention, byTarget],
-			targetAgent: agent(DESIGNER_BLUEPRINT),
-			mentionedSkills: ["notes"],
+			contributions: [contribution({ activateWhen: { mcpServers: ["figma"] } })],
+			mentionedMcpServers: ["figma"],
 		});
 
-		expect(active.map((entry) => entry.contribution.contextId)).toEqual([
-			"centfox-ui-design:design-resources",
-			"another-plugin:notes",
-		]);
+		expect(active.map((entry) => entry.mentionedMcpServers)).toEqual([["figma"]]);
+	});
+
+	it("stays hidden when nothing the plugin declared is mentioned", () => {
+		expect(resolveNewSessionContexts({ contributions: [contribution()], mentionedSkills: ["notes"] })).toEqual([]);
+		expect(resolveNewSessionContexts({ contributions: [contribution()] })).toEqual([]);
+	});
+
+	it("no longer activates on an agent condition", () => {
+		const legacy = contribution({ activateWhen: { agents: ["designer"] } });
+
+		expect(resolveNewSessionContexts({ contributions: [legacy], mentionedSkills: ["designer"] })).toEqual([]);
 	});
 
 	it("keeps one plugin's several tabs adjacent and in registration order", () => {
 		const first = contribution({ contextId: "centfox-ui-design:a", order: 0 });
 		const second = contribution({ contextId: "centfox-ui-design:b", order: 1 });
+		const other = contribution({ pluginId: "another-plugin", contextId: "another-plugin:notes" });
 
 		const active = resolveNewSessionContexts({
-			contributions: [second, first],
-			targetAgent: agent(DESIGNER_BLUEPRINT),
+			contributions: [second, other, first],
+			mentionedSkills: ["centfox-ui-design"],
 		});
 
 		expect(active.map((entry) => entry.contribution.contextId)).toEqual([
+			"another-plugin:notes",
 			"centfox-ui-design:a",
 			"centfox-ui-design:b",
 		]);

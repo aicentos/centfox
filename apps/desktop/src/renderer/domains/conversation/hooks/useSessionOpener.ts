@@ -118,8 +118,7 @@ function sameActiveSession(left: ActiveSession | null, right: ActiveSession): bo
 		left.sessionPath === right.sessionPath &&
 		left.runtimeId === right.runtimeId &&
 		left.parentSessionPath === right.parentSessionPath &&
-		left.parentEntryId === right.parentEntryId &&
-		left.agentProfileId === right.agentProfileId
+		left.parentEntryId === right.parentEntryId
 	);
 }
 
@@ -469,7 +468,6 @@ export function useSessionOpener(): SessionOpenerController {
 						sessionPath,
 						executionMode,
 						scenario,
-						...(options?.agentProfileId ? { agentProfileId: options.agentProfileId } : {}),
 						...(resolvedWorktreePath ? { worktreePath: resolvedWorktreePath } : {}),
 					},
 					sessionKind,
@@ -614,7 +612,6 @@ export function useSessionOpener(): SessionOpenerController {
 				cwd: effectiveCwd,
 				sessionPath: canonicalSessionPath,
 				runtimeId: sessionId,
-				...(createResult.agentProfileId ? { agentProfileId: createResult.agentProfileId } : {}),
 			};
 			// 新会话在 create 返回后立即结束「正在创建会话」过渡态：会话已落库，
 			// 后续 attach / getState 属于 runtime 就绪，用户已能看到 ChatView。
@@ -824,7 +821,6 @@ export function useSessionOpener(): SessionOpenerController {
 					runtimeId: sessionId,
 					parentSessionPath,
 					parentEntryId,
-					...(createResult.agentProfileId ? { agentProfileId: createResult.agentProfileId } : {}),
 				};
 				commitActiveSession(sessionInfo);
 			}

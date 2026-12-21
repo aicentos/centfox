@@ -1,5 +1,5 @@
 import { Button } from "@shared/components/ui/button";
-import { type ConversationParticipantViewModel, conversationItemRenderKey } from "@shared/conversation";
+import { conversationItemRenderKey } from "@shared/conversation";
 import { PerfMessageScrollProfiler } from "@shared/lib/perf-message-scroll-profiler";
 import {
 	perfMessageScrollEnabled,
@@ -102,7 +102,6 @@ interface TemplateRowProps {
 	readonly index: number;
 	readonly isTail: boolean;
 	readonly isLastUserMessage: boolean;
-	readonly participant?: ConversationParticipantViewModel;
 	readonly replySegment?: ReplySegment;
 }
 
@@ -125,7 +124,6 @@ export function ConversationMessages({ children }: { readonly children?: ReactNo
 		replySegments,
 		scroll,
 		tailMessageId,
-		participantsById,
 		feedKey,
 		deferredContentReady,
 	} = model;
@@ -173,7 +171,6 @@ export function ConversationMessages({ children }: { readonly children?: ReactNo
 	const itemContent = useCallback(
 		(index: number, message: ChatConversationItem) => {
 			const modelSwitchLabel = modelSwitchLabels.get(message.id);
-			const participant = message.kind === "agent" ? participantsById.get(message.authorId) : undefined;
 			const isTail = message.id === tailMessageId;
 			const isLastUserMessage = message.id === lastUserMessageId;
 			const replySegment = replySegments.get(message.id);
@@ -187,7 +184,6 @@ export function ConversationMessages({ children }: { readonly children?: ReactNo
 							index={index}
 							isTail={isTail}
 							isLastUserMessage={isLastUserMessage}
-							{...(participant ? { participant } : {})}
 							{...(replySegment ? { replySegment } : {})}
 						/>
 					</ConversationRowDecorations>
@@ -200,7 +196,6 @@ export function ConversationMessages({ children }: { readonly children?: ReactNo
 			modelSwitchLabels,
 			replySegments,
 			tailMessageId,
-			participantsById,
 			templates,
 		],
 	);

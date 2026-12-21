@@ -128,8 +128,7 @@ async function renderPage(worktree?: NewSessionWorktreeModel) {
 			commandPanelExpanded={false}
 			commandPanelShift={false}
 			cwd="/repo"
-			greetingTitle="你好"
-			heroIdentity={null}
+			greetingTitle="Hi"
 			isShort={false}
 			mounted
 			onAbort={async () => undefined}
@@ -142,8 +141,6 @@ async function renderPage(worktree?: NewSessionWorktreeModel) {
 			projectOptions={[]}
 			projectSelection={null}
 			projectTakenNames={[]}
-			targetKey={null}
-			onSelectTarget={vi.fn()}
 			contextBlock={{ contexts: [], renderContext: () => null } as unknown as NewSessionContextBlockModel}
 			subtitle="hello"
 			worktree={worktree}
