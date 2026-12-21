@@ -38,7 +38,6 @@ export const NAMESPACES = [
 	"abilities",
 	"batch-tasks",
 	"automation",
-	"agent-teams",
 	"aicentos",
 	"content-studio",
 	"swarm",

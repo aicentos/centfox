@@ -464,7 +464,7 @@
 			"settingsRead": "Reads app settings the host exposes to plugins.",
 			"settingsWrite": "Changes app settings the host exposes to plugins and may alter app behavior.",
 			"shellOpenExternal": "Opens a plugin-selected external link in the system browser or default app.",
-			"uiSlotNewSessionContext": "Lets the plugin show a block beneath the new-session input, only when you pick one of its agents or teams, or mention one of its abilities.",
+			"uiSlotNewSessionContext": "Lets the plugin show a block beneath the new-session input, only when you mention one of its abilities.",
 			"conversationDraftRead": "Lets the plugin read what you have typed but not yet sent. Provided only while that plugin's context block is on screen.",
 			"uiSlotHeaderAction": "Lets the plugin place an action in the conversation header, next to the built-in buttons.",
 			"shellOpenExternalApp": "Hands a path to an editor, file manager or terminal installed on this machine.",

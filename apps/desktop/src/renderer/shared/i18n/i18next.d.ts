@@ -2,7 +2,6 @@
 import "i18next";
 import type aicentos from "@/shared/i18n/locales/zh/aicentos.json";
 import type abilities from "@/shared/i18n/locales/zh/abilities.json";
-import type agentTeams from "@/shared/i18n/locales/zh/agent-teams.json";
 import type automation from "@/shared/i18n/locales/zh/automation.json";
 import type batchTasks from "@/shared/i18n/locales/zh/batch-tasks.json";
 import type chat from "@/shared/i18n/locales/zh/chat.json";
@@ -31,7 +30,6 @@ declare module "i18next" {
 			abilities: typeof abilities;
 			"batch-tasks": typeof batchTasks;
 			automation: typeof automation;
-			"agent-teams": typeof agentTeams;
 			aicentos: typeof aicentos;
 			"content-studio": typeof contentStudio;
 			swarm: typeof swarm;

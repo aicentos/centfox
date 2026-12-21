@@ -6,7 +6,6 @@ import { RouteContentLoadingView } from "@centfox-org/theme-ui/app/RouteContentL
 import { RootLayout } from "./App";
 import {
 	loadAbilitiesPage,
-	loadAgentCenterPage,
 	loadAutomationPage,
 	loadBatchTasksPage,
 	loadChatPage,
@@ -35,7 +34,6 @@ const SessionViewerPage = lazyRoutePage(async () => ({
 const AutomationPage = lazyRoutePage(loadAutomationPage);
 const BatchTasksPage = lazyRoutePage(loadBatchTasksPage);
 const AbilitiesPage = lazyRoutePage(loadAbilitiesPage);
-const AgentCenterPage = lazyRoutePage(loadAgentCenterPage);
 const SettingsPage = lazyRoutePage(loadSettingsPage);
 const ProjectDetailPage = lazyRoutePage(async () => ({
 	default: (await import("./domains/project/components/ProjectDetailPage")).ProjectDetailPage,
@@ -95,23 +93,20 @@ const abilitiesRoute = createRoute({
 	}),
 });
 
-const agentCenterRoute = createRoute({
+/** 旧深链：智能体中心与团队页已删除（ADR-0233），自建智能体迁移成了技能，落到能力页。 */
+const agentsRedirectRoute = createRoute({
 	getParentRoute: () => rootRoute,
 	path: "/agents",
-	component: AgentCenterPage,
-	pendingComponent: NoPendingComponent,
-	// 智能体档案是抽屉，用 search 驱动，Esc 与返回键即关闭。
-	validateSearch: (search: Record<string, unknown>) => ({
-		...(typeof search.agent === "string" ? { agent: search.agent } : {}),
-	}),
+	beforeLoad: () => {
+		throw redirect({ to: "/abilities", replace: true });
+	},
 });
 
-/** 旧的团队列表页已并入专家团，深链保持可用。 */
-const teamListRedirectRoute = createRoute({
+const agentTeamsRedirectRoute = createRoute({
 	getParentRoute: () => rootRoute,
 	path: "/agent-teams",
 	beforeLoad: () => {
-		throw redirect({ to: "/agents", replace: true });
+		throw redirect({ to: "/abilities", replace: true });
 	},
 });
 
@@ -264,8 +259,8 @@ const routeTree = rootRoute.addChildren([
 	indexRoute,
 	automationRoute,
 	batchTasksRoute,
-	agentCenterRoute,
-	teamListRedirectRoute,
+	agentsRedirectRoute,
+	agentTeamsRedirectRoute,
 	knowledgeRoute,
 	knowledgeListRoute,
 	aicentosRoute,

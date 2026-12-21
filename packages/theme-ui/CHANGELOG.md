@@ -4,6 +4,78 @@ All notable changes to `@centfox-org/theme-ui` are documented in this file.
 
 ## [Unreleased]
 
+- 智能体档案已从 Vetta 删除，去掉只为它服务的导出：`AgentAvatarView`（连同 `AgentAvatarViewProps`、`AgentAvatarSize` 与 `./chat/AgentAvatarView` 子路径），以及 `NewSessionHeroProps.identity` 与 `NewSessionHeroIdentity`、`NewSessionHeroAvatar` 类型。新会话页欢迎区只显示问候语；覆盖了 `NewSessionHero` 的主题删掉对 `identity` 的处理即可。
+
+## [0.5.1] — 2026-12-16
+
+- 新增 `ExecutionRecordStageView`（与 `ExecutionRecordDetailView`、`ExecutionRecordStageViewLabels`、`ExecutionRecordStageViewProps` 一同从 `scheduler` 导出）：居中舞台查看一条执行记录的状态、跳过原因、耗时、错误与运行条件输出，输出可以复制。
+- `ExecutionHistoryRecordView` 新增可选的 `hasDetails`：没有会话的记录（例如被跳过的执行）也显示打开入口。
+- 渲染性能：活动面板拖动宽度时不再逐帧重渲染整个面板，页头拥挤检测合并到每帧一次，流式输出的淡入缩短，思考中的提示文字不再逐字入场；设置页侧栏与启动器设置随之调整。props 不变。
+- 去掉命令面板样式里会让内部 `fixed` 定位失效的 CSS `contain`。
+
+## [0.5.0] — 2026-12-16
+
+- 通用设置去掉「默认沙盒状态」「链接打开方式」「系统通知」「提示音」的说明图标：`GeneralSettingsView` 去掉 `labels.sandboxDescription`、`labels.linkOpenTargetDescription`，`NotificationSettingsView` 去掉 `labels.systemNotificationsDescription`、`labels.soundNotificationsDescription`。
+- 设置项与页头的说明图标改为细线版本、颜色更淡，悬停时换成实心。
+- `DetailDrawer` 的嵌套浮层保护覆盖舞台浮层：详情抽屉上打开舞台时，按 Esc 或点击舞台不会再连带关闭背后的抽屉。
+- `ToasterView` 新增 `look`（类型 `ToasterLook`）：`glass`（默认，深色是带背景模糊的玻璃，浅色与 `flat` 相同）或 `flat`，与提示、下拉菜单同一套外观；不同级别不再用彩色描边区分，只看图标颜色。通知正文可以选中复制。
+- `CodemodeSettingsSectionView` 拆出单行组件 `CodemodeSettingRowView`（与 `CodemodeSettingRowViewProps` 一同导出），可以把 Codemode 选项单独放进别的设置分组；`badgeLabel` 改为可选，新增 `rowTitle`、`border`。
+- `ProjectDetailPageView` 新增 `worktreeSection`：放在最近会话之后、项目说明之前，供 Git 项目放 worktree 管理区。
+- `StorageSettingsView` 的占用分类认得 `worktrees`，有自己的颜色。
+- `StorageSettingsView` 新增可选的 `autoCleanup`（类型 `StorageAutoCleanupView`，每项为 `StorageSettingSelectView`）：在概览页末尾放一组自动清理下拉设置，例如自动清理 worktree；不传时不显示。
+- `ExecutionHistoryView` 的执行记录摘要被截断时，悬停可以看到全文。
+- `InputField` 新增 `id`、`aria-invalid`、`aria-describedby`、`aria-errormessage`：可以绑定外部 `<label htmlFor>`，校验失败时就地标出错误。
+- 服务商图标新增 `cline`。
+
+## [0.4.0] — 2026-12-14
+
+- `EnvironmentShellRowView`：「更改」改为打开舞台，由组件自己管理开关。去掉 `onChange`，新增 `saving`、`error`、`onRefresh`；`labels.cancel` 换成 `labels.close`；去掉 `labels.posixHint`，改由每个候选的可选字段 `hint` 给出提示。
+- 设置页收敛说明图标，去掉对应的 props：`AboutSettingsView` 的 `updatesDescription` 与 `links[].description`；`ShortcutsSettingsView` 的 `shortcutActions[].description`；`PermissionsSettingsView` 的 `items[].description`；`GeneralSettingsView` 的 `labels.startAppGuideDescription`；`PetSettingsView` 的 `labels.showPetDescription`、`alwaysOnTopDescription`、`sizeDescription`、`autoModeDescription`、`actionsSectionDescription`。
+- 后台任务活动面板 `BackgroundTasksTabPanelView` 重构为紧凑悬浮行并移除内联输出预览，新增 `BackgroundTaskStageView` 居中舞台以支持大输出按行虚拟滚动、超长单行分段与运行中贴底跟随；`BackgroundTasksBadgeView` 与 `SandboxGrantsBadgeView` 高度统一调整为 `h-8`。
+- 外观审批收敛为单一居中舞台 `ThemeChangeApprovalView`（组合 `ActionApprovalStage`），删除重复的 `AppearanceApprovalDrawerView` 与 `AppearancePickerApprovalView`；侧边抽屉形式的 action 授权统一改为居中舞台。
+- `styles.css` 中的结构切分线统一按 `--border` 的 60% 透明度绘制。
+
+## [0.3.1] — 2026-12-10
+
+- `MarkdownContent` 遇到超长文本（超过 40 万字符，或超过 3.2 万字符且表格超过 400 行）不再整篇解析，直接按纯文本显示，内容不丢；此前几万行的表格会把渲染主线程锁住数十秒。
+- `QueueCardView` 新增可选的 `onEdit` 与 `labels.edit`：排队中的消息可以撤回修改；不传时不显示该操作。队列行与输入框上方抽屉卡片的样式随之调整。
+- `SettingsSidebarView` 窄屏下图标与页头按钮组居中对齐，图标放大一档。
+
+## [0.3.0] — 2026-12-09
+
+- `./plugin-ui` 新增 `FileIcon`（及 `FileIconProps` 类型）：`<FileIcon name="报告.docx" />` 显示文件面板同一套文件类型图标，`name` 可带目录，`directory` 取目录图标。插件此前只能自带一套图标，列出的文件和文件面板长得不一样。图标样式由宿主提供。运行时随 Desktop 0.6.46 起提供。
+- `./chat/MessageTimelineView`：会话左侧轨道的提问目录从浮层改为舞台，浮层部件 `MessageTimelinePanelPositioner`、`MessageTimelinePanel`、`MessageTimelinePanelHeader`、`MessageTimelinePanelHeading`、`MessageTimelineTitle`、`MessageTimelineCount`、`MessageTimelineClose`、`MessageTimelineBody` 已删除；新增舞台用的 `MessageTimelineSearch`、`MessageTimelineSearchInput`、`MessageTimelineEntryNumber`、`MessageTimelineEntryText`，`Entry`、`EntryPreview`、`EntryMatch`、`Empty` 换成舞台样式。标题与说明改由 `StageDialogContent` 的说明栏承担。
+- `./plugin-ui` 新增 `FilePreview`（及 `FilePreviewProps` 类型）：`<FilePreview name="报告.docx" data={bytes} />` 用宿主文件面板同一套预览器内嵌显示一个文件，文档、表格、PDF、图片、文本走宿主已注册的预览，不支持的格式显示宿主的「无法预览」。插件此前只能 `previewFile` 打开全屏浮层，或者自己再实现一遍各格式预览。内容由插件读好交进来，宿主不替插件读盘。`./file-preview` 同时导出宿主侧的 `HostFilePreviewProvider` 与 `HostFilePreviewRenderer`。运行时随 Desktop 0.6.46 起提供；旧宿主上该导出为 `undefined`。
+- `./plugin-ui` 新增 `Markdown`（及 `MarkdownProps` 类型）：`<Markdown text={...} />` 用宿主自己的渲染器渲染，规则与聊天区一致（代码高亮、公式、Mermaid、文件徽标、链接处理），插件不必再自带 `react-markdown`。可选 `cwd`（相对文件链接的基准目录，缺省为当前会话项目）、`isStreamingTail`、`className`。`./markdown` 同时导出宿主侧的 `HostMarkdownProvider` 与 `HostMarkdownRenderer`。运行时随 Desktop 0.6.46 起提供；旧宿主上该导出为 `undefined`，插件需声明最低宿主版本。
+- `./settings` 设置页改版，以下是类型层面的不兼容，因此升到 0.3.0：子页标题与说明改由页头承担，`SettingsPageShellView` 去掉 `title` / `description` / `headerAction`，`ShortcutsSettingsView`、`SpacesSettingsView`、`AppshotSettingsView`、`EnvironmentSettingsView`、`PetSettingsView` 去掉各自的标题、副标题、右上操作与 `aiAssistSlot`；`SettingsSidebarView` 的 `tabs` / `title` 换成按用途分组的 `groups`（`SettingsSidebarGroup`），条目可带 `iconBackgroundClass`；`ArchivedProjectsSettingsView` 改为多选模式（`selecting`），批量操作移出视图；`SpacesSettingsView` 的说明改为页头教程舞台（`guideOpen` / `onGuideOpenChange`）。
+- `./settings` 新增 `NotificationSoundStage`（通知提示音挑选舞台）、`SettingDescriptionHint`（说明收进 info 图标）、`settingRowDividerClass`、`settingsChildIconBackground`。
+- `PageHeaderContent` 支持 `@vetta-org/theme-sdk` 0.3.0 的 `titleInfo`，标题旁显示 info 图标；活动面板与页签栏改用新的 `panel` 颜色变量，`styles.css` 同时登记 `--color-panel` 与 `--color-settings-icon-1`…`8`。
+- `SplashPanel` 的蒙层在窗口顶部拖拽区也能点击关闭。
+- 依赖改为 `@vetta-org/theme-sdk` `^0.3.0`、`@vetta-org/ui` `^0.1.4`。
+
+## [0.2.2] — 2026-12-07
+
+- `./plugin-ui` 新增 `StageChoiceCard`（及 `StageChoiceCardProps` 类型）：新会话页选项目、选智能体同款的舞台选择卡，深一档底色，选中时隔一圈底色描蓝边。`role` 取 `option`（缺省）或 `radio`，内容与排版由调用方决定。运行时随 Desktop 0.6.42 起提供。
+- `StageDialogContent` 新增可选 `toolbar`（及 `StageToolbarAction` 类型）：右上角关闭按钮左侧的一排圆形图标入口，每项 `{ key, icon, label, onClick }`，用于「去设置」这类离开舞台的快捷入口。旧宿主忽略这个属性。运行时随 Desktop 0.6.42 起提供。
+- `./plugin-ui` 新增 `ScrollFade`（及 `ScrollFadeProps` 类型）：边缘随滚动渐隐的滚动容器，舞台上的长列表用它代替滚动条。运行时随 Desktop 0.6.42 起提供。
+
+## [0.2.1] — 2026-12-03
+
+- `./plugin-ui` 新增 `StageDialogContent`（及 `StageDialogContentProps` 类型）：宿主「制作小票」「应用图标」同款的全屏舞台浮层开放给插件，外层搭配 `@vetta-org/ui` 的 `Dialog` 使用。运行时随 Desktop 0.6.39 起提供。
+- `StageDialogContent` 的 `children` 改为可选：不传时只展示 `artwork`，不留右侧说明列。
+- `StageDialogContent` 新增可选 `closeLabel`：传入后在窗口右上角显示圆形关闭按钮（已避开 Windows 窗口控制按钮），文字用作提示与读屏名称；不传时不显示。
+- `SegmentedControl` 换外观：去掉灰色底槽与描边，各项平铺，选中项垫一枚圆角胶囊（`secondary` 底色），计数改为小胶囊。API 不变，单项高度为 28px。
+- `ResizeHandle` 新增 `onReset`（双击把手触发），`ActivityPanelRoot` 新增 `onResizeReset` 并接到面板分隔条上：宿主据此实现「双击分隔条恢复默认宽度」。两者都是可选的，不传时行为不变。
+
+## [0.2.0] — 2026-11-27
+
+> 升到 0.2.0：下面「Removed」里的导出已删除，依赖改为 `@vetta-org/ui` `^0.1.2`、`@vetta-org/theme-sdk` `^0.2.0`。
+
+### Removed
+
+- 成就功能下线：`./plugin-ui` 与 `./settings` 删去 `AchievementCurtains`、`AchievementTitle`、`AchievementPromotionBadge3D`、`AchievementPromotionConfetti` 及成就设置、晋升弹窗、导航按钮等视图和相应类型，同时去掉 `three`、`canvas-confetti` 依赖。宿主从 Desktop 0.6.20 起已不提供这些组件，仍在用的插件需要删掉相关界面。
+- `./settings` 删去桌宠气泡样式选项（`PetBubbleStyleOptionView`、`PetBubbleStylePreviewView`）与快捷面板设置（`QuickPanelOptionView`、`QuickPanelSettingsSectionView`），对应功能已移除。
+
 ### Added
 
 - 新增 `./markdown` 公开入口：局部 Markdown definition、remark/rehype 与元素扩展，以及可组合的 `CodeBlock`。Chat 与活动面板预览共享扩展定义，原 `chat/TextBlockView` 保留转导出。
