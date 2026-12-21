@@ -47,7 +47,6 @@ import { PLUGIN_CONTRIBUTION_CHANNELS } from "../../shared/plugin-ipc.js";
 import { SESSION_SEARCH_CHANNELS } from "../../shared/session-search.js";
 import { DEFAULT_AGENT_MODE, isAgentMode, MODE_PROMPTS } from "../agent-modes/index.js";
 import { stopSessionBackgroundWork } from "../agent-runtime/stop-session-work.js";
-import { agentTeamSessionService } from "../agent-teams/team-session-service.js";
 import { stopMonitoringRuntimeSession } from "../app-monitor/app-monitor-service.js";
 import { clearFinishedWork } from "../conversations/clear-finished-work";
 import { withUserExecutionMode } from "../config/desktop-config-store.js";
@@ -1458,12 +1457,7 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 		return getRuntime().getSessionPath(sessionId);
 	});
 
-	ipcMain.handle(CHANNELS.LIST_RUNNING, () => [
-		...new Set([
-			...getRuntime().getRunningSessionPaths(),
-			...agentTeamSessionService.getRunningCoordinationSessionPaths(),
-		]),
-	]);
+	ipcMain.handle(CHANNELS.LIST_RUNNING, () => [...(peekSharedRuntime()?.getRunningSessionPaths() ?? [])]);
 
 	/**
 	 * 当前有会话在跑的项目 cwd（去重）。
@@ -1561,10 +1555,6 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 				}),
 		);
 	});
-
-	const unsubscribeTeamRunning = agentTeamSessionService.onRunningChanged((sessionPath, running, sessionId) =>
-		broadcastRunningChanged({ sessionPath, running, sessionId }),
-	);
 
 	ipcMain.handle(CHANNELS.QUESTION_LIST_PENDING, () => questionBroker.listPendingQuestions());
 	// 「正在等用户处理」的会话路径快照：与上面那份请求列表互补，这里只给路径且含计划复核 /
@@ -2050,7 +2040,7 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 			for (const viewer of viewerSubs.values()) viewer.close();
 			viewerSubs.clear();
 			unsubscribeRunning?.();
-			unsubscribeTeamRunning();
+			unsubscribeRunning = undefined;
 			for (const unsubscribe of notificationSubs.values()) {
 				unsubscribe();
 			}

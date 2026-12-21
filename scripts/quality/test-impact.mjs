@@ -63,14 +63,6 @@ const WORKFLOW_CONTRACT_TESTS = new Map([
  * host path. Unmapped sources and public exports retain dependency-based selection.
  */
 const MODEL_SELECTOR_VIEW_TEST = "src/renderer/domains/conversation/components/ModelSelectorView.test.tsx";
-const TEAM_MODEL_SELECTOR_TEST = "src/renderer/domains/conversation/connectors/team/TeamModelSelector.test.tsx";
-const ACTIVITY_PANEL_TABS_TEST = "src/renderer/domains/activity-panel/components/ActivityPanel.live-tabs.test.tsx";
-const FILE_TREE_CREATE_RENAME_TEST = "src/renderer/domains/file-explorer/components/file-tree-create-rename.test.tsx";
-const FILE_TREE_RENAME_FLOW_TEST = "src/renderer/domains/file-explorer/rename-flow.test.tsx";
-const FILE_TREE_VIEW_TEST = "src/renderer/domains/file-explorer/FileTreeView.test.tsx";
-const IME_GUARD_TEST = "src/renderer/domains/file-explorer/ime-guard.test.ts";
-const RENAME_CARET_TEST = "src/renderer/domains/file-explorer/rename-caret.test.tsx";
-const RENAME_UNCONTROLLED_TEST = "src/renderer/domains/file-explorer/rename-uncontrolled.test.tsx";
 const desktopTests = (...tests) => ({ workspaceKey: "desktop", tests });
 const goalTests = {
 	workspaceKey: "coding-agent",
@@ -134,14 +126,7 @@ const EXPLICIT_SOURCE_TESTS = new Map([
 	["packages/coding-agent/src/features/goal/goal-feature.ts", goalTests],
 	["packages/coding-agent/src/features/goal/goal-runtime.ts", goalTests],
 	["packages/coding-agent/src/features/goal/goal-session-extension.ts", goalTests],
-	[
-		"apps/desktop/src/renderer/domains/conversation/connectors/team/TeamModelSelector.tsx",
-		desktopTests(TEAM_MODEL_SELECTOR_TEST),
-	],
-	[
-		"packages/theme-ui/src/chat/ModelSelectorTrigger.tsx",
-		desktopTests(MODEL_SELECTOR_VIEW_TEST, TEAM_MODEL_SELECTOR_TEST),
-	],
+	["packages/theme-ui/src/chat/ModelSelectorTrigger.tsx", desktopTests(MODEL_SELECTOR_VIEW_TEST)],
 	["packages/ui/src/dropdown-menu.tsx", desktopTests(MODEL_SELECTOR_VIEW_TEST)],
 	["packages/theme-ui/src/chat/ModelSelectorView.tsx", desktopTests(MODEL_SELECTOR_VIEW_TEST)],
 	["packages/theme-ui/src/chat/index.ts", desktopTests(MODEL_SELECTOR_VIEW_TEST)],
