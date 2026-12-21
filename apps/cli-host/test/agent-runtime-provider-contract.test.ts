@@ -150,15 +150,31 @@ describe("Agent Runtime Provider contract", { timeout: 30_000 }, () => {
 			},
 			(_request, index) =>
 				index === 0
-					? { kind: "events", events: toolCallResponseEvents("extension_echo", { value: "hello" }) }
-					: { kind: "events", events: textResponseEvents("Extension Tool completed.") },
+					? { kind: "events", events: toolCallResponseEvents("tool_search", { query: "select:extension_echo" }) }
+					: index === 1
+						? {
+								kind: "events",
+								events: toolCallResponseEvents("call_tool", {
+									name: "extension_echo",
+									arguments: { value: "hello" },
+								}),
+							}
+						: { kind: "events", events: textResponseEvents("Extension Tool completed.") },
 			async (fixture) => ({
 				extraArgs: ["--extension", await writeToolContractExtension(fixture)],
 			}),
 		);
 
-		expect(providerToolNames(observation.firstProviderRequest)).toContain("extension_echo");
-		expect(JSON.stringify(observation.secondProviderInput)).toContain("extension-result:hello");
+		// Extension tools load on demand: listed in the deferred index first. Loading one leaves the
+		// provider's tool list alone; the model reads its definition from the result and calls it through call_tool.
+		expect(providerToolNames(observation.firstProviderRequest)).not.toContain("extension_echo");
+		expect(providerToolNames(observation.firstProviderRequest).at(-1)).toBe("call_tool");
+		expect(JSON.stringify(observation.firstProviderRequest)).toContain("- extension_echo");
+		expect(observation.loadedProviderRequest.tools).toEqual(observation.firstProviderRequest.tools);
+		expect(JSON.stringify(observation.resultProviderInput)).toContain("extension-result:hello");
+		// The wire history keeps what the model said; the runtime's frames below carry the real tool name.
+		expect(JSON.stringify(observation.resultProviderInput)).toContain('"name":"call_tool"');
+		expect(JSON.stringify(observation.resultProviderInput)).not.toContain('"name":"extension_echo"');
 		expect(observation).toMatchObject({
 			frames: {
 				finalText: "Extension Tool completed.",

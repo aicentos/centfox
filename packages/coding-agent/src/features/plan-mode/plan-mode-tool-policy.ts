@@ -33,6 +33,8 @@ const READ_ONLY_TOOL_NAMES: ReadonlySet<string> = new Set([
 	"list_agents",
 	"wait_agent",
 	"interrupt_agent",
+	// Loading a deferred tool changes no schema the model is offered; the loaded tool is gated on its own.
+	"tool_search",
 	// Its nested calls go through the same gate one by one, so the script cannot write anything this mode blocks.
 	"codemode",
 	CODING_AGENT_EXIT_PLAN_MODE_TOOL_NAME,

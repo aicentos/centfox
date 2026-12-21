@@ -21,6 +21,7 @@ import {
 	type CodingAgentRuntimeToolRegistration,
 	type CodingAgentToolActivation,
 	selectCodingAgentToolRegistrations,
+	type CodingAgentToolDisclosurePort,
 } from "../../runtime-contracts/index.js";
 import { AssistantTurnTimingParticipant } from "../../sessions/timing/assistant-turn-timing-participant.js";
 import type { CodingAgentSubagentRuntime } from "../subagent/runtime.js";
@@ -68,6 +69,7 @@ export interface CodingAgentSessionRuntimeResourcesOptions {
 	readonly todoEnabled: boolean;
 	readonly memoryRuntime?: CodingAgentMemoryRolloverRuntime;
 	readonly mcpController?: McpDeferredToolController;
+	readonly toolDisclosure: CodingAgentToolDisclosurePort;
 	readonly activation: CodingAgentToolActivation;
 	readonly knowledgeAvailable: boolean;
 	readonly backgroundTasksAvailable: boolean;
@@ -167,6 +169,7 @@ function readSessionState(
 			options.knowledgeAvailable,
 			options.activation,
 			options.mcpController,
+			options.toolDisclosure,
 		);
 	const executionTools = options.executionRuntime.readAvailableTools();
 	const activeToolNames = [
@@ -204,6 +207,7 @@ function readActiveToolNames(
 	knowledgeAvailable: boolean,
 	baseActivation: CodingAgentToolActivation,
 	mcpController: McpDeferredToolController | undefined,
+	toolDisclosure: CodingAgentToolDisclosurePort,
 ): string[] {
 	const declarations = tools.registry
 		.snapshot()
@@ -221,8 +225,7 @@ function readActiveToolNames(
 		}),
 		activation,
 	).map(({ tool }) => tool.name);
-	if (!mcpController?.isDeferred()) return selected;
-	return [...selected, "tool_search"];
+	return toolDisclosure.selectActiveToolNames({ activation, eligibleNames: selected });
 }
 
 function createStateActivation(options: CodingAgentSessionRuntimeResourcesOptions): CodingAgentToolActivation {

@@ -2,6 +2,8 @@
 
 import { renderMcpToolsPromptSection } from "@centfox/runtime-mcp";
 import type { ConversationScenario } from "../profiles/index.js";
+import type { ToolIndexEntry } from "../tool-policy/disclosure/contracts.js";
+import { renderToolIndex } from "../tool-policy/disclosure/tool-index.js";
 import { SKILL_SELECTION_GUIDANCE } from "../resources/skills/usage-guidance.js";
 import type { AgentPluginRuntimeConfig } from "./plugin-runtime.js";
 import {
@@ -48,7 +50,7 @@ const builtInToolDescriptions: Record<string, string> = {
 	kb_filter_by_tags:
 		"Filter knowledge base wiki pages by tags using set algebra (all=AND, any=OR, none=NOT); a retrieval shortcut",
 	kb_list_available_tags: "List all tags in the knowledge base with page counts; call before kb_filter_by_tags",
-	tool_search: "Search the deferred MCP tool index by keyword and activate matching tools so they become callable",
+	tool_search: "Load deferred tools listed in the system prompt, then call them through call_tool",
 };
 
 export const CENTFOX_CLI_GUIDANCE = `# Centfox Desktop CLI\n\n${[
@@ -216,6 +218,8 @@ export interface BuildSystemPromptOptions {
 	 * MCP 段落改为引导经 tool_search 检索激活。
 	 */
 	mcpDeferred?: boolean;
+	/** Deferred tools, rendered as the `# Deferred tools` block; derived from eligibility, never from loads. */
+	toolIndex?: readonly ToolIndexEntry[];
 }
 
 export function renderMcpToolsSection(mcpTools: McpToolInfo[], markdownTools: boolean, mcpDeferred = false): string {
@@ -373,6 +377,7 @@ export function buildSystemPromptDraft(options: BuildSystemPromptOptions = {}): 
 		agentPlugins,
 		scenario,
 		mcpDeferred,
+		toolIndex,
 		codemodePreferred,
 		codemodeScriptOnly,
 	} = options;
@@ -406,6 +411,7 @@ export function buildSystemPromptDraft(options: BuildSystemPromptOptions = {}): 
 	// description 是同一份字符串，模型会读到两遍。增量信息只有下面的 guidelines。
 	// MCP 工具索引会随服务器连接、断开与工具目录刷新而变化；留在稳定段（原 priority 250）时，
 	// 任一次变动都会从该块起作废后面数万字符的项目指令缓存，而它本就排在稳定段中部。
+	blocks.push(coreBlock("core.tool-index", "tools", renderToolIndex(toolIndex ?? []), 250));
 	blocks.push(coreBlock("core.mcp", "mcp", renderMcpToolsSection(mcpTools, false, mcpDeferred), 810));
 	blocks.push(
 		coreBlock(

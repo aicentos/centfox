@@ -23,6 +23,7 @@ import type {
 	CodingAgentPluginMcpRuntime,
 	CodingAgentRuntimeToolRegistration,
 	CodingAgentToolActivation,
+	CodingAgentToolDisclosurePort,
 } from "../../runtime-contracts/index.js";
 import { CODING_AGENT_LIFECYCLE_ISSUE_OBSERVATION } from "../../runtime-contracts/lifecycle-observability.js";
 import type { CodingAgentConversationContextOverlay } from "../../sessions/projection/conversation-context-overlay.js";
@@ -88,6 +89,7 @@ export interface CodingAgentSessionResourceLifecycleOptions {
 	readonly pluginConfigurationRuntime: CodingAgentPluginConfigurationRuntime;
 	readonly pluginMcpRuntime?: CodingAgentPluginMcpRuntime;
 	readonly mcpController?: McpDeferredToolController;
+	readonly toolDisclosure: CodingAgentToolDisclosurePort;
 	readonly codingTools: CodingToolsRuntimeComposition;
 	readonly specializedToolRegistrations: readonly CodingAgentRuntimeToolRegistration[];
 	readonly activation: CodingAgentToolActivation;
@@ -219,6 +221,7 @@ function createResources(
 		todoEnabled: options.todoEnabled,
 		memoryRuntime: options.memoryRuntime,
 		mcpController: options.mcpController,
+		toolDisclosure: options.toolDisclosure,
 		activation: options.activation,
 		knowledgeAvailable: options.knowledgeAvailable,
 		backgroundTasksAvailable: options.backgroundTasksAvailable,

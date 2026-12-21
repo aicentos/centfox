@@ -39,7 +39,11 @@ import {
 	createCodingAgentTodoSessionExtension,
 } from "../../features/todo/todo-session-extension.js";
 import { CODING_AGENT_TODO_OBSERVATION } from "../../features/todo/todo-session-extension-contract.js";
-import { activationLedgerForSession } from "../../features/tool-disclosure/activation-ledger.js";
+import {
+	CODING_AGENT_TOOL_DISCLOSURE_RUNTIME,
+	type CodingAgentToolDisclosureRuntime,
+	createCodingAgentToolDisclosureSessionExtension,
+} from "../../features/tool-disclosure/index.js";
 import { CodingAgentSessionConfigurationState } from "../../host/session-configuration/configuration-state.js";
 import { createCodingAgentSessionProfileStateExtension } from "../../host/session-configuration/session-profile-state-extension.js";
 import { type CodingAgentMemoryRolloverRuntime, createCodingAgentMemoryRuntimeFeature } from "../../memory/index.js";
@@ -98,6 +102,7 @@ export interface CodingAgentSessionPeripheralAssembly {
 	readonly todoEnabled: boolean;
 	readonly askUserQuestionRuntime: CodingAgentAskUserQuestionExtensionRuntime;
 	readonly planModeRuntime: CodingAgentPlanModeExtensionRuntime;
+	readonly toolDisclosure: CodingAgentToolDisclosureRuntime;
 	readonly sessionExtensions: SessionExtensionComposition;
 	readonly baseCapabilities: RuntimeCapabilityDefinition;
 }
@@ -196,11 +201,10 @@ export async function createCodingAgentSessionPeripheralAssembly(
 						...sessionExtensionObservation(CODING_AGENT_GOAL_OBSERVATION, state),
 						source: "extension",
 					}),
-				// Goal 活跃时预加载 get_goal/update_goal（ADR-0208）：写进本会话激活账本，
-				// 追加发生在上下文还短的开头，收尾时不再 tool_search。账本只增、幂等。
-				loadTools: (toolNames) => {
-					const ledger = activationLedgerForSession(sessionOptions.sessionId);
-					for (const toolName of toolNames) ledger.activate(toolName);
+				loadTools: (toolNames, goalId) => {
+					sessionExtensions.services
+						.require(CODING_AGENT_TOOL_DISCLOSURE_RUNTIME)
+						.activate(toolNames, { kind: "goal", goalId });
 				},
 			}),
 			createCodingAgentPlanModeSessionExtension({
@@ -211,6 +215,15 @@ export async function createCodingAgentSessionPeripheralAssembly(
 						...sessionExtensionObservation(CODING_AGENT_PLAN_MODE_OBSERVATION, state),
 						source: "extension",
 					}),
+			}),
+			createCodingAgentToolDisclosureSessionExtension({
+				readConfiguredMode: () => (sessionOptions.deferredTools ? "progressive" : "full"),
+				readMcpCatalog: () => mcpController?.readCatalog() ?? [],
+				sessionToolNames: [
+					...(sessionOptions.sessionRuntimeTools ?? []).map(({ tool }) => tool.name),
+					...(sessionOptions.sessionTools ?? []).map(({ definition }) => definition.name),
+				],
+				readPluginTools: () => pluginRuntime?.readAgentPlugins()?.toolContributions ?? [],
 			}),
 			createCodingAgentSandboxAuthorizationSessionExtension(),
 			createCodingAgentBackgroundWorkSessionExtension(),
@@ -244,6 +257,7 @@ export async function createCodingAgentSessionPeripheralAssembly(
 	const todoEnabled = todoExtension.toolEnabled;
 	const askUserQuestionRuntime = sessionExtensions.services.require(CODING_AGENT_ASK_USER_QUESTION_RUNTIME);
 	const planModeRuntime = sessionExtensions.services.require(CODING_AGENT_PLAN_MODE_RUNTIME);
+	const toolDisclosure = sessionExtensions.services.require(CODING_AGENT_TOOL_DISCLOSURE_RUNTIME);
 	const sandboxAuthorization = sessionExtensions.services.require(CODING_AGENT_SANDBOX_AUTHORIZATION_RUNTIME);
 
 	const executionEnvironment = await profile.createSessionExecutionEnvironment({
@@ -328,6 +342,7 @@ export async function createCodingAgentSessionPeripheralAssembly(
 		configurationState,
 		askUserQuestionRuntime,
 		planModeRuntime,
+		toolDisclosure,
 		specializedToolRegistrations,
 		specializedToolFeature,
 		pluginRuntime,

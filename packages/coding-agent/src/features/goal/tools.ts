@@ -3,7 +3,7 @@ import { type Static, Type } from "@sinclair/typebox";
 import type { ConversationScenario } from "../../profiles/index.js";
 import type { CodingAgentRuntimeToolRegistration } from "../../runtime-contracts/index.js";
 import { CODING_AGENT_MODEL_TOOL_ORDER } from "../../tool-policy/model-tool-order.js";
-import type { CodingAgentGoalStatus } from "./contracts.js";
+import type { CodingAgentGoalState, CodingAgentGoalStatus } from "./contracts.js";
 import type { CodingAgentGoalRuntime } from "./goal-runtime.js";
 
 const GetGoalInputSchema = Type.Object({}, { additionalProperties: false });
@@ -32,9 +32,11 @@ export const GOAL_TOOL_CATEGORY = "agent-control" as const;
  * Goal 工具的产品策略元数据。激活判定必须走 Registration，
  * 否则显式激活会把工具注入到只允许部分工具的会话里。
  */
-export function createGoalToolRegistrations(
+export function createGoalTools(
 	runtime: CodingAgentGoalRuntime,
-): readonly CodingAgentRuntimeToolRegistration[] {
+	/** Runs after create_goal starts a goal, so what it loads is announced in that very result. */
+	onGoalCreated?: (goal: CodingAgentGoalState) => void,
+): readonly RuntimeToolDefinition[] {
 	const getGoal: RuntimeToolDefinition<Static<typeof GetGoalInputSchema>> = {
 		name: "get_goal",
 		label: "get_goal",
@@ -53,7 +55,9 @@ export function createGoalToolRegistrations(
 		inputSchema: CreateGoalInputSchema,
 		modelOrder: CODING_AGENT_MODEL_TOOL_ORDER.createGoal,
 		async execute({ input }) {
-			return textResult(runtime.create(input.objective));
+			const goal = runtime.create(input.objective);
+			onGoalCreated?.(goal);
+			return textResult(goal);
 		},
 	};
 	const updateGoal: RuntimeToolDefinition<UpdateGoalInput> = {
@@ -67,7 +71,14 @@ export function createGoalToolRegistrations(
 			return textResult(runtime.update(input.goal_id, input.status as CodingAgentGoalStatus, input.detail));
 		},
 	};
-	return [getGoal, createGoal, updateGoal].map((tool) => ({
+	return [getGoal, createGoal, updateGoal];
+}
+
+export function createGoalToolRegistrations(
+	runtime: CodingAgentGoalRuntime,
+	onGoalCreated?: (goal: CodingAgentGoalState) => void,
+): readonly CodingAgentRuntimeToolRegistration[] {
+	return createGoalTools(runtime, onGoalCreated).map((tool) => ({
 		tool,
 		scopeUse: GOAL_TOOL_SCOPES,
 		modelOrder: tool.modelOrder,

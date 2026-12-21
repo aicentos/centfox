@@ -66,7 +66,9 @@ import type {
 	CodingAgentRuntimeToolRegistration,
 	CodingAgentSystemPromptOptionsResolver,
 	CodingAgentToolActivation,
+	CodingAgentToolDisclosurePort,
 } from "../../runtime-contracts/index.js";
+import type { ToolDefinitionSummary } from "../../tool-policy/disclosure/contracts.js";
 import type { CodingAgentSessionInitializationTimeline } from "../session-initialization/initialization-timeline.js";
 import type { CodingAgentSubagentRuntime } from "../subagent/runtime.js";
 import type { CodingAgentSwarmRuntime } from "../swarm/runtime.js";
@@ -94,14 +96,6 @@ export interface CodingAgentTurnCapabilitySessionIdentity {
 	readonly toolInterceptor?: CodingAgentToolInterceptor;
 }
 
-export interface CodingAgentTurnCapabilityToolDisclosurePort {
-	/** 是否把非核心工具移出发送集合、只留索引。 */
-	isEnabled(): boolean;
-	/** 本会话已加载的工具名；命中检索或直接调用过都算。 */
-	readLoadedToolNames(): readonly string[];
-	/** 把工具标记为本会话已加载（模型在加载前直接叫出它的名字时由替身调用）。 */
-	activateToolName?(toolName: string): void;
-}
 
 export interface CodingAgentTurnCapabilityActivationPort {
 	readonly resolve: (context: ModelCallContributionContext) => CodingAgentToolActivation;
@@ -140,7 +134,7 @@ export interface CodingAgentTurnCapabilitySessionAssemblyOptions {
 	/**
 	 * 按需加载（ADR-0208）的宿主裁决。缺省 = 关闭：非核心工具照旧全量下发，行为与今天一致。
 	 */
-	readonly toolDisclosure?: CodingAgentTurnCapabilityToolDisclosurePort;
+	readonly toolDisclosure: CodingAgentToolDisclosurePort;
 	readonly codemode?: {
 		readonly readLevel?: () => CodemodeLevel;
 		readonly sandboxAssets?: CodemodeSandboxAssets;
@@ -318,6 +312,7 @@ export async function createCodingAgentTurnCapabilitySessionAssembly(
 		? createCodingAgentInvokeSkillFeature({
 				resourceSource: promptResourceSource,
 				hookRuntime: options.hookRuntime,
+				toolDisclosure: options.toolDisclosure,
 			})
 		: undefined;
 	const toolInterceptionCatalog = new DynamicContributionCatalog<CodingAgentToolInterceptor>();
@@ -453,11 +448,7 @@ export async function createCodingAgentTurnCapabilitySessionAssembly(
 		readMcpPromptState: mcpController ? () => mcpController.readPromptState() : undefined,
 		readAvailableTools,
 		readActiveToolNamesOverride: options.activation.readActiveToolNamesOverride,
-		deferNonCoreTools: options.toolDisclosure ? () => options.toolDisclosure!.isEnabled() : undefined,
-		readLoadedToolNames: options.toolDisclosure ? () => options.toolDisclosure!.readLoadedToolNames() : undefined,
-		activateDeferredTool: options.toolDisclosure?.activateToolName
-			? (toolName) => options.toolDisclosure!.activateToolName!(toolName)
-			: undefined,
+		toolDisclosure: options.toolDisclosure,
 		readCodemodeLevel: options.codemode?.readLevel,
 		codemodeSandboxAssets: options.codemode?.sandboxAssets,
 		pluginRunOrchestrator,
@@ -546,6 +537,21 @@ export async function createCodingAgentTurnCapabilitySessionAssembly(
 		),
 		hookRuntime: options.hookRuntime,
 		extensionEvents: options.extensionEvents,
+		toolDisclosure: options.toolDisclosure,
+		// Before the first model call, plugin tools exist as definitions nowhere yet; their contributions carry the same text.
+		readAnnouncementSources: () => {
+			const plugins = options.activation.readAgentPlugins();
+			const denied = new Set((plugins?.toolPolicyContributions ?? []).flatMap((policy) => policy.deny ?? []));
+			return new Map<string, ToolDefinitionSummary>([
+				...(plugins?.toolContributions ?? [])
+					.filter(({ name }) => !denied.has(name))
+					.map(
+						({ name, description, parameters }) =>
+							[name, { name, description, inputSchema: parameters }] as const,
+					),
+				...readAvailableTools(),
+			]);
+		},
 		onPrepared: () => options.todoRuntime.flush(),
 	});
 	const capabilityDefinition: RuntimeCapabilityDefinition = {

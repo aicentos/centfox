@@ -53,3 +53,5 @@ export {
 	selectCodingAgentToolRegistrations,
 	selectCodingAgentTools,
 } from "./tool-runtime.js";
+
+export type { CodingAgentToolDisclosurePort } from "./tool-disclosure.js";

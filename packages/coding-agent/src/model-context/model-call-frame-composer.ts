@@ -15,20 +15,15 @@ import {
 	type CodemodeSandboxAssets,
 	createCodemodeTool,
 } from "../features/codemode/index.js";
-import { createUnlistedToolStub } from "../features/tool-disclosure/activation-ledger.js";
 import type {
 	CodingAgentPluginMcpToolComposer,
 	CodingAgentSystemPromptOptionsResolver,
 	CodingAgentToolActivation,
+	CodingAgentToolDisclosurePort,
 } from "../runtime-contracts/index.js";
+import { TOOL_SEARCH_TOOL_NAME } from "../tool-policy/disclosure/tool-search-name.js";
 
-const TOOL_SEARCH_TOOL_NAME = "tool_search";
 
-import {
-	renderDeferredToolIndex,
-	resolveToolDisclosure,
-	TOOL_INDEX_INSTRUCTION_ID,
-} from "../tool-policy/tool-disclosure.js";
 
 import { createCodingAgentToolProjectionPipeline } from "../tool-policy/tool-projection-policy.js";
 import type {
@@ -57,15 +52,8 @@ export interface CodingAgentModelCallFrameComposerOptions {
 	readonly allowsTool?: (name: string) => boolean;
 	readonly bindToolSelection?: () => (name: string) => boolean;
 	readonly readActiveToolNamesOverride?: () => readonly string[] | undefined;
-	/**
-	 * 按需加载（ADR-0208）：为 true 时把非核心工具从本次请求的 tool 表里移出，改为索引里一行。
-	 * 缺省 false —— 第三段接上设置开关之前，行为与今天完全一致。
-	 */
-	readonly deferNonCoreTools?: () => boolean;
-	/** 本会话已加载的工具名；未提供时一律按「都没加载」。 */
-	readonly readLoadedToolNames?: () => readonly string[];
-	/** 把延后工具标记为已加载（模型在加载前直接叫出它时由替身调用）。 */
-	readonly activateDeferredTool?: (toolName: string) => void;
+	/** Decides which eligible tools are sent in full and which only appear in the deferred index. */
+	readonly toolDisclosure?: CodingAgentToolDisclosurePort;
 	/** Experimental: how the `codemode` tool is offered. Read on every model call; absent means `off`. */
 	readonly readCodemodeLevel?: () => CodemodeLevel;
 	readonly codemodeSandboxAssets?: CodemodeSandboxAssets;
@@ -226,8 +214,6 @@ export class CodingAgentModelCallFrameComposer implements ModelCallFrameComposer
 				resolveSystemPromptOptions,
 				readAvailableTools: availableTools ? () => availableTools : undefined,
 				readActiveToolNamesOverride: () => activeToolNamesOverride,
-				deferNonCoreTools: this.options.deferNonCoreTools,
-				readLoadedToolNames: this.options.readLoadedToolNames,
 				readMcpPromptState: mcpPromptState ? () => mcpPromptState : undefined,
 				readAgentMode: () => agentMode,
 				isMcpToolVisible: mcpToolCandidates
@@ -284,71 +270,43 @@ export class CodingAgentModelCallFrameComposer implements ModelCallFrameComposer
 		this.options.onPromptDiagnostics?.(compiledPrompt.diagnostics);
 		const systemPrompt = compiledPrompt.content;
 		this.options.extensionEvents?.recordSystemPrompt(systemPrompt);
-		const orderedTools = orderModelTools(selectedTools);
+		const disclosure = this.options.toolDisclosure;
+		const partition = disclosure?.partition({
+			activation: prepared.activation,
+			eligible: selectedTools,
+		});
+		// Late tools run through the same projection, wrapper and gates as listed ones; only the request leaves them out.
+		const orderedTools = orderModelTools(
+			this.withCodemode(
+				partition ? new Map([...partition.listed, ...partition.late]) : selectedTools,
+				selectedTools,
+				prepared,
+			),
+		);
 		const projectedTools =
 			this.options.toolProjectionPipeline?.projectTools(orderedTools, prepared.effectiveContext) ?? orderedTools;
-		const tools = this.options.wrapTools?.(projectedTools, prepared.effectiveContext) ?? projectedTools;
-		const codemodeLevel = this.offeredCodemodeLevel(prepared.activation, prepared.override);
-		let toolsWithCodemode = tools;
-		if (codemodeLevel !== "off") {
-			// 界面工具（presentsUi）不进脚本可调用集合：脚本里执行时界面不会出现，模型改为直接调用。
-			const callable = new Map([...tools].filter(([, tool]) => tool.presentsUi !== true));
-			callable.delete(CODEMODE_TOOL_NAME);
-			callable.delete(TOOL_SEARCH_TOOL_NAME);
-			const codemode = createCodemodeTool({
-				level: codemodeLevel,
-				callable,
-				assets: this.options.codemodeSandboxAssets,
-			});
-			const withCodemode = new Map([...tools, [CODEMODE_TOOL_NAME, codemode]]);
-			// only 档：模型只看到 codemode 一个直接工具，其余工具全部在脚本里调用。
-			toolsWithCodemode = orderModelTools(
-				codemodeLevel === "only" ? new Map([[CODEMODE_TOOL_NAME, codemode]]) : withCodemode,
-			);
-		}
-		// 按需加载：默认关闭，开启后非核心工具只留索引；已加载的回到下发集合。
-		const disclosed = this.options.deferNonCoreTools?.()
-			? resolveToolDisclosure({
-					tools: toolsWithCodemode,
-					activated: new Set(this.options.readLoadedToolNames?.() ?? []),
-				})
-			: { listed: toolsWithCodemode, deferred: new Map<string, RuntimeToolDefinition>() };
+		const surface = this.options.wrapTools?.(projectedTools, prepared.effectiveContext) ?? projectedTools;
+		// Without a proxy nothing is late, so nothing can be announced and the tools stay as they are.
+		const announce = (map: ReadonlyMap<string, RuntimeToolDefinition>) =>
+			partition?.proxy ? (disclosure?.withLoadAnnouncements(map, selectedTools) ?? map) : map;
+		const lateTools = partition ? onlyNames(surface, partition.late) : [];
+		const tools = announce(partition ? withoutNames(surface, partition.late) : surface);
 		try {
-			// 上报的是「本轮模型能看到什么」：延后工具不进这份名单，否则界面会把没下发的工具也算成激活。
-			await this.options.reportActiveToolNames?.([...disclosed.listed.keys()]);
+			// Late tools are callable like listed ones, so the state reports them although the request does not.
+			await this.options.reportActiveToolNames?.([...tools.keys(), ...lateTools.map(([name]) => name)]);
 		} catch {
 			// Session observation delivery is non-critical and cannot change the admitted model-call frame.
 		}
-		// 延后的工具仍然要进调用帧：它们不下发给模型，但模型叫得出名字时必须能执行。
-		// 放进 `unlistedTools` 而不是直接丢掉，执行分派才会包含它们（见 ADR-0208 第一段）。
-		//
-		// 但“能执行”不等于“能直接跑”：模型只读过一行索引，参数很可能猜错。未加载的工具
-		// 先走替身：把工具标记为已加载并回完整 schema，让模型按真实契约重试一次。
-		const activateDeferredTool = this.options.activateDeferredTool;
-		const unlistedTools =
-			disclosed.deferred.size > 0
-				? new Map(
-						[...disclosed.deferred].map(([name, tool]) => [
-							name,
-							{
-								...(activateDeferredTool ? createUnlistedToolStub(tool, activateDeferredTool) : tool),
-								unlisted: true as const,
-							},
-						]),
-					)
-				: undefined;
-		const indexInstruction =
-			disclosed.deferred.size > 0
-				? [
-						{
-							id: TOOL_INDEX_INSTRUCTION_ID,
-							content: renderDeferredToolIndex(disclosed.deferred),
-							// 索引随本会话加载状态变化，属于易变段：不能与稳定前缀混在一起算缓存断点。
-							priority: 600,
-							cacheability: "volatile" as const,
-						},
-					]
-				: [];
+		// Stubs are not executions of the real tool, so they skip interception, hooks and plan gates.
+		const unlistedTools = partition
+			? announce(
+					new Map([
+						...lateTools,
+						...partition.unlisted,
+						...(partition.proxy ? [[partition.proxy.definition.name, partition.proxy.fallback] as const] : []),
+					]),
+				)
+			: undefined;
 		return {
 			instructions: [
 				{
@@ -356,16 +314,36 @@ export class CodingAgentModelCallFrameComposer implements ModelCallFrameComposer
 					content: systemPrompt,
 					priority: 0,
 				},
-				...indexInstruction,
 			],
-			tools: disclosed.listed,
-			...(unlistedTools ? { unlistedTools } : {}),
+			tools,
+			...(unlistedTools && unlistedTools.size > 0 ? { unlistedTools } : {}),
+			...(partition?.proxy ? { toolProxy: partition.proxy.definition } : {}),
 			// 整段 Prompt 只落在这一个 InstructionBlock 里，因此编译期算出的切分点可以直接透传给 Provider。
 			systemPromptStableLength: compiledPrompt.stableLength,
 			promptCacheSystemPromptBlocks: compiledPrompt.promptCacheBlocks,
 			...(this.options.promptCacheKey ? { promptCacheKey: this.options.promptCacheKey } : {}),
-			contextCompositionSections: composeContextSections(draft, toolsWithCodemode),
+			contextCompositionSections: composeContextSections(draft, tools),
 		};
+	}
+
+	/**
+	 * Adds `codemode` to the listed tools. Scripts call every eligible tool, loaded or not, through the
+	 * turn's wrapper, so they get the same gates and hooks as a call the model makes itself.
+	 */
+	private withCodemode(
+		listed: ReadonlyMap<string, RuntimeToolDefinition>,
+		eligible: ReadonlyMap<string, RuntimeToolDefinition>,
+		prepared: PreparedModelCallFrame,
+	): ReadonlyMap<string, RuntimeToolDefinition> {
+		const level = this.offeredCodemodeLevel(prepared.activation, prepared.override);
+		if (level === "off") return listed;
+		const callable = new Map([...eligible].filter(([, tool]) => tool.presentsUi !== true));
+		callable.delete(CODEMODE_TOOL_NAME);
+		callable.delete(TOOL_SEARCH_TOOL_NAME);
+		const wrapped = this.options.wrapTools?.(callable, prepared.effectiveContext) ?? callable;
+		const codemode = createCodemodeTool({ level, callable: wrapped, assets: this.options.codemodeSandboxAssets });
+		// only 档：模型只看到 codemode 一个直接工具，其余工具全部在脚本里调用。
+		return level === "only" ? new Map([[CODEMODE_TOOL_NAME, codemode]]) : new Map([...listed, [CODEMODE_TOOL_NAME, codemode]]);
 	}
 
 	/** The level this call offers codemode at; the prompt and the tool list read the same answer. */
@@ -379,6 +357,42 @@ export class CodingAgentModelCallFrameComposer implements ModelCallFrameComposer
 		if (activation.mode === "explicit" || override) return "off";
 		if (this.options.allowsTool && !this.options.allowsTool(CODEMODE_TOOL_NAME)) return "off";
 		return level;
+	}
+
+	/**
+	 * Progressive mode lists every deferred tool in the index block; full mode keeps the MCP section.
+	 * Both derive from the eligible names alone, so loading a tool never changes the system prompt.
+	 */
+	private describeDisclosedTools(
+		eligibleNames: readonly string[],
+		availableTools: ReadonlyMap<string, RuntimeToolDefinition>,
+		activation: CodingAgentToolActivation,
+		mcpPromptState: CodingAgentMcpPromptState | undefined,
+	): Pick<BuildSystemPromptOptions, "mcpTools" | "mcpDeferred" | "toolIndex"> {
+		const disclosure = this.options.toolDisclosure;
+		if (!disclosure) {
+			return mcpPromptState
+				? {
+						mcpTools: mcpPromptState.tools.map(({ name, description }) => ({ name, description })),
+						mcpDeferred: mcpPromptState.deferred,
+					}
+				: {};
+		}
+		const eligible = new Map(
+			eligibleNames.flatMap((name) => {
+				const tool = availableTools.get(name);
+				return tool ? [[name, tool] as const] : [];
+			}),
+		);
+		if (disclosure.resolveMode(activation) === "progressive") {
+			const toolIndex = disclosure.partition({ activation, eligible }).index;
+			return toolIndex.length > 0 ? { toolIndex } : {};
+		}
+		const mcpTools = disclosure
+			.readMcpCatalog()
+			.filter(({ name }) => eligible.has(name))
+			.map(({ name, description }) => ({ name, description }));
+		return mcpTools.length > 0 ? { mcpTools } : {};
 	}
 
 	/**
@@ -461,12 +475,7 @@ export class CodingAgentModelCallFrameComposer implements ModelCallFrameComposer
 				toolDescriptions: Object.fromEntries([...availableTools].map(([name, tool]) => [name, tool.description])),
 				codemodePreferred: offeredCodemode === "prefer",
 				codemodeScriptOnly: offeredCodemode === "only",
-				...(mcpPromptState
-					? {
-							mcpTools: mcpPromptState.tools.map(({ name, description }) => ({ name, description })),
-							mcpDeferred: mcpPromptState.deferred,
-						}
-					: {}),
+				...this.describeDisclosedTools(selectedTools, availableTools, activation, mcpPromptState),
 			});
 			appendFeatureInstructions(draft, effectiveContext.frame.instructions);
 			return (
@@ -585,6 +594,20 @@ interface PreparedModelCallFrame {
 	readonly override: readonly string[] | undefined;
 	readonly activeToolNames: readonly string[];
 	readonly createDraft: (selectedTools: readonly string[]) => SystemPromptDraft;
+}
+
+function withoutNames(
+	tools: ReadonlyMap<string, RuntimeToolDefinition>,
+	names: ReadonlyMap<string, unknown>,
+): ReadonlyMap<string, RuntimeToolDefinition> {
+	return new Map([...tools].filter(([name]) => !names.has(name)));
+}
+
+function onlyNames(
+	tools: ReadonlyMap<string, RuntimeToolDefinition>,
+	names: ReadonlyMap<string, unknown>,
+): Array<readonly [string, RuntimeToolDefinition]> {
+	return [...tools].filter(([name]) => names.has(name));
 }
 
 function orderModelTools(

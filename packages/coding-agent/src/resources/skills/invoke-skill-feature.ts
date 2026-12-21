@@ -6,6 +6,7 @@ import type {
 	RuntimeToolDefinition,
 } from "@centfox/runtime-core/kernel";
 import type { CodingAgentPromptResourceSource } from "../../runtime-contracts/prompt-runtime.js";
+import type { CodingAgentToolDisclosurePort } from "../../runtime-contracts/tool-disclosure.js";
 import { CODING_AGENT_MODEL_TOOL_ORDER } from "../../tool-policy/model-tool-order.js";
 import type { Skill } from "./index.js";
 import { createSkillHookContribution, readSkillInvocationDocument } from "./skill-document.js";
@@ -14,6 +15,7 @@ import { createInvokeSkillToolRegistration } from "./tool/index.js";
 export interface CodingAgentInvokeSkillFeatureOptions {
 	readonly resourceSource: CodingAgentPromptResourceSource;
 	readonly hookRuntime?: Pick<EcosystemHookRuntime, "registerCurrentTurnContribution">;
+	readonly toolDisclosure?: Pick<CodingAgentToolDisclosurePort, "activateForSkill">;
 }
 
 export interface CodingAgentInvokeSkillFeature extends AgentFeatureDefinition {
@@ -33,6 +35,7 @@ export function createCodingAgentInvokeSkillFeature(
 		return options.resourceSource.getSkills().skills.filter((skill) => !skill.disableModelInvocation);
 	};
 	const pendingActivations = new Map<string, EcosystemHookContributionSource>();
+	const pendingSkillTools = new Map<string, { skill: Skill; body: string }>();
 	const createRegistration = (getSkills: () => Skill[]) =>
 		createInvokeSkillToolRegistration({
 			getSkills,
@@ -44,6 +47,7 @@ export function createCodingAgentInvokeSkillFeature(
 				} else {
 					pendingActivations.delete(request.toolCallId);
 				}
+				if (options.toolDisclosure) pendingSkillTools.set(request.toolCallId, { skill, body: document.body });
 				return document.body;
 			},
 			modelOrder: CODING_AGENT_MODEL_TOOL_ORDER.invokeSkill,
@@ -73,7 +77,7 @@ export function createCodingAgentInvokeSkillFeature(
 		tool: registration.tool,
 		wrapHookActivation(tools) {
 			const tool = tools.get(registration.tool.name);
-			if (!tool || !options.hookRuntime) return tools;
+			if (!tool || (!options.hookRuntime && !options.toolDisclosure)) return tools;
 			const wrapped: RuntimeToolDefinition = {
 				...tool,
 				async execute(request) {

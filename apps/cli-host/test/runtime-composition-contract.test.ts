@@ -589,7 +589,7 @@ describe("Runtime composition contract", () => {
 					systemPrompt: context.systemPrompt,
 					messages: context.messages.map((message) => messageText(message)),
 					tools: (context.tools ?? [])
-						.filter(({ name }) => name === "tool_search" || name.startsWith("mcp_"))
+						.filter(({ name }) => name === "tool_search" || name === "call_tool" || name.startsWith("mcp_"))
 						.map(({ name, description, parameters }) => ({
 							name,
 							description,
@@ -607,34 +607,38 @@ describe("Runtime composition contract", () => {
 		const second = await composition.createSession({ sessionId: "deferred-second" });
 
 		await first.prompt({ text: "activate topic 15" });
-		expect(modelCalls[0]?.systemPrompt).toContain("MCP (Model Context Protocol) tools:");
-		// 系统提示词只保留 MCP 索引（此处超过阈值，按 server 压缩）；具体工具由 params.tools 承载。
-		expect(modelCalls[0]?.systemPrompt).toContain("- search (16 tools): tool_0, tool_1, tool_2, ...");
-		expect(modelCalls[0]?.systemPrompt).toContain("**MCP tool usage (deferred)**");
+		// 系统提示词只列出延迟工具的名字（超过 12 个的 server 只列名字）；加载后的工具定义写进工具结果，params.tools 不变。
+		const proxyOnly = ["tool_search", "call_tool"];
+		expect(modelCalls[0]?.systemPrompt).toContain("# Deferred tools");
+		expect(modelCalls[0]?.systemPrompt).toContain("## MCP search (16 tools)\nmcp_search_tool_0, mcp_search_tool_1,");
+		expect(modelCalls[0]?.systemPrompt).not.toContain("MCP (Model Context Protocol) tools:");
 		expect(modelCalls[0]?.messages).toEqual(["activate topic 15"]);
-		expect(modelCalls[0]?.tools.map(({ name }) => name)).toEqual(["tool_search"]);
-		// 关键词查询后仍未加载，候选只出现在工具结果里。
-		expect(modelCalls[1]?.tools.map(({ name }) => name)).toEqual(["tool_search"]);
-		expect(modelCalls[1]?.messages.join("\n")).toContain("mcp_search_tool_15");
-		expect(modelCalls[2]?.tools.map(({ name }) => name)).toEqual(["mcp_search_tool_15", "tool_search"]);
+		expect(modelCalls[0]?.tools.map(({ name }) => name)).toEqual(proxyOnly);
+		expect(modelCalls[1]?.tools).toEqual(modelCalls[0]?.tools);
+		expect(modelCalls[1]?.systemPrompt).toBe(modelCalls[0]?.systemPrompt);
+		expect(modelCalls[1]?.messages.at(-1)).toContain("## mcp_search_tool_15");
 		expect(first.readState().activeToolNames).toEqual(expect.arrayContaining(["mcp_search_tool_15", "tool_search"]));
 
 		await second.prompt({ text: "do not inherit activation" });
-		expect(modelCalls[3]?.tools.map(({ name }) => name)).toEqual(["tool_search"]);
+		expect(modelCalls[2]?.tools.map(({ name }) => name)).toEqual(proxyOnly);
+		expect(second.readState().activeToolNames).not.toContain("mcp_search_tool_15");
 
 		fixture.setAvailable(false);
 		await first.prompt({ text: "after removal" });
-		expect(modelCalls[4]?.systemPrompt).not.toContain("mcp_search_tool_15");
-		expect(modelCalls[4]?.tools).toEqual([]);
+		expect(modelCalls[3]?.systemPrompt).not.toContain("mcp_search_tool_15");
+		expect(modelCalls[3]?.tools.map(({ name }) => name)).toEqual(proxyOnly);
 
 		fixture.setAvailable(true);
 		await first.prompt({ text: "after restore" });
-		expect(modelCalls[5]?.tools.map(({ name }) => name)).toEqual(["mcp_search_tool_15", "tool_search"]);
+		expect(modelCalls[4]?.tools).toEqual(modelCalls[0]?.tools);
+		expect(first.readState().activeToolNames).toContain("mcp_search_tool_15");
 		await first.dispose();
 
 		const resumed = await composition.resumeSession({ sessionId: "deferred-first" });
-		await resumed.prompt({ text: "resume without ephemeral activation" });
-		expect(modelCalls[6]?.tools.map(({ name }) => name)).toEqual(["tool_search"]);
+		await resumed.prompt({ text: "resume with the persisted activation" });
+		expect(modelCalls[5]?.tools).toEqual(modelCalls[0]?.tools);
+		expect(modelCalls[5]?.systemPrompt).toBe(modelCalls[0]?.systemPrompt);
+		expect(resumed.readState().activeToolNames).toContain("mcp_search_tool_15");
 		await resumed.dispose();
 		await second.dispose();
 	});

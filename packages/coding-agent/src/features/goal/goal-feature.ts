@@ -7,11 +7,12 @@ import type { CodingAgentRuntimeToolRegistration } from "../../runtime-contracts
 import type { CodingAgentGoalSnapshot, CodingAgentGoalState } from "./contracts.js";
 import { GOAL_INSTRUCTION_ID, renderGoalInstructions } from "./goal-instructions.js";
 import type { CodingAgentGoalRuntime } from "./goal-runtime.js";
+import { createGoalTools } from "./tools.js";
 
 const GOAL_INSTRUCTION_PRIORITY = 950;
 /**
- * The tools an active goal is told to call. Loading them when the goal starts costs one append to the
- * tool array while the context is short, instead of a tool_search near the end of a long goal.
+ * The tools an active goal is told to call. Loading them when the goal starts puts their definitions
+ * into the history while the context is short, instead of a tool_search near the end of a long goal.
  */
 const ACTIVE_GOAL_TOOL_NAMES = ["get_goal", "update_goal"] as const;
 
@@ -27,7 +28,8 @@ export function createCodingAgentGoalFeature(
 	now: () => number,
 	loadTools?: (toolNames: readonly string[], goalId: string) => void,
 ): AgentFeatureDefinition {
-	const tools = registrations.map(({ tool }) => tool);
+	void registrations;
+	const tools = createGoalTools(runtime, (goal) => loadTools?.(ACTIVE_GOAL_TOOL_NAMES, goal.goalId));
 	const startupContext: ContextProvider = {
 		id: "coding-agent.goal-start",
 		async provide(input, signal) {
@@ -54,7 +56,7 @@ export function createCodingAgentGoalFeature(
 				context.signal.throwIfAborted();
 				const goal = runtime.readState();
 				const activeGoal = readActiveGoalInstruction(goal);
-				// Loading is append-only and idempotent, so the tools stay listed after the goal ends.
+				// Loading is append-only and idempotent, so the tools stay loaded after the goal ends.
 				if (activeGoal) {
 					loadTools?.(ACTIVE_GOAL_TOOL_NAMES, activeGoal.goalId);
 					if (boundForTurn) retainedGoal = activeGoal;
