@@ -234,29 +234,20 @@ centfoxPluginFederation({
 
 先把可用的东西列清楚，免得又去自绘一套：
 
-| 入口 | 导出 | 用途 |
-| --- | --- | --- |
-| `@centfox-org/ui` | `Button` | `variant`: `default` / `primary` / `outline` / `field`（设置项行内按钮，无边框底色）/ `secondary` / `ghost` / `destructive` / `link`；`size`: `default` / `xs` / `sm` / `lg` / `icon` / `icon-xs` / `icon-sm` / `icon-lg` |
-| `@centfox-org/ui` | `ButtonGroup` / `ButtonGroupItem` | 宿主顶栏/页头那颗胶囊。`shape` 为 `pill`（默认）或 `square`，`blur` 控制背景模糊；`ButtonGroupItem` 用 `icon` / `label` / `badge` / `active`，纯图标时**必须**给 `title` 或 `aria-label` |
-| `@centfox-org/ui` | `DropdownMenu` `DropdownMenuTrigger` `DropdownMenuContent` `DropdownMenuItem` `DropdownMenuLabel` `DropdownMenuSeparator` `DropdownMenuRadioGroup` `DropdownMenuRadioItem` `DropdownMenuSub` `DropdownMenuSubTrigger` `DropdownMenuSubContent` | 右键菜单 / 行尾菜单（Radix 语义） |
-| `@centfox-org/ui` | `Select` `SelectTrigger` `SelectValue` `SelectContent` `SelectItem` `SelectGroup` `SelectLabel` `SelectSeparator` `SelectScrollUpButton` `SelectScrollDownButton` | 表单式下拉（需要 `SelectValue` 回填文案时），默认皮肤与设置页一致 |
-| `@centfox-org/ui` | `Popover` `PopoverTrigger` `PopoverContent` `PopoverHeader` … / `Dialog` `DialogTrigger` `DialogContent` `DialogHeader` `DialogTitle` `DialogDescription` `DialogFooter` | 浮层与对话框 |
-| `@centfox-org/theme-ui/plugin-ui` | `MotionSelect`（`MotionSelectOption` / `MotionSelectProps`） | 设置页那颗无边框底色下拉；用 `Popover` + 显式 label 实现，不依赖已挂载的 Item |
-| `@centfox-org/theme-ui/plugin-ui` | `SettingSection` / `SettingRow` / `SettingHeading`（`SettingSectionMeta`） | 设置页的分区、设置项行（41px 行高）与小标题 |
-| `@centfox-org/theme-ui/plugin-ui` | `StageChoiceCard`（`StageChoiceCardOption` / `StageChoiceCardProps`） | 舞台里的单选卡（标题 + 说明 + 选中态）；方向键移动并选中，方向键跳过禁用项 |
-| `@centfox-org/theme-ui/plugin-ui` | `StageDialogContent`（`StageDialogContentProps`） | 全窗舞台：背景模糊、点外部关闭、右上角关闭按钮左方可放图标入口（`headerActions`） |
-| `@centfox-org/theme-ui/plugin-ui` | `ScrollFade`（`ScrollFadeProps`） | 渐隐滚动容器：内容超出时才在边缘渐隐，不靠滚动条提示 |
-| `@centfox-org/theme-ui/plugin-ui` | `Kbd`（`KbdProps` / `KbdKey` / `KbdSize` / `KbdVariant`） | 快捷键键帽：`keys` 写 `"mod+shift+k"` 这类串，按平台自动换成 ⌘ / Ctrl |
-
-> 这些组件随**宿主**发布，不在你的 bundle 里。旧宿主可能没有某个导出（例如设置页
-> 那四个是后来才开放的），所以 `pluginApiVersion` 要与你实际使用的组件对齐：用到
-> `MotionSelect` / `SettingSection` / `SettingRow` / `SettingHeading` 的插件，就写那个
-> 已包含它们的宿主版本下限，而不是随手写个很低的值——旧宿主只会拿这个字段给你一条
-> 明确的版本错误，不会帮你把缺失的导出变出来。
-
-### 做一块「选点什么」的舞台
-
-需要用户先选一项再继续（风格、长度、模板）时，不要自绘弹层与选项卡：
+| 组件 | 用途 |
+| --- | --- |
+| `MotionSelect` | 设置页下拉：`value` / `onValueChange` / `options`（`{ value, label, disabled?, title? }`）/ `placeholder` / `disabled` / `triggerClassName`。面板宽度随选项内容撑开，有轻量淡入；视觉与 `@centfox-org/ui` 的 `Select` 一致，但关闭后触发器文案不会丢 |
+| `SettingSection` | 设置分组卡片：可选标题 / 说明 + 圆角边框容器。`section` 传 `{ id, title? }`，`id` 用作锚点 |
+| `SettingRow` | 分组卡片里的一行设置项卡片：左侧 `title` / `description`，右侧放控件（`children`）；`border={false}` 去掉底部分隔线（最后一行） |
+| `SettingHeading` | 与分组同款的 15px 小节标题。**必填 `section={{ id, title? }}`**（与 `SettingSection` 同形）：只传 `title` 会在渲染期读 `section.id` 而抛错 |
+| `SegmentedControl` | **分段控件**：并排若干互斥选项，选中项垫一枚圆角胶囊、切换时滑动过去（弹簧动画），与宿主设置页、能力页同一套。`items` 传 `{ key, label, icon?, count?, badge? }[]`（`count` 是跟在标题后的灰字计数，0 不显示；`badge` 是红色未读徽标）、`value` / `onChange` 受控，泛型推断 `key` 联合类型；`className` 加在容器上，`suppressLayoutAnimation` 在容器尺寸动画期间关掉指示器滑动以免抖动。需要 Desktop 0.6.21+ 与 `@centfox-org/theme-ui` `^0.2.0` |
+| `StageDialogContent` | **全屏舞台浮层**：没有卡片，内容直接放在模糊背景上，点空白处或按 Esc 关闭，与宿主「制作小票」「应用图标」同一套，适合海报、大图这类单件展示。`artwork` 是主体；`children` 可选，是右侧 240px 的说明列；`closeLabel` 可选，传入后窗口右上角出现圆形关闭按钮（已避开 Windows 窗口控制按钮），文字用作提示与读屏名称，**请传本地化文案**；`toolbar` 可选，是关闭按钮左侧的一排圆形图标入口（`{ key, icon, label, onClick }[]`，`icon` 是 iconify 类名，Desktop 0.6.42+）；`onOpenAutoFocus` / `onCloseAutoFocus` 控制焦点。需要 Desktop 0.6.39+ 与 `@centfox-org/theme-ui` `^0.2.1`，用法见[下文](#全屏舞台浮层-stagedialogcontent) |
+| `StageChoiceCard` | **舞台选择卡**：新会话页选项目同款，深一档底色，悬停变亮，选中时隔一圈底色描一道蓝边。`selected` 必填，`highlighted` 表示键盘停在这一项；`role` 取 `"option"`（缺省，放进 `role="listbox"`）或 `"radio"`（放进 `role="radiogroup"`）；其余属性透传给 `<button>`，排版写在 `className` 里。蓝边画在卡片外 4px，滚动容器要留出余量（如 `p-1.5`）。需要 Desktop 0.6.42+ 与 `@centfox-org/theme-ui` `^0.2.2` |
+| `ScrollFade` | **渐隐滚动容器**：还有内容时对应边缘渐隐，不显示滚动条。`edges` 取 `"bottom"`（缺省）或 `"both"`，`fadeSize` 是渐隐高度（px）。需要 Desktop 0.6.42+ 与 `@centfox-org/theme-ui` `^0.2.2` |
+| `Markdown` | **宿主 Markdown 渲染器**：`<Markdown text={...} />`，规则与聊天区一致，用法见[下文](#markdown-宿主的-markdown-渲染器)。需要 Desktop 0.6.46+ 与 `@centfox-org/theme-ui` `^0.2.3` |
+| `FileIcon` | **文件类型图标**：`<FileIcon name="报告.docx" />`，与文件面板同一套彩色图标，按扩展名和常见文件名（`package.json`、`Dockerfile` 等）取；`name` 可以是带目录的路径，`directory` 取目录图标，缺省 14px，`className` 改尺寸。图标样式由宿主提供，插件不必自带图标集。需要 Desktop 0.6.46+ 与 `@centfox-org/theme-ui` `^0.2.3` |
+| `FilePreview` | **内嵌文件预览**：`<FilePreview name="报告.docx" data={bytes} />`，与文件面板同一套预览器，用法见[下文](#filepreview-内嵌文件预览)。需要 Desktop 0.6.46+ 与 `@centfox-org/theme-ui` `^0.2.3` |
+| `CentfoxKbd` | **快捷键键帽**：`keys` 传快捷键串（`"mod+shift+k"`）或键位数组，渲染成一组浮雕键帽，与设置页快捷键、应用快照的键盘预览同一套质感。`mod` 在 macOS 显示 ⌘、Windows 显示 Ctrl；`ctrl` 始终是物理 Control 键（mac 上 ⌃）；需要完全分系统时把该项写成 `{ mac, windows, linux }`。另有 `size`（`xs` 默认 / `sm`）、`separator`（键之间显示 `+`）、`platform`（强制平台，缺省按窗口判断）。键帽整体带读屏文案（「⌘ K」读作「Command K」） |
 
 ```tsx
 import { StageChoiceCard, StageDialogContent, ScrollFade } from "@centfox-org/theme-ui/plugin-ui";
@@ -282,6 +273,17 @@ import { Dialog } from "@centfox-org/ui";
 
 `StageChoiceCard` 只做形态与键盘语义，选中与写回由插件持有；需要分组时给每一组传不同的
 `name`，它们才各自成为独立的单选集合。
+- **不要自己打包 `radix-ui` 来写外层 Dialog**：两份 radix 的上下文不通，打开时会直接报错。
+- 必须有 `DialogTitle`，也建议有 `DialogDescription`；不想显示就加 `className="sr-only"`，放进 `artwork` 里。
+- 浮层渲染在 `document.body` 下，插件 CSS 默认管不到。`artwork` 和 `children` 里用到插件自己的样式时，
+  各包一层 `data-centfox-plugin-root="<插件 id>"`。
+  **类名写在这层的里面，不要写在它自己身上**：插件 CSS 编译成 `@scope`，只匹配根节点里面的元素，
+  根节点自己的 `w-*`、`flex` 等不会生效，宽度会跟着内容忽宽忽窄。
+- 它盖住整个窗口，只在用户主动点击后打开，不要自动弹出。
+- `toolbar` 放离开舞台的快捷入口（如「设置」），两三个为限；入口的 `onClick` 里先关掉舞台再跳转。
+- 旧宿主没有这个导出，插件会加载失败；要兼容 0.6.39 之前的 Desktop 就不要使用它。
+- 舞台上让用户从几项里挑一个时，每项用 `StageChoiceCard`，列表用 `ScrollFade`（留 `p-1.5` 给选中描边），
+  与宿主选项目一致。示例见 `packages/plugins/presets/prompt-optimizer`。
 
 ## 设置页同款组件的用法
 
