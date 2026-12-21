@@ -183,6 +183,12 @@ export function createSystemApi(
 			toggle: (name) => ipc.invoke("centfox:skills:toggle", name),
 			getMarketManifest: () => ipc.invoke("centfox:skills:get-market-manifest"),
 			getSkillMdPath: (name, type) => ipc.invoke("centfox:skills:get-skill-md-path", name, type),
+			readSwarm: (name) => ipc.invoke("centfox:skills:swarm:read", name),
+			previewSwarmWrite: (request) => ipc.invoke("centfox:skills:swarm:preview", request),
+			createSwarm: (input) => ipc.invoke("centfox:skills:swarm:create", input),
+			updateSwarm: (input) => ipc.invoke("centfox:skills:swarm:update", input),
+			convertSwarmToRegular: (name) => ipc.invoke("centfox:skills:swarm:convert-to-regular", name),
+			onChanged: (handler) => onIpcVoidEvent(ipc, "centfox:skills:changed", handler),
 		},
 		config: {
 			get: () => ipc.invoke("centfox:config:get"),

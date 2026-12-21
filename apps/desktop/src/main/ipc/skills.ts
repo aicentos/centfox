@@ -4,6 +4,7 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join, sep } from "node:path";
 import { getCentfoxHomePath } from "@centfox/action-rpc";
+import { DOMAIN_SKILL_CAPABILITIES } from "@centfox-org/capability-sdk";
 import AdmZip from "adm-zip";
 import { ipcMain } from "electron";
 import { recordAbilityInstall } from "../abilities/ability-ledger.js";
@@ -19,6 +20,13 @@ import {
 	recordSkillResourceEvent,
 	writeSkillsManifest,
 } from "../skills/skill-service.js";
+import {
+	convertSwarmSkillToRegular,
+	createSwarmSkill,
+	previewSwarmSkillWrite,
+	readSwarmSkill,
+	updateSwarmSkill,
+} from "../skills/swarm-skill-service.js";
 import { allowProjectRoot } from "./fs.js";
 
 function assertNonEmptyString(value: unknown, fieldName: string): asserts value is string {
@@ -141,6 +149,43 @@ export function registerSkillsIpc(): () => void {
 		throw new Error(`SKILL.md 不存在：${skillMd}`);
 	});
 
+	ipcMain.handle("centfox:skills:swarm:read", async (_event, name: unknown) => {
+		assertNonEmptyString(name, "name");
+		return readSwarmSkill(name);
+	});
+
+	ipcMain.handle("centfox:skills:swarm:preview", async (_event, request: unknown) => {
+		const operation =
+			typeof request === "object" && request !== null ? (request as { operation?: unknown }).operation : undefined;
+		if (operation === "create") {
+			return previewSwarmSkillWrite({
+				operation,
+				...DOMAIN_SKILL_CAPABILITIES.SWARM_CREATE.parseInput(request),
+			});
+		}
+		if (operation === "update") {
+			return previewSwarmSkillWrite({
+				operation,
+				...DOMAIN_SKILL_CAPABILITIES.SWARM_UPDATE.parseInput(request),
+			});
+		}
+		throw new Error("Invalid operation");
+	});
+
+	ipcMain.handle("centfox:skills:swarm:create", async (_event, input: unknown) =>
+		createSwarmSkill(DOMAIN_SKILL_CAPABILITIES.SWARM_CREATE.parseInput(input)),
+	);
+
+	ipcMain.handle("centfox:skills:swarm:update", async (_event, input: unknown) => {
+		const { name, ...patch } = DOMAIN_SKILL_CAPABILITIES.SWARM_UPDATE.parseInput(input);
+		return updateSwarmSkill(name, patch);
+	});
+
+	ipcMain.handle("centfox:skills:swarm:convert-to-regular", async (_event, name: unknown) => {
+		assertNonEmptyString(name, "name");
+		await convertSwarmSkillToRegular(name);
+	});
+
 	ipcMain.handle("centfox:skills:import-custom", async (_event, archiveBuffer: unknown) => {
 		if (!(archiveBuffer instanceof ArrayBuffer) && !Buffer.isBuffer(archiveBuffer)) {
 			throw new Error("Invalid archive buffer");
@@ -239,5 +284,10 @@ export function registerSkillsIpc(): () => void {
 		ipcMain.removeHandler("centfox:skills:get-market-manifest");
 		ipcMain.removeHandler("centfox:skills:get-skill-md-path");
 		ipcMain.removeHandler("centfox:skills:import-custom");
+		ipcMain.removeHandler("centfox:skills:swarm:read");
+		ipcMain.removeHandler("centfox:skills:swarm:preview");
+		ipcMain.removeHandler("centfox:skills:swarm:create");
+		ipcMain.removeHandler("centfox:skills:swarm:update");
+		ipcMain.removeHandler("centfox:skills:swarm:convert-to-regular");
 	};
 }

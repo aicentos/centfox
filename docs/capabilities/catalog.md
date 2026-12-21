@@ -5,6 +5,10 @@
 
 | Capability ID | Layer | Kind | Version |
 | --- | --- | --- | ---: |
+| `cap.domain.centfox.skill.swarm.create` | domain | command | 1 |
+| `cap.domain.centfox.skill.swarm.delete` | domain | command | 1 |
+| `cap.domain.centfox.skill.swarm.read` | domain | query | 1 |
+| `cap.domain.centfox.skill.swarm.update` | domain | command | 1 |
 | `cap.foundation.centfox.artifact.persist` | foundation | command | 1 |
 | `cap.foundation.centfox.artifact.release` | foundation | command | 1 |
 | `cap.foundation.centfox.browser.runtime-status` | foundation | query | 1 |

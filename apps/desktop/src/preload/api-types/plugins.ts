@@ -62,6 +62,10 @@ import type {
 	SkillType,
 	StorageUsageCleanResult,
 	StorageUsageScan,
+	SwarmSkillCreateInput,
+	SwarmSkillDeleteResult,
+	SwarmSkillDocument,
+	SwarmSkillUpdateInput,
 	UpdaterState,
 	VideoGenerationSettings,
 	VideoGenerationSettingsUpdate,
@@ -636,6 +640,10 @@ export interface DesktopPluginCapabilitySkillsApi {
 	listInstalled(sessionId: string): Promise<Record<string, InstalledSkill>>;
 	setEnabled(sessionId: string, name: string, enabled: boolean): Promise<SkillSetEnabledResult>;
 	uninstall(sessionId: string, name: string, type?: SkillType): Promise<void>;
+	readSwarm(sessionId: string, name: string): Promise<SwarmSkillDocument | null>;
+	createSwarm(sessionId: string, input: SwarmSkillCreateInput): Promise<SwarmSkillDocument>;
+	updateSwarm(sessionId: string, input: SwarmSkillUpdateInput): Promise<SwarmSkillDocument>;
+	deleteSwarm(sessionId: string, name: string): Promise<SwarmSkillDeleteResult>;
 }
 
 export interface DesktopPluginCapabilityShortcutsApi {

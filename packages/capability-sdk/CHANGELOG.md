@@ -6,6 +6,12 @@ All notable changes to `@centfox-org/capability-sdk` are documented in this file
 
 ### Added
 
+- Skill domain: `SkillInfo.swarm` (`{ color: 0-15 }`) marks swarm skills, which only the user can invoke explicitly; `skill.swarm.read` / `create` / `update` / `delete` let official plugins manage the user's swarm skills. The host validates frontmatter, always writes `disable-model-invocation: true` and a palette color, refuses to overwrite an existing skill, and treats built-in skills as read-only. Additive on version 1.
+
+## [0.2.2] — 2026-12-16
+
+### Added
+
 - Scheduler task capabilities accept optional `precheck` (`command`, optional `timeoutSeconds` 1-3600 defaulting to 30 seconds) on create/update (`null` clears it), expose `precheck` on task outputs, and add `precheckOutput` plus the `precheck-failed` not-run reason to history records. A non-zero exit skips the run without creating a session or calling the model. Additive on version 2.
 
 ### Changed (breaking)

@@ -132,6 +132,21 @@ describe("PluginCapabilityAdapter official domain capabilities", () => {
 			"quickPanel.postSendBehavior",
 			"foreground",
 		);
+		await expect(adapter.readSwarmSkill(sessionId, "relay")).resolves.toMatchObject({ name: "relay", color: 3 });
+		await expect(
+			adapter.createSwarmSkill(sessionId, { name: "relay", description: "Relay work", body: "Split the task." }),
+		).resolves.toMatchObject({ name: "relay", builtin: false });
+		await expect(adapter.updateSwarmSkill(sessionId, { name: "relay", color: 3 })).resolves.toMatchObject({
+			color: 3,
+		});
+		expect(() =>
+			adapter.createSwarmSkill(sessionId, { name: "relay", description: "x", color: 99, body: "x" }),
+		).toThrow();
+		await expect(adapter.deleteSwarmSkill(sessionId, "relay")).resolves.toEqual({
+			name: "relay",
+			description: "Relay work",
+		});
+		await expect(adapter.getShortcutSettings(sessionId)).resolves.toHaveProperty("bindings.0.id", "new-session");
 		await expect(adapter.setShortcutBinding(sessionId, "new-session", "mod+shift+n")).resolves.toEqual({
 			bindings: [],
 		});
