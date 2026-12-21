@@ -4,6 +4,7 @@ import { getExtension } from "@centfox-org/theme-ui/file-preview/types";
 import { useAtomValue } from "jotai";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useDeferredFilePreviewPluginsReady } from "../../plugins/runtime/plugin-file-preview-activation";
 import { PluginI18nBoundary } from "../../plugins/runtime/plugin-i18n";
 import { PluginFilePreview } from "../components/PluginFilePreview";
 import { TextPreviewRenderer } from "../components/TextPreviewRenderer";
@@ -25,6 +26,7 @@ export function usePreviewBodyModel(
 	const supported = isPreviewSupported(item.name);
 	const canLoad = supported || Boolean(item.path);
 	const { t, i18n } = useTranslation("chat");
+	const deferredPreviewsReady = useDeferredFilePreviewPluginsReady();
 	const pluginPreviews = useAtomValue(pluginFilePreviewsAtom);
 	const pluginPreview = useMemo(() => {
 		let preferred: string | undefined;
@@ -55,7 +57,7 @@ export function usePreviewBodyModel(
 	}, [refreshNonce, itemPath, itemUrl]);
 
 	useEffect(() => {
-		if (pluginPreview || !canLoad) return;
+		if (!deferredPreviewsReady || pluginPreview || !canLoad) return;
 		const controller = new AbortController();
 		const isNewItem = prevKeyRef.current !== itemKey;
 		prevKeyRef.current = itemKey;
@@ -82,11 +84,11 @@ export function usePreviewBodyModel(
 			// 真正取消底层 fetch/分段读，而不只是忽略结果。
 			controller.abort();
 		};
-	}, [itemPath, itemUrl, item.size, ext, supported, canLoad, pluginPreview, itemKey, watchTick, refreshNonce, t]);
+	}, [itemPath, itemUrl, item.size, ext, supported, canLoad, deferredPreviewsReady, pluginPreview, itemKey, watchTick, refreshNonce, t]);
 
 	useEffect(() => {
 		const path = itemPath;
-		if (!path || pluginPreview || !canLoad) return;
+		if (!deferredPreviewsReady || !path || pluginPreview || !canLoad) return;
 		const slash = Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\"));
 		const dir = slash > 0 ? path.slice(0, slash) : path;
 		void window.centfox.fs.watchDir(dir);
@@ -100,7 +102,7 @@ export function usePreviewBodyModel(
 			unsub();
 			void window.centfox.fs.unwatchDir(dir);
 		};
-	}, [itemPath, canLoad, pluginPreview]);
+	}, [itemPath, canLoad, deferredPreviewsReady, pluginPreview]);
 
 	const recommended = recommendedPluginFor(item.name, item.mime);
 	const labels = {
@@ -109,6 +111,13 @@ export function usePreviewBodyModel(
 			: t("fileEditor.unsupported"),
 		download: t("fileEditor.download"),
 	};
+	if (!deferredPreviewsReady) {
+		return {
+			state: { status: "loading" },
+			labels,
+			onDownload: (it) => void downloadItem(it),
+		};
+	}
 
 	if (pluginPreview) {
 		return {
