@@ -21,4 +21,8 @@ New sessions run in sandbox mode by default. Each session can switch modes in th
 
 Never use elevated access to hide an incorrect path or an unclear task. Narrow the task first, then expand the boundary only when necessary.
 
+### Let one command use the network or run unsandboxed
+
+Sandboxed commands cannot use the network or read system credentials such as the keychain (the Linux sandbox does not isolate the network yet). When a command needs either, the agent can request it for that one command and must say why: **Network** opens only the network while file restrictions stay; **Unsandboxed** runs that one command with full access to files, the network, and the keychain. The permission drawer shows the reason, command, and directory. With **Don't ask again this session**, network covers every later command in the session, while unsandboxed covers only the same program. A denied command does not run, and Centfox never retries on its own after a network block. Requests from a subagent appear in the parent session's drawer; sessions without an approval UI (CLI, IM) deny these requests.
+
 Read [security and data boundaries](/reference/security-and-data/) before configuring credentials or external services.

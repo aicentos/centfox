@@ -6,7 +6,7 @@ export interface BashToolInput extends ToolEventInputBase {
 	command: string;
 	timeout?: number;
 	run_in_background?: boolean;
-	/** 沙箱会话里为这条命令申请的提权（ADR-0226）。 */
+	/** 沙箱会话里为这条命令申请的提权（ADR-0232）。 */
 	sandbox_permissions?: "network" | "unsandboxed";
 	justification?: string;
 }

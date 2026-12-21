@@ -1,7 +1,7 @@
 export type SandboxPathCapability = "file.read" | "file.write";
 
 /**
- * 命令工具在单次调用上申请的提权档位（ADR-0226）。
+ * 命令工具在单次调用上申请的提权档位（ADR-0232）。
  * - network：只放开网络，文件限制与敏感路径拒绝规则不变。
  * - unsandboxed：这一条命令不套沙箱，走完全访问的执行路径。
  */

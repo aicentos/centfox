@@ -37,7 +37,7 @@ export interface CodingAgentSandboxPathAuthorizationFunctionRequest
 	readonly command?: string;
 }
 
-/** 命令工具为一条命令申请 network / unsandboxed（ADR-0226）。 */
+/** 命令工具为一条命令申请 network / unsandboxed（ADR-0232）。 */
 export interface CodingAgentSandboxEscalationAuthorizationFunctionRequest
 	extends CodingAgentSandboxAuthorizationFunctionRequestBase {
 	readonly capability: SandboxCommandEscalation;
