@@ -1,8 +1,6 @@
-﻿import { motion } from "motion/react";
 import {
 	useCallback,
 	useEffect,
-	useId,
 	useLayoutEffect,
 	useRef,
 	useState,
@@ -150,21 +148,7 @@ function sameKeys<T>(a: T[], b: T[]): boolean {
 	return a.length === b.length && a.every((k, i) => k === b[i]);
 }
 
-/**
- * 激活页签的轮廓：顶部两角圆、底部两角向外展开成凹形，与下方面板缝在一起。
- *
- * 为什么用 SVG 而不是拼盒子：底部的两个角是**凹**形（向内收的过渡），CSS 的
- * `border-radius` 只能画凸角；用伪元素拼会在 1px 描边处出现错位与叠影。
- * 几何由 `createConnectedTabOutlineGeometry` 给出，填充与描边共用一条路径，
- * 两侧不可能错开；描边再叠 `vector-effect`，缩放时线宽恒为 1px。
- */
-function ActiveTabIndicator({
-	layoutId,
-	suppressLayoutAnimation,
-}: {
-	layoutId: string;
-	suppressLayoutAnimation: boolean;
-}): JSX.Element {
+function ActiveTabIndicator({ suppressLayoutAnimation }: { suppressLayoutAnimation: boolean }): JSX.Element {
 	const indicatorRef = useRef<HTMLSpanElement>(null);
 	const [tabWidth, setTabWidth] = useState(0);
 
@@ -186,19 +170,8 @@ function ActiveTabIndicator({
 
 	const geometry = tabWidth > 0 ? createConnectedTabOutlineGeometry(tabWidth) : null;
 
-	return (
-		<motion.span
-			ref={indicatorRef}
-			layoutId={suppressLayoutAnimation ? undefined : `tabbar-active-${layoutId}`}
-			transition={
-				suppressLayoutAnimation
-					? { duration: 0 }
-					: { type: "spring", stiffness: 480, damping: 36, mass: 0.8 }
-			}
-			aria-hidden
-			className="pointer-events-none absolute -inset-x-px -top-px -bottom-px"
-			data-active-tab-indicator
-		>
+	const content = (
+		<>
 			{/* 激活页签的轮廓延续内容卡片的描边，必须和卡片同一个分量（border-border/60），
 			    否则上方的页签边比下方的卡片边亮，接缝处就断开了。 */}
 			{geometry && (
@@ -208,7 +181,11 @@ function ActiveTabIndicator({
 					className="absolute top-0 overflow-visible fill-card stroke-border/60 dark:fill-muted"
 					data-connected-tab-outline
 					shapeRendering="geometricPrecision"
-					style={{ height: geometry.height, left: -geometry.offsetX, width: geometry.width }}
+					style={{
+						height: geometry.height,
+						left: -geometry.offsetX,
+						width: geometry.width,
+					}}
 				>
 					<path d={geometry.fillPath} stroke="none" />
 					<path
@@ -221,7 +198,28 @@ function ActiveTabIndicator({
 					/>
 				</svg>
 			)}
-		</motion.span>
+		</>
+	);
+	// 页签按钮带 1px 透明边框，绝对定位默认贴的是 padding box；用负偏移拉回边框盒，
+	// 否则轮廓整体下移 1px，下探量会多出一像素压到内容卡片上。
+	const indicatorProps = {
+		"aria-hidden": true,
+		className: "pointer-events-none absolute -inset-x-px -top-px -bottom-px rounded-t-lg bg-panel",
+		"data-active-tab-indicator": true,
+	};
+
+	// 切换页签时轮廓随新页签挂载，用 CSS 淡入；拖动面板宽度时不加动画，免得轮廓闪烁。
+	return (
+		<span
+			ref={indicatorRef}
+			{...indicatorProps}
+			className={cn(
+				indicatorProps.className,
+				!suppressLayoutAnimation && "animate-in fade-in-0 duration-150 motion-reduce:animate-none",
+			)}
+		>
+			{content}
+		</span>
 	);
 }
 
@@ -290,8 +288,6 @@ export function TabBar<T extends string>({
 	activateOnFileDragHover = false,
 	onTabContextMenu,
 }: TabBarProps<T>): JSX.Element {
-	// 激活轮廓在页签之间共享同一个节点，靠 layoutId 让它从旧位置滑到新位置。
-	const layoutId = useId();
 	// 拖拽中：dragKey 为被拖动的页签，order 为拖拽过程中的临时顺序（提交前不触碰 props）
 	const [dragKey, setDragKey] = useState<T | null>(null);
 	const [order, setOrder] = useState<T[] | null>(null);
@@ -704,7 +700,7 @@ export function TabBar<T extends string>({
 								)}
 							>
 								{active && (
-									<ActiveTabIndicator layoutId={layoutId} suppressLayoutAnimation={suppressLayoutAnimation} />
+									<ActiveTabIndicator suppressLayoutAnimation={suppressLayoutAnimation} />
 								)}
 								<TabInner icon={icon} label={label} badge={badge} active={active} />
 							</button>
