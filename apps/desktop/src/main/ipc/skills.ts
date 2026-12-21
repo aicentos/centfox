@@ -21,6 +21,7 @@ import {
 	writeSkillsManifest,
 } from "../skills/skill-service.js";
 import {
+	convertRegularSkillToSwarm,
 	convertSwarmSkillToRegular,
 	createSwarmSkill,
 	previewSwarmSkillWrite,
@@ -186,6 +187,11 @@ export function registerSkillsIpc(): () => void {
 		await convertSwarmSkillToRegular(name);
 	});
 
+	ipcMain.handle("centfox:skills:swarm:convert-from-regular", async (_event, name: unknown) => {
+		assertNonEmptyString(name, "name");
+		await convertRegularSkillToSwarm(name);
+	});
+
 	ipcMain.handle("centfox:skills:import-custom", async (_event, archiveBuffer: unknown) => {
 		if (!(archiveBuffer instanceof ArrayBuffer) && !Buffer.isBuffer(archiveBuffer)) {
 			throw new Error("Invalid archive buffer");
@@ -289,5 +295,6 @@ export function registerSkillsIpc(): () => void {
 		ipcMain.removeHandler("centfox:skills:swarm:create");
 		ipcMain.removeHandler("centfox:skills:swarm:update");
 		ipcMain.removeHandler("centfox:skills:swarm:convert-to-regular");
+		ipcMain.removeHandler("centfox:skills:swarm:convert-from-regular");
 	};
 }

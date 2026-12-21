@@ -188,6 +188,7 @@ export function createSystemApi(
 			createSwarm: (input) => ipc.invoke("centfox:skills:swarm:create", input),
 			updateSwarm: (input) => ipc.invoke("centfox:skills:swarm:update", input),
 			convertSwarmToRegular: (name) => ipc.invoke("centfox:skills:swarm:convert-to-regular", name),
+			convertRegularToSwarm: (name) => ipc.invoke("centfox:skills:swarm:convert-from-regular", name),
 			onChanged: (handler) => onIpcVoidEvent(ipc, "centfox:skills:changed", handler),
 		},
 		config: {

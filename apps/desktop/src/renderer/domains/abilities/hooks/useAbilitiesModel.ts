@@ -307,6 +307,7 @@ export function useAbilitiesModel(options: UseAbilitiesModelOptions = {}): Abili
 		installBundleMembers: actions.installBundleMembers,
 		uninstall: actions.uninstall,
 		toggle: actions.toggle,
+		makeSwarmSkill: actions.makeSwarmSkill,
 		setup: setupAbility,
 		configure: configureAbility,
 		edit: editAbility,
