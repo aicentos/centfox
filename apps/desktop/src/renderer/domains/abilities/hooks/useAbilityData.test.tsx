@@ -102,7 +102,7 @@ beforeEach(() => {
 		configurable: true,
 		value: {
 			abilities: api,
-			skills: { getMarketManifest: async () => ({}), list: async () => [] },
+			skills: { getMarketManifest: async () => ({}), list: async () => [], onChanged: () => () => undefined },
 			plugins: { listAll: async () => [] },
 		},
 	});

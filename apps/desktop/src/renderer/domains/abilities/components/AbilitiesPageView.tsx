@@ -11,10 +11,12 @@ import {
 	ABILITY_CATEGORY_OTHER,
 	ABILITY_GROUP_PERSONAL_SKILLS,
 	ABILITY_GROUP_PERSONAL_TOOLS,
+	ABILITY_GROUP_SWARM_SKILLS,
 	ABILITY_GROUP_UNIVERSAL_SKILLS,
 	EMPTY_ABILITY_FILTER,
 	type AbilitiesModel,
 	type AbilityGroup,
+	type AbilityItem,
 	type AbilityScope,
 } from "../types";
 import { AbilitiesBanner } from "./AbilitiesBanner";
@@ -24,6 +26,8 @@ import { AbilityMcpDialogs } from "./AbilityMcpDialogs";
 import { AddAbilityMenu } from "./AddAbilityMenu";
 import { MarketplaceSourcesDialog } from "./MarketplaceSourcesDialog";
 import { OfficialPluginsShowcase } from "./OfficialPluginsShowcase";
+import { SwarmSkillCard } from "./swarm/SwarmSkillCard";
+import { SwarmSkillStage, type SwarmSkillStageTarget } from "./swarm/SwarmSkillStage";
 
 const easeOut = [0.22, 1, 0.36, 1] as const;
 
@@ -34,11 +38,23 @@ export interface AbilitiesPageViewProps {
 	model: AbilitiesModel;
 }
 
+function isUserSwarmSkill(item: AbilityItem): boolean {
+	return item.type === "skill" && item.swarm !== undefined && !item.isBuiltin;
+}
+
 export function AbilitiesPageView({ model }: AbilitiesPageViewProps): JSX.Element {
+
 	const { t, i18n } = useTranslation("abilities");
 	const skillFileInputRef = useRef<HTMLInputElement>(null);
 	const pluginFileInputRef = useRef<HTMLInputElement>(null);
 	const [sourcesDialogOpen, setSourcesDialogOpen] = useState(false);
+	const [swarmStage, setSwarmStage] = useState<SwarmSkillStageTarget | null>(null);
+	const createSwarmSkill = (): void =>
+		setSwarmStage({
+			kind: "create",
+			// 新技能默认换一只颜色，和已有的工蜂区分开。
+			draft: { name: "", description: "", color: model.allItems.filter(isUserSwarmSkill).length % 16, body: "" },
+		});
 	const isPublic = model.scope === "discover" || (model.scope as string) === "public";
 	const filtered = countActiveAbilityFilters(model.filter) > 0;
 	// 「公开」只剩一组时（搜索命中很少）标题不提供任何区分，直接列卡片；「个人」的标题说明来路，始终显示。
@@ -58,6 +74,8 @@ export function AbilitiesPageView({ model }: AbilitiesPageViewProps): JSX.Elemen
 				return t("group.personalTools");
 			case ABILITY_GROUP_UNIVERSAL_SKILLS:
 				return t("group.universalSkills");
+			case ABILITY_GROUP_SWARM_SKILLS:
+				return t("group.swarmSkills");
 			default:
 				return resolveCategoryLabel(group.category, group.categoryI18n, i18n.language);
 		}
@@ -198,6 +216,10 @@ export function AbilitiesPageView({ model }: AbilitiesPageViewProps): JSX.Elemen
 										model.setScope("mine");
 										model.startAddManualMcp();
 									}}
+									onCreateSwarmSkill={() => {
+										model.setScope("mine");
+										createSwarmSkill();
+									}}
 								/>
 							</div>
 						</div>
@@ -254,12 +276,26 @@ export function AbilitiesPageView({ model }: AbilitiesPageViewProps): JSX.Elemen
 															{UNIVERSAL_SKILLS_DIRECTORY}
 														</span>
 													)}
+													{group.category === ABILITY_GROUP_SWARM_SKILLS && (
+														<Button variant="ghost" size="xs" className="ml-auto" onClick={createSwarmSkill}>
+															<span className="icon-[solar--add-circle-linear] h-3 w-3" />
+															{t("swarm.create")}
+														</Button>
+													)}
 												</div>
 											)}
 											<div className="grid grid-cols-1 gap-x-3 gap-y-0.5 min-[800px]:grid-cols-2">
-												{group.items.map((item) => (
-													<AbilityCard key={item.id} item={item} actions={cardActions} />
-												))}
+												{group.items.map((item) =>
+													group.category === ABILITY_GROUP_SWARM_SKILLS && item.type === "skill" ? (
+														<SwarmSkillCard
+															key={item.id}
+															item={item}
+															onOpen={() => setSwarmStage({ kind: "open", name: item.slug, builtin: item.isBuiltin })}
+														/>
+													) : (
+														<AbilityCard key={item.id} item={item} actions={cardActions} />
+													),
+												)}
 											</div>
 										</section>
 									))}
@@ -294,6 +330,18 @@ export function AbilitiesPageView({ model }: AbilitiesPageViewProps): JSX.Elemen
 					onClose={() => setSourcesDialogOpen(false)}
 				/>
 			)}
+			{swarmStage ? (
+				<SwarmSkillStage
+					key={swarmStage.kind === "open" ? `open:${swarmStage.name}` : `create:${swarmStage.draft.name}`}
+					target={swarmStage}
+					onCopy={(draft) => setSwarmStage({ kind: "create", draft })}
+					onDelete={(name) => {
+						const item = model.allItems.find((candidate) => isUserSwarmSkill(candidate) && candidate.slug === name);
+						if (item) model.uninstall(item);
+					}}
+					onClose={() => setSwarmStage(null)}
+				/>
+			) : null}
 			<CapabilitiesTour />
 		</div>
 	);

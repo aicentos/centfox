@@ -62,6 +62,8 @@ export interface LocalAbilityState {
 	ledger: AbilityLedger;
 	skillManifest: Record<string, InstalledSkill>;
 	localSkills: SkillInfo[];
+	/** 蜂巢技能名 → 色板序号（含本地清单里用户自建的）。 */
+	swarmSkillColors?: Readonly<Record<string, number>>;
 	plugins: InstalledPlugin[];
 	mcpConfig: McpConfigData | null;
 	oauthAuthByName: Record<string, boolean>;
@@ -130,6 +132,10 @@ function terms(...values: Array<string | undefined | string[]>): string[] {
  */
 export function buildSkillAbilities(market: MarketAbility[], state: LocalAbilityState): SkillAbility[] {
 	const { ledger, skillManifest, localSkills, busyIds } = state;
+	const swarmOf = (name: string): { swarm?: { color: number } } => {
+		const color = state.swarmSkillColors?.[name];
+		return color === undefined ? {} : { swarm: { color } };
+	};
 	const items: SkillAbility[] = [];
 	const seen = new Set<string>();
 	/** 已由市场行 / 本地清单认领的 `type:name`：listSkills 会把它们再列一遍，不能重复建条目。 */
@@ -217,6 +223,7 @@ export function buildSkillAbilities(market: MarketAbility[], state: LocalAbility
 			origin: ledgerEntry?.origin?.kind === "github-marketplace" ? ledgerEntry.origin : undefined,
 			searchTerms: terms(name, local.alias),
 			skillProvenance: { kind: "native", scope: local.source },
+			...swarmOf(name),
 		});
 	}
 
@@ -265,6 +272,7 @@ export function buildSkillAbilities(market: MarketAbility[], state: LocalAbility
 						? { kind: "builtin", providerId: CAPABILITY_PUBLISHERS.CENTFOX }
 						: { kind: "native", scope: skill.source }),
 			searchTerms: terms(skill.name, getSkillDisplayName(skill), getSkillDisplayDescription(skill)),
+			...(skill.swarm ? { swarm: { color: skill.swarm.color } } : {}),
 		});
 	}
 
