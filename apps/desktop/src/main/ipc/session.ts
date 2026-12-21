@@ -77,8 +77,9 @@ import { getDesktopPlanReviewBroker } from "../conversations/plan-review-broker.
 import { parsePromptRequest } from "../conversations/prompt-request-schema.js";
 import type { DesktopCodingAgentSessionConfig } from "../conversations/resolve-session-config.js";
 import { getDesktopSandboxAuthorizationBroker } from "../conversations/sandbox-authorization-broker.js";
-import { openSessionHistoryViewer, type SessionHistoryViewer } from "../conversations/session-history-viewer.js";
+import { SandboxGrantPendingRegistry } from "../conversations/sandbox-grant-pending.js";
 import { forgetInteractiveSessionOwned, markInteractiveSessionOwned } from "../conversations/session-activity.js";
+import { openSessionHistoryViewer, type SessionHistoryViewer } from "../conversations/session-history-viewer.js";
 import { isConversationSubCwd, readSessionCwdFromHeader } from "../conversations/session-paths.js";
 import { listRuntimeSessionProjects, listSessionHistory } from "../conversations/session-query-service.js";
 import { slimSessionEventForIpc } from "../conversations/slim-session-event-for-ipc.js";
@@ -260,6 +261,8 @@ const CHANNELS = {
 	MCP_APP_RELEASE: "centfox:session:mcp-app-release",
 	SANDBOX_GRANT_REQUEST: "centfox:session:sandbox-grant-request",
 	SANDBOX_GRANT_RESPONSE: "centfox:session:sandbox-grant-response",
+	SANDBOX_GRANT_LIST_PENDING: "centfox:session:sandbox-grant-list-pending",
+	SANDBOX_GRANT_RESOLVED: "centfox:session:sandbox-grant-resolved",
 	SANDBOX_GRANTS_LIST: "centfox:session:sandbox-grants-list",
 	SANDBOX_GRANTS_REVOKE: "centfox:session:sandbox-grants-revoke",
 	SANDBOX_GRANTS_REVOKE_ALL: "centfox:session:sandbox-grants-revoke-all",
@@ -566,7 +569,7 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 	const subscriptionMap = new Map<string, () => void>();
 	const questionMap = new Map<string, (result: CodingAgentQuestionResult) => void>();
 	const mcpElicitationMap = new Map<string, (result: DesktopMcpElicitationResponse) => void>();
-	const sandboxGrantMap = new Map<string, (decision: CodingAgentSandboxAuthorizationDecision) => void>();
+	const sandboxGrants = new SandboxGrantPendingRegistry();
 	const pluginToolMap = new Map<string, (result: unknown) => void>();
 	const pluginToolRendererHost = new PluginToolRendererHostLifecycle({
 		// 插件工具干活期间主窗口不节流，窗口在后台（切到别的应用、最小化）也照常推进。
@@ -777,11 +780,24 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 		if (webContents.isDestroyed()) return Promise.resolve("deny");
 		return new Promise<CodingAgentSandboxAuthorizationDecision>((resolve) => {
 			const waitingKey = `sandbox:${request.requestId}`;
+			let settled = false;
 			const finish = (decision: CodingAgentSandboxAuthorizationDecision): void => {
-				sandboxGrantMap.delete(request.requestId);
+				if (settled) return;
+				settled = true;
+				sandboxGrants.remove(request.requestId);
 				if (signal) signal.removeEventListener("abort", onAbort);
 				petPresentationController.endWaiting(request.sessionId, waitingKey);
 				resolve(decision);
+				if (!webContents.isDestroyed()) {
+					try {
+						webContents.send(CHANNELS.SANDBOX_GRANT_RESOLVED, {
+							requestId: request.requestId,
+							sessionId: request.sessionId,
+						});
+					} catch {
+						// Renderer may be between reloads; the pending snapshot recovers the real state.
+					}
+				}
 			};
 			const onAbort = (): void => finish("deny");
 			if (signal?.aborted) {
@@ -1645,13 +1661,12 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 		return mcpAppRegistry.release(id);
 	});
 
+	ipcMain.handle(CHANNELS.SANDBOX_GRANT_LIST_PENDING, () => sandboxGrants.listRequests());
 	ipcMain.handle(CHANNELS.SANDBOX_GRANT_RESPONSE, (_event, requestId: unknown, decision: unknown) => {
 		assertNonEmptyString(requestId, "requestId");
-		const resolve = sandboxGrantMap.get(requestId);
-		if (!resolve) return;
 		const value: CodingAgentSandboxAuthorizationDecision =
 			decision === "allow_once" || decision === "allow_session" ? decision : "deny";
-		resolve(value);
+		sandboxGrants.settle(requestId, value);
 	});
 
 	ipcMain.handle(CHANNELS.PLUGIN_TOOL_RESPONSE, (_event, requestId: unknown, result: unknown) => {
@@ -1943,10 +1958,7 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 		planReviewBroker.cancelAll();
 		for (const resolve of mcpElicitationMap.values()) resolve({ action: "cancel" });
 		mcpElicitationMap.clear();
-		for (const resolve of sandboxGrantMap.values()) {
-			resolve("deny");
-		}
-		sandboxGrantMap.clear();
+		sandboxGrants.cancelAll("deny");
 		for (const resolve of pluginToolMap.values()) {
 			resolve({ error: "Plugin host renderer is unavailable" });
 		}
@@ -2054,10 +2066,7 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 			planReviewBroker.cancelAll();
 			for (const resolve of mcpElicitationMap.values()) resolve({ action: "cancel" });
 			mcpElicitationMap.clear();
-			for (const resolve of sandboxGrantMap.values()) {
-				resolve("deny");
-			}
-			sandboxGrantMap.clear();
+			sandboxGrants.cancelAll("deny");
 			for (const resolve of pluginToolMap.values()) {
 				resolve({ error: "Plugin host renderer disposed" });
 			}
