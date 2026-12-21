@@ -1,4 +1,8 @@
-import { formatToolArgumentValidationIssues, ToolArgumentsValidationError, validateToolArguments } from "@centfox/ai";
+import {
+	createToolArgumentValidator,
+	formatToolArgumentValidationIssues,
+	ToolArgumentsValidationError,
+} from "@centfox/ai";
 import type {
 	ModelCallFrameCompositionContext,
 	RuntimeSnapshotAcquireContext,
@@ -185,14 +189,16 @@ function applyProjection(
 	const projected = applyModelSurfacePatch(tool, result.patch);
 	if (!result.mapInput) return projected;
 	const mapInput = result.mapInput;
+	const validateProjectedInput = bindProjectedInputValidator(projected.inputSchema, tool.name, projectorId);
+	const validateMappedInput = tool.validateInput
+		? tool.validateInput
+		: bindProjectedInputValidator(tool.inputSchema, tool.name, projectorId);
 	return {
 		...projected,
 		validateInput(input) {
-			const projectedInput = validateAndDecodeInput(projected.inputSchema, input, tool.name, projectorId);
+			const projectedInput = validateProjectedInput(input);
 			const mappedInput = assertObjectInput(mapInput(projectedInput), tool.name, projectorId);
-			return tool.validateInput
-				? tool.validateInput(mappedInput)
-				: validateAndDecodeInput(tool.inputSchema, mappedInput, tool.name, projectorId);
+			return validateMappedInput(mappedInput);
 		},
 	};
 }
@@ -213,32 +219,30 @@ function applyModelSurfacePatch(
 	};
 }
 
-function validateAndDecodeInput(
+function bindProjectedInputValidator(
 	schema: Readonly<Record<string, unknown>>,
-	input: Record<string, unknown>,
 	toolName: string,
 	projectorId: string,
-): Readonly<Record<string, unknown>> {
-	const runtimeSchema = Type.Unsafe<Record<string, unknown>>({ ...schema });
-	try {
-		const validated: unknown = validateToolArguments(
-			{ name: toolName, description: projectorId, parameters: runtimeSchema },
-			{
+): (input: Record<string, unknown>) => Readonly<Record<string, unknown>> {
+	const validateArguments = createToolArgumentValidator(schema);
+	return (input) => {
+		try {
+			const validated: unknown = validateArguments({
 				type: "toolCall",
 				id: `projection:${projectorId}`,
 				name: toolName,
 				arguments: input,
-			},
-		);
-		return assertObjectInput(validated, toolName, projectorId);
-	} catch (error) {
-		const issueSummary =
-			error instanceof ToolArgumentsValidationError ? `: ${formatToolArgumentValidationIssues(error.issues)}` : "";
-		// 模型只看得到工具名与哪个字段不合法：projection id 属于内部实现，留在 cause 里供排查。
-		throw new Error(`Validation failed for tool "${toolName}"${issueSummary}`, {
-			cause: error,
-		});
-	}
+			});
+			return assertObjectInput(validated, toolName, projectorId);
+		} catch (error) {
+			const issueSummary =
+				error instanceof ToolArgumentsValidationError
+					? `: ${formatToolArgumentValidationIssues(error.issues)}`
+					: "";
+			// 模型只看得到工具名与哪个字段不合法：projection id 属于内部实现，留在 cause 里供排查。
+			throw new Error(`Validation failed for tool "${toolName}"${issueSummary}`, { cause: error });
+		}
+	};
 }
 
 function assertObjectInput(input: unknown, toolName: string, projectorId: string): Readonly<Record<string, unknown>> {

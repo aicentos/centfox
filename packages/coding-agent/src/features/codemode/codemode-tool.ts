@@ -1,5 +1,5 @@
 import type { AgentMessage } from "@centfox/agent-core";
-import { type ImageContent, type TextContent, validateToolArguments } from "@centfox/ai";
+import { createToolArgumentValidator, type ImageContent, type TextContent } from "@centfox/ai";
 import type {
 	RuntimeToolDefinition,
 	RuntimeToolExecutionRequest,
@@ -207,6 +207,7 @@ function createNestedTool(
 	calls: CodemodeCallRecord[],
 	keepText: TextKeeper,
 ): CodemodeTool {
+	const validateNested = createNestedInputValidator(tool);
 	return {
 		name: tool.name,
 		description: tool.description,
@@ -250,7 +251,7 @@ function createNestedTool(
 					sessionId: parent.sessionId,
 					turnId: parent.turnId,
 					toolCallId: `${parent.toolCallId}#${index + 1}`,
-					input: validateNestedInput(tool, args),
+					input: validateNested(args),
 					messages: parent.messages,
 					signal,
 					throwIfSuperseded: parent.throwIfSuperseded,
@@ -299,16 +300,29 @@ function createTextKeeper(): TextKeeper {
 	};
 }
 
-function validateNestedInput(tool: RuntimeToolDefinition, args: unknown): Readonly<Record<string, unknown>> {
+function createNestedInputValidator(tool: RuntimeToolDefinition): (args: unknown) => Readonly<Record<string, unknown>> {
+	const validateInput = tool.validateInput;
+	if (validateInput) {
+		return (args) => validateInput(requireObjectArgument(tool.name, args));
+	}
+	const validateArguments = createToolArgumentValidator(tool.inputSchema);
+	return (args) => {
+		const input = requireObjectArgument(tool.name, args);
+		return validateArguments({
+			type: "toolCall",
+			id: "codemode-validation",
+			name: tool.name,
+			arguments: input,
+		});
+	};
+}
+
+function requireObjectArgument(toolName: string, args: unknown): Record<string, unknown> {
 	const input = args ?? {};
 	if (typeof input !== "object" || Array.isArray(input)) {
-		throw new Error(`Tool "${tool.name}" takes an object as its argument.`);
+		throw new Error(`Tool "${toolName}" takes an object as its argument.`);
 	}
-	if (tool.validateInput) return tool.validateInput(input as Record<string, unknown>);
-	return validateToolArguments(
-		{ name: tool.name, description: tool.description, parameters: Type.Unsafe({ ...tool.inputSchema }) },
-		{ type: "toolCall", id: "codemode-validation", name: tool.name, arguments: input as Record<string, unknown> },
-	);
+	return input as Record<string, unknown>;
 }
 
 function estimateContentTokens(content: readonly (TextContent | ImageContent)[]): number {
