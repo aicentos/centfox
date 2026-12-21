@@ -1,4 +1,5 @@
 import type {
+	SandboxPathPermissionRequest,
 	SandboxPermissionRequest,
 	SandboxSessionGrantEntry,
 	SandboxShellGrant,
@@ -15,6 +16,7 @@ import {
 	findSessionGrant,
 	findSessionReadRoot,
 	isDeniedSandboxPath,
+	resolveSandboxCommandProgram,
 	runWithSandboxShellGrant,
 } from "./sandbox-permissions.js";
 import { type NodeWorkspacePathAccess, resolveNodeWorkspacePathAccess } from "./workspace-path-access.js";
@@ -33,9 +35,17 @@ export interface NodeSandboxHostOptions {
 export interface NodeSandboxHost {
 	readonly platform: NodeSandboxPlatform;
 	readonly commandOperations: ForegroundCommandOperations;
+	/**
+	 * 默认沙箱是否断网。macOS 与 Windows 断网；Linux 的 bubblewrap 不拆网络命名空间
+	 * （沙箱内的 `centfox action` 要连宿主 127.0.0.1，ADR-0223），network 提权在 Linux 上无需审批。
+	 */
+	readonly restrictsNetwork: boolean;
 	resolveWorkspacePathAccess(requestedPath: string, workspaceCwd: string): Promise<NodeWorkspacePathAccess>;
 	assertPathNotDenied(targetPath: string, toolName: string): void;
-	collectShellWritePermissionRequests(command: string, cwd: string): SandboxPermissionRequest[];
+	assertSearchRootNotDenied(rootPath: string, toolName: string): void;
+	collectShellWritePermissionRequests(command: string, cwd: string): SandboxPathPermissionRequest[];
+	/** unsandboxed 会话级授权认的程序；命令不是单个简单命令时为 undefined。 */
+	resolveCommandProgram(command: string): string | undefined;
 	isDeniedPath(targetPath: string): boolean;
 	findSessionGrant(sessionId: string, request: SandboxPermissionRequest): SandboxSessionGrantEntry | undefined;
 	/** read 越过 cwd 时，目标是否落在本会话额外可读的根目录里（如同空间兄弟项目）。 */
@@ -51,9 +61,11 @@ export function createNodeSandboxHost(options: NodeSandboxHostOptions = {}): Nod
 	return {
 		platform,
 		commandOperations,
+		restrictsNetwork: platform !== "linux",
 		resolveWorkspacePathAccess: resolveNodeWorkspacePathAccess,
 		assertPathNotDenied: assertSandboxPathNotDenied,
 		collectShellWritePermissionRequests,
+		resolveCommandProgram: resolveSandboxCommandProgram,
 		isDeniedPath: isDeniedSandboxPath,
 		findSessionGrant,
 		findSessionReadRoot,

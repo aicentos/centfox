@@ -1,5 +1,6 @@
 import type { RuntimeConfigurationSnapshotSource } from "@centfox/runtime-core/configuration";
 import type {
+	SandboxPathPermissionRequest,
 	SandboxPermissionRequest,
 	SandboxSessionGrantEntry,
 	SandboxShellGrant,
@@ -20,7 +21,13 @@ export interface CodingAgentSandboxHostServices {
 		workspaceCwd: string,
 	): Promise<CodingAgentSandboxWorkspacePathAccess>;
 	assertPathNotDenied(targetPath: string, toolName: string): void;
-	collectShellWritePermissionRequests(command: string, cwd: string): SandboxPermissionRequest[];
+	/** 递归搜索的根覆盖了敏感目录时拒绝：搜索会进入它，与直接访问它等价。 */
+	assertSearchRootNotDenied(rootPath: string, toolName: string): void;
+	collectShellWritePermissionRequests(command: string, cwd: string): SandboxPathPermissionRequest[];
+	/** 默认沙箱是否断网；不断网的平台上 network 提权无需审批。 */
+	readonly restrictsNetwork: boolean;
+	/** unsandboxed 会话级授权认的程序；命令不是单个简单命令时为 undefined。 */
+	resolveCommandProgram(command: string): string | undefined;
 	isDeniedPath(targetPath: string): boolean;
 	findSessionGrant(sessionId: string, request: SandboxPermissionRequest): SandboxSessionGrantEntry | undefined;
 	addSessionGrant(sessionId: string, request: SandboxPermissionRequest): SandboxSessionGrantEntry;
