@@ -59,7 +59,6 @@ import { loadCentfoxCredentials } from "@centfox/runtime-node/mcp";
 import { setSandboxSessionReadRootResolver } from "@centfox/runtime-node/sandbox";
 import { getModePrompt } from "../agent-modes/index.js";
 import { createDesktopAgentObservability } from "../agent-observability/composition.js";
-import { agentProfileStore } from "../agent-profiles/agent-profile-store.js";
 import { monitorSwarmWorkerSession } from "../app-monitor/app-monitor-service.js";
 import { getBrowserAutomationService } from "../browser-automation/index.js";
 import {
@@ -259,7 +258,6 @@ export function createDesktopRuntimeComposition(): DesktopRuntimeComposition {
 					workingCopies: getDesktopWorkingCopies(),
 					reportWorkerSession: monitorSwarmWorkerSession,
 					browserProfileLeases: () => getBrowserAutomationService().profileLeases,
-					resolveAgentProfile: (agentProfileId) => agentProfileStore.resolve(agentProfileId),
 				}),
 				createPluginRuntime: () => getDesktopCodingAgentPluginRuntimeSource(),
 				// 工作模式注册表归 desktop 所有（修订）：coding-agent 只保留 core.mode
