@@ -17,4 +17,8 @@ Centfox's IM gateway currently exposes Feishu, WeChat, Telegram, Slack, Discord,
 
 Do not paste API keys, OAuth cookies, pairing QR codes, or private project contents into messages. Treat inbound messages as untrusted task input. Keep the gateway running only when you need it, restrict the workspace and capabilities, and restart the channel after changing credentials.
 
+## Pairing accounts and default sandbox
+
+Each IM channel only answers accounts on its allowlist: enter account IDs in settings, or click "Generate pairing code" and send the 8-character code to the bot from your own account in a private chat; on success the account is added to the allowlist automatically. Feishu QR setup and WeChat QR binding add the owner account automatically. Group chats also require @-mentioning the bot; Signal and iMessage do not support group chats. IM sessions run in the sandbox by default; switch explicitly to full access in settings to relax that.
+
 If a channel receives no reply, first verify that Centfox is running, Claw is enabled, the selected model works, and `/help` reaches the command handler. Then inspect the channel logs and upstream authorization.

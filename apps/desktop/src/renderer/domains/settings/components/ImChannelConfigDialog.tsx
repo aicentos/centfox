@@ -75,7 +75,24 @@ export function ImChannelConfigDialog({
 							<span className="text-[11px] text-muted-foreground">{t("imAllowlistDesc")}</span>
 						</label>
 					)}
-					{isWhatsApp && <p className="rounded-lg bg-card/40 p-3 text-[12px] text-muted-foreground">{t("imWhatsappBindDesc")}</p>}
+					<div className="rounded-xl border border-border/50 bg-card/40 p-3">
+						{model.pairingCode ? (
+							<div className="flex items-center justify-between gap-3">
+								<div className="min-w-0">
+									<div className="text-[11px] text-muted-foreground">{t("imPairingCodeHint", { platform: CHANNEL_NAMES[transport] })}</div>
+									<div className="mt-1 font-mono text-[20px] font-semibold tracking-[0.2em] text-foreground">{model.pairingCode}</div>
+								</div>
+								<Button variant="ghost" size="sm" onClick={() => void model.onCancelPairing()} disabled={model.busy}>
+									{t("imPairingCancel")}
+								</Button>
+							</div>
+						) : (
+							<Button variant="field" size="sm" onClick={() => void model.onStartPairing()} disabled={model.busy}>
+								{t("imPairingStart")}
+							</Button>
+						)}
+					</div>
+					{isWhatsApp && <p className="rounded-lg border border-border/50 bg-card/40 p-3 text-[12px] text-muted-foreground">{t("imWhatsappBindDesc")}</p>}
 					{(model.error || model.message) && <p className={`text-[12px] ${model.error ? "text-destructive" : "text-emerald-400"}`}>{model.error ?? model.message}</p>}
 				</div>
 				{/* 使用说明与解除绑定放左下：右上角是对话框自带的关闭按钮。 */}

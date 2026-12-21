@@ -38,6 +38,8 @@ const IM_CHANNELS = {
 	FEISHU_BIND_EVENT: "centfox:im:feishu:bind-event",
 	CLEAR_CHANNEL: "centfox:im:clear-channel",
 	CLEAR_AUTOMATION_DELIVERY_CHAT: "centfox:im:clear-automation-delivery-chat",
+	ACCESS_START_PAIRING: "centfox:im:access:start-pairing",
+	ACCESS_CANCEL_PAIRING: "centfox:im:access:cancel-pairing",
 	SESSION_CHANGED: "centfox:im:session-changed",
 } as const;
 
@@ -99,6 +101,8 @@ export function createImApi(ipc: IpcRenderer): Pick<DesktopApi, "im"> {
 			detectLegacy: () => ipc.invoke(IM_CHANNELS.DETECT_LEGACY),
 			importLegacy: (detection) => ipc.invoke(IM_CHANNELS.IMPORT_LEGACY, detection),
 			onSessionChanged: (handler) => onIpcVoidEvent(ipc, IM_CHANNELS.SESSION_CHANGED, handler),
+			startAccessPairing: () => ipc.invoke(IM_CHANNELS.ACCESS_START_PAIRING),
+			cancelAccessPairing: () => ipc.invoke(IM_CHANNELS.ACCESS_CANCEL_PAIRING),
 			wechat: {
 				startBind: () => ipc.invoke(IM_CHANNELS.WECHAT_START_BIND),
 				logout: () => ipc.invoke(IM_CHANNELS.WECHAT_LOGOUT),
