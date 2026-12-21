@@ -79,6 +79,7 @@ import { parsePromptRequest } from "../conversations/prompt-request-schema.js";
 import type { DesktopCodingAgentSessionConfig } from "../conversations/resolve-session-config.js";
 import { getDesktopSandboxAuthorizationBroker } from "../conversations/sandbox-authorization-broker.js";
 import { openSessionHistoryViewer, type SessionHistoryViewer } from "../conversations/session-history-viewer.js";
+import { forgetInteractiveSessionOwned, markInteractiveSessionOwned } from "../conversations/session-activity.js";
 import { isConversationSubCwd, readSessionCwdFromHeader } from "../conversations/session-paths.js";
 import { listRuntimeSessionProjects, listSessionHistory } from "../conversations/session-query-service.js";
 import { slimSessionEventForIpc } from "../conversations/slim-session-event-for-ipc.js";
@@ -490,7 +491,7 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 					const cwd = sessionId ? sessionCwdMap.get(sessionId) : undefined;
 					broadcastRunningChanged({ sessionPath, running, sessionId, reason, ...(cwd ? { cwd } : {}) });
 					if (!sessionId || !interactiveResidency.has(sessionId)) return;
-					interactiveResidency.touch(sessionId);
+					touchInteractiveSession(sessionId);
 					if (!running) scheduleIdleInteractiveSessionReconcile();
 				});
 			}
@@ -584,6 +585,10 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 	/** Track turn start time per session for duration calculation */
 	const turnStartMap = new Map<string, number>();
 	const interactiveResidency = new InteractiveSessionResidencyTracker();
+	const touchInteractiveSession = (sessionId: string): void => {
+		interactiveResidency.touch(sessionId);
+		markInteractiveSessionOwned(sessionId);
+	};
 	/**
 	 * 交互式 session 的常驻通知订阅（独立于渲染端视图订阅，不随
 	 * 切换 session 销毁）。只有经本 IPC CHANNELS.CREATE 创建的 session 才会挂，
@@ -622,6 +627,7 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 
 	const forgetInteractiveSession = (sessionId: string): void => {
 		interactiveResidency.forget(sessionId);
+		forgetInteractiveSessionOwned(sessionId);
 		sessionCwdMap.delete(sessionId);
 		debugSeqMap.delete(sessionId);
 		turnStartMap.delete(sessionId);
@@ -1113,7 +1119,7 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 			const traceContext = parseSessionTraceContext(rawTraceContext);
 			const result = await getConversationService().createSession(config, kind, "interactive", traceContext);
 			const effectiveCwd = result.cwd;
-			interactiveResidency.touch(result.sessionId);
+			touchInteractiveSession(result.sessionId);
 			if (effectiveCwd) {
 				sessionCwdMap.set(result.sessionId, effectiveCwd);
 			}
@@ -1155,7 +1161,7 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 
 	ipcMain.handle(CHANNELS.PROMPT, async (_event, sessionId: unknown, request: unknown, rawTraceContext: unknown) => {
 		assertNonEmptyString(sessionId, "sessionId");
-		interactiveResidency.touch(sessionId);
+		touchInteractiveSession(sessionId);
 		const traceContext = parseSessionTraceContext(rawTraceContext);
 		const req = parsePromptRequest(request);
 		sessionLog.info(
