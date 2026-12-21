@@ -112,7 +112,10 @@ describe("Runtime Host capabilities contract", { timeout: INTEGRATION_TEST_TIMEO
 				return new RecordedAssistantStream(response);
 			},
 		});
-		const runtime = new RuntimeHost({ sessionBackend: composition.runtimeHostBackend });
+		const runtime = new RuntimeHost({
+			sessionBackend: composition.runtimeHostBackend,
+			getDefaultExecutionMode: () => "full-access",
+		});
 		registerDisposal(runtime, composition);
 
 		const created = await runtime.createSession(
@@ -190,7 +193,10 @@ describe("Runtime Host capabilities contract", { timeout: INTEGRATION_TEST_TIMEO
 				return new RecordedAssistantStream(response);
 			},
 		});
-		const runtime = new RuntimeHost({ sessionBackend: composition.runtimeHostBackend });
+		const runtime = new RuntimeHost({
+			sessionBackend: composition.runtimeHostBackend,
+			getDefaultExecutionMode: () => "full-access",
+		});
 		const questionHandler = vi.fn(async () => ({
 			cancelled: false,
 			answers: [{ question: "Which implementation should be used?", answers: ["A"] }],

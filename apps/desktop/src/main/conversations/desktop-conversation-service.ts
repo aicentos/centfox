@@ -1,6 +1,7 @@
 import { stat } from "node:fs/promises";
 import { extname, isAbsolute, resolve } from "node:path";
 import { codingAgentSessionShardPath } from "@centfox/coding-agent/bootstrap";
+import { CodingAgentSandboxUnavailableError } from "@centfox/coding-agent/host-services";
 import {
 	CODING_AGENT_BRANCH_NAME_GENERATE,
 	CODING_AGENT_SESSION_TITLE_GENERATE,
@@ -26,7 +27,7 @@ import { monitorRuntimeSession } from "../app-monitor/app-monitor-service.js";
 import { allowProjectRoot, readDesktopConfig } from "../ipc/fs.js";
 import { getAppLogger } from "../logger.js";
 import { getSharedRuntime } from "../runtime.js";
-import { assertSandboxAvailableForMode } from "../sandbox/capability.js";
+import { assertSandboxAvailableForMode, SandboxUnavailableError } from "../sandbox/capability.js";
 import { nameWorktreeBranchFromPrompt } from "../worktrees/worktree-service.js";
 import { worktreeSessionCwdsOf } from "../worktrees/worktree-state.js";
 import { emitConversationListChanged } from "./conversation-list-events.js";
@@ -64,7 +65,8 @@ export type DesktopConversationErrorCode =
 	| "TURN_ABORTED"
 	| "TURN_FAILED"
 	/** 新建会话时指定的 Agent 已不存在（列表过期或并发删除）；恢复既有会话不会报这个，见 createSession。 */
-	| "AGENT_PROFILE_UNAVAILABLE";
+	| "AGENT_PROFILE_UNAVAILABLE"
+	| "SANDBOX_UNAVAILABLE";
 
 /** 兜底标题：首条用户文本压成单行、截到 30 字符，与语言无关。 */
 function fallbackSessionTitle(text: string): string {
@@ -224,9 +226,20 @@ export class DesktopConversationService {
 			// 桌面配置读一次就够：沙箱检查要用默认执行模式，随后的配置解析也要用它。
 			// 每次都读要走「读文件 + 迁移 + 读 SSH 主机 + 解析」并且串行排队，重复读只会拖慢创建。
 			const desktopConfig = await trace.measure("read-desktop-config", () => readDesktopConfig());
-			await trace.measure("sandbox-check", () =>
-				assertSandboxAvailableForMode(config?.executionMode, async () => desktopConfig.defaultExecutionMode),
-			);
+			try {
+				await trace.measure("sandbox-check", () =>
+					assertSandboxAvailableForMode(config?.executionMode, async () => desktopConfig.defaultExecutionMode),
+				);
+			} catch (error) {
+				if (error instanceof SandboxUnavailableError) {
+					throw new DesktopConversationError("SANDBOX_UNAVAILABLE", error.message, {
+						platform: error.capability.platform,
+						reason: error.capability.reason ?? "unknown_error",
+						backend: error.capability.backend,
+					});
+				}
+				throw error;
+			}
 			// 绑定的 Agent：新建取渲染层传入的身份，恢复取会话目录旁挂的记录。
 			// 能力白名单在这里由主进程查表折算，渲染层始终只经手身份。
 			const agentProfile = await trace.measure("resolve-agent-profile", () => this.resolveBoundAgentProfile(config));
@@ -247,7 +260,19 @@ export class DesktopConversationService {
 					desktopConfig,
 				),
 			);
-			const result = await trace.measure("runtime-create", () => this.runtime.createSession(resolvedConfig.config));
+			let result: { sessionId: string };
+			try {
+				result = await trace.measure("runtime-create", () => this.runtime.createSession(resolvedConfig.config));
+			} catch (error) {
+				if (error instanceof CodingAgentSandboxUnavailableError) {
+					throw new DesktopConversationError("SANDBOX_UNAVAILABLE", error.message, {
+						platform: error.platform,
+						reason: error.reason,
+						backend: null,
+					});
+				}
+				throw error;
+			}
 			const sessionPath = this.runtime.getSessionPath(result.sessionId);
 			if (!sessionPath) {
 				throw new DesktopConversationError("TURN_FAILED", "Runtime did not expose the created session path.");

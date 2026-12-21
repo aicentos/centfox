@@ -3373,5 +3373,11 @@
 	"imPairingCancel": "Cancel",
 	"imPairingCodeHint": "Send this code in a private chat to the {{platform}} bot from your own account.",
 	"imPairingStartFailed": "Could not start pairing. Make sure the channel is running.",
-	"anthropicSubscriptionTokenUnsupported": "Centfox can't use Anthropic subscription tokens (sk-ant-oat…). Create an API key in the Anthropic Console and paste it here."
+	"anthropicSubscriptionTokenUnsupported": "Centfox can't use Anthropic subscription tokens (sk-ant-oat…). Create an API key in the Anthropic Console and paste it here.",
+	"executionModeMigration": {
+		"title": "Default access for new sessions",
+		"body": "Centfox now runs tools in a sandbox by default. Your previous default was Full access — switch to the sandbox? You can change this later in Settings → General.",
+		"useSandbox": "Switch to sandbox (recommended)",
+		"keepFullAccess": "Keep full access"
+	}
 }

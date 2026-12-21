@@ -1,3 +1,4 @@
+import { LEGACY_UNRECORDED_EXECUTION_MODE } from "@/shared/execution-mode-defaults";
 import { InputBarToolbar } from "../../components/input-bar/InputBarToolbarActions";
 import { ComposerPluginActions } from "../../components/input-bar/ComposerPluginActions";
 import { TeamModelSelector } from "./TeamModelSelector";
@@ -237,7 +238,8 @@ export function TeamComposerConnector({
 	const speechInput = useSpeechInput(model.editorEnabled);
 	const interactions = useInputBarInteractionSource(model.runtimeSessionIds ?? []);
 	const executionModeModel = useExecutionModeSelectorModel({
-		mode: model.executionMode ?? "full-access",
+		// 历史团队会话文档缺 executionMode 字段时保持旧语义。
+		mode: model.executionMode ?? LEGACY_UNRECORDED_EXECUTION_MODE,
 		isStreaming,
 		onSelectMode: actions.setExecutionMode ?? (() => undefined),
 	});

@@ -682,6 +682,19 @@ export function formatLinuxSandboxUnavailableMessage(capability: LinuxSandboxCap
 	return `Linux sandbox is unavailable (${reason}).${binaryPath}${details}`;
 }
 
+export class SandboxUnavailableError extends Error {
+	readonly code = "SANDBOX_UNAVAILABLE" as const;
+
+	constructor(readonly capability: SandboxCapability) {
+		super(formatSandboxUnavailableMessage(capability));
+		this.name = "SandboxUnavailableError";
+	}
+}
+
+export function toSandboxUnavailableError(capability: SandboxCapability): SandboxUnavailableError {
+	return new SandboxUnavailableError(capability);
+}
+
 export async function assertSandboxAvailableForMode(
 	requestedMode: SessionExecutionMode | undefined,
 	resolveDefaultMode: () => Promise<SessionExecutionMode>,
@@ -692,7 +705,7 @@ export async function assertSandboxAvailableForMode(
 		await initializeSandboxCapability();
 	}
 	if (sandboxCapability.status === "available") return;
-	throw new Error(formatSandboxUnavailableMessage(sandboxCapability));
+	throw toSandboxUnavailableError(sandboxCapability);
 }
 
 export async function assertLinuxSandboxAvailableForMode(

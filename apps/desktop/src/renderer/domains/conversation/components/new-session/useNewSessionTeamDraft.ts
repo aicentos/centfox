@@ -25,6 +25,7 @@ import {
 import { useAtomValue, useStore } from "jotai";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
+import { DESKTOP_DEFAULT_EXECUTION_MODE } from "@/shared/execution-mode-defaults";
 import { stageTeamSessionHandoff } from "../../connectors/team/team-session-handoff";
 import {
 	resolveTeamMembers,
@@ -76,7 +77,18 @@ export function useNewSessionTeamDraft({
 	const document = useLocalizedAgentTeamDocument(loadedDocument);
 	const memberMentionsByTeamRef = useRef<Readonly<Record<string, TeamDraftMemberMentions>>>({});
 	const [, refreshMemberMentions] = useReducer((revision: number) => revision + 1, 0);
-	const [executionMode, setExecutionMode] = useState<SessionExecutionMode>("full-access");
+	const [executionMode, setExecutionMode] = useState<SessionExecutionMode>(DESKTOP_DEFAULT_EXECUTION_MODE);
+	useEffect(() => {
+		let cancelled = false;
+		void window.centfox.config.get().then((config) => {
+			if (!cancelled) {
+				setExecutionMode(config.defaultExecutionMode ?? DESKTOP_DEFAULT_EXECUTION_MODE);
+			}
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, []);
 	const [modelSelection, setModelSelection] = useState<{
 		readonly modelKey: string | null;
 		readonly reasoning?: string;

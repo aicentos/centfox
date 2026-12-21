@@ -183,6 +183,7 @@ func runStart(args []string) int {
 		Bin:              cfg.HostClient.CodingAgentBin,
 		HandshakeTimeout: cfg.HostClient.HandshakeTimeout,
 		CloseTimeout:     cfg.HostClient.CloseTimeout,
+		ExecutionMode:    cfg.HostClient.ExecutionMode,
 		// Standalone `start` mode is also wechat-aware: same im_send_attachment
 		// pipeline applies. Cheap to always enable.
 		EnableHostBridge: true,

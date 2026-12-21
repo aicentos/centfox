@@ -30,11 +30,13 @@ import {
 } from "@centfox/coding-agent/runtime";
 import { buildDefaultHookConfigLayers } from "@centfox/ecosystem-adapter";
 import {
+	DEFAULT_SESSION_EXECUTION_MODE,
 	InitializationRollbackScope,
 	RuntimeActiveSessionHost,
 	RuntimeHost,
 	type RuntimeHostSession,
 	type RuntimeSessionCatalog,
+	type SessionExecutionMode,
 } from "@centfox/runtime-core";
 import { createMcpToolResultPolicy } from "@centfox/runtime-mcp";
 import { nodeModelInputImageProcessor, nodeWorkspaceFactsFileSource } from "@centfox/runtime-node/coding";
@@ -60,6 +62,12 @@ import { CliCodingAgentProcessSessionHost } from "./coding-agent-process-session
 import { createCliMcpSupervisor } from "./mcp-supervisor.js";
 
 export const CLI_RUNTIME_HOST_STARTUP_FAILURE = "CLI Runtime startup and cleanup failed";
+
+export function resolveCliExecutionMode(parsed: {
+	readonly executionMode?: SessionExecutionMode;
+}): SessionExecutionMode {
+	return parsed.executionMode ?? DEFAULT_SESSION_EXECUTION_MODE;
+}
 
 export interface CliSessionAssemblyOptions {
 	readonly bootstrap: CodingAgentBootstrap;
@@ -217,8 +225,7 @@ export async function createCliSessionAssembly(options: CliSessionAssemblyOption
 			sessionBackend: runtime.runtimeHostBackend,
 			sessionCatalog: options.sessionCatalog,
 			observationPublisher: runtime.observations.publisher(),
-			// CLI 的历史默认是直接工具执行；Desktop 才从用户设置解析默认 execution mode。
-			getDefaultExecutionMode: () => "full-access",
+			getDefaultExecutionMode: () => resolveCliExecutionMode(parsed),
 		});
 		dismissRuntimeHostRollback = rollback.defer({
 			id: "runtime-host",

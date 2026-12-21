@@ -1,5 +1,9 @@
 import type { Message } from "@centfox/ai";
-import type { InitializationRollbackTask, RuntimeResourceContext } from "@centfox/runtime-core";
+import {
+	DEFAULT_SESSION_EXECUTION_MODE,
+	type InitializationRollbackTask,
+	type RuntimeResourceContext,
+} from "@centfox/runtime-core";
 import type { RuntimeConfigurationSnapshotSource } from "@centfox/runtime-core/configuration";
 import type {
 	AgentFeatureDefinition,
@@ -258,7 +262,7 @@ export async function createCodingAgentSessionPeripheralAssembly(
 			environment: executionEnvironment,
 			enableBackgroundTasks: sessionOptions.enableBackgroundTasks,
 			backgroundNotifications: sessionOptions.backgroundNotifications,
-			initialMode: sessionOptions.executionMode,
+			initialMode: sessionOptions.executionMode ?? DEFAULT_SESSION_EXECUTION_MODE,
 			sandboxHostPath: sessionOptions.sandboxHostPath,
 			linuxBubblewrapPath: sessionOptions.linuxBubblewrapPath,
 			macosSandboxExecPath: sessionOptions.macosSandboxExecPath,

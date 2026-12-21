@@ -12,6 +12,7 @@ import type {
 import type { InputSegment } from "@shared/lib/input-tokens";
 import { atom } from "jotai";
 import { selectAtom } from "jotai/utils";
+import { DESKTOP_DEFAULT_EXECUTION_MODE } from "@/shared/execution-mode-defaults";
 import type { BrowserCapture } from "../../../shared/browser-capture";
 import type { LastActiveSession } from "./last-active-session-storage";
 import { LAST_ACTIVE_SESSION_STORAGE_KEY, readLastActiveSession } from "./last-active-session-storage";
@@ -344,9 +345,11 @@ export const isConversationBusyAtom = atom<boolean>(
 function getStoredExecutionMode(): SessionExecutionMode {
 	// 纯 Node 环境（单元测试、无 DOM 渲染）没有 localStorage，按默认模式走。
 	try {
-		return localStorage.getItem("centfox-session-execution-mode") === "sandbox" ? "sandbox" : "full-access";
+		return localStorage.getItem("centfox-session-execution-mode") === "full-access"
+			? "full-access"
+			: DESKTOP_DEFAULT_EXECUTION_MODE;
 	} catch {
-		return "full-access";
+		return DESKTOP_DEFAULT_EXECUTION_MODE;
 	}
 }
 

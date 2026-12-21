@@ -1,6 +1,7 @@
 /** Coding Agent launch arguments shared by CLI bootstrap and Extension flag discovery. */
 
 import type { ThinkingLevel } from "@centfox/agent-core";
+import type { SessionExecutionMode } from "@centfox/runtime-core";
 import {
 	CODING_AGENT_BUILT_IN_TOOL_NAMES,
 	type CodingAgentBuiltInToolName,
@@ -65,6 +66,7 @@ export interface Args {
 	 * 不传则 SDK 用 DEFAULT_SCENARIO("cli")。
 	 */
 	scenario?: ConversationScenario;
+	executionMode?: SessionExecutionMode;
 	messages: string[];
 	fileArgs: string[];
 	/** Unknown flags (potentially extension flags) - map of flag name to value */
@@ -181,6 +183,13 @@ export function parseArgs(args: string[], options: ParseCodingAgentLaunchArgumen
 			result.memoryFile = args[++i];
 		} else if (arg === "--scenario" && i + 1 < args.length) {
 			result.scenario = args[++i] as ConversationScenario;
+		} else if (arg === "--execution-mode" && i + 1 < args.length) {
+			const mode = args[++i];
+			if (mode === "sandbox" || mode === "full-access") {
+				result.executionMode = mode;
+			} else {
+				options.onWarning?.(`Invalid execution mode "${mode}". Valid values: sandbox, full-access`);
+			}
 		} else if (arg === "--offline") {
 			result.offline = true;
 		} else if (arg.startsWith("@")) {

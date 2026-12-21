@@ -1,4 +1,4 @@
-import { RetryableCleanup, RuntimeHost } from "@centfox/runtime-core";
+import { DEFAULT_SESSION_EXECUTION_MODE, RetryableCleanup, RuntimeHost } from "@centfox/runtime-core";
 import type { McpRuntimeToolView } from "@centfox/runtime-mcp";
 import type { CodingAgentPromptResourceSource } from "../../runtime-contracts/index.js";
 import type {
@@ -35,6 +35,7 @@ export function createCodingAgentChildCompositionFactory(
 		const runtimeHost = new RuntimeHost({
 			sessionBackend: childComposition.runtimeHostBackend,
 			observationPublisher: childComposition.observations.publisher(),
+			getDefaultExecutionMode: () => DEFAULT_SESSION_EXECUTION_MODE,
 		});
 		const createSession = async (
 			childOptions: Parameters<CodingAgentSubagentChildComposition["createSession"]>[0],

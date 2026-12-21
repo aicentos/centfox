@@ -38,6 +38,7 @@ import { assignWorkspaceAtom, PRIMARY_WORKSPACE_ID, workspaceStateAtom } from "@
 import { useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useTranslation } from "react-i18next";
+import { LEGACY_UNRECORDED_EXECUTION_MODE } from "@/shared/execution-mode-defaults";
 import { resolveSessionContextComposition } from "../../services/context-composition-cache";
 import { rewindForMessageEdit } from "../../services/message-edit";
 import {
@@ -1294,9 +1295,12 @@ export function useTeamChatModel(
 			activeSessionId: session?.id ?? (routeHandoff || pending ? (preferredSessionId ?? null) : null),
 			runtimeSessionIds,
 			memberRuntimeIds,
-			...(memberViewId ? { memberViewId } : {}),
+			// 历史团队会话文档缺 executionMode 字段时保持旧语义。
 			executionMode:
-				session?.executionMode ?? routeHandoff?.executionMode ?? snapshot?.display?.executionMode ?? "full-access",
+				session?.executionMode ??
+				routeHandoff?.executionMode ??
+				snapshot?.display?.executionMode ??
+				LEGACY_UNRECORDED_EXECUTION_MODE,
 			contextUsage,
 			contextUsagesByRuntime: contextUsages,
 			compactingByRuntime,

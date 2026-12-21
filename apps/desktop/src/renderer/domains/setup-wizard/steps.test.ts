@@ -24,6 +24,7 @@ describe("getSetupWizardSteps", () => {
 		expect(getSetupWizardSteps()).toEqual([
 			"languageAppearance",
 			"permissions",
+			"executionMode",
 			"login",
 			"aicentos",
 			"defaultModel",
@@ -35,6 +36,7 @@ describe("getSetupWizardSteps", () => {
 		expect(getSetupWizardSteps({ isLoggedIn: true })).toEqual([
 			"languageAppearance",
 			"permissions",
+			"executionMode",
 			"aicentos",
 			"defaultModel",
 			"firstMessage",
@@ -46,6 +48,7 @@ describe("getSetupWizardSteps", () => {
 		expect(getSetupWizardSteps()).toEqual([
 			"languageAppearance",
 			"permissions",
+			"executionMode",
 			"aicentos",
 			"defaultModel",
 			"firstMessage",
@@ -56,12 +59,13 @@ describe("getSetupWizardSteps", () => {
 		flags.mac = false;
 		expect(getSetupWizardSteps()).toEqual([
 			"languageAppearance",
+			"executionMode",
 			"login",
 			"aicentos",
 			"defaultModel",
 			"firstMessage",
 		]);
 		flags.cloud = false;
-		expect(getSetupWizardSteps()).toEqual(["languageAppearance", "aicentos", "defaultModel", "firstMessage"]);
+		expect(getSetupWizardSteps()).toEqual(["languageAppearance", "executionMode", "aicentos", "defaultModel", "firstMessage"]);
 	});
 });

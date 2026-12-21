@@ -62,6 +62,7 @@ export type {
 	CodingAgentSubagentChildRequest,
 	CodingAgentSubagentContextPolicy,
 	CodingAgentSubagentMcpPolicy,
+	CodingAgentSubagentParentExecution,
 	CodingAgentSubagentProfile,
 	CodingAgentSubagentSkillPolicy,
 	CodingAgentSubagentTodoItemsListener,

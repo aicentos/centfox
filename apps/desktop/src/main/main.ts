@@ -607,8 +607,6 @@ if (!gotSingleLock) {
 		void migrateLegacyPluginSettings(mainLog);
 
 		const initializeSandbox = async (): Promise<void> => {
-			const { defaultExecutionMode } = await readDesktopConfig();
-			if (defaultExecutionMode !== "sandbox") return;
 			const sandboxProbeStartedAt = Date.now();
 			const capability = await initializeSandboxCapability();
 			mainLog.info("sandbox startup probe", capability, { durationMs: Date.now() - sandboxProbeStartedAt });

@@ -79,7 +79,7 @@ bun run dev
 ## 可以用它做什么
 
 - **在项目与会话里工作。** 任务历史、文件、上下文、产物和执行详情放在一起，随时回到上一次的现场。
-- **用本机与外部工具。** 运行命令、读写文件、连接 MCP 服务、操作真实浏览器，敏感操作逐次征求同意。
+- **用本机与外部工具。** 新会话默认在沙盒中运行工具；运行命令、读写文件、连接 MCP 服务、操作真实浏览器，越出项目的操作逐次征求同意。
 - **处理专业产物。** 预览和编辑源码、PDF、Office 文件、表格、图片、音视频、SVG，以及在设计画布上生成可运行的界面。
 - **放大已经跑通的流程。** 同一提示扇出到多个目录做[批量任务](https://centfox.aicentos.com/docs/product/batch-tasks/)，或交给[自动化](https://centfox.aicentos.com/docs/product/automation/)按天、按小时执行，也可以用[专家团队](https://centfox.aicentos.com/docs/product/agent-teams/)拆工。
 - **复用组织知识。** 把本地资料做成[知识库](https://centfox.aicentos.com/docs/product/knowledge-base/)，从[能力市场](https://centfox.aicentos.com/docs/product/abilities/)安装技能、MCP、插件与套装。

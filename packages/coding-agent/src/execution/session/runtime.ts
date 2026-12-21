@@ -40,6 +40,7 @@ import {
 	CODING_AGENT_BACKGROUND_TASK_NOTIFICATION,
 } from "../background/notification.js";
 import type { CodingAgentSandboxAuthorizationPort } from "../sandbox/authorization-contract.js";
+import { CodingAgentSandboxUnavailableError } from "../sandbox/sandbox-unavailable-error.js";
 import { createCodingAgentSandboxToolRegistrations } from "../sandbox/tool-registrations.js";
 
 const SESSION_EXECUTION_FEATURE_ID = "coding-session-execution-tools";
@@ -81,7 +82,7 @@ export class CodingAgentSessionExecutionRuntime {
 	private nextCatalogGeneration = 0;
 
 	constructor(private readonly options: CodingAgentSessionExecutionRuntimeOptions) {
-		this.mode = options.initialMode ?? "full-access";
+		this.mode = options.initialMode;
 		this.backgroundService = options.environment.backgroundService;
 		this.fullAccessRegistrations = [
 			...declareCodingAgentPlatformTools(
@@ -271,19 +272,26 @@ export class CodingAgentSessionExecutionRuntime {
 			({ tool }) => tool.name === "task_output" || tool.name === "task_stop",
 		);
 		if (mode === "full-access") return fullAccessRegistrations;
+		let sandboxRegistrations: ReturnType<typeof createCodingAgentSandboxToolRegistrations>;
+		try {
+			sandboxRegistrations = createCodingAgentSandboxToolRegistrations({
+				cwd: this.options.cwd,
+				authorization: this.options.sandboxAuthorization,
+				environment: this.options.environment.sandbox,
+				windowsSandboxHostPath: update.sandboxHostPath,
+				linuxBubblewrapPath: update.linuxBubblewrapPath,
+				macosSandboxExecPath: update.macosSandboxExecPath,
+				...(this.options.sandboxScope ? { scope: this.options.sandboxScope } : {}),
+				getSessionId: this.options.readSessionId,
+			});
+		} catch (error) {
+			throw new CodingAgentSandboxUnavailableError(process.platform, "backend_error", error);
+		}
+		if (sandboxRegistrations.length === 0) {
+			throw new CodingAgentSandboxUnavailableError(process.platform, "unsupported_platform");
+		}
 		return [
-			...declareCodingAgentPlatformTools(
-				createCodingAgentSandboxToolRegistrations({
-					cwd: this.options.cwd,
-					authorization: this.options.sandboxAuthorization,
-					environment: this.options.environment.sandbox,
-					windowsSandboxHostPath: update.sandboxHostPath,
-					linuxBubblewrapPath: update.linuxBubblewrapPath,
-					macosSandboxExecPath: update.macosSandboxExecPath,
-					...(this.options.sandboxScope ? { scope: this.options.sandboxScope } : {}),
-					getSessionId: this.options.readSessionId,
-				}),
-			).map((registration) =>
+			...declareCodingAgentPlatformTools(sandboxRegistrations).map((registration) =>
 				inheritModelOrder(registration, this.options.resolveToolEntry?.(registration.tool.name)),
 			),
 			...taskRegistrations,

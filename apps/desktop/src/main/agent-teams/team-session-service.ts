@@ -34,6 +34,7 @@ import type {
 	DesktopTeamConversationDisplay,
 	DesktopTeamSessionStreamEvent,
 } from "../../preload/api-types/team-conversation-display.js";
+import { LEGACY_UNRECORDED_EXECUTION_MODE } from "../../shared/execution-mode-defaults.js";
 import {
 	type ConversationOwnershipCatalogPort,
 	conversationOwnershipCatalog,
@@ -385,7 +386,7 @@ export class AgentTeamSessionService {
 		const { cwd } = workspace;
 		const id = options.sessionId ?? crypto.randomUUID();
 		const now = Date.now();
-		const executionMode = options.executionMode ?? (await readDesktopConfig()).defaultExecutionMode ?? "full-access";
+		const executionMode = options.executionMode ?? (await readDesktopConfig()).defaultExecutionMode;
 		const memberRuntime: Record<string, TeamSessionDocument["memberRuntime"][string]> = {};
 		let coordinationRuntime: TeamSessionDocument["coordinationRuntime"];
 
@@ -484,7 +485,7 @@ export class AgentTeamSessionService {
 		const { cwd } = workspace;
 		const id = options.sessionId ?? crypto.randomUUID();
 		const now = Date.now();
-		const executionMode = options.executionMode ?? (await readDesktopConfig()).defaultExecutionMode ?? "full-access";
+		const executionMode = options.executionMode ?? (await readDesktopConfig()).defaultExecutionMode;
 		await assertSandboxAvailableForMode(executionMode, async () => executionMode);
 		const coordinationRuntime = await this.runtimeManager.createCoordinationRuntime(
 			cwd,
@@ -690,7 +691,8 @@ export class AgentTeamSessionService {
 			team,
 			document,
 			current.cwd,
-			current.executionMode ?? "full-access",
+			// 历史团队会话文档缺 executionMode 字段时保持旧语义。
+			current.executionMode ?? LEGACY_UNRECORDED_EXECUTION_MODE,
 		);
 		const runtimeReadyMs = Date.now() - startedAt;
 		let adopted = false;
@@ -843,6 +845,7 @@ export class AgentTeamSessionService {
 			process.cwd(),
 			sessionPath,
 			id,
+			// 只读会话文档，不执行任何工具。
 			"full-access",
 		);
 		const document = this.getRuntime().readSessionDocument(coordination.sessionId);
@@ -910,7 +913,8 @@ export class AgentTeamSessionService {
 					team,
 					document,
 					session.cwd,
-					session.executionMode ?? "full-access",
+					// 历史团队会话文档缺 executionMode 字段时保持旧语义。
+					session.executionMode ?? LEGACY_UNRECORDED_EXECUTION_MODE,
 				);
 				nextRuntime[member.id] = runtimeState;
 				createdRuntimeIds.push(runtimeState.sessionId);

@@ -1424,7 +1424,10 @@ export class ImHost {
 			this.binaryPath = resolveImGatewayBinary().path;
 			this.statusStore.patch({ binaryPath: this.binaryPath });
 		}
-		const codingAgent = buildCodingAgentSpec({ agentModel: this.config.agentModel });
+		const codingAgent = buildCodingAgentSpec({
+			agentModel: this.config.agentModel,
+			executionMode: this.config.agentExecutionMode ?? "sandbox",
+		});
 		return {
 			binaryPath: this.binaryPath,
 			conversationCwd: DEFAULT_IM_CONVERSATION_CWD,

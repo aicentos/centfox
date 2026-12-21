@@ -80,7 +80,7 @@ The development app uses `~/.centfox-dev` by default, keeping installed-app data
 ## What you can do
 
 - **Work in projects and sessions.** Keep task history, files, context, artifacts, and execution details together, and return to where you left off.
-- **Use local and external tools.** Run commands, inspect files, connect MCP services, drive a real browser, and approve sensitive operations explicitly.
+- **Use local and external tools.** New sessions run tools in a sandbox by default; run commands, inspect files, connect MCP services, drive a real browser, and approve actions outside the project explicitly.
 - **Handle professional artifacts.** Preview and work with source code, PDF, Office files, spreadsheets, images, audio, video, SVG, and generated UI on the design canvas.
 - **Scale a proven task.** Run the same workflow across directories with [batch tasks](https://centfox.aicentos.com/docs/product/batch-tasks/), schedule it as [automation](https://centfox.aicentos.com/docs/product/automation/), or split the work with [expert teams](https://centfox.aicentos.com/docs/product/agent-teams/).
 - **Reuse organizational knowledge.** Build local [knowledge bases](https://centfox.aicentos.com/docs/product/knowledge-base/) and install skills, MCP servers, plugins, and bundles from [Capabilities](https://centfox.aicentos.com/docs/product/abilities/).

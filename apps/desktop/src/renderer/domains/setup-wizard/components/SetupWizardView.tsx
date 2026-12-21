@@ -7,6 +7,7 @@ import { CloudLoginStep } from "@shared/components/cloud-slots";
 import { AicentosStep } from "./steps/AicentosStep";
 import { DefaultModelStep } from "./steps/DefaultModelStep";
 import { FirstMessageStep } from "./steps/FirstMessageStep";
+import { ExecutionModeStep } from "./steps/ExecutionModeStep";
 import { LanguageAppearanceStep } from "./steps/LanguageAppearanceStep";
 import { PermissionsStep } from "./steps/PermissionsStep";
 import { WelcomeStep } from "./steps/WelcomeStep";
@@ -34,6 +35,8 @@ function StepBody({
 			return <DefaultModelStep />;
 		case "firstMessage":
 			return <FirstMessageStep onComplete={onComplete} />;
+		case "executionMode":
+			return <ExecutionModeStep />;
 		case "welcome":
 			return <WelcomeStep />;
 	}
