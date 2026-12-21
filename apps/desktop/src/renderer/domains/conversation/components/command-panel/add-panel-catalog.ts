@@ -57,6 +57,7 @@ export const ADD_PANEL_PROVENANCE_ICONS: Record<AddPanelProvenanceTab, string> =
 
 /** 来源视图的标题 key（对齐 `slashPanel.groups.*` 里已存在的「内置」「市场」）。 */
 export const ADD_PANEL_PROVENANCE_TITLE_KEYS = {
+	swarm: "slashPanel.swarm.title",
 	builtin: "slashPanel.groups.builtin",
 	market: "slashPanel.groups.market",
 } as const satisfies Record<AddPanelProvenanceTab, string>;
@@ -98,6 +99,11 @@ export interface AddPanelEntry {
 	readonly fallbackIcon: string;
 	/** 条目类型：图标兜底时用来区分「技能默认图」与「分类图」。 */
 	readonly kind?: "skill" | "mcp" | "plugin" | "bundle" | "file";
+	/** 蜂巢技能：单列一组排在普通技能前。 */
+	readonly swarm?: boolean;
+	/** 置灰不可选（蜂巢技能在不能开蜂群的会话里）；note 说明原因。 */
+	readonly disabled?: boolean;
+	readonly disabledNote?: string;
 }
 
 export interface AddPanelGroup {
@@ -146,6 +152,7 @@ export function addPanelEntryKey(category: AddPanelCategory, id: string): string
  */
 const GROUP_TITLE_KEYS: Record<string, string> = {
 	actions: "slashPanel.groups.actions",
+	swarm: "slashPanel.swarm.title",
 	builtin: "slashPanel.groups.builtin",
 	agents: "slashPanel.groups.agents",
 	mine: "slashPanel.groups.mine",
@@ -176,6 +183,7 @@ function groupTitleKey(category: AddPanelCategory, groupId: string): string {
  * 每次打开都可能换位置。
  */
 const GROUP_ORDER: readonly string[] = [
+	"swarm",
 	"builtin",
 	"market",
 	"plugin",
@@ -330,7 +338,7 @@ export function searchAddPanelSections(sections: readonly AddPanelSection[], que
 
 /** 列表里的一行：分组头或条目。分组头带条目数量。 */
 export type AddPanelRow =
-	| { readonly kind: "header"; readonly id: string; readonly label: string; readonly count: number }
+	| { readonly kind: "header"; readonly id: string; readonly label: string; readonly count: number; readonly note?: string }
 	| { readonly kind: "entry"; readonly entry: AddPanelEntry };
 
 /**
@@ -370,6 +378,7 @@ export function buildAddPanelRows(
 					id: `group:${section.category}:${group.id}`,
 					label: options.groupLabel(group.titleKey),
 					count: group.entries.length,
+					...(group.entries[0]?.disabledNote ? { note: group.entries[0].disabledNote } : {}),
 				});
 			}
 			for (const entry of group.entries) rows.push({ kind: "entry", entry });

@@ -37,6 +37,7 @@ import { useDefaultExecutionModeSelectorModel } from "../../hooks/useExecutionMo
 import { ModelMenuFooterContext } from "./model-menu-footer-context";
 import { usePlanModeModel } from "../../hooks/usePlanModeModel";
 import { useGoalModeModel } from "../../hooks/useGoalModeModel";
+import { useSwarmSkillSendGate } from "../../hooks/useSwarmAvailability";
 
 /** 普通 Chat 的默认配方；每项能力由独立 source/model 提供，其他 Connector 可自行取舍。 */
 export const DefaultInputBarConnector = memo(function DefaultInputBarConnector(props: ConnectedInputBarProps): JSX.Element {
@@ -76,6 +77,7 @@ export const DefaultInputBarConnector = memo(function DefaultInputBarConnector(p
 			!session.isStreaming &&
 			(!session.isBlank || captures.length > 0 || Boolean(draft.appshotAttachment));
 	const swarm = useSwarmComposer(runtimeId);
+	const holdSwarmSkillDraft = useSwarmSkillSendGate(runtimeId, session.effectiveCwd || undefined);
 	const handleSend = useCallback(
 		async (overrideText?: string, context?: Parameters<ConnectedInputBarProps["onSend"]>[1]): Promise<void> => {
 			if (composingGoal) {
@@ -84,9 +86,10 @@ export const DefaultInputBarConnector = memo(function DefaultInputBarConnector(p
 			}
 			// A draft that names a worker goes to that worker, not the coordinator.
 			if (overrideText === undefined && (await swarm.sendDirective())) return;
+			if (overrideText === undefined && (await holdSwarmSkillDraft())) return;
 			await props.onSend(overrideText, context);
 		},
-		[composingGoal, goalMode.submitDraft, props.onSend, swarm.sendDirective],
+		[composingGoal, goalMode.submitDraft, holdSwarmSkillDraft, props.onSend, swarm.sendDirective],
 	);
 	const dropZone = useSessionDropZoneModel(session.effectiveCwd || undefined);
 	const trigger = useInputBarTriggerModel({

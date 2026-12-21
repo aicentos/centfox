@@ -17,6 +17,7 @@ import type {
 	CommandPanelActionItem,
 	CommandPanelPreviewModel,
 	CommandPanelProps,
+	CommandPanelSwarmGroup,
 } from "../components/command-panel/types";
 import { type InputActionBarModel, useInputActionBarModel } from "../components/useInputActionBarModel";
 import { focusInputEditor, insertPluginToken } from "../components/input-bar/editor/inputEditorHandle";
@@ -26,6 +27,11 @@ import { COMPACTION_OPERATION_KEY, useCommandPanelCompaction } from "./useComman
 import { type ConnectorGridItem, useConnectorGrid } from "./useConnectorGrid";
 import { skillIconOf, useSkillIconMap } from "./useSkillIconMap";
 import { useSkillList } from "./useSkillList";
+import { SWARM_UNAVAILABLE_REASON_KEYS, useSwarmAvailability } from "./useSwarmAvailability";
+import { activeSessionRuntimeIdAtom } from "@shared/store/atoms";
+import { useAtomValue } from "jotai";
+import { swarmSkillIconUrl } from "@shared/lib/swarm-skill-bee";
+import { ADD_PANEL_CATEGORY_ICONS, addPanelEntryKey } from "../components/command-panel/add-panel-catalog";
 
 export interface CommandPanelModelInput {
 	inputActions?: InputActionBarModel;
@@ -118,9 +124,62 @@ export function useCommandPanelModel({
 		filter: normalizedFilter,
 	});
 
+	const runtimeId = useAtomValue(activeSessionRuntimeIdAtom) ?? undefined;
+	const swarmSkills = useMemo(() => skills.filter((skill) => skill.swarm), [skills]);
+	const swarmUnavailable = useSwarmAvailability(runtimeId, open && swarmSkills.length > 0);
+	const panelEntries = useMemo<readonly AddPanelEntry[]>(() => {
+		if (swarmSkills.length === 0) return abilityEntries;
+		const bySlug = new Map(swarmSkills.map((skill) => [skill.name, skill]));
+		const seen = new Set<string>();
+		const transformed = abilityEntries.map((entry) => {
+			const skill = entry.category === "skill" && entry.slug ? bySlug.get(entry.slug) : undefined;
+			if (!skill) return entry;
+			seen.add(skill.name);
+			return {
+				...entry,
+				groupId: "swarm",
+				swarm: true,
+				icon: undefined,
+				iconUrl: swarmSkillIconUrl(skill),
+				...(swarmUnavailable
+					? { disabled: true, disabledNote: t(SWARM_UNAVAILABLE_REASON_KEYS[swarmUnavailable]) }
+					: {}),
+			};
+		});
+		// 能力页没投影出来的蜂巢技能（例如内置「蜂巢」）也要出现：直接按技能清单补行。
+		for (const skill of swarmSkills) {
+			if (seen.has(skill.name)) continue;
+			const id = `skill:${skill.name}`;
+			transformed.push({
+				category: "skill",
+				id,
+				slug: skill.name,
+				key: addPanelEntryKey("skill", id),
+				label: skill.alias || skill.name,
+				description: skill.description,
+				iconUrl: swarmSkillIconUrl(skill),
+				groupId: "swarm",
+				kind: "skill",
+				searchable: true,
+				fallbackIcon: ADD_PANEL_CATEGORY_ICONS.skill,
+				swarm: true,
+				...(swarmUnavailable
+					? { disabled: true, disabledNote: t(SWARM_UNAVAILABLE_REASON_KEYS[swarmUnavailable]) }
+					: {}),
+			});
+		}
+		// 蜂巢组内内置在前，其余保持原顺序（分组顺序由 catalog 的 GROUP_ORDER 决定）。
+		return transformed.sort((a, b) => {
+			if (a.groupId !== "swarm" || b.groupId !== "swarm") return 0;
+			const aBuiltin = bySlug.get(a.slug ?? "")?.source === "builtin" ? 0 : 1;
+			const bBuiltin = bySlug.get(b.slug ?? "")?.source === "builtin" ? 0 : 1;
+			return aBuiltin - bBuiltin;
+		});
+	}, [abilityEntries, swarmSkills, swarmUnavailable, t]);
+
 	const catalog = useMemo(
-		() => buildAddPanelCatalog({ entries: abilityEntries }),
-		[abilityEntries],
+		() => buildAddPanelCatalog({ entries: panelEntries }),
+		[panelEntries],
 	);
 
 	const searching = query.trim().length > 0;
@@ -177,13 +236,14 @@ export function useCommandPanelModel({
 
 	const activateEntry = useCallback(
 		(entry: AddPanelEntry) => {
+			if (entry.disabled) return;
 			switch (entry.category) {
 				case "skill": {
 					// 通用技能的 id 末尾还会带上来源后缀（如 `:agents-user`），不能从 id 末段反推技能名；
 					// 优先用投影时保留的 slug，回退到能力 id 末段以兼容没有 slug 的旧条目。
 					const slug = entry.slug ?? entry.id.split(":").pop() ?? entry.id;
 					const skill = skills.find((candidate) => candidate.name === slug);
-					if (skill) onSelect(skill, resolveIcon(skill));
+					if (skill) onSelect(skill, entry.swarm ? entry.iconUrl : resolveIcon(skill));
 					return;
 				}
 				case "plugin": {

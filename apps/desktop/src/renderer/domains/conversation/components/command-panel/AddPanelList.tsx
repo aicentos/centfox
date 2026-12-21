@@ -43,9 +43,11 @@ const EntryRow = memo(function EntryRow({
 		<div
 			role="option"
 			aria-selected={active}
+			aria-disabled={entry.disabled || undefined}
+			title={entry.description || entry.label}
 			tabIndex={-1}
 			data-entry-key={entry.key}
-			onClick={() => onActivate(entry.key)}
+			onClick={() => { if (!entry.disabled) onActivate(entry.key); }}
 			onKeyDown={(event) => {
 				if (event.key === "Enter" || event.key === " ") {
 					event.preventDefault();
@@ -53,7 +55,8 @@ const EntryRow = memo(function EntryRow({
 				}
 			}}
 			className={cn(
-				"group/entry flex h-8 cursor-pointer items-center gap-2 rounded-md px-1.5 transition-colors",
+				"group/entry flex h-8 items-center gap-2 rounded-md px-1.5 transition-colors",
+				entry.disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
 				active ? "bg-foreground/12 text-foreground" : "text-foreground/85 hover:bg-foreground/6 hover:text-foreground",
 			)}
 		>
@@ -222,6 +225,7 @@ export function AddPanelList({
 						>
 							<span className="truncate">{row.label}</span>
 							<span className="shrink-0 tabular-nums text-muted-foreground/40">{row.count}</span>
+							{row.note ? <span className="min-w-0 truncate text-[10.5px] normal-case text-muted-foreground/60">{row.note}</span> : null}
 						</p>
 					) : (
 						<EntryRow
