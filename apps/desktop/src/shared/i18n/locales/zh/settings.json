@@ -3365,5 +3365,6 @@
 	"imPairingStart": "生成配对码",
 	"imPairingCancel": "取消",
 	"imPairingCodeHint": "在 {{platform}} 里用你自己的账号私聊机器人，发送这个配对码。",
-	"imPairingStartFailed": "无法开始配对，请确认渠道正在运行。"
+	"imPairingStartFailed": "无法开始配对，请确认渠道正在运行。",
+	"anthropicSubscriptionTokenUnsupported": "Centfox 不能使用 Anthropic 订阅令牌（sk-ant-oat…），请在 Anthropic Console 创建 API Key 后填写。"
 }
