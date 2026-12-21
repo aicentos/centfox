@@ -245,7 +245,7 @@ export function useNewSessionPageModel(): NewSessionPageModel {
 		prefetch: true,
 	});
 
-	useNewSessionModelDefault(!selectedTeamKey);
+	useNewSessionModelDefault();
 	// 进入页面：草稿按 `new:${cwd}` 隔离恢复；其它上下文仍重置，避免串会话。
 	useEffect(() => {
 		// 会话对象只是发送路由，不改变当前新会话的草稿身份。这样在普通
