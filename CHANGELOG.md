@@ -2,6 +2,10 @@
 
 Centfox 使用独立版本号，与上游 Open Astravia 的版本号不对应；每版在此记录对应的上游基线。
 
+## [0.1.14] - 2026-12-21
+
+- 跟进 open-vetta 0.6.62：toolResult 大图 IPC 前外置经 centfox-asset 按需加载、read 图片压缩阈值下调、subagent 状态增量折叠、通知标题仅读会话头部；修复异步闸门、action-RPC 绑定/IPv6/token、邀请二维码 relay URL 校验等。画布服务商目录 catalog.json 托管到官网 `/v1/catalog.json`。
+
 ## [0.1.13] - 2026-12-20
 
 - 同步 open-vetta 0.6.60/0.6.61 与 open-astravia 0.6.53 差量：默认模型跟随会话、Agent 自动重试设置、iPad 布局与模型选择器分组收藏、文件图标主题预设、后台命令超时与宽泛 grep 拦截、文案跟随应用语言、侧栏切换加速与图片/视频结果卡片（品牌/云端/遥测跳过）；修复上游同步引入的 quality 红灯。
