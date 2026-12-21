@@ -73,7 +73,6 @@ const DefaultSessionRow = memo(function DefaultSessionRow({
 			secondaryLabel={item.projectLabel}
 			scheduled={item.scheduled}
 			tagColors={item.tagColors}
-			trailingAvatarUrls={item.trailingAvatarUrls}
 			titleExtra={item.titleExtra}
 			onOpenContextMenu={handleContextMenu}
 			onRename={handleRename}

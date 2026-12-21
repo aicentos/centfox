@@ -63,7 +63,6 @@ export interface DefaultSessionListItemView extends AutomationGroupRowFields {
 	scheduled: boolean;
 	pinned: boolean;
 	iconClassName?: string;
-	trailingAvatarUrls?: readonly string[];
 	titleExtra?: string;
 	/** 平铺视图里显示在行尾的所属项目名；按项目分组时为空。 */
 	projectLabel?: string;

@@ -11,7 +11,6 @@ interface SessionRowViewLike {
 	path: string;
 	label: string;
 	iconClassName?: string;
-	trailingAvatarUrls?: readonly string[];
 	tagColors?: readonly string[];
 	active: boolean;
 	renaming: boolean;
@@ -41,7 +40,6 @@ export function reuseUnchangedSessionViews<T extends SessionRowViewLike>(cache: 
 			cached.key === view.key &&
 			cached.label === view.label &&
 			cached.iconClassName === view.iconClassName &&
-			cached.trailingAvatarUrls === view.trailingAvatarUrls &&
 			sameTagColors(cached.tagColors, view.tagColors) &&
 			cached.active === view.active &&
 			cached.renaming === view.renaming &&
