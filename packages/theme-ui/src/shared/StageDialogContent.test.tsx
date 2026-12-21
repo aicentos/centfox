@@ -131,4 +131,19 @@ describe("StageDialogContent 工具位", () => {
 
 		expect(document.activeElement).toBe(opener);
 	});
+
+	it("can keep the backdrop from closing the stage", () => {
+		act(() =>
+			root.render(
+				<Dialog defaultOpen>
+					<StageDialogContent dismissOnBackdrop={false} artwork={<p>Poster</p>}>
+						<DialogTitle>Share poster</DialogTitle>
+						<DialogDescription>Save it as an image.</DialogDescription>
+					</StageDialogContent>
+				</Dialog>,
+			),
+		);
+		expect(stage()?.textContent).toContain("Poster");
+		expect(document.querySelector('button[aria-hidden="true"]')).toBeNull();
+	});
 });

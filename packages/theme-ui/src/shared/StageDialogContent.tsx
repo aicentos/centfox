@@ -19,11 +19,20 @@ export interface StageDialogContentProps {
 	 */
 	closeLabel?: string;
 	/**
-	 * 无障碍标题与说明。
-	 *
-	 * 必须由舞台自己渲染：插件从自己 bundle 里拿到的 `Dialog.Title` 是另一份 radix 实例，
-	 * Context 不通，插在舞台里会直接抛 `DialogTitle must be used within Dialog`，整块槽位被
-	 * 错误边界吞掉（表现就是「点了没反应」）。调用方只给字符串，标题与说明只影响读屏。
+	 * Whether clicking the backdrop closes the stage. Set false when the stage requires
+	 * an explicit action, such as a launch tip that only leaves through its own buttons.
+	 */
+	dismissOnBackdrop?: boolean;
+	/** Caption column alignment beside the artwork: top (default) or vertically centered. */
+	captionAlign?: "start" | "center";
+	toolbar?: readonly ReactNode[];
+	/**
+	 * Round icon entries in the top-right corner, left of the close button, in the given order:
+	 * shortcuts that leave the stage, such as opening settings. Keep it to two or three.
+	 */
+	/**
+	 * 无障碍标题与说明。必须由舞台自己渲染：插件 bundle 里的 Dialog.Title 是另一份 radix 实例，
+	 * Context 不通，插在舞台里会抛错。调用方只给字符串，只影响读屏。
 	 */
 	title?: string;
 	description?: string;
@@ -55,6 +64,9 @@ export function StageDialogContent({
 	closeLabel,
 	title,
 	description,
+	dismissOnBackdrop = true,
+	captionAlign = "start",
+	toolbar = [],
 	onOpenAutoFocus,
 	onCloseAutoFocus,
 	preventAutoFocus = false,
@@ -89,29 +101,39 @@ export function StageDialogContent({
 				onCloseAutoFocus={onCloseAutoFocus}
 				className="no-drag fixed inset-0 z-50 overflow-y-auto outline-none"
 			>
-				<Dialog.Close asChild>
-					<button type="button" tabIndex={-1} aria-hidden="true" className="fixed inset-0 cursor-default" />
-				</Dialog.Close>
+				{dismissOnBackdrop ? (
+					<Dialog.Close asChild>
+						<button type="button" tabIndex={-1} aria-hidden="true" className="fixed inset-0 cursor-default" />
+					</Dialog.Close>
+				) : null}
 				{/* 读屏需要的标题/说明：视觉上不占位，语义上必须有。 */}
 				{title ? <Dialog.Title className="sr-only">{title}</Dialog.Title> : null}
 				{description ? <Dialog.Description className="sr-only">{description}</Dialog.Description> : null}
 				<div className="pointer-events-none relative flex min-h-full items-center justify-center px-8 py-10">
 					<div
 						className={cn(
-							"flex max-w-full flex-wrap items-start justify-center gap-x-10 gap-y-6",
+							"flex max-w-full flex-wrap justify-center gap-x-10 gap-y-6",
+							captionAlign === "center" ? "items-center" : "items-start",
 							floatingSurface &&
 								"pointer-events-auto rounded-2xl border border-border/60 bg-popover/95 p-5 shadow-[0_16px_40px_-12px_rgb(0_0_0/0.24)] backdrop-blur-xl",
 						)}
 					>
 						<div className="pointer-events-auto min-w-0 max-w-full">{artwork}</div>
 						{children ? (
-							<div className="pointer-events-auto flex w-[240px] max-w-full flex-col pt-1">{children}</div>
+							<div
+								className={`pointer-events-auto flex w-[240px] max-w-full flex-col ${
+									captionAlign === "start" ? "pt-1" : ""
+								}`}
+							>
+								{children}
+							</div>
 						) : null}
 					</div>
 				</div>
 				{/* 48px from the top: clears the Windows caption buttons in the same corner. */}
-				{headerActions || closeLabel ? (
+				{toolbar.length > 0 || headerActions || closeLabel ? (
 					<div className="fixed top-12 right-6 z-10 flex items-center gap-2">
+						{toolbar}
 						{headerActions}
 						{closeLabel ? (
 							<Dialog.Close asChild>
