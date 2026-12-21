@@ -5,7 +5,6 @@
     "development": {
       "common": [
         "centfox-actions",
-        "preset-agent",
         "centfox-ui-design",
         "image-gen",
         "video-gen",
@@ -27,7 +26,6 @@
     "production": {
       "common": [
         "centfox-actions",
-        "preset-agent",
         "centfox-ui-design",
         "image-gen",
         "video-gen",
