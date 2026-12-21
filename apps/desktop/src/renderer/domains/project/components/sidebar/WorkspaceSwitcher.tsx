@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@centfox-org/ui";
 import { ButtonGroup, ButtonGroupItem } from "@centfox-org/ui/button-group";
-import { Popover, PopoverContent, PopoverTrigger } from "@centfox-org/ui/popover";
+import { Popover, PopoverBubbleContent, PopoverTrigger } from "@centfox-org/ui/popover";
 import { cn } from "@centfox-org/ui/utils";
 import { chromeButtonGroupVariant, Kbd } from "@centfox-org/theme-ui/shared";
 import { RunningPulseDot } from "@centfox-org/theme-ui/sidebar/RunningPulseDot";
@@ -192,7 +192,7 @@ export function WorkspaceSwitcher(): JSX.Element {
 								icon={<MoreDots hiddenStatus={hiddenStatus} />}
 							/>
 						</PopoverTrigger>
-						<PopoverContent side="top" align="start" className="w-56 gap-1 p-1">
+						<PopoverBubbleContent side="top" align="start" sideOffset={8} surfaceOpacity={1} className="flex w-56 flex-col gap-2 p-1.5">
 							<div className="flex flex-col">
 								{/* 列表给全部工作空间（含主空间），并标出各自的直达快捷键：
 								    溢出时用户看不到格子上的空间，列表就是唯一入口。 */}
@@ -231,7 +231,7 @@ export function WorkspaceSwitcher(): JSX.Element {
 									}}
 								/>
 							</div>
-						</PopoverContent>
+						</PopoverBubbleContent>
 					</Popover>
 				) : (
 					<ButtonGroupItem
