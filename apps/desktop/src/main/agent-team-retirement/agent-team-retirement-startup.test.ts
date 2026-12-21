@@ -10,12 +10,18 @@ const retireAgentTeams = vi.fn(async (options: { centfoxHome: string; language: 
 	return undefined;
 });
 
+const markRetiredTeamSkillsAsSwarm = vi.fn(async (centfoxHome: string) => {
+	steps.push(`mark team skills ${centfoxHome}`);
+	return [];
+});
+
 vi.mock("@centfox/action-rpc", () => ({ getCentfoxHomePath: () => "/home/.centfox" }));
 vi.mock("../i18n/index.js", () => ({ getAppLanguage: () => "zh" }));
 vi.mock("../logger.js", () => ({ getAppLogger: () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() }) }));
 vi.mock("../scheduler/task-storage.js", () => ({ mutateTasks: vi.fn() }));
 vi.mock("./agent-profile-retirement.js", () => ({ retireAgentProfiles }));
 vi.mock("./agent-team-retirement.js", () => ({ retireAgentTeams }));
+vi.mock("./team-skill-swarm-marking.js", () => ({ markRetiredTeamSkillsAsSwarm }));
 
 async function loadStartup() {
 	vi.resetModules();
@@ -32,7 +38,11 @@ describe("whenLegacyAgentDataRetired", () => {
 
 		await Promise.all([whenLegacyAgentDataRetired(), whenLegacyAgentDataRetired()]);
 
-		expect(steps).toEqual(["retire profiles /home/.centfox", "retire teams /home/.centfox in zh"]);
+		expect(steps).toEqual([
+			"retire profiles /home/.centfox",
+			"retire teams /home/.centfox in zh",
+			"mark team skills /home/.centfox",
+		]);
 	});
 
 	it("leaves the team data in place when the profile retirement fails, so the next launch retries", async () => {
