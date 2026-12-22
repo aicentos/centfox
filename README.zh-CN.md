@@ -81,11 +81,31 @@ bun run dev
 - **在项目与会话里工作。** 任务历史、文件、上下文、产物和执行详情放在一起，随时回到上一次的现场。
 - **用本机与外部工具。** 新会话默认在沙盒中运行工具；运行命令、读写文件、连接 MCP 服务、操作真实浏览器，越出项目的操作逐次征求同意。
 - **处理专业产物。** 预览和编辑源码、PDF、Office 文件、表格、图片、音视频、SVG，以及在设计画布上生成可运行的界面。
-- **放大已经跑通的流程。** 同一提示扇出到多个目录做[批量任务](https://centfox.aicentos.com/docs/product/batch-tasks/)，或交给[自动化](https://centfox.aicentos.com/docs/product/automation/)按天、按小时执行，也可以用[专家团队](https://centfox.aicentos.com/docs/product/agent-teams/)拆工。
+- **放大已经跑通的流程。** 同一提示扇出到多个目录做[批量任务](https://centfox.aicentos.com/docs/product/batch-tasks/)，或交给[自动化](https://centfox.aicentos.com/docs/product/automation/)按天、按小时执行，也可以用[蜂巢协作](https://centfox.aicentos.com/docs/product/swarm/)拆工。
 - **复用组织知识。** 把本地资料做成[知识库](https://centfox.aicentos.com/docs/product/knowledge-base/)，从[能力市场](https://centfox.aicentos.com/docs/product/abilities/)安装技能、MCP、插件与套装。
 - **离开电脑也继续。** 通过 IM 网关接入飞书、钉钉、企业微信等渠道，或用[手机](https://centfox.aicentos.com/docs/product/remote-control/)接着看这台电脑上的会话。
 
 产品文档里有每一类工作的完整任务指南：[浏览全部产品能力](https://centfox.aicentos.com/docs/product/overview/)。
+
+## 蜂巢协作
+
+把一件大事交给一个 Agent，让它带队完成。正在和你对话的 Agent 就是**蜂后**：它拆分任务，派出几只**工蜂**同时干活，检查结果，再向你汇报。
+
+<p align="center">
+  <img src="apps/docs-site/public/images/product/swarm-card-zh.webp" width="80%" alt="对话里的蜂群卡片，列出四项任务、负责的工蜂和整体进度">
+</p>
+
+- **不用提前设置。** 派几只工蜂、各做什么，都由蜂后按任务决定。Centfox 觉得任务合适时会自己开蜂群，你也可以输入 `/` 选择**蜂巢协作任务**。
+- **工蜂之间会沟通。** 它们在公开的留言板上互相提问和回复，每一条你都能看到。
+- **不会互相覆盖文件。** 默认每只工蜂在自己的副本里改，改好后由蜂后合回你的项目。蜂群结束前，合回的改动都能撤销。
+- **随时可以插手。** 想改要求就告诉蜂后，想找某只工蜂就 `@` 它，也可以暂停整个蜂群。
+- **好用的分工可以存下来。** 用大白话写成蜂巢技能，下次用 `/` 直接调用。
+
+<p align="center">
+  <img src="apps/docs-site/public/images/product/swarm-panel-zh.webp" alt="蜂群面板的三个视图：概览里是目标和任务，留言板里是工蜂之间的消息，蜂巢图里是每只工蜂的状态">
+</p>
+
+适合能拆成几块、各做各的任务，比如调研对比、多页面设计、同时涉及页面和服务端的功能。每只工蜂都会消耗模型用量，小改动交给一个 Agent 更快也更省。详见[蜂巢协作指南](https://centfox.aicentos.com/docs/product/swarm/)。
 
 ## Git 与代码审查
 

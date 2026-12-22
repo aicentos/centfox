@@ -82,11 +82,31 @@ The development app uses `~/.centfox-dev` by default, keeping installed-app data
 - **Work in projects and sessions.** Keep task history, files, context, artifacts, and execution details together, and return to where you left off.
 - **Use local and external tools.** New sessions run tools in a sandbox by default; run commands, inspect files, connect MCP services, drive a real browser, and approve actions outside the project explicitly.
 - **Handle professional artifacts.** Preview and work with source code, PDF, Office files, spreadsheets, images, audio, video, SVG, and generated UI on the design canvas.
-- **Scale a proven task.** Run the same workflow across directories with [batch tasks](https://centfox.aicentos.com/docs/product/batch-tasks/), schedule it as [automation](https://centfox.aicentos.com/docs/product/automation/), or split the work with [expert teams](https://centfox.aicentos.com/docs/product/agent-teams/).
+- **Scale a proven task.** Run the same workflow across directories with [batch tasks](https://centfox.aicentos.com/docs/product/batch-tasks/), schedule it as [automation](https://centfox.aicentos.com/docs/product/automation/), or split the work with [swarm collaboration](https://centfox.aicentos.com/docs/product/swarm/).
 - **Reuse organizational knowledge.** Build local [knowledge bases](https://centfox.aicentos.com/docs/product/knowledge-base/) and install skills, MCP servers, plugins, and bundles from [Capabilities](https://centfox.aicentos.com/docs/product/abilities/).
 - **Keep working away from the desk.** Reach your sessions through the IM gateway or follow them from your [phone](https://centfox.aicentos.com/docs/product/remote-control/).
 
 The public documentation has the current task guides: [browse all product capabilities](https://centfox.aicentos.com/docs/product/overview/).
+
+## Swarm
+
+Give one agent a big task and let it lead a team. The agent you are talking to becomes the **queen**: it splits up the work, sends out **workers** that run at the same time, checks the results, and reports back to you.
+
+<p align="center">
+  <img src="apps/docs-site/public/images/product/swarm-card-en.webp" width="80%" alt="Swarm card in a conversation, listing four tasks, the worker on each one, and overall progress">
+</p>
+
+- **Nothing to set up.** The queen decides how many workers to send and what each one does. Let Centfox start a swarm when the task suits it, or type `/` and pick **Swarm collaboration** yourself.
+- **Workers talk to each other.** They ask and answer on a shared board, and you can read every message.
+- **No overwritten files.** By default, each worker edits its own copy, and the queen merges finished changes into your project. You can undo a merge until the swarm ends.
+- **Step in at any time.** Message the queen to change the plan, `@` a worker to talk to it directly, or pause the whole swarm.
+- **Save what works.** Write down how a job should be divided as a swarm skill, in plain language, and reuse it with `/`.
+
+<p align="center">
+  <img src="apps/docs-site/public/images/product/swarm-panel-en.webp" alt="Swarm panel in three views: Overview with the goal and tasks, Board with messages between workers, and Hive map with each worker's status">
+</p>
+
+Swarms suit work that splits into separate parts, such as research, multi-page design, or a feature with a page and a server side. Every worker uses your model quota, so a single agent is faster and cheaper for small changes. See the [swarm guide](https://centfox.aicentos.com/docs/product/swarm/).
 
 ## Git and code review
 
