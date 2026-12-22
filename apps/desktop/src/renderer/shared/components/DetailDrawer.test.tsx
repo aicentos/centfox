@@ -7,15 +7,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 let animationEnd: ((open: boolean) => void) | undefined;
 let latestOverlayClassName: string | undefined;
 
-vi.mock("@centfox-org/ui", () => {
+vi.mock("@centfox-org/ui", async (importOriginal) => {
 	type DrawerProps = {
 		children: ReactNode;
 		open: boolean;
 		onAnimationEnd?: (open: boolean) => void;
 	};
 	return {
-		// overlays 入口会连带加载其它浮层，它们从 ui 取 cn；这里整块替换模块，必须一并提供。
-		cn: (...values: Array<string | false | null | undefined>) => values.filter(Boolean).join(" "),
+		...(await importOriginal<typeof import("@centfox-org/ui")>()),
 		Drawer: ({ children, open, onAnimationEnd }: DrawerProps) => {
 			animationEnd = onAnimationEnd;
 			return (

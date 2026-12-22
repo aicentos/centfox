@@ -18,6 +18,15 @@ describe("Desktop development process build inputs", () => {
 		expect(source).toContain("...mainBundledWorkspaceInputs");
 	});
 
+		// 按 packages/* 全量登记，只排除 dev 下 external 的包；运行时包不能混进排除名单。
+		expect(source).toContain('join(repoRoot, "packages", entry.name, "package.json")');
+		expect(source).toContain('join(repoRoot, "packages", entry.name, "dist")');
+		const external = /mainExternalWorkspacePackages = new Set\(\[([^\]]*)\]\)/.exec(source)?.[1];
+		expect(external).toBeDefined();
+		expect(external).not.toContain("runtime-desktop");
+		expect(external).not.toContain("runtime-node");
+	});
+
 	it("ignores the workspace version bump when hashing inputs", () => {
 		// bun.lock 与 apps/desktop/package.json 是四个任务共同的输入，整份内容参与哈希。
 		// 版本号每个 release 都要升，不归一化的话每次启动开发壳都会全量重建四个任务，
