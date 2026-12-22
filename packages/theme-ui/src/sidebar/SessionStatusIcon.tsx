@@ -32,8 +32,9 @@ export function SessionStatusIcon({
 		return (
 			<span
 				data-session-leading-icon="true"
+				data-animate-when-inactive=""
 				className={cn(
-					"project-running-icon animate-spin motion-reduce:animate-none icon-[solar--refresh-linear] h-3.5 w-3.5 shrink-0",
+					"project-running-icon icon-[solar--refresh-linear] h-3.5 w-3.5 shrink-0 animate-spin motion-reduce:animate-none",
 					active ? "text-primary" : "text-muted-foreground",
 				)}
 			/>

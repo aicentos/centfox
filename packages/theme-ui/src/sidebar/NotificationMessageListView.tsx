@@ -28,6 +28,27 @@ export interface NotificationMessageListViewProps {
 	readonly onDelete: (id: number) => void;
 }
 
+/** 公告级别只换三样东西：左侧 1px 强调条、图标面色、图标本身。不换整行底色——深色主题下四档底色会把列表变成交通灯。 */
+const LEVEL_STYLE: Record<
+	NotificationMessageLevel,
+	{
+		readonly accent: string;
+		readonly iconBg: string;
+		readonly iconColor: string;
+		readonly iconClass: string;
+	}
+> = {
+	info: { accent: "bg-primary/60", iconBg: "bg-primary/15", iconColor: "text-primary", iconClass: "icon-[mdi--bullhorn-outline]" },
+	success: { accent: "bg-ok/60", iconBg: "bg-ok/15", iconColor: "text-ok", iconClass: "icon-[solar--check-circle-linear]" },
+	warning: { accent: "bg-warn/70", iconBg: "bg-warn/15", iconColor: "text-warn", iconClass: "icon-[solar--danger-triangle-linear]" },
+	critical: {
+		accent: "bg-destructive/70",
+		iconBg: "bg-destructive/15",
+		iconColor: "text-destructive",
+		iconClass: "icon-[solar--danger-circle-linear]",
+	},
+};
+
 export function NotificationMessageListView({
 	emptyText,
 	emptyIcon,

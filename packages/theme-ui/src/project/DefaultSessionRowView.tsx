@@ -145,6 +145,7 @@ export const DefaultSessionRowView = memo(function DefaultSessionRowView({
 						) : leadingIconClassName ? (
 							<span
 								data-session-leading-icon="true"
+								{...(running ? { "data-animate-when-inactive": "" } : {})}
 								aria-hidden="true"
 								className={cn(
 									leadingIconClassName,
