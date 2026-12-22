@@ -131,6 +131,7 @@ export type { McpJsonEditorViewProps } from "./McpJsonEditorView";
 export { McpJsonEditorView } from "./McpJsonEditorView";
 export type {
 	FetchedModelRowView,
+	FetchedModelTestAction,
 	FetchedModelTestView,
 	ModelsFetchedModelsDrawerViewLabels,
 	ModelsFetchedModelsDrawerViewProps,
