@@ -3428,5 +3428,7 @@
 	"aboutLaunchTips": "启动提示",
 	"aboutLaunchTipsReplay": "重播",
 	"section_swarm-workers": "工蜂",
-	"section_swarm-safety": "安全"
+	"section_swarm-safety": "安全",
+	"ornamentViviWinterTitle": "冬季小狐狸",
+	"ornamentViviWinterHint": "小狐狸趴在积雪上；新会话页的输入框会盖上一层雪，边角结霜。"
 }

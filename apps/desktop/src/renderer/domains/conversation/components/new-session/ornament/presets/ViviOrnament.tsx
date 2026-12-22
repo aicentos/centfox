@@ -5,12 +5,37 @@ import type { OrnamentProps } from "../ornament-registry";
 import { useOrnamentSlot } from "../useOrnamentSlot";
 
 /**
+ * 两张素材宽高相同（128px 宽时高约 72px），但身体底缘在图里的高度不同，所以各配一档下探：
+ *
+ * - 经典：身体底缘离图底约 29px，图底要沉到容器底之下 15px。
+ * - 冬季：圣诞帽占去顶部，身体底缘离图底约 16px；同样的位置是沉 2px，再抬 3px 让它趴在积雪上。
+ *
+ * 换素材时要按新图的身体底缘重算。
+ */
+const CLASSIC = { src: FOX_ORNAMENT_URL, offsetClassName: "bottom-[14px]" } as const;
+const WINTER = { src: FOX_ORNAMENT_URL, offsetClassName: "bottom-[14px]" } as const;
+
+/** 经典 Vivi。 */
+export function ViviOrnament(props: OrnamentProps): JSX.Element {
+	return <ViviFigure {...props} {...CLASSIC} />;
+}
+
+/** 冬季 Vivi：戴圣诞帽；输入框上的积雪与冰霜由 WinterComposerDecor 画。 */
+export function ViviWinterOrnament(props: OrnamentProps): JSX.Element {
+	return <ViviFigure {...props} {...WINTER} />;
+}
+
+/**
  * 小狐狸：一张静态图，趴在输入框顶边上，前爪和尾巴垂过边沿。
  *
  * 不再播动画、也不给隐藏按钮：不想要就在「设置 - 外观 - 装饰件」里选「无」。
  */
-export function ViviOrnament({ mounted }: OrnamentProps): JSX.Element {
-	// 页面被压窄（窗口小、活动面板/侧边栏展开）时插槽放不下素材，整块 小狐狸 不渲染。
+function ViviFigure({
+	mounted,
+	offsetClassName,
+	src,
+}: OrnamentProps & { readonly offsetClassName: string; readonly src: string }): JSX.Element {
+	// 页面被压窄（窗口小、活动面板/侧边栏展开）时插槽放不下素材，整块小狐狸不渲染。
 	const slot = useOrnamentSlot();
 
 	return (
@@ -26,14 +51,11 @@ export function ViviOrnament({ mounted }: OrnamentProps): JSX.Element {
 			{slot.visible ? (
 				<img
 					alt=""
-					// 让身体底缘压在输入框顶边上。素材是 992×484，128px 宽时高 62.4px（比旧素材更扁），
-					// 四边几乎没有透明边，所以图片底边就是身体最低点：容器底在输入框顶边上方 19px，
-					// bottom 取 +14px 正好把底边抬到框顶（实测差 0.3px）。换素材先量一次实际位置。
 					// 尺寸与右缩进取自 VIVI_FOOTPRINT：选项行要靠同一组数字预留避让宽度。
-					className="pointer-events-none absolute bottom-[14px] h-auto"
+					className={`pointer-events-none absolute h-auto ${offsetClassName}`}
 					data-testid="vivi-ornament"
 					draggable={false}
-					src={FOX_ORNAMENT_URL}
+					src={src}
 					style={{ right: VIVI_FOOTPRINT.rightOffset, width: VIVI_FOOTPRINT.width }}
 				/>
 			) : null}

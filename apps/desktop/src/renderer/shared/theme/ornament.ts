@@ -9,7 +9,7 @@ import { isPluginDecorId, type PluginDecorId } from "./plugin-decor";
  * 会话页只要 id。
  */
 
-export type OrnamentId = "mario" | "none" | "vivi";
+export type OrnamentId = "mario" | "none" | "vivi" | "vivi-winter";
 
 export const ORNAMENT_STORAGE_KEY = "centfox-hero-ornament";
 
@@ -32,6 +32,8 @@ export interface OrnamentCatalogEntry {
 
 /** 小狐狸 静态图：与新会话页用的是同一张，走 public 相对路径。 */
 export const FOX_ORNAMENT_URL = "./new-session/fox.webp";
+/** Vivi 静态图：与新会话页用的是同一张，走 public 相对路径。 */
+const VIVI_WINTER_PREVIEW_URL = FOX_ORNAMENT_URL;
 
 /**
  * 装饰件目录：新增装饰件只要在这里加一项，再在 ornament-registry 里挂上组件。
@@ -41,6 +43,12 @@ export const ORNAMENT_CATALOG = [
 	// preview 显式给 undefined：`as const` 下缺字段会让联合类型里读不到 preview。
 	{ id: "none", labelKey: "ornamentNoneTitle", hintKey: "ornamentNoneHint", preview: undefined },
 	{ id: "vivi", labelKey: "ornamentViviTitle", hintKey: "ornamentViviHint", preview: FOX_ORNAMENT_URL },
+	{
+		id: "vivi-winter",
+		labelKey: "ornamentViviWinterTitle",
+		hintKey: "ornamentViviWinterHint",
+		preview: VIVI_WINTER_PREVIEW_URL,
+	},
 	// 马里奥没有静帧：砖块是按点阵画的 SVG，预览卡直接画一排小的。
 	{ id: "mario", labelKey: "ornamentMarioTitle", hintKey: "ornamentMarioHint", preview: undefined },
 ] as const satisfies readonly OrnamentCatalogEntry[];
