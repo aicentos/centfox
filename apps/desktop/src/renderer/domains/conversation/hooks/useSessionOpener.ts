@@ -469,6 +469,7 @@ export function useSessionOpener(): SessionOpenerController {
 						executionMode,
 						scenario,
 						...(resolvedWorktreePath ? { worktreePath: resolvedWorktreePath } : {}),
+						...(options?.withoutSwarm ? { withoutSwarm: true } : {}),
 					},
 					sessionKind,
 					interactionId ? { interactionId } : undefined,

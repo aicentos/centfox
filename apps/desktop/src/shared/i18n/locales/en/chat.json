@@ -1147,6 +1147,13 @@
 			"switchTitle": "Switch the team or expert for this session",
 			"close": "Close"
 		},
+		"swarmSelector": {
+			"trigger": "Teamwork",
+			"triggerTitle": "Whether this session works as a swarm",
+			"hint": "If you don't choose, Centfox decides by the task",
+			"off": "No swarm",
+			"offDescription": "This session won't send out workers"
+		},
 		"worktree": {
 			"triggerTitle": "Choose the branch and directory this session runs in",
 			"description": "Stay in the project directory, or let the session work in its own worktree so changes don't collide.",

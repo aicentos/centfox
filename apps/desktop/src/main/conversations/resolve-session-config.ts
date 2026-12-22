@@ -64,6 +64,8 @@ export interface DesktopCodingAgentSessionConfig extends SessionConfig {
 	 * only reaches new sessions. Other callers (automation, internal ledgers) leave it unset and never get the swarm.
 	 */
 	readonly offerSwarm?: boolean;
+	/** The user chose no swarm for this new session. Ignored on resume, which keeps what was recorded. */
+	readonly withoutSwarm?: boolean;
 }
 
 export interface ResolvedDesktopSessionConfig {
@@ -99,7 +101,7 @@ async function resolveSessionSwarm(
 	if (config?.offerSwarm !== true) return undefined;
 	const enabled = config.sessionPath
 		? await readSessionSwarm(config.sessionPath)
-		: desktopConfig.experimental?.swarm !== false;
+		: config.withoutSwarm !== true && desktopConfig.experimental?.swarm !== false;
 	return enabled ? normalizeSwarmSettings(desktopConfig.swarm) : undefined;
 }
 
@@ -168,6 +170,7 @@ export async function resolveDesktopSessionConfig(
 		promptCacheKey: _promptCacheKey,
 		sessionRuntimeTools: _sessionRuntimeTools,
 		offerSwarm: _offerSwarm,
+		withoutSwarm: _withoutSwarm,
 		...runtimeConfig
 	} = config ?? {};
 	return {

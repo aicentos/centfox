@@ -26,6 +26,8 @@ interface NewSessionSendOptions {
 		cwd: string,
 		onProgress?: (label: string | null) => void,
 	) => Promise<string | null | undefined>;
+	/** 建出的会话不带蜂群：模型也不能自己开。 */
+	readonly withoutSwarm?: boolean;
 	readonly openSession: (
 		cwd: string,
 		sessionPath?: string,
@@ -48,6 +50,7 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 		executionMode,
 		prepareCwd,
 		prepareWorktree,
+		withoutSwarm,
 		openSession,
 		sendMessage,
 	} = options;
@@ -80,6 +83,9 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 						...(prepareWorktree
 							? { prepareWorktree: (onProgress) => prepareWorktree(targetCwd, onProgress) }
 							: {}),
+						...(withoutSwarm ? { withoutSwarm } : {}),
+						newSessionDraftKey: draftKey,
+						newConversationSpace: targetCwd === defaultConversationCwd ? spaceId : undefined,
 						navigateBeforeCreate: true,
 						preserveMessagesBeforeCreate: true,
 						onCreateError: () => {
@@ -120,6 +126,7 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 			executionMode,
 			prepareCwd,
 			prepareWorktree,
+			withoutSwarm,
 			openSession,
 			sendMessage,
 		],
@@ -140,6 +147,9 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 					interactionId,
 					...(modelKey ? { initialGoalModelKey: modelKey } : {}),
 					...(prepareWorktree ? { prepareWorktree: (onProgress) => prepareWorktree(targetCwd, onProgress) } : {}),
+					...(withoutSwarm ? { withoutSwarm } : {}),
+					newSessionDraftKey: draftKey,
+					newConversationSpace: targetCwd === defaultConversationCwd ? spaceId : undefined,
 					navigateBeforeCreate: true,
 					onPromptReady: (sessionId) => {
 						startPromise = (async () => {
@@ -155,7 +165,17 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 				sendingRef.current = false;
 			}
 		},
-		[cwd, defaultConversationCwd, draftKey, spaceId, executionMode, openSession, prepareCwd, prepareWorktree],
+		[
+			cwd,
+			defaultConversationCwd,
+			draftKey,
+			spaceId,
+			executionMode,
+			openSession,
+			prepareCwd,
+			prepareWorktree,
+			withoutSwarm,
+		],
 	);
 
 	return { send, startGoal };
