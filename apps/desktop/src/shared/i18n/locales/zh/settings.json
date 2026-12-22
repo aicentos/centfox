@@ -1615,7 +1615,7 @@
 	"cursorStoatTitle": "小狐狸",
 	"cursorStoatHint": "使用应用内置的小狐狸鼠标指针样式。",
 	"section_appearance-ornament": "装饰件",
-	"ornamentHint": "新会话页输入框上方那块挂饰位",
+	"ornamentHint": "新会话页输入框上方那块挂饰位，在页面上右键它也能快速切换",
 	"ornamentNoneTitle": "无",
 	"ornamentNoneHint": "空着这块位置，页面更清爽。",
 	"ornamentViviTitle": "小狐狸",
