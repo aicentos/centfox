@@ -73,6 +73,8 @@ describe("GalleryCard", () => {
 		const preview = host.querySelector("button")?.firstElementChild?.firstElementChild as HTMLElement;
 		expect(preview.style.backgroundImage).toContain("linear-gradient");
 		expect(preview.style.backgroundColor).toBe("");
+		// 占位卡面不写设计名或路径，避免把路径样式的文字露在卡片中间。
+		expect(preview.textContent?.trim() ?? "").toBe("");
 	});
 
 	it("占位渐变按项目稳定生成，并优先使用主题主色", () => {

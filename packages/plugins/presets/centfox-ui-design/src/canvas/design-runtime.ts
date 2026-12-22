@@ -5,6 +5,7 @@
  */
 import type { NotesStore } from "../notes/notes-store";
 import { classifySource } from "../centfox-design/bundle-paths";
+import { normalizeDesignPath } from "../centfox-design/path-match";
 import type { DesignSession } from "../centfox-design/design-session";
 import type { ElementQuery, SelectedElementPayload } from "./bridge-client";
 
@@ -135,8 +136,9 @@ const pendingDesignListeners = new Set<() => void>();
 
 export function setPendingDesignPath(centfoxDesignPath: string | null, cwd?: string): void {
 	if (cwd) {
-		if (centfoxDesignPath) pendingDesignPathsByCwd.set(cwd, centfoxDesignPath);
-		else pendingDesignPathsByCwd.delete(cwd);
+		const scope = normalizeDesignPath(cwd);
+		if (centfoxDesignPath) pendingDesignPathsByCwd.set(scope, centfoxDesignPath);
+		else pendingDesignPathsByCwd.delete(scope);
 	} else {
 		pendingDesignPath = centfoxDesignPath;
 	}
@@ -151,9 +153,10 @@ export function onPendingDesignPath(listener: () => void): () => void {
 
 export function takePendingDesignPath(cwd?: string): string | null {
 	if (cwd) {
-		const scoped = pendingDesignPathsByCwd.get(cwd);
+		const scope = normalizeDesignPath(cwd);
+		const scoped = pendingDesignPathsByCwd.get(scope);
 		if (scoped !== undefined) {
-			pendingDesignPathsByCwd.delete(cwd);
+			pendingDesignPathsByCwd.delete(scope);
 			return scoped;
 		}
 	}

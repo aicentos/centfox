@@ -9,6 +9,7 @@ export default defineConfig({
 			name: "data_viewer",
 			entry: "./src/index.tsx",
 			hostUi: true,
+			hostThemeUi: true,
 		}),
 	],
 	esbuild: {

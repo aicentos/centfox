@@ -30,6 +30,10 @@
 		"tailwindcss": "^4.1.12",
 		"typescript": "^5.9.2",
 		"vite": "^7.1.7",
-		"vitest": "^3.2.4"
+		"vitest": "^3.2.4",
+		"@centfox-org/plugin-sdk": "workspace:*",
+		"@centfox-org/plugin-vite": "workspace:*",
+		"@centfox-org/theme-ui": "workspace:*",
+		"@centfox-org/ui": "workspace:*"
 	}
 }

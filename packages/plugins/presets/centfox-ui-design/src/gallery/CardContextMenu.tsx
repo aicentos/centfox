@@ -45,6 +45,12 @@ const archiveIcon = (
 	</svg>
 );
 
+const deleteIcon = (
+	<svg viewBox="0 0 24 24" className="size-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+		<path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6" strokeLinecap="round" strokeLinejoin="round" />
+	</svg>
+);
+
 /**
  * 卡片右键菜单，使用宿主 Centfox 的 DropdownMenu。
  *
@@ -88,7 +94,7 @@ export function CardContextMenu({ anchor, onExport, onReveal, onArchive, onDelet
 					<>
 						<DropdownMenuLabel>{t("gallery.menu.exportWhich")}</DropdownMenuLabel>
 						{designs.map((design) => (
-							<DropdownMenuItem key={design.vetdPath} onSelect={() => onExport(design)}>
+							<DropdownMenuItem key={design.centfoxDesignPath} onSelect={() => onExport(design)}>
 								<span className="min-w-0 flex-1 truncate">{design.name}</span>
 							</DropdownMenuItem>
 						))}
@@ -102,6 +108,10 @@ export function CardContextMenu({ anchor, onExport, onReveal, onArchive, onDelet
 				<DropdownMenuItem onSelect={onArchive} className="text-destructive">
 					{archiveIcon}
 					<span className="min-w-0 flex-1 truncate">{t("gallery.menu.archive")}</span>
+				</DropdownMenuItem>
+				<DropdownMenuItem onSelect={onDelete} className="text-destructive">
+					{deleteIcon}
+					<span className="min-w-0 flex-1 truncate">{t("gallery.menu.delete")}</span>
 				</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>

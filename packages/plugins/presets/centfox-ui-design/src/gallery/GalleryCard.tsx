@@ -41,13 +41,15 @@ export function GalleryCard({ card, onOpen, onContextMenu }: GalleryCardProps) {
 					/>
 				) : (
 					// 还没在这台机器上开过画布：用多色离散渐变撑住卡面，至少每张卡都不一样。
+					// 不在卡面中间写设计名或路径——项目名已在下方信息行，卡面只留安静的占位图形。
 					<div
-						className="flex h-full w-full items-center justify-center px-4"
+						className="flex h-full w-full items-center justify-center"
 						style={{ backgroundImage: fallbackPreviewBackground(card.name, card.accent) }}
 					>
-						<span className="line-clamp-2 text-center text-sm font-medium text-white/95 drop-shadow-md">
-							{card.cover.name}
-						</span>
+						<span
+							aria-hidden="true"
+							className="icon-[solar--layers-minimalistic-linear] h-7 w-7 text-white/70"
+						/>
 					</div>
 				)}
 				{card.running ? (
