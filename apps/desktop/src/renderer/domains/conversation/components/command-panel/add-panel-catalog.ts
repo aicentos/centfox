@@ -101,6 +101,8 @@ export interface AddPanelEntry {
 	readonly kind?: "skill" | "mcp" | "plugin" | "bundle" | "file";
 	/** 蜂巢技能：单列一组排在普通技能前。 */
 	readonly swarm?: boolean;
+	/** 蜂巢技能总入口行：选中是下钻到蜂巢技能列表，不是插入技能。 */
+	readonly swarmEntry?: boolean;
 	/** 置灰不可选（蜂巢技能在不能开蜂群的会话里）；note 说明原因。 */
 	readonly disabled?: boolean;
 	readonly disabledNote?: string;

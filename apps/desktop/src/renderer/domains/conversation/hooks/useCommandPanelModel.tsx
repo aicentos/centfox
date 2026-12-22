@@ -17,7 +17,6 @@ import type {
 	CommandPanelActionItem,
 	CommandPanelPreviewModel,
 	CommandPanelProps,
-	CommandPanelSwarmGroup,
 } from "../components/command-panel/types";
 import { type InputActionBarModel, useInputActionBarModel } from "../components/useInputActionBarModel";
 import { focusInputEditor, insertPluginToken } from "../components/input-bar/editor/inputEditorHandle";
@@ -116,6 +115,8 @@ export function useCommandPanelModel({
 	/** 键盘移动序号：只在 `↑`/`↓` 时递增，列表据此决定要不要把高亮行滚进视口。 */
 	const [scrollSignal, setScrollSignal] = useState(0);
 	const [previewKey, setPreviewKey] = useState<string | null>(null);
+	/** 蜂巢技能二级列表：多个蜂巢技能在顶层只占一行总入口，下钻后整块换成蜂巢技能列表。 */
+	const [swarmScope, setSwarmScope] = useState(false);
 	const panelRef = useRef<HTMLDivElement>(null);
 
 	const operation = useCommandPanelCompaction({
@@ -169,13 +170,39 @@ export function useCommandPanelModel({
 			});
 		}
 		// 蜂巢组内内置在前，其余保持原顺序（分组顺序由 catalog 的 GROUP_ORDER 决定）。
-		return transformed.sort((a, b) => {
+		const sorted = transformed.sort((a, b) => {
 			if (a.groupId !== "swarm" || b.groupId !== "swarm") return 0;
 			const aBuiltin = bySlug.get(a.slug ?? "")?.source === "builtin" ? 0 : 1;
 			const bBuiltin = bySlug.get(b.slug ?? "")?.source === "builtin" ? 0 : 1;
 			return aBuiltin - bBuiltin;
 		});
-	}, [abilityEntries, swarmSkills, swarmUnavailable, t]);
+		if (swarmScope) return sorted.filter((entry) => entry.groupId === "swarm");
+		// 多个蜂巢技能且没有过滤词时顶层只占一行总入口；输入名字直接列出命中的蜂巢技能。
+		const filtering = normalizedFilter.trim().length > 0 || query.trim().length > 0;
+		const swarmEntries = sorted.filter((entry) => entry.groupId === "swarm");
+		if (filtering || swarmEntries.length <= 1) return sorted;
+		const firstSwarm = swarmEntries[0];
+		if (!firstSwarm) return sorted;
+		const entryRow: AddPanelEntry = {
+			category: "skill",
+			id: "swarm-entry",
+			key: addPanelEntryKey("skill", "swarm-entry"),
+			label: t("slashPanel.swarm.title"),
+			description: swarmUnavailable
+				? t(SWARM_UNAVAILABLE_REASON_KEYS[swarmUnavailable])
+				: t("slashPanel.swarm.entryCount", { count: swarmEntries.length }),
+			iconUrl: firstSwarm.iconUrl,
+			groupId: "swarm",
+			kind: "skill",
+			searchable: true,
+			fallbackIcon: ADD_PANEL_CATEGORY_ICONS.skill,
+			swarm: true,
+			swarmEntry: true,
+			...(swarmUnavailable ? { disabled: true, disabledNote: t(SWARM_UNAVAILABLE_REASON_KEYS[swarmUnavailable]) } : {}),
+		};
+		const rest = sorted.filter((entry) => entry.groupId !== "swarm");
+		return [entryRow, ...rest];
+	}, [abilityEntries, normalizedFilter, query, swarmScope, swarmSkills, swarmUnavailable, t]);
 
 	const catalog = useMemo(
 		() => buildAddPanelCatalog({ entries: panelEntries }),
@@ -237,6 +264,11 @@ export function useCommandPanelModel({
 	const activateEntry = useCallback(
 		(entry: AddPanelEntry) => {
 			if (entry.disabled) return;
+			if (entry.swarmEntry) {
+				setSwarmScope(true);
+				setActiveIndex(-1);
+				return;
+			}
 			switch (entry.category) {
 				case "skill": {
 					// 通用技能的 id 末尾还会带上来源后缀（如 `:agents-user`），不能从 id 末段反推技能名；
@@ -280,6 +312,7 @@ export function useCommandPanelModel({
 	);
 
 	const handleSelectTab = useCallback((next: AddPanelTab) => {
+		setSwarmScope(false);
 		setTab(next);
 		setQuery("");
 		setPreviewKey(null);
@@ -319,6 +352,7 @@ export function useCommandPanelModel({
 		} as const;
 
 		if (entry.category === "skill") {
+			if (entry.swarmEntry) return { ...base, meta: [] };
 			const identifier = entry.slug ?? entry.id.split(":").slice(1).join(":");
 			return {
 				...base,
@@ -382,6 +416,10 @@ export function useCommandPanelModel({
 			if (key === "Tab") {
 				event.preventDefault();
 				event.stopPropagation();
+				if (activeEntry?.swarmEntry && !activeEntry.disabled) {
+					activateEntry(activeEntry);
+					return;
+				}
 				// 轨道顺序：收藏 → 全部 → 技能/插件/MCP/套装 → 内置/市场 → 操作。
 				const order: AddPanelTab[] = ["favorites", "all", ...ADD_PANEL_CATEGORY_ORDER, "builtin", "market", "operations"];
 				const at = order.indexOf(tab);
@@ -391,10 +429,15 @@ export function useCommandPanelModel({
 			if (key === "Escape") {
 				event.preventDefault();
 				event.stopPropagation();
+				if (swarmScope) {
+					setSwarmScope(false);
+					setActiveIndex(-1);
+					return;
+				}
 				onClose();
 			}
 		},
-		[activeEntry, activeKey, handleSelectTab, onClose, operation, previewKey, tab, total],
+		[activateEntry, activeEntry, activeKey, handleSelectTab, onClose, operation, previewKey, swarmScope, tab, total],
 	);
 	/*
 	 * 键盘只由 `onPanelKeyDown` 一处处理。
@@ -428,7 +471,10 @@ export function useCommandPanelModel({
 
 	// 关面板时清掉预览，下次打开从列表态开始。
 	useEffect(() => {
-		if (!open) setPreviewKey(null);
+		if (!open) {
+			setPreviewKey(null);
+			setSwarmScope(false);
+		}
 	}, [open]);
 
 	const fallbackActionBar = useInputActionBarModel();

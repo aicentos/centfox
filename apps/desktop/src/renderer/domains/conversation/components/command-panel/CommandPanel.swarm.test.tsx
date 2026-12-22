@@ -91,12 +91,14 @@ afterEach(() => {
 });
 
 describe("斜杠面板里的蜂巢技能", () => {
-	it("单列一组排在普通技能前，内置在前；每项是它的蜜蜂，选中时带着这只蜜蜂", async () => {
+	it("多个蜂巢技能在顶层只占一行总入口；下钻后内置在前、各带蜜蜂，选中时带着这只蜜蜂", async () => {
 		installCentfox({ switchOn: true, sessionHasSwarm: true });
 		const { selected } = renderPanel();
 
-		expect(screen.getByText(i18n.t("chat:slashPanel.swarm.title"))).toBeTruthy();
-		expect(rowTitles()).toEqual(["Use a swarm", "Relay work", "Review code"]);
+		const entryTitle = i18n.t("chat:slashPanel.swarm.title");
+		expect(rowTitles()).toEqual([entryTitle, "Review code"]);
+		fireEvent.click(screen.getByTitle(entryTitle));
+		expect(rowTitles()).toEqual(["Use a swarm", "Relay work"]);
 		expect(beeColor("Use a swarm")).toBe("#F5B82E");
 		expect(beeColor("Relay work")).toBe("#22C7E8");
 
@@ -105,13 +107,14 @@ describe("斜杠面板里的蜂巢技能", () => {
 		expect(selected[0]?.icon).toBe(screen.getByTitle("Relay work").querySelector("img")?.getAttribute("src"));
 	});
 
-	it("会话创建时没开蜂群：整组置灰并说明原因，点击选不中，普通技能照常", async () => {
+	it("会话创建时没开蜂群：总入口置灰并说明原因，点击选不中，普通技能照常", async () => {
 		installCentfox({ switchOn: true, sessionHasSwarm: false });
 		const { selected } = renderPanel();
 
 		expect(await screen.findByText(i18n.t("chat:slashPanel.swarm.unavailable.session"))).toBeTruthy();
-		expect(screen.getByTitle("Relay work").getAttribute("aria-disabled")).toBe("true");
-		fireEvent.click(screen.getByTitle("Relay work"));
+		const entryTitle = i18n.t("chat:slashPanel.swarm.title");
+		expect(screen.getByTitle(entryTitle).getAttribute("aria-disabled")).toBe("true");
+		fireEvent.click(screen.getByTitle(entryTitle));
 		fireEvent.click(screen.getByTitle("Review code"));
 		expect(selected.map(({ name }) => name)).toEqual(["review"]);
 	});
