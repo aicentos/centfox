@@ -38,7 +38,8 @@ vi.mock("@centfox/coding-agent/model-context", () => ({
 	probeWorkspaceSignals: factoryMocks.probeWorkspaceSignals,
 }));
 
-vi.mock("@centfox/runtime-node/coding", () => ({
+vi.mock("@centfox/runtime-node/coding", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@centfox/runtime-node/coding")>()),
 	nodeModelInputImageProcessor: factoryMocks.nodeModelInputImageProcessor,
 	nodeWorkspaceFactsFileSource: factoryMocks.nodeWorkspaceFactsFileSource,
 }));
