@@ -219,6 +219,10 @@ export default defineConfig({
 				replacement: fileURLToPath(new URL("../../packages/runtime-subagents/src/index.ts", import.meta.url)),
 			},
 			{
+				find: "@centfox/runtime-swarm",
+				replacement: fileURLToPath(new URL("../../packages/runtime-swarm/src/index.ts", import.meta.url)),
+			},
+			{
 				find: "@centfox/runtime-tools/coding",
 				replacement: fileURLToPath(new URL("../../packages/runtime-tools/src/coding/index.ts", import.meta.url)),
 			},
