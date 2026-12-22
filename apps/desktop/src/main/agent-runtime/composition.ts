@@ -29,6 +29,7 @@ import {
 	type RuntimeHostSessionBackendRouteDecision,
 	RuntimeObservationHub,
 	type RuntimeObservationPublisher,
+	type SessionConfig,
 } from "@centfox/runtime-core";
 import {
 	createDesktopHistoricalSessionFormat,
@@ -68,6 +69,7 @@ import {
 } from "../config/desktop-config-store.js";
 import { DEFAULT_SERVER_URL } from "../constants.js";
 import { resolveDesktopRuntimeSessionRoots } from "../conversations/session-catalog-roots.js";
+import { resolveSessionDefaultExecutionMode } from "../conversations/session-default-execution-mode.js";
 import { resolveSessionListCwd } from "../conversations/session-paths.js";
 import { getAppLanguage, mainT } from "../i18n/index.js";
 import { getKnowledgeRoot } from "../knowledge/knowledge-layout.js";
@@ -159,7 +161,8 @@ export function createDesktopRuntimeComposition(): DesktopRuntimeComposition {
 	const providerObservationRuntime = getDesktopProviderObservationRuntime();
 	const runtimeConfiguration = getDesktopRuntimeConfigurationService();
 	const modelStream = createLoopbackSessionAffinityStream(providerObservationRuntime?.streamFn);
-	const getDefaultExecutionMode = async () => (await readDesktopConfig()).defaultExecutionMode;
+	const getDefaultExecutionMode = async (config: SessionConfig) =>
+		resolveSessionDefaultExecutionMode(await readDesktopConfig(), config.sessionPath);
 	const sandboxHostPath = resolveWindowsSandboxHostBinary()?.path;
 	const linuxBubblewrapPath = getAvailableLinuxBubblewrapPath();
 	const macosSandboxExecPath = getAvailableMacosSandboxExecPath();
