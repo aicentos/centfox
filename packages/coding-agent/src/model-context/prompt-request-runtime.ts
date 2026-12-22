@@ -14,12 +14,14 @@ import {
 	buildPluginPromptContextMessage,
 	parsePluginPromptContexts,
 } from "../plugins/runtime/plugin-prompt-context.js";
+import { parseInlineSkillReferences } from "../resources/prompt-resources/inline-skill-references.js";
 import { CODING_AGENT_EXTENSION_INPUT_SOURCE_METADATA_KEY } from "../runtime-contracts/extension-runtime.js";
 import type {
 	CodingAgentPromptRequestRuntime,
 	CodingAgentPromptResourceExpansion,
 	CodingAgentPromptResourceResolver,
 } from "../runtime-contracts/index.js";
+import { CODING_AGENT_MODEL_AUTHORED_PROMPT_METADATA_KEY } from "../runtime-contracts/prompt-runtime.js";
 import type { ToolDefinitionSummary } from "../tool-policy/disclosure/contracts.js";
 import {
 	PROMPT_ATTACHMENT_CONTEXT_TYPE,
@@ -125,9 +127,13 @@ export class DefaultCodingAgentPromptRequestRuntime implements CodingAgentPrompt
 		context: RuntimeInputRequestPreparationContext,
 	): Promise<SessionInput> {
 		const expansion = await this.expandPrompt(request, context);
+		const inlineSkills = await this.expandUserOnlySkills(request, context);
+		for (const { skill } of [expansion, ...inlineSkills]) {
+			if (skill) this.toolDisclosure?.activateForSkill(skill, skill.body);
+		}
 		const hookContexts = await this.runPromptHooks(
 			expansion.text,
-			promptResourceHookContributions(expansion),
+			[expansion, ...inlineSkills].flatMap((item) => promptResourceHookContributions(item)),
 			context.turnId,
 			context.signal,
 		);
@@ -150,6 +156,10 @@ export class DefaultCodingAgentPromptRequestRuntime implements CodingAgentPrompt
 			...(request.context ?? []),
 			...hookContexts.map((content) => hiddenContext("ecosystem_hook_context", content)),
 			...this.buildContext(request, expansion, pluginPromptContexts),
+			// No promptRef: the reference is already in the text, and history would show it twice.
+			...inlineSkills.flatMap(({ skillInjection }) =>
+				skillInjection ? [hiddenContext("skill_expansion", skillInjection)] : [],
+			),
 			// Tools loaded outside a tool call (a skill command, a goal started in the app) reach the model here,
 			// as context the system supplied rather than words the user wrote.
 			...(loadAnnouncement ? [hiddenContext("tool_load_announcement", loadAnnouncement)] : []),
@@ -163,7 +173,7 @@ export class DefaultCodingAgentPromptRequestRuntime implements CodingAgentPrompt
 
 	private async runPromptHooks(
 		prompt: string,
-		contributions: readonly EcosystemHookContributionSource[],
+		hookContributions: readonly EcosystemHookContributionSource[],
 		turnId: string,
 		signal: AbortSignal,
 	): Promise<readonly string[]> {
@@ -174,7 +184,7 @@ export class DefaultCodingAgentPromptRequestRuntime implements CodingAgentPrompt
 				sessionStart.stopReason ?? sessionStart.blockReason ?? "Session start blocked by ecosystem hook",
 			);
 		}
-		const promptSubmit = await this.hookRuntime.runUserPromptSubmit(prompt, signal, contributions, turnId);
+		const promptSubmit = await this.hookRuntime.runUserPromptSubmit(prompt, signal, hookContributions, turnId);
 		if (promptSubmit.shouldStop || promptSubmit.shouldBlock) {
 			throw new Error(promptSubmit.stopReason ?? promptSubmit.blockReason ?? "Prompt blocked by ecosystem hook");
 		}
@@ -205,6 +215,34 @@ export class DefaultCodingAgentPromptRequestRuntime implements CodingAgentPrompt
 			);
 		}
 		return mergePromptResourceExpansions(request.text, expansions);
+	}
+
+	/**
+	 * Loads the user-only skills (swarm skills among them) the user referenced inline. Text a model or an
+	 * extension wrote does not count: neither may invoke such a skill.
+	 */
+	private async expandUserOnlySkills(
+		request: PromptRequest,
+		context: RuntimeInputRequestPreparationContext,
+	): Promise<readonly CodingAgentPromptResourceExpansion[]> {
+		const resolve = this.resolvePromptResource;
+		if (
+			!resolve?.readUserOnlySkillNames ||
+			request.metadata?.[CODING_AGENT_MODEL_AUTHORED_PROMPT_METADATA_KEY] === true ||
+			request.metadata?.[CODING_AGENT_EXTENSION_INPUT_SOURCE_METADATA_KEY] === "extension"
+		) {
+			return [];
+		}
+		const referenced = parseInlineSkillReferences(request.text).filter(
+			(name) => name !== request.promptRef?.name.trim(),
+		);
+		if (referenced.length === 0) return [];
+		const userOnly = new Set(await resolve.readUserOnlySkillNames(context));
+		return Promise.all(
+			referenced
+				.filter((name) => userOnly.has(name))
+				.map((name) => resolve(request.text, { kind: "skill", name }, context)),
+		);
 	}
 
 	private buildContext(
