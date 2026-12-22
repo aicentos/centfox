@@ -426,7 +426,7 @@ public final class AppModel {
 		let manager = ChannelManager(options: options)
 		self.manager = manager
 		unsubscribe.append(manager.subscribe { [weak self] next in
-			guard let self else { return }
+				guard let self else { return }
 			let wasOnline = self.link.isUsable
 			let couldShowViews = self.canShowPluginViews
 			let couldWatchSwarms = self.canWatchSwarms
