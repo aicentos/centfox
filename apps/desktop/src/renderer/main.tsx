@@ -1,6 +1,7 @@
 import { AppBootLoadingView } from "@centfox-org/theme-ui/app-boot";
 import { createRoot } from "react-dom/client";
 import { preloadStartupPage } from "./root-layout/preload-startup-page";
+import { waitForCommittedPaint } from "./shared/lib/committed-paint";
 import { installInactiveWindowAnimationPause } from "./shared/lib/inactive-window-animations";
 import { installLiveAnimations } from "./shared/lib/live-animations";
 import { applyPlatformAttribute } from "./shared/lib/platform";
@@ -65,21 +66,10 @@ root.render(<AppBootLoadingView />);
  * 启动路径若只等两帧，Promise.all 便永远不 resolve，应用会一直停在启动骨架、界面无响应。
  * 超时后按「已绘制」继续启动，主进程仍有自己的首帧等待超时，不会让窗口提前闪烁。
  */
-const BOOT_PAINT_FALLBACK_MS = 1_500;
-
 // 两帧后再通知主进程显示窗口，确保主题变量与 theme-ui 启动骨架已经完成绘制。
-const bootPaintedPromise = new Promise<void>((resolve) => {
-	let settled = false;
-	const settle = (): void => {
-		if (settled) return;
-		settled = true;
-		window.centfox.appLifecycle.reportRendererBootPainted();
-		resolve();
-	};
-	requestAnimationFrame(() => {
-		requestAnimationFrame(settle);
-	});
-	window.setTimeout(settle, BOOT_PAINT_FALLBACK_MS);
+// 隐藏窗口不出帧：后台任务唤醒已回收的 renderer 时不能等帧，否则应用永远不挂载。
+const bootPaintedPromise = waitForCommittedPaint({ timeoutMs: null }).then(() => {
+	window.centfox.appLifecycle.reportRendererBootPainted();
 });
 const renderAppPromise = import("./renderApp");
 
