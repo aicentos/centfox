@@ -31,7 +31,7 @@ export async function GET(request: Request, context: RouteContext): Promise<Resp
 			? requestedLanguage
 			: process.env.DOCS_STATIC_EXPORT === "1"
 				? "zh"
-				: markdownLanguage(request);
+				: getRequestLanguage(request);
 	const pageSlug = requestedLanguage === language ? slug?.slice(1) : slug;
 	const strippedSlug = pageSlug?.map((part, index) =>
 		index === pageSlug.length - 1 ? part.replace(/\.md$/u, "") : part,
