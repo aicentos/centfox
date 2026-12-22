@@ -4,12 +4,12 @@ import { cloudEnabled } from "@shared/components/cloud-slots";
 import { fetchServerInfo } from "@shared/lib/api";
 import {
 	defaultConversationCwdAtom,
+	defaultExecutionModeAtom,
 	defaultImConversationCwdAtom,
 	deployModeAtom,
 	knowledgeBaseEnabledAtom,
 	knowledgeProcessingCwdAtom,
 	persistDefaultConversationCwd,
-	sessionExecutionModeAtom,
 	setLinkOpenTargetAtom,
 	workspacePathAtom,
 } from "@shared/store/atoms";
@@ -22,7 +22,7 @@ export function useAppInit(): void {
 	const setWorkspacePath = useSetAtom(workspacePathAtom);
 	const setDefaultConversationCwd = useSetAtom(defaultConversationCwdAtom);
 	const setDefaultImConversationCwd = useSetAtom(defaultImConversationCwdAtom);
-	const setSessionExecutionMode = useSetAtom(sessionExecutionModeAtom);
+	const setDefaultExecutionMode = useSetAtom(defaultExecutionModeAtom);
 	const setDeployMode = useSetAtom(deployModeAtom);
 	const setKnowledgeBaseEnabled = useSetAtom(knowledgeBaseEnabledAtom);
 	const setKnowledgeProcessingCwd = useSetAtom(knowledgeProcessingCwdAtom);
@@ -48,9 +48,7 @@ export function useAppInit(): void {
 			if (config.defaultImConversationCwd) {
 				setDefaultImConversationCwd(config.defaultImConversationCwd);
 			}
-			const executionMode = config.defaultExecutionMode ?? DESKTOP_DEFAULT_EXECUTION_MODE;
-			setSessionExecutionMode(executionMode);
-			localStorage.setItem("centfox-session-execution-mode", executionMode);
+			setDefaultExecutionMode(config.defaultExecutionMode ?? DESKTOP_DEFAULT_EXECUTION_MODE);
 			setKnowledgeBaseEnabled(config.knowledgeBase?.enabled === true);
 			setLinkOpenTarget(config.linkOpenTarget === "system" ? "system" : "builtin");
 			if (config.knowledgeProcessingCwd) {
@@ -68,7 +66,7 @@ export function useAppInit(): void {
 	}, [
 		setWorkspacePath,
 		setDefaultConversationCwd,
-		setSessionExecutionMode,
+		setDefaultExecutionMode,
 		setDeployMode,
 		refreshProjects,
 		refreshBatchProjects,

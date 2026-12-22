@@ -10,10 +10,10 @@ import { useSandboxAvailability } from "@shared/hooks/useSandboxAvailability";
 import {
 	confirmDialogAtom,
 	debugModeAtom,
+	defaultExecutionModeAtom,
 	type LinkOpenTarget,
 	linkOpenTargetAtom,
 	type SessionExecutionMode,
-	sessionExecutionModeAtom,
 	setLinkOpenTargetAtom,
 	workspacePathAtom,
 } from "@shared/store/atoms";
@@ -109,10 +109,11 @@ export function useGeneralSettingsModel(): GeneralSettingsModel {
 	const { t } = useTranslation("settings");
 	const [workspacePath, setWorkspacePath] = useAtom(workspacePathAtom);
 	const [debugMode, setDebugMode] = useAtom(debugModeAtom);
-	const [executionMode, setExecutionMode] = useAtom(sessionExecutionModeAtom);
+	const [executionMode, setExecutionMode] = useAtom(defaultExecutionModeAtom);
+	const setConfirmDialog = useSetAtom(confirmDialogAtom);
+	const setDiagnosticsExportDialogOpen = useSetAtom(diagnosticsExportDialogOpenAtom);
 	const linkOpenTarget = useAtomValue(linkOpenTargetAtom);
 	const setLinkOpenTarget = useSetAtom(setLinkOpenTargetAtom);
-	const setConfirmDialog = useSetAtom(confirmDialogAtom);
 	const setDiagnosticsExportOpen = useSetAtom(diagnosticsExportDialogOpenAtom);
 	// 沙盒可用性统一由共享 hook 判定：设置页与模型选择器不再各读一份快照。
 	const { reason: sandboxUnavailableReason } = useSandboxAvailability();
@@ -135,7 +136,14 @@ export function useGeneralSettingsModel(): GeneralSettingsModel {
 			setNotificationPreferences(config.notificationPreferences ?? DEFAULT_NOTIFICATION_PREFERENCES);
 			const mode = config.defaultExecutionMode ?? DESKTOP_DEFAULT_EXECUTION_MODE;
 			setExecutionMode(mode);
-			localStorage.setItem("centfox-session-execution-mode", mode);
+			const capability = config.sandbox ?? config.linuxSandbox;
+			if (capability?.status === "unavailable") {
+				const reason = capability.reason ?? "unknown_error";
+				const platform = "platform" in capability ? capability.platform : "linux";
+				setSandboxUnavailableReason(t("sandboxUnavailable", { platform, reason }));
+				return;
+			}
+			setSandboxUnavailableReason(null);
 		});
 	}, [setExecutionMode]);
 
@@ -254,13 +262,11 @@ export function useGeneralSettingsModel(): GeneralSettingsModel {
 			}
 			const previousMode = executionMode;
 			setExecutionMode(nextMode);
-			localStorage.setItem("centfox-session-execution-mode", nextMode);
 			try {
 				await window.centfox.config.set({ defaultExecutionMode: nextMode });
 				recordSettingsUsage({ tab: "general", action: "changed", target: "execution-mode", value: nextMode });
 			} catch (error) {
 				setExecutionMode(previousMode);
-				localStorage.setItem("centfox-session-execution-mode", previousMode);
 				console.error("[GeneralSettings] failed to switch execution mode:", error);
 				notifySandboxUnavailable(sandboxUnavailableReason ?? String(error));
 			}

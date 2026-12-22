@@ -45,13 +45,11 @@ export function useDefaultExecutionModeSelectorModel(): ExecutionModeSelectorVie
 		async (nextMode: SessionExecutionMode) => {
 			const previousMode = mode;
 			setMode(nextMode);
-			localStorage.setItem("centfox-session-execution-mode", nextMode);
 			if (!activeSession) return;
 			try {
 				await window.centfox.session.setExecutionMode(activeSession.runtimeId, nextMode);
 			} catch (error) {
 				setMode(previousMode);
-				localStorage.setItem("centfox-session-execution-mode", previousMode);
 				console.error("[ExecutionModeSelector] failed to switch execution mode:", error);
 			}
 		},
