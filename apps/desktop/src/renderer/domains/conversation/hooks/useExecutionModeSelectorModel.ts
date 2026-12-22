@@ -3,6 +3,7 @@ import { decodeNewSessionCwd } from "@shared/app-shell/new-session-route";
 import { useSandboxAvailability } from "@shared/hooks/useSandboxAvailability";
 import {
 	activeSessionAtom,
+	defaultExecutionModeAtom,
 	isStreamingAtom,
 	type SessionExecutionMode,
 	sessionExecutionModeAtom,
@@ -66,6 +67,8 @@ export function useExecutionModeSelectorModel(binding: ExecutionModeSelectorBind
 	const [isSwitching, setIsSwitching] = useState(false);
 	// 与设置页共用同一份可用性判定：两边各读一份快照就会出现「一边能选、一边置灰」。
 	const { reason: sandboxUnavailableReason, refresh: refreshSandbox } = useSandboxAvailability();
+	const [defaultMode, setDefaultMode] = useAtom(defaultExecutionModeAtom);
+	const [isSavingDefault, setIsSavingDefault] = useState(false);
 	const disabled = binding.isStreaming || isSwitching;
 	const isRemoteProject = typeof binding.cwd === "string" && isSshProjectUri(binding.cwd);
 	const effectiveMode: SessionExecutionMode = isRemoteProject ? "full-access" : binding.mode;
@@ -128,11 +131,35 @@ export function useExecutionModeSelectorModel(binding: ExecutionModeSelectorBind
 		[binding, disabled, effectiveMode, sandboxBlockedReason, t],
 	);
 
+	const handleSetDefault = useCallback(async () => {
+		setIsSavingDefault(true);
+		try {
+			// 先落盘再改 atom：没有会话打开时改 atom 会连带改当前选择，失败后再回滚会把它也改掉。
+			await window.centfox.config.set({ defaultExecutionMode: effectiveMode });
+			setDefaultMode(effectiveMode);
+		} catch (error) {
+			console.error("[ExecutionModeSelector] failed to save default execution mode:", error);
+		} finally {
+			setIsSavingDefault(false);
+		}
+	}, [effectiveMode, setDefaultMode]);
+
 	return {
 		open,
 		disabled,
 		selectedOption,
 		options,
+		// 远程项目的完全访问是被固定的，不是用户的选择，不提供把它设成全局默认的入口。
+		defaultMode: isRemoteProject
+			? undefined
+			: {
+					mode: defaultMode,
+					badge: t("executionModeSelector.defaultBadge"),
+					actionLabel: t("executionModeSelector.setDefault.label", { mode: selectedOption.label }),
+					actionTitle: t("executionModeSelector.setDefault.title"),
+					disabled: isSavingDefault || selectedOption.disabled || defaultMode === effectiveMode,
+					onSetDefault: () => void handleSetDefault(),
+				},
 		onOpenChange: setOpen,
 		onSelect: (nextMode) => void handleSelect(nextMode as SessionExecutionMode),
 	};

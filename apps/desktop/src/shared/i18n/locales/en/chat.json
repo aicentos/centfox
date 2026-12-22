@@ -638,7 +638,12 @@
 		"sandboxUnavailable": "{{platform}} sandbox unavailable: {{reason}}",
 		"sandboxUnavailableRemote": "Sandbox is not available for remote projects: it only constrains processes on this computer, and a remote project's commands run on the remote host",
 		"switchFailedTitle": "Could not switch execution mode",
-		"switchFailedMessage": "Try again; if it keeps failing, check the sandbox status in settings"
+		"switchFailedMessage": "Try again; if it keeps failing, check the sandbox status in settings",
+		"defaultBadge": "Default",
+		"setDefault": {
+			"label": "Make “{{mode}}” the default",
+			"title": "New sessions will start in this mode"
+		}
 	},
 	"export": {
 		"shareNavDescription": "shared a session",
