@@ -105,7 +105,7 @@ export interface RemoteMirrorPins {
 
 /** The desktop's session archives (sidebar 归档); archived sessions stay hidden from the default list. */
 export interface RemoteMirrorArchives {
-	list(): ReadonlyMap<string, number>;
+	list(): ReadonlyMap<string, unknown>;
 	onChanged(listener: () => void): () => void;
 }
 

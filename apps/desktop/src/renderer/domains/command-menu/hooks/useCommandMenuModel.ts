@@ -45,6 +45,7 @@ import {
 	buildWorkspaceViewEntries,
 	type CommandMenuSourceLabels,
 	resolveSessionStatus,
+	SESSION_STATUS_PRIORITY,
 } from "../lib/sources";
 import type { CommandMenuAction, CommandMenuEntry } from "../types";
 

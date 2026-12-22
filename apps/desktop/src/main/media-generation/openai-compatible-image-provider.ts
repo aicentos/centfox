@@ -3,7 +3,7 @@ import type { MediaDimensions, MediaFailure, MediaGenerationMode, MediaProviderJ
 import { MEDIA_PROTOCOL_VERSION } from "@centfox-org/capability-sdk";
 import type { MediaArtifactStore } from "./media-artifact-store.js";
 import type { MediaHostProviderSubmitInput, MediaProviderRegistration } from "./media-provider-registry.js";
-import { redactMediaSecret } from "./media-service-support.js";
+import { classifyMediaHttpFailure, redactMediaSecret } from "./media-service-support.js";
 
 /**
  * 用户自配的「OpenAI 兼容」图片服务。
@@ -114,7 +114,8 @@ async function readUpstreamMessage(response: Response, apiKey: string): Promise<
 }
 
 function httpFailure(status: number, message: string): MediaFailure {
-	if (status === 401 || status === 403) return { code: "unauthenticated", message, retryable: false };
+	const classified = classifyMediaHttpFailure(status, message);
+	if (classified) return classified;
 	if (status === 400 && /content|policy|safety/i.test(message)) {
 		return { code: "content-rejected", message, retryable: false };
 	}

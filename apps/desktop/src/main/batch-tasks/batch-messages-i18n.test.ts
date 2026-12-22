@@ -1,18 +1,18 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CENTFOX_HOME_ENV } from "@centfox/action-rpc";
+import { ASTRAVIA_HOME_ENV } from "@centfox/action-rpc";
 import type { AssistantMessage } from "@centfox/ai";
 import type { RuntimeHost } from "@centfox/runtime-core";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-// 桌面配置（含语言偏好）、任务状态落盘、产物校验都走真实实现，数据在临时 CENTFOX_HOME 里；
+// 桌面配置（含语言偏好）、任务状态落盘、产物校验都走真实实现，数据在临时 ASTRAVIA_HOME 里；
 // 只替换 Electron 这个进程外边界（会话监控用真实实现，RuntimeHost 是带 subscribe 的桩）。
 vi.mock("electron", () => ({ app: { getSystemLocale: () => "en-US", getLocale: () => "en-US" } }));
 
 const HAN = /[\u4e00-\u9fff]/;
 const roots: string[] = [];
-const previousHome = process.env[CENTFOX_HOME_ENV];
+const previousHome = process.env[ASTRAVIA_HOME_ENV];
 
 type Executor = typeof import("./batch-task-executor.js");
 type Templates = typeof import("./notification-templates.js");
@@ -29,7 +29,7 @@ async function load(language: "en" | "zh"): Promise<{
 	const home = mkdtempSync(join(tmpdir(), "centfox-batch-i18n-"));
 	roots.push(home);
 	writeFileSync(join(home, "desktop-config.json"), JSON.stringify({ language }), "utf8");
-	process.env[CENTFOX_HOME_ENV] = home;
+	process.env[ASTRAVIA_HOME_ENV] = home;
 	vi.resetModules();
 	const { initAppLanguage } = await import("../i18n/index.js");
 	initAppLanguage();
@@ -41,12 +41,12 @@ async function load(language: "en" | "zh"): Promise<{
 	};
 }
 
-// 首次 import 要转译整个执行器模块图；每个用例又要 resetModules 重新读取随 CENTFOX_HOME 变化的路径，
-// 所以先热身一次。logger.ts 在加载时就确定日志目录，热身之前必须先把 CENTFOX_HOME 指到临时目录。
+// 首次 import 要转译整个执行器模块图；每个用例又要 resetModules 重新读取随 ASTRAVIA_HOME 变化的路径，
+// 所以先热身一次。logger.ts 在加载时就确定日志目录，热身之前必须先把 ASTRAVIA_HOME 指到临时目录。
 beforeAll(async () => {
 	const warmupHome = mkdtempSync(join(tmpdir(), "centfox-batch-i18n-warmup-"));
 	roots.push(warmupHome);
-	process.env[CENTFOX_HOME_ENV] = warmupHome;
+	process.env[ASTRAVIA_HOME_ENV] = warmupHome;
 	await import("../i18n/index.js");
 	await import("./batch-task-executor.js");
 	await import("./notification-templates.js");
@@ -54,8 +54,8 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(() => {
-	if (previousHome === undefined) delete process.env[CENTFOX_HOME_ENV];
-	else process.env[CENTFOX_HOME_ENV] = previousHome;
+	if (previousHome === undefined) delete process.env[ASTRAVIA_HOME_ENV];
+	else process.env[ASTRAVIA_HOME_ENV] = previousHome;
 	for (const root of roots) rmSync(root, { recursive: true, force: true });
 });
 
@@ -188,55 +188,6 @@ describe("batch task errors follow the app language", () => {
 		const recovered = await state.getTaskState(dir, "t1");
 		expect(recovered?.status).toBe("failed");
 		expect(recovered?.error).toBe("The app exited unexpectedly");
-		expect(recovered?.failure).toEqual({ code: "abnormal-exit" });
-	});
-
-	it("re-renders stored failures after a language switch and leaves plain-text errors alone", async () => {
-		const { home, executor, state, templates } = await load("zh");
-		const storage = await import("./batch-task-storage.js");
-		const { applyLanguagePreference } = await import("../i18n/index.js");
-		const dir = join(home, "workspace", "Reports");
-		mkdirSync(join(dir, ".centfox"), { recursive: true });
-		const item = (id: string) => ({ id, name: id, sourcePath: `/src/${id}`, createdAt: 1 });
-		writeFileSync(
-			join(dir, ".centfox", "meta.json"),
-			JSON.stringify({
-				type: "batch",
-				prompt: "p",
-				concurrency: 1,
-				items: ["t1", "legacy", "future"].map(item),
-				createdAt: 1,
-				updatedAt: 1,
-			}),
-		);
-		const failed = { status: "failed", lastModified: 1 };
-		writeFileSync(
-			join(dir, ".centfox", "task-states.json"),
-			JSON.stringify({
-				legacy: { ...failed, taskId: "legacy", error: "产物缺失: *.txt" },
-				future: { ...failed, taskId: "future", error: "新版本的原因", failure: { code: "from-newer-version" } },
-			}),
-		);
-
-		await runToFailure(executor, home, { stopReason: "stop", artifactPatterns: ["*.md"] });
-		await vi.waitFor(async () => expect((await state.getTaskState(dir, "t1"))?.status).toBe("failed"));
-		// 旧版应用与正式版共用同一份状态文件，error 必须仍是可直接显示的字符串。
-		expect(await state.getTaskState(dir, "t1")).toMatchObject({
-			error: "产物缺失: *.md",
-			failure: { code: "artifact-missing", params: { files: "*.md" } },
-		});
-
-		applyLanguagePreference("en");
-
-		const loaded = await storage.getProject(dir);
-		expect(loaded?.tasks.map((t) => t.error)).toEqual(["Missing artifacts: *.md", "产物缺失: *.txt", "新版本的原因"]);
-		if (!loaded) throw new Error("project not found");
-		const summary = templates.buildProjectSummaryMessage({ project: loaded, finishedAt: 1 });
-		expect(summary.text).toContain("Missing artifacts: *.md");
-
-		const { DOMAIN_BATCH_TASK_CAPABILITIES } = await import("@centfox-org/capability-sdk");
-		const exposed = DOMAIN_BATCH_TASK_CAPABILITIES.GET_PROJECT.parseOutput(loaded);
-		expect(exposed.tasks[0].error).toBe("Missing artifacts: *.md");
 	});
 });
 

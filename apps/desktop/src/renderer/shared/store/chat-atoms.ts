@@ -480,6 +480,13 @@ export interface OpenSessionOptions {
 	navigate?: boolean;
 	/** Correlates Renderer interaction timing with the Main-process creation trace. */
 	interactionId?: string;
+	/** Model already being applied before the initial Goal starts. */
+	initialGoalModelKey?: string;
+	/**
+	 * 启动恢复 / 切空间恢复旧会话时，会话文件已不在是正常的失效状态：静默退回，
+	 * 不弹「对话没能打开」。其它失败仍照常提示。
+	 */
+	quietMissingSession?: boolean;
 	/**
 	 * Runs once the event subscription is live, before nonessential Session hydration
 	 * finishes. Dispatched, never awaited: the first prompt's IPC only settles when the

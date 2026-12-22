@@ -250,8 +250,17 @@ describe("useModelsSettingsModel clear provider models", () => {
  * 「默认模型」与「上次选择的模型」是两个事实源：清空默认回到跟随会话，
  * 上次选择的模型保留给跟随模式使用（open-vetta v0.6.60 语义）。
  */
-describe("useModelsSettingsModel 清空默认模型", () => {
-	const DEFAULTS = { providers: { local: { baseUrl: "http://localhost:11434/v1", models: [{ id: "qwen3" }] } } };
+describe("useModelsSettingsModel 切回跟随模式", () => {
+	const DEFAULTS = {
+		providers: {
+			local: { baseUrl: "http://localhost:11434/v1", models: [{ id: "qwen3" }] },
+		},
+	};
+	const TWO_MODELS = {
+		providers: {
+			local: { baseUrl: "http://localhost:11434/v1", models: [{ id: "qwen3" }, { id: "second" }] },
+		},
+	};
 
 	afterEach(() => {
 		getDefaultStore().set(localModelsConfigAtom, DEFAULTS);

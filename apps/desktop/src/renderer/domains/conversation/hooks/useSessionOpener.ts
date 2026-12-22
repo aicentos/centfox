@@ -416,49 +416,6 @@ export function useSessionOpener(): SessionOpenerController {
 						});
 					}, REMOTE_SESSION_LOADING_NOTICE_DELAY_MS)
 				: undefined;
-			let resolvedWorktreePath = options?.worktreePath;
-			if (!resolvedWorktreePath && options?.prepareWorktree) {
-				const updatePendingStatus = (statusLabel: string | null): void => {
-					if (myOpenToken !== getOpenSessionToken()) return;
-					setPendingSessionCreation((current) =>
-						current?.interactionId === (interactionId ?? "")
-							? {
-									cwd: current.cwd,
-									interactionId: current.interactionId,
-									...(statusLabel ? { statusLabel } : {}),
-								}
-							: current,
-					);
-				};
-				let prepared: string | null | undefined;
-				try {
-					prepared = await options.prepareWorktree(updatePendingStatus);
-				} catch (error) {
-					console.error("[useSessionOpener] prepareWorktree failed:", error);
-					prepared = null;
-				}
-				if (myOpenToken !== getOpenSessionToken()) {
-					finishCancelledOpen();
-					return;
-				}
-				if (prepared === null) {
-					clearOwnPendingTransition();
-					try {
-						options?.onCreateError?.(new Error("Worktree preparation cancelled"));
-					} catch (restoreError) {
-						console.error("[useSessionOpener] staged input restore failed:", restoreError);
-					}
-					if (navigateBeforeCreate) {
-						void navigate({
-							to: "/new-session/$cwd",
-							params: { cwd: encodeURIComponent(cwd) },
-						});
-					}
-					return;
-				}
-				resolvedWorktreePath = prepared;
-				updatePendingStatus(null);
-			}
 			try {
 				perfSendMark("session-create-start", interactionId);
 				markSessionSwitch("session-create-start");
@@ -468,8 +425,8 @@ export function useSessionOpener(): SessionOpenerController {
 						sessionPath,
 						executionMode,
 						scenario,
-						...(resolvedWorktreePath ? { worktreePath: resolvedWorktreePath } : {}),
 						...(options?.withoutSwarm ? { withoutSwarm: true } : {}),
+						...(resolvedWorktreePath ? { worktreePath: resolvedWorktreePath } : {}),
 					},
 					sessionKind,
 					interactionId ? { interactionId } : undefined,
@@ -495,6 +452,7 @@ export function useSessionOpener(): SessionOpenerController {
 				if (isExistingSessionOpen) perfSessionSwitchComplete("failed", interactionId);
 				const missingSession = isMissingSessionError(message);
 				const silentMissing = missingSession && options?.quietMissingSession === true;
+				// 会话文件已被删除或不再归本 Runtime 管理：清掉指向它的持久化位置，下次不再拿旧路径恢复。
 				if (missingSession && sessionPath) {
 					forgetRemovedSessionReferences(getDefaultStore(), [sessionPath]);
 				}
@@ -505,6 +463,7 @@ export function useSessionOpener(): SessionOpenerController {
 				activeSessionRef.current = null;
 				setChatStreamOwner(null);
 				const removedWorktree = removedWorktreeOf(message);
+				clearOwnPendingTransition();
 				const notifyOpenFailure = () =>
 					showToast(
 						sessionOpenFailureToast({

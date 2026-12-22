@@ -1,3 +1,5 @@
+import { i18n } from "@shared/i18n";
+import { isSubPath, pathBasename, pathJoin } from "@shared/lib/utils";
 import type { RuntimeSessionAccess } from "@centfox/runtime-core";
 import { i18n } from "@shared/i18n";
 import { isSubPath, pathBasename, pathJoin } from "@shared/lib/utils";
@@ -265,22 +267,25 @@ export type ArchivedSessionPaths = SessionArchives;
  * useSessionArchivesSync 首屏拉取并跟随广播刷新。本地改动先乐观生效，再以主进程
  * 返回的快照为准。归档时同时乐观取消置顶，与主进程保持一致。
  */
-export const archivedSessionPathsAtom = atom<Map<string, number>>(new Map());
-export const setSessionArchivedAtom = atom(null, (get, set, input: { path: string; archived: boolean }) => {
-	set(archivedSessionPathsAtom, setSessionArchived(get(archivedSessionPathsAtom), input));
-	if (input.archived) {
-		const currentPins = get(pinnedSessionPathsAtom);
-		if (currentPins.has(input.path)) {
-			set(pinnedSessionPathsAtom, setSessionPinned(currentPins, { path: input.path, pinned: false }));
+export const archivedSessionPathsAtom = atom<SessionArchives>(new Map());
+export const setSessionArchivedAtom = atom(
+	null,
+	(get, set, input: { path: string; archived: boolean; title?: string }) => {
+		set(archivedSessionPathsAtom, setSessionArchived(get(archivedSessionPathsAtom), input));
+		if (input.archived) {
+			const currentPins = get(pinnedSessionPathsAtom);
+			if (currentPins.has(input.path)) {
+				set(pinnedSessionPathsAtom, setSessionPinned(currentPins, { path: input.path, pinned: false }));
+			}
 		}
-	}
-	void window.centfox?.sessionArchives
-		?.set(input)
-		.then((snapshot) => set(archivedSessionPathsAtom, sessionArchivesFromSnapshot(snapshot)))
-		.catch(() => {
-			// 主进程写入失败时保留乐观值；下一次广播会把它校正回来。
-		});
-});
+		void window.centfox?.sessionArchives
+			?.set(input)
+			.then((snapshot) => set(archivedSessionPathsAtom, sessionArchivesFromSnapshot(snapshot)))
+			.catch(() => {
+				// 主进程写入失败时保留乐观值；下一次广播会把它校正回来。
+			});
+	},
+);
 export const removeArchivedSessionsAtom = atom(null, (get, set, paths: Iterable<string>) => {
 	const list = [...paths];
 	const current = get(archivedSessionPathsAtom);

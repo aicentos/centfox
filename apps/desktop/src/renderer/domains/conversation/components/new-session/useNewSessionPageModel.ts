@@ -39,7 +39,7 @@ import { useSearch } from "@tanstack/react-router";
 import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
 import type { ConversationScenario } from "@centfox-org/plugin-sdk";
 import { useAtomValue, useSetAtom } from "jotai";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSkillList } from "../../hooks/useSkillList";
 import { releaseActiveSessionStream } from "../../services/chat-service";

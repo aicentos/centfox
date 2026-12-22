@@ -9,15 +9,10 @@ import { SETTINGS_SECTION } from "../registry";
 import { firstAvailableModelKey, resolveDefaultModelStatus } from "./model-list-ux";
 import type { ModelsSettingsModel } from "./useModelsSettingsModel";
 
-/**
- * 默认模型：新会话、定时任务等没有显式选模型时使用。
- *
- * 选择器与输入栏同源，预设与自定义服务商一视同仁——原先只有自定义服务商的模型行能设星标，
- * 预设服务商没有入口，两处对不上。
- */
+/** 默认模型：新会话、定时任务等没有显式选模型时使用。选择器与输入栏同源，预设与自定义服务商一视同仁。 */
 export function ModelsDefaultModelSection({ model }: { model: ModelsSettingsModel }): JSX.Element {
 	const { t } = useTranslation("settings");
-	// 档位与输入栏共用「按模型记忆」的那份：这里改了，新会话发消息时就按这个档位走。
+	// 档位与输入栏共用「按模型记忆」的那份，这里改了，新会话发消息时就按这个档位走。
 	const [reasoningByModel, setReasoningByModel] = useAtom(reasoningByModelAtom);
 	const selected = useAtomValue(selectedModelAtom);
 	const activeSession = useAtomValue(activeSessionAtom);

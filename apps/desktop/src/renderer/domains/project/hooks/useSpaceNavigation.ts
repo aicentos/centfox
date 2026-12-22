@@ -217,8 +217,18 @@ export function useSpaceNavigation() {
 							}
 							if (!attemptedDirectOpen) {
 								perfSessionSwitchMark("space-session-open-start", interactionId);
-								await openSessionFnRef.current?.(location.cwd, location.path);
-								if (store.get(activeSessionAtom)?.sessionPath === location.path) {
+								try {
+									await openSessionFnRef.current(location.cwd, location.path, undefined, {
+										quietMissingSession: true,
+									});
+								} catch (error) {
+									console.warn("[space] direct session restore failed, falling back to listSessions", error);
+								}
+								if (!current()) {
+									perfSessionSwitchComplete("cancelled", interactionId);
+									return;
+								}
+								if (store.get(activeSessionAtom)?.sessionPath) {
 									perfSessionSwitchMark("space-session-open-done", interactionId);
 									perfSessionSwitchComplete("completed", interactionId);
 									return;

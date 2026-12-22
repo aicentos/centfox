@@ -51,6 +51,8 @@ const SESSION_STATUS_PRIORITY: Readonly<Record<CommandMenuSessionStatus, number>
 	unread: 2,
 };
 
+export { SESSION_STATUS_PRIORITY };
+
 export interface CommandMenuSessionActivity {
 	readonly runningPaths: ReadonlySet<string>;
 	/** sessionPath → 剩余待处理请求数。 */

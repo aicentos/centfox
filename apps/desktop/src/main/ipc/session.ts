@@ -469,6 +469,14 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 	let sessionCommandsInstance: DesktopSessionCommands | undefined;
 	let conversationServiceInstance: ReturnType<typeof getDesktopConversationService> | undefined;
 
+	let pluginToolBusy = false;
+	const runningSessionPaths = new Set<string>();
+	const syncBackgroundThrottling = (): void => {
+		if (webContents.isDestroyed()) return;
+		// 会话进行中即使窗口退到后台也保持渲染：侧栏转圈不能冻住，回合结束时状态也要及时落地。
+		webContents.setBackgroundThrottling(!(pluginToolBusy || runningSessionPaths.size > 0));
+	};
+
 	const broadcastRunningChanged = (payload: {
 		sessionPath: string;
 		running: boolean;
@@ -476,6 +484,9 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 		reason?: "agent_end" | "aborted" | "error";
 		cwd?: string;
 	}) => {
+		if (payload.running) runningSessionPaths.add(payload.sessionPath);
+		else runningSessionPaths.delete(payload.sessionPath);
+		syncBackgroundThrottling();
 		// 主窗口（订阅方）原样投递，保持既有行为。
 		if (!webContents.isDestroyed()) {
 			webContents.send(CHANNELS.RUNNING_CHANGED, payload);
@@ -493,6 +504,8 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 		if (!runtimeInstance) {
 			runtimeInstance = getSharedRuntime();
 			if (!disposed) {
+				for (const path of runtimeInstance.getRunningSessionPaths()) runningSessionPaths.add(path);
+				syncBackgroundThrottling();
 				unsubscribeRunning = runtimeInstance.onRunningChanged((sessionPath, running, sessionId, reason) => {
 					const cwd = sessionId ? sessionCwdMap.get(sessionId) : undefined;
 					broadcastRunningChanged({ sessionPath, running, sessionId, reason, ...(cwd ? { cwd } : {}) });
@@ -578,7 +591,8 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 	const pluginToolRendererHost = new PluginToolRendererHostLifecycle({
 		// 插件工具干活期间主窗口不节流，窗口在后台（切到别的应用、最小化）也照常推进。
 		onBusyChange: (busy) => {
-			if (!webContents.isDestroyed()) webContents.setBackgroundThrottling(!busy);
+			pluginToolBusy = busy;
+			syncBackgroundThrottling();
 		},
 	});
 	const pluginHookMap = new Map<string, (result: unknown) => void>();

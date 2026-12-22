@@ -1,10 +1,7 @@
 import type { ModelsConfigData } from "@preload/api";
-
 import { SELECTED_MODEL_STORAGE_KEY } from "./selected-model-storage";
 
 /** The most recently used interactive model, independent of a pinned default. */
-export { SELECTED_MODEL_STORAGE_KEY };
-
 export function readRecentChatModel(fallback: string | null): string | null {
 	try {
 		return localStorage.getItem(SELECTED_MODEL_STORAGE_KEY) ?? fallback;

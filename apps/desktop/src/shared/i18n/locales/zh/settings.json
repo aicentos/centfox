@@ -461,6 +461,10 @@
 					"title": "上下文压缩",
 					"description": "控制对话使用多少上下文后自动压缩，以及压缩后保留多少最近对话。手动压缩不受开关影响。"
 				},
+				"retry": {
+					"title": "自动重试",
+					"description": "模型请求因限流、网络波动或服务端错误失败时自动重试，重试间隔会逐步拉长。"
+				},
 				"images": {
 					"title": "图片处理",
 					"description": "配置图片规范化、安全限制、压缩和模型请求预算。"
@@ -1358,6 +1362,9 @@
 	"deleteArchiveMessage": "确定要永久移除「{{name}}」吗？此操作不会删除磁盘上的文件，仅从归档列表中移除。",
 	"archiveDelete": "删除",
 	"noArchivedProjects": "暂无归档项目",
+	"noArchivedSessions": "暂无归档会话",
+	"deleteArchivedSessionConfirm": "删除归档会话",
+	"deleteArchivedSessionMessage": "确定要永久移除「{{name}}」吗？此操作不会删除磁盘上的文件，仅从归档列表中移除。",
 	"unarchive": "取消归档",
 	"deleteProject": "删除",
 	"appearanceTitle": "外观",
@@ -1761,6 +1768,7 @@
 	"section_appshot-gesture": "触发快捷键",
 	"section_appshot-permissions": "权限",
 	"section_archived-list": "归档列表",
+	"section_archived-sessions": "已归档会话",
 	"section_agent-enhancements": "功能增强",
 	"section_agent-personalization": "个性化",
 	"section_agent-images": "图片",

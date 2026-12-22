@@ -191,7 +191,9 @@ export class DesktopRuntimeConfigurationService {
 			values[CODING_AGENT_COMPACTION_CONFIGURATION.id] = projectPersistedCompactionSettings(compaction);
 		}
 		const experimental = settings.experimental;
-		if (isRecord(experimental)) values[CODING_AGENT_EXPERIMENTAL_CONFIGURATION.id] = toJsonObject(experimental);
+		if (isRecord(experimental)) {
+			values[CODING_AGENT_EXPERIMENTAL_CONFIGURATION.id] = toJsonObject(experimental);
+		}
 		const retry = settings.retry;
 		if (isRecord(retry)) values[CODING_AGENT_RETRY_CONFIGURATION.id] = projectPersistedRetrySettings(retry);
 		const images = settings.images;

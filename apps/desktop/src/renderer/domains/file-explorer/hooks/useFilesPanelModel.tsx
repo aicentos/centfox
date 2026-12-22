@@ -451,11 +451,14 @@ export function useFilesPanelModel(
 		if (openFileOverride) return;
 		if (narrow || previewCtx != null || !rootDir) return;
 		if (!previewAvailable) return;
+		// 用户已经在树里选了文件（刚点过）：不自动抢选第一个文件。自动预览只属于真正
+		// 的空态；否则「宽度驱动默认预览」会在点击落定前以 index:0 覆盖刚点的目标。
+		if (selection.focusedPath) return;
 		const files = (cache.get(rootDir) ?? []).filter((e) => !e.isDirectory);
 		if (files.length === 0) return;
 		const items: FilePreviewItem[] = files.map((e) => ({ name: e.name, path: e.path, size: e.size }));
 		setPreview({ items, index: 0 });
-	}, [openFileOverride, narrow, previewCtx, rootDir, previewAvailable, cache, setPreview]);
+	}, [openFileOverride, narrow, previewCtx, rootDir, previewAvailable, cache, setPreview, selection.focusedPath]);
 
 	const appliedFocusKeyRef = useRef<string | null>(null);
 	const startedRevealKeyRef = useRef<string | null>(null);

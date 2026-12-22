@@ -559,6 +559,16 @@ function setupEnvFor(main: string): NodeJS.ProcessEnv {
 }
 
 /** Run setup command `index` in the worktree. Refuses a version the user has not approved. */
+function setupEnvFor(main: string): NodeJS.ProcessEnv {
+	// Fresh worktrees have no local `.turbo/cache`; share the main checkout's cache when
+	// the repository uses Turborepo so setup builds don't cold-compile every package.
+	if (!process.env.TURBO_CACHE_DIR && existsSync(join(main, "turbo.json"))) {
+		return { ...process.env, TURBO_CACHE_DIR: join(main, ".turbo", "cache") };
+	}
+	return process.env;
+}
+
+/** Run setup command `index` in the worktree. Refuses a version the user has not approved. */
 export async function runWorktreeSetupCommand(worktreePath: string, index: number): Promise<SetupCommandResult> {
 	const found = await setupOf(worktreePath);
 	const command = found?.plan.setup[index];

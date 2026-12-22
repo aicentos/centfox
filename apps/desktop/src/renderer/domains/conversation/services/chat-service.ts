@@ -24,6 +24,7 @@ import type {
 	ToolCallUiDetails,
 	ToolImagePreview,
 } from "@shared/store/atoms";
+import { APP_ASSET_PROTOCOL_SCHEME } from "../../../../shared/app-asset-protocol";
 import { BROWSER_CAPTURE_CONTEXT, parseBrowserCaptureContext } from "../../../../shared/browser-capture";
 import { parseCodemodeDetails } from "../../../shared/conversation/codemode-details";
 import { classifyChatError } from "./classifyChatError";
@@ -189,6 +190,10 @@ export function extractToolImagePreview(result: unknown, details: unknown): Tool
 	return extractToolImagePreviews(result, details)[0];
 }
 
+function isExternalizedMediaUrl(value: unknown): value is string {
+	return typeof value === "string" && value.startsWith(`${APP_ASSET_PROTOCOL_SCHEME}://media/`);
+}
+
 export function extractToolImagePreviews(result: unknown, details: unknown): ToolImagePreview[] {
 	const resultRecord = asRecord(result);
 	const content = Array.isArray(resultRecord?.content) ? resultRecord.content : Array.isArray(result) ? result : [];
@@ -200,13 +205,19 @@ export function extractToolImagePreviews(result: unknown, details: unknown): Too
 			},
 		),
 	);
+	// Main process externalized large tool images into centfox-asset:// URLs before IPC and cleared
+	// their base64 data. Those are trusted local assets, not untrusted MCP payloads, so keep them
+	// while still running inline base64 candidates through the MCP media admission policy.
+	const externalized = new Set(candidates.filter((image) => image.data === "" && isExternalizedMediaUrl(image.url)));
+	const admitted = new Set(selectMcpMediaCandidates(candidates.filter((image) => !externalized.has(image))));
+	const images = candidates.filter((image) => externalized.has(image) || admitted.has(image));
 
 	const detailsRecord = asRecord(details) ?? asRecord(resultRecord?.details);
 	const imageDetails = asRecord(detailsRecord?.image);
 	return images.map((image) => ({
 		data: image.data,
 		mimeType: image.mimeType,
-		url: typeof image.url === "string" ? image.url : undefined,
+		url: isExternalizedMediaUrl(image.url) ? image.url : undefined,
 		originalPath: typeof imageDetails?.originalPath === "string" ? imageDetails.originalPath : undefined,
 		originalMimeType: typeof imageDetails?.originalMimeType === "string" ? imageDetails.originalMimeType : undefined,
 		originalSizeBytes: asFiniteNumber(imageDetails?.originalSizeBytes),

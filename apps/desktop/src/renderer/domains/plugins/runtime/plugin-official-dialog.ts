@@ -2,6 +2,10 @@ import type { PluginOfficialApi } from "@centfox-org/plugin-sdk";
 
 export function createOfficialDialogApi(assertOfficial: () => void): PluginOfficialApi["dialog"] {
 	return {
+		selectFolder: () => {
+			assertOfficial();
+			return window.centfox.dialog.selectFolder();
+		},
 		saveCopy: (sourcePath, options) => {
 			assertOfficial();
 			return window.centfox.dialog.saveCopy(sourcePath, options);

@@ -7,14 +7,6 @@ import { getDefaultStore } from "jotai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useNewSessionModelDefault } from "./useNewSessionModelDefault";
 
-vi.mock("@shared/store/atoms", async () => {
-	const { atom } = await import("jotai");
-	return {
-		activeSessionAtom: atom(null),
-		selectedModelAtom: atom<string | null>(null),
-		SELECTED_MODEL_STORAGE_KEY: "centfox-selected-model",
-	};
-});
 const translate = (key: string, params?: Record<string, string>): string =>
 	params
 		? `${key}${Object.entries(params)
@@ -52,7 +44,9 @@ describe("new session model initialization", () => {
 	it("uses the fixed model after the catalog loads and leaves a later composer choice alone", () => {
 		localStorage.setItem(SELECTED_MODEL_STORAGE_KEY, "local/second");
 		const store = getDefaultStore();
-		renderHook(() => useNewSessionModelDefault());
+		renderHook(({ enabled }: { enabled: boolean }) => useNewSessionModelDefault(enabled), {
+			initialProps: { enabled: true },
+		});
 
 		act(() => store.set(localModelsConfigAtom, { ...models, defaultModel: "local/first" }));
 		expect(store.get(selectedModelAtom)).toBe("local/first");
@@ -66,7 +60,7 @@ describe("new session model initialization", () => {
 	it("resolves a fallback when the remembered model was removed and shows the reason", () => {
 		localStorage.setItem(SELECTED_MODEL_STORAGE_KEY, "old/gone");
 		const store = getDefaultStore();
-		renderHook(() => useNewSessionModelDefault());
+		renderHook(() => useNewSessionModelDefault(true));
 
 		act(() => store.set(localModelsConfigAtom, models));
 
@@ -80,5 +74,42 @@ describe("new session model initialization", () => {
 			vi.advanceTimersByTime(4000);
 		});
 		expect(store.get(toastsAtom)).toEqual([]);
+	});
+
+	it("restores the previous session model when leaving the ordinary chat target", () => {
+		localStorage.setItem(SELECTED_MODEL_STORAGE_KEY, "local/second");
+		const store = getDefaultStore();
+		store.set(activeSessionAtom, { cwd: "/workspace", runtimeId: "runtime", sessionPath: "/sessions/current.jsonl" });
+		store.set(selectedModelAtom, "local/second");
+		const { rerender } = renderHook(({ enabled }: { enabled: boolean }) => useNewSessionModelDefault(enabled), {
+			initialProps: { enabled: true },
+		});
+
+		act(() => store.set(localModelsConfigAtom, { ...models, defaultModel: "local/first" }));
+		expect(store.get(selectedModelAtom)).toBe("local/first");
+
+		rerender({ enabled: false });
+		expect(store.get(selectedModelAtom)).toBe("local/second");
+
+		rerender({ enabled: true });
+		expect(store.get(selectedModelAtom)).toBe("local/first");
+	});
+
+	it("keeps a manual composer choice when switching targets", () => {
+		localStorage.setItem(SELECTED_MODEL_STORAGE_KEY, "local/second");
+		const store = getDefaultStore();
+		store.set(activeSessionAtom, { cwd: "/workspace", runtimeId: "runtime", sessionPath: "/sessions/current.jsonl" });
+		store.set(selectedModelAtom, "local/second");
+		const { rerender } = renderHook(({ enabled }: { enabled: boolean }) => useNewSessionModelDefault(enabled), {
+			initialProps: { enabled: true },
+		});
+
+		act(() => store.set(localModelsConfigAtom, { ...models, defaultModel: "local/first" }));
+		act(() => store.set(selectedModelAtom, "local/second"));
+		rerender({ enabled: false });
+		expect(store.get(selectedModelAtom)).toBe("local/second");
+
+		rerender({ enabled: true });
+		expect(store.get(selectedModelAtom)).toBe("local/second");
 	});
 });

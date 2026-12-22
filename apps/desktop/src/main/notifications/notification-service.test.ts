@@ -17,27 +17,31 @@ const mocks = vi.hoisted(() => {
 			Notification.instances.push(this);
 		}
 	}
+	const dock = {
+		label: "",
+		bounces: 0,
+	};
+	const dockHost = {
+		setBadge: vi.fn((label: string) => {
+			dock.label = label;
+		}),
+		bounce: vi.fn(() => {
+			dock.bounces += 1;
+		}),
+	};
 	return {
 		Notification,
 		readConfigSync: vi.fn(),
 		isFocused: vi.fn(() => false),
 		send: vi.fn(),
-		dock: { label: "", bounces: 0 },
+		dock,
+		dockHost,
 	};
 });
 
 vi.mock("electron", () => ({
 	Notification: mocks.Notification,
-	app: {
-		dock: {
-			setBadge: (label: string) => {
-				mocks.dock.label = label;
-			},
-			bounce: () => {
-				mocks.dock.bounces += 1;
-			},
-		},
-	},
+	app: { dock: mocks.dockHost },
 }));
 vi.mock("../ipc/fs.js", () => ({ readConfigSync: mocks.readConfigSync }));
 vi.mock("../i18n/index.js", () => ({ mainT: (key: string) => key }));

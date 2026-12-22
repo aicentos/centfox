@@ -143,8 +143,11 @@ export const ModelPicker = sdk.ModelPicker;
 		return moduleResponse(`
 const themeUi = globalThis.__CENTFOX_PLUGIN_HOST__.themeUiPlugin;
 export const Kbd = themeUi.Kbd;
+export const FileIcon = themeUi.FileIcon;
 export const FileIconThemeProvider = themeUi.FileIconThemeProvider;
 export const useFileIconThemeId = themeUi.useFileIconThemeId;
+export const FilePreview = themeUi.FilePreview;
+export const Markdown = themeUi.Markdown;
 export const ModelSelectorView = themeUi.ModelSelectorView;
 export const MultiplierTag = themeUi.MultiplierTag;
 export const fmtMultiplier = themeUi.fmtMultiplier;
@@ -160,9 +163,6 @@ export const ScrollFade = themeUi.ScrollFade;
 export const StageChoiceCard = themeUi.StageChoiceCard;
 export const StageDialog = themeUi.StageDialog;
 export const StageDialogContent = themeUi.StageDialogContent;
-export const FileIcon = themeUi.FileIcon;
-export const FilePreview = themeUi.FilePreview;
-export const Markdown = themeUi.Markdown;
 `);
 	}
 	if (moduleName === "ui" || moduleName === "centfox-ui") {
