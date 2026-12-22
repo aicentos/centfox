@@ -31,7 +31,6 @@ import {
 	readSessionManagerFn,
 	retryProgressAtom,
 	sendMessageFnRef,
-	sessionExecutionModeAtom,
 	switchSessionInputDraftScope,
 } from "@shared/store/atoms";
 import { projectsAtom } from "@shared/store/project-atoms";
@@ -51,6 +50,7 @@ import type { ProjectOption, ProjectSelection } from "./project-selector/project
 import { useNewSessionProjectSelection } from "./project-selector/useNewSessionProjectSelection";
 import { useNewSessionActivityPanel } from "./useNewSessionActivityPanel";
 import { type NewSessionContextBlockModel, useNewSessionContextBlock } from "./useNewSessionContextBlock";
+import { useNewSessionExecutionMode } from "./useNewSessionExecutionMode";
 import { useNewSessionHeroEntry } from "./useNewSessionHeroEntry";
 import { useNewSessionModelDefault } from "./useNewSessionModelDefault";
 import { useNewSessionSend } from "./useNewSessionSend";
@@ -159,7 +159,7 @@ export function useNewSessionPageModel(): NewSessionPageModel {
 	const setCurrentScenario = useSetAtom(currentScenarioAtom);
 	const setActiveToolNames = useSetAtom(activeToolNamesAtom);
 	const authUser = useAtomValue(authUserAtom);
-	const executionMode = useAtomValue(sessionExecutionModeAtom);
+	const executionMode = useNewSessionExecutionMode();
 	const openSession = useCallback<NonNullable<(typeof openSessionFnRef)["current"]>>(async (...args) => {
 		await readSessionManagerFn(openSessionFnRef, "openSession")?.(...args);
 	}, []);
