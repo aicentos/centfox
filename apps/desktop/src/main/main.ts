@@ -134,6 +134,7 @@ import {
 	createWindow,
 	getMainWindow,
 	loadMainWindow,
+	markMainWindowBootPainted,
 	markMainWindowRendererReady,
 	revealMainWindow,
 	setMainWindow,
@@ -542,6 +543,7 @@ if (!gotSingleLock) {
 		registerI18nIpc();
 		const appLifecycle = registerAppLifecycleIpc({
 			onRendererSuspensionBlocked: (blocked) => setRendererSuspensionBlocked(blocked),
+			onRendererBootPainted: () => markMainWindowBootPainted(),
 			onRendererIpcReady: () => markMainWindowRendererReady(),
 		});
 
