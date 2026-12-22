@@ -1149,7 +1149,13 @@
 			"triggerTitle": "这次会话要不要用蜂巢协作",
 			"hint": "不选时，由 Centfox 按任务判断要不要开蜂群",
 			"off": "不使用蜂巢",
-			"offDescription": "这次会话不会派出工蜂"
+			"offDescription": "这次会话不会派出工蜂",
+			"description": "选一个蜂巢，由蜂后把任务拆开，派几只工蜂分头去做。不选时，Centfox 会按任务判断要不要开蜂群。",
+			"clear": "由 Centfox 判断",
+			"searchPlaceholder": "搜索蜂巢",
+			"empty": "没有匹配的蜂巢",
+			"create": "新建蜂巢",
+			"close": "关闭"
 		},
 		"worktree": {
 			"triggerTitle": "这次会话在哪个分支、哪个目录里运行",

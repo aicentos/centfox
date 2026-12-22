@@ -1152,7 +1152,13 @@
 			"triggerTitle": "Whether this session works as a swarm",
 			"hint": "If you don't choose, Centfox decides by the task",
 			"off": "No swarm",
-			"offDescription": "This session won't send out workers"
+			"offDescription": "This session won't send out workers",
+			"description": "Pick a swarm and its queen splits the task among several workers. If you don't choose, Centfox decides by the task.",
+			"clear": "Let Centfox decide",
+			"searchPlaceholder": "Search swarms",
+			"empty": "No matching swarm",
+			"create": "New swarm",
+			"close": "Close"
 		},
 		"worktree": {
 			"triggerTitle": "Choose the branch and directory this session runs in",

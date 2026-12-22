@@ -1,6 +1,7 @@
 import { cn } from "@centfox-org/ui/utils";
 import type { JSX, KeyboardEvent, ReactNode } from "react";
 import { ScrollFade } from "../shared/ScrollFade";
+import { StageChoiceCard } from "../shared/StageChoiceCard";
 
 export interface StagePickerOptionView {
 	readonly key: string;
@@ -10,7 +11,10 @@ export interface StagePickerOptionView {
 	readonly avatarUrls?: readonly string[];
 	/** iconify 类名，例如 `icon-[solar--folder-linear]`。 */
 	readonly icon?: string;
+	/** 自带造型的标识（如像素蜜蜂）：居中放进同一个格子，不加圆底也不裁切。优先于头像与 `icon`。 */
+	readonly leading?: ReactNode;
 	readonly selected: boolean;
+	readonly disabled?: boolean;
 	/** 键盘在搜索框里上下移动时停到的那一项。 */
 	readonly highlighted?: boolean;
 }
@@ -154,21 +158,17 @@ function StageOption({
 }): JSX.Element {
 	const avatars = option.avatarUrls ?? [];
 	return (
-		<button
-			type="button"
-			role="option"
-			aria-selected={option.selected}
+		<StageChoiceCard
+			selected={option.selected}
+			highlighted={option.highlighted}
+			disabled={option.disabled}
 			title={option.title}
 			onClick={() => onSelect(option.key)}
-			className={cn(
-				CARD_SURFACE,
-				"flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left outline-none transition-colors hover:bg-accent focus-visible:bg-accent",
-				option.highlighted && "bg-accent dark:bg-accent",
-				// 与图标选择的选中描边同色同粗细，隔一圈底色浮在卡片外。
-				option.selected && "ring-2 ring-blue-500 ring-offset-2 ring-offset-background",
-			)}
+			className="flex w-full items-center gap-3 px-3 py-2.5 disabled:opacity-50"
 		>
-			{avatars.length > 1 ? (
+			{option.leading ? (
+				<span className={cn(LEADING_BOX, "flex shrink-0 items-center justify-center")}>{option.leading}</span>
+			) : avatars.length > 1 ? (
 				<AvatarMosaic avatarUrls={avatars} />
 			) : avatars[0] ? (
 				<img src={avatars[0]} alt="" className={cn(LEADING_BOX, "shrink-0 rounded-full object-cover")} />
@@ -189,7 +189,7 @@ function StageOption({
 					<span className="truncate text-[12px] text-muted-foreground/80">{option.subtitle}</span>
 				)}
 			</span>
-		</button>
+		</StageChoiceCard>
 	);
 }
 
