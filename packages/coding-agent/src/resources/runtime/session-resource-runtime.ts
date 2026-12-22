@@ -239,29 +239,27 @@ class DefaultSessionResourceRuntime implements SessionResourceRuntime {
 		const skillPaths = this.options.noSkills
 			? this.merge(additionalSkills, this.additionalSkillPaths)
 			: this.merge([...enabledSkills, ...additionalSkills], this.additionalSkillPaths);
+		await this.enqueueSkillOperation(async () => {
+			this.nonRuntimeSkillPaths = skillPaths;
+			this.lastSkillPaths = this.merge(this.nonRuntimeSkillPaths, this.runtimeSkillPaths);
+			await this.reloadSkillsNow(signal);
+		});
 		const promptPaths = this.options.noPromptTemplates
 			? this.merge(additionalPrompts, this.options.additionalPromptTemplatePaths ?? [])
 			: this.merge([...enabledPrompts, ...additionalPrompts], this.options.additionalPromptTemplatePaths ?? []);
+		await this.enqueuePromptOperation(async () => {
+			await this.updatePrompts(promptPaths, [], signal);
+			this.lastPromptPaths = promptPaths;
+		});
 		const themePaths = this.options.noThemes
 			? this.merge(additionalThemes, this.options.additionalThemePaths ?? [])
 			: this.merge([...enabledThemes, ...additionalThemes], this.options.additionalThemePaths ?? []);
-		await Promise.all([
-			this.enqueueSkillOperation(async () => {
-				this.nonRuntimeSkillPaths = skillPaths;
-				this.lastSkillPaths = this.merge(this.nonRuntimeSkillPaths, this.runtimeSkillPaths);
-				await this.reloadSkillsNow(signal);
-			}),
-			this.enqueuePromptOperation(async () => {
-				await this.updatePrompts(promptPaths, [], signal);
-				this.lastPromptPaths = promptPaths;
-			}),
-			this.enqueueThemeOperation(async () => {
-				await this.updateThemes(themePaths, [], signal);
-				this.lastThemePaths = themePaths;
-			}),
-			this.updateContextResources(signal),
-		]);
+		await this.enqueueThemeOperation(async () => {
+			await this.updateThemes(themePaths, [], signal);
+			this.lastThemePaths = themePaths;
+		});
 		for (const extension of this.extensionsResult.extensions) this.metadata.addDefault(extension.path);
+		await this.updateContextResources(signal);
 	}
 
 	refreshSkillsIfChanged(signal?: AbortSignal): Promise<boolean> {
