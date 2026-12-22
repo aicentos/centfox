@@ -44,6 +44,9 @@ struct SessionView: View {
 		if session.projectCwd != model.conversationCwd { return .project(session.projectCwd) }
 		return .conversation(spaceId: session.spaceId)
 	}
+	/// Tool names the desktop draws with a plugin view. The plugin view host is not wired
+	/// into this client yet, so tool calls stay folded into the regular work group.
+	private var viewTools: Set<String> { [] }
 
 	var body: some View {
 		let transcript = box.state

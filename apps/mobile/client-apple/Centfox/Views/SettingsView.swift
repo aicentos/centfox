@@ -20,6 +20,25 @@ struct SettingsSheet: View {
 	}
 }
 
+/// Settings as a sheet on wide iPad windows, matching `TaskBoardSheet`.
+struct SettingsSheet: View {
+	@Environment(Router.self) private var router
+
+	var body: some View {
+		NavigationStack {
+			SettingsView()
+				.toolbar {
+					ToolbarItem(placement: .topBarTrailing) {
+						Button(L10n.Common.close, systemImage: "xmark") { router.showSettings = false }
+							.accessibilityIdentifier("settings.close")
+					}
+				}
+		}
+		.presentationDragIndicator(.visible)
+		.presentationSizing(.page)
+	}
+}
+
 struct SettingsView: View {
 	@Environment(AppModel.self) private var model
 	@Environment(Router.self) private var router

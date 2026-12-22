@@ -12,6 +12,17 @@ final class ComposerController {
 	}
 }
 
+/// Isolated draft holder so typing and IME composition only re-evaluate `ChatInputBar`,
+/// never rebuilding the parent `SessionView` (and its message rows) or `NewSessionView`.
+@Observable
+final class ComposerController {
+	var draft = PromptDraft()
+
+	func restoreIfEmpty(_ failed: PromptDraft) {
+		if draft.isEmpty { draft = failed }
+	}
+}
+
 /// The composer shared by New Session and the chat, laid out like Telegram:
 /// a round attach button, then the message field that grows with its text
 /// (Return adds a line). Referenced skills sit above it as chips. Send appears

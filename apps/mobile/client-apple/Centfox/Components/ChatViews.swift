@@ -320,6 +320,10 @@ struct TurnPieceView: View {
 			.background(Theme.red.opacity(0.08), in: .rect(cornerRadius: 14))
 			.accessibilityElement(children: .combine)
 			.accessibilityIdentifier("turn.error")
+		case let .view(card):
+			// 插件自定义视图（PluginViewCard）依赖 AppModel 的 pluginViews 业务 API，本仓库尚未移植；
+			// 先降级为普通工具卡片，保留 viewTools 的拆分数据流。
+			ToolCardView(tool: card)
 		}
 	}
 }

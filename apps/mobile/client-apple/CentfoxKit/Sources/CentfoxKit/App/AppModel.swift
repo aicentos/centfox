@@ -134,6 +134,7 @@ public final class AppModel {
 	@ObservationIgnored private var unsubscribe: [() -> Void] = []
 	@ObservationIgnored private var transcriptBoxes: [String: TranscriptBox] = [:]
 	@ObservationIgnored private var transcriptSave: [String: Task<Void, Never>] = [:]
+	@ObservationIgnored private var transcriptBoxes: [String: TranscriptBox] = [:]
 	@ObservationIgnored private var active = true
 	/// The remote desktop page is open; the desktop captures only while it is and the app is in front.
 	@ObservationIgnored private var screenOpen = false
