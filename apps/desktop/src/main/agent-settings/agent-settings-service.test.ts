@@ -29,7 +29,7 @@ describe("AgentSettingsService", () => {
 			centfoxCli: true,
 			promptPrediction: false,
 			agentSkills: true,
-			swarm: false,
+			swarm: true,
 		});
 	});
 
@@ -46,11 +46,11 @@ describe("AgentSettingsService", () => {
 			centfoxCli: true,
 			promptPrediction: true,
 			agentSkills: true,
-			swarm: false,
+			swarm: true,
 		});
 		expect(await updateConfig.mock.results[0]?.value).toEqual({
 			...createConfig(),
-			experimental: { centfoxCli: true, promptPrediction: true, agentSkills: true, swarm: false },
+			experimental: { centfoxCli: true, promptPrediction: true, agentSkills: true, swarm: true },
 		});
 	});
 
