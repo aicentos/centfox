@@ -143,6 +143,8 @@ import {
 	showMainWindow,
 	wakeSuspendedMainWindowRenderer,
 } from "./window-manager.js";
+import { getDesktopWorkingCopies } from "./working-copies/desktop-working-copies.js";
+import { startWorkingCopyCleanup } from "./working-copies/working-copy-cleanup.js";
 import { startDesktopWorktreeAutoCleanup } from "./worktrees/worktree-auto-cleanup-host.js";
 
 configureRemoteVideoEncoding(app.commandLine, process.platform, process.versions.chrome ?? "");
@@ -304,6 +306,7 @@ let teardownSchedulerIpc: (() => void) | undefined;
 let teardownBatchTasksIpc: (() => void) | undefined;
 let stopPresetAutoSync: (() => void) | undefined;
 let stopWorktreeAutoCleanup: (() => void) | undefined;
+let stopWorkingCopyCleanup: (() => void) | undefined;
 let localRpcServer: DesktopLocalRpcServerHandle | undefined;
 let appMonitorInitializationPromise: Promise<void> | undefined;
 
@@ -363,6 +366,8 @@ function attachMainWindowLifecycle(mainWindow: BrowserWindow): void {
 		}
 		stopWorktreeAutoCleanup?.();
 		stopWorktreeAutoCleanup = undefined;
+		stopWorkingCopyCleanup?.();
+		stopWorkingCopyCleanup = undefined;
 		if (stopPresetAutoSync) {
 			stopPresetAutoSync();
 			stopPresetAutoSync = undefined;
@@ -1045,6 +1050,8 @@ if (!gotSingleLock) {
 
 				// 按「设置 → 存储」里的规则自动清理 Centfox 建的 worktree（#165）；首次在启动两分钟后。
 				stopWorktreeAutoCleanup ??= startDesktopWorktreeAutoCleanup();
+				// 蜂群工蜂的工作副本同样只增不减：删掉长期没用、又没有未落地改动的。
+				stopWorkingCopyCleanup ??= startWorkingCopyCleanup(getDesktopWorkingCopies());
 
 				// 语音识别宿主（Windows 上加载 sherpa-onnx DLL + Zipformer 权重）延迟到冷启动安静期再预热；
 				// 若用户在此之前主动点击语音输入，start() 会按需立即初始化。
@@ -1144,6 +1151,8 @@ setQuitCleanup(async () => {
 	}
 	stopWorktreeAutoCleanup?.();
 	stopWorktreeAutoCleanup = undefined;
+	stopWorkingCopyCleanup?.();
+	stopWorkingCopyCleanup = undefined;
 	if (stopPresetAutoSync) {
 		stopPresetAutoSync();
 		stopPresetAutoSync = undefined;
