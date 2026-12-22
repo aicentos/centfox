@@ -3,10 +3,10 @@ import { pathBasename } from "@shared/lib/utils";
 import type { Project, ProjectType } from "@shared/store/atoms";
 import {
 	automationSessionLinksAtom,
+	busySessionPathsAtom,
 	pinnedSessionPathsAtom,
 	projectContextMenuAtom,
 	renamingSessionPathAtom,
-	runningSessionPathsAtom,
 	scheduledSessionPathsAtom,
 	sessionContextMenuAtom,
 	sessionDisplayLabel,
@@ -90,7 +90,8 @@ export function useProjectGroupModel({
 	const viewCacheRef = useRef(new Map<string, ProjectGroupSessionView>());
 	const [showAllSessions, setShowAllSessions] = useState(false);
 	const revealedActiveSessionRef = useRef<string | null>(null);
-	const runningSessionPaths = useAtomValue(runningSessionPathsAtom);
+		const runningSessionPaths = useAtomValue(busySessionPathsAtom);
+	const pendingInteractionPaths = useAtomValue(pendingInteractionPathsAtom);
 	const pinnedSessionPaths = useAtomValue(pinnedSessionPathsAtom);
 	const scheduledSessionPaths = useAtomValue(scheduledSessionPathsAtom);
 	const waitingSessionPaths = useAtomValue(waitingSessionPathsAtom);

@@ -7,9 +7,9 @@ import { getEffectiveShortcut, loadShortcutBindings } from "@shared/lib/shortcut
 import { commandMenuOpenAtom } from "@shared/store/atoms";
 import { attentionSessionPathsAtom } from "@shared/store/attention-sessions-atoms";
 import { pendingInteractionPathsAtom } from "@shared/store/pending-interactions-atoms";
-import { runningSessionPathsAtom } from "@shared/store/running-sessions-atoms";
 import { ButtonGroupItem } from "@centfox-org/ui/button-group";
 import { cn } from "@centfox-org/ui/utils";
+import { busySessionPathsAtom } from "@shared/store/running-sessions-atoms";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useEffect, useMemo, useState, type JSX } from "react";
 import { useTranslation } from "react-i18next";
@@ -36,7 +36,7 @@ export function SidebarCommandMenuTrigger(): JSX.Element {
 	const { t } = useTranslation("common");
 	const setOpen = useSetAtom(commandMenuOpenAtom);
 	const [shortcut, setShortcut] = useState("");
-	const runningPaths = useAtomValue(runningSessionPathsAtom);
+	const runningPaths = useAtomValue(busySessionPathsAtom);
 	const waitingPaths = useAtomValue(pendingInteractionPathsAtom);
 	const attentionPaths = useAtomValue(attentionSessionPathsAtom);
 	const indicator = useMemo(

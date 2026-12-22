@@ -118,6 +118,7 @@ import { disposeSshPortForwardService } from "./ssh/port-forward-service.js";
 import { disposeSshRuntime } from "./ssh/ssh-runtime.js";
 import { createStartupTrace } from "./startup-trace.js";
 import { initializeMainTelemetry, shutdownMainTelemetry } from "./telemetry/index.js";
+import { getDesktopSwarmActivity } from "./swarm/swarm-activity.js";
 import { registerThemeProtocol, THEME_PROTOCOL_PRIVILEGE } from "./themes/theme-protocol.js";
 import {
 	createTray,
@@ -890,6 +891,7 @@ if (!gotSingleLock) {
 		setRendererSuspensionBlocker(
 			() =>
 				(peekSharedRuntime()?.getRunningSessionPaths().length ?? 0) > 0 ||
+				getDesktopSwarmActivity().hasWorking() ||
 				hasActiveTerminals() ||
 				actionApprovalBroker.hasPendingRequests(),
 		);
