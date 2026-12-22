@@ -3,6 +3,9 @@ import { ipcMain } from "electron";
 import { parseFile } from "music-metadata";
 import type {
 	AudioMetadata,
+	CustomImageModel,
+	CustomImageModelsRequest,
+	CustomImageModelsResult,
 	CustomImageProviderInput,
 	CustomImageProviderSummary,
 	CustomVideoProviderInput,
@@ -25,22 +28,44 @@ const CHANNELS = {
 	CUSTOM_VIDEO_PROVIDERS_SAVE: "centfox:media:custom-video-providers:save",
 	CUSTOM_VIDEO_PROVIDERS_REMOVE: "centfox:media:custom-video-providers:remove",
 	VIDEO_SERVICE_TEMPLATES_LIST: "centfox:media:video-service-templates:list",
+	CUSTOM_PROVIDERS_FETCH_MODELS: "centfox:media:custom-image-providers:fetch-models",
 } as const;
 
 /** 跨进程入参校验：渲染层传来的只是 unknown，字段不全就不进领域层。 */
+
+function parseCustomImageModel(value: unknown): CustomImageModel {
+	if (typeof value !== "object" || value === null) throw new Error("Invalid custom image model");
+	const raw = value as Record<string, unknown>;
+	if (typeof raw.id !== "string") throw new Error("Invalid custom image model");
+	return {
+		id: raw.id,
+		supportsTextToImage: raw.supportsTextToImage === true,
+		supportsImageToImage: raw.supportsImageToImage === true,
+	};
+}
+
+function parseCustomImageModelsRequest(value: unknown): CustomImageModelsRequest {
+	if (typeof value !== "object" || value === null) throw new Error("Invalid image models request");
+	const raw = value as Record<string, unknown>;
+	if (typeof raw.baseUrl !== "string") throw new Error("Invalid image models request");
+	return {
+		...(typeof raw.id === "string" ? { id: raw.id } : {}),
+		baseUrl: raw.baseUrl,
+		...(typeof raw.apiKey === "string" ? { apiKey: raw.apiKey } : {}),
+	};
+}
+
 function parseCustomImageProviderInput(value: unknown): CustomImageProviderInput {
 	if (typeof value !== "object" || value === null) throw new Error("Invalid custom image provider");
 	const raw = value as Record<string, unknown>;
-	if (typeof raw.name !== "string" || typeof raw.baseUrl !== "string" || typeof raw.model !== "string") {
+	if (typeof raw.name !== "string" || typeof raw.baseUrl !== "string" || !Array.isArray(raw.models)) {
 		throw new Error("Invalid custom image provider");
 	}
 	return {
 		...(typeof raw.id === "string" ? { id: raw.id } : {}),
 		name: raw.name,
 		baseUrl: raw.baseUrl,
-		model: raw.model,
-		supportsTextToImage: raw.supportsTextToImage === true,
-		supportsImageToImage: raw.supportsImageToImage === true,
+		models: raw.models.map(parseCustomImageModel),
 		...(typeof raw.apiKey === "string" ? { apiKey: raw.apiKey } : {}),
 	};
 }
@@ -111,6 +136,11 @@ export function registerMediaIpc(): () => void {
 		CHANNELS.VIDEO_SERVICE_TEMPLATES_LIST,
 		(): readonly VideoServiceTemplate[] => VIDEO_SERVICE_TEMPLATES,
 	);
+	ipcMain.handle(
+		CHANNELS.CUSTOM_PROVIDERS_FETCH_MODELS,
+		(_event, request: unknown): Promise<CustomImageModelsResult> =>
+			getDesktopMediaRuntime().customImageProviders.fetchModels(parseCustomImageModelsRequest(request)),
+	);
 	ipcMain.handle(CHANNELS.AUDIO_METADATA, async (_event, filePath: unknown): Promise<AudioMetadata> => {
 		if (typeof filePath !== "string" || filePath.trim().length === 0) {
 			throw new Error("Invalid filePath");
@@ -143,5 +173,6 @@ export function registerMediaIpc(): () => void {
 		ipcMain.removeHandler(CHANNELS.CUSTOM_VIDEO_PROVIDERS_SAVE);
 		ipcMain.removeHandler(CHANNELS.CUSTOM_VIDEO_PROVIDERS_REMOVE);
 		ipcMain.removeHandler(CHANNELS.VIDEO_SERVICE_TEMPLATES_LIST);
+		ipcMain.removeHandler(CHANNELS.CUSTOM_PROVIDERS_FETCH_MODELS);
 	};
 }

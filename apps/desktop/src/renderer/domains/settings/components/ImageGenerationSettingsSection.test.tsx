@@ -1,99 +1,180 @@
 // @vitest-environment jsdom
-
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type {
+	CustomImageModelsRequest,
+	CustomImageModelsResult,
+	CustomImageProviderInput,
+	CustomImageProviderSummary,
+} from "../../../../preload/api-types/media";
 import { ImageGenerationSettingsSection } from "./ImageGenerationSettingsSection";
-import type { ImageGenerationSettingsModel } from "./useImageGenerationSettingsModel";
+import { useImageGenerationSettingsModel } from "./useImageGenerationSettingsModel";
 
-afterEach(cleanup);
+vi.mock("react-i18next", () => {
+	const t = (key: string, values?: Record<string, unknown>): string =>
+		[key.replace("agentSettings.imageGeneration.custom.", ""), ...Object.values(values ?? {})].join(" ");
+	return { useTranslation: () => ({ t }) };
+});
+vi.mock("./recordSettingsUsage", () => ({ recordSettingsUsage: vi.fn() }));
 
-function model(overrides: {
-	imageToImageOptions?: ImageGenerationSettingsModel["imageToImageOptions"];
-	textToImageOptions?: ImageGenerationSettingsModel["textToImageOptions"];
-	textToImageRouteId?: string;
-}): ImageGenerationSettingsModel {
-	return {
-		actions: {
-			setImageToImageRoute: vi.fn(async () => undefined),
-			setTextToImageRoute: vi.fn(async () => undefined),
-		},
-		custom: {
-			providers: [],
-			draft: null,
-			error: null,
-			saving: false,
-			startAdd: vi.fn(),
-			startEdit: vi.fn(),
-			cancel: vi.fn(),
-			updateDraft: vi.fn(),
-			save: vi.fn(async () => undefined),
-			remove: vi.fn(async () => undefined),
-			labels: {
-				add: "Add service",
-				apiKey: "API key",
-				apiKeyKeepHint: "Saved",
-				baseUrl: "Base URL",
-				cancel: "Cancel",
-				delete: "Delete",
-				description: "Custom services",
-				edit: "Edit",
-				model: "Model",
-				name: "Name",
-				save: "Save",
-				supportsImageToImage: "Image to image",
-				supportsTextToImage: "Text to image",
-				title: "Custom image services",
-			},
-		},
-		imageToImageOptions: overrides.imageToImageOptions ?? [],
-		imageToImageRouteId: "auto",
-		labels: {
-			description: "description",
-			imageToImage: "Image to image",
-			loading: "loading",
-			noProviders: "no providers",
-			textToImage: "Text to image",
-			title: "Image",
-		},
-		loading: false,
-		textToImageOptions: overrides.textToImageOptions ?? [],
-		textToImageRouteId: overrides.textToImageRouteId ?? "auto",
-	};
+function Harness(): JSX.Element {
+	return <ImageGenerationSettingsSection model={useImageGenerationSettingsModel()} />;
 }
 
-describe("ImageGenerationSettingsSection", () => {
-	it("没有任何 provider 时下拉仍可展开，行内只说明缺失、不再挂安装引导", () => {
-		const view = model({
-			imageToImageOptions: [{ label: "Auto", value: "auto" }],
-			textToImageOptions: [{ label: "Auto", value: "auto" }],
-		});
-		render(<ImageGenerationSettingsSection model={view} />);
+/** 主进程的替身：保存后列表随之变化，并记下越过 IPC 的内容。 */
+let stored: CustomImageProviderSummary[];
+let saved: CustomImageProviderInput[];
+let requests: CustomImageModelsRequest[];
+let fetchResult: CustomImageModelsResult;
 
-		const textToImage = screen.getByLabelText("Text to image") as HTMLButtonElement;
-		// 只有「自动选择」时下拉仍可展开：禁用会让入口看起来坏掉。
-		expect(textToImage.disabled).toBe(false);
-		expect(screen.getAllByText("no providers")).toHaveLength(2);
-		// 「去能力页安装图像服务」这类引导链接属于能力页的事，设置项里不再出现。
-		expect(screen.queryByText(/[Ii]nstall an image service/)).toBeNull();
-		expect(screen.queryByText(/去能力页安装/)).toBeNull();
+async function save(input: CustomImageProviderInput): Promise<void> {
+	saved.push(input);
+	const { apiKey: _apiKey, id = "new", ...service } = input;
+	stored = [...stored.filter((item) => item.id !== id), { ...service, id, hasApiKey: true }];
+}
+
+async function fetchModels(request: CustomImageModelsRequest): Promise<CustomImageModelsResult> {
+	requests.push(request);
+	return fetchResult;
+}
+
+function type(label: string, value: string): void {
+	fireEvent.change(screen.getByRole("textbox", { name: label }), { target: { value } });
+}
+
+function click(name: string | RegExp): void {
+	fireEvent.click(screen.getByRole("button", { name }));
+}
+
+function fillService(): void {
+	type("name", "Mine");
+	type("baseUrl", "https://x.example/v1");
+	fireEvent.change(screen.getByLabelText("apiKey", { selector: "input" }), { target: { value: "sk-1" } });
+}
+
+describe("ImageGenerationSettingsSection custom services", () => {
+	beforeEach(() => {
+		stored = [];
+		saved = [];
+		requests = [];
+		vi.stubGlobal("matchMedia", (query: string) => ({
+			matches: false,
+			media: query,
+			addEventListener: vi.fn(),
+			removeEventListener: vi.fn(),
+		}));
+		(window as unknown as { centfox: unknown }).centfox = {
+			config: { get: vi.fn(async () => ({})), set: vi.fn(async () => undefined) },
+			media: {
+				listProviders: vi.fn(async () => []),
+				customImageProviders: { list: vi.fn(async () => stored), save, remove: vi.fn(), fetchModels },
+			},
+			plugins: { onMediaProvidersChanged: vi.fn(() => () => undefined) },
+		};
 	});
 
-	it("offers every installed provider and hides the missing hint", () => {
-		const view = model({
-			imageToImageOptions: [{ label: "Auto", value: "auto" }],
-			textToImageOptions: [
-				{ label: "Auto", value: "auto" },
-				{ label: "Studio · Flux", value: "studio::flux" },
-			],
-			textToImageRouteId: "studio::flux",
-		});
-		render(<ImageGenerationSettingsSection model={view} />);
+	it("fetches the model list, adds the picked models at once and saves each one's capabilities", async () => {
+		fetchResult = {
+			ok: true,
+			models: [{ id: "dall-e-3" }, { id: "gpt-4o" }, { id: "gpt-image-1" }, { id: "gpt-image-2" }],
+		};
+		render(<Harness />);
+		fireEvent.click(await screen.findByRole("button", { name: "add" }));
+		// 没有地址和 key 时没法请求。
+		expect((screen.getByRole("button", { name: "fetchModels" }) as HTMLButtonElement).disabled).toBe(true);
+		fillService();
+		click("fetchModels");
 
-		const textToImage = screen.getByLabelText("Text to image") as HTMLButtonElement;
-		expect(textToImage.disabled).toBe(false);
-		// 选中的 provider 直接显示在触发器上，说明这一项真的可选、也真的被选中。
-		expect(textToImage.textContent).toContain("Studio · Flux");
-		// 文生图已有多项可选；只剩图生图没装 provider，所以提示只在那一行出现。
-		expect(screen.getAllByText("no providers")).toHaveLength(1);
+		await screen.findByText("gpt-4o");
+		expect(requests).toEqual([{ baseUrl: "https://x.example/v1", apiKey: "sk-1" }]);
+		fireEvent.click(screen.getByRole("button", { name: /^dall-e-3/ }));
+		fireEvent.change(screen.getByPlaceholderText("searchFetchedModels"), { target: { value: "image" } });
+		click("selectAllFetchedModels");
+		click("addSelectedModels 3");
+
+		// 占位空行被替换，三个模型各占一行。
+		const editable = await screen.findByRole("group", { name: "gpt-image-1", hidden: true });
+		expect(screen.getAllByRole("textbox", { name: "model", hidden: true })).toHaveLength(3);
+		fireEvent.click(within(editable).getByRole("button", { name: "supportsImageToImage", hidden: true }));
+		fireEvent.click(screen.getByRole("button", { name: "save", hidden: true }));
+
+		// 保存后表单收起，服务连同全部模型出现在列表里。
+		await screen.findByText("dall-e-3 · gpt-image-1 · gpt-image-2");
+		expect(saved).toEqual([{
+			name: "Mine",
+			baseUrl: "https://x.example/v1",
+			models: [
+				{ id: "dall-e-3", supportsTextToImage: true, supportsImageToImage: false },
+				{ id: "gpt-image-1", supportsTextToImage: true, supportsImageToImage: true },
+				{ id: "gpt-image-2", supportsTextToImage: true, supportsImageToImage: false },
+			],
+			apiKey: "sk-1",
+		}]);
+	});
+
+	it("says why fetching failed and still lets the user type models by hand", async () => {
+		fetchResult = { ok: false, reason: "not-supported", status: 404 };
+		render(<Harness />);
+		fireEvent.click(await screen.findByRole("button", { name: "add" }));
+		fillService();
+		click("fetchModels");
+		await screen.findByText("fetchErrors.not-supported 404");
+		click("cancel");
+
+		fireEvent.click(screen.getByRole("button", { name: "addModel", hidden: true }));
+		const [first, second] = screen.getAllByRole("textbox", { name: "model", hidden: true });
+		fireEvent.change(first as HTMLElement, { target: { value: "m-1" } });
+		fireEvent.change(second as HTMLElement, { target: { value: "m-1" } });
+		fireEvent.click(screen.getByRole("button", { name: "save", hidden: true }));
+		expect((await screen.findByRole("alert", { hidden: true })).textContent).toBe("errors.duplicateModel m-1");
+		expect(saved).toEqual([]);
+
+		fireEvent.change(second as HTMLElement, { target: { value: "m-2" } });
+		fireEvent.click(screen.getByRole("button", { name: "save", hidden: true }));
+		await screen.findByText("m-1 · m-2");
+	});
+
+	it("edits a saved service without retyping its key and marks models it already has", async () => {
+		stored = [
+			{
+				id: "c1",
+				name: "Mine",
+				baseUrl: "https://x.example/v1",
+				models: [
+					{ id: "a", supportsTextToImage: true, supportsImageToImage: true },
+					{ id: "b", supportsTextToImage: true, supportsImageToImage: false },
+				],
+				hasApiKey: true,
+			},
+		];
+		fetchResult = { ok: true, models: [{ id: "a" }, { id: "c" }] };
+		render(<Harness />);
+		await screen.findByText("a · b");
+		click("edit");
+		click("fetchModels");
+		await screen.findByText("alreadyAdded");
+		expect(requests).toEqual([{ id: "c1", baseUrl: "https://x.example/v1" }]);
+		click("selectAllFetchedModels");
+		click("addSelectedModels 1");
+
+		fireEvent.click(
+			within(await screen.findByRole("group", { name: "b", hidden: true })).getByRole("button", {
+				name: "removeModel",
+				hidden: true,
+			}),
+		);
+		fireEvent.click(screen.getByRole("button", { name: "save", hidden: true }));
+		await screen.findByText("a · c");
+		expect(saved).toEqual([
+			{
+				id: "c1",
+				name: "Mine",
+				baseUrl: "https://x.example/v1",
+				models: [
+					{ id: "a", supportsTextToImage: true, supportsImageToImage: true },
+					{ id: "c", supportsTextToImage: true, supportsImageToImage: false },
+				],
+			},
+		]);
 	});
 });

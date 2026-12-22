@@ -128,6 +128,14 @@ export function ModelsFetchedModelsDrawerView({
 					<Button variant="field" size="sm" onClick={onRetry}>
 						{labels.retry}
 					</Button>
+					<div className="flex gap-2">
+						<Button variant="field" onClick={onRetry}>
+							{labels.retry}
+						</Button>
+						<Button variant="ghost" onClick={onClose}>
+							{labels.cancel}
+						</Button>
+					</div>
 				</div>
 			) : (
 				<>

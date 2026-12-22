@@ -259,6 +259,7 @@ export function createSystemApi(
 				list: () => ipc.invoke("centfox:media:custom-image-providers:list"),
 				save: (input) => ipc.invoke("centfox:media:custom-image-providers:save", input),
 				remove: (id) => ipc.invoke("centfox:media:custom-image-providers:remove", id),
+				fetchModels: (request) => ipc.invoke("centfox:media:custom-image-providers:fetch-models", request),
 			},
 			customVideoProviders: {
 				list: () => ipc.invoke("centfox:media:custom-video-providers:list"),
