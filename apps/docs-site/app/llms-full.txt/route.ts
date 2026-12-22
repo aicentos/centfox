@@ -1,11 +1,15 @@
-import { getLLMText, markdownLanguage, markdownResponse } from "@/lib/get-llm-text";
-import { toAbsoluteUrl } from "@/lib/site";
+import { getLLMText } from "@/lib/get-llm-text";
+import { getRequestLanguage, isDocsLanguage, type DocsLanguage } from "@/lib/i18n";
+import { createMarkdownResponse } from "@/lib/markdown-response";
 import { source } from "@/lib/source";
 
 export const revalidate = false;
 
 export async function GET(request: Request): Promise<Response> {
-	const language = process.env.DOCS_STATIC_EXPORT === "1" ? "zh" : markdownLanguage(request);
+	const requested = new URL(request.url).searchParams.get("lang");
+	const languageInUrl = requested !== null && isDocsLanguage(requested);
+	const language: DocsLanguage =
+		process.env.DOCS_STATIC_EXPORT === "1" ? "zh" : languageInUrl ? requested : getRequestLanguage(request);
 	const pages = await Promise.all(source.getPages(language).map(getLLMText));
-	return markdownResponse(pages.join("\n\n---\n\n"), language, toAbsoluteUrl("/"));
+	return createMarkdownResponse(pages.join("\n\n---\n\n"), { languageInUrl });
 }

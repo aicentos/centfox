@@ -1,6 +1,6 @@
-import { toAbsoluteUrl } from "@/lib/site";
-import { getLLMText, markdownLanguage, markdownResponse } from "@/lib/get-llm-text";
-import { isDocsLanguage, type DocsLanguage } from "@/lib/i18n";
+import { getLLMText } from "@/lib/get-llm-text";
+import { getRequestLanguage, isDocsLanguage, type DocsLanguage } from "@/lib/i18n";
+import { createMarkdownResponse } from "@/lib/markdown-response";
 import { source } from "@/lib/source";
 
 export const revalidate = false;
@@ -44,5 +44,6 @@ export async function GET(request: Request, context: RouteContext): Promise<Resp
 		return new Response("Not found", { status: 404 });
 	}
 
-	return markdownResponse(await getLLMText(page), language, toAbsoluteUrl(page.url));
+	// The proxy adds the language to the path; the public `.md` URL never names it.
+	return createMarkdownResponse(await getLLMText(page), { languageInUrl: false });
 }
