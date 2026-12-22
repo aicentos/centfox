@@ -3,6 +3,7 @@ import { Button } from "@shared/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@shared/components/ui/popover";
 import { SegmentedControl } from "@shared/components/ui/segmented-control";
 import { SELECT_TRIGGER_CLASS, Switch } from "@centfox-org/ui";
+import { OrnamentPreview } from "@shared/components/ornament/OrnamentPreview";
 import { cn } from "@shared/lib/utils";
 import { PluginBackgroundLayer } from "@shared/components/plugin-decor/PluginBackgroundLayer";
 import {
@@ -280,39 +281,6 @@ function FontSelect({ label, value, options, onValueChange }: {
 			// 字体选项的文案长度差异大（从「系统默认」到「黑体」），给一个下限免得触发器跟着抖。
 			triggerClassName="min-w-[140px] shrink-0"
 		/>
-	);
-}
-
-/**
- * 装饰件预览：一枚 1:1 的方格，装饰件居中摆着，别的什么都不画。
- *
- * 早先这里画的是迷你新会话页（文字骨架 + 输入框），想表达「它会出现在哪儿」，
- * 但四张卡并排时骨架线比装饰件本身还抢眼，反而看不清挑的是什么。位置信息交给
- * 上方那句说明，方格只管把东西呈清楚。
- */
-function OrnamentPreview({ id, preview }: { id: AppearanceOrnamentOption["id"]; preview?: string }): JSX.Element {
-	return (
-		<div className="flex h-full w-full items-center justify-center">
-			{preview ? (
-				<img
-					alt=""
-					className="pointer-events-none h-auto w-24 select-none object-contain"
-					draggable={false}
-					src={preview}
-				/>
-			) : id === "mario" ? (
-				// 马里奥的砖块是画出来的，没有静帧；预览里直接把蘑菇顶出来，一眼看得出这块能顶。
-				// 顶出来的蘑菇整个探到砖块上方，方格里按砖块居中会偏上，往下补半个蘑菇的高度。
-				<PixelMarioBlocks unit={2.25} popped className="pointer-events-none translate-y-[19px]" />
-			) : (
-				// 「无」：用虚线圈标出这块空着的位置，而不是留一片看不出所以然的空白。
-				// border 那档灰在浅色下几乎糊进卡片底色里，改用 muted-foreground 并加粗到 2px，
-				// 圈里再补一枚斜杠，深浅两套主题下都一眼看得出这项是「空着」。
-				<span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-dashed border-muted-foreground/50">
-					<span className="icon-[mdi--close] h-5 w-5 text-muted-foreground/60" />
-				</span>
-			)}
-		</div>
 	);
 }
 

@@ -6,6 +6,7 @@ import { useHeroOrnament } from "@shared/hooks/useHeroOrnament";
 import { useLanguage } from "@shared/hooks/useLanguage";
 import { useNarrowScreen } from "@shared/hooks/useNarrowScreen";
 import { useNewSessionTexture } from "@shared/hooks/useNewSessionTexture";
+import { type OrnamentOption, useOrnamentOptions } from "@shared/hooks/useOrnamentOptions";
 import { useTheme } from "@shared/hooks/useTheme";
 import { useUiFont } from "@shared/hooks/useUiFont";
 import { useUiZoom } from "@shared/hooks/useUiZoom";
@@ -13,7 +14,7 @@ import { newSessionGithubStarVisibleAtom, pluginDecorAtom, type ThemeMode } from
 import { CHAT_BACKGROUND_CATALOG, type ChatBackgroundId } from "@shared/theme/chat-appearance";
 import { type CursorStyle, STOAT_CURSOR_PREVIEW_URL } from "@shared/theme/cursor";
 import { NEW_SESSION_TEXTURE_CATALOG, type NewSessionTextureId } from "@shared/theme/new-session-texture";
-import { ORNAMENT_CATALOG, type OrnamentId } from "@shared/theme/ornament";
+import type { OrnamentId } from "@shared/theme/ornament";
 import { type PluginBackground, type PluginDecorId, pluginBackgroundsFor } from "@shared/theme/plugin-decor";
 import { useThemeRuntime } from "@shared/theme/runtime";
 import { THEME_MAP } from "@shared/theme/themes";
@@ -80,14 +81,7 @@ export interface AppearanceUiThemeOption {
 	unavailable: boolean;
 }
 
-export interface AppearanceOrnamentOption {
-	active: boolean;
-	hint: string;
-	id: OrnamentId | PluginDecorId;
-	label: string;
-	/** 静态预览图；「无」没有预览，卡片改画空插槽。 */
-	preview?: string;
-}
+export type AppearanceOrnamentOption = OrnamentOption;
 
 export interface AppearanceTextureOption {
 	active: boolean;
@@ -320,11 +314,12 @@ function toFontOption<T extends string>(id: T, active: boolean, label: string, h
 }
 
 export function useAppearanceSettingsModel(): AppearanceSettingsModel {
-	const { mode, resolved: resolvedMode, themeName, setMode, setThemeName } = useTheme();
+	const { mode, themeName, setMode, setThemeName } = useTheme();
 	const { activeThemeId, availableThemes, selectTheme, status: themeRuntimeStatus } = useThemeRuntime();
 	const { languagePreference, setLanguage } = useLanguage();
 	const { iconId: appIconId, setIcon: setAppIcon } = useAppIcon();
 	const { ornament, setOrnament } = useHeroOrnament();
+	const ornamentOptions = useOrnamentOptions();
 	const { texture, setTexture } = useNewSessionTexture();
 	const decor = useAtomValue(pluginDecorAtom);
 	const [githubStarVisible, setGithubStarVisible] = useAtom(newSessionGithubStarVisibleAtom);
@@ -393,25 +388,6 @@ export function useAppearanceSettingsModel(): AppearanceSettingsModel {
 		[activeThemeId, availableThemes, t, themeRuntimeStatus],
 	);
 
-	const ornamentOptions = useMemo<AppearanceOrnamentOption[]>(
-		() => [
-			...ORNAMENT_CATALOG.map((entry) => ({
-				id: entry.id,
-				active: ornament.kind === "builtin" && ornament.id === entry.id,
-				label: t(entry.labelKey),
-				hint: t(entry.hintKey),
-				preview: entry.preview,
-			})),
-			...(decor?.ornaments ?? []).map((item) => ({
-				id: item.id,
-				active: ornament.kind === "plugin" && ornament.id === item.id,
-				label: item.label,
-				hint: item.pluginName,
-				preview: item.image[resolvedMode],
-			})),
-		],
-		[decor, ornament, resolvedMode, t],
-	);
 
 	const chatBackgroundOptions = useMemo<AppearanceChatBackgroundOption[]>(
 		() => [
