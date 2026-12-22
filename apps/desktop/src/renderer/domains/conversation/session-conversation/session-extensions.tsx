@@ -128,6 +128,7 @@ export function SessionWaitingFooter() {
 			isCompacting={isCompacting && !compactingInReply}
 			waiting={isStreaming && items.at(-1)?.kind !== "agent"}
 			sessionId={feed.key ?? undefined}
+			swarmRuntimeId={feed.capabilities.subagentRuntimeId}
 			pendingLabel={feed.pendingLabel}
 		/>
 	);
