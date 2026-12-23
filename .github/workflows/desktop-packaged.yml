@@ -83,7 +83,9 @@ jobs:
             runner: windows-latest
             build-command: pack:win:test
           - platform: macOS
-            runner: macos-latest
+            # 与 desktop-release 对齐用 macos-26：macos-latest 的 arm64 池容量紧张时
+            # job 会长时间拿不到 runner 被取消（run 51305475612），且镜像版本漂移不可控。
+            runner: macos-26
             build-command: dist:mac:test
           - platform: Linux
             runner: ubuntu-latest
