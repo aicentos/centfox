@@ -271,16 +271,28 @@ export class AgentRpcProcess {
 		this.child.stdin.write(`${JSON.stringify(frame)}\n`);
 	}
 
-	async request(id: string, type: string, data: Readonly<Record<string, unknown>> = {}): Promise<RpcFrame> {
+	async request(
+		id: string,
+		type: string,
+		data: Readonly<Record<string, unknown>> = {},
+		timeoutMs?: number,
+	): Promise<RpcFrame> {
 		const afterIndex = this.mark();
 		this.send({ id, type, ...data });
 		return this.waitFor(
 			(frame) => frame.type === "response" && frame.id === id && frame.command === type,
 			afterIndex,
+			timeoutMs,
+			`response ${type} (${id})`,
 		);
 	}
 
-	waitFor(predicate: (frame: RpcFrame) => boolean, afterIndex = 0, timeoutMs = 20_000): Promise<RpcFrame> {
+	waitFor(
+		predicate: (frame: RpcFrame) => boolean,
+		afterIndex = 0,
+		timeoutMs = 20_000,
+		label = "frame",
+	): Promise<RpcFrame> {
 		if (this.parseError) return Promise.reject(this.parseError);
 		const existing = this.frames.slice(afterIndex).find(predicate);
 		if (existing) return Promise.resolve(existing);
@@ -292,7 +304,16 @@ export class AgentRpcProcess {
 				reject,
 				timeout: setTimeout(() => {
 					this.waiters.delete(waiter);
-					reject(new Error(`Timed out waiting for RPC frame\n${this.stderr}`));
+					// 带等待目标、预算与尾部帧，否则 CI 上无法区分是哪一帧迟到
+					// （冷启动 get_state 与回合 agent_end 的修法完全不同）。
+					const frameTail = this.frames.slice(-3);
+					reject(
+						new Error(
+							`Timed out after ${timeoutMs}ms waiting for RPC ${label} ` +
+								`(frames=${this.frames.length}, afterIndex=${afterIndex})\n` +
+								`last frames: ${JSON.stringify(frameTail)}\n${this.stderr}`,
+						),
+					);
 				}, timeoutMs),
 			};
 			this.waiters.add(waiter);

@@ -279,10 +279,21 @@ export class McpServerSupervisor {
 	 *
 	 * `idle` 也算：它的工具来自目录缓存，进程还没起；第一次调用会经惰性句柄把进程唤醒。
 	 * 这正是「开会话不等 MCP」与「工具照常可见」同时成立的地方。
+	 *
+	 * 由 idle 唤醒中的 `starting` 同样要算（前提是缓存工具还在）：bindForTurn 的
+	 * lease 会把 idle 推到 starting，下一轮 refresh 若把它过滤掉，模型刚看到的
+	 * 工具会中途消失，回合可能永远等不到工具结果。后台冷启动的 starting 没有
+	 * 缓存工具（tools 为空），包含进来也不会发布任何工具。
 	 */
 	getReadyServerBindings(): McpServerBinding[] {
 		return [...this.servers.values()]
-			.filter((server) => (server.status === "ready" || server.status === "idle") && server.client !== undefined)
+			.filter(
+				(server) =>
+					(server.status === "ready" ||
+						server.status === "idle" ||
+						(server.status === "starting" && server.tools.length > 0)) &&
+					server.client !== undefined,
+			)
 			.map((server) => toBinding(server, () => this.acquireServerLease(server)));
 	}
 
@@ -382,8 +393,12 @@ export class McpServerSupervisor {
 
 	/** 把 idle 的 server 真正起来；并发调用合并成一次启动。 */
 	private ensureStarted(server: ManagedMcpServer): Promise<void> {
+		// lease 可能已经把 idle 推到 starting 并留下了在途启动：后来者必须等
+		// 同一个 promise，否则 lazy connect 会看到 client 仍是代理自己，
+		// 直接抛 is not connected，而不是等握手完成。
+		if (server.startPromise) return server.startPromise;
 		if (server.status !== "idle" || !server.lazyClient) return Promise.resolve();
-		server.startPromise ??= this.startLazily(server).finally(() => {
+		server.startPromise = this.startLazily(server).finally(() => {
 			server.startPromise = undefined;
 		});
 		return server.startPromise;

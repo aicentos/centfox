@@ -16,6 +16,15 @@ describe("Desktop packaging risk classification", () => {
 		expect(result.reasons).toHaveLength(7);
 	});
 
+	it("requires packaged smoke for im-gateway sidecar changes", () => {
+		const result = classifyDesktopPackagingRisk([
+			"apps/im-gateway/cmd/im-gateway/host_whatsapp.go",
+			"scripts/quality/desktop-packaging-scope.mjs",
+		]);
+		expect(result.packagedSmokeRequired).toBe(true);
+		expect(result.reasons).toHaveLength(2);
+	});
+
 	it("does not require packaged smoke for unrelated renderer work", () => {
 		const result = classifyDesktopPackagingRisk(["apps/desktop/src/renderer/domains/conversation/ChatPage.tsx"]);
 		expect(result).toEqual({ packagedSmokeRequired: false, reasons: [] });

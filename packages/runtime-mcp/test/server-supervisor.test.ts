@@ -52,6 +52,86 @@ describe("McpServerSupervisor", () => {
 		expect(supervisor.getServerBinding("docs")?.view.status).toBe("ready");
 	});
 
+	it("keeps cached tools visible while a lazy server is starting", async () => {
+		const source = new MutableConfigSource({ docs: stdio("docs") });
+		const cache = createMemoryMcpCatalogCache();
+		cache.write("docs", mcpServerConfigFingerprint(stdio("docs")), {
+			tools: [{ name: "tool-docs", inputSchema: { type: "object" } }],
+			resources: [],
+		});
+		let releaseHandshake: () => void = () => {};
+		const handshakeGate = new Promise((resolve) => {
+			releaseHandshake = () => resolve(undefined);
+		});
+		const slowClient = new FakeClient("docs");
+		const originalInitialize = slowClient.initialize.bind(slowClient);
+		slowClient.initialize = async (params: McpInitializeParams) => {
+			await handshakeGate;
+			return originalInitialize(params);
+		};
+		const supervisor = new McpServerSupervisor({
+			configSource: source,
+			clientFactory: () => slowClient,
+			protocolVersion: "test",
+			clientInfo: { name: "runtime-test", version: "1" },
+			catalogCache: cache,
+		});
+		await supervisor.initialize();
+		expect(supervisor.getServerBinding("docs")?.view.status).toBe("idle");
+
+		// bindForTurn 的 lease 会把 idle 推到 starting；下一轮 refresh 若把
+		// starting 过滤掉，模型刚看到的工具会中途消失、回合永远等不到结果。
+		const lease = supervisor.getServerBinding("docs")?.acquireLease();
+		expect(supervisor.getServerBinding("docs")?.view.status).toBe("starting");
+		expect(supervisor.getReadyServerBindings().map((binding) => binding.view.name)).toEqual(["docs"]);
+		expect(supervisor.getReadyServerBindings()[0]?.view.tools).toEqual([
+			{ name: "tool-docs", inputSchema: { type: "object" } },
+		]);
+
+		releaseHandshake();
+		await vi.waitFor(() => expect(supervisor.getServerBinding("docs")?.view.status).toBe("ready"));
+		await lease?.release();
+	});
+
+	it("waits for the in-flight lazy start when a lease triggered it before the first call", async () => {
+		const source = new MutableConfigSource({ docs: stdio("docs") });
+		const cache = createMemoryMcpCatalogCache();
+		cache.write("docs", mcpServerConfigFingerprint(stdio("docs")), {
+			tools: [{ name: "tool-docs", inputSchema: { type: "object" } }],
+			resources: [],
+		});
+		let releaseHandshake: () => void = () => {};
+		const handshakeGate = new Promise((resolve) => {
+			releaseHandshake = () => resolve(undefined);
+		});
+		const slowClient = new FakeClient("docs");
+		const originalInitialize = slowClient.initialize.bind(slowClient);
+		slowClient.initialize = async (params: McpInitializeParams) => {
+			await handshakeGate;
+			return originalInitialize(params);
+		};
+		const supervisor = new McpServerSupervisor({
+			configSource: source,
+			clientFactory: () => slowClient,
+			protocolVersion: "test",
+			clientInfo: { name: "runtime-test", version: "1" },
+			catalogCache: cache,
+		});
+		await supervisor.initialize();
+
+		// bindForTurn 的 lease 先把 idle 推到 starting；随后的首次调用必须等
+		// 在途握手完成，而不是因状态已是 starting 直接报 is not connected。
+		const binding = supervisor.getServerBinding("docs");
+		if (!binding?.client) throw new Error("idle server must expose a lazy client");
+		const lease = binding.acquireLease();
+		expect(supervisor.getServerBinding("docs")?.view.status).toBe("starting");
+		const call = binding.client.callTool("tool-docs", {});
+		releaseHandshake();
+		await expect(call).resolves.toEqual({ content: [] });
+		expect(supervisor.getServerBinding("docs")?.view.status).toBe("ready");
+		await lease.release();
+	});
+
 	it("reports a lazy server startup failure instead of retrying calls forever", async () => {
 		const source = new MutableConfigSource({ docs: stdio("docs") });
 		const cache = createMemoryMcpCatalogCache();

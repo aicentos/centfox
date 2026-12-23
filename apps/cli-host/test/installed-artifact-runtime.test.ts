@@ -247,22 +247,28 @@ describe("installed standalone CLI artifact", () => {
 		await expectStandaloneArtifact(artifact);
 
 		let workspaceFilePath = "";
+		// 工具若中途消失，mock 无上限重复发同一 toolCall 会让回合永不结束，
+		// 只剩一个无诊断的超时。封顶后回合以文本收尾，断言能快速指出问题。
+		let mcpToolCalls = 0;
+		let readToolCalls = 0;
 		providerServer = await startOpenAiResponsesTestServer((request) => {
 			if (request.rawBody.includes(MCP_PROMPT)) {
-				return request.rawBody.includes(MCP_RESULT)
-					? { kind: "events", events: textResponseEvents("MCP completed after restart.") }
-					: {
-							kind: "events",
-							events: toolCallResponseEvents(MCP_TOOL_NAME, { value: "restart" }, { callId: "call_mcp" }),
-						};
+				if (request.rawBody.includes(MCP_RESULT) || ++mcpToolCalls > 3) {
+					return { kind: "events", events: textResponseEvents("MCP completed after restart.") };
+				}
+				return {
+					kind: "events",
+					events: toolCallResponseEvents(MCP_TOOL_NAME, { value: "restart" }, { callId: "call_mcp" }),
+				};
 			}
 			if (request.rawBody.includes(READ_PROMPT)) {
-				return request.rawBody.includes(FILE_CONTENT)
-					? { kind: "events", events: textResponseEvents("Read completed before restart.") }
-					: {
-							kind: "events",
-							events: toolCallResponseEvents("read", { path: workspaceFilePath }, { callId: "call_read" }),
-						};
+				if (request.rawBody.includes(FILE_CONTENT) || ++readToolCalls > 3) {
+					return { kind: "events", events: textResponseEvents("Read completed before restart.") };
+				}
+				return {
+					kind: "events",
+					events: toolCallResponseEvents("read", { path: workspaceFilePath }, { callId: "call_read" }),
+				};
 			}
 			throw new Error(`Unexpected installed-artifact Provider request: ${request.rawBody}`);
 		});
@@ -287,7 +293,9 @@ describe("installed standalone CLI artifact", () => {
 			skillPath,
 			extraArgs: ["--all-tools"],
 		});
-		const initialState = await activeProcess.request("installed-state-a", "get_state");
+		// 冷启动编译产物 + skill/MCP 装配在 Windows CI 上明显慢于本地 mock 回合，
+		// get_state 给 45s（默认 20s 曾在 windows affected 超时，进程当时仍存活）。
+		const initialState = await activeProcess.request("installed-state-a", "get_state", {}, 45_000);
 		const sessionFile = readSessionFile(initialState);
 		const sessionId = readSessionId(initialState);
 		const ownershipLock = `${sessionFile}.owner.lock`;
@@ -298,7 +306,12 @@ describe("installed standalone CLI artifact", () => {
 		await activeProcess.request("installed-read", "prompt", {
 			message: `${READ_PROMPT}: read installed-artifact.txt`,
 		});
-		await activeProcess.waitFor((frame) => frame.type === "agent_end", firstTurnMark, 30_000);
+		await activeProcess.waitFor(
+			(frame) => frame.type === "agent_end",
+			firstTurnMark,
+			60_000,
+			"agent_end (read turn)",
+		);
 		expect(providerServer.requests).toHaveLength(2);
 		expect(providerServer.requests[0]?.rawBody).toContain(SKILL_MARKER);
 		expect(readToolDescription(providerServer.requests[0]?.body.tools, "read")).not.toBe("");
@@ -319,7 +332,7 @@ describe("installed standalone CLI artifact", () => {
 			skillPath,
 			extraArgs: ["--all-tools", "--session", sessionFile],
 		});
-		const resumedState = await activeProcess.request("installed-state-b", "get_state");
+		const resumedState = await activeProcess.request("installed-state-b", "get_state", {}, 45_000);
 		expect(readSessionFile(resumedState)).toBe(sessionFile);
 		expect(readSessionId(resumedState)).toBe(sessionId);
 		expect(existsSync(ownershipLock)).toBe(true);
@@ -329,7 +342,12 @@ describe("installed standalone CLI artifact", () => {
 		await activeProcess.request("installed-mcp", "prompt", {
 			message: `${MCP_PROMPT}: call the installed canary with restart`,
 		});
-		await activeProcess.waitFor((frame) => frame.type === "agent_end", secondTurnMark, 30_000);
+		await activeProcess.waitFor(
+			(frame) => frame.type === "agent_end",
+			secondTurnMark,
+			60_000,
+			"agent_end (MCP turn)",
+		);
 		expect(providerServer.requests).toHaveLength(4);
 		expect(readToolDescription(providerServer.requests[2]?.body.tools, MCP_TOOL_NAME)).toBe(MCP_DESCRIPTION);
 		expect(providerServer.requests[2]?.rawBody).toContain(SKILL_MARKER);
@@ -351,7 +369,7 @@ describe("installed standalone CLI artifact", () => {
 		expect(conversation).toContain("Read completed before restart.");
 		expect(conversation).toContain(MCP_PROMPT);
 		expect(conversation).toContain("MCP completed after restart.");
-	}, 120_000);
+	}, 240_000);
 
 	it("keeps one terminal outcome and recovers after Provider failure in the installed executable", async () => {
 		await expectStandaloneArtifact(artifact);
@@ -1098,7 +1116,6 @@ async function writeInstalledMcpServer(currentFixture: AgentRpcFixture, pidPath:
 			'import { writeFileSync } from "node:fs";',
 			'import { createInterface } from "node:readline";',
 			"",
-			`writeFileSync(${JSON.stringify(pidPath)}, String(process.pid), "utf8");`,
 			"const lines = createInterface({ input: process.stdin });",
 			"for await (const line of lines) {",
 			"\tconst request = JSON.parse(line);",
@@ -1111,6 +1128,7 @@ async function writeInstalledMcpServer(currentFixture: AgentRpcFixture, pidPath:
 			'\t\t\tserverInfo: { name: "installed-canary", version: "1.0.0" },',
 			"\t\t};",
 			'\t} else if (request.method === "tools/list") {',
+			`\t\twriteFileSync(${JSON.stringify(pidPath)}, String(process.pid), "utf8");`,
 			"\t\tresult = {",
 			"\t\t\ttools: [{",
 			'\t\t\t\tname: "echo",',
