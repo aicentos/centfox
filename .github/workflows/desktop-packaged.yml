@@ -42,6 +42,7 @@ jobs:
           apps/desktop/scripts/packaged-e2e-binary.node-test.mjs
           apps/desktop/scripts/packaged-native-dependencies.test.mjs
           apps/desktop/scripts/stage-dev-native-binaries.node-test.mjs
+          apps/desktop/scripts/stage-system-skills.node-test.mjs
           apps/desktop/scripts/windows-sandbox-packaging.test.mjs
           apps/desktop/scripts/windows-version-layout.node-test.mjs
 

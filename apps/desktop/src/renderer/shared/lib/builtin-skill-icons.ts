@@ -10,6 +10,7 @@ const BUILTIN_SKILL_ICON_FILES: Record<string, string> = {
 	"create-skill": "create-skill.png",
 	"install-ability": "install-ability.png",
 	"publish-ability": "publish-ability.png",
+	"plugin-dev": "plugin-dev.png",
 };
 
 export function builtinSkillIconUrl(skillName: string): string | undefined {
