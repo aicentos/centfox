@@ -2,6 +2,10 @@
 
 Centfox 使用独立版本号，与上游 Open Astravia 的版本号不对应；每版在此记录对应的上游基线。
 
+## [0.1.15] - 2026-12-23
+
+- 跟进 open-vetta 0.6.63 与 open-astravia 0.6.54：蜂巢协作（协调者派生工蜂、蜂巢卡片/面板、技能取代预设协作，Agent Team/智能体档案退役）、新会话默认沙盒执行与一次性提权审批、延迟工具加载保前缀缓存、自定义图片服务多模型与模型列表拉取、设置页重排与冬季装饰件、会话历史增量查看器、设计画布路径统一；修复同步合并残留与打包/CI 红灯（锁文件、类型、技能漏移植、macOS runner）。
+
 ## [0.1.14] - 2026-12-21
 
 - 跟进 open-vetta 0.6.62：toolResult 大图 IPC 前外置经 centfox-asset 按需加载、read 图片压缩阈值下调、subagent 状态增量折叠、通知标题仅读会话头部；修复异步闸门、action-RPC 绑定/IPv6/token、邀请二维码 relay URL 校验等。画布服务商目录 catalog.json 托管到官网 `/v1/catalog.json`。
