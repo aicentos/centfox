@@ -82,7 +82,7 @@ export async function verifySpeechModelFile(path, file) {
 	}
 }
 
-async function downloadModelFile(file, destination, fetchImpl, log) {
+async function downloadModelFile(file, destination, fetchImpl, log, sleepImpl) {
 	if (await verifySpeechModelFile(destination, file)) {
 		log(`[speech-models] verified: ${file.name}`);
 		return;
@@ -101,16 +101,22 @@ async function downloadModelFile(file, destination, fetchImpl, log) {
 		}
 		let response;
 		let lastError;
-		for (const url of candidates) {
-			try {
-				log(`[speech-models] fetching: ${url}`);
-				response = await fetchImpl(url, { redirect: "follow" });
-				if (response.ok && response.body) break;
-				lastError = new Error(`HTTP ${response.status} while downloading ${file.name}`);
-				response = undefined;
-			} catch (error) {
-				lastError = error;
+		// HF and its mirror intermittently return 504 on large files; a single
+		// pass over both candidates killed the macos-x64 release build, so retry
+		// a few rounds before giving up.
+		for (let attempt = 1; attempt <= 3 && !response; attempt += 1) {
+			for (const url of candidates) {
+				try {
+					log(`[speech-models] fetching: ${url}`);
+					response = await fetchImpl(url, { redirect: "follow" });
+					if (response.ok && response.body) break;
+					lastError = new Error(`HTTP ${response.status} while downloading ${file.name}`);
+					response = undefined;
+				} catch (error) {
+					lastError = error;
+				}
 			}
+			if (!response && attempt < 3) await sleepImpl(attempt * 2000);
 		}
 		if (!response) throw lastError ?? new Error(`Failed to download ${file.name}`);
 		await pipeline(Readable.fromWeb(response.body), createWriteStream(partial, { flags: "wx" }));
@@ -131,10 +137,11 @@ export async function prepareSpeechModel({
 	targetRoot = SPEECH_MODEL_RESOURCE_ROOT,
 	fetchImpl = fetch,
 	log = console.log,
+	sleepImpl = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 }) {
 	const modelDirectory = join(targetRoot, model.id);
 	for (const file of model.files) {
-		await downloadModelFile(file, join(modelDirectory, file.name), fetchImpl, log);
+		await downloadModelFile(file, join(modelDirectory, file.name), fetchImpl, log, sleepImpl);
 	}
 	return modelDirectory;
 }

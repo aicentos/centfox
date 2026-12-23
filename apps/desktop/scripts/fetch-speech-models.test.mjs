@@ -120,3 +120,34 @@ test("rejects a corrupt download without publishing a model file", async () => {
 		await rm(root, { recursive: true, force: true });
 	}
 });
+
+test("retries a transient download failure before giving up", async () => {
+	const root = await mkdtemp(join(tmpdir(), "centfox-speech-build-test-"));
+	const content = Buffer.from("tokens");
+	const model = {
+		id: "test-model",
+		sampleRate: 16_000,
+		files: [{
+			name: "tokens.txt",
+			size: content.length,
+			sha256: createHash("sha256").update(content).digest("hex"),
+			url: "https://example.invalid/tokens.txt",
+		}],
+	};
+	let requests = 0;
+	try {
+		await prepareSpeechModel({
+			model,
+			targetRoot: root,
+			fetchImpl: async () => {
+				requests += 1;
+				return requests < 3 ? new Response("gateway", { status: 504 }) : new Response(content);
+			},
+			log: () => undefined,
+			sleepImpl: async () => undefined,
+		});
+		assert.equal(requests, 3);
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});

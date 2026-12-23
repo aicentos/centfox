@@ -84,6 +84,7 @@ export async function verifyRemoteMetadataVersions({
 	fetchImpl = fetch,
 }) {
 	const normalizedBaseUrl = `${updateUrl.replace(/\/+$/, "")}/`;
+	let promoted = false;
 	for (const metadataFile of metadataFiles) {
 		const url = new URL(metadataFile, normalizedBaseUrl);
 		url.searchParams.set("publish-version-check", Date.now().toString());
@@ -99,7 +100,9 @@ export async function verifyRemoteMetadataVersions({
 			throw new Error(`[publish-updates-r2] remote ${metadataFile} has no version`);
 		}
 		assertNotDowngrade({ releaseVersion, remoteVersion: document.version, metadataFile });
+		if (document.version === releaseVersion) promoted = true;
 	}
+	return { promoted };
 }
 
 export function contentTypeFor(fileName) {
@@ -186,13 +189,17 @@ async function hashFile(filePath) {
 	return hash.digest("hex");
 }
 
-async function inspectVersionedObject(client, bucket, key, filePath, contentLength) {
+export async function inspectVersionedObject(client, bucket, key, filePath, contentLength, { allowOverwrite = false } = {}) {
 	const sha512 = await hashFile(filePath);
 	try {
 		const existing = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
 		if (existing.ContentLength === contentLength && existing.Metadata?.sha512 === sha512) {
 			return { sha512, shouldUpload: false };
 		}
+		// A rerun rebuilds non-deterministic artifacts; while this version is
+		// not yet promoted in the live metadata, replacing its objects is safe
+		// and required. Once promoted, versioned objects stay immutable.
+		if (allowOverwrite) return { sha512, shouldUpload: true };
 		throw new Error(
 			`[publish-updates-r2] refusing to overwrite existing versioned object ${key}; content differs or lacks sha512 metadata`,
 		);
@@ -210,13 +217,13 @@ export function stagedMetadataPrefix(prefix, releaseVersion) {
 	return posix.join(prefix, "pending", releaseVersion);
 }
 
-async function uploadFile({ client, bucket, prefix, fileName, isMetadata }) {
+async function uploadFile({ client, bucket, prefix, fileName, isMetadata, allowOverwrite = false }) {
 	const filePath = join(releaseDir, fileName);
 	const fileStat = await stat(filePath);
 	const key = prefix ? posix.join(prefix, fileName) : fileName;
 	let sha512;
 	if (!isMetadata) {
-		const inspection = await inspectVersionedObject(client, bucket, key, filePath, fileStat.size);
+		const inspection = await inspectVersionedObject(client, bucket, key, filePath, fileStat.size, { allowOverwrite });
 		sha512 = inspection.sha512;
 		if (!inspection.shouldUpload) {
 			console.log(`[publish-updates-r2] verified existing ${key}`);
@@ -288,9 +295,9 @@ export async function main({ stageMetadata = process.argv.includes("--stage-meta
 	const files = await collectArtifacts();
 	const artifactFiles = files.filter((fileName) => !updaterMetadataPattern.test(fileName));
 	const metadataFiles = files.filter((fileName) => updaterMetadataPattern.test(fileName));
-	await verifyRemoteMetadataVersions({ updateUrl, metadataFiles, releaseVersion });
+	const { promoted } = await verifyRemoteMetadataVersions({ updateUrl, metadataFiles, releaseVersion });
 	for (const fileName of artifactFiles) {
-		await uploadFile({ client, bucket, prefix, fileName, isMetadata: false });
+		await uploadFile({ client, bucket, prefix, fileName, isMetadata: false, allowOverwrite: !promoted });
 	}
 	await verifyPublicFiles(updateUrl, artifactFiles);
 	if (stageMetadata) {

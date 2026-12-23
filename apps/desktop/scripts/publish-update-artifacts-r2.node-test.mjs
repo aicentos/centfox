@@ -7,6 +7,7 @@ import {
 	assertNotDowngrade,
 	collectArtifacts,
 	contentTypeFor,
+	inspectVersionedObject,
 	readReleaseVersion,
 	stagedMetadataPrefix,
 	validatePublishTarget,
@@ -184,4 +185,48 @@ test("verifyRemoteMetadataVersions accepts missing metadata and rejects a newer 
 			}),
 		/refusing to downgrade latest-mac.yml from 2.0.0 to 1.9.9/,
 	);
+});
+
+test("verifyRemoteMetadataVersions reports whether this version is already promoted", async () => {
+	const fetchImpl = async () => new Response("version: 1.2.2\n", { status: 200 });
+	assert.deepEqual(
+		await verifyRemoteMetadataVersions({
+			updateUrl: "https://releases.example.com/app",
+			metadataFiles: ["latest-linux.yml"],
+			releaseVersion: "1.2.3",
+			fetchImpl,
+		}),
+		{ promoted: false },
+	);
+	const promotedFetch = async () => new Response("version: 1.2.3\n", { status: 200 });
+	assert.deepEqual(
+		await verifyRemoteMetadataVersions({
+			updateUrl: "https://releases.example.com/app",
+			metadataFiles: ["latest-linux.yml"],
+			releaseVersion: "1.2.3",
+			fetchImpl: promotedFetch,
+		}),
+		{ promoted: true },
+	);
+});
+
+test("inspectVersionedObject only overwrites differing objects before promotion", async () => {
+	const directory = await mkdtemp(join(tmpdir(), "centfox-r2-publish-"));
+	try {
+		const filePath = join(directory, "Centfox-1.2.3.AppImage");
+		await writeFile(filePath, "rebuilt");
+		const client = {
+			send: async () => ({ ContentLength: 7, Metadata: { sha512: "stale" } }),
+		};
+		await assert.rejects(
+			() => inspectVersionedObject(client, "bucket", "app/Centfox-1.2.3.AppImage", filePath, 7),
+			/refusing to overwrite/,
+		);
+		const inspection = await inspectVersionedObject(
+			client, "bucket", "app/Centfox-1.2.3.AppImage", filePath, 7, { allowOverwrite: true },
+		);
+		assert.equal(inspection.shouldUpload, true);
+	} finally {
+		await rm(directory, { recursive: true, force: true });
+	}
 });
