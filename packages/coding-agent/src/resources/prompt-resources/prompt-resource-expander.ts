@@ -30,6 +30,7 @@ function expandPromptResource(
 		return {
 			text,
 			skillInjection: skillBlock,
+			skill: { name: skill.name, body, provenance: skill.provenance },
 			promptResourceHookContribution: hookContribution,
 			// Keep the established public field populated for external resolvers/consumers.
 			skillHookContribution: hookContribution,

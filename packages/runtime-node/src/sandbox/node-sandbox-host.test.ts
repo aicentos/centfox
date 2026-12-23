@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
 import type { SandboxShellGrant } from "@centfox/runtime-core/sandbox";
@@ -77,6 +77,34 @@ describe("Node sandbox host", () => {
 		} finally {
 			await rm(workspace, { recursive: true, force: true });
 			await rm(outside, { recursive: true, force: true });
+		}
+	});
+
+	it("rejects a recursive search root that contains a deny path, but not a narrower root beside it", async () => {
+		const parent = await realpath(await mkdtemp(join(tmpdir(), "centfox-sandbox-search-")));
+		const home = join(parent, "home");
+		// homedir 经符号链接给出时 deny 根是字面路径，而调用方传的搜索根是 realpath 边界。
+		const homeAlias = join(parent, "home-alias");
+		await mkdir(join(home, ".ssh"), { recursive: true });
+		await mkdir(join(home, "project", "src"), { recursive: true });
+		await symlink(home, homeAlias);
+		vi.stubEnv("HOME", homeAlias);
+		vi.stubEnv("USERPROFILE", homeAlias);
+		try {
+			const host = createNodeSandboxHost({ platform: "linux", commandOperations: createOperations() });
+			if (!host) throw new Error("Missing Node sandbox host");
+
+			// 根就是 home（内含 .ssh）或 home 的祖先，递归都会扫进 deny 路径。
+			expect(() => host.assertSearchRootNotDenied(home, "grep")).toThrow("Search a narrower directory");
+			expect(() => host.assertSearchRootNotDenied(parent, "glob")).toThrow("Search a narrower directory");
+			// 根本身就在 deny 路径里时仍是直接拒绝。
+			expect(() => host.assertSearchRootNotDenied(join(home, ".ssh"), "grep")).toThrow("Access denied by sandbox");
+			// deny 路径旁边的项目目录不受影响。
+			expect(() => host.assertSearchRootNotDenied(join(home, "project"), "grep")).not.toThrow();
+			expect(() => host.assertSearchRootNotDenied(join(home, "project", "src"), "glob")).not.toThrow();
+		} finally {
+			vi.unstubAllEnvs();
+			await rm(parent, { recursive: true, force: true });
 		}
 	});
 

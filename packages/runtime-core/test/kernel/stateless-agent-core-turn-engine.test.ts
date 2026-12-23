@@ -3,6 +3,7 @@ import {
 	AIError,
 	type AssistantMessage,
 	AssistantMessageEventStream,
+	type Context,
 	getAIErrorDetails,
 	type Message,
 	type Model,
@@ -13,6 +14,7 @@ import {
 import { describe, expect, it } from "vitest";
 import {
 	AgentCoreTurnEngine,
+	type ModelCallSideRequest,
 	type RuntimeSnapshot,
 	type RuntimeToolDefinition,
 	type SessionContextRecord,

@@ -136,14 +136,16 @@ describe("Agent Runtime Provider contract", { timeout: 30_000 }, () => {
 				await process.request("prompt-extension-tool", "prompt", { message: "Run extension_echo with hello" });
 				await process.waitFor((frame) => frame.type === "agent_end", mark);
 
-				expect(server.requests).toHaveLength(2);
+				expect(server.requests).toHaveLength(3);
 				const firstRequest = server.requests[0];
 				const secondRequest = server.requests[1];
-				if (!firstRequest || !secondRequest) throw new Error("Expected two Provider requests");
+				const thirdRequest = server.requests[2];
+				if (!firstRequest || !secondRequest || !thirdRequest) throw new Error("Expected three Provider requests");
 				const frames = process.framesSince(mark);
 				return {
 					firstProviderRequest: observableProviderRequest(firstRequest.body, fixture),
-					secondProviderInput: normalizeProviderValue(secondRequest.body.input, fixture),
+					loadedProviderRequest: observableProviderRequest(secondRequest.body, fixture),
+					resultProviderInput: normalizeProviderValue(thirdRequest.body.input, fixture),
 					frames: observeFrames(frames),
 					progressEventCount: frames.filter(({ type }) => type === "tool_execution_update").length,
 				};
@@ -178,7 +180,10 @@ describe("Agent Runtime Provider contract", { timeout: 30_000 }, () => {
 		expect(observation).toMatchObject({
 			frames: {
 				finalText: "Extension Tool completed.",
-				tools: [{ name: "extension_echo", isError: false }],
+				tools: [
+					{ name: "tool_search", isError: false },
+					{ name: "extension_echo", isError: false },
+				],
 			},
 			progressEventCount: 1,
 		});

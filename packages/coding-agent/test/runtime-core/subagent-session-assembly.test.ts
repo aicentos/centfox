@@ -42,7 +42,7 @@ describe("Coding Agent Subagent session assembly", () => {
 		const runtime = createCodingAgentSubagentSessionAssembly({
 			...baseOptions(),
 			enabled: true,
-			readParentExecution: () => ({ mode: parentMode }),
+			readExecutionPolicy: () => ({ executionMode: parentMode }),
 			createChildComposition: async () => ({
 				createSession: async (opts) => {
 					observedModes.push(opts.executionMode);
@@ -54,6 +54,10 @@ describe("Coding Agent Subagent session assembly", () => {
 				},
 				appendSessionContext() {},
 				async deliverSessionContext() {},
+				async steerSession() {
+					return false;
+				},
+				async stopSessionProcesses() {},
 				async dispose() {},
 			}),
 		});

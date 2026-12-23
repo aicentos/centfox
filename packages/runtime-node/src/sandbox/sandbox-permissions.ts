@@ -1,8 +1,9 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
+import { realpathSync } from "node:fs";
 import { realpath } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
-import { dirname, isAbsolute, join, relative, resolve as resolvePath } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve as resolvePath } from "node:path";
 import { getCentfoxConfigDirName } from "@centfox/action-rpc";
 import type { RuntimeSandboxGrantStore } from "@centfox/runtime-core";
 import type {
@@ -258,6 +259,51 @@ export function assertSandboxPathNotDenied(targetPath: string, toolName: string)
 	throw new Error(
 		`Access denied by sandbox: "${targetPath}" is in a sensitive sandbox deny path for tool "${toolName}".`,
 	);
+}
+
+/**
+ * 解析路径中已存在部分的符号链接，不存在的尾部原样拼回。搜索根由调用方传入的
+ * 已是 realpath 边界，而 deny 根是 homedir 下的字面路径；只比字面路径时，
+ * homedir 本身含符号链接就会让「根包含 deny 路径」漏检。
+ */
+function canonicalizeSandboxPath(targetPath: string): string {
+	let current = resolvePath(targetPath);
+	const suffix: string[] = [];
+	while (true) {
+		try {
+			const canonical = realpathSync(current);
+			return suffix.length === 0 ? canonical : join(canonical, ...suffix.reverse());
+		} catch {
+			const parent = dirname(current);
+			if (parent === current) return resolvePath(targetPath);
+			suffix.push(basename(current));
+			current = parent;
+		}
+	}
+}
+
+/**
+ * 递归搜索（grep/glob/find/tree）的根目录检查：根不在 deny 路径里还不够，
+ * 根下包含 deny 路径时递归会走进去（如以 home 为根会扫到 ~/.ssh），同样拒绝，
+ * 且不走授权弹窗——deny 路径不因用户批准而放行。
+ */
+export function assertSandboxSearchRootNotDenied(rootPath: string, toolName: string): void {
+	const canonicalRoot = canonicalizeSandboxPath(rootPath);
+	for (const denyRoot of getSandboxDenyRoots()) {
+		const canonicalDenyRoot = canonicalizeSandboxPath(denyRoot);
+		if (isPathInsideRoot(rootPath, denyRoot) || isPathInsideRoot(canonicalRoot, canonicalDenyRoot)) {
+			throw new Error(
+				`Access denied by sandbox: "${rootPath}" is in a sensitive sandbox deny path for tool "${toolName}".`,
+			);
+		}
+		// 字面与 canonical 两种形态都要查：deny 路径本身是符号链接时，
+		// 搜它的链接位置和搜它的真实位置都应被拦。
+		if (isPathInsideRoot(denyRoot, rootPath) || isPathInsideRoot(canonicalDenyRoot, canonicalRoot)) {
+			throw new Error(
+				`Access denied by sandbox: "${rootPath}" contains the sensitive sandbox deny path "${denyRoot}" for tool "${toolName}". Search a narrower directory.`,
+			);
+		}
+	}
 }
 
 function shouldSkipShellPath(rawPath: string): boolean {

@@ -780,6 +780,10 @@
 			"types": "./src/sidebar/MessageCenterTriggerView.tsx",
 			"import": "./src/sidebar/MessageCenterTriggerView.tsx"
 		},
+		"./sidebar/NotificationMessageListView": {
+			"types": "./src/sidebar/NotificationMessageListView.tsx",
+			"import": "./src/sidebar/NotificationMessageListView.tsx"
+		},
 		"./sidebar/ProjectsPanelEmptyState": {
 			"types": "./src/sidebar/ProjectsPanelEmptyState.tsx",
 			"import": "./src/sidebar/ProjectsPanelEmptyState.tsx"
@@ -841,10 +845,6 @@
 			"import": "./src/swarm/index.ts"
 		},
 		"./styles.css": "./src/styles.css",
-		"./chat/ComposerActionRowView": {
-			"types": "./src/chat/ComposerActionRowView.tsx",
-			"import": "./src/chat/ComposerActionRowView.tsx"
-		},
 		"./overlays/SplashOptionRow": {
 			"types": "./src/overlays/SplashOptionRow.tsx",
 			"import": "./src/overlays/SplashOptionRow.tsx"
@@ -857,21 +857,9 @@
 			"types": "./src/project/ManageSessionsSplashView.tsx",
 			"import": "./src/project/ManageSessionsSplashView.tsx"
 		},
-		"./project/SidebarProjectsSectionView": {
-			"types": "./src/project/SidebarProjectsSectionView.tsx",
-			"import": "./src/project/SidebarProjectsSectionView.tsx"
-		},
-		"./shared/CentfoxKbd": {
-			"types": "./src/shared/CentfoxKbd.tsx",
-			"import": "./src/shared/CentfoxKbd.tsx"
-		},
 		"./sidebar/SidebarNavMorePanel": {
 			"types": "./src/sidebar/SidebarNavMorePanel.tsx",
 			"import": "./src/sidebar/SidebarNavMorePanel.tsx"
-		},
-		"./shared/CentfoxKbd": {
-			"types": "./src/shared/CentfoxKbd.tsx",
-			"import": "./src/shared/CentfoxKbd.tsx"
 		}
 	},
 	"files": [

@@ -169,6 +169,7 @@ describe("Coding Agent Child Composition policy", () => {
 			activation: { mode: "scope", scope: "cli" },
 			inheritedMcpView: { tools: [] },
 			skillPolicy: { mode: "inherit" },
+			sandboxAuthorizationRoute: CHILD_ROUTE,
 		});
 
 		await child.createSession(sessionOptions("sandboxed-child", "sandbox"));

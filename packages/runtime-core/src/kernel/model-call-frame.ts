@@ -137,7 +137,18 @@ function withObservedTools(
 	frame: ModelCallFrame,
 	publisher: NonNullable<RuntimeSnapshot["observationPublisher"]>,
 ): ModelCallFrame {
-	const tools = [...frame.tools.values()].map((tool) => {
+	return Object.freeze({
+		...frame,
+		tools: observeTools(frame.tools, publisher),
+		...(frame.unlistedTools ? { unlistedTools: observeTools(frame.unlistedTools, publisher) } : {}),
+	});
+}
+
+function observeTools(
+	toolsByName: ReadonlyMap<string, RuntimeToolDefinition>,
+	publisher: NonNullable<RuntimeSnapshot["observationPublisher"]>,
+): ReadonlyMap<string, RuntimeToolDefinition> {
+	const tools = [...toolsByName.values()].map((tool) => {
 		const execute = tool.execute.bind(tool);
 		return freezeTool({
 			...tool,
@@ -183,10 +194,7 @@ function withObservedTools(
 			},
 		});
 	});
-	return Object.freeze({
-		...frame,
-		tools: new ImmutableReadonlyMap(tools.map((tool) => [tool.name, tool])),
-	});
+	return new ImmutableReadonlyMap(tools.map((tool) => [tool.name, tool]));
 }
 
 function createModelCallFrame(
@@ -194,12 +202,9 @@ function createModelCallFrame(
 	toolValues: readonly RuntimeToolDefinition[],
 	contextCompositionSections?: readonly ContextCompositionSectionInput[],
 	promptCacheKey?: string,
-	_unlistedToolValues?: readonly RuntimeToolDefinition[],
+	unlistedToolValues?: readonly RuntimeToolDefinition[],
 	toolProxy?: ToolProxy,
 ): ModelCallFrame {
-	if (toolProxy && toolValues.some(({ name }) => name === toolProxy.name)) {
-		throw featureConflictError(`Tool proxy name is also a tool id: ${toolProxy.name}`);
-	}
 	const instructions = uniqueValues("instruction", instructionValues, ({ id }) => id)
 		.sort(compareInstruction)
 		.map(freezeInstruction);
@@ -210,6 +215,17 @@ function createModelCallFrame(
 		// 「不下发」只对 provider 生效，工具本体仍然可执行；两边同名必然是一处配置错。
 		if (tool.unlisted === true) unlisted.push(tool);
 		else listed.push(tool);
+	}
+	if (unlistedToolValues) {
+		// Composer 单独交出的 unlistedTools 与 tools 共用一个名字空间：同名即配置错，
+		// 且统一打上 unlisted 标记，下游按标记过滤下发时不会漏。
+		const heldBack = uniqueValues("tool", [...tools, ...unlistedToolValues], ({ name }) => name)
+			.slice(tools.length)
+			.map((tool) => freezeTool({ ...tool, unlisted: true }));
+		unlisted.push(...heldBack);
+	}
+	if (toolProxy && listed.some(({ name }) => name === toolProxy.name)) {
+		throw featureConflictError(`Tool proxy name is also a tool id: ${toolProxy.name}`);
 	}
 
 	return Object.freeze({

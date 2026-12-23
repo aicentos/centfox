@@ -50,6 +50,7 @@ export {
 export {
 	addSessionGrant,
 	assertSandboxPathNotDenied,
+	assertSandboxSearchRootNotDenied,
 	clearSessionGrants,
 	collectShellWritePermissionRequests,
 	findSessionGrant,

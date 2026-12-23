@@ -85,9 +85,14 @@ export function createCodingAgentInvokeSkillFeature(
 						const result = await tool.execute(request);
 						const activation = pendingActivations.get(request.toolCallId);
 						if (activation) await options.hookRuntime?.registerCurrentTurnContribution(activation);
+						// Load the skill's deferred tools before returning, so the announcement
+						// wrapper outside this one carries their definitions in this result.
+						const skillTools = pendingSkillTools.get(request.toolCallId);
+						if (skillTools) options.toolDisclosure?.activateForSkill(skillTools.skill, skillTools.body);
 						return result;
 					} finally {
 						pendingActivations.delete(request.toolCallId);
+						pendingSkillTools.delete(request.toolCallId);
 					}
 				},
 			};

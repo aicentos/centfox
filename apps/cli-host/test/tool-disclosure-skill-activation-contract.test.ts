@@ -94,15 +94,17 @@ describe("invoking a plugin skill loads the plugin's tools", () => {
 		await session.dispose();
 	}, 20_000);
 
-	it("applies a changed tool loading setting from the next Turn", async () => {
-		let mode: "full" | "progressive" = "progressive";
-		const harness = await createHarness("progressive", () => mode);
+	it("applies the tool loading setting chosen when the session starts", async () => {
+		// The disclosure mode is fixed per session (deferredTools); a changed setting
+		// takes effect for sessions started after the change, not mid-session.
+		const harness = await createHarness("progressive");
 		harness.respond(text("first"), text("second"));
-		const session = await harness.createSession("setting-toggle");
+		const progressiveSession = await harness.createSession("setting-progressive");
+		await progressiveSession.prompt({ text: "design something" });
+		await progressiveSession.dispose();
 
-		await session.prompt({ text: "design something" });
-		mode = "full";
-		await session.prompt({ text: "design again" });
+		const fullSession = await harness.createSession("setting-full", "full");
+		await fullSession.prompt({ text: "design again" });
 
 		const [progressive, full] = harness.requests;
 		expect(harness.toolNames(progressive)).toContain("tool_search");
@@ -111,13 +113,10 @@ describe("invoking a plugin skill loads the plugin's tools", () => {
 		expect(harness.toolNames(full)).not.toContain("tool_search");
 		expect(harness.toolNames(full)).toEqual(expect.arrayContaining(["fx_create", "fx_export"]));
 		expect(full?.systemPrompt).not.toContain("# Deferred tools");
-		await session.dispose();
+		await fullSession.dispose();
 	}, 20_000);
 
-	async function createHarness(
-		toolDisclosure: "full" | "progressive",
-		resolveToolDisclosure?: () => "full" | "progressive",
-	) {
+	async function createHarness(toolDisclosure: "full" | "progressive") {
 		const root = await createTemporaryDirectory("skill-activation-");
 		const workspace = join(root, "workspace");
 		const skillDir = join(root, "skills", SKILL_NAME);
@@ -138,8 +137,6 @@ describe("invoking a plugin skill loads the plugin's tools", () => {
 			initialModel: MODEL,
 			initialThinkingLevel: "off",
 			enableSubagents: false,
-			toolDisclosure,
-			resolveToolDisclosure,
 			createPromptRuntimeSources: createCliPromptRuntimeSources,
 			streamFn: (_model, context) => {
 				requests.push(
@@ -178,9 +175,10 @@ describe("invoking a plugin skill loads the plugin's tools", () => {
 			requests,
 			respond: (...messages: AssistantMessage[]) => responses.push(...messages),
 			toolNames: (request: RecordedRequest | undefined) => request?.tools.map(({ name }) => name) ?? [],
-			createSession: (sessionId: string) =>
+			createSession: (sessionId: string, mode: "full" | "progressive" = toolDisclosure) =>
 				composition.createSession({
 					sessionId,
+					deferredTools: mode === "progressive",
 					cwd: workspace,
 					includeAgentSkills: false,
 					agentPlugins: {

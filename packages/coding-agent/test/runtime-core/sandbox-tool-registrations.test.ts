@@ -1,4 +1,4 @@
-import { access, mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
+import { access, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { type RuntimeToolDefinition, ToolCallSupersededError } from "@centfox/runtime-core/kernel";
@@ -18,7 +18,7 @@ import {
 	type NodeSandboxPlatform,
 	setSandboxSessionReadRootResolver,
 } from "@centfox/runtime-node/sandbox";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CodingAgentSandboxAuthorizationPort } from "../../src/execution/sandbox/authorization-contract.js";
 import {
 	createCodingAgentSandboxToolRegistrations,

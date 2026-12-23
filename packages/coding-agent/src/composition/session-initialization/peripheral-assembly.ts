@@ -217,7 +217,8 @@ export async function createCodingAgentSessionPeripheralAssembly(
 					}),
 			}),
 			createCodingAgentToolDisclosureSessionExtension({
-				readConfiguredMode: () => (sessionOptions.deferredTools ? "progressive" : "full"),
+				// 缺省开（与字段注释、桌面端 `!== false` 一致）：只有宿主显式关掉才全量下发。
+				readConfiguredMode: () => (sessionOptions.deferredTools !== false ? "progressive" : "full"),
 				readMcpCatalog: () => mcpController?.readCatalog() ?? [],
 				sessionToolNames: [
 					...(sessionOptions.sessionRuntimeTools ?? []).map(({ tool }) => tool.name),

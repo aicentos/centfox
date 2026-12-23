@@ -12,6 +12,7 @@ import {
 	type CodemodeToolDetails,
 } from "../../../src/features/codemode/index.js";
 import { isToolVisibleInPlanMode } from "../../../src/features/plan-mode/plan-mode-tool-policy.js";
+import { CodingAgentToolDisclosureRuntime } from "../../../src/features/tool-disclosure/index.js";
 import { DynamicContributionCatalog } from "../../../src/interception/contribution-catalog.js";
 import type { CodingAgentToolInterceptor } from "../../../src/interception/tool/contracts.js";
 import { wrapRuntimeToolsWithInterceptionPipeline } from "../../../src/interception/tool/pipeline.js";
@@ -582,7 +583,8 @@ return JSON.stringify([miss, differ, quiet]);`,
 
 interface Harness {
 	readonly frame: Awaited<ReturnType<CodingAgentModelCallFrameComposer["compose"]>>;
-	readonly loaded: Set<string>;
+	/** Live view of the disclosure ledger: script calls must not load deferred tools. */
+	readonly loaded: Iterable<string>;
 }
 
 async function compose(
@@ -631,15 +633,18 @@ async function compose(
 			execute: handlers.bash,
 		});
 	}
-	const loaded = new Set<string>();
+	const disclosure = new CodingAgentToolDisclosureRuntime({
+		readMcpCatalog: () => [{ name: DEFERRED, description: "Look up a docs page", serverName: "docs" }],
+	});
 	const composer = new CodingAgentModelCallFrameComposer({
 		resolveSystemPromptOptions: () => ({ customPrompt: "test", cwd: "/workspace" }),
 		readAvailableTools: () => tools,
-		deferNonCoreTools: () => true,
-		readLoadedToolNames: () => [...loaded],
-		activateDeferredTool: (name) => loaded.add(name),
+		toolDisclosure: disclosure,
 		...options,
 	});
+	const loaded: Iterable<string> = {
+		[Symbol.iterator]: () => disclosure.readLedger().sequence[Symbol.iterator](),
+	};
 	const context: ModelCallFrameCompositionContext = {
 		sessionId: "session-1",
 		turnId: "turn-1",

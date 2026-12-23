@@ -119,7 +119,8 @@ describe("Greenfield runtime session services", () => {
 		]);
 		expect(await catalog.ownsSession(sessionPath)).toBe(true);
 		expect(await reader.canRead(sessionPath)).toBe(true);
-		expect((await reader.read(sessionPath)).history).toEqual(
+		const syncHistory = await reader.read(sessionPath);
+		expect(syncHistory.history).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({
 					type: "message",
@@ -464,21 +465,21 @@ describe("会话历史投影缓存", () => {
 
 		const reader = new FileConversationRuntimeSessionFileHistoryReader();
 		clearSessionHistoryCache();
-		const first = reader.read(path);
-		const second = reader.read(path);
+		const first = await reader.read(path);
+		const second = await reader.read(path);
 
 		expect(second.history).toEqual(first.history);
-		// 命中缓存的证据：条目对象是同一批（没有重新解析），但返回的数组是新的，
-		// 调用方原地重排不会污染缓存。条目因此必须按只读对待。
+		// 命中缓存的证据：返回同一份历史数组（没有重新解析），调用方按引用判断
+		// 「没有新内容」（见 diffHistory）。条目因此必须按只读对待。
 		expect(second.history[0]).toBe(first.history[0]);
-		expect(second.history).not.toBe(first.history);
+		expect(second.history).toBe(first.history);
 
 		// 追加一条消息后大小变化，缓存必须失效
 		const appendRepository = new FileConversationRepository({ rootDir });
 		await appendRepository.append("cache-1", 4, [userMessage("cache-1", "第二问", 200)]);
 		await appendRepository.close();
 
-		const third = reader.read(path);
+		const third = await reader.read(path);
 		expect(third.history.length).toBeGreaterThan(first.history.length);
 	});
 
@@ -497,15 +498,15 @@ describe("会话历史投影缓存", () => {
 		const reader = new FileConversationRuntimeSessionFileHistoryReader();
 		clearSessionHistoryCache();
 		const original = await readFile(path, "utf8");
-		const first = reader.read(path);
+		const first = await reader.read(path);
 
 		// 写盘写到一半（行尾没有换行）：只增量读到的那半行不成记录，应继续沿用上一次结果。
 		await appendFile(path, '{"recordType":"conversation.event","schemaVersion":2,', "utf8");
-		expect(reader.read(path).history).toEqual(first.history);
+		expect((await reader.read(path)).history).toEqual(first.history);
 
 		// 复原成原文件：内容回到上一版，仍要能读到同样的历史。
 		await writeFile(path, original, "utf8");
-		expect(reader.read(path).history).toEqual(first.history);
+		expect((await reader.read(path)).history).toEqual(first.history);
 	});
 
 	it("文件被整份改写（不是追加）时重建投影，不沿用旧内容", async () => {
@@ -522,12 +523,12 @@ describe("会话历史投影缓存", () => {
 
 		const reader = new FileConversationRuntimeSessionFileHistoryReader();
 		clearSessionHistoryCache();
-		expect(reader.read(path).history.length).toBeGreaterThan(0);
+		expect((await reader.read(path)).history.length).toBeGreaterThan(0);
 
 		const original = await readFile(path, "utf8");
 		await writeFile(path, original.replace("old text", "new text"), "utf8");
 
-		const serialized = JSON.stringify(reader.read(path).history);
+		const serialized = JSON.stringify((await reader.read(path)).history);
 		expect(serialized).toContain("new text");
 		expect(serialized).not.toContain("old text");
 	});

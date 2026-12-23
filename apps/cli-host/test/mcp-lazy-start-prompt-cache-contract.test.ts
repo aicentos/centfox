@@ -6,14 +6,14 @@ import type { CodingAgentRuntimeComposition } from "@centfox/coding-agent/compos
 import type { CodingAgentRuntimeModelSource } from "@centfox/coding-agent/host-services";
 import {
 	createMcpServerRuntimeToolSource,
+	createMemoryMcpCatalogCache,
 	type McpClientHandle,
 	type McpConfig,
 	type McpConfigSource,
-	type McpServerCatalog,
-	type McpServerCatalogCache,
 	type McpServerConfig,
 	McpServerSupervisor,
 	type McpTool,
+	mcpServerConfigFingerprint,
 	type RuntimeMcpClientFactory,
 } from "@centfox/runtime-mcp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -56,7 +56,7 @@ describe("MCP lazy start keeps the model request prefix stable", () => {
 			assistantMessage([{ type: "text", text: "looked up" }]),
 			assistantMessage([{ type: "text", text: "second turn" }]),
 		);
-		const session = await harness.composition.createSession({ sessionId: "lazy-tool-call" });
+		const session = await harness.createSession("lazy-tool-call");
 
 		await session.prompt({ text: "look something up" });
 		await session.prompt({ text: "and again" });
@@ -95,7 +95,7 @@ describe("MCP lazy start keeps the model request prefix stable", () => {
 			assistantMessage([{ type: "text", text: "looked up" }]),
 			assistantMessage([{ type: "text", text: "second turn" }]),
 		);
-		const session = await harness.composition.createSession({ sessionId: "lazy-progressive-call" });
+		const session = await harness.createSession("lazy-progressive-call");
 
 		await session.prompt({ text: "look something up" });
 		await session.prompt({ text: "and again" });
@@ -121,7 +121,7 @@ describe("MCP lazy start keeps the model request prefix stable", () => {
 			assistantMessage([{ type: "text", text: "first" }]),
 			assistantMessage([{ type: "text", text: "second" }]),
 		);
-		const session = await harness.composition.createSession({ sessionId: "lazy-deferred" });
+		const session = await harness.createSession("lazy-deferred");
 
 		await session.prompt({ text: "before start" });
 		await harness.startDocs();
@@ -143,7 +143,7 @@ describe("MCP lazy start keeps the model request prefix stable", () => {
 			assistantMessage([{ type: "text", text: "first" }]),
 			assistantMessage([{ type: "text", text: "second" }]),
 		);
-		const session = await harness.composition.createSession({ sessionId: "lazy-reordered" });
+		const session = await harness.createSession("lazy-reordered");
 
 		await session.prompt({ text: "before start" });
 		await harness.startDocs();
@@ -163,8 +163,10 @@ describe("MCP lazy start keeps the model request prefix stable", () => {
 		const conversations = await createTemporaryDirectory("lazy-mcp-conversations-");
 		// `docs` comes first so a re-registration on start would move its tools behind `notes`.
 		const servers: Record<string, McpServerConfig> = { docs: { command: "docs" }, notes: { command: "notes" } };
-		const cache = new MemoryCatalogCache();
-		cache.seed("docs", servers.docs as McpServerConfig, options.docsCached);
+		const cache = createMemoryMcpCatalogCache();
+		const docsConfig = servers.docs;
+		if (!docsConfig) throw new Error("Missing docs server config");
+		cache.write("docs", mcpServerConfigFingerprint(docsConfig), { tools: options.docsCached, resources: [] });
 		const clients = new RecordingClientFactory({ docs: options.docsLive, notes: [tool("jot")] });
 		const supervisor = new McpServerSupervisor({
 			configSource: new StaticConfigSource(servers),
@@ -186,7 +188,6 @@ describe("MCP lazy start keeps the model request prefix stable", () => {
 			initialModel: MODEL,
 			initialThinkingLevel: "off",
 			mcpSource: createMcpServerRuntimeToolSource(supervisor),
-			...(options.toolDisclosure ? { toolDisclosure: options.toolDisclosure } : {}),
 			streamFn: (_model, context) => {
 				requests.push(
 					JSON.parse(
@@ -208,6 +209,9 @@ describe("MCP lazy start keeps the model request prefix stable", () => {
 		compositions.push(composition);
 		return {
 			composition,
+			// Disclosure mode is fixed per session now: full lists every tool, progressive defers them.
+			createSession: (sessionId: string) =>
+				composition.createSession({ sessionId, deferredTools: options.toolDisclosure !== "full" }),
 			clients,
 			requests,
 			respond: (...messages: AssistantMessage[]) => responses.push(...messages),
@@ -252,22 +256,6 @@ class StaticConfigSource implements McpConfigSource {
 
 	getConfigPaths(): { readonly global: string; readonly project: string } {
 		return { global: "global.json", project: "project.json" };
-	}
-}
-
-class MemoryCatalogCache implements McpServerCatalogCache {
-	private readonly entries = new Map<string, McpServerCatalog>();
-
-	seed(name: string, config: McpServerConfig, tools: McpTool[]): void {
-		this.entries.set(cacheKey(name, config), { tools, resources: [], savedAt: Date.now() });
-	}
-
-	async read(name: string, config: McpServerConfig): Promise<McpServerCatalog | undefined> {
-		return this.entries.get(cacheKey(name, config));
-	}
-
-	async write(name: string, config: McpServerConfig, catalog: McpServerCatalog): Promise<void> {
-		this.entries.set(cacheKey(name, config), catalog);
 	}
 }
 
@@ -345,10 +333,6 @@ function lookupTool(): McpTool {
 		description: "Look up a value",
 		inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] },
 	};
-}
-
-function cacheKey(name: string, config: McpServerConfig): string {
-	return `${name}\0${JSON.stringify(config)}`;
 }
 
 function modelRegistry(): CodingAgentRuntimeModelSource {

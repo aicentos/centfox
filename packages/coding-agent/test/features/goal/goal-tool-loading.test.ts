@@ -6,9 +6,10 @@ import {
 	CODING_AGENT_GOAL_STATE_READ,
 	createCodingAgentGoalSessionExtension,
 } from "../../../src/features/goal/index.js";
-import { createToolActivationLedger } from "../../../src/features/tool-disclosure/activation-ledger.js";
+import { CodingAgentToolDisclosureRuntime } from "../../../src/features/tool-disclosure/index.js";
 
 const signal = new AbortController().signal;
+const SCOPE = { mode: "scope", scope: "conversation" } as const;
 
 describe("goal tools stay loaded while a goal is active", () => {
 	const disposals: Array<() => Promise<void> | void> = [];
@@ -19,15 +20,16 @@ describe("goal tools stay loaded while a goal is active", () => {
 
 	async function createSession() {
 		let id = 0;
-		const ledger = createToolActivationLedger();
+		const disclosure = new CodingAgentToolDisclosureRuntime({ readMcpCatalog: () => [] });
 		const composition = await SessionExtensionComposition.create({
 			createId: () => `id-${++id}`,
 			definitions: [
 				createCodingAgentGoalSessionExtension({
 					activation: { mode: "scope", scope: "conversation" },
 					scenario: "conversation",
-					loadTools: (toolNames) => {
-						for (const toolName of toolNames) ledger.activate(toolName);
+					// 与生产装配一致：goal 启动经 disclosure runtime 加载工具并排队公告。
+					loadTools: (toolNames, goalId) => {
+						disclosure.activate(toolNames, { kind: "goal", goalId });
 					},
 				}),
 			],
@@ -65,16 +67,17 @@ describe("goal tools stay loaded while a goal is active", () => {
 			};
 		}
 
-		return { composition, ledger, modelCall };
+		return { composition, disclosure, modelCall };
 	}
 
 	it("loads get_goal and update_goal once when the model starts a goal, so finishing it needs no tool_search", async () => {
 		const session = await createSession();
 		const idle = await session.modelCall();
-		expect(idle.listed).toEqual(["read"]);
+		// Progressive disclosure lists only always-loaded tools plus the tool_search entry point.
+		expect(idle.listed).toEqual(["read", "tool_search"]);
 
 		// The user asks for a goal; the model loads create_goal and calls it.
-		session.ledger.activate("create_goal");
+		session.disclosure.activate(["create_goal"], { kind: "search", query: "goal" });
 		const beforeGoal = await session.modelCall();
 		expect(beforeGoal.listed).toEqual(["read", "tool_search"]);
 		expect(beforeGoal.late).toEqual(["create_goal"]);

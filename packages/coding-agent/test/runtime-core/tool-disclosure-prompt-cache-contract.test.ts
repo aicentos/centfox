@@ -1,17 +1,18 @@
 import { describe, expect, it } from "vitest";
+import { CodingAgentToolDisclosureRuntime } from "../../src/features/tool-disclosure/index.js";
 import { CodingAgentModelCallFrameComposer } from "../../src/model-context/model-call-frame-composer.js";
-import { TOOL_INDEX_INSTRUCTION_ID } from "../../src/tool-policy/tool-disclosure.js";
 
 /**
- * 按需加载与前缀缓存的契约（对应上游 0.6.43 的 prompt-cache 契约测试）。
+ * 按需加载与前缀缓存的契约（disclosure runtime 版）。
  *
- * 省 token 的前提是「加载一个工具」不能让整个提示词前缀失效：
- * - 系统提示词的稳定段长度与内容不随本会话加载了哪些工具而变；
- * - 工具索引是易变段，加载工具只会改它自己；
- * - 因此同一会话里第一次调用工具之后，后续请求仍能命中服务商的前缀缓存。
+ * 省 token 的前提是「加载一个工具」不能让整个提示词前缀失效。新设计把这条做满：
+ * - `# Deferred tools` 索引只由 eligible 工具集决定、与已加载集合无关，因此它本身
+ *   就在系统提示词的稳定段里，加载前后逐字节不变；
+ * - 本窗口内加载的工具不进请求的 `tools`（late，只经公告送定义），工具表也不变；
+ * - 因此同一会话里加载工具之后，后续请求仍能命中服务商的前缀缓存。
  *
- * 这里锁的就是这三条——一旦有人把索引混进稳定段，或者让稳定段随工具变化，
- * 每次加载工具都会让整个前缀缓存作废，省下的 token 会被重新计费吃回去。
+ * 这里锁的就是这三条——一旦有人让索引随加载状态增删行、或让已加载工具回到
+ * `tools`，每次加载都会让整个前缀缓存作废，省下的 token 会被重新计费吃回去。
  */
 
 function tool(name: string, description = `${name} tool`) {
@@ -27,10 +28,16 @@ function tool(name: string, description = `${name} tool`) {
 }
 
 async function compose(loaded: readonly string[]) {
+	const disclosure = new CodingAgentToolDisclosureRuntime({
+		readMcpCatalog: () => [
+			{ name: "mcp_memory_bm_read", description: "Read a note.", serverName: "memory" },
+			{ name: "mcp_memory_bm_write", description: "Write a note.", serverName: "memory" },
+		],
+	});
+	for (const name of loaded) disclosure.activate([name], { kind: "call" });
 	const composer = new CodingAgentModelCallFrameComposer({
 		resolveSystemPromptOptions: () => ({ customPrompt: "stable system prompt", cwd: "C:/workspace" }),
-		deferNonCoreTools: () => true,
-		readLoadedToolNames: () => loaded,
+		toolDisclosure: disclosure,
 	});
 	const tools = new Map([
 		["read", tool("read")],
@@ -46,34 +53,38 @@ async function compose(loaded: readonly string[]) {
 	});
 }
 
+function systemPrompt(frame: Awaited<ReturnType<typeof compose>>): string {
+	return frame.instructions.map((instruction) => instruction.content).join("\n\n");
+}
+
 function stablePrefix(frame: Awaited<ReturnType<typeof compose>>): string {
 	const length = frame.systemPromptStableLength ?? 0;
 	return frame.instructions[0]?.content.slice(0, length) ?? "";
 }
 
 describe("按需加载与前缀缓存的契约", () => {
-	it("加载工具不改变系统提示词的稳定前缀", async () => {
+	it("加载工具不改变系统提示词的稳定前缀，也不改变请求的工具表", async () => {
 		const before = await compose([]);
 		const after = await compose(["mcp_memory_bm_read"]);
 
 		expect(after.systemPromptStableLength).toBe(before.systemPromptStableLength);
 		expect(stablePrefix(after)).toBe(stablePrefix(before));
+		expect(systemPrompt(after)).toBe(systemPrompt(before));
+		expect([...after.tools.keys()]).toEqual([...before.tools.keys()]);
 	});
 
-	it("工具索引是易变段：不进稳定前缀，且只随加载状态变化", async () => {
+	it("工具索引在稳定段内：与已加载集合无关，加载后仍逐行不变", async () => {
 		const before = await compose([]);
 		const after = await compose(["mcp_memory_bm_read"]);
 
-		const index = (frame: Awaited<ReturnType<typeof compose>>) =>
-			frame.instructions.find((instruction) => instruction.id === TOOL_INDEX_INSTRUCTION_ID);
-
-		expect(index(before)?.cacheability).toBe("volatile");
-		expect(index(before)?.content).toContain("mcp_memory_bm_write");
-		expect(
-			after.instructions.find((instruction) => instruction.id === TOOL_INDEX_INSTRUCTION_ID)?.content,
-		).not.toContain("mcp_memory_bm_read");
-		// 索引不占稳定段：稳定前缀里不能出现索引块的内容。
-		expect(stablePrefix(after)).not.toContain("<deferred_tools>");
+		const indexSpan = (frame: Awaited<ReturnType<typeof compose>>) =>
+			frame.promptCacheSystemPromptBlocks?.find((block) => block.id === "core.tool-index");
+		expect(indexSpan(before)?.cacheability).toBe("stable");
+		expect(indexSpan(after)?.cacheability).toBe("stable");
+		// 索引行不因加载而消失：稳定前缀里两个工具都在。
+		expect(stablePrefix(before)).toContain("# Deferred tools");
+		expect(stablePrefix(after)).toContain("mcp_memory_bm_read");
+		expect(stablePrefix(after)).toContain("mcp_memory_bm_write");
 	});
 
 	it("加载顺序不影响稳定前缀：同一组已加载工具得到同一前缀", async () => {
@@ -82,5 +93,6 @@ describe("按需加载与前缀缓存的契约", () => {
 
 		expect(stablePrefix(second)).toBe(stablePrefix(first));
 		expect(second.systemPromptStableLength).toBe(first.systemPromptStableLength);
+		expect([...second.tools.keys()]).toEqual([...first.tools.keys()]);
 	});
 });

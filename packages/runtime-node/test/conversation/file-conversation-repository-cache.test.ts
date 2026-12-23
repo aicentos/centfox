@@ -81,13 +81,15 @@ describe("FileConversationRepository parsed file cache", () => {
 		await repository.close();
 	});
 
-	it.runIf(canRevokeRead)("evicts the oldest session beyond the default entry budget", async () => {
+	it.runIf(canRevokeRead)("evicts the oldest session beyond the cache byte budget", async () => {
 		const rootDir = await createRoot();
-		const repository = new FileConversationRepository({ rootDir });
+		// 仓储缓存只按源文件字节封顶（maxCachedConversationBytes），没有条数上限：
+		// 五份约 770 字节的会话远超 1500 字节预算，最旧的必须被淘汰、最新的保留。
+		const repository = new FileConversationRepository({ rootDir, maxCachedConversationBytes: 1500 });
 		for (let index = 1; index <= 5; index += 1) {
 			const sessionId = `session-${index}`;
 			await repository.create({ sessionId, createdAt: index });
-			await repository.append(sessionId, 0, [userMessage(sessionId, "turn-1", "hello")]);
+			await repository.append(sessionId, 0, [userMessage(sessionId, "turn-1", "x".repeat(512))]);
 		}
 		const oldestPath = repository.resolveConversationPath("session-1");
 		await chmod(oldestPath, 0o200);
@@ -137,11 +139,11 @@ describe("FileConversationRepository parsed file cache", () => {
 	});
 
 	it.runIf(canRevokeRead)(
-		"evicts older cached sessions when total cached bytes exceed maxCacheBytes while keeping the hottest session",
+		"evicts older cached sessions when total cached bytes exceed maxCachedConversationBytes while keeping the hottest session",
 		async () => {
 			const rootDir = await createRoot();
 			const payload = "x".repeat(2048);
-			const repository = new FileConversationRepository({ rootDir, maxCacheBytes: 3000 });
+			const repository = new FileConversationRepository({ rootDir, maxCachedConversationBytes: 3000 });
 			await repository.create({ sessionId: "session-1", createdAt: 100 });
 			await repository.append("session-1", 0, [
 				started("session-1", "turn-1"),
@@ -161,7 +163,7 @@ describe("FileConversationRepository parsed file cache", () => {
 				// session-2 is the hottest entry and remains cached despite a tight byte budget.
 				await repository.append("session-2", 2, [completed("session-2", "turn-1")]);
 				expect((await repository.load("session-2")).version).toBe(3);
-				// session-1 was evicted by maxCacheBytes, so reading it requires disk access.
+				// session-1 was evicted by the byte budget, so reading it requires disk access.
 				await expect(repository.load("session-1")).rejects.toThrow();
 			} finally {
 				await chmod(path1, 0o600);
@@ -176,7 +178,7 @@ describe("FileConversationRepository parsed file cache", () => {
 		"keeps a single oversized active session cached during a turn and drops all entries on clear",
 		async () => {
 			const rootDir = await createRoot();
-			const repository = new FileConversationRepository({ rootDir, maxCacheBytes: 256 });
+			const repository = new FileConversationRepository({ rootDir, maxCachedConversationBytes: 256 });
 			const sessionId = "oversized-1";
 			await repository.create({ sessionId, createdAt: 100 });
 			await repository.append(sessionId, 0, [

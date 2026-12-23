@@ -125,7 +125,10 @@ export async function createCodingAgentMcpSessionCoordinator(
 			if (!synchronizer && !controllerOptions.pluginRuntime) return undefined;
 			const controller = createMcpDeferredToolController({
 				sessionId: controllerOptions.sessionId,
-				deferredEnabled: controllerOptions.activation.mode !== "explicit",
+				// Tool disclosure owns deferral now: the controller must keep every MCP tool
+				// eligible so the deferred index and tool_search can see it. Its own threshold
+				// would hide a large server's tools from both. Explicit names still filter.
+				deferredEnabled: false,
 				explicitToolNames:
 					controllerOptions.activation.mode === "explicit"
 						? new Set(controllerOptions.activation.toolNames)

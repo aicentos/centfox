@@ -23,6 +23,7 @@ import type { CodingAgentSessionExecutionRuntime } from "../../src/execution/ses
 import type { CodingAgentExtensionRunBridge } from "../../src/extensions/runtime/extension-run-bridge.js";
 import type { CodingAgentAskUserQuestionExtensionRuntime } from "../../src/features/ask-user-question/ask-user-question-session-extension.js";
 import type { CodingAgentTodoRuntime } from "../../src/features/todo/contracts.js";
+import { CodingAgentToolDisclosureRuntime } from "../../src/features/tool-disclosure/index.js";
 import type { CodingAgentSessionConfigurationState } from "../../src/host/session-configuration/configuration-state.js";
 import type { CodingAgentMemoryController, CodingAgentMemoryRolloverRuntime } from "../../src/memory/index.js";
 import type { CodingAgentPluginMcpRuntime } from "../../src/plugins/runtime/mcp-runtime.js";
@@ -170,6 +171,10 @@ describe("Coding Agent Session Resource Lifecycle", () => {
 			knowledgeAvailable: true,
 			backgroundTasksAvailable: true,
 			askUserQuestionRuntime,
+			toolDisclosure: new CodingAgentToolDisclosureRuntime({
+				readConfiguredMode: () => "full",
+				readMcpCatalog: () => [],
+			}),
 			observationPublisher,
 		});
 		const prepared = lifecycle.prepareTurnCapabilityAssembly(turnCapabilityAssembly);

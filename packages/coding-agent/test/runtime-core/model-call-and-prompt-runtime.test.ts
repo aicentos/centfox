@@ -6,6 +6,7 @@ import {
 	type CodingAgentRuntimeModelSource,
 } from "../../src/adapters/runtime-core/model-runtime-adapter.js";
 import { CodingAgentPromptRequestAdapter } from "../../src/adapters/runtime-core/prompt-request-adapter.js";
+import { CodingAgentToolDisclosureRuntime } from "../../src/features/tool-disclosure/index.js";
 import { buildSystemPrompt } from "../../src/model-context/index.js";
 import { CodingAgentModelCallFrameComposer } from "../../src/model-context/model-call-frame-composer.js";
 import { CodingAgentPromptRuntime } from "../../src/model-context/prompt-runtime.js";
@@ -194,21 +195,13 @@ describe("Coding Agent model call and prompt runtime", () => {
 				return { content: [{ type: "text" as const, text: `tool ${index} ran` }] };
 			},
 		}));
-		const _disclosure = new CodingAgentToolDisclosureRuntime({
+		const disclosure = new CodingAgentToolDisclosureRuntime({
 			readMcpCatalog: () => mcpTools.map(({ name, description }) => ({ name, description, serverName: "search" })),
 		});
 		const composer = new CodingAgentModelCallFrameComposer({
 			resolveSystemPromptOptions: () => ({ customPrompt: "test", cwd: "C:\\workspace" }),
-			readAvailableTools: () =>
-				new Map([
-					[mcpTool.name, mcpTool],
-					[toolSearch.name, toolSearch],
-				]),
-			readMcpPromptState: () => ({
-				tools: [{ name: mcpTool.name, description: mcpTool.description }],
-				deferred: true,
-			}),
-			bindMcpToolVisibility: () => (toolName) => toolName === mcpTool.name && activated,
+			readAvailableTools: () => new Map(mcpTools.map((tool) => [tool.name, tool])),
+			toolDisclosure: disclosure,
 		});
 		const bound = await composer.bindForTurn({
 			sessionId: "session-1",
@@ -221,7 +214,7 @@ describe("Coding Agent model call and prompt runtime", () => {
 			turnId: "turn-1",
 			signal: new AbortController().signal,
 			messages: [],
-			frame: { instructions: [], tools: new Map([[toolSearch.name, toolSearch]]) },
+			frame: { instructions: [], tools: new Map(mcpTools.map((tool) => [tool.name, tool])) },
 		};
 		const call = (toolCallId: string, input: Record<string, unknown>) => ({
 			sessionId: "session-1",

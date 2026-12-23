@@ -129,8 +129,10 @@ export class DefaultCodingAgentPromptRequestRuntime implements CodingAgentPrompt
 	): Promise<SessionInput> {
 		const expansion = await this.expandPrompt(request, context);
 		const inlineSkills = await this.expandUserOnlySkills(request, context);
-		for (const { skill } of [expansion, ...inlineSkills]) {
-			if (skill) this.toolDisclosure?.activateForSkill(skill, skill.body);
+		for (const item of [expansion, ...inlineSkills]) {
+			for (const skill of item.skills ?? (item.skill ? [item.skill] : [])) {
+				this.toolDisclosure?.activateForSkill(skill, skill.body);
+			}
 		}
 		const hookContexts = await this.runPromptHooks(
 			expansion.text,
@@ -389,9 +391,11 @@ function mergePromptResourceExpansions(
 		.map((expansion) => expansion.skillInjection)
 		.filter((injection): injection is string => typeof injection === "string" && injection.length > 0);
 	const contributions = expansions.flatMap((expansion) => [...promptResourceHookContributions(expansion)]);
+	const skills = expansions.flatMap((expansion) => expansion.skills ?? (expansion.skill ? [expansion.skill] : []));
 	const promptRef = expansions.find((expansion) => expansion.promptRef)?.promptRef;
 	return {
 		text: expansions[0]?.text ?? text,
+		...(skills.length > 0 ? { skill: skills[0], skills } : {}),
 		...(promptRef ? { promptRef } : {}),
 		...(injections.length > 0 ? { skillInjection: injections.join("\n\n") } : {}),
 		...(contributions.length > 0 ? { promptResourceHookContributions: contributions } : {}),

@@ -23,6 +23,7 @@ import type { CodingAgentSessionExecutionRuntime } from "../../src/execution/ses
 import { CodingAgentExtensionRunBridge } from "../../src/extensions/runtime/extension-run-bridge.js";
 import { CodingAgentPlanModeRuntime } from "../../src/features/plan-mode/index.js";
 import { CodingAgentTodoRuntime } from "../../src/features/todo/todo-runtime.js";
+import { CodingAgentToolDisclosureRuntime } from "../../src/features/tool-disclosure/index.js";
 import type { CodingAgentContextRuntime } from "../../src/runtime-contracts/index.js";
 import { createFileSettingsRuntime } from "../fixtures/file-settings-runtime.js";
 import { createTestSessionResourceRuntime } from "../fixtures/node-resource-runtime.js";
@@ -104,6 +105,11 @@ describe("Coding Agent Turn Capability session assembly", () => {
 			modelRuntime: { bind: () => undefined } as unknown as RuntimeModel,
 			hookRuntime: {} as unknown as EcosystemHookRuntime,
 			extensionEvents,
+			// 本文件不测按需加载：full 模式保持旧工具面（宿主关闭 deferredTools 时的生产形态）。
+			toolDisclosure: new CodingAgentToolDisclosureRuntime({
+				readConfiguredMode: () => "full",
+				readMcpCatalog: () => [],
+			}),
 			imageSettingsSnapshots: new CodingAgentImageSettingsSnapshotRouter(),
 		});
 		disposals.push(() => assembly.dispose());
@@ -203,6 +209,11 @@ describe("Coding Agent Turn Capability session assembly", () => {
 			modelRuntime: { bind: () => undefined } as unknown as RuntimeModel,
 			hookRuntime,
 			extensionEvents: new CodingAgentExtensionRunBridge(),
+			// 本文件不测按需加载：full 模式保持旧工具面（宿主关闭 deferredTools 时的生产形态）。
+			toolDisclosure: new CodingAgentToolDisclosureRuntime({
+				readConfiguredMode: () => "full",
+				readMcpCatalog: () => [],
+			}),
 			imageSettingsSnapshots: new CodingAgentImageSettingsSnapshotRouter(),
 		});
 		disposals.push(() => assembly.dispose());
@@ -286,6 +297,11 @@ describe("Coding Agent Turn Capability session assembly", () => {
 			modelRuntime: { bind: () => undefined } as unknown as RuntimeModel,
 			hookRuntime: createPassthroughHookRuntime(),
 			extensionEvents,
+			// 本文件不测按需加载：full 模式保持旧工具面（宿主关闭 deferredTools 时的生产形态）。
+			toolDisclosure: new CodingAgentToolDisclosureRuntime({
+				readConfiguredMode: () => "full",
+				readMcpCatalog: () => [],
+			}),
 			imageSettingsSnapshots: new CodingAgentImageSettingsSnapshotRouter(),
 		});
 		disposals.push(() => assembly.dispose());
@@ -368,6 +384,11 @@ describe("Coding Agent Turn Capability session assembly", () => {
 			modelRuntime: { bind: () => undefined } as unknown as RuntimeModel,
 			hookRuntime: createPassthroughHookRuntime(),
 			extensionEvents: new CodingAgentExtensionRunBridge(),
+			// 本文件不测按需加载：full 模式保持旧工具面（宿主关闭 deferredTools 时的生产形态）。
+			toolDisclosure: new CodingAgentToolDisclosureRuntime({
+				readConfiguredMode: () => "full",
+				readMcpCatalog: () => [],
+			}),
 			imageSettingsSnapshots: new CodingAgentImageSettingsSnapshotRouter(),
 		});
 		disposals.push(() => assembly.dispose());
@@ -449,6 +470,11 @@ describe("Coding Agent Turn Capability session assembly", () => {
 			modelRuntime: { bind: () => undefined } as unknown as RuntimeModel,
 			hookRuntime: createPassthroughHookRuntime(),
 			extensionEvents: new CodingAgentExtensionRunBridge(),
+			// 本文件不测按需加载：full 模式保持旧工具面（宿主关闭 deferredTools 时的生产形态）。
+			toolDisclosure: new CodingAgentToolDisclosureRuntime({
+				readConfiguredMode: () => "full",
+				readMcpCatalog: () => [],
+			}),
 			imageSettingsSnapshots: new CodingAgentImageSettingsSnapshotRouter(),
 		});
 		disposals.push(() => assembly.dispose());
