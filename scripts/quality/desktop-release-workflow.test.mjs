@@ -402,7 +402,7 @@ describe("Desktop release workflow contracts", () => {
 
 	it("keeps the pull-request packaged E2E matrix cross-platform", () => {
 		expect(packagedWorkflow).toContain("runner: windows-latest");
-		expect(packagedWorkflow).toContain("runner: macos-latest");
+		expect(packagedWorkflow).toContain("runner: macos-26");
 		expect(packagedWorkflow).toContain("runner: ubuntu-latest");
 		expect(packagedWorkflow).toContain("bun run test:e2e:packaged");
 		expect(packagedWorkflow).toContain("xvfb-run --auto-servernum");
