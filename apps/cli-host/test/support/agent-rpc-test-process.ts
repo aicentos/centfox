@@ -238,9 +238,16 @@ export class AgentRpcProcess {
 		this.exitPromise = new Promise<number>((resolve, reject) => {
 			child.once("error", reject);
 			child.once("exit", (code, signal) => {
+				// startup 失败帧走 stdout（如 SANDBOX_UNAVAILABLE），只拼 stderr
+				// 会丢 errorCode；附上尾部帧让退出原因自带诊断。
+				const frameTail = this.frames.slice(-3);
+				const diagnostics =
+					frameTail.length > 0
+						? `\nlast frames: ${JSON.stringify(frameTail)}\n${this.stderr}`
+						: `\n${this.stderr}`;
 				const error = signal
-					? new Error(`RPC child exited with signal ${signal}\n${this.stderr}`)
-					: new Error(`RPC child exited before the expected frame (code=${code ?? 1})\n${this.stderr}`);
+					? new Error(`RPC child exited with signal ${signal}${diagnostics}`)
+					: new Error(`RPC child exited before the expected frame (code=${code ?? 1})${diagnostics}`);
 				for (const waiter of this.waiters) {
 					clearTimeout(waiter.timeout);
 					waiter.reject(error);

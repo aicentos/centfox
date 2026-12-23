@@ -657,11 +657,7 @@ func newBindCoordinator(
 	case "wechat":
 		return newWechatBindCoordinator(spec.WechatStatePath, out, emitLog, rebuildCh), "wechat"
 	case "whatsapp":
-		var allowed []string
-		if spec.Whatsapp != nil {
-			allowed = spec.Whatsapp.AllowedNumbers
-		}
-		return newWhatsappBindCoordinator(spec.WhatsappStatePath, allowed, out, emitLog, rebuildCh), "whatsapp"
+		return newWhatsappBindCoordinator(spec.WhatsappStatePath, out, emitLog, rebuildCh), "whatsapp"
 	case "feishu":
 		return newFeishuBindCoordinator(spec.Feishu, out, emitLog, rebuildCh), "feishu"
 	case "signal":

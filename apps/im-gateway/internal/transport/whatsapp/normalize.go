@@ -17,13 +17,13 @@ var errChatIDRequired = errors.New("whatsapp: chatID required")
 // InboundMessage. Returns ok=false when the event must be dropped:
 //   - sent by ourselves (IsFromMe)
 //   - group message that does not @-mention us
-//   - private chat sender not on the allowlist
 //   - no text and no downloadable media
 //
 // Media download is NOT done here (see handleMessage) so this stays directly
 // testable with hand-built events; ok=true with empty Text means "media-only,
 // resolve attachments before forwarding". Depends only on t.selfUser /
-// t.selfLID / t.allowed, injected at Start (or directly in tests).
+// t.selfLID, injected at Start (or directly in tests). Sender allowlist
+// enforcement lives in the host access gate, not here.
 func (t *Transport) normalizeMessage(evt *events.Message) (*transport.InboundMessage, bool) {
 	if evt == nil || evt.Message == nil {
 		return nil, false

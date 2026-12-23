@@ -122,6 +122,10 @@ export default defineConfig({
 				replacement: fileURLToPath(new URL("../runtime-node/src/mcp/index.ts", import.meta.url)),
 			},
 			{
+				find: "@centfox/runtime-node/working-copy",
+				replacement: fileURLToPath(new URL("../runtime-node/src/working-copy/index.ts", import.meta.url)),
+			},
+			{
 				find: "@centfox/runtime-core",
 				replacement: fileURLToPath(new URL("../runtime-core/src/index.ts", import.meta.url)),
 			},

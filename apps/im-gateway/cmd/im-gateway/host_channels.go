@@ -59,9 +59,8 @@ var hostChannels = []hostChannel{
 				return nil, errors.New("whatsapp config missing statePath")
 			}
 			tr, err := whatsapp.New(whatsapp.Options{
-				StatePath:      s.WhatsappStatePath,
-				AllowedNumbers: s.Whatsapp.AllowedNumbers,
-				InboxDir:       s.ConversationCwd,
+				StatePath: s.WhatsappStatePath,
+				InboxDir:  s.ConversationCwd,
 			})
 			if err != nil {
 				return nil, fmt.Errorf("build whatsapp transport: %w", err)

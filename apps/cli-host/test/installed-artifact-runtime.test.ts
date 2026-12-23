@@ -1214,6 +1214,10 @@ function startInstalledCli(
 			...(options.skillPath ? ["--skill", options.skillPath] : []),
 			"--no-prompt-templates",
 			"--no-themes",
+			// 新会话默认 sandbox，但 standalone 产物不带平台沙盒 helper
+			// （Windows 上启动即 fail-closed）；本套件验证的是 RPC 合同，
+			// 与 agent-rpc harness 一致默认 full-access，用例可经 extraArgs 覆盖。
+			...((options.extraArgs ?? []).includes("--execution-mode") ? [] : ["--execution-mode", "full-access"]),
 			...(options.extraArgs ?? []),
 		],
 		{

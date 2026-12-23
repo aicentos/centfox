@@ -34,6 +34,9 @@ export default defineConfig({
 			),
 			"@centfox/runtime-node/host": fileURLToPath(new URL("../runtime-node/src/host/index.ts", import.meta.url)),
 			"@centfox/runtime-node/mcp": fileURLToPath(new URL("../runtime-node/src/mcp/index.ts", import.meta.url)),
+			"@centfox/runtime-node/working-copy": fileURLToPath(
+				new URL("../runtime-node/src/working-copy/index.ts", import.meta.url),
+			),
 			"@centfox/runtime-tools/coding": fileURLToPath(
 				new URL("../runtime-tools/src/coding/index.ts", import.meta.url),
 			),
