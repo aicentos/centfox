@@ -23,8 +23,6 @@ import type {
 } from "../runtime-contracts/index.js";
 import { TOOL_SEARCH_TOOL_NAME } from "../tool-policy/disclosure/tool-search-name.js";
 
-
-
 import { createCodingAgentToolProjectionPipeline } from "../tool-policy/tool-projection-policy.js";
 import type {
 	AgentPluginRuntimeConfig,
@@ -343,7 +341,9 @@ export class CodingAgentModelCallFrameComposer implements ModelCallFrameComposer
 		const wrapped = this.options.wrapTools?.(callable, prepared.effectiveContext) ?? callable;
 		const codemode = createCodemodeTool({ level, callable: wrapped, assets: this.options.codemodeSandboxAssets });
 		// only 档：模型只看到 codemode 一个直接工具，其余工具全部在脚本里调用。
-		return level === "only" ? new Map([[CODEMODE_TOOL_NAME, codemode]]) : new Map([...listed, [CODEMODE_TOOL_NAME, codemode]]);
+		return level === "only"
+			? new Map([[CODEMODE_TOOL_NAME, codemode]])
+			: new Map([...listed, [CODEMODE_TOOL_NAME, codemode]]);
 	}
 
 	/** The level this call offers codemode at; the prompt and the tool list read the same answer. */

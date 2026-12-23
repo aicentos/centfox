@@ -1,5 +1,5 @@
-import { showToast } from "@shared/store/toast-atoms";
 import type { CodingAgentSwarmEndChoice } from "@centfox/coding-agent/session-extensions";
+import { showToast } from "@shared/store/toast-atoms";
 import { atom, useSetAtom } from "jotai";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";

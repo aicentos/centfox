@@ -16,7 +16,6 @@ describe("Desktop development process build inputs", () => {
 		expect(externals).not.toContain("runtime-node");
 		// 登记了还要真的接进 main 的 inputs，否则等于没写。
 		expect(source).toContain("...mainBundledWorkspaceInputs");
-	});
 
 		// 按 packages/* 全量登记，只排除 dev 下 external 的包；运行时包不能混进排除名单。
 		expect(source).toContain('join(repoRoot, "packages", entry.name, "package.json")');

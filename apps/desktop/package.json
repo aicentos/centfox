@@ -147,7 +147,6 @@
 		"@centfox-org/theme-ui": "workspace:*",
 		"@centfox-org/ui": "workspace:*",
 		"@centfox/action-rpc": "workspace:*",
-		"@centfox/agent-team": "workspace:*",
 		"@centfox/ai": "workspace:*",
 		"@centfox/capability-runtime": "workspace:*",
 		"@centfox/cli-host": "workspace:*",

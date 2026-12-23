@@ -1,6 +1,6 @@
 import type { NewSessionHeroProps } from "@centfox-org/theme-ui";
 import type { ModelSelectorView } from "@centfox-org/theme-ui/chat";
-import type { DiagnosticsExportDialogView } from "@centfox-org/theme-ui/overlays";
+import type { DiagnosticsExportDialogView, LaunchTipsDialogView } from "@centfox-org/theme-ui/overlays";
 import type { LoginPopoverView } from "@cloud/auth/components/LoginPopoverView";
 import type { ActivityPanelFrame } from "@domains/activity-panel/components/activity-panel/ActivityPanelFrame";
 import type { AtPanelView } from "@domains/conversation/components/at-panel/AtPanelView";
@@ -33,9 +33,6 @@ import type { WindowControlButton, WindowControlsComponentProps } from "@shared/
 import type { DrawerCard } from "@shared/components/DrawerCard";
 import type { UpdateRestartDialogView } from "@shared/components/UpdateRestartDialogView";
 import type { ConfirmDialogView } from "@shared/components/ui/ConfirmDialogView";
-import type { NewSessionHeroProps } from "@centfox-org/theme-ui";
-import type { ModelSelectorView } from "@centfox-org/theme-ui/chat";
-import type { LaunchTipsDialogView } from "@centfox-org/theme-ui/overlays";
 import type { ComponentType } from "react";
 
 declare module "@centfox-org/theme-sdk" {

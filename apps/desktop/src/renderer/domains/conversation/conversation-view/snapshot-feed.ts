@@ -3,7 +3,7 @@ import type { ChatConversationItem } from "@shared/store/chat-atoms";
 import type { ActivityWorkspace } from "@shared/workspace/activity-workspace";
 import { atom, useStore } from "jotai";
 import { useLayoutEffect, useMemo } from "react";
-import { type ConversationCapabilities, type ConversationFeed, createConversationFeed } from "./feed";
+import { type ConversationFeed, createConversationFeed } from "./feed";
 
 export interface SnapshotConversationFeedInput {
 	/** Scope of view state and the list identity, e.g. a transcript path or a Team feed key. */

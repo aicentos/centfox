@@ -96,7 +96,6 @@ export interface CodingAgentTurnCapabilitySessionIdentity {
 	readonly toolInterceptor?: CodingAgentToolInterceptor;
 }
 
-
 export interface CodingAgentTurnCapabilityActivationPort {
 	readonly resolve: (context: ModelCallContributionContext) => CodingAgentToolActivation;
 	readonly readAgentMode: () => string | undefined;

@@ -9,8 +9,8 @@ import {
 	readConversationEventRecord,
 } from "@centfox/runtime-storage/conversation";
 import {
+	applyConversationRecords,
 	documentFromFile,
-	extendDocumentWithRecords,
 	type ParsedConversationFile,
 	parseConversationFile,
 	serializeConversationLine,
@@ -125,7 +125,7 @@ export class ParsedConversationFileCache {
 		const projected = base.projectedDocument();
 		if (projected) {
 			try {
-				document = extendDocumentWithRecords(sessionId, projected, appended);
+				document = applyConversationRecords(sessionId, projected, appended);
 			} catch {
 				return;
 			}

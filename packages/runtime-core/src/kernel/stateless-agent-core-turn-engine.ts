@@ -23,7 +23,7 @@ import {
 	streamSimple,
 	type Tool,
 	type ToolCall,
-	Type,
+	type Type,
 } from "@centfox/ai";
 import type { RuntimeFailure } from "../failure-contract.js";
 import { runtimeFailureFromAIErrorDetails } from "../failure-projection.js";
@@ -222,32 +222,6 @@ export class StatelessAgentCoreTurnEngine implements TurnEnginePort {
 				: this.options.resolveApiKey
 					? await this.options.resolveApiKey(model)
 					: await this.options.getApiKey?.(model.provider);
-		const sideRequestFactory = (modelCallIndex: number): ModelCallSideRequestFactory | undefined => {
-			const frame = frames.get(modelCallIndex);
-			const tools = toolsByCall.get(modelCallIndex);
-			if (!frame || !tools) return undefined;
-			return async (sideMessages, signal) => {
-				const context = await composeContext(frame, sideMessages, tools, signal);
-				const streamOptions = frameStreamOptions(frame);
-				const apiKey = await resolveApiKey();
-				// Side requests skip the model-call lifecycle: they are not part of the visible Turn.
-				const stream = this.options.streamFn ?? streamSimple;
-				return {
-					context,
-					stream: async ({ maxTokens, signal: streamSignal }) =>
-						decodeResponse(
-							frame,
-							await stream(model, context, {
-								...streamOptions,
-								...(maxTokens === undefined ? {} : { maxTokens }),
-								apiKey: apiKey || this.options.streamOptions?.apiKey,
-								signal: streamSignal,
-							}),
-						),
-				};
-			};
-		};
-
 		return {
 			messages,
 			limits: resolveLimits(this.options.limits),

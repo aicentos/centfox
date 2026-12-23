@@ -1,4 +1,7 @@
-import { defineSessionExtensionService, type SessionExtensionDefinition } from "@centfox/runtime-core/session-extensions";
+import {
+	defineSessionExtensionService,
+	type SessionExtensionDefinition,
+} from "@centfox/runtime-core/session-extensions";
 import {
 	CodingAgentToolDisclosureRuntime,
 	type CodingAgentToolDisclosureRuntimeOptions,

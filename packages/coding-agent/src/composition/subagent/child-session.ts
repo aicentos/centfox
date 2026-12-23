@@ -178,8 +178,7 @@ export async function openCodingAgentChildSession(
 			parentSessionPath: parent.readParentSessionPath(),
 			systemPromptAddon: profile.systemPromptAddon,
 			forkContextMessages: operation === "create" ? request.forkContext : undefined,
-			initialTodos:
-				operation === "create" && resolvedProfile.todoPolicy.mode === "enabled" ? todo.initialItems : undefined,
+			initialTodos: undefined,
 			initialToolActivations:
 				operation === "create"
 					? { parentSessionId, toolNames: [...(parent.readParentLoadedToolNames?.() ?? [])] }

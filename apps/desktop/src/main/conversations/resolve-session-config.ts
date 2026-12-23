@@ -7,21 +7,8 @@ import type {
 	CodingAgentRuntimeToolRegistration,
 } from "@centfox/coding-agent/runtime";
 import type { SessionConfig } from "@centfox/runtime-core";
-=======
-import { CENTFOX_CLI_GUIDANCE } from "@centfox/coding-agent/cli-guidance";
-import { createCodingAgentRuntimeSessionSelection } from "@centfox/coding-agent/composition";
-import type {
-	AgentConfigurationSelection,
-	ConversationScenario,
-	SwarmSessionSettings,
-} from "@centfox/coding-agent/profile";
-import type {
-	CodingAgentPinnedModelContextBinder,
-	CodingAgentRuntimeToolRegistration,
-} from "@centfox/coding-agent/runtime";
-import type { SessionConfig } from "@centfox/runtime-core";
 import { normalizeSwarmSettings } from "../../shared/swarm-settings.js";
->>>>>>> fa2dcf67e8 (feat(desktop): 用户对话按创建时的 Swarm 开关带上蜂群设置)
+
 import { WORKTREE_REMOVED_ERROR } from "../../shared/worktrees-ipc.js";
 import type { DesktopConfig } from "../config/desktop-config-store.js";
 import { allowProjectRoot, readDesktopConfig } from "../ipc/fs.js";

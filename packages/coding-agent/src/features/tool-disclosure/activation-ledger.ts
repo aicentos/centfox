@@ -1,6 +1,5 @@
 import type { ToolActivationLedger } from "../../tool-policy/disclosure/contracts.js";
 
-
 /**
  * Append-only record of loaded tool names; the first load of a name fixes its rank. The names before
  * `windowStart` were loaded before the current context window: a request lists them. Later ones are late.

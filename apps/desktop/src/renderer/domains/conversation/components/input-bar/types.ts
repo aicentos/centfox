@@ -9,10 +9,6 @@ import type { TodoItem } from "@shared/store/todo-atoms";
 import type { WorkSurfaceScope } from "@shared/workspace/work-surface";
 import type { ComponentProps, ComponentType, MouseEvent, ReactNode } from "react";
 import type { ConnectorGridItem } from "../../hooks/useConnectorGrid";
-import type { CodingAgentPlanReviewRequest } from "@centfox/coding-agent/function-extensions";
-import type { CodingAgentGoalState } from "@centfox/coding-agent/session-extensions";
-import type { BottomPanelTabViewModel } from "@centfox-org/theme-ui/bottom-panel";
-import type { InputBarContextMenuViewProps, SessionDropZoneViewProps } from "@centfox-org/theme-ui/chat";
 import type { ContextRingModel } from "../../hooks/useContextRingModel";
 import type { QueueRecallTarget } from "../../hooks/useQueueCardModel";
 import type { StartNewSessionGoal } from "../../services/goal-mode-entry";
@@ -124,18 +120,6 @@ export type InputBarDrawerItem =
 			onSendNow: (id: string) => void;
 			/** 撤回内容的落地处；不传则写回全局输入框（普通会话）。 */
 			recallTarget?: QueueRecallTarget;
-	  }
-	| {
-			/** 团队会话队列：读本地 outbox，不走 kernel 队列。 */
-			kind: "team-queue";
-			id: string;
-			label: string;
-			desc: string;
-			pulsing?: boolean;
-			items: readonly { id: string; displayText: string }[];
-			onSendNow: (id: string) => void;
-			onRecall: (id: string) => void;
-			onRemove: (id: string) => void;
 	  };
 
 /** 输入卡片下方的待办条；无待办时为 null。 */

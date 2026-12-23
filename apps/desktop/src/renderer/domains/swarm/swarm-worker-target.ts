@@ -1,6 +1,6 @@
-import { useNavigate } from "@tanstack/react-router";
 import type { CodingAgentSwarmView } from "@centfox/coding-agent/session-extensions";
 import { memberDisplayName } from "@centfox-org/theme-ui/swarm";
+import { useNavigate } from "@tanstack/react-router";
 import { useCallback } from "react";
 
 /**

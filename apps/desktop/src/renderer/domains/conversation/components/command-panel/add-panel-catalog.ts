@@ -340,7 +340,13 @@ export function searchAddPanelSections(sections: readonly AddPanelSection[], que
 
 /** 列表里的一行：分组头或条目。分组头带条目数量。 */
 export type AddPanelRow =
-	| { readonly kind: "header"; readonly id: string; readonly label: string; readonly count: number; readonly note?: string }
+	| {
+			readonly kind: "header";
+			readonly id: string;
+			readonly label: string;
+			readonly count: number;
+			readonly note?: string;
+	  }
 	| { readonly kind: "entry"; readonly entry: AddPanelEntry };
 
 /**

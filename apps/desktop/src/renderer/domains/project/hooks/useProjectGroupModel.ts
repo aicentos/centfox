@@ -90,8 +90,8 @@ export function useProjectGroupModel({
 	const viewCacheRef = useRef(new Map<string, ProjectGroupSessionView>());
 	const [showAllSessions, setShowAllSessions] = useState(false);
 	const revealedActiveSessionRef = useRef<string | null>(null);
-		const runningSessionPaths = useAtomValue(busySessionPathsAtom);
-	const pendingInteractionPaths = useAtomValue(pendingInteractionPathsAtom);
+	const runningSessionPaths = useAtomValue(busySessionPathsAtom);
+	const _pendingInteractionPaths = useAtomValue(pendingInteractionPathsAtom);
 	const pinnedSessionPaths = useAtomValue(pinnedSessionPathsAtom);
 	const scheduledSessionPaths = useAtomValue(scheduledSessionPathsAtom);
 	const waitingSessionPaths = useAtomValue(waitingSessionPathsAtom);

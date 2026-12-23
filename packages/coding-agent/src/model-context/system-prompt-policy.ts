@@ -2,9 +2,9 @@
 
 import { renderMcpToolsPromptSection } from "@centfox/runtime-mcp";
 import type { ConversationScenario } from "../profiles/index.js";
+import { SKILL_SELECTION_GUIDANCE } from "../resources/skills/usage-guidance.js";
 import type { ToolIndexEntry } from "../tool-policy/disclosure/contracts.js";
 import { renderToolIndex } from "../tool-policy/disclosure/tool-index.js";
-import { SKILL_SELECTION_GUIDANCE } from "../resources/skills/usage-guidance.js";
 import type { AgentPluginRuntimeConfig } from "./plugin-runtime.js";
 import {
 	applySystemPromptOperations,

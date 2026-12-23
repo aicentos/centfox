@@ -1,4 +1,3 @@
-import type { SwarmSessionState } from "@shared/store/swarm-atoms";
 import type { CodingAgentSwarmMemberView, CodingAgentSwarmView } from "@centfox/coding-agent/session-extensions";
 import type { Post, VisibleState } from "@centfox/runtime-swarm";
 import type {
@@ -8,6 +7,7 @@ import type {
 	SwarmWorkerStatus,
 	SwarmWorkerView,
 } from "@centfox-org/theme-ui/swarm";
+import type { SwarmSessionState } from "@shared/store/swarm-atoms";
 import { swarmWorkerBrief } from "./swarm-timeline";
 
 /** What the mapping needs from outside: the clock for waiting times and how to name a browser profile. */

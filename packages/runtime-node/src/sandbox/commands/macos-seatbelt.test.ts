@@ -4,8 +4,8 @@ import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { NodeSandboxScope } from "./contracts.js";
 import { runWithSandboxShellGrant } from "../sandbox-permissions.js";
+import type { NodeSandboxScope } from "./contracts.js";
 import { createMacosSeatbeltCommandOperations } from "./macos-seatbelt.js";
 
 const canRunSeatbelt = process.platform === "darwin" && existsSync("/usr/bin/sandbox-exec");

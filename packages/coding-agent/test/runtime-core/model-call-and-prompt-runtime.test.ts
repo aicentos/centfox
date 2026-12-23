@@ -194,7 +194,7 @@ describe("Coding Agent model call and prompt runtime", () => {
 				return { content: [{ type: "text" as const, text: `tool ${index} ran` }] };
 			},
 		}));
-		const disclosure = new CodingAgentToolDisclosureRuntime({
+		const _disclosure = new CodingAgentToolDisclosureRuntime({
 			readMcpCatalog: () => mcpTools.map(({ name, description }) => ({ name, description, serverName: "search" })),
 		});
 		const composer = new CodingAgentModelCallFrameComposer({

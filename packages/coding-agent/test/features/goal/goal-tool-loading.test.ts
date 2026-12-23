@@ -7,7 +7,6 @@ import {
 	createCodingAgentGoalSessionExtension,
 } from "../../../src/features/goal/index.js";
 import { createToolActivationLedger } from "../../../src/features/tool-disclosure/activation-ledger.js";
-import { resolveToolDisclosure } from "../../../src/tool-policy/tool-disclosure.js";
 
 const signal = new AbortController().signal;
 

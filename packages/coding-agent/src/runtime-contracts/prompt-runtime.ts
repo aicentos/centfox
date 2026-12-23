@@ -14,6 +14,8 @@ export interface CodingAgentPromptResourceExpansion {
 	readonly text: string;
 	readonly promptRef?: PromptResourceRef;
 	readonly skillInjection?: string;
+	/** The skill this expansion loaded, for deferred-tool activation. */
+	readonly skill?: { readonly name: string; readonly body: string };
 	readonly promptResourceHookContribution?: EcosystemHookContributionSource;
 	/**
 	 * 一次 prompt 挂多个技能时的 hook 贡献（按请求顺序）。与

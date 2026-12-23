@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import type { InstalledPlugin } from "@preload/api";
+
 import type { PluginNewSessionContextContribution, PluginPermission } from "@centfox-org/plugin-sdk";
+import type { InstalledPlugin } from "@preload/api";
 import { describe, expect, it } from "vitest";
 import { PluginLocalContributions } from "./plugin-local-contributions";
 import { createPluginUiApi } from "./plugin-ui-context";

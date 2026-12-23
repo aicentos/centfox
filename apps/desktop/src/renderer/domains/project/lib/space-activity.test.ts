@@ -65,8 +65,8 @@ describe("summarizeSpaceActivity", () => {
 	});
 
 	it("既不在跑也不在等的会话不参与汇总", () => {
-		expect(summarize([{ sessionPath: "/work/api/.centfox/sessions/a.jsonl", running: false, waiting: false }])).toEqual(
-			{},
-		);
+		expect(
+			summarize([{ sessionPath: "/work/api/.centfox/sessions/a.jsonl", running: false, waiting: false }]),
+		).toEqual({});
 	});
 });

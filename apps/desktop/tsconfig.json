@@ -218,12 +218,6 @@
 			"@centfox/runtime-swarm/*": [
 				"../../packages/runtime-swarm/src/*"
 			],
-			"@centfox/agent-team": [
-				"../../packages/agent-team/src/index.ts"
-			],
-			"@centfox/agent-team/*": [
-				"../../packages/agent-team/src/*"
-			],
 			"@centfox/runtime-tools": [
 				"../../packages/runtime-tools/src/index.ts"
 			],

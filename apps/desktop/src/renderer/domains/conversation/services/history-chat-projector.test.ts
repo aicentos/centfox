@@ -1,6 +1,6 @@
-import type { ChatConversationItem } from "@shared/store/atoms";
 import type { AssistantMessage, Message } from "@centfox/ai";
 import type { HistoryEntry } from "@centfox/runtime-core";
+import type { ChatConversationItem } from "@shared/store/atoms";
 import { describe, expect, it } from "vitest";
 import { fullHistoryToChat } from "./chat-service";
 import { createHistoryChatProjector } from "./history-chat-projector";

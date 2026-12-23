@@ -8,7 +8,6 @@ import type {
 	RuntimeSnapshotAcquireContext,
 	RuntimeToolDefinition,
 } from "@centfox/runtime-core/kernel";
-import { Type } from "@sinclair/typebox";
 
 export type RuntimeToolModelSurfacePatch = Partial<
 	Pick<

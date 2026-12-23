@@ -14,11 +14,10 @@ import {
 	pendingSessionOpenAtom,
 } from "@shared/store/atoms";
 import { forgetRemovedSessionReferences } from "@shared/store/session-reference-cleanup";
-import { sidebarSessionGroupingAtom } from "@shared/store/sidebar-session-view-atoms";
 import { MAIN_SPACE, spacesAtom } from "@shared/store/spaces";
 import { showToast } from "@shared/store/toast-atoms";
 import { assignmentKey, groupOf, workspaceStateAtom } from "@shared/workspace/workspace-atoms";
-import { useMatches, useNavigate, useSearch } from "@tanstack/react-router";
+import { useMatches, useNavigate } from "@tanstack/react-router";
 import { useAtom, useAtomValue, useSetAtom, useStore } from "jotai";
 import { selectAtom } from "jotai/utils";
 import { useCallback, useEffect, useMemo, useRef } from "react";
@@ -32,7 +31,6 @@ import {
 	type SidebarConversationInfo,
 	sessionsInSelectedSpace,
 } from "../../../../services/sidebar-conversation-projection";
-import { flattenSidebarConversations } from "../../../../services/sidebar-flat-conversations";
 import { resolveSidebarSelectionState } from "./sidebar-selection-state";
 import type { ArchivedSidebarSessionEntry, BatchProjectEntry, ProjectsPanelModel, ProjectsPanelProps } from "./types";
 import { useSidebarSelectionIntent } from "./useSidebarSelectionIntent";
@@ -521,7 +519,7 @@ export function useProjectsPanelModel({
 			projectSidebarConversations(ordinaryDefaultSessions).filter(
 				(session) => spaceOf(spaces, { kind: "conversation", key: session.path }) === spaces.selected,
 			),
-		[ordinaryDefaultSessions, spaces],
+		[ordinaryDefaultSessions],
 	);
 	const defaultSessions = useMemo(
 		() =>
@@ -536,7 +534,7 @@ export function useProjectsPanelModel({
 			result.set(project.cwd, projectSidebarConversations(sessionsMap.get(project.cwd) ?? EMPTY_SESSIONS));
 		}
 		return result;
-	}, [userProjects, sessionsMap]);
+	}, [sessionsMap]);
 	const projectSidebarSessions = useMemo(() => {
 		if (archivedSessionPaths.size === 0) return allProjectSidebarSessions;
 		const result = new Map<string, SidebarConversationInfo[]>();
@@ -614,8 +612,8 @@ export function useProjectsPanelModel({
 			requestedArchivedCwdsRef.current.add(cwd);
 			void loadSessions(cwd);
 		}
-	}, [archivedSessionPaths, loadSessions, sessionsMap, visibleUserProjects]);
-	const flatConversations = useFlatSidebarConversations({
+	}, [archivedSessionPaths, loadSessions, sessionsMap, filteredProjects]);
+	const _flatConversations = useFlatSidebarConversations({
 		enabled: sessionGrouping === "flat" && defaultConversationSource === "conversation",
 		defaultSessions,
 		projects: visibleUserProjects,

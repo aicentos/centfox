@@ -242,28 +242,6 @@ export class DesktopConversationService {
 			throw error;
 		}
 	}
-	/** 恢复路径的共用前提：会话文件必须真的在盘上，否则不值得再起运行时。 */
-	private async assertSessionFileExists(absolutePath: string): Promise<void> {
-		try {
-			const file = await stat(absolutePath);
-			if (!file.isFile()) {
-				throw new DesktopConversationError("SESSION_NOT_FOUND", "Session path is not a file.", {
-					sessionPath: absolutePath,
-				});
-			}
-		} catch (error) {
-			if (error instanceof DesktopConversationError) throw error;
-			// 只有 ENOENT 才是“会话没了”。权限、IO、符号链接环是另一个问题，
-			// 压成 SESSION_NOT_FOUND 会让用户去重建会话，真实原因连 cause 都不剩。
-			if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-				throw new DesktopConversationError("SESSION_NOT_FOUND", "Session file does not exist.", {
-					sessionPath: absolutePath,
-					cause: error,
-				});
-			}
-			throw error;
-		}
-	}
 	/**
 	 * 打开（或复用）一个已有会话。`executionMode` 传 `undefined` 表示"不要改动"：
 	 * 会话已在运行时活着就沿用它现在的模式，否则按默认模式打开——手机端镜像

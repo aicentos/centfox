@@ -1,8 +1,8 @@
-import type { SandboxPermissionDrawerState } from "@shared/store/atoms";
 import type {
 	CodingAgentSandboxAuthorizationDecision,
 	CodingAgentSandboxAuthorizationFunctionRequest,
 } from "@centfox/coding-agent/function-extensions";
+import type { SandboxPermissionDrawerState } from "@shared/store/atoms";
 import type { SandboxGrantPrompt } from "./sandbox-grant-prompt";
 
 export interface SandboxGrantResolvedEvent {

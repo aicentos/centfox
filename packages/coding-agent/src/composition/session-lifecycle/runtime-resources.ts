@@ -20,8 +20,8 @@ import {
 	type CodingAgentContextRuntime,
 	type CodingAgentRuntimeToolRegistration,
 	type CodingAgentToolActivation,
-	selectCodingAgentToolRegistrations,
 	type CodingAgentToolDisclosurePort,
+	selectCodingAgentToolRegistrations,
 } from "../../runtime-contracts/index.js";
 import { AssistantTurnTimingParticipant } from "../../sessions/timing/assistant-turn-timing-participant.js";
 import type { CodingAgentSubagentRuntime } from "../subagent/runtime.js";
@@ -123,6 +123,7 @@ export function createCodingAgentSessionRuntimeResources(
 								options.knowledgeAvailable,
 								options.activation,
 								options.mcpController,
+								options.toolDisclosure,
 							),
 							...(options.extensionToolRuntime?.readActiveToolNames(
 								stateActivation,
@@ -208,7 +209,7 @@ function readActiveToolNames(
 	baseActivation: CodingAgentToolActivation,
 	mcpController: McpDeferredToolController | undefined,
 	toolDisclosure: CodingAgentToolDisclosurePort,
-): string[] {
+): readonly string[] {
 	const declarations = tools.registry
 		.snapshot()
 		.registrations.map(({ tool }) => tools.readToolDeclaration(tool.name))

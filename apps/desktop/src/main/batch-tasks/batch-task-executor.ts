@@ -7,7 +7,6 @@ import type { BatchTaskFailure } from "../../shared/batch-task-failure.js";
 import { monitorRuntimeSession, recordBatchRunStarted } from "../app-monitor/app-monitor-service.js";
 import { releaseBackgroundSession } from "../conversations/background-session-release.js";
 import { resolveExecutionMode } from "../execution-mode.js";
-import { mainT } from "../i18n/index.js";
 import { readDesktopConfig } from "../ipc/fs.js";
 import { getAppLogger } from "../logger.js";
 import { assertSandboxAvailableForMode } from "../sandbox/capability.js";

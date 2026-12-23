@@ -48,8 +48,8 @@ import { SESSION_SEARCH_CHANNELS } from "../../shared/session-search.js";
 import { DEFAULT_AGENT_MODE, isAgentMode, MODE_PROMPTS } from "../agent-modes/index.js";
 import { stopSessionBackgroundWork } from "../agent-runtime/stop-session-work.js";
 import { stopMonitoringRuntimeSession } from "../app-monitor/app-monitor-service.js";
-import { clearFinishedWork } from "../conversations/clear-finished-work";
 import { withUserExecutionMode } from "../config/desktop-config-store.js";
+import { clearFinishedWork } from "../conversations/clear-finished-work";
 import { createToolCallDeltaCoalescer } from "../conversations/coalesce-tool-call-deltas.js";
 import { onConversationListChanged } from "../conversations/conversation-list-events.js";
 import { getDesktopConversationService } from "../conversations/desktop-conversation-service.js";
@@ -105,8 +105,8 @@ import {
 import { getSharedRuntime } from "../runtime.js";
 import { assertSandboxAvailableForMode } from "../sandbox/capability.js";
 import { notifyAutomationSessionsDeleted } from "../scheduler/session-deletion.js";
-import { settleWithin } from "../utils/deadline.js";
 import { getBusySessionPaths, getDesktopSwarmActivity } from "../swarm/swarm-activity.js";
+import { settleWithin } from "../utils/deadline.js";
 import {
 	DEFAULT_CONVERSATION_CWD,
 	DEFAULT_CONVERSATION_SESSION_DIR,
@@ -1928,6 +1928,7 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 				source: "extension",
 				...swarmView,
 			});
+		}
 	};
 
 	ipcMain.handle(CHANNELS.SUBSCRIBE, async (_event, sessionId: unknown) => {

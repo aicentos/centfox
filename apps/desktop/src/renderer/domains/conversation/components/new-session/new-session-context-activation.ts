@@ -1,5 +1,3 @@
-import type { AgentProfile, TeamDefinition } from "@centfox/agent-team";
-import { parsePluginBlueprintId } from "@centfox/agent-team";
 import type { RegisteredNewSessionContext } from "@shared/store/plugin-atoms";
 
 export interface ActiveNewSessionContext {

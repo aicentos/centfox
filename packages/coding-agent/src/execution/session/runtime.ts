@@ -82,7 +82,7 @@ export class CodingAgentSessionExecutionRuntime {
 	private nextCatalogGeneration = 0;
 
 	constructor(private readonly options: CodingAgentSessionExecutionRuntimeOptions) {
-		this.mode = options.initialMode;
+		this.mode = options.initialMode ?? "sandbox";
 		this.backgroundService = options.environment.backgroundService;
 		this.fullAccessRegistrations = [
 			...declareCodingAgentPlatformTools(

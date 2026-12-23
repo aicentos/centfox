@@ -1,8 +1,8 @@
+import type { CodingAgentSwarmView } from "@centfox/coding-agent/session-extensions";
+import { swarmWorkerColor } from "@centfox-org/theme-ui/swarm";
 import type { AtPanelItem } from "@domains/conversation/components/AtPanel";
 import { type InputSegment, segmentsToText } from "@shared/lib/input-tokens";
 import { pixelBeeIconUrl } from "@shared/lib/pixel-bee-icon";
-import type { CodingAgentSwarmView } from "@centfox/coding-agent/session-extensions";
-import { swarmWorkerColor } from "@centfox-org/theme-ui/swarm";
 
 /** Member tokens for workers carry this prefix, so a send can tell them from Team members. */
 export const SWARM_MENTION_PREFIX = "swarm:";

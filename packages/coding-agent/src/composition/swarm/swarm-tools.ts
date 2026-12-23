@@ -1,6 +1,6 @@
-import { type Static, Type } from "@sinclair/typebox";
 import type { RuntimeToolDefinition } from "@centfox/runtime-core/kernel";
 import { BOARD_READ_MAX_LIMIT, MAX_SPAWN_BATCH } from "@centfox/runtime-swarm";
+import { type Static, Type } from "@sinclair/typebox";
 import type { CodingAgentRuntimeToolRegistration } from "../../runtime-contracts/index.js";
 import { SWARM_COORDINATOR_GUIDANCE } from "./worker-profiles.js";
 

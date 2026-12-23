@@ -295,7 +295,11 @@ describe("retiring a released installation, where profiles live in the Agent Tea
 		expect(teamSkill).toContain("You red-team every change before it ships.");
 
 		// Once the Team tree is archived, a later launch finds the earlier report and converts nothing again.
-		const again = await retireAgentProfiles({ centfoxHome: data.home, mutateScheduledTasks: tasks.mutate, log: quiet });
+		const again = await retireAgentProfiles({
+			centfoxHome: data.home,
+			mutateScheduledTasks: tasks.mutate,
+			log: quiet,
+		});
 		expect(again).toEqual(profiles);
 		await expect(stat(profilePaths.profilesFile)).rejects.toThrow();
 	});

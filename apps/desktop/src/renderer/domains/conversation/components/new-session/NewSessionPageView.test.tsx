@@ -76,10 +76,6 @@ vi.mock("../input-bar/DefaultInputBarConnector", () => ({
 	),
 }));
 
-vi.mock("../../connectors/team/TeamComposerConnector", () => ({
-	TeamComposerConnector: () => null,
-}));
-
 vi.mock("./NewSessionHero", () => ({
 	NewSessionHero: () => null,
 }));

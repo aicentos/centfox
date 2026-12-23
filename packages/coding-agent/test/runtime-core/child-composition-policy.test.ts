@@ -330,7 +330,6 @@ function sessionOptions(
 	executionMode: CodingAgentSubagentChildSessionOptions["executionMode"] = "sandbox",
 ): CodingAgentSubagentChildSessionOptions {
 	return {
-		executionMode,
 		sessionId,
 		cwd: "C:\\child",
 		parentSessionPath: "C:\\conversations\\parent.conversation.jsonl",

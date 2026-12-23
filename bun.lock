@@ -70,7 +70,6 @@
         "@centfox-org/theme-ui": "workspace:*",
         "@centfox-org/ui": "workspace:*",
         "@centfox/action-rpc": "workspace:*",
-        "@centfox/agent-team": "workspace:*",
         "@centfox/ai": "workspace:*",
         "@centfox/capability-runtime": "workspace:*",
         "@centfox/cli-host": "workspace:*",
@@ -83,6 +82,7 @@
         "@centfox/runtime-mcp": "workspace:*",
         "@centfox/runtime-node": "workspace:*",
         "@centfox/runtime-storage": "workspace:*",
+        "@centfox/runtime-swarm": "workspace:*",
         "@centfox/runtime-telemetry": "workspace:*",
         "@centfox/runtime-tools": "workspace:*",
         "@centfox/ssh-transport": "workspace:*",
@@ -322,18 +322,6 @@
         "typescript": "^5.7.3",
       },
     },
-    "packages/agent-team": {
-      "name": "@centfox/agent-team",
-      "version": "0.0.1",
-      "dependencies": {
-        "@centfox/runtime-core": "workspace:*",
-        "@sinclair/typebox": "^0.34.41",
-      },
-      "devDependencies": {
-        "@types/node": "^22.10.5",
-        "typescript": "^5.9.2",
-      },
-    },
     "packages/ai": {
       "name": "@centfox/ai",
       "version": "0.0.1",
@@ -397,6 +385,7 @@
         "@centfox/runtime-node": "workspace:*",
         "@centfox/runtime-storage": "workspace:*",
         "@centfox/runtime-subagents": "workspace:*",
+        "@centfox/runtime-swarm": "workspace:*",
         "@centfox/runtime-telemetry": "workspace:*",
         "@centfox/runtime-tools": "workspace:*",
         "@earendil-works/pi-codemode": "1.9.0",
@@ -1014,22 +1003,6 @@
         "vitest": "^3.2.4",
       },
     },
-    "packages/plugins/presets/preset-agent": {
-      "name": "@centfox/plugin-preset-agent",
-      "version": "0.1.0",
-      "devDependencies": {
-        "@centfox-org/plugin-sdk": "workspace:*",
-        "@centfox-org/plugin-vite": "workspace:*",
-        "@types/node": "^22.10.5",
-        "@types/react": "^19.1.1",
-        "@types/react-dom": "^19.1.1",
-        "react": "19.1.1",
-        "react-dom": "19.1.1",
-        "typescript": "^5.9.2",
-        "vite": "^7.1.7",
-        "vitest": "^3.2.4",
-      },
-    },
     "packages/plugins/presets/prompt-optimize": {
       "name": "@centfox/plugin-prompt-optimize",
       "version": "0.1.0",
@@ -1270,6 +1243,14 @@
     },
     "packages/runtime-subagents": {
       "name": "@centfox/runtime-subagents",
+      "version": "0.0.1",
+      "devDependencies": {
+        "@types/node": "^22.10.5",
+        "typescript": "^5.9.2",
+      },
+    },
+    "packages/runtime-swarm": {
+      "name": "@centfox/runtime-swarm",
       "version": "0.0.1",
       "devDependencies": {
         "@types/node": "^22.10.5",
@@ -1641,7 +1622,6 @@
 
     "@centfox/agent-core": ["@centfox/agent-core@workspace:packages/agent"],
 
-    "@centfox/agent-team": ["@centfox/agent-team@workspace:packages/agent-team"],
 
     "@centfox/ai": ["@centfox/ai@workspace:packages/ai"],
 
@@ -1699,7 +1679,6 @@
 
     "@centfox/plugin-plugin-workbench": ["@centfox/plugin-plugin-workbench@workspace:packages/plugins/presets/plugin-workbench"],
 
-    "@centfox/plugin-preset-agent": ["@centfox/plugin-preset-agent@workspace:packages/plugins/presets/preset-agent"],
 
     "@centfox/plugin-prompt-optimize": ["@centfox/plugin-prompt-optimize@workspace:packages/plugins/presets/prompt-optimize"],
 
@@ -1736,6 +1715,7 @@
     "@centfox/runtime-storage": ["@centfox/runtime-storage@workspace:packages/runtime-storage"],
 
     "@centfox/runtime-subagents": ["@centfox/runtime-subagents@workspace:packages/runtime-subagents"],
+    "@centfox/runtime-swarm": ["@centfox/runtime-swarm@workspace:packages/runtime-swarm"],
 
     "@centfox/runtime-telemetry": ["@centfox/runtime-telemetry@workspace:packages/runtime-telemetry"],
 
@@ -5763,9 +5743,7 @@
 
     "@centfox/plugin-plugin-workbench/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
-    "@centfox/plugin-preset-agent/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
-    "@centfox/plugin-preset-agent/react-dom": ["react-dom@19.1.1", "https://registry.npmmirror.com/react-dom/-/react-dom-19.1.1.tgz", { "dependencies": { "scheduler": "^0.26.0" }, "peerDependencies": { "react": "^19.1.1" } }, "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw=="],
 
     "@centfox/plugin-prompt-optimize/react": ["react@19.1.1", "https://registry.npmmirror.com/react/-/react-19.1.1.tgz", {}, "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ=="],
 
@@ -6591,7 +6569,6 @@
 
     "@centfox/plugin-plugin-workbench/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
-    "@centfox/plugin-preset-agent/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 
     "@centfox/plugin-prompt-optimize/react-dom/scheduler": ["scheduler@0.26.0", "https://registry.npmmirror.com/scheduler/-/scheduler-0.26.0.tgz", {}, "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA=="],
 

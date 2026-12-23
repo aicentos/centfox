@@ -20,6 +20,7 @@ import type {
 	CodingAgentPromptRequestRuntime,
 	CodingAgentPromptResourceExpansion,
 	CodingAgentPromptResourceResolver,
+	CodingAgentToolDisclosurePort,
 } from "../runtime-contracts/index.js";
 import { CODING_AGENT_MODEL_AUTHORED_PROMPT_METADATA_KEY } from "../runtime-contracts/prompt-runtime.js";
 import type { ToolDefinitionSummary } from "../tool-policy/disclosure/contracts.js";

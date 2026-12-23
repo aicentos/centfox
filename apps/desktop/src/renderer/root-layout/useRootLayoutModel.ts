@@ -75,7 +75,7 @@ export function useRootLayoutModel(): RootLayoutModel {
 	const setCommandMenuOpen = useSetAtom(commandMenuOpenAtom);
 	const recordRecentSessionVisit = useSetAtom(recordRecentSessionVisitAtom);
 	const stepWorkspace = useSetAtom(stepWorkspaceAtom);
-	const switchSpace = useSpaceNavigation();
+	const _switchSpace = useSpaceNavigation();
 	const defaultConversationCwd = useAtomValue(defaultConversationCwdAtom);
 	const activeSession = useAtomValue(activeSessionAtom);
 	const pendingSessionCreation = useAtomValue(pendingSessionCreationAtom);

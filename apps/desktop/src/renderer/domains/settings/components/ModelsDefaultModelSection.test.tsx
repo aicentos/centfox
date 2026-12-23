@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ModelsDefaultModelSection } from "./ModelsDefaultModelSection";
 import type { ModelsSettingsModel } from "./useModelsSettingsModel";
@@ -47,17 +48,6 @@ vi.mock("@shared/components/ModelSelect", () => ({
 	),
 }));
 
-describe("ModelsDefaultModelSection", () => {
-	it("reads and writes the default model's thinking level through the shared per-model store", async () => {
-		const { getDefaultStore } = await import("jotai");
-		const { reasoningByModelAtom } = await import("@shared/store/atoms");
-		const store = getDefaultStore();
-		store.set(reasoningByModelAtom, { "anthropic/claude": "low" });
-		const model = {
-			config: { providers: {}, defaultModel: "anthropic/claude" },
-			onChangeDefaultModel: vi.fn(),
-		} as unknown as ModelsSettingsModel;
-
 function model(
 	overrides: {
 		defaultModel?: string;
@@ -74,12 +64,23 @@ function model(
 	} as unknown as ModelsSettingsModel;
 }
 
+describe("ModelsDefaultModelSection", () => {
+	it("reads and writes the default model's thinking level through the shared per-model store", async () => {
+		const { getDefaultStore } = await import("jotai");
+		const { reasoningByModelAtom } = await import("@shared/store/atoms");
+		const store = getDefaultStore();
+		store.set(reasoningByModelAtom, { "anthropic/claude": "low" });
+		const model = {
+			config: { providers: {}, defaultModel: "anthropic/claude" },
+			onChangeDefaultModel: vi.fn(),
+		} as unknown as ModelsSettingsModel;
+		render(<ModelsDefaultModelSection model={model} />);
 		expect(screen.getByTestId("level").textContent).toBe("low");
 		fireEvent.click(screen.getByText("level"));
 		expect(store.get(reasoningByModelAtom)["anthropic/claude"]).toBe("high");
 	});
 
-	it("shows the configured default and forwards picks and clears", () => {
+	it("shows the configured default and forwards picks and clears", async () => {
 		const onChangeDefaultModel = vi.fn();
 		const model = {
 			config: { providers: {}, defaultModel: "anthropic/claude" },
@@ -88,7 +89,7 @@ function model(
 
 		render(<ModelsDefaultModelSection model={model} />);
 
-		expect(screen.getByTestId("value").textContent).toBe("null");
+		expect(screen.getByTestId("value").textContent).toBe("anthropic/claude");
 		await userEvent.click(screen.getByRole("button", { name: "defaultModelSection.followSession" }));
 		expect(onChangeDefaultModel).toHaveBeenCalledWith(null);
 	});
@@ -120,10 +121,6 @@ function model(
 		expect(screen.getByText("defaultModelSection.fallback:local/removed:local/first")).toBeDefined();
 	});
 
-		expect(screen.getByTestId("reasoning").textContent).toBe("low");
-		await userEvent.click(screen.getByRole("button", { name: "set-high" }));
-		expect(store.get(reasoningByModelAtom)).toEqual({ "openai/gpt-5": "high" });
-	}, 20_000);
 
 	it("默认模型不可用时警告并可一键切换到可用模型", async () => {
 		const onChangeDefaultModel = vi.fn(async () => {});

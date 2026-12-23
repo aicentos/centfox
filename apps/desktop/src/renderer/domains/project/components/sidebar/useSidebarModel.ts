@@ -21,7 +21,6 @@ import { useNewChatNavigation } from "../../hooks/useNewChatNavigation";
 import { toSidebarNavBadge } from "./sidebar-nav-badge";
 import {
 	canPinMore as canPinMoreKeys,
-	DEFAULT_PINNED_NAV_KEYS,
 	EXTENSIONS_NAV_KEY,
 	migrateSidebarNavLayout,
 	moveNavKeyToRegion,

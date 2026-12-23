@@ -7,7 +7,7 @@ All notable changes to `@centfox-org/theme-ui` are documented in this file.
 - 去掉四个早已没有对应文件、引用即报错的导出子路径：`./downloads`、`./sidebar/NotificationMessageListView`、`./sidebar/SettingsMenuAccountSection`、`./sidebar/SettingsMenuQuotaSection`。
 - `SwarmPanelView` 新增可选的 `onPauseSwarm`、`onResumeSwarm`：有工蜂在忙或蜂后在思考时，底部显示「暂停」，暂停后换成「继续」；`SwarmLabels` 相应新增必填的 `pauseSwarm`、`resumeSwarm`。
 - 新增 `SwarmBannerView`（与 `SwarmBannerViewProps` 一同从 `swarm` 导出）：蜂巢模式设置页顶部的像素横幅，蜜蜂是带扇翅动作的 `PixelBee`；传 `motionPaused` 暂停动效。
-- 智能体档案已从 Vetta 删除，去掉只为它服务的导出：`AgentAvatarView`（连同 `AgentAvatarViewProps`、`AgentAvatarSize` 与 `./chat/AgentAvatarView` 子路径），以及 `NewSessionHeroProps.identity` 与 `NewSessionHeroIdentity`、`NewSessionHeroAvatar` 类型。新会话页欢迎区只显示问候语；覆盖了 `NewSessionHero` 的主题删掉对 `identity` 的处理即可。
+- 智能体档案已从 Centfox 删除，去掉只为它服务的导出：`AgentAvatarView`（连同 `AgentAvatarViewProps`、`AgentAvatarSize` 与 `./chat/AgentAvatarView` 子路径），以及 `NewSessionHeroProps.identity` 与 `NewSessionHeroIdentity`、`NewSessionHeroAvatar` 类型。新会话页欢迎区只显示问候语；覆盖了 `NewSessionHero` 的主题删掉对 `identity` 的处理即可。
 
 ## [0.5.1] — 2026-12-16
 
@@ -52,9 +52,9 @@ All notable changes to `@centfox-org/theme-ui` are documented in this file.
 - `./plugin-ui` 新增 `Markdown`（及 `MarkdownProps` 类型）：`<Markdown text={...} />` 用宿主自己的渲染器渲染，规则与聊天区一致（代码高亮、公式、Mermaid、文件徽标、链接处理），插件不必再自带 `react-markdown`。可选 `cwd`（相对文件链接的基准目录，缺省为当前会话项目）、`isStreamingTail`、`className`。`./markdown` 同时导出宿主侧的 `HostMarkdownProvider` 与 `HostMarkdownRenderer`。运行时随 Desktop 0.6.46 起提供；旧宿主上该导出为 `undefined`，插件需声明最低宿主版本。
 - `./settings` 设置页改版，以下是类型层面的不兼容，因此升到 0.3.0：子页标题与说明改由页头承担，`SettingsPageShellView` 去掉 `title` / `description` / `headerAction`，`ShortcutsSettingsView`、`SpacesSettingsView`、`AppshotSettingsView`、`EnvironmentSettingsView`、`PetSettingsView` 去掉各自的标题、副标题、右上操作与 `aiAssistSlot`；`SettingsSidebarView` 的 `tabs` / `title` 换成按用途分组的 `groups`（`SettingsSidebarGroup`），条目可带 `iconBackgroundClass`；`ArchivedProjectsSettingsView` 改为多选模式（`selecting`），批量操作移出视图；`SpacesSettingsView` 的说明改为页头教程舞台（`guideOpen` / `onGuideOpenChange`）。
 - `./settings` 新增 `NotificationSoundStage`（通知提示音挑选舞台）、`SettingDescriptionHint`（说明收进 info 图标）、`settingRowDividerClass`、`settingsChildIconBackground`。
-- `PageHeaderContent` 支持 `@vetta-org/theme-sdk` 0.3.0 的 `titleInfo`，标题旁显示 info 图标；活动面板与页签栏改用新的 `panel` 颜色变量，`styles.css` 同时登记 `--color-panel` 与 `--color-settings-icon-1`…`8`。
+- `PageHeaderContent` 支持 `@centfox-org/theme-sdk` 0.3.0 的 `titleInfo`，标题旁显示 info 图标；活动面板与页签栏改用新的 `panel` 颜色变量，`styles.css` 同时登记 `--color-panel` 与 `--color-settings-icon-1`…`8`。
 - `SplashPanel` 的蒙层在窗口顶部拖拽区也能点击关闭。
-- 依赖改为 `@vetta-org/theme-sdk` `^0.3.0`、`@vetta-org/ui` `^0.1.4`。
+- 依赖改为 `@centfox-org/theme-sdk` `^0.3.0`、`@centfox-org/ui` `^0.1.4`。
 
 ## [0.2.2] — 2026-12-07
 
@@ -64,7 +64,7 @@ All notable changes to `@centfox-org/theme-ui` are documented in this file.
 
 ## [0.2.1] — 2026-12-03
 
-- `./plugin-ui` 新增 `StageDialogContent`（及 `StageDialogContentProps` 类型）：宿主「制作小票」「应用图标」同款的全屏舞台浮层开放给插件，外层搭配 `@vetta-org/ui` 的 `Dialog` 使用。运行时随 Desktop 0.6.39 起提供。
+- `./plugin-ui` 新增 `StageDialogContent`（及 `StageDialogContentProps` 类型）：宿主「制作小票」「应用图标」同款的全屏舞台浮层开放给插件，外层搭配 `@centfox-org/ui` 的 `Dialog` 使用。运行时随 Desktop 0.6.39 起提供。
 - `StageDialogContent` 的 `children` 改为可选：不传时只展示 `artwork`，不留右侧说明列。
 - `StageDialogContent` 新增可选 `closeLabel`：传入后在窗口右上角显示圆形关闭按钮（已避开 Windows 窗口控制按钮），文字用作提示与读屏名称；不传时不显示。
 - `SegmentedControl` 换外观：去掉灰色底槽与描边，各项平铺，选中项垫一枚圆角胶囊（`secondary` 底色），计数改为小胶囊。API 不变，单项高度为 28px。
@@ -72,7 +72,7 @@ All notable changes to `@centfox-org/theme-ui` are documented in this file.
 
 ## [0.2.0] — 2026-11-27
 
-> 升到 0.2.0：下面「Removed」里的导出已删除，依赖改为 `@vetta-org/ui` `^0.1.2`、`@vetta-org/theme-sdk` `^0.2.0`。
+> 升到 0.2.0：下面「Removed」里的导出已删除，依赖改为 `@centfox-org/ui` `^0.1.2`、`@centfox-org/theme-sdk` `^0.2.0`。
 
 ### Removed
 

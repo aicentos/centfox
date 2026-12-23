@@ -4,7 +4,6 @@ import { modelCatalog } from "@shared/store/model-catalog";
 import { isAvailableChatModel } from "@shared/store/new-chat-model";
 import { useAtomValue } from "jotai";
 import { useCallback, useEffect, useMemo } from "react";
-import { resolveProviderLabel } from "./provider-label";
 
 export interface ModelOption {
 	provider: string;

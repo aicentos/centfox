@@ -1,5 +1,5 @@
 import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
-import type { NewSessionHeroIdentity } from "@centfox-org/theme-ui";
+import type { ConversationScenario } from "@centfox-org/plugin-sdk";
 import { useProjectActions } from "@domains/project/hooks/useProjects";
 import { decodeNewSessionCwd } from "@shared/app-shell/new-session-route";
 import { i18n } from "@shared/i18n";
@@ -36,8 +36,6 @@ import {
 import { projectsAtom } from "@shared/store/project-atoms";
 import { selectedSpaceAtom } from "@shared/store/spaces";
 import { useSearch } from "@tanstack/react-router";
-import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
-import type { ConversationScenario } from "@centfox-org/plugin-sdk";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -132,7 +130,7 @@ export function useNewSessionPageModel(): NewSessionPageModel {
 	// 活动面板的对话场景：未选项目时按默认「对话」处理；选中项目后按该项目推导，
 	// 让新会话页上的插件 tab 与发送后建出的会话一致。
 	const projects = useAtomValue(projectsAtom);
-	const activityPanelScenario = useMemo<ConversationScenario>(() => {
+	const _activityPanelScenario = useMemo<ConversationScenario>(() => {
 		const panelCwd = projectSelection.activityPanelCwd;
 		if (panelCwd === null) return "conversation";
 		return resolveConversationScenario({
@@ -261,12 +259,10 @@ export function useNewSessionPageModel(): NewSessionPageModel {
 		draftKey,
 		setPromptAttachment,
 		setAttachedImages,
-		setPromptAttachment,
 		setCurrentScenario,
 		setActiveToolNames,
 		setContextUsage,
 		setCompactionEligibility,
-		defaultConversationCwd,
 		setIsCompacting,
 		setRetryProgress,
 		setActiveSession,

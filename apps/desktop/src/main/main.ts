@@ -33,7 +33,6 @@ import { parseHelpCliCommand, runHelpCliCommand } from "./cli/help-command.js";
 import { parseOcrCliCommand, runOcrCliCommand } from "./cli/ocr-command.js";
 import { parsePdfCliCommand, runPdfCliCommand } from "./cli/pdf-command.js";
 import type { CloudMainHandle } from "./cloud/index.js";
-import { readDesktopConfig } from "./config/desktop-config-store.js";
 import { prewarmConversationOwnership } from "./conversations/desktop-conversation-service.js";
 import { startLocalCrashReporter } from "./crash-dumps.js";
 import { ensureCentfoxCommandShim, ensureDevCentfoxCliShim, ensureDevCliShim } from "./dev-cli-shim.js";
@@ -117,8 +116,8 @@ import { acquireSingleInstanceLockWithRetry } from "./single-instance-lock.js";
 import { disposeSshPortForwardService } from "./ssh/port-forward-service.js";
 import { disposeSshRuntime } from "./ssh/ssh-runtime.js";
 import { createStartupTrace } from "./startup-trace.js";
-import { initializeMainTelemetry, shutdownMainTelemetry } from "./telemetry/index.js";
 import { getDesktopSwarmActivity } from "./swarm/swarm-activity.js";
+import { initializeMainTelemetry, shutdownMainTelemetry } from "./telemetry/index.js";
 import { registerThemeProtocol, THEME_PROTOCOL_PRIVILEGE } from "./themes/theme-protocol.js";
 import {
 	createTray,

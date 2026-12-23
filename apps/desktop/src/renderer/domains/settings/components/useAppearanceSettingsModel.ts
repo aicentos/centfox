@@ -388,7 +388,6 @@ export function useAppearanceSettingsModel(): AppearanceSettingsModel {
 		[activeThemeId, availableThemes, t, themeRuntimeStatus],
 	);
 
-
 	const chatBackgroundOptions = useMemo<AppearanceChatBackgroundOption[]>(
 		() => [
 			...CHAT_BACKGROUND_CATALOG.map((entry) => ({

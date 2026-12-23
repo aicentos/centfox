@@ -2,7 +2,10 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { RuntimeToolDefinition } from "@centfox/runtime-core/kernel";
-import { SessionExtensionComposition, SessionExtensionFunctionRegistry } from "@centfox/runtime-core/session-extensions";
+import {
+	SessionExtensionComposition,
+	SessionExtensionFunctionRegistry,
+} from "@centfox/runtime-core/session-extensions";
 import {
 	createNodeHostSessionCommandEnvironment,
 	createNodeSandboxCodingToolEnvironment,

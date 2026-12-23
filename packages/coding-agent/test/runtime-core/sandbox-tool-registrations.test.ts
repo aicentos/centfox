@@ -20,8 +20,10 @@ import {
 } from "@centfox/runtime-node/sandbox";
 import { afterEach, describe, expect, it } from "vitest";
 import type { CodingAgentSandboxAuthorizationPort } from "../../src/execution/sandbox/authorization-contract.js";
-import { createCodingAgentSandboxToolRegistrations,
-	createCodingAgentSandboxTools } from "../../src/execution/sandbox/tool-registrations.js";
+import {
+	createCodingAgentSandboxToolRegistrations,
+	createCodingAgentSandboxTools,
+} from "../../src/execution/sandbox/tool-registrations.js";
 import { ALL_SCENARIOS } from "../../src/profiles/index.js";
 import { declareCodingAgentPlatformTools } from "../../src/tool-policy/platform-tool-declarations.js";
 

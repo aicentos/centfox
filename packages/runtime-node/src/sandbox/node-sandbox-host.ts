@@ -64,6 +64,7 @@ export function createNodeSandboxHost(options: NodeSandboxHostOptions = {}): Nod
 		restrictsNetwork: platform !== "linux",
 		resolveWorkspacePathAccess: resolveNodeWorkspacePathAccess,
 		assertPathNotDenied: assertSandboxPathNotDenied,
+		assertSearchRootNotDenied: assertSandboxPathNotDenied,
 		collectShellWritePermissionRequests,
 		resolveCommandProgram: resolveSandboxCommandProgram,
 		isDeniedPath: isDeniedSandboxPath,

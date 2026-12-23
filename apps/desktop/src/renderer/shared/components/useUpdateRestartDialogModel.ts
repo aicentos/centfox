@@ -1,7 +1,7 @@
 import type { ReleaseNoteImageTarget } from "@centfox-org/theme-ui/overlays";
 import { openCentfoxGithub } from "@shared/centfox-links";
-import { openReleaseNotePreview } from "@shared/lib/open-release-note";
 import { imagePreviewItem } from "@shared/lib/image-preview";
+import { openReleaseNotePreview } from "@shared/lib/open-release-note";
 import { useShortcutScope } from "@shared/shortcuts";
 import { updaterCurrentNotesDialogOpenAtom, updaterRestartDialogOpenAtom, updaterStateAtom } from "@shared/store/atoms";
 import { type FilePreviewItem, filePreviewAtom } from "@shared/store/file-preview-atoms";

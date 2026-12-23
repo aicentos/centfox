@@ -197,13 +197,11 @@ function isExternalizedMediaUrl(value: unknown): value is string {
 export function extractToolImagePreviews(result: unknown, details: unknown): ToolImagePreview[] {
 	const resultRecord = asRecord(result);
 	const content = Array.isArray(resultRecord?.content) ? resultRecord.content : Array.isArray(result) ? result : [];
-	const images = selectMcpMediaCandidates(
-		content.filter(
-			(part): part is { type: "image"; data: string; mimeType: string; url?: string; sizeBytes?: number } => {
-				const record = asRecord(part);
-				return record?.type === "image" && typeof record.data === "string" && typeof record.mimeType === "string";
-			},
-		),
+	const candidates = content.filter(
+		(part): part is { type: "image"; data: string; mimeType: string; url?: string; sizeBytes?: number } => {
+			const record = asRecord(part);
+			return record?.type === "image" && typeof record.data === "string" && typeof record.mimeType === "string";
+		},
 	);
 	// Main process externalized large tool images into centfox-asset:// URLs before IPC and cleared
 	// their base64 data. Those are trusted local assets, not untrusted MCP payloads, so keep them

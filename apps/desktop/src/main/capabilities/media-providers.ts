@@ -17,7 +17,7 @@ export interface DesktopMediaRuntime {
 	readonly providers: MediaProviderRegistry;
 	readonly artifacts: MediaArtifactStore;
 	/** 用户自配的 OpenAI 兼容图片服务；渲染层的「自定义图片服务」直接读写它。 */
-	/** 用户自配的 OpenAI 兼容图片服务（ADR-0151）；IPC 通过它增删改。 */
+	/** 用户自配的 OpenAI 兼容图片服务（ADR-0236）；IPC 通过它增删改。 */
 	readonly customImageProviders: CustomImageProviderManager;
 	/** 用户自配的视频服务；渲染层的「视频服务」直接读写它。 */
 	readonly customVideoProviders: CustomVideoProviderManager;

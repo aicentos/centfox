@@ -1,6 +1,6 @@
-import type { ChatConversationItem } from "@shared/store/atoms";
 import type { HistoryEntry } from "@centfox/runtime-core";
 import type { HistoryPatch } from "@centfox/runtime-core/conversation";
+import type { ChatConversationItem } from "@shared/store/atoms";
 import { createHistoryChatFold, type HistoryChatFold } from "./chat-service";
 
 /**

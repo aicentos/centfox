@@ -202,14 +202,7 @@ async function initializeSession<TOwnershipBinding>(
 			todoRegistration,
 			todoRuntime,
 		} = peripherals;
-		const {
-			contextRuntime,
-			hookRuntime,
-			memoryController,
-			modelRuntime,
-			subagentRuntime,
-			swarmRuntime,
-		} = context;
+		const { contextRuntime, hookRuntime, memoryController, modelRuntime, subagentRuntime, swarmRuntime } = context;
 		const agentConfiguration = sessionExtensions.services.require(AGENT_SESSION_CONFIGURATION);
 		configurationState.setPluginSelection((plugins) =>
 			selectAgentPlugins(plugins, agentConfiguration.readAdmitted().plugins),

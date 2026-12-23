@@ -69,13 +69,13 @@ function resolveGuardedPath(toolName: string, params: unknown): string | undefin
 	return RECURSIVE_TOOL_NAMES.has(toolName) ? "." : undefined;
 }
 
-function extractPathFromParams(params: unknown): string | undefined {
+function _extractPathFromParams(params: unknown): string | undefined {
 	if (!params || typeof params !== "object" || !("path" in params)) return undefined;
 	const pathValue = (params as { path?: unknown }).path;
 	return typeof pathValue === "string" ? pathValue : undefined;
 }
 
-function extractCommandFromParams(params: unknown): string | undefined {
+function _extractCommandFromParams(params: unknown): string | undefined {
 	if (!params || typeof params !== "object" || !("command" in params)) return undefined;
 	const commandValue = (params as { command?: unknown }).command;
 	return typeof commandValue === "string" ? commandValue : undefined;

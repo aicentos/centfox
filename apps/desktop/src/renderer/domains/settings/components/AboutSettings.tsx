@@ -124,6 +124,7 @@ export function AboutSettings(): JSX.Element {
 						releaseNote={updates.releaseNote}
 					/>
 				) : undefined
+			}
 			launchTipsAction={
 				launchTips
 					? {

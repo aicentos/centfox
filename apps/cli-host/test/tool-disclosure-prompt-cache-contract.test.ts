@@ -3,7 +3,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type Api, type AssistantMessage, type AssistantMessageEvent, EventStream, type Model } from "@centfox/ai";
 import type { CodingAgentRuntimeComposition } from "@centfox/coding-agent/composition";
-import type { CodingAgentPluginRuntimeSource, CodingAgentRuntimeModelSource } from "@centfox/coding-agent/host-services";
+import type {
+	CodingAgentPluginRuntimeSource,
+	CodingAgentRuntimeModelSource,
+} from "@centfox/coding-agent/host-services";
 import { CODING_AGENT_PERMISSION_MODE_SET } from "@centfox/coding-agent/session-extensions";
 import { createMcpServerRuntimeToolSource, type McpClientHandle, type McpTool } from "@centfox/runtime-mcp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

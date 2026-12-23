@@ -1,5 +1,5 @@
-import { type Static, Type } from "@sinclair/typebox";
 import type { RuntimeToolDefinition } from "@centfox/runtime-core/kernel";
+import { type Static, Type } from "@sinclair/typebox";
 import type { ToolIndexEntry, ToolOrigin } from "../../tool-policy/disclosure/contracts.js";
 import { TOOL_PROXY_NAME } from "../../tool-policy/disclosure/tool-proxy.js";
 import { TOOL_SEARCH_TOOL_NAME } from "../../tool-policy/disclosure/tool-search-name.js";

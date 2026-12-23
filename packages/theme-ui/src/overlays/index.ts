@@ -26,7 +26,6 @@ export { DiagnosticsExportDialogView } from "./DiagnosticsExportDialogView";
 export { shouldCloseDetailDrawer } from "./detail-drawer-guard";
 export type { KnowledgeDropOverlayViewProps } from "./KnowledgeDropOverlayView";
 export { KnowledgeDropOverlayView } from "./KnowledgeDropOverlayView";
-export type { MagpieHandoverDialogViewLabels, MagpieHandoverDialogViewProps } from "./MagpieHandoverDialogView";
 export type {
 	LaunchTipsDialogSlide,
 	LaunchTipsDialogViewLabels,
@@ -35,6 +34,8 @@ export type {
 export { LaunchTipsDialogView } from "./LaunchTipsDialogView";
 export type {
 	MagpieHandoverDialogViewLabels,
+	MagpieHandoverDialogViewLabels,
+	MagpieHandoverDialogViewProps,
 	MagpieHandoverDialogViewProps,
 } from "./MagpieHandoverDialogView";
 export { MagpieHandoverDialogView } from "./MagpieHandoverDialogView";

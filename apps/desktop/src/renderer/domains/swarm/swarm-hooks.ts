@@ -1,7 +1,7 @@
+import type { SwarmPanelMode, SwarmViewModel } from "@centfox-org/theme-ui/swarm";
 import type { ActivityTabKey } from "@shared/lib/project-profile";
 import { activityPanelOpenAtom, activityPanelTabByProjectAtom } from "@shared/store/atoms";
 import { isSwarmLive, type SwarmSessionState, swarmSessionAtom, useSwarmSession } from "@shared/store/swarm-atoms";
-import type { SwarmPanelMode, SwarmViewModel } from "@centfox-org/theme-ui/swarm";
 import { atom, useAtomValue, useSetAtom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 import { useCallback, useEffect, useMemo, useState } from "react";

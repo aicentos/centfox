@@ -7,7 +7,7 @@ import { classifyMediaHttpFailure, redactMediaSecret } from "./media-service-sup
 
 /**
  * 用户自配的「OpenAI 兼容」图片服务。
- * 用户自配的「OpenAI 兼容」图片服务（ADR-0151）。
+ * 用户自配的「OpenAI 兼容」图片服务（ADR-0236）。
  *
  * 只说一种协议：`POST {baseUrl}/images/generations`（JSON）与 `POST {baseUrl}/images/edits`
  * （multipart）。Base URL 由用户填写并包含版本段（如 `https://api.example.com/v1`）。

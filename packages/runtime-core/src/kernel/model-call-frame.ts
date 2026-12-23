@@ -194,7 +194,7 @@ function createModelCallFrame(
 	toolValues: readonly RuntimeToolDefinition[],
 	contextCompositionSections?: readonly ContextCompositionSectionInput[],
 	promptCacheKey?: string,
-	unlistedToolValues?: readonly RuntimeToolDefinition[],
+	_unlistedToolValues?: readonly RuntimeToolDefinition[],
 	toolProxy?: ToolProxy,
 ): ModelCallFrame {
 	if (toolProxy && toolValues.some(({ name }) => name === toolProxy.name)) {

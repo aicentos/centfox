@@ -1,8 +1,8 @@
+import { isAnthropicSubscriptionToken } from "@centfox/ai/protocol";
 import type { FetchedProviderModel, ModelsConfigData, ModelsDiagnosticsSnapshot } from "@preload/api.js";
 import { waitForCommittedPaint } from "@shared/lib/committed-paint";
 import { localModelsConfigAtom, modelCatalog } from "@shared/store/model-catalog";
 import { showToast } from "@shared/store/toast-atoms";
-import { isAnthropicSubscriptionToken } from "@centfox/ai/protocol";
 import { useAtomValue } from "jotai";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,4 +1,3 @@
-import { Type } from "@sinclair/typebox";
 import {
 	type AssistantMessage,
 	LanguageModelStream,
@@ -8,6 +7,7 @@ import {
 	type UserMessage,
 } from "@centfox/ai";
 import { canonicalizeAssistantMessage, canonicalizeJsonValue } from "@centfox/ai/testkit";
+import { Type } from "@sinclair/typebox";
 import { runAgentTurn } from "../../src/engine/run-agent-turn.js";
 import type { AgentTurnRequest, RuntimeToolDefinition } from "../../src/engine/types.js";
 

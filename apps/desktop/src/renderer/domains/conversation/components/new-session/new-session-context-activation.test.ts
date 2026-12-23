@@ -1,5 +1,3 @@
-import type { AgentProfile, TeamDefinition } from "@centfox/agent-team";
-import { pluginBlueprintId } from "@centfox/agent-team";
 import type { RegisteredNewSessionContext } from "@shared/store/plugin-atoms";
 import { describe, expect, it } from "vitest";
 import { resolveNewSessionContexts } from "./new-session-context-activation";

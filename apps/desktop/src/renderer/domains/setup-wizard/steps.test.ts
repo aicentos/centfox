@@ -66,6 +66,12 @@ describe("getSetupWizardSteps", () => {
 			"firstMessage",
 		]);
 		flags.cloud = false;
-		expect(getSetupWizardSteps()).toEqual(["languageAppearance", "executionMode", "aicentos", "defaultModel", "firstMessage"]);
+		expect(getSetupWizardSteps()).toEqual([
+			"languageAppearance",
+			"executionMode",
+			"aicentos",
+			"defaultModel",
+			"firstMessage",
+		]);
 	});
 });

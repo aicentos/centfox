@@ -55,12 +55,12 @@ export function projectConversationHistory(
 ): ConversationHistoryProjection {
 	const documentIndex = indexDocument(document);
 	const branch = selectBranch(documentIndex);
-	const allUserEntries = document.entries.filter(isVisibleUserMessageEntry);
+	const userBranchIndex = createUserBranchIndex(document.entries);
 	const reused = previous ? reusableBranchPrefix(previous, document.entries, branch) : 0;
 	const history = previous && reused > 0 ? previous.history.slice(0, previous.historyEnds[reused - 1]) : [];
 	const historyEnds = previous && reused > 0 ? previous.historyEnds.slice(0, reused) : [];
 	for (let index = reused; index < branch.length; index++) {
-		appendEntryHistory(history, branch[index] as ConversationDocumentEntry, documentIndex, allUserEntries);
+		appendEntryHistory(history, branch[index] as ConversationDocumentEntry, documentIndex, userBranchIndex);
 		historyEnds.push(history.length);
 	}
 	return { history, entries: document.entries, branch, historyEnds };
@@ -117,7 +117,7 @@ function appendEntryHistory(
 	history: HistoryEntry[],
 	entry: ConversationDocumentEntry,
 	{ byId }: DocumentIndex,
-	allUserEntries: readonly ConversationDocumentEntry[],
+	userBranchIndex: UserBranchIndex,
 ): void {
 	if (entry.type === "message") {
 		if (entry.origin?.kind === "continuation") return;
@@ -131,7 +131,7 @@ function appendEntryHistory(
 			message: entry.message,
 		};
 		if (entry.message.role === "user") {
-			const branchInfo = buildUserBranch(entry, byId, allUserEntries);
+			const branchInfo = buildUserBranch(entry, userBranchIndex);
 			if (branchInfo) historyEntry.branch = branchInfo;
 		}
 		history.push(historyEntry);

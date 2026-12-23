@@ -25,7 +25,7 @@ import {
  *
  * - 非机密字段（名称、Base URL、模型名、能力开关）存
  *   `~/.centfox/desktop-app/custom-image-providers.json`。
- * 自定义「OpenAI 兼容」图片服务的持久化与注册（ADR-0151）。
+ * 自定义「OpenAI 兼容」图片服务的持久化与注册（ADR-0236）。
  *
  * - 非机密字段（名称、Base URL、模型及其能力标记）存 `~/.centfox/desktop-app/custom-image-providers.json`。
  * - API Key 只进 CredentialVault（Electron safeStorage 加密），命名空间 `image-providers`；

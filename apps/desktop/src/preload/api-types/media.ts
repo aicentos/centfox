@@ -22,7 +22,7 @@ export interface CustomImageModel {
 	supportsImageToImage: boolean;
 }
 
-/** 自定义 OpenAI 兼容图片服务（ADR-0151）。渲染进程只看得到 `hasApiKey`，读不到 key 本身。 */
+/** 自定义 OpenAI 兼容图片服务（ADR-0236）。渲染进程只看得到 `hasApiKey`，读不到 key 本身。 */
 /** 自定义 OpenAI 兼容图片服务：非机密字段。API Key 只在保存时上行，列表只回 `hasApiKey`。 */
 export interface CustomImageProviderSummary {
 	id: string;

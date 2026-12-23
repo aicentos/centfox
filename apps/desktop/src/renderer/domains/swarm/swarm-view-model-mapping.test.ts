@@ -1,5 +1,5 @@
-import { EMPTY_SWARM_SESSION, type SwarmSessionState } from "@shared/store/swarm-atoms";
 import type { VisibleState } from "@centfox/runtime-swarm";
+import { EMPTY_SWARM_SESSION, type SwarmSessionState } from "@shared/store/swarm-atoms";
 import { describe, expect, it } from "vitest";
 import { autoReply, directivePost, modelPost, swarmMember, swarmView, systemPost } from "./swarm-fixtures.test-support";
 import {

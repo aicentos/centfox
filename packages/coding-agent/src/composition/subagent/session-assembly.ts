@@ -22,7 +22,6 @@ import type {
 	CodingAgentConversationSessionPathAssessment,
 	CodingAgentSubagentChildFactory,
 	CodingAgentSubagentChildFactoryContext,
-	CodingAgentSubagentParentExecution,
 	CodingAgentSubagentProfile,
 	CodingAgentSubagentWorkspaceLease,
 	CodingAgentSubagentWorkspacePort,

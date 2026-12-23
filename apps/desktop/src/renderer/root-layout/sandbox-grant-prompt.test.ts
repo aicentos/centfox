@@ -1,8 +1,8 @@
-import { i18n, initI18n, loadLocaleBundle } from "@shared/i18n";
 import type {
 	CodingAgentSandboxAuthorizationFunctionRequest,
 	CodingAgentSandboxEscalationAuthorizationFunctionRequest,
 } from "@centfox/coding-agent/function-extensions";
+import { i18n, initI18n, loadLocaleBundle } from "@shared/i18n";
 import { beforeAll, describe, expect, it } from "vitest";
 import { formatSandboxGrantPrompt } from "./sandbox-grant-prompt";
 

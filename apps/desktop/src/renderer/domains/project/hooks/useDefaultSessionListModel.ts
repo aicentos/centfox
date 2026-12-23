@@ -96,8 +96,8 @@ export function useDefaultSessionListModel({
 	const setContextMenu = useSetAtom(sessionContextMenuAtom);
 	const viewCacheRef = useRef(new Map<string, DefaultSessionListItemView>());
 	const [renamingSessionPath, setRenamingSessionPath] = useAtom(renamingSessionPathAtom);
-		const runningSessionPaths = useAtomValue(busySessionPathsAtom);
-	const pendingInteractionPaths = useAtomValue(pendingInteractionPathsAtom);
+	const runningSessionPaths = useAtomValue(busySessionPathsAtom);
+	const _pendingInteractionPaths = useAtomValue(pendingInteractionPathsAtom);
 	const pinnedSessionPaths = useAtomValue(pinnedSessionPathsAtom);
 	const scheduledSessionPaths = useAtomValue(scheduledSessionPathsAtom);
 	const waitingSessionPaths = useAtomValue(waitingSessionPathsAtom);

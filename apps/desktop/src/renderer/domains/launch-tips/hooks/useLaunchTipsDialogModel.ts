@@ -1,7 +1,7 @@
+import type { LaunchTipsDialogViewProps } from "@centfox-org/theme-ui/overlays";
 import { isSetupWizardCompleted } from "@shared/setup-wizard/storage";
 import { useShortcutScope } from "@shared/shortcuts";
 import { confirmDialogAtom, updaterStateAtom } from "@shared/store/atoms";
-import type { LaunchTipsDialogViewProps } from "@centfox-org/theme-ui/overlays";
 import { useAtomValue, useSetAtom } from "jotai";
 import { createElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

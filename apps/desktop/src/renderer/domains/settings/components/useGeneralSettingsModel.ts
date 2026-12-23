@@ -111,7 +111,7 @@ export function useGeneralSettingsModel(): GeneralSettingsModel {
 	const [debugMode, setDebugMode] = useAtom(debugModeAtom);
 	const [executionMode, setExecutionMode] = useAtom(defaultExecutionModeAtom);
 	const setConfirmDialog = useSetAtom(confirmDialogAtom);
-	const setDiagnosticsExportDialogOpen = useSetAtom(diagnosticsExportDialogOpenAtom);
+	const _setDiagnosticsExportDialogOpen = useSetAtom(diagnosticsExportDialogOpenAtom);
 	const linkOpenTarget = useAtomValue(linkOpenTargetAtom);
 	const setLinkOpenTarget = useSetAtom(setLinkOpenTargetAtom);
 	const setDiagnosticsExportOpen = useSetAtom(diagnosticsExportDialogOpenAtom);
@@ -145,7 +145,7 @@ export function useGeneralSettingsModel(): GeneralSettingsModel {
 			}
 			setSandboxUnavailableReason(null);
 		});
-	}, [setExecutionMode]);
+	}, [setExecutionMode, t]);
 
 	/**
 	 * 先写主进程配置，写入成功后再改界面。
