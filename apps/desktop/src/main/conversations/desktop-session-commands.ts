@@ -1,5 +1,5 @@
-import { rm } from "node:fs/promises";
-import { resolve } from "node:path";
+import { readdir, rm } from "node:fs/promises";
+import { join, resolve } from "node:path";
 import { getAppLogger } from "../logger.js";
 import { emitConversationListChanged } from "./conversation-list-events.js";
 import { forgetConversations } from "./conversation-tags-store.js";
@@ -71,4 +71,31 @@ export function createDesktopSessionCommands(deps: DesktopSessionCommandsDepende
 			notifyList(sessionPath, await readSessionCwd(sessionPath));
 		},
 	};
+}
+
+export interface DeleteSessionsInDirectoryOptions {
+	/** 会话文件所在目录；`listFiles` 缺省时读它下面的 `.jsonl` 文件。 */
+	readonly dir: string;
+	readonly commands: DesktopSessionCommands;
+	/** 单个会话删不掉（如正被别的窗口打开）时回调，整批继续删其余会话。 */
+	readonly onError?: (sessionPath: string, error: unknown) => void;
+	readonly listFiles?: (dir: string) => Promise<readonly string[]>;
+}
+
+/**
+ * 清空一个会话目录：逐个走 {@link DesktopSessionCommands.delete}，连带回收每个会话的
+ * 对话子目录与标记；单个会话被拒不中断整批，失败经 `onError` 交回调用方。
+ */
+export async function deleteSessionsInDirectory(options: DeleteSessionsInDirectoryOptions): Promise<void> {
+	const listFiles =
+		options.listFiles ??
+		(async (dir: string) =>
+			(await readdir(dir)).filter((name) => name.endsWith(".jsonl")).map((name) => join(dir, name)));
+	for (const sessionPath of await listFiles(options.dir)) {
+		try {
+			await options.commands.delete(sessionPath);
+		} catch (error) {
+			options.onError?.(sessionPath, error);
+		}
+	}
 }

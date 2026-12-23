@@ -66,6 +66,10 @@ vi.mock("./steps/LanguageAppearanceStep", () => ({
 	LanguageAppearanceStep: () => <div data-testid="language-step" />,
 }));
 
+vi.mock("./steps/ExecutionModeStep", () => ({
+	ExecutionModeStep: () => <div data-testid="execution-mode-step" />,
+}));
+
 vi.mock("./steps/AicentosStep", () => ({
 	AicentosStep: () => <div data-testid="aicentos-step" />,
 }));
@@ -128,6 +132,9 @@ describe("SetupWizard 引导流程", () => {
 		expect(screen.getByTestId("language-step")).toBeTruthy();
 
 		clickText("setupWizard.next");
+		expect(screen.getByTestId("execution-mode-step")).toBeTruthy();
+
+		clickText("setupWizard.next");
 		expect(screen.getByText("login.oauthButton")).toBeTruthy();
 		expect(screen.queryByText("setupWizard.login.signedInTitle")).toBeNull();
 
@@ -152,6 +159,9 @@ describe("SetupWizard 引导流程", () => {
 		expect(screen.queryByTestId("aicentos-step")).toBeNull();
 
 		clickText("setupWizard.back");
+		expect(screen.getByTestId("execution-mode-step")).toBeTruthy();
+
+		clickText("setupWizard.back");
 		expect(screen.getByTestId("language-step")).toBeTruthy();
 	});
 
@@ -164,6 +174,9 @@ describe("SetupWizard 引导流程", () => {
 		});
 		// 在语言外观步变为已登录不应跳步
 		expect(screen.getByTestId("language-step")).toBeTruthy();
+
+		clickText("setupWizard.next");
+		expect(screen.getByTestId("execution-mode-step")).toBeTruthy();
 
 		clickText("setupWizard.next");
 		expect(screen.getByText("setupWizard.login.signedInTitle")).toBeTruthy();
@@ -186,6 +199,9 @@ describe("SetupWizard 引导流程", () => {
 	it("未登录时可从登录步继续到 Aicentos 导入步，跳过会关闭并标记完成", () => {
 		renderWizard();
 		clickText("setupWizard.next");
+		expect(screen.getByTestId("execution-mode-step")).toBeTruthy();
+
+		clickText("setupWizard.next");
 		expect(screen.getByText("login.oauthButton")).toBeTruthy();
 
 		clickText("setupWizard.next");
@@ -204,6 +220,10 @@ describe("SetupWizard 引导流程", () => {
 
 		expect(screen.getByTestId("language-step")).toBeTruthy();
 		clickText("setupWizard.next");
+		expect(screen.getByTestId("execution-mode-step")).toBeTruthy();
+
+		clickText("setupWizard.next");
 		expect(screen.getByTestId("aicentos-step")).toBeTruthy();
+		expect(screen.queryByText("login.oauthButton")).toBeNull();
 	});
 });

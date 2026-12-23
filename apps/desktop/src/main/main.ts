@@ -33,7 +33,7 @@ import { parseHelpCliCommand, runHelpCliCommand } from "./cli/help-command.js";
 import { parseOcrCliCommand, runOcrCliCommand } from "./cli/ocr-command.js";
 import { parsePdfCliCommand, runPdfCliCommand } from "./cli/pdf-command.js";
 import type { CloudMainHandle } from "./cloud/index.js";
-import { prewarmConversationOwnership } from "./conversations/desktop-conversation-service.js";
+import { prewarmLegacyAgentDataRetirement } from "./conversations/desktop-conversation-service.js";
 import { startLocalCrashReporter } from "./crash-dumps.js";
 import { ensureCentfoxCommandShim, ensureDevCentfoxCliShim, ensureDevCliShim } from "./dev-cli-shim.js";
 import {
@@ -1067,11 +1067,10 @@ if (!gotSingleLock) {
 					mainLog.warn("app monitor background initialization failed", error);
 				});
 
-				// 会话归属回填是侧栏任何一次列表的前置条件，而它把整个团队会话目录扫一遍。
-				// 拖到用户点开项目才算，这 57–71 秒（真实日志实测）就全落在第一个列表里；
-				// 放到首帧之后立即开跑，与用户读首屏的时间重叠。失败时记忆化会被清掉，下次列表重试。
-				void prewarmConversationOwnership().catch((error: unknown) => {
-					mainLog.warn("conversation ownership prewarm failed", error);
+				// 旧 Agent Team 数据退役是侧栏任何一次列表的前置条件；拖到用户点开项目才算，
+				// 耗时就全落在第一个列表里。放到首帧之后立即开跑，与用户读首屏的时间重叠。
+				void prewarmLegacyAgentDataRetirement().catch((error: unknown) => {
+					mainLog.warn("legacy agent data retirement prewarm failed", error);
 				});
 
 				const deferredStartupTimer = setTimeout(() => {

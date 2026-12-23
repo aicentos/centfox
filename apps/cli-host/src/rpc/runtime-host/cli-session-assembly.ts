@@ -220,6 +220,8 @@ export async function createCliSessionAssembly(options: CliSessionAssemblyOption
 			...(parsed.model ? { model: options.initialModel, thinkingLevel: options.initialThinkingLevel } : {}),
 			memoryMode: parsed.memoryMode || parsed.memoryFile !== undefined,
 			memoryFile: parsed.memoryFile,
+			// --all-tools 关闭按需加载、全量下发工具（ADR-0237 第 6 条）；缺省保持渐进披露。
+			...(parsed.allTools ? { deferredTools: false } : {}),
 		};
 		const runtimeHost = new RuntimeHost({
 			sessionBackend: runtime.runtimeHostBackend,

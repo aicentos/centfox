@@ -1,5 +1,6 @@
-import { activeSessionAtom, projectsAtom, runningSessionPathsAtom, sessionsMapAtom } from "@shared/store/atoms";
-import { waitingSessionPathsAtom } from "@shared/store/session-waiting-atoms";
+import { activeSessionAtom, projectsAtom, sessionsMapAtom } from "@shared/store/atoms";
+import { pendingInteractionPathsAtom } from "@shared/store/pending-interactions-atoms";
+import { busySessionPathsAtom } from "@shared/store/running-sessions-atoms";
 import { MAIN_SPACE, type SpaceState, spacesAtom } from "@shared/store/spaces";
 import { atom } from "jotai";
 
@@ -33,8 +34,11 @@ let cachedProjectSpaces: CachedProjectSpaces | undefined;
  * 项目要先解析成 cwd，因为团队会话与默认对话区都不带项目键。
  */
 export const spaceActivityAtom = atom<ReadonlyMap<string, SpaceActivity>>((get) => {
-	const runningPaths = get(runningSessionPathsAtom);
-	const waitingPaths = get(waitingSessionPathsAtom);
+	const runningPaths = get(busySessionPathsAtom);
+	// 等待状态以主进程广播的路径级真值为准（含沙箱授权），不只看活动会话的待办。
+	const waitingPaths = new Set(
+		[...get(pendingInteractionPathsAtom)].filter(([, count]) => count > 0).map(([path]) => path),
+	);
 	// 没有会话在跑 / 在等时直接返回共享空表：不读空间、项目、会话列表，切换工作空间时也就
 	// 不会因为 selected 改变而重新扫描全部会话。
 	if (runningPaths.size === 0 && waitingPaths.size === 0) return EMPTY;
@@ -72,6 +76,10 @@ export const spaceActivityAtom = atom<ReadonlyMap<string, SpaceActivity>>((get) 
 				project.cwd,
 				Object.hasOwn(spaces.projects, project.cwd) ? spaces.projects[project.cwd]! : MAIN_SPACE,
 			);
+		}
+		// 项目列表还没加载时，归属表本身也能完成归因。
+		for (const [cwd, spaceId] of Object.entries(spaces.projects)) {
+			if (!next.has(cwd)) next.set(cwd, spaceId);
 		}
 		cachedProjectSpaces = { projects, memberships: spaces.projects, spaceByCwd: next };
 		spaceByCwd = next;

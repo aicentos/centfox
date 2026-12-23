@@ -153,6 +153,27 @@ export class DesktopConversationService {
 		return this.runtime.subscribe(sessionId, handler);
 	}
 
+	/**
+	 * 指定 sessionPath 即恢复已有会话：文件已不在时在引导运行时之前拦下。
+	 * 为一个不存在的会话起 MCP 与 agent 实例要十几秒，用户只会看到长时间空白，
+	 * 最后收到一句看不懂的存储层错误。
+	 */
+	private async assertSessionFileExists(absolutePath: string): Promise<void> {
+		try {
+			const file = await stat(absolutePath);
+			if (!file.isFile()) {
+				throw new DesktopConversationError("SESSION_NOT_FOUND", "Session path is not a file.", {
+					sessionPath: absolutePath,
+				});
+			}
+		} catch (error) {
+			if (error instanceof DesktopConversationError) throw error;
+			throw new DesktopConversationError("SESSION_NOT_FOUND", "Session file does not exist.", {
+				sessionPath: absolutePath,
+			});
+		}
+	}
+
 	async createSession(
 		config: DesktopCodingAgentSessionConfig | undefined,
 		kind: DesktopSessionKind,
@@ -162,7 +183,10 @@ export class DesktopConversationService {
 		const trace = new DesktopSessionCreationTrace(log, traceContext?.interactionId);
 		try {
 			// 迁移会把团队会话搬进对话区，指定路径的会话要等它搬完再开。
-			if (config?.sessionPath && isAbsolute(config.sessionPath)) await this.whenReady();
+			if (config?.sessionPath && isAbsolute(config.sessionPath)) {
+				await this.whenReady();
+				await this.assertSessionFileExists(resolve(config.sessionPath));
+			}
 			// 远程项目没有沙箱可言，先把模式定下来：否则默认开着沙箱的用户会在这里被
 			// 「本机沙箱不可用」挡住，或者带着一套不存在的沙箱工具集进入会话。
 			const executionMode = resolveProjectExecutionMode(config?.cwd, config?.executionMode);
@@ -257,19 +281,7 @@ export class DesktopConversationService {
 		}
 		const absolutePath = resolve(sessionPath);
 		await this.whenReady();
-		try {
-			const file = await stat(absolutePath);
-			if (!file.isFile()) {
-				throw new DesktopConversationError("SESSION_NOT_FOUND", "Session path is not a file.", {
-					sessionPath: absolutePath,
-				});
-			}
-		} catch (error) {
-			if (error instanceof DesktopConversationError) throw error;
-			throw new DesktopConversationError("SESSION_NOT_FOUND", "Session file does not exist.", {
-				sessionPath: absolutePath,
-			});
-		}
+		await this.assertSessionFileExists(absolutePath);
 		const access = await this.runtime.resolveSessionAccess(absolutePath);
 		if (!access) {
 			throw new DesktopConversationError("INVALID_SESSION_PATH", "Session path is not owned by this runtime.", {
@@ -636,13 +648,13 @@ export class DesktopConversationService {
 let sharedService: DesktopConversationService | undefined;
 
 /**
- * 会话归属目录（团队会话回填）是发布任何会话列表的前置条件，且整目录只扫一次、进程内记忆化。
+ * 旧 Agent Team 数据退役（ADR-0231）是发布任何会话列表的前置条件，且进程内只跑一次、记忆化。
  *
- * 它的耗时如果留到用户点开项目 / 会话时才算，会整块落在第一个列表的 `precheck` 里：本机真实
- * 日志里这一段出现过 57s 与 71s。启动首帧之后立即开跑，耗时就与用户读首屏的时间重叠。
+ * 它的耗时如果留到用户点开项目 / 会话时才算，会整块落在第一个列表里；启动首帧之后立即开跑，
+ * 耗时就与用户读首屏的时间重叠。
  */
-export function prewarmConversationOwnership(): Promise<void> {
-	return ensureLegacyAgentTeamOwnershipCatalog();
+export function prewarmLegacyAgentDataRetirement(): Promise<void> {
+	return whenLegacyAgentDataRetired();
 }
 
 export function getDesktopConversationService(): DesktopConversationService {

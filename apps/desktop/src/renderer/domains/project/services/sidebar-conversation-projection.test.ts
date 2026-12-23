@@ -25,18 +25,13 @@ describe("projectSidebarConversations", () => {
 	});
 
 	it("reuses the projected list for unchanged source arrays", () => {
-		const ordinaryList = [ordinary];
-		const teamList = [team()];
-		const first = projectSidebarConversations(ordinaryList, teamList, { kind: "default" });
-		const second = projectSidebarConversations(ordinaryList, teamList, { kind: "default" });
-		const changed = projectSidebarConversations(
-			[...ordinaryList, { ...ordinary, id: "next", path: "C:/sessions/next.jsonl" }],
-			teamList,
-			{ kind: "default" },
-		);
+		const ordinaryList = [session("a", 1)];
+		const first = projectSidebarConversations(ordinaryList);
+		const second = projectSidebarConversations(ordinaryList);
+		const changed = projectSidebarConversations([...ordinaryList, session("next", 2)]);
 
 		expect(second).toBe(first);
 		expect(changed).not.toBe(first);
-		expect(changed).toHaveLength(3);
+		expect(changed).toHaveLength(2);
 	});
 });

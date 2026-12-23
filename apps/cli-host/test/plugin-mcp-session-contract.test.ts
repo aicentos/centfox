@@ -34,6 +34,7 @@ describe("Session-local Plugin MCP contract", { timeout: INTEGRATION_TEST_TIMEOU
 		const conversationDir = await temporaryDirectory("runtime-plugin-mcp-");
 		const clients = new FakeClientFactory();
 		const modelMcpTools: string[][] = [];
+		const systemPrompts: Array<string | undefined> = [];
 		const composition = await createCodingAgentRuntimeComposition({
 			conversationDir,
 			modelRegistry: modelRegistry(),
@@ -45,6 +46,7 @@ describe("Session-local Plugin MCP contract", { timeout: INTEGRATION_TEST_TIMEOU
 				modelMcpTools.push(
 					(context.tools ?? []).map(({ name }) => name).filter((name) => name.startsWith("mcp_plugin-")),
 				);
+				systemPrompts.push(context.systemPrompt);
 				return new RecordedAssistantStream(assistantText("done"));
 			},
 		});
@@ -62,7 +64,14 @@ describe("Session-local Plugin MCP contract", { timeout: INTEGRATION_TEST_TIMEOU
 
 		await first.prompt({ text: "first" });
 		await second.prompt({ text: "second" });
-		expect(modelMcpTools).toEqual([["mcp_plugin-alpha-docs_lookup"], ["mcp_plugin-beta-docs_lookup"]]);
+		// Progressive disclosure is the default: plugin MCP tools sit in each
+		// session's deferred index, not in the model tool list, and never leak
+		// into the other session's index.
+		expect(modelMcpTools).toEqual([[], []]);
+		expect(systemPrompts[0]).toContain("mcp_plugin-alpha-docs_lookup");
+		expect(systemPrompts[0]).not.toContain("mcp_plugin-beta-docs_lookup");
+		expect(systemPrompts[1]).toContain("mcp_plugin-beta-docs_lookup");
+		expect(systemPrompts[1]).not.toContain("mcp_plugin-alpha-docs_lookup");
 
 		await first.invokeExtension(CODING_AGENT_PLUGIN_CONFIGURATION_APPLY, {
 			agentPlugins: pluginConfiguration("gamma"),
@@ -70,7 +79,11 @@ describe("Session-local Plugin MCP contract", { timeout: INTEGRATION_TEST_TIMEOU
 		await first.prompt({ text: "first replaced" });
 		await second.prompt({ text: "second unchanged" });
 
-		expect(modelMcpTools.slice(2)).toEqual([["mcp_plugin-gamma-docs_lookup"], ["mcp_plugin-beta-docs_lookup"]]);
+		expect(modelMcpTools.slice(2)).toEqual([[], []]);
+		expect(systemPrompts[2]).toContain("mcp_plugin-gamma-docs_lookup");
+		expect(systemPrompts[2]).not.toContain("mcp_plugin-alpha-docs_lookup");
+		expect(systemPrompts[3]).toContain("mcp_plugin-beta-docs_lookup");
+		expect(systemPrompts[3]).not.toContain("mcp_plugin-gamma-docs_lookup");
 		expect(clients.first("plugin-alpha-docs").closeCalls).toBe(1);
 		expect(clients.first("plugin-beta-docs").closeCalls).toBe(0);
 
@@ -81,10 +94,11 @@ describe("Session-local Plugin MCP contract", { timeout: INTEGRATION_TEST_TIMEOU
 		expect(clients.first("plugin-beta-docs").closeCalls).toBe(1);
 	});
 
-	it("includes session plugin tools in progressive disclosure and removes the search surface", async () => {
+	it("includes session plugin tools in progressive disclosure and removes them on replacement", async () => {
 		const conversationDir = await temporaryDirectory("runtime-plugin-mcp-deferred-");
 		const clients = new FakeClientFactory(16);
 		const modelMcpTools: string[][] = [];
+		const systemPrompts: Array<string | undefined> = [];
 		const composition = await createCodingAgentRuntimeComposition({
 			conversationDir,
 			modelRegistry: modelRegistry(),
@@ -98,6 +112,7 @@ describe("Session-local Plugin MCP contract", { timeout: INTEGRATION_TEST_TIMEOU
 						.map(({ name }) => name)
 						.filter((name) => name === "tool_search" || name.startsWith("mcp_plugin-")),
 				);
+				systemPrompts.push(context.systemPrompt);
 				return new RecordedAssistantStream(assistantText("done"));
 			},
 		});
@@ -109,12 +124,17 @@ describe("Session-local Plugin MCP contract", { timeout: INTEGRATION_TEST_TIMEOU
 
 		await session.prompt({ text: "discover" });
 		expect(modelMcpTools[0]).toEqual(["tool_search"]);
+		expect(systemPrompts[0]).toContain("## MCP plugin-many-docs (16 tools)");
+		expect(systemPrompts[0]).toContain("mcp_plugin-many-docs_lookup_15");
 
 		await session.invokeExtension(CODING_AGENT_PLUGIN_CONFIGURATION_APPLY, {
 			agentPlugins: undefined,
 		});
 		await session.prompt({ text: "removed" });
-		expect(modelMcpTools[1]).toEqual([]);
+		// The plugin tools leave the index; tool_search stays for built-in
+		// deferred tools, so the search surface itself is not removed.
+		expect(modelMcpTools[1]).toEqual(["tool_search"]);
+		expect(systemPrompts[1]).not.toContain("mcp_plugin-many-docs");
 		await session.dispose();
 	});
 
@@ -123,7 +143,9 @@ describe("Session-local Plugin MCP contract", { timeout: INTEGRATION_TEST_TIMEOU
 		const clients = new FakeClientFactory();
 		const createPluginMcpRuntime = vi.fn(() => createTestPluginMcpRuntime(clients));
 		const rootMcpTools: string[][] = [];
+		const rootSystemPrompts: Array<string | undefined> = [];
 		const childMcpTools: string[][] = [];
+		const childSystemPrompts: Array<string | undefined> = [];
 		let rootCalls = 0;
 		const composition = await createCodingAgentRuntimeComposition({
 			conversationDir,
@@ -132,13 +154,19 @@ describe("Session-local Plugin MCP contract", { timeout: INTEGRATION_TEST_TIMEOU
 			initialModel: MODEL,
 			initialThinkingLevel: "off",
 			createPluginMcpRuntime,
-			streamFn: (_model, context) => {
+			streamFn: (_model, context, options) => {
 				const toolNames = (context.tools ?? []).map(({ name }) => name);
-				const mcpTools = toolNames.filter((name) => name.startsWith("mcp_plugin-"));
-				if (toolNames.includes("spawn_agent")) {
+				const mcpTools = toolNames.filter((name) => name === "tool_search" || name.startsWith("mcp_plugin-"));
+				// Root is progressive: spawn_agent itself is deferred, so identify
+				// the root by session and load spawn_agent before spawning.
+				if (options?.sessionId === "plugin-mcp-subagent") {
 					rootMcpTools.push(mcpTools);
-					if (rootCalls === 0) {
-						rootCalls += 1;
+					rootSystemPrompts.push(context.systemPrompt);
+					rootCalls += 1;
+					if (rootCalls === 1) {
+						return new RecordedAssistantStream(assistantToolCall("tool_search", { query: "select:spawn_agent" }));
+					}
+					if (rootCalls === 2) {
 						return new RecordedAssistantStream(
 							assistantToolCall("spawn_agent", {
 								description: "Inspect inherited MCP tools",
@@ -151,8 +179,18 @@ describe("Session-local Plugin MCP contract", { timeout: INTEGRATION_TEST_TIMEOU
 					return new RecordedAssistantStream(assistantText("root done"));
 				}
 				childMcpTools.push(mcpTools);
+				childSystemPrompts.push(context.systemPrompt);
+				// The child is progressive too: load the projected plugin tool,
+				// then call it through call_tool on the parent's binding.
 				if (childMcpTools.length === 1) {
-					return new RecordedAssistantStream(assistantToolCall("mcp_plugin-child-docs_lookup", {}));
+					return new RecordedAssistantStream(
+						assistantToolCall("tool_search", { query: "select:mcp_plugin-child-docs_lookup" }),
+					);
+				}
+				if (childMcpTools.length === 2) {
+					return new RecordedAssistantStream(
+						assistantToolCall("call_tool", { name: "mcp_plugin-child-docs_lookup", arguments: {} }),
+					);
 				}
 				return new RecordedAssistantStream(assistantText("child done"));
 			},
@@ -165,15 +203,21 @@ describe("Session-local Plugin MCP contract", { timeout: INTEGRATION_TEST_TIMEOU
 		});
 
 		await session.prompt({ text: "delegate MCP inspection" });
-		await vi.waitFor(() => {
-			expect(childMcpTools.length).toBeGreaterThanOrEqual(2);
-			expect(clients.first("plugin-child-docs").callToolCalls).toBe(1);
-		});
+		await vi.waitFor(
+			() => {
+				expect(childMcpTools.length).toBeGreaterThanOrEqual(3);
+				expect(clients.first("plugin-child-docs").callToolCalls).toBe(1);
+			},
+			{ timeout: 10_000, interval: 50 },
+		);
 
-		// 零硬闸后（修订版规则）：root 会话自己声明的 plugin MCP 工具对 root 模型同样可见；
-		// 旧断言 [] 锁定的是当年「server agent_mode 与会话模式不匹配即排除」的硬闸行为。
-		expect(rootMcpTools[0]).toEqual(["mcp_plugin-child-docs_lookup"]);
-		expect(childMcpTools[0]).toEqual(["mcp_plugin-child-docs_lookup"]);
+		// 零硬闸后（修订版规则）：root 会话自己声明的 plugin MCP 工具对 root 模型同样可见，
+		// 现在以 deferred 索引形式出现（模型工具列表里只有 tool_search）；
+		// 子会话的索引里同样有它，加载后经父会话绑定执行。
+		expect(rootMcpTools[0]).toEqual(["tool_search"]);
+		expect(rootSystemPrompts[0]).toContain("mcp_plugin-child-docs_lookup");
+		expect(childMcpTools[0]).toEqual(["tool_search"]);
+		expect(childSystemPrompts[0]).toContain("mcp_plugin-child-docs_lookup");
 		expect(clients.first("plugin-child-docs").callToolCalls).toBe(1);
 		expect(createPluginMcpRuntime).toHaveBeenCalledOnce();
 		expect(clients.clients).toHaveLength(1);

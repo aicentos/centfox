@@ -73,6 +73,13 @@ function installHost(): void {
 				getLedger: async () => ({}),
 				listLocalPresentations: async () => ({}),
 				getOpenMcpSetupStatus: async () => ({}),
+				listOfficialPlugins: async () => ({
+					name: "centfox-plugins",
+					updatedAt: null,
+					fetchedFrom: null,
+					stale: false,
+					plugins: [],
+				}),
 				listOpenMarketplaces: async () => emptyCatalog,
 				refreshOpenMarketplaces: async () => emptyCatalog,
 				onOpenMarketplacesUpdated: () => () => undefined,

@@ -9,8 +9,9 @@ export interface SessionInputDraftLike {
 	attachedImages?: readonly unknown[];
 }
 
-export function newSessionInputDraftKey(cwd: string): string {
-	return `new:${cwd}`;
+export function newSessionInputDraftKey(cwd: string, spaceId?: string): string {
+	// 主空间沿用旧 key，升级后草稿不丢；自定义空间各自隔离，切换空间不串草稿。
+	return spaceId && spaceId !== "main" ? `new:${cwd}#space:${spaceId}` : `new:${cwd}`;
 }
 
 export function isSessionInputDraftEmpty(draft: SessionInputDraftLike): boolean {

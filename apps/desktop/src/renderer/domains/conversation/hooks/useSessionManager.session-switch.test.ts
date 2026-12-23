@@ -721,7 +721,7 @@ it(
 		const targets: unknown[] = [];
 		mocks.navigate.mockImplementation(async (target: unknown) => {
 			targets.push(target);
-			if ((target as { to?: string }).to === "/new-session/$cwd") await landing.promise;
+			if ((target as { to?: string }).to === "/new-session") await landing.promise;
 			return undefined;
 		});
 
@@ -738,7 +738,7 @@ it(
 			await manager?.openSession(cwd, secondSessionPath, undefined, { interactionId: "open-removed-worktree" });
 		});
 
-		expect(targets.at(-1)).toEqual({ to: "/new-session/$cwd", params: { cwd: encodeURIComponent(cwd) } });
+		expect(targets.at(-1)).toEqual({ to: "/new-session", search: { cwd: encodeURIComponent(cwd) } });
 		// 根路由守卫只在没有「正在打开」时才把「/」带去「对话」；跳转落地前必须还挂着。
 		expect(store.get(pendingSessionOpenAtom)?.sessionPath).toBe(secondSessionPath);
 		expect(store.get(removedWorktreeSessionAtom)).toBeNull();

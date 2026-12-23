@@ -1,4 +1,6 @@
 import { useBatchTasks } from "@domains/batch-tasks/hooks/useBatchTasks";
+import { newSessionTarget } from "@shared/app-shell/new-session-route";
+import { i18n } from "@shared/i18n";
 import { pathBasename } from "@shared/lib/utils";
 import type { SessionInfo } from "@shared/store/atoms";
 import {
@@ -14,6 +16,7 @@ import {
 	pendingSessionOpenAtom,
 } from "@shared/store/atoms";
 import { forgetRemovedSessionReferences } from "@shared/store/session-reference-cleanup";
+import { sidebarSessionGroupingAtom } from "@shared/store/sidebar-session-view-atoms";
 import { MAIN_SPACE, spacesAtom } from "@shared/store/spaces";
 import { showToast } from "@shared/store/toast-atoms";
 import { assignmentKey, groupOf, workspaceStateAtom } from "@shared/workspace/workspace-atoms";
@@ -31,6 +34,7 @@ import {
 	type SidebarConversationInfo,
 	sessionsInSelectedSpace,
 } from "../../../../services/sidebar-conversation-projection";
+import { flattenSidebarConversations } from "../../../../services/sidebar-flat-conversations";
 import { resolveSidebarSelectionState } from "./sidebar-selection-state";
 import type { ArchivedSidebarSessionEntry, BatchProjectEntry, ProjectsPanelModel, ProjectsPanelProps } from "./types";
 import { useSidebarSelectionIntent } from "./useSidebarSelectionIntent";
@@ -389,7 +393,7 @@ export function useProjectsPanelModel({
 			// 默认对话目录由所有工作空间共用：不算清当前空间的会话，就会把别的空间的会话一起删掉。
 			// 先过侧栏投影：它才是「一个会话行算哪种会话」的唯一来源，这里不再另写一套键规则。
 			const allSessions = sessionsInSelectedSpace(
-				projectSidebarConversations(sessionsMap.get(cwd) ?? EMPTY_SESSIONS, [], { kind: "default" }),
+				projectSidebarConversations(sessionsMap.get(cwd) ?? EMPTY_SESSIONS),
 				spacesState,
 			);
 			setConfirm({
@@ -515,11 +519,8 @@ export function useProjectsPanelModel({
 		? (sessionsMap.get(defaultSessionsCwd) ?? EMPTY_SESSIONS)
 		: EMPTY_SESSIONS;
 	const allDefaultSessions = useMemo(
-		() =>
-			projectSidebarConversations(ordinaryDefaultSessions).filter(
-				(session) => spaceOf(spaces, { kind: "conversation", key: session.path }) === spaces.selected,
-			),
-		[ordinaryDefaultSessions],
+		() => sessionsInSelectedSpace(projectSidebarConversations(ordinaryDefaultSessions), spacesState),
+		[ordinaryDefaultSessions, spacesState],
 	);
 	const defaultSessions = useMemo(
 		() =>
@@ -530,11 +531,11 @@ export function useProjectsPanelModel({
 	);
 	const allProjectSidebarSessions = useMemo(() => {
 		const result = new Map<string, SidebarConversationInfo[]>();
-		for (const project of userProjects) {
+		for (const project of filteredProjects) {
 			result.set(project.cwd, projectSidebarConversations(sessionsMap.get(project.cwd) ?? EMPTY_SESSIONS));
 		}
 		return result;
-	}, [sessionsMap]);
+	}, [sessionsMap, filteredProjects]);
 	const projectSidebarSessions = useMemo(() => {
 		if (archivedSessionPaths.size === 0) return allProjectSidebarSessions;
 		const result = new Map<string, SidebarConversationInfo[]>();
@@ -613,14 +614,30 @@ export function useProjectsPanelModel({
 			void loadSessions(cwd);
 		}
 	}, [archivedSessionPaths, loadSessions, sessionsMap, filteredProjects]);
-	const _flatConversations = useFlatSidebarConversations({
-		enabled: sessionGrouping === "flat" && defaultConversationSource === "conversation",
-		defaultSessions,
-		projects: visibleUserProjects,
-		projectSessions: projectSidebarSessions,
-		sessionsMap,
-		loadSessions,
-	});
+	const grouping = useAtomValue(sidebarSessionGroupingAtom);
+	const flatEnabled = grouping === "flat" && defaultConversationSource === "conversation";
+	// 平铺要跨项目合并：未展开过的项目会话还没加载，进平铺时补读一次。
+	useEffect(() => {
+		if (!flatEnabled) return;
+		for (const project of filteredProjects) {
+			if (!sessionsMap.has(project.cwd)) void loadSessions(project.cwd);
+		}
+	}, [flatEnabled, filteredProjects, sessionsMap, loadSessions]);
+	const flatConversations = useMemo(
+		() =>
+			flatEnabled
+				? flattenSidebarConversations(
+						defaultSessions,
+						filteredProjects.map((project) => ({
+							project,
+							sessions: projectSidebarSessions.get(project.cwd) ?? [],
+						})),
+					)
+				: undefined,
+		[flatEnabled, defaultSessions, filteredProjects, projectSidebarSessions],
+	);
+	const flatSessions = flatConversations?.sessions ?? defaultSessions;
+	const defaultProjectOrigins = flatConversations?.projectOrigins;
 	const defaultSessionsLoaded = Boolean(defaultSessionsCwd && sessionsMap.has(defaultSessionsCwd));
 
 	return {

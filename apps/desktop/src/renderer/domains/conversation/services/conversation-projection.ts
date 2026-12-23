@@ -1,3 +1,4 @@
+import type { AssistantMessage } from "@centfox/ai";
 import {
 	type ConversationMessageEventState,
 	createConversationAgentMessage,
@@ -5,6 +6,41 @@ import {
 } from "@shared/conversation";
 import type { ChatConversationItem } from "@shared/store/atoms";
 import { withToolCallEnded, withToolCallPhase, withToolCallStarted } from "./chat-service";
+
+/** Tool result as carried by execution observations; rendered through the shared extractors. */
+export interface RuntimeToolResult {
+	readonly content: readonly { readonly type: string; readonly text?: string }[];
+	readonly details?: unknown;
+}
+
+export type ConversationToolExecutionEvent = {
+	readonly conversationId: string;
+	readonly messageId: string;
+	readonly turnId: string;
+	readonly sequence: number;
+	readonly timestamp: number;
+	readonly author: { readonly id: string };
+	readonly event:
+		| {
+				readonly type: "start";
+				readonly toolCallId: string;
+				readonly toolName: string;
+				readonly args: unknown;
+				readonly startedAt?: number;
+		  }
+		| { readonly type: "phase"; readonly toolCallId: string; readonly label: string; readonly atMs: number }
+		| {
+				readonly type: "end";
+				readonly toolCallId: string;
+				readonly toolName: string;
+				readonly result: RuntimeToolResult;
+				readonly isError: boolean;
+				readonly startedAt: number;
+				readonly durationMs: number;
+				readonly phases: readonly { readonly label: string; readonly atMs: number }[];
+		  }
+		| { readonly type: "update"; readonly toolCallId: string };
+};
 
 export interface ConversationToolExecutionProjection {
 	readonly messageId: string;

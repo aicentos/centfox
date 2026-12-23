@@ -34,8 +34,6 @@ export type {
 export { LaunchTipsDialogView } from "./LaunchTipsDialogView";
 export type {
 	MagpieHandoverDialogViewLabels,
-	MagpieHandoverDialogViewLabels,
-	MagpieHandoverDialogViewProps,
 	MagpieHandoverDialogViewProps,
 } from "./MagpieHandoverDialogView";
 export { MagpieHandoverDialogView } from "./MagpieHandoverDialogView";

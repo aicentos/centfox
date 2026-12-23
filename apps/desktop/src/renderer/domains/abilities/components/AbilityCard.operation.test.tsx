@@ -33,6 +33,7 @@ function cardActions(): AbilityCardActions {
 		configure: vi.fn(),
 		edit: vi.fn(),
 		revokeAuthorization: vi.fn(),
+		makeSwarmSkill: vi.fn(),
 	};
 }
 
@@ -151,8 +152,11 @@ describe("AbilityCard operation feedback", () => {
 
 describe("AbilityCard swarm skill entry", () => {
 	function openMore(item: SkillAbility, converted: string[] = []): void {
-		const withSwarm = { ...model, makeSwarmSkill: (target: AbilityItem) => converted.push(target.slug) } as AbilitiesModel;
-		render(<AbilityCard item={item} model={withSwarm} />);
+		const withSwarm: AbilityCardActions = {
+			...cardActions(),
+			makeSwarmSkill: (target: AbilityItem) => converted.push(target.slug),
+		};
+		render(<AbilityCard item={item} actions={withSwarm} />);
 		fireEvent.keyDown(screen.getByRole("button", { name: "actions.more" }), { key: "Enter" });
 	}
 

@@ -70,8 +70,7 @@ export function useSessionContextMenuModel(
 		onClose();
 	}, [onClose, pinned, session.path, setSessionPinned]);
 	const handleToggleArchive = useCallback(() => {
-		const title =
-			"kind" in session && session.kind === "agent-team" ? session.sessionTitle : sessionDisplayLabel(session);
+		const title = sessionDisplayLabel(session);
 		setSessionArchived({ path: session.path, archived: !archived, title });
 		onClose();
 	}, [archived, onClose, session, setSessionArchived]);

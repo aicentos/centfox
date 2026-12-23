@@ -2,7 +2,7 @@
 import { runningSessionPathsAtom, sessionContextMenuAtom } from "@shared/store/atoms";
 import { createStore, Provider } from "jotai";
 import type { PropsWithChildren } from "react";
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
 	type SidebarConversationInfo,
@@ -24,20 +24,16 @@ const ordinarySession: SidebarConversationInfo = {
 	modifiedAt: 2,
 };
 
-const teamSession: SidebarConversationInfo = {
-	kind: "agent-team",
-	id: "team-session",
-	path: "C:/sessions/team.jsonl",
-	cwd: "C:/team-workspaces/team-session",
-	firstMessage: "Team task",
+const otherSession: SidebarConversationInfo = {
+	kind: "conversation",
+	id: "other-session",
+	path: "C:/sessions/other.jsonl",
+	cwd: "C:/project",
+	firstMessage: "Other task",
 	modifiedAt: 3,
-	teamId: "team",
-	teamSessionId: "team-session",
-	memberAvatarUrls: [],
-	sessionTitle: "Team task",
 };
 
-const sessions = [ordinarySession, teamSession];
+const sessions = [ordinarySession, otherSession];
 const noop = (): void => {};
 const wrapper = ({ children }: PropsWithChildren): JSX.Element => <Provider>{children}</Provider>;
 
@@ -48,12 +44,11 @@ function runningWrapper(path: string): ({ children }: PropsWithChildren) => JSX.
 }
 
 describe("sidebar conversation selection", () => {
-	it("selects only the Team conversation in the default conversation list when an ordinary path is stale", () => {
+	it("selects only the active conversation in the default conversation list", () => {
 		const { result } = renderHook(
 			() =>
 				useDefaultSessionListModel({
-					activeSessionPath: ordinarySession.path,
-					activeTeamSessionId: teamSession.teamSessionId,
+					activeSessionPath: otherSession.path,
 					cwd: ordinarySession.cwd,
 					filter: "conversation",
 					onRenameSession: noop,
@@ -64,16 +59,15 @@ describe("sidebar conversation selection", () => {
 		);
 
 		expect(result.current.sessions.filter((session) => session.active).map((session) => session.key)).toEqual([
-			"agent-team:team-session",
+			"conversation:C:/sessions/other.jsonl",
 		]);
 	});
 
-	it("selects only the Team conversation inside a project when an ordinary path is stale", () => {
+	it("selects only the active conversation inside a project", () => {
 		const { result } = renderHook(
 			() =>
 				useProjectGroupModel({
-					activeSessionPath: ordinarySession.path,
-					activeTeamSessionId: teamSession.teamSessionId,
+					activeSessionPath: otherSession.path,
 					isExpanded: true,
 					onCollapse: noop,
 					onExpand: noop,
@@ -88,29 +82,27 @@ describe("sidebar conversation selection", () => {
 		);
 
 		expect(result.current.sessionViews.filter((session) => session.active).map((session) => session.key)).toEqual([
-			"agent-team:team-session",
+			"conversation:C:/sessions/other.jsonl",
 		]);
 	});
 
-	it("marks Team conversations as running in both sidebar placements", () => {
+	it("marks running conversations in both sidebar placements", () => {
 		const defaultList = renderHook(
 			() =>
 				useDefaultSessionListModel({
 					activeSessionPath: "",
-					activeTeamSessionId: "",
 					cwd: ordinarySession.cwd,
 					filter: "conversation",
 					onRenameSession: noop,
 					onSelectSession: noop,
-					sessions: [teamSession],
+					sessions: [otherSession],
 				}),
-			{ wrapper: runningWrapper(teamSession.path) },
+			{ wrapper: runningWrapper(otherSession.path) },
 		);
 		const projectList = renderHook(
 			() =>
 				useProjectGroupModel({
 					activeSessionPath: "",
-					activeTeamSessionId: "",
 					isExpanded: true,
 					onCollapse: noop,
 					onExpand: noop,
@@ -119,56 +111,52 @@ describe("sidebar conversation selection", () => {
 					onRenameSession: noop,
 					onSelectSession: noop,
 					project: { cwd: ordinarySession.cwd, name: "OpenCentfox", sessionCount: 1, type: "normal" },
-					sessions: [teamSession],
+					sessions: [otherSession],
 				}),
-			{ wrapper: runningWrapper(teamSession.path) },
+			{ wrapper: runningWrapper(otherSession.path) },
 		);
 
 		expect(defaultList.result.current.sessions[0]?.running).toBe(true);
 		expect(projectList.result.current.sessionViews[0]?.running).toBe(true);
 	});
 
-	it("opens a mutable Team context menu from the default conversation list", () => {
+	it("opens a mutable context menu from the default conversation list", () => {
 		const store = createStore();
 		const { result } = renderHook(
 			() =>
 				useDefaultSessionListModel({
 					activeSessionPath: "",
-					activeTeamSessionId: "",
 					cwd: ordinarySession.cwd,
 					filter: "conversation",
 					onRenameSession: noop,
 					onSelectSession: noop,
-					sessions: [teamSession],
+					sessions: [otherSession],
 				}),
 			{ wrapper: ({ children }) => <Provider store={store}>{children}</Provider> },
 		);
 		act(() =>
 			result.current.actions.openContextMenu(
 				{ clientX: 24, clientY: 36 } as React.MouseEvent,
-				teamSession,
+				otherSession,
 			),
 		);
 
 		expect(store.get(sessionContextMenuAtom)).toEqual({
 			x: 24,
 			y: 36,
-			session: teamSession,
+			session: otherSession,
 			allowMutations: true,
-			// 下方对话列表里的 Team 会话与普通会话一样可打标签。
 			canTag: true,
-			// 默认「对话」列表里的会话不属于任何项目，可以单独移动到别的工作空间。
 			independent: true,
 		});
 	});
 
-	it("opens the same mutable Team context menu inside a project", () => {
+	it("opens the same mutable context menu inside a project", () => {
 		const store = createStore();
 		const { result } = renderHook(
 			() =>
 				useProjectGroupModel({
 					activeSessionPath: "",
-					activeTeamSessionId: "",
 					isExpanded: true,
 					onCollapse: noop,
 					onExpand: noop,
@@ -177,7 +165,7 @@ describe("sidebar conversation selection", () => {
 					onRenameSession: noop,
 					onSelectSession: noop,
 					project: { cwd: ordinarySession.cwd, name: "OpenCentfox", sessionCount: 1, type: "normal" },
-					sessions: [teamSession],
+					sessions: [otherSession],
 				}),
 			{ wrapper: ({ children }) => <Provider store={store}>{children}</Provider> },
 		);
@@ -186,7 +174,7 @@ describe("sidebar conversation selection", () => {
 		act(() =>
 			result.current.actions.openSessionContextMenu(
 				{ clientX: 48, clientY: 72, preventDefault } as unknown as React.MouseEvent,
-				teamSession,
+				otherSession,
 			),
 		);
 
@@ -194,39 +182,30 @@ describe("sidebar conversation selection", () => {
 		expect(store.get(sessionContextMenuAtom)).toEqual({
 			x: 48,
 			y: 72,
-			session: teamSession,
+			session: otherSession,
 			allowMutations: true,
-			// 项目内的会话行没有承载标签筛选的入口，不给打标。
 			canTag: false,
 			independent: false,
 		});
 	});
 
-	it("renames a Team session through the Team service from either sidebar placement", async () => {
-		const renameSession = vi.fn(async () => ({}) as never);
-		Object.defineProperty(window, "centfox", {
-			configurable: true,
-			value: { agentTeams: { renameSession } },
-		});
+	it("renames a session from the default conversation list", () => {
+		const onRenameSession = vi.fn();
 		const { result } = renderHook(
 			() =>
 				useDefaultSessionListModel({
 					activeSessionPath: "",
-					activeTeamSessionId: "",
 					cwd: ordinarySession.cwd,
 					filter: "conversation",
-					onRenameSession: noop,
+					onRenameSession,
 					onSelectSession: noop,
-					sessions: [teamSession],
+					sessions: [otherSession],
 				}),
 			{ wrapper },
 		);
 
-		act(() => result.current.actions.rename(teamSession, "Renamed team"));
-		await waitFor(() => expect(renameSession).toHaveBeenCalledWith(
-			{ id: teamSession.teamSessionId, coordinationSessionPath: teamSession.path },
-			"Renamed team",
-		));
+		act(() => result.current.actions.rename(otherSession, "Renamed"));
+		expect(onRenameSession).toHaveBeenCalledWith(ordinarySession.cwd, otherSession.path, "Renamed");
 	});
 
 	it("平铺列表里项目会话的选中与重命名按行所属项目的 cwd 路由", () => {
@@ -247,7 +226,6 @@ describe("sidebar conversation selection", () => {
 			() =>
 				useDefaultSessionListModel({
 					activeSessionPath: "",
-					activeTeamSessionId: "",
 					cwd: defaultCwd,
 					filter: "conversation",
 					onRenameSession,

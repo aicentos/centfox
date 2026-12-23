@@ -255,6 +255,13 @@ export type { ShortcutActionRowView, ShortcutsSettingsViewProps } from "./Shortc
 export { ShortcutsSettingsView } from "./ShortcutsSettingsView";
 export type { SpaceEditorDialogViewLabels, SpaceEditorDialogViewProps } from "./SpaceEditorDialogView";
 export { SpaceEditorDialogView } from "./SpaceEditorDialogView";
+export type {
+	SpacesSettingsFeatureView,
+	SpacesSettingsSpaceView,
+	SpacesSettingsViewLabels,
+	SpacesSettingsViewProps,
+} from "./SpacesSettingsView";
+export { SpacesSettingsView } from "./SpacesSettingsView";
 export type { StorageBarSegment } from "./StorageBar";
 export { hatch, StorageBar } from "./StorageBar";
 export type {

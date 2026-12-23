@@ -33,6 +33,8 @@ export interface SkillListProps {
 	/** 置灰：行仍可悬停看说明，但选不中；note 写在标题旁说明原因。 */
 	disabled?: boolean;
 	note?: string;
+	/** 标题行右侧的次要提示（如快捷键）。 */
+	hint?: string;
 }
 
 /**

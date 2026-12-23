@@ -9,6 +9,7 @@ vi.mock("./route-page-loaders", () => {
 		loadAutomationPage: page,
 		loadBatchTasksPage: page,
 		loadChatPage: page,
+		loadContentStudioPage: page,
 		loadKnowledgeBasePage: page,
 		loadNewSessionPage: page,
 		loadPluginWorkspaceViewRoute: page,

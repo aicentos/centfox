@@ -274,13 +274,14 @@ describe("蜂巢模式设置页", () => {
 		const trigger = await screen.findByRole("button", { name: "工蜂默认模型" });
 
 		await user.click(trigger);
-		await user.click(await screen.findByRole("menuitem", { name: /Fast Model/ }));
+		// 模型选择器与输入栏同源：三栏面板里的模型行是 button，不再是 menuitem。
+		await user.click(await screen.findByRole("button", { name: "Fast Model" }));
 		expect(saved.at(-1)).toEqual({ swarm: { workerDefaultModel: "provider/fast" } });
 		await waitFor(() => expect(trigger.textContent).toContain("Fast Model"));
 		expect(screen.queryByText(/已不可用/)).toBeNull();
 
 		await user.click(trigger);
-		await user.click(await screen.findByRole("menuitem", { name: /跟随蜂后/ }));
+		await user.click(await screen.findByRole("button", { name: "跟随蜂后" }));
 		expect(saved.at(-1)).toEqual({ swarm: { workerDefaultModel: null } });
 		await waitFor(() => expect(trigger.textContent).toContain("跟随蜂后"));
 	});

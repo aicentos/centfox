@@ -22,6 +22,10 @@ interface SessionRowViewLike {
 	groupCount?: number;
 	groupExpanded?: boolean;
 	nested?: boolean;
+	/** tooltip 附加行（自动化组名等）；变了要换新引用。 */
+	titleExtra?: string;
+	/** 平铺视图行尾的所属项目名；进出平铺时独立翻转，必须参与比较。 */
+	projectLabel?: string;
 	session: unknown;
 }
 
@@ -50,6 +54,8 @@ export function reuseUnchangedSessionViews<T extends SessionRowViewLike>(cache: 
 			cached.groupCount === view.groupCount &&
 			cached.groupExpanded === view.groupExpanded &&
 			cached.nested === view.nested &&
+			cached.titleExtra === view.titleExtra &&
+			cached.projectLabel === view.projectLabel &&
 			cached.session === view.session
 		) {
 			return cached;

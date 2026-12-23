@@ -348,9 +348,10 @@ describe("progressive tool disclosure keeps the model request prefix stable", ()
 	});
 
 	it("sends every tool in full, without call_tool or announcements, when on-demand loading is off", async () => {
-		const harness = await createHarness({ toolDisclosure: "full" });
+		const harness = await createHarness();
 		harness.respond(toolCall("mcp_docs_lookup", { query: "cache" }), text("looked up"));
-		const session = await harness.composition.createSession({ sessionId: "full-mode" });
+		// Disclosure mode is fixed per session: deferredTools:false lists every tool in full.
+		const session = await harness.composition.createSession({ sessionId: "full-mode", deferredTools: false });
 
 		await session.prompt({ text: "look something up" });
 
@@ -404,7 +405,6 @@ describe("progressive tool disclosure keeps the model request prefix stable", ()
 			readonly reverseRegistration?: boolean;
 			readonly compaction?: boolean;
 			readonly subagents?: boolean;
-			readonly toolDisclosure?: "full" | "progressive";
 		} = {},
 	) {
 		const conversations = await createTemporaryDirectory("tool-disclosure-conversations-");
@@ -437,7 +437,6 @@ describe("progressive tool disclosure keeps the model request prefix stable", ()
 			initialModel: MODEL,
 			initialThinkingLevel: "off",
 			enableSubagents: options.subagents === true,
-			...(options.toolDisclosure ? { toolDisclosure: options.toolDisclosure } : {}),
 			...(options.compaction
 				? {
 						resolveCompactionSettings: () => ({

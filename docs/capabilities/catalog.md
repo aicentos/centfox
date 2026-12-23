@@ -5,10 +5,6 @@
 
 | Capability ID | Layer | Kind | Version |
 | --- | --- | --- | ---: |
-| `cap.domain.centfox.skill.swarm.create` | domain | command | 1 |
-| `cap.domain.centfox.skill.swarm.delete` | domain | command | 1 |
-| `cap.domain.centfox.skill.swarm.read` | domain | query | 1 |
-| `cap.domain.centfox.skill.swarm.update` | domain | command | 1 |
 | `cap.foundation.centfox.artifact.persist` | foundation | command | 1 |
 | `cap.foundation.centfox.artifact.release` | foundation | command | 1 |
 | `cap.foundation.centfox.browser.runtime-status` | foundation | query | 1 |
@@ -147,6 +143,10 @@
 | `cap.domain.centfox.skill.installed.list` | domain | query | 1 |
 | `cap.domain.centfox.skill.installed.set-enabled` | domain | command | 1 |
 | `cap.domain.centfox.skill.installed.uninstall` | domain | command | 1 |
+| `cap.domain.centfox.skill.swarm.read` | domain | query | 1 |
+| `cap.domain.centfox.skill.swarm.create` | domain | command | 1 |
+| `cap.domain.centfox.skill.swarm.update` | domain | command | 1 |
+| `cap.domain.centfox.skill.swarm.delete` | domain | command | 1 |
 | `cap.domain.centfox.updater.state.get` | domain | query | 1 |
 | `cap.domain.centfox.updater.current-version.get` | domain | query | 1 |
 | `cap.domain.centfox.updater.check` | domain | command | 1 |

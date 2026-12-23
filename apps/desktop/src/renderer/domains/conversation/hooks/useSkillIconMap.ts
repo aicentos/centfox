@@ -24,8 +24,8 @@ async function loadSkillIconMap(): Promise<SkillIconMap> {
 		window.centfox.abilities.listOpenMarketplaces(),
 	]);
 	const entries: Array<{ type: string; slug: string; icon: string }> = [];
-	if (server.status === "fulfilled") entries.push(...server.value);
-	if (open.status === "fulfilled") entries.push(...open.value.abilities);
+	if (server.status === "fulfilled") entries.push(...(server.value ?? []));
+	if (open.status === "fulfilled") entries.push(...(open.value?.abilities ?? []));
 	for (const entry of entries) {
 		if (entry.type !== "skill") continue;
 		if (!entry.icon) continue;
@@ -53,9 +53,11 @@ export function useSkillIconMap(enabled: boolean, prefetch = false): SkillIconMa
 			pending = loadSkillIconMap();
 			iconMapCache.set("default", pending);
 		}
-		void pending.then((next) => {
-			if (alive) setMap(next);
-		});
+		void pending
+			.then((next) => {
+				if (alive) setMap(next);
+			})
+			.catch(() => undefined);
 		return () => {
 			alive = false;
 		};

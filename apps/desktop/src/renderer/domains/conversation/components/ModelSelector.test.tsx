@@ -12,9 +12,11 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { OPEN_MODEL_SELECTOR_EVENT } from "@/shared/shortcuts";
 import { ModelSelector } from "./ModelSelector";
-import { ModelSelectorFooterProvider, type ModelSelectorFooterValue } from "./model-selector-footer";
+import {
+	ModelMenuFooterContext,
+	type ModelSelectorFooterValue,
+} from "./input-bar/model-menu-footer-context";
 
 const catalog = vi.hoisted(() => ({ revalidate: vi.fn(async () => undefined) }));
 const selected = { key: "p/a", provider: "p", modelId: "a", displayName: "Alpha" };
@@ -49,7 +51,17 @@ vi.mock("../hooks/useModelSelectorModel", () => ({
 		},
 	}),
 }));
-vi.mock("@shared/hooks/useShortcutBinding", () => ({ useShortcutBinding: () => "mod+p" }));
+vi.mock("@shared/hooks/useShortcuts", () => ({ useEffectiveShortcut: () => "mod+p" }));
+const shortcutScope = vi.hoisted(() => ({
+	current: undefined as
+		| { active: boolean; bindings: readonly { run: () => void }[] }
+		| undefined,
+}));
+vi.mock("@shared/shortcuts", () => ({
+	useShortcutScope: (options: { active: boolean; bindings: readonly { run: () => void }[] }) => {
+		shortcutScope.current = options;
+	},
+}));
 vi.mock("react-i18next", () => ({
 	useTranslation: () => ({ t: (key: string) => key }),
 }));
@@ -74,10 +86,10 @@ const executionMode: NonNullable<ModelSelectorFooterValue["executionMode"]> = {
 async function renderWithFooter(value: ModelSelectorFooterValue | null) {
 	const rootRoute = createRootRoute({
 		component: () => (
-			<ModelSelectorFooterProvider value={value}>
+			<ModelMenuFooterContext.Provider value={value}>
 				<ModelSelector />
 				<Outlet />
-			</ModelSelectorFooterProvider>
+			</ModelMenuFooterContext.Provider>
 		),
 	});
 	const routeTree = rootRoute.addChildren([
@@ -90,7 +102,10 @@ async function renderWithFooter(value: ModelSelectorFooterValue | null) {
 	return router;
 }
 
-const fireShortcut = () => act(() => void window.dispatchEvent(new Event(OPEN_MODEL_SELECTOR_EVENT)));
+const fireShortcut = () =>
+	act(() => {
+		if (shortcutScope.current?.active) shortcutScope.current.bindings[0]?.run();
+	});
 
 beforeEach(() => {
 	vi.stubGlobal(
@@ -128,7 +143,7 @@ describe("ModelSelector 底栏与快捷键", () => {
 		fireShortcut();
 		await screen.findByPlaceholderText("Search models");
 
-		expect(screen.getByText("P")).toBeTruthy();
+		expect(screen.getAllByText("P").some((node) => node.tagName === "KBD")).toBeTruthy();
 		expect(screen.getByRole("button", { name: /Sandbox/ }).textContent).toContain("Sandbox");
 	});
 
@@ -140,7 +155,7 @@ describe("ModelSelector 底栏与快捷键", () => {
 			const sandbox = executionMode.selectedOption;
 			const full = { ...sandbox, mode: "full-access", label: "Full access" };
 			return (
-				<ModelSelectorFooterProvider
+				<ModelMenuFooterContext.Provider
 					value={{
 						active: true,
 						executionMode: {
@@ -162,7 +177,7 @@ describe("ModelSelector 底栏与快捷键", () => {
 					}}
 				>
 					<ModelSelector />
-				</ModelSelectorFooterProvider>
+				</ModelMenuFooterContext.Provider>
 			);
 		}
 		const rootRoute = createRootRoute({ component: Harness });
@@ -178,7 +193,7 @@ describe("ModelSelector 底栏与快捷键", () => {
 		expect(screen.getByRole("menuitemradio", { name: /Full access/ }).textContent).toContain("Default");
 
 		// 指针经过外层菜单的模型条目，沙箱菜单不应被关掉
-		await user.hover(screen.getByRole("menuitem", { name: /Alpha/ }));
+		await user.hover(screen.getAllByText("Alpha").at(-1)!);
 		await user.click(screen.getByRole("menuitem", { name: "Make default" }));
 		expect(screen.getByRole("menuitemradio", { name: /Sandbox/ }).textContent).toContain("Default");
 		expect(screen.getByRole("menuitemradio", { name: /Full access/ }).textContent).not.toContain("Default");

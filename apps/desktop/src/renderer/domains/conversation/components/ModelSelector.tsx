@@ -23,10 +23,18 @@ export function ModelSelector({
 	const model = useModelSelectorModel({ updateActiveSession, scope });
 	// 输入栏的权限模式（沙箱 / 完全访问）挂在菜单底栏右侧；插件与团队面板没有输入栏，读到 null。
 	const footer = useModelMenuFooter();
+	const footerExecutionMode = footer?.executionMode;
 	const ThemedModelSelectorView = useThemeComponent("chat.modelSelectorView", ModelSelectorView);
 	const [open, setOpen] = useState(false);
 
-	const handleOpenChange = useCallback((next: boolean) => setOpen(next), []);
+	const handleOpenChange = useCallback(
+		(next: boolean) => {
+			setOpen(next);
+			// 打开时刷新模型目录等副作用挂在 model 的 onOpenChange 上，不能被受控状态覆盖掉。
+			model.viewProps.onOpenChange?.(next);
+		},
+		[model.viewProps],
+	);
 
 	/**
 	 * 组合键来自设置里的「打开模型选择器」绑定，不写死：改键之后这里与底栏提示要一起变。
@@ -39,16 +47,16 @@ export function ModelSelector({
 				key: openShortcut,
 				when: "editable" as const,
 				preventDefault: true,
-				run: () => setOpen(true),
+				run: () => handleOpenChange(!open),
 			},
 		],
-		[openShortcut],
+		[openShortcut, open, handleOpenChange],
 	);
 
 	useShortcutScope({
 		id: "chat:model-selector",
 		kind: "overlay",
-		active: openOnShortcut && !model.empty,
+		active: openOnShortcut && footer?.active === true && !model.empty,
 		exclusive: false,
 		bindings,
 	});
@@ -66,15 +74,17 @@ export function ModelSelector({
 	 */
 	const footerEnd = (
 		<span className="flex shrink-0 items-center gap-1">
-			{footer ? (
-				<ExecutionModeSelector model={{ ...footer, showLabel: true, contentAlign: "end", className: "ml-0" }} />
+			{footerExecutionMode ? (
+				<ExecutionModeSelector
+					model={{ ...footerExecutionMode, showLabel: true, contentAlign: "end", className: "ml-0" }}
+				/>
 			) : null}
 			<ModelSettingsButton onBeforeNavigate={() => handleOpenChange(false)} />
 		</span>
 	);
 
 	// 没有可选模型时菜单不存在，底栏插槽退回原位：否则权限模式会随之一起消失，用户无从修改。
-	if (model.empty) return footer ? footerEnd : <></>;
+	if (model.empty) return footerExecutionMode ? footerEnd : <></>;
 	return (
 		<ThemedModelSelectorView
 			{...model.viewProps}

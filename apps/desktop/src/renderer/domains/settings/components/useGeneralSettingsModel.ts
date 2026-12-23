@@ -136,16 +136,8 @@ export function useGeneralSettingsModel(): GeneralSettingsModel {
 			setNotificationPreferences(config.notificationPreferences ?? DEFAULT_NOTIFICATION_PREFERENCES);
 			const mode = config.defaultExecutionMode ?? DESKTOP_DEFAULT_EXECUTION_MODE;
 			setExecutionMode(mode);
-			const capability = config.sandbox ?? config.linuxSandbox;
-			if (capability?.status === "unavailable") {
-				const reason = capability.reason ?? "unknown_error";
-				const platform = "platform" in capability ? capability.platform : "linux";
-				setSandboxUnavailableReason(t("sandboxUnavailable", { platform, reason }));
-				return;
-			}
-			setSandboxUnavailableReason(null);
 		});
-	}, [setExecutionMode, t]);
+	}, [setExecutionMode]);
 
 	/**
 	 * 先写主进程配置，写入成功后再改界面。

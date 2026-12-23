@@ -182,7 +182,7 @@ export function useSpaceNavigation() {
 							attemptedDirectOpen = true;
 							perfSessionSwitchMark("space-session-open-start", interactionId);
 							try {
-								await openSessionFnRef.current(location.cwd, location.path);
+								await openSessionFnRef.current?.(location.cwd, location.path);
 							} catch (error) {
 								console.warn("[space] direct session restore failed, falling back to listSessions", error);
 							}
@@ -218,7 +218,7 @@ export function useSpaceNavigation() {
 							if (!attemptedDirectOpen) {
 								perfSessionSwitchMark("space-session-open-start", interactionId);
 								try {
-									await openSessionFnRef.current(location.cwd, location.path, undefined, {
+									await openSessionFnRef.current?.(location.cwd, location.path, undefined, {
 										quietMissingSession: true,
 									});
 								} catch (error) {

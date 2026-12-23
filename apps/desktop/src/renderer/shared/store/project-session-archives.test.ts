@@ -46,7 +46,7 @@ describe("project-atoms session archives", () => {
 		expect(store.get(pinnedSessionPathsAtom).has("/a.jsonl")).toBe(false);
 
 		await Promise.resolve();
-		expect(store.get(archivedSessionPathsAtom).get("/a.jsonl")).toBe(99);
+		expect(store.get(archivedSessionPathsAtom).get("/a.jsonl")?.archivedAt).toBe(99);
 		expect([...persisted]).toEqual([["/a.jsonl", 99]]);
 
 		store.set(setSessionArchivedAtom, { path: "/a.jsonl", archived: false });
@@ -62,13 +62,13 @@ describe("project-atoms session archives", () => {
 			["/b.jsonl", 2],
 		]);
 		const store = createStore();
-		store.set(archivedSessionPathsAtom, new Map(persisted));
+		store.set(archivedSessionPathsAtom, new Map([...persisted].map(([path, archivedAt]) => [path, { archivedAt }])));
 
 		store.set(removeArchivedSessionsAtom, ["/missing.jsonl"]);
 		expect(forgetBatches).toEqual([]);
 
 		store.set(removeArchivedSessionsAtom, ["/a.jsonl"]);
-		expect([...store.get(archivedSessionPathsAtom)]).toEqual([["/b.jsonl", 2]]);
+		expect([...store.get(archivedSessionPathsAtom)]).toEqual([["/b.jsonl", { archivedAt: 2 }]]);
 		await Promise.resolve();
 		expect(forgetBatches).toEqual([["/a.jsonl"]]);
 		expect([...persisted]).toEqual([["/b.jsonl", 2]]);

@@ -4,8 +4,8 @@
  * 但不带环境光晕——两件事都容易被改回去，改回去就会在页面上看到明显差别。
  */
 import { NEW_SESSION_TEXTURE_MASK } from "@centfox-org/theme-ui/chat/NewSessionBackground";
-import { render } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, render } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { DoodleTexture } from "./DoodleTexture";
 
 describe("DoodleTexture", () => {

@@ -10,6 +10,7 @@ import {
 	sessionContextMenuAtom,
 	sessionDisplayLabel,
 } from "@shared/store/atoms";
+import { pendingInteractionPathsAtom } from "@shared/store/pending-interactions-atoms";
 import { waitingSessionPathsAtom } from "@shared/store/session-waiting-atoms";
 import { sidebarSessionSortAtom } from "@shared/store/sidebar-session-view-atoms";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
@@ -205,6 +206,8 @@ export function useDefaultSessionListModel({
 			const isSchedule =
 				scheduledSessionPaths.has(session.path) ||
 				scheduledBasenames.has(session.path.slice(session.path.lastIndexOf("/") + 1));
+			// 平铺时行尾标所属项目名；flatten 已把项目名写进 titleExtra，行尾已显示就别再进 tooltip 重复一遍。
+			const projectLabel = projectOrigins?.get(sidebarConversationKey(session))?.projectLabel;
 			return {
 				key: identity.key,
 				path: session.path,
@@ -215,6 +218,8 @@ export function useDefaultSessionListModel({
 				running: isRunning,
 				waiting: waitingSessionPaths.has(session.path),
 				scheduled: isSchedule,
+				projectLabel,
+				titleExtra: session.titleExtra && session.titleExtra !== projectLabel ? session.titleExtra : undefined,
 				tagColors: tagFilterId === null ? sessionTagColors(tags, tagColorById, session.path) : undefined,
 				session,
 			};
@@ -256,6 +261,7 @@ export function useDefaultSessionListModel({
 		scheduledBasenames,
 		scheduledSessionPaths,
 		ordering.all,
+		projectOrigins,
 		tagColorById,
 		tagFilterId,
 		tags,

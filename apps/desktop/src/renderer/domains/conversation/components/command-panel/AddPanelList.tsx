@@ -24,6 +24,7 @@ const EntryRow = memo(function EntryRow({
 	entry,
 	active,
 	favorite,
+	showNote,
 	labels,
 	onActivate,
 	onOpenPreview,
@@ -32,6 +33,8 @@ const EntryRow = memo(function EntryRow({
 	readonly entry: AddPanelEntry;
 	readonly active: boolean;
 	readonly favorite: boolean;
+	/** 分组头不出现时（「全部」/ 搜索 / 收藏）置灰原因改挂行内，否则用户只看到灰行不知道为什么。 */
+	readonly showNote: boolean;
 	readonly labels: CommandPanelLabels;
 	// 回调接 key 而不是闭包好的零参函数：后者每次渲染都是新引用，会把 memo 打穿，
 	// 搜索时每敲一个字就等于整列表重建一遍。
@@ -39,12 +42,15 @@ const EntryRow = memo(function EntryRow({
 	readonly onOpenPreview: (key: string) => void;
 	readonly onToggleFavorite: (key: string) => void;
 }): JSX.Element {
+	// 总入口的 description 是「N 个可用 / 置灰原因」，本身就是行内说明；普通条目的
+	// description 只进 tooltip 与预览，不占行宽。
+	const note = showNote ? (entry.disabledNote ?? (entry.swarmEntry ? entry.description : undefined)) : undefined;
 	return (
 		<div
 			role="option"
 			aria-selected={active}
 			aria-disabled={entry.disabled || undefined}
-			title={entry.description || entry.label}
+			title={entry.swarmEntry ? entry.label : entry.description || entry.label}
 			tabIndex={-1}
 			data-entry-key={entry.key}
 			onClick={() => { if (!entry.disabled) onActivate(entry.key); }}
@@ -70,7 +76,10 @@ const EntryRow = memo(function EntryRow({
 				className="size-3.5"
 			/>
 
-			<span className={cn("min-w-0 flex-1 truncate text-xs", active && "font-medium")}>{entry.label}</span>
+			<span className={cn("min-w-0 truncate text-xs", note ? "shrink-0" : "flex-1", active && "font-medium")}>
+				{entry.label}
+			</span>
+			{note ? <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground/60">{note}</span> : null}
 
 			{/* 顺序固定：详情在左、收藏在最右。收藏是行尾的持久状态，放最右才不随悬停位移。 */}
 			<button
@@ -233,6 +242,7 @@ export function AddPanelList({
 							entry={row.entry}
 							active={row.entry.key === activeKey}
 							favorite={favoriteKeys.has(row.entry.key)}
+							showNote={searching || tabKey === "favorites"}
 							labels={labels}
 							onActivate={onActivateEntry}
 							onOpenPreview={onOpenPreview}

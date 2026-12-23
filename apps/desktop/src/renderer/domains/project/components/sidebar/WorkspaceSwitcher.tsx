@@ -103,6 +103,7 @@ function MoreDots({ hiddenStatus }: { hiddenStatus: SpaceStatus }): JSX.Element 
  * 名称与状态（几个在跑 / 几个在等你）只出现在 aria-label / title；拖到另一格即换位，
  * 只改显示顺序，归属跟着空间 id 走。
  */
+/** 侧栏工作空间切换器；`SpaceSwitcher` 为同一组件的别名（设置页与测试按此名引用）。 */
 export function WorkspaceSwitcher(): JSX.Element {
 	const { t } = useTranslation("project");
 	const [state, setSpaces] = useAtom(spacesAtom);
@@ -132,7 +133,7 @@ export function WorkspaceSwitcher(): JSX.Element {
 	const overflow = state.spaces.length > room;
 	const directCount = overflow ? Math.min(state.spaces.length, room) : state.spaces.length;
 	const allSpaces: SpaceListItem[] = [
-		{ id: MAIN_SPACE, name: t("workspace.main"), icon: MAIN_SPACE_ICON },
+		{ id: MAIN_SPACE, name: t("spaces.main"), icon: MAIN_SPACE_ICON },
 		...state.spaces.map(({ id, name, icon }) => ({ id, name, icon })),
 	];
 	const visible = allSpaces.slice(0, directCount + 1);
@@ -144,7 +145,7 @@ export function WorkspaceSwitcher(): JSX.Element {
 	};
 
 	const countLabelOf = (status: "waiting" | "running", count: number): string =>
-		status === "waiting" ? t("workspace.activity.waiting", { count }) : t("workspace.activity.running", { count });
+		status === "waiting" ? t("spaces.activity.waiting", { count }) : t("spaces.activity.running", { count });
 
 	/** 被收纳的空间里是否有人在等 / 在跑：只给「更多」按钮点灯，不额外造一格。 */
 	const hiddenActivity = summarize(hidden.map(({ id }) => activity.get(id)));
@@ -159,7 +160,7 @@ export function WorkspaceSwitcher(): JSX.Element {
 
 	return (
 		<div ref={row} className="flex min-w-0 flex-1 items-center" data-workspace-switcher>
-			<ButtonGroup blur={false} variant={chromeButtonGroupVariant()} aria-label={t("workspace.switcherLabel")}>
+			<ButtonGroup blur={false} variant={chromeButtonGroupVariant()} aria-label={t("spaces.settingsTitle")}>
 				{visible.map((space) => (
 					<ButtonGroupItem
 						key={space.id}
@@ -187,8 +188,8 @@ export function WorkspaceSwitcher(): JSX.Element {
 							<ButtonGroupItem
 								active={hiddenSelected}
 								aria-pressed={hiddenSelected}
-								aria-label={hiddenStatusLabel ? `${t("workspace.more")} · ${hiddenStatusLabel}` : t("workspace.more")}
-								title={hiddenStatusLabel ? `${t("workspace.more")} · ${hiddenStatusLabel}` : t("workspace.more")}
+								aria-label={hiddenStatusLabel ? `${t("spaces.more")} · ${hiddenStatusLabel}` : t("spaces.more")}
+								title={hiddenStatusLabel ? `${t("spaces.more")} · ${hiddenStatusLabel}` : t("spaces.more")}
 								icon={<MoreDots hiddenStatus={hiddenStatus} />}
 							/>
 						</PopoverTrigger>
@@ -221,10 +222,10 @@ export function WorkspaceSwitcher(): JSX.Element {
 							</div>
 							{/* 列表与底部操作之间靠留白分区，不画分隔线。 */}
 							<div className="flex items-center gap-1">
-								<SpaceSideAction icon="icon-[solar--add-linear]" label={t("workspace.new")} onClick={createSpace} />
+								<SpaceSideAction icon="icon-[solar--add-linear]" label={t("spaces.new")} onClick={createSpace} />
 								<SpaceSideAction
 									icon="icon-[solar--settings-minimalistic-linear]"
-									label={t("workspace.spaceSettings")}
+									label={t("spaces.spaceSettings")}
 									onClick={() => {
 										setOpen(false);
 										void navigate({ to: "/settings/$tab", params: { tab: "spaces" } });
@@ -235,8 +236,8 @@ export function WorkspaceSwitcher(): JSX.Element {
 					</Popover>
 				) : (
 					<ButtonGroupItem
-						aria-label={t("workspace.new")}
-						title={t("workspace.new")}
+						aria-label={t("spaces.new")}
+						title={t("spaces.new")}
 						icon={<span aria-hidden="true" className="icon-[solar--add-linear] size-4" />}
 						onClick={createSpace}
 					/>
@@ -270,3 +271,5 @@ function SpaceSideAction({
 		</Button>
 	);
 }
+
+export const SpaceSwitcher = WorkspaceSwitcher;

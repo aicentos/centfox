@@ -10,6 +10,11 @@ import type { SendInteractionContext } from "../input-bar/types";
 
 interface NewSessionSendOptions {
 	readonly cwd: string;
+	/** 默认「对话」目录：只有落在这里的新会话才归入当前空间。 */
+	readonly defaultConversationCwd?: string;
+	readonly spaceId?: string;
+	/** 本页草稿的 key（带空间隔离），建会话后由真实 session path 认领。 */
+	readonly draftKey?: string;
 	readonly executionMode: SessionExecutionMode;
 	/**
 	 * 发送前必须先跑完的一步，返回真正的目标 cwd（新会话页用它把待创建的项目落盘）。

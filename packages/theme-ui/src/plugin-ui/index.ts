@@ -39,8 +39,6 @@ export type { FileIconProps } from "../shared/FileIcon";
 export { FileIcon } from "../shared/FileIcon";
 export {
 	FileIconThemeProvider,
-	FileIconThemeProvider,
-	useFileIconThemeId,
 	useFileIconThemeId,
 } from "../shared/FileIconThemeContext";
 export type { KbdProps, KbdSize, KbdVariant } from "../shared/Kbd";

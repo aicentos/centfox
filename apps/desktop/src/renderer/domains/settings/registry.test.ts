@@ -68,7 +68,7 @@ describe("更多选项入口", () => {
 describe("蜂巢模式入口", () => {
 	it("在每个平台的 Agent 组里紧跟 Agent 配置，并能被设置搜索定位", () => {
 		for (const context of [{ isMac: true }, { isWindows: true }, {}]) {
-			const agent = groupVisibleSettingsTabs(SETTINGS_TABS, { ...BASE, ...context }).find(
+			const agent = groupVisibleSettingsTabs(filterVisibleSettingsTabs(SETTINGS_TABS, { ...BASE, ...context })).find(
 				(section) => section.key === "agent",
 			);
 			const keys = agent?.tabs.map((tab) => tab.key) ?? [];

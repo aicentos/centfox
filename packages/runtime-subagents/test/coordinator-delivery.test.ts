@@ -85,6 +85,33 @@ describe("SubagentCoordinator delivery", () => {
 		]);
 	});
 
+	it("does not claim a pending notification discarded by dispose, so it stays claimable after restore", async () => {
+		const onNotify = vi.fn();
+		const onDeliveryClaimed = vi.fn();
+		const fixture = createFixture({ onNotify, onDeliveryClaimed, notificationDelayMs: 50 });
+		await fixture.coordinator.spawn(request("pending"));
+		fixture.children[0]?.complete("done");
+		await waitUntil(() => fixture.coordinator.list()[0]?.status === "completed");
+		const terminal = fixture.coordinator.list()[0];
+		if (!terminal) throw new Error("Expected a terminal snapshot");
+
+		// Dispose inside the notification batching window: the notification is
+		// dropped, but no delivery claim may be recorded for a result nobody
+		// received, otherwise it would be suppressed after resume as well.
+		await fixture.coordinator.dispose();
+		await delay(70);
+
+		expect(onNotify).not.toHaveBeenCalled();
+		expect(onDeliveryClaimed).not.toHaveBeenCalled();
+
+		const restored = createFixture();
+		restored.coordinator.restore({ agents: [terminal], delivered: [] });
+		expect((await restored.coordinator.wait({ targets: ["pending"] })).agents).toEqual([
+			expect.objectContaining({ taskName: "pending", status: "completed", finalText: "done" }),
+		]);
+		await restored.coordinator.dispose();
+	});
+
 	it("wakes active waiters with interrupted snapshots during shutdown", async () => {
 		const fixture = createFixture();
 		await fixture.coordinator.spawn(request("waiting"));

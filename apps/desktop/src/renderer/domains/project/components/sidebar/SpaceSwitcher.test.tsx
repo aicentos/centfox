@@ -11,7 +11,7 @@ import { createStore, Provider } from "jotai";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SpaceEditorDialog } from "../SpaceEditorDialog";
-import { SpaceSwitcher } from "./SpaceSwitcher";
+import { SpaceSwitcher } from "./WorkspaceSwitcher";
 
 const i18n = createInstance();
 await i18n.init({ lng: "en", fallbackLng: "en", resources: { en: { project } } });

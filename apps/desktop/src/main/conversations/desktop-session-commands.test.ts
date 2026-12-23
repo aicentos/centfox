@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_CONVERSATION_CWD } from "../config/desktop-config-store.js";
 import type { ConversationListChangedEvent } from "./conversation-list-events.js";
-import { createDesktopSessionCommands } from "./desktop-session-commands.js";
+import { createDesktopSessionCommands, deleteSessionsInDirectory } from "./desktop-session-commands.js";
 
 function setup(cwd: string | undefined) {
 	const calls: string[] = [];

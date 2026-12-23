@@ -102,7 +102,7 @@ import {
 	filterSystemPromptInvocationForPlugin,
 	tryNormalizeDynamicSystemPromptOperations,
 } from "../plugins/system-prompt-operations.js";
-import { getSharedRuntime } from "../runtime.js";
+import { getSharedRuntime, peekSharedRuntime } from "../runtime.js";
 import { assertSandboxAvailableForMode } from "../sandbox/capability.js";
 import { notifyAutomationSessionsDeleted } from "../scheduler/session-deletion.js";
 import { getBusySessionPaths, getDesktopSwarmActivity } from "../swarm/swarm-activity.js";
@@ -823,7 +823,7 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 				return;
 			}
 			if (signal) signal.addEventListener("abort", onAbort, { once: true });
-			sandboxGrantMap.set(request.requestId, finish);
+			sandboxGrants.add({ request, finish });
 			petPresentationController.beginWaiting(request.sessionId, waitingKey, "notice.waiting.permission");
 			webContents.send(CHANNELS.SANDBOX_GRANT_REQUEST, request);
 			const sessionPath = getRuntime().getSessionPath(request.sessionId);
@@ -1917,7 +1917,7 @@ export function registerSessionIpc(webContents: WebContents): { warmRuntime: () 
 		} catch {
 			// session 可能已被销毁，回放失败不影响订阅本身。
 		}
-		const swarmView = await readSwarmViewReplay(runtime, sessionId);
+		const swarmView = await readSwarmViewReplay(getRuntime(), sessionId);
 		if (swarmView && !webContents.isDestroyed()) {
 			webContents.send(CHANNELS.EVENT, subscriptionId, {
 				schemaVersion: 1,

@@ -561,8 +561,11 @@ describe("installed standalone CLI artifact", () => {
 					},
 		);
 		fixture = await createAgentRpcFixture({ baseUrl: providerServer.baseUrl });
+		// 缺省 sandbox 模式的命令执行器拒绝 run_in_background；本用例验证的是切换
+		// Session 时静默后台工作，需要能真正启动后台任务的 full-access 模式。
 		activeProcess = startInstalledCli(artifact.binaryPath, fixture, createIsolatedArtifactEnv(fixture), {
 			noSkills: true,
+			extraArgs: ["--execution-mode", "full-access"],
 		});
 		const sourceState = await activeProcess.request("installed-background-source", "get_state");
 		const sourcePath = readSessionFile(sourceState);

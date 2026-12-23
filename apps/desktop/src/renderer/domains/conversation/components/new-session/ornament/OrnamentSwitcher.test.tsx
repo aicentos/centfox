@@ -56,7 +56,8 @@ describe("右键切换装饰件", () => {
 		expect(document.activeElement).not.toBe(document.body);
 		fireEvent.click(option("ornamentViviWinterTitle"));
 
-		expect(screen.getByTestId("vivi-ornament").getAttribute("src")).toContain("vivi-winter");
+		// 经典与冬季共用同一张 Centfox 小狐狸素材，冬季靠输入框积雪区分；切换本身由下面两条断言证明。
+		expect(screen.getByTestId("vivi-ornament").getAttribute("src")).toContain("fox.webp");
 		expect(window.localStorage.getItem(ORNAMENT_STORAGE_KEY)).toBe("vivi-winter");
 		expect(option("ornamentViviWinterTitle").getAttribute("aria-pressed")).toBe("true");
 	});

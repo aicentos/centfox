@@ -31,7 +31,8 @@ afterEach(async () => {
 	fixtures.clear();
 });
 
-describe("Agent Runtime production host", () => {
+// Every test spawns RPC processes; the 5s default is too tight under parallel load.
+describe("Agent Runtime production host", { timeout: 30_000 }, () => {
 	it("runs the full RPC profile through the single production host", async () => {
 		const fixture = await createFixture();
 		const process = startAgentRpc(executable, fixture, { enableHostBridge: false });
@@ -321,7 +322,8 @@ describe("Agent Runtime production host", () => {
 			},
 		});
 		await reused.close();
-	});
+		// Spawns two RPC processes; the 5s default is too tight under parallel load.
+	}, 30_000);
 
 	it("fails explicitly when an existing session is not representable by the production Runtime", async () => {
 		const fixture = await createFixture();

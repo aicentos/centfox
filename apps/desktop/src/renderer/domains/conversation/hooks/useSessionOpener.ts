@@ -373,6 +373,35 @@ export function useSessionOpener(): SessionOpenerController {
 				}
 			}
 
+			// worktree 准备（ADR-0172）：导航并首帧绘制后才执行，git worktree add 与 setup
+			// 命令的耗时落在过渡态里，不阻塞新会话页跳转。null 表示放弃/失败，退回新会话页。
+			let resolvedWorktreePath = options?.worktreePath;
+			if (!isExistingSessionOpen && options?.prepareWorktree) {
+				const prepared = await options.prepareWorktree((label) => {
+					if (!navigateBeforeCreate) return;
+					setPendingSessionCreation((current) =>
+						current && current.interactionId === interactionId
+							? { ...current, statusLabel: label ?? undefined }
+							: current,
+					);
+				});
+				if (myOpenToken !== getOpenSessionToken()) {
+					finishCancelledOpen();
+					return;
+				}
+				if (prepared === null) {
+					clearOwnPendingTransition();
+					try {
+						options?.onCreateError?.(new Error("Worktree preparation cancelled"));
+					} catch (restoreError) {
+						console.error("[useSessionOpener] staged input restore failed:", restoreError);
+					}
+					if (shouldNavigate) void navigate(newSessionTarget(cwd));
+					return;
+				}
+				resolvedWorktreePath = prepared ?? resolvedWorktreePath;
+			}
+
 			const isBatchSession =
 				sessionPath !== undefined &&
 				batchProjectsRef.current.some((project) => project.tasks.some((task) => task.sessionPath === sessionPath));
@@ -463,7 +492,6 @@ export function useSessionOpener(): SessionOpenerController {
 				activeSessionRef.current = null;
 				setChatStreamOwner(null);
 				const removedWorktree = removedWorktreeOf(message);
-				clearOwnPendingTransition();
 				const notifyOpenFailure = () =>
 					showToast(
 						sessionOpenFailureToast({
@@ -494,12 +522,12 @@ export function useSessionOpener(): SessionOpenerController {
 					// 主机已不在列表里的远程项目，退回欢迎页等于把人扔在一个看不出原因的地方；
 					// 带回这个项目的新会话页，那里会换成「重新绑定主机」的卡片。
 					if (isUnknownSshHostError(message)) {
-						leaveTo(navigate({ to: "/new-session", search: { cwd: encodeURIComponent(cwd) } }));
+						leaveTo(navigate(newSessionTarget(cwd)));
 					} else if (removedWorktree && sessionPath) {
 						// worktree 已删除（ADR-0172）：回到它所属项目的新会话页，不去「对话」的欢迎页；
 						// 跳转完成后用舞台说明原因，不弹提示条。
 						const projectCwd = conversationBucketCwd(cwd, defaultConversationCwdRef.current);
-						leaveTo(navigate({ to: "/new-session/$cwd", params: { cwd: encodeURIComponent(projectCwd) } }), () =>
+						leaveTo(navigate(newSessionTarget(projectCwd)), () =>
 							getDefaultStore().set(removedWorktreeSessionAtom, {
 								sessionPath,
 								worktreeCwd: removedWorktree,
@@ -708,7 +736,7 @@ export function useSessionOpener(): SessionOpenerController {
 			// 新会话没有历史需要回放。草稿迁移后先建立事件订阅并立刻派发首条 Prompt；
 			// getState、上下文恢复和侧边栏对账都不再位于首条发送的关键路径。
 			if (sessionPath === undefined) {
-				claimNewSessionInputDraft(cachedKey, newSessionInputDraftKey(cwd));
+				claimNewSessionInputDraft(cachedKey, options?.newSessionDraftKey ?? newSessionInputDraftKey(cwd));
 				if (!(await subscribeForPrompt())) return;
 			}
 

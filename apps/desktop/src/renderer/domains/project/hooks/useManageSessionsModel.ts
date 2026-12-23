@@ -1,4 +1,10 @@
 import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
+import type {
+	CommandMenuItemView,
+	ManageSessionsMenuItemView,
+	ManageSessionsSplashViewProps,
+	ManageSessionsTabView,
+} from "@centfox-org/theme-ui/project";
 import {
 	automationSessionLinksAtom,
 	busySessionPathsAtom,
@@ -66,6 +72,8 @@ export function useManageSessionsModel(panel: ProjectsPanelModel): ManageSession
 	const [targetId, setTargetId] = useState<string | null>(null);
 	const [menuActiveId, setMenuActiveId] = useState<string | null>(null);
 	const [renameValue, setRenameValue] = useState("");
+	// 本面板里删掉的会话先本地隐藏：侧栏列表刷新回来之前，行不能还留在原地。
+	const [deletedPaths, setDeletedPaths] = useState<ReadonlySet<string>>(() => new Set());
 
 	// 每次打开都从干净的列表开始，不带上次的搜索词与步骤。
 	useEffect(() => {
@@ -76,6 +84,7 @@ export function useManageSessionsModel(panel: ProjectsPanelModel): ManageSession
 		setTabId(ALL_TAB_ID);
 		setSelectedId(null);
 		setTargetId(null);
+		setDeletedPaths(new Set());
 	}, [open]);
 
 	const isDefault = shown?.isDefault === true;
@@ -94,7 +103,9 @@ export function useManageSessionsModel(panel: ProjectsPanelModel): ManageSession
 			? panel.defaultSessionsLoading
 			: panel.projectSessionsLoading(shown.cwd)
 		: false;
-	const rawSessions = shown ? (isDefault ? panel.defaultSessions : panel.projectSessions(shown.cwd)) : [];
+	const rawSessions = (shown ? (isDefault ? panel.defaultSessions : panel.projectSessions(shown.cwd)) : []).filter(
+		(session) => !deletedPaths.has(session.path),
+	);
 
 	const views = useMemo<SessionView[]>(() => {
 		const ordered = buildSidebarSessionOrdering(rawSessions, pinnedPaths, Number.MAX_SAFE_INTEGER, true).all;
@@ -178,6 +189,7 @@ export function useManageSessionsModel(panel: ProjectsPanelModel): ManageSession
 			const run = (): void => {
 				// 会话没了，它留下的标签就是孤儿；与侧栏删除保持一致。
 				void window.centfox.conversationTags.forgetConversations([session.path]);
+				setDeletedPaths((current) => new Set(current).add(session.path));
 				panel.actions.deleteSession(session);
 			};
 			const bound = automationLinks.get(session.path);

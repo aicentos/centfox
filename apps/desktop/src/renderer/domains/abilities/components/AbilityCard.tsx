@@ -24,7 +24,7 @@ import { loadAbilityDetailView } from "./detail/loadAbilityDetailView";
  */
 export type AbilityCardActions = Pick<
 	AbilitiesModel,
-	"install" | "uninstall" | "toggle" | "reloadPlugin" | "setup" | "configure" | "edit" | "revokeAuthorization"
+	"install" | "uninstall" | "toggle" | "reloadPlugin" | "setup" | "configure" | "edit" | "revokeAuthorization" | "makeSwarmSkill"
 >;
 
 function McpMenuItems({ item, actions }: { item: McpAbility; actions: AbilityCardActions }): JSX.Element {

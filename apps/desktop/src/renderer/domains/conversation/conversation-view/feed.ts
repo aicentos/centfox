@@ -46,6 +46,10 @@ export interface ConversationCapabilities {
 	readonly userMessageCommands?: UserMessageCommands;
 	/** Stop the running Turn, e.g. before replacing the last user message. */
 	readonly abort?: () => void;
+	/** Continue a turn interrupted mid-stream (e.g. network loss) with a new turn. */
+	readonly resumeInterruptedTurn?: () => void;
+	/** Re-run the last failed turn. */
+	readonly retryFailedTurn?: () => void;
 	/** Runtime whose subagent observations belong to this conversation. */
 	readonly subagentRuntimeId?: string;
 }

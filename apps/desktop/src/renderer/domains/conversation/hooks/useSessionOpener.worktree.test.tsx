@@ -166,7 +166,7 @@ describe("useSessionOpener UI-first worktree preparation", () => {
 		expect(store.get(pendingSessionCreationAtom)).toBeNull();
 		expect(mocks.navigations).toEqual([
 			{ to: "/" },
-			{ to: "/new-session/$cwd", params: { cwd: encodeURIComponent("/repo") } },
+			{ to: "/new-session", search: { cwd: encodeURIComponent("/repo") } },
 		]);
 	});
 

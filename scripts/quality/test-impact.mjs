@@ -63,6 +63,13 @@ const WORKFLOW_CONTRACT_TESTS = new Map([
  * host path. Unmapped sources and public exports retain dependency-based selection.
  */
 const MODEL_SELECTOR_VIEW_TEST = "src/renderer/domains/conversation/components/ModelSelectorView.test.tsx";
+const ACTIVITY_PANEL_TABS_TEST = "src/renderer/domains/activity-panel/components/ActivityPanel.live-tabs.test.tsx";
+const FILE_TREE_CREATE_RENAME_TEST = "src/renderer/domains/file-explorer/components/file-tree-create-rename.test.tsx";
+const FILE_TREE_RENAME_FLOW_TEST = "src/renderer/domains/file-explorer/rename-flow.test.tsx";
+const FILE_TREE_VIEW_TEST = "src/renderer/domains/file-explorer/FileTreeView.test.tsx";
+const IME_GUARD_TEST = "src/renderer/domains/file-explorer/ime-guard.test.ts";
+const RENAME_CARET_TEST = "src/renderer/domains/file-explorer/rename-caret.test.tsx";
+const RENAME_UNCONTROLLED_TEST = "src/renderer/domains/file-explorer/rename-uncontrolled.test.tsx";
 const desktopTests = (...tests) => ({ workspaceKey: "desktop", tests });
 const goalTests = {
 	workspaceKey: "coding-agent",
@@ -340,7 +347,15 @@ const RETIRED_UI_DESIGN_GALLERY_TESTS = {
 	workspaceKey: "presets/centfox-ui-design",
 	tests: ["test/gallery-model.test.ts", "test/design-system-detail-dialog.test.tsx", "test/interaction-stage.test.ts"],
 };
+/**
+ * 工作空间设置页被 SpacesSettings（theme-ui SpacesSettingsView）取代后旧组件下线，
+ * 行为由 SpacesSettings 的组件测试继续钉住。
+ */
+const RETIRED_WORKSPACES_SETTINGS_TESTS = desktopTests(
+	"src/renderer/domains/settings/components/SpacesSettings.test.tsx",
+);
 const RETIRED_SOURCE_TESTS = new Map([
+	["apps/desktop/src/renderer/domains/settings/components/WorkspacesSettings.tsx", RETIRED_WORKSPACES_SETTINGS_TESTS],
 	["apps/desktop/src/renderer/domains/file-explorer/file-context-menu-position.test.tsx", RETIRED_CONTEXT_MENU_TESTS],
 	["packages/theme-ui/src/chat/MessageSelectionContextMenuView.tsx", RETIRED_SELECTION_MENU_TESTS],
 	["packages/plugins/presets/centfox-ui-design/src/cards/TemplateGalleryDialog.tsx", RETIRED_UI_DESIGN_GALLERY_TESTS],

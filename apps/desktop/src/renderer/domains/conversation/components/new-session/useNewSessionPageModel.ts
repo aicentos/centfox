@@ -130,7 +130,7 @@ export function useNewSessionPageModel(): NewSessionPageModel {
 	// 活动面板的对话场景：未选项目时按默认「对话」处理；选中项目后按该项目推导，
 	// 让新会话页上的插件 tab 与发送后建出的会话一致。
 	const projects = useAtomValue(projectsAtom);
-	const _activityPanelScenario = useMemo<ConversationScenario>(() => {
+	const activityPanelScenario = useMemo<ConversationScenario>(() => {
 		const panelCwd = projectSelection.activityPanelCwd;
 		if (panelCwd === null) return "conversation";
 		return resolveConversationScenario({
@@ -202,6 +202,9 @@ export function useNewSessionPageModel(): NewSessionPageModel {
 
 	const newSessionSend = useNewSessionSend({
 		cwd: contextCwd,
+		defaultConversationCwd,
+		spaceId,
+		draftKey,
 		executionMode,
 		prepareCwd,
 		prepareWorktree: worktree.prepare,
@@ -221,7 +224,7 @@ export function useNewSessionPageModel(): NewSessionPageModel {
 		prefetch: true,
 	});
 
-	useNewSessionModelDefault();
+	useNewSessionModelDefault(true);
 	// 进入页面：草稿按 `new:${cwd}` 隔离恢复；其它上下文仍重置，避免串会话。
 	// 用 layout effect 在首帧绘制前清掉旧会话状态，欢迎页不会先闪一下旧 ContextRing。
 	useLayoutEffect(() => {
@@ -303,6 +306,7 @@ export function useNewSessionPageModel(): NewSessionPageModel {
 		commandPanelShift: commandPanelExpanded && skillItems.length > PANEL_SHIFT_MIN_ITEMS,
 		cwd: contextCwd,
 		activityPanelCwd: projectSelection.activityPanelCwd,
+		activityPanelScenario,
 		greetingTitle,
 		isShort,
 		mounted,

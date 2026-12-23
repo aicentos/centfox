@@ -11,12 +11,14 @@ import {
 	sessionContextMenuAtom,
 	sessionDisplayLabel,
 } from "@shared/store/atoms";
+import { pendingInteractionPathsAtom } from "@shared/store/pending-interactions-atoms";
 import { isWorktreeRunCwd } from "@shared/store/project-atoms";
 import { waitingSessionPathsAtom } from "@shared/store/session-waiting-atoms";
 import { sidebarSessionSortAtom } from "@shared/store/sidebar-session-view-atoms";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { DEFAULT_VISIBLE_SESSIONS } from "../components/sidebar/projects/projectGroupConstants";
 import {
 	type AutomationGroupRowFields,
 	automationGroupContaining,

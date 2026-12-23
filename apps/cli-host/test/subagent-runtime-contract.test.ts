@@ -84,9 +84,18 @@ describe("Subagent Runtime composition contract", () => {
 		const session = await composition.createSession({ sessionId: "root-session" });
 
 		await session.prompt({ text: "Delegate repository inspection." });
+		// The notification may land inside the root's ongoing turn (second model
+		// call) when the child finishes fast, or wake a follow-up turn when it
+		// finishes after; either way the root must have seen it. Match the
+		// closing tag: the spawn_agent tool result already contains the opening
+		// tag ("handle <subagent_notification>"), so it cannot prove delivery.
 		await waitUntil(
 			() => {
-				return readSubagents(session)[0]?.status === "completed" && rootCall >= 3;
+				return (
+					readSubagents(session)[0]?.status === "completed" &&
+					rootInputs.some((inputs) => inputs.join("\n").includes("</subagent_notification>")) &&
+					!session.readState().isStreaming
+				);
 			},
 			() => {
 				return JSON.stringify({
@@ -117,7 +126,7 @@ describe("Subagent Runtime composition contract", () => {
 		);
 		expect(childToolSurfaces[0]).toEqual(expect.arrayContaining(["read", "grep", "glob", "find", "ls", "dir_tree"]));
 		expect(childToolSurfaces[0]).not.toEqual(expect.arrayContaining(["spawn_agent", "bash", "write", "edit"]));
-		expect(rootInputs.at(-1)?.join("\n")).toContain("<subagent_notification>");
+		expect(rootInputs.at(-1)?.join("\n")).toContain("</subagent_notification>");
 
 		const rootEntries = await readdir(conversationDir);
 		expect(rootEntries.filter((entry) => entry.endsWith(".conversation.jsonl"))).toHaveLength(1);
@@ -218,6 +227,7 @@ describe("Subagent Runtime composition contract", () => {
 		const conversationDir = await temporaryDirectory("runtime-subagent-recovery-conversations-");
 		const workspace = await temporaryDirectory("runtime-subagent-recovery-workspace-");
 		let initialRootCall = 0;
+		const initialRootInputs: string[][] = [];
 		const initialComposition = await createCodingAgentRuntimeComposition({
 			conversationDir,
 			cwd: workspace,
@@ -226,10 +236,11 @@ describe("Subagent Runtime composition contract", () => {
 			initialModel: MODEL,
 			initialThinkingLevel: "off",
 			activation: { mode: "explicit", toolNames: [] },
-			streamFn: (_model, _context, options) => {
+			streamFn: (_model, context, options) => {
 				if (options?.sessionId !== "recovery-root") {
 					return new RecordedAssistantStream(assistantMessage([{ type: "text", text: "initial child result" }]));
 				}
+				initialRootInputs.push(context.messages.map(messageText));
 				initialRootCall += 1;
 				if (initialRootCall === 1) {
 					return new RecordedAssistantStream(
@@ -257,8 +268,18 @@ describe("Subagent Runtime composition contract", () => {
 		compositions.push(initialComposition);
 		const initialSession = await initialComposition.createSession({ sessionId: "recovery-root" });
 		await initialSession.prompt({ text: "Create a child that can be recovered." });
+		// As above, the notification may be consumed inside the root's ongoing
+		// turn instead of waking a third model call; wait for delivery itself.
+		// The closing tag only appears in a delivered notification, unlike the
+		// opening tag in the spawn_agent tool result. Delivery claims are
+		// recorded before the notification is published, so once the root has
+		// seen it, dispose must persist the claim for the resumed session.
 		await waitUntil(() => {
-			return readSubagents(initialSession)[0]?.status === "completed" && initialRootCall >= 3;
+			return (
+				readSubagents(initialSession)[0]?.status === "completed" &&
+				initialRootInputs.some((inputs) => inputs.join("\n").includes("</subagent_notification>")) &&
+				!initialSession.readState().isStreaming
+			);
 		});
 		const initialChild = readSubagents(initialSession)[0];
 		if (!initialChild?.sessionFile) throw new Error("Expected a persisted child transcript");
@@ -450,7 +471,8 @@ function messageText(message: Message): string {
 }
 
 async function waitUntil(predicate: () => boolean, describe?: () => string): Promise<void> {
-	for (let attempt = 0; attempt < 500; attempt += 1) {
+	// Bounded by each test's 30s timeout; generous under parallel load.
+	for (let attempt = 0; attempt < 2_000; attempt += 1) {
 		if (predicate()) return;
 		await new Promise((resolve) => setTimeout(resolve, 10));
 	}

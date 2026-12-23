@@ -1,6 +1,6 @@
 import { readSpaceRemoval, runningSpaceConversations } from "@domains/project/services/space-removal";
 import type { SpaceRemovalContents } from "@domains/project/services/space-removal";
-import { SpaceGlyph } from "@domains/project/components/sidebar/SpaceSwitcher";
+import { SpaceGlyph } from "@domains/project/components/sidebar/WorkspaceSwitcher";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@shared/components/ui/dialog";
 import { defaultConversationCwdAtom } from "@shared/store/atoms";
 import { forgetSpace, MAIN_SPACE, MAIN_SPACE_ICON, reorderSpace, spaceEditorAtom, spacesAtom } from "@shared/store/spaces";

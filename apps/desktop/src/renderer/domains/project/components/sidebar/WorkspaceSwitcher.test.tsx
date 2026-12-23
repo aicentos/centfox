@@ -94,7 +94,7 @@ describe("工作空间切换器", () => {
 		const { view, store } = renderSwitcher();
 		const before = store.get(spacesAtom).spaces.length;
 
-		fireEvent.click(view.getByLabelText("workspace.new"));
+		fireEvent.click(view.getByLabelText("spaces.new"));
 
 		// 弹窗由根布局统一渲染（spaceEditorAtom），这里只验证请求发出去了。
 		expect(store.get(spaceEditorAtom)).toEqual({});

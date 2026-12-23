@@ -60,7 +60,7 @@ export function projectConversationHistory(
 	const history = previous && reused > 0 ? previous.history.slice(0, previous.historyEnds[reused - 1]) : [];
 	const historyEnds = previous && reused > 0 ? previous.historyEnds.slice(0, reused) : [];
 	for (let index = reused; index < branch.length; index++) {
-		appendEntryHistory(history, branch[index] as ConversationDocumentEntry, documentIndex, userBranchIndex);
+		appendEntryHistory(history, branch[index] as ConversationDocumentEntry, userBranchIndex);
 		historyEnds.push(history.length);
 	}
 	return { history, entries: document.entries, branch, historyEnds };
@@ -116,7 +116,6 @@ function selectBranch({ byId, leafId }: DocumentIndex): ConversationDocumentEntr
 function appendEntryHistory(
 	history: HistoryEntry[],
 	entry: ConversationDocumentEntry,
-	{ byId }: DocumentIndex,
 	userBranchIndex: UserBranchIndex,
 ): void {
 	if (entry.type === "message") {

@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ASTRAVIA_HOME_ENV } from "@centfox/action-rpc";
+import { CENTFOX_HOME_ENV } from "@centfox/action-rpc";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 // 语言偏好走真实的桌面配置（临时 ASTRAVIA_HOME），文案走真实的 mainT；
@@ -40,13 +40,13 @@ vi.mock("./linux-portal-dialog.js", () => ({
 
 const HAN = /[\u4e00-\u9fff]/;
 const roots: string[] = [];
-const previousHome = process.env[ASTRAVIA_HOME_ENV];
+const previousHome = process.env[CENTFOX_HOME_ENV];
 
 async function register(language: "en" | "zh") {
 	const home = mkdtempSync(join(tmpdir(), "centfox-dialog-i18n-"));
 	roots.push(home);
 	writeFileSync(join(home, "desktop-config.json"), JSON.stringify({ language }), "utf8");
-	process.env[ASTRAVIA_HOME_ENV] = home;
+	process.env[CENTFOX_HOME_ENV] = home;
 	vi.resetModules();
 	electron.handlers.clear();
 	electron.openOptions.length = 0;
@@ -70,14 +70,14 @@ async function register(language: "en" | "zh") {
 beforeAll(async () => {
 	const warmupHome = mkdtempSync(join(tmpdir(), "centfox-dialog-i18n-warmup-"));
 	roots.push(warmupHome);
-	process.env[ASTRAVIA_HOME_ENV] = warmupHome;
+	process.env[CENTFOX_HOME_ENV] = warmupHome;
 	await import("../i18n/index.js");
 	await import("./dialog.js");
 }, 60_000);
 
 afterAll(() => {
-	if (previousHome === undefined) delete process.env[ASTRAVIA_HOME_ENV];
-	else process.env[ASTRAVIA_HOME_ENV] = previousHome;
+	if (previousHome === undefined) delete process.env[CENTFOX_HOME_ENV];
+	else process.env[CENTFOX_HOME_ENV] = previousHome;
 	for (const root of roots) rmSync(root, { recursive: true, force: true });
 });
 

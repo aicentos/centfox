@@ -93,11 +93,12 @@ describe("设置页「关于」", () => {
 	});
 
 	it("下载中不显示详情卡片和行分隔线", () => {
+		// 版本低于首组启动提示（0.1.15）：没有重播行时版本行下方不该留分隔线。
 		getDefaultStore().set(updaterStateAtom, {
 			phase: "downloading",
 			progress: 0.42,
-			currentVersion: "1.0.0",
-			latestVersion: "1.0.1",
+			currentVersion: "0.1.14",
+			latestVersion: "0.1.15",
 			releaseNote: "## 新增\n\n- 新功能 A",
 		});
 		render(<AboutSettings />);
@@ -108,7 +109,8 @@ describe("设置页「关于」", () => {
 	});
 
 	it("空闲时版本行下方不留分隔线，有可用更新时详情出现且分隔线回来", () => {
-		getDefaultStore().set(updaterStateAtom, { phase: "idle", currentVersion: "0.6.48" });
+		// 同上：0.1.14 还没有启动提示重播行，空闲时版本行是该组最后一行。
+		getDefaultStore().set(updaterStateAtom, { phase: "idle", currentVersion: "0.1.14" });
 		const { unmount } = render(<AboutSettings />);
 
 		// 行分隔线是 SettingRow 的伪元素类；详情为空时它不该被画出来。
@@ -119,8 +121,8 @@ describe("设置页「关于」", () => {
 
 		getDefaultStore().set(updaterStateAtom, {
 			phase: "available",
-			currentVersion: "0.6.48",
-			latestVersion: "0.6.49",
+			currentVersion: "0.1.14",
+			latestVersion: "0.1.15",
 			releaseNote: "## 新增\n\n- 新功能 A",
 		});
 		render(<AboutSettings />);

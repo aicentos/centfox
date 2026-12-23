@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ASTRAVIA_HOME_ENV } from "@centfox/action-rpc";
+import { CENTFOX_HOME_ENV } from "@centfox/action-rpc";
 import type { AssistantMessage } from "@centfox/ai";
 import type { RuntimeHost } from "@centfox/runtime-core";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -12,7 +12,7 @@ vi.mock("electron", () => ({ app: { getSystemLocale: () => "en-US", getLocale: (
 
 const HAN = /[\u4e00-\u9fff]/;
 const roots: string[] = [];
-const previousHome = process.env[ASTRAVIA_HOME_ENV];
+const previousHome = process.env[CENTFOX_HOME_ENV];
 
 type Executor = typeof import("./batch-task-executor.js");
 type Templates = typeof import("./notification-templates.js");
@@ -29,7 +29,7 @@ async function load(language: "en" | "zh"): Promise<{
 	const home = mkdtempSync(join(tmpdir(), "centfox-batch-i18n-"));
 	roots.push(home);
 	writeFileSync(join(home, "desktop-config.json"), JSON.stringify({ language }), "utf8");
-	process.env[ASTRAVIA_HOME_ENV] = home;
+	process.env[CENTFOX_HOME_ENV] = home;
 	vi.resetModules();
 	const { initAppLanguage } = await import("../i18n/index.js");
 	initAppLanguage();
@@ -46,7 +46,7 @@ async function load(language: "en" | "zh"): Promise<{
 beforeAll(async () => {
 	const warmupHome = mkdtempSync(join(tmpdir(), "centfox-batch-i18n-warmup-"));
 	roots.push(warmupHome);
-	process.env[ASTRAVIA_HOME_ENV] = warmupHome;
+	process.env[CENTFOX_HOME_ENV] = warmupHome;
 	await import("../i18n/index.js");
 	await import("./batch-task-executor.js");
 	await import("./notification-templates.js");
@@ -54,8 +54,8 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(() => {
-	if (previousHome === undefined) delete process.env[ASTRAVIA_HOME_ENV];
-	else process.env[ASTRAVIA_HOME_ENV] = previousHome;
+	if (previousHome === undefined) delete process.env[CENTFOX_HOME_ENV];
+	else process.env[CENTFOX_HOME_ENV] = previousHome;
 	for (const root of roots) rmSync(root, { recursive: true, force: true });
 });
 

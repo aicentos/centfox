@@ -15,8 +15,14 @@ import type { ExecutionModeSelectorViewProps } from "../execution-mode-selector/
  * context 跟着输入栏各自的子树走，天然互不干扰；插件复用的模型菜单不在任何输入栏里，
  * 读到的就是默认的 null，不会凭空多出一颗权限控件。
  */
-export const ModelMenuFooterContext = createContext<ExecutionModeSelectorViewProps | null>(null);
+export interface ModelSelectorFooterValue {
+	/** 宿主输入栏当前可见时才为 true：不可见的输入栏不响应打开模型选择器的快捷键。 */
+	readonly active: boolean;
+	readonly executionMode?: ExecutionModeSelectorViewProps;
+}
 
-export function useModelMenuFooter(): ExecutionModeSelectorViewProps | null {
+export const ModelMenuFooterContext = createContext<ModelSelectorFooterValue | null>(null);
+
+export function useModelMenuFooter(): ModelSelectorFooterValue | null {
 	return useContext(ModelMenuFooterContext);
 }

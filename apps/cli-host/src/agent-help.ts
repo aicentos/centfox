@@ -41,6 +41,7 @@ ${chalk.bold("Options:")}
   --no-session                   Don't save session (ephemeral)
   --models <patterns>            Comma-separated model patterns for Ctrl+P cycling
   --no-tools                     Disable all built-in tools
+  --all-tools                    Send every tool in full instead of loading non-core tools on demand
   --tools <tools>                Comma-separated tools (default: ${defaultTools})
                                  Available: ${CODING_AGENT_BUILT_IN_TOOL_NAMES.join(", ")}
   --thinking <level>             Set thinking level: off, minimal, low, medium, high, xhigh

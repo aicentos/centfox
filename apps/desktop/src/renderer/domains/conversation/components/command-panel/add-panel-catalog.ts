@@ -57,7 +57,6 @@ export const ADD_PANEL_PROVENANCE_ICONS: Record<AddPanelProvenanceTab, string> =
 
 /** 来源视图的标题 key（对齐 `slashPanel.groups.*` 里已存在的「内置」「市场」）。 */
 export const ADD_PANEL_PROVENANCE_TITLE_KEYS = {
-	swarm: "slashPanel.swarm.title",
 	builtin: "slashPanel.groups.builtin",
 	market: "slashPanel.groups.market",
 } as const satisfies Record<AddPanelProvenanceTab, string>;

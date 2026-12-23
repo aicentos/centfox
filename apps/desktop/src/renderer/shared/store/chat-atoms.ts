@@ -20,7 +20,11 @@ import type { RegisteredPromptAttachment } from "./plugin-atoms";
 import { runningSessionPathsAtom } from "./running-sessions-atoms";
 import { readSelectedModel } from "./selected-model-storage";
 
-export type ChatTimelineEventViewModel = { readonly kind: "compaction"; readonly summary: string };
+export type ChatTimelineEventViewModel = {
+	readonly kind: "compaction";
+	readonly summary: string;
+	readonly tokensBefore?: number;
+};
 
 export type ChatAgentMessageViewModel = ConversationAgentMessageViewModel;
 
@@ -473,6 +477,8 @@ export interface OpenSessionOptions {
 	initialGoalModelKey?: string;
 	/** Space to assign a newly created conversation to. */
 	newConversationSpace?: string;
+	/** Draft key the new-session page staged its input under; claimed by the created session. */
+	newSessionDraftKey?: string;
 	/**
 	 * When false, create/subscribe the session and set it active, but stay on the
 	 * current route (e.g. Settings AI assist fly-to-sidebar). Default true.
@@ -480,8 +486,6 @@ export interface OpenSessionOptions {
 	navigate?: boolean;
 	/** Correlates Renderer interaction timing with the Main-process creation trace. */
 	interactionId?: string;
-	/** Model already being applied before the initial Goal starts. */
-	initialGoalModelKey?: string;
 	/**
 	 * 启动恢复 / 切空间恢复旧会话时，会话文件已不在是正常的失效状态：静默退回，
 	 * 不弹「对话没能打开」。其它失败仍照常提示。
@@ -502,11 +506,6 @@ export interface OpenSessionOptions {
 	preserveMessagesBeforeCreate?: boolean;
 	/** Lets a staged new-session send restore its input snapshot if creation fails. */
 	onCreateError?: (error: unknown) => void;
-	/**
-	 * 启动恢复 / 切空间恢复旧会话时，会话文件已不在是正常的失效状态：静默退回，
-	 * 不弹「对话没能打开」。其它失败仍照常提示。
-	 */
-	quietMissingSession?: boolean;
 	/**
 	 * 新会话在这个 worktree 里运行（ADR-0172）；会话仍归 `cwd` 这个项目。打开既有会话不必传。
 	 */

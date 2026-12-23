@@ -1,6 +1,7 @@
 import type { SessionInfo } from "@shared/store/atoms";
 import { SessionContextMenuView } from "@centfox-org/theme-ui/project/SessionContextMenuView";
 import { createPortal } from "react-dom";
+import { useMoveSpaceMenu } from "../hooks/useMoveSpaceMenu";
 import { useSessionContextMenuModel } from "../hooks/useSessionContextMenuModel";
 
 interface SessionContextMenuProps {

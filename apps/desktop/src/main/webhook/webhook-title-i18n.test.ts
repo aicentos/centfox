@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ASTRAVIA_HOME_ENV } from "@centfox/action-rpc";
+import { CENTFOX_HOME_ENV } from "@centfox/action-rpc";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 // 语言偏好走真实的 desktop-config-store，落在临时 ASTRAVIA_HOME 里；
@@ -10,7 +10,7 @@ vi.mock("electron", () => ({ app: { getSystemLocale: () => "en-US", getLocale: (
 
 const HAN = /[\u4e00-\u9fff]/;
 const roots: string[] = [];
-const previousHome = process.env[ASTRAVIA_HOME_ENV];
+const previousHome = process.env[CENTFOX_HOME_ENV];
 const sent: Array<{ url: string; body: Record<string, unknown> }> = [];
 
 type Providers = {
@@ -30,7 +30,7 @@ async function load(language: "en" | "zh"): Promise<Providers> {
 	const home = mkdtempSync(join(tmpdir(), "centfox-webhook-i18n-"));
 	roots.push(home);
 	writeFileSync(join(home, "desktop-config.json"), JSON.stringify({ language }), "utf8");
-	process.env[ASTRAVIA_HOME_ENV] = home;
+	process.env[CENTFOX_HOME_ENV] = home;
 	vi.resetModules();
 	const { initAppLanguage } = await import("../i18n/index.js");
 	initAppLanguage();
@@ -62,7 +62,7 @@ async function sendFeishu(p: Providers, message: Record<string, unknown>) {
 beforeAll(async () => {
 	const warmupHome = mkdtempSync(join(tmpdir(), "centfox-webhook-i18n-warmup-"));
 	roots.push(warmupHome);
-	process.env[ASTRAVIA_HOME_ENV] = warmupHome;
+	process.env[CENTFOX_HOME_ENV] = warmupHome;
 	await import("../i18n/index.js");
 	await import("./providers/dingtalk.js");
 	await import("./providers/feishu.js");
@@ -82,8 +82,8 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 afterAll(() => {
-	if (previousHome === undefined) delete process.env[ASTRAVIA_HOME_ENV];
-	else process.env[ASTRAVIA_HOME_ENV] = previousHome;
+	if (previousHome === undefined) delete process.env[CENTFOX_HOME_ENV];
+	else process.env[CENTFOX_HOME_ENV] = previousHome;
 	for (const root of roots) rmSync(root, { recursive: true, force: true });
 });
 

@@ -116,6 +116,7 @@ export function AbilitiesPageView({ model }: AbilitiesPageViewProps): JSX.Elemen
 			configure: model.configure,
 			edit: model.edit,
 			revokeAuthorization: model.revokeAuthorization,
+			makeSwarmSkill: model.makeSwarmSkill,
 		}),
 		[
 			model.install,
@@ -126,6 +127,7 @@ export function AbilitiesPageView({ model }: AbilitiesPageViewProps): JSX.Elemen
 			model.configure,
 			model.edit,
 			model.revokeAuthorization,
+			model.makeSwarmSkill,
 		],
 	);
 

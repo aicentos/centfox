@@ -1,8 +1,5 @@
 import { MessageInput } from "@centfox-org/theme-ui/chat/MessageInputView";
 import { type ReactNode, useMemo } from "react";
-import { ModelSelectorFooterProvider, type ModelSelectorFooterValue } from "../model-selector-footer";
-import type { ReactNode } from "react";
-import { InputBarMention } from "./InputBarMention";
 import { InputBarToolbarChipsProvider } from "./toolbar-chips-context";
 import {
 	InputBarActiveActions,

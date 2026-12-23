@@ -483,7 +483,7 @@ it("lists the built-in video generation plugin on the abilities page", async () 
 				refreshOpenMarketplaces: async () => ({ sources: [], snapshots: [], abilities: [], failedSourceIds: [] }),
 				onOpenMarketplacesUpdated: () => () => undefined,
 			},
-			skills: { getMarketManifest: async () => ({}), list: async () => [] },
+			skills: { getMarketManifest: async () => ({}), list: async () => [], onChanged: () => () => undefined },
 			plugins: { listAll: async () => [plugin] },
 			mcp: { get: async () => ({ mcpServers: {} }) },
 		},
