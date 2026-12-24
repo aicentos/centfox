@@ -1,4 +1,4 @@
-import { isPluginImageUrl } from "@vetta-org/theme-ui/markdown";
+import { isPluginImageUrl } from "@centfox-org/theme-ui/markdown";
 
 const MIME: Record<string, string> = {
 	png: "image/png",
