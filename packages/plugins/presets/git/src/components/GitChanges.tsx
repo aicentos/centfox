@@ -1,6 +1,7 @@
 import { preloadHighlighter } from "@pierre/diffs";
 import { useTranslation } from "@centfox-org/plugin-sdk";
 import { Button } from "@centfox-org/ui";
+import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { listRows, sortForList } from "../git/fileTree";
 import { workingFileVersions } from "../git/fileVersions";
@@ -18,7 +19,7 @@ import { ConfirmDialog } from "./ConfirmDialog";
 import { DiffSection } from "./DiffSection";
 import { DiffStack } from "./DiffStack";
 import { DiffStat } from "./DiffStat";
-import { StageAllIcon, UnstageIcon } from "./icons";
+import { CheckIcon, StageIcon, UndoIcon, UnstageIcon } from "./icons";
 import { LineCounts } from "./LineCounts";
 import { ListModeButton } from "./ListModeButton";
 import { SplitHandle } from "./SplitHandle";
@@ -139,7 +140,6 @@ export function GitChanges({ root, groups, onOpenGraph }: { root: string; groups
 	// 窄屏点文件时把面板拉到最大并打开 diff（仿文件面板）。
 	const handleSelection = useCallback(
 		(section: ChangeSection, paths: string[], added: string | null) => {
-			suppressAutoSelectRef.current = false;
 			setSelection({ section, paths });
 			if (added) {
 				setActiveKey(lineCountKey(section, added));
@@ -166,10 +166,7 @@ export function GitChanges({ root, groups, onOpenGraph }: { root: string; groups
 	const dragScaleRef = useRef<{ available: number; total: number } | null>(null);
 
 	const filled = SECTION_ORDER.filter((section) => groups[section].length > 0);
-	// 只有「更改」一段时不需要标题；「全部暂存」改放到上方的汇总条里。
-	const headless = filled.length === 1 && filled[0] === "unstaged";
-	const isCollapsed = (section: ChangeSection): boolean => !headless && collapsed[section];
-	const visibleSections = filled.filter((section) => !isCollapsed(section));
+	const visibleSections = filled.filter((section) => !collapsed[section]);
 	const visibleKey = visibleSections.join(",");
 	const defaultWeights = useMemo(() => {
 		const rows = SECTION_ORDER.map((section) => [section, listRows(groups[section], listMode, NO_COLLAPSED).length] as const);
@@ -199,92 +196,26 @@ export function GitChanges({ root, groups, onOpenGraph }: { root: string; groups
 		dragScaleRef.current = { available: el.clientHeight, total };
 	}, [visibleSections, defaultWeights]);
 
-	const resizeSections = useCallback((above: ChangeSection, below: ChangeSection, deltaY: number) => {
-		const scale = dragScaleRef.current;
-		if (!scale || scale.available <= 0) return;
-		const pxPerWeight = scale.available / scale.total;
-		const minWeight = SECTION_MIN_HEIGHT / pxPerWeight;
-		const current = weightsRef.current;
-		const aboveWeight = current[above] ?? 0;
-		const belowWeight = current[below] ?? 0;
-		// 两边都不许被拖到小于最小可用高度，超出部分直接丢弃（继续拖不会累积）。
-		let dw = deltaY / pxPerWeight;
-		dw = Math.min(dw, belowWeight - minWeight);
-		dw = Math.max(dw, minWeight - aboveWeight);
-		if (dw === 0) return;
-		const next = { ...current, [above]: aboveWeight + dw, [below]: belowWeight - dw };
-		weightsRef.current = next;
-		setWeights(next);
-	}, []);
-
-	/**
-	 * Land a「只看这个文件」request from outside the panel (the turn card).
-	 *
-	 * Returns false while `groups` does not contain the path yet: the click may
-	 * arrive before `git status` resolves, and the pending request must survive
-	 * that so the file the user picked is still selected once the list arrives.
-	 */
-	const applyExternalFocus = useCallback(
-		(path: string): boolean => {
-			for (const section of SECTION_ORDER) {
-				const entry = findEntry(groups[section], path);
-				if (!entry) continue;
-				setSelection({ section, paths: [entry.path] });
-				setActive({ section, path: entry.path });
-				setCollapsed((prev) => (prev[section] ? { ...prev, [section]: false } : prev));
-				return true;
-			}
-			return false;
+	const resizeSections = useCallback(
+		(above: ChangeSection, below: ChangeSection, deltaY: number) => {
+			const scale = dragScaleRef.current;
+			if (!scale || scale.available <= 0) return;
+			const pxPerWeight = scale.available / scale.total;
+			const minWeight = SECTION_MIN_HEIGHT / pxPerWeight;
+			const current = weightsRef.current;
+			const aboveWeight = current[above] ?? 0;
+			const belowWeight = current[below] ?? 0;
+			// 两边都不许被拖到小于最小可用高度，超出部分直接丢弃（继续拖不会累积）。
+			let dw = deltaY / pxPerWeight;
+			dw = Math.min(dw, belowWeight - minWeight);
+			dw = Math.max(dw, minWeight - aboveWeight);
+			if (dw === 0) return;
+			const next = { ...current, [above]: aboveWeight + dw, [below]: belowWeight - dw };
+			weightsRef.current = next;
+			setWeights(next);
 		},
-		[groups],
+		[],
 	);
-
-	// 已在面板内时：订阅新请求（面板已挂载，组件不会因此重渲）。
-	useEffect(
-		() =>
-			onPanelFocus((request) => {
-				// 明确要看某个文件时，show-all 的抑制态必须退出，否则点文件不显示 diff。
-				suppressAutoSelectRef.current = false;
-				if (request.root !== root) return;
-				if (applyExternalFocus(request.path)) clearPanelFocus(request.path);
-			}),
-		[root, applyExternalFocus],
-	);
-
-	// 面板后于点击挂载（标签卡刚打开）时，补上还挂着的请求；列表晚到时随 groups 重试。
-	useEffect(() => {
-		const pending = peekPanelFocus(root);
-		if (pending && applyExternalFocus(pending)) clearPanelFocus(pending);
-	}, [root, applyExternalFocus]);
-
-	/**
-	 * 「查看所有变更」：展开全部分区、不选中任何文件，让用户从完整列表自己挑。
-	 *
-	 * 这是面板已在前台时唯一能看见的反馈——旧实现只 `openPanel`，什么都没发生。
-	 */
-	const applyShowAll = useCallback(() => {
-		suppressAutoSelectRef.current = true;
-		setCollapsed({ conflict: false, staged: false, unstaged: false });
-		setActive(null);
-		setSelection((prev) => (prev.paths.length > 0 ? { section: prev.section, paths: [] } : prev));
-	}, []);
-
-	useEffect(
-		() =>
-			onPanelShowAll((request) => {
-				if (request.root !== root) return;
-				applyShowAll();
-				clearPanelShowAll(request.root);
-			}),
-		[root, applyShowAll],
-	);
-
-	// 面板后于点击挂载（标签卡刚打开），或列表晚到：补上还挂着的 show-all 请求。
-	useEffect(() => {
-		if (!peekPanelShowAll(root)) return;
-		applyShowAll();
-		clearPanelShowAll(root);
-	}, [root, applyShowAll]);
 
 	const onSplitDrag = useCallback(
 		(deltaX: number) => {
@@ -313,22 +244,42 @@ export function GitChanges({ root, groups, onOpenGraph }: { root: string; groups
 		[actions.handlers],
 	);
 
-	const renderSectionActions = (section: ChangeSection): JSX.Element | null => {
-		if (section === "staged") {
-			return (
-				<Button type="button" variant="ghost" size="icon-xs" title={t("action.unstageAll")} disabled={actions.busy} onClick={actions.unstageAllFiles}>
-					<UnstageIcon className="h-3.5 w-3.5" />
-				</Button>
-			);
-		}
-		if (section === "unstaged") {
-			return (
-				<Button type="button" variant="ghost" size="icon-xs" title={t("action.stageAll")} disabled={actions.busy} onClick={actions.stageAllFiles}>
-					<StageAllIcon className="size-3.5" />
-				</Button>
-			);
-		}
-		return null;
+	const actionButton = (label: string, icon: JSX.Element, onClick: () => void): JSX.Element => (
+		<Button
+			key={label}
+			type="button"
+			variant="ghost"
+			size="icon-xs"
+			title={label}
+			aria-label={label}
+			disabled={actions.busy}
+			onClick={onClick}
+			className="text-muted-foreground hover:text-foreground"
+		>
+			{icon}
+		</Button>
+	);
+
+	/** Buttons on a section title, for everything in the section. */
+	const renderSectionActions = (section: ChangeSection): ReactNode => {
+		if (section === "staged") return actionButton(t("action.unstageAll"), <UnstageIcon className="size-4" />, actions.unstageAllFiles);
+		if (section === "conflict") return null;
+		return [
+			actionButton(t("action.discardAll"), <UndoIcon className="size-4" />, actions.discardAllFiles),
+			actionButton(t("action.stageAll"), <StageIcon className="size-4" />, actions.stageAllFiles),
+		];
+	};
+
+	/** The same on one file or directory row. */
+	const renderRowActions = (section: ChangeSection, paths: string[]): ReactNode => {
+		const target = { section, paths };
+		const { onStage, onUnstage, onDiscard, onResolve } = actions.handlers;
+		if (section === "staged") return actionButton(t("menu.unstage"), <UnstageIcon className="size-3.5" />, () => onUnstage(target));
+		if (section === "conflict") return actionButton(t("menu.markResolved"), <CheckIcon className="size-3.5" />, () => onResolve(target, "staged"));
+		return [
+			actionButton(t("menu.discard"), <UndoIcon className="size-3.5" />, () => onDiscard(target)),
+			actionButton(t("menu.stage"), <StageIcon className="size-3.5" />, () => onStage(target)),
+		];
 	};
 
 	const discardCount = actions.pendingDiscard ? actions.pendingDiscard.tracked.length + actions.pendingDiscard.untracked.length : 0;
@@ -350,24 +301,7 @@ export function GitChanges({ root, groups, onOpenGraph }: { root: string; groups
 						<SummaryBar
 							label={t("list.files", { count: total })}
 							counts={<DiffStat root={root} />}
-							action={
-								<>
-									<ListModeButton mode={listMode} onToggle={toggleListMode} />
-									{headless && (
-										<Button
-											type="button"
-											variant="ghost"
-											size="icon-xs"
-											title={t("action.stageAll")}
-											aria-label={t("action.stageAll")}
-											disabled={actions.busy}
-											onClick={actions.stageAllFiles}
-										>
-											<StageAllIcon className="size-3.5" />
-										</Button>
-									)}
-								</>
-							}
+							action={<ListModeButton mode={listMode} onToggle={toggleListMode} />}
 						/>
 						{/* 分区自己吃满剩余高度并各自内部滚动，外层不再整体滚动。 */}
 						<div ref={sectionsBodyRef} className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -381,12 +315,12 @@ export function GitChanges({ root, groups, onOpenGraph }: { root: string; groups
 										title={sectionTitles[section]}
 										entries={groups[section]}
 										mode={listMode}
-										headless={headless}
-										collapsed={isCollapsed(section)}
+										collapsed={collapsed[section]}
 										onToggleCollapsed={() => setCollapsed((prev) => ({ ...prev, [section]: !prev[section] }))}
 										selectedPaths={selection.section === section ? selection.paths : []}
 										activePath={wide && active?.section === section ? active.entry.path : null}
 										renderMeta={(entry) => renderMeta(section, entry)}
+										renderActions={(paths) => renderRowActions(section, paths)}
 										onSelectionChange={(paths, added) => handleSelection(section, paths, added)}
 										renderMenu={(paths, close, point) => renderSectionMenu(section, paths, close, point)}
 										actions={renderSectionActions(section)}
