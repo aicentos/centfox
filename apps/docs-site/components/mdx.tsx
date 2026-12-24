@@ -4,6 +4,7 @@ import {
 	BatchTasks,
 	ConceptMap,
 	DataFlow,
+	DocsImage,
 	EvidenceGrid,
 	Lifecycle,
 	MediaFrame,
@@ -24,6 +25,7 @@ import {
 	HomeSteps,
 } from "@/components/home";
 import { DocsKicker } from "@/components/kicker";
+import { withBasePath } from "@/lib/base-path";
 import type { DocsLanguage } from "@/lib/i18n";
 import {
 	Beats,
@@ -112,7 +114,13 @@ export function getMDXComponents(language: DocsLanguage = "zh", components?: MDX
 		HomeExamples,
 		HomeFooter,
 		MediaFrame,
+		DocsImage,
 		ThemeImage,
+		// Markdown 图片走默认 img 组件，同样要补 /docs 前缀，否则静态导出下 404。
+		img: ({ src, ...props }) => {
+			const DefaultImg = defaultMdxComponents.img;
+			return <DefaultImg src={typeof src === "string" ? withBasePath(src) : src} {...props} />;
+		},
 		ConceptMap,
 		EvidenceGrid,
 		Relationship,

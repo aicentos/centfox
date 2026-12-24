@@ -136,6 +136,18 @@ describe("documentation content model", () => {
 		}
 	});
 
+	it("does not use raw img tags in content (they miss the /docs base path)", () => {
+		// 裸 <img src="/images/..."> 在静态导出挂 /docs 子路径时不会被加前缀，
+		// 线上会请求根路径 /images/... 并拿到官网 HTML（蜂巢页图片丢失的根因）。
+		// 内容配图必须用 DocsImage / ThemeImage，它们内部过 withBasePath。
+		for (const path of listContentFiles()) {
+			expect(readFileSync(path, "utf8"), path).not.toMatch(/<img[\s>]/u);
+		}
+		const mdxSource = readFileSync(resolve(appRoot, "components/mdx.tsx"), "utf8");
+		expect(mdxSource).toContain("DocsImage");
+		expect(mdxSource).toContain("withBasePath(src)");
+	});
+
 	it("prefers the saved language and otherwise negotiates the browser language", () => {
 		expect(
 			getRequestLanguage(

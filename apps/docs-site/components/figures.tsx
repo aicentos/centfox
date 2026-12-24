@@ -23,6 +23,17 @@ export function MediaFrame({
 }
 
 /**
+ * 单主题配图。文档内容里禁止裸 `<img src="/images/...">`：静态导出挂
+ * /docs 子路径时裸 img 不会被 Next 加 basePath，图片会 404（蜂巢页踩过）。
+ * 内容配图一律用 DocsImage（单图）或 ThemeImage（双主题）。
+ */
+export function DocsImage({ src, alt, ...props }: ComponentProps<"img">) {
+	const resolvedSrc = typeof src === "string" ? withBasePath(src) : src;
+	// eslint-disable-next-line @next/next/no-img-element
+	return <img src={resolvedSrc} alt={alt} {...props} />;
+}
+
+/**
  * 双主题配图：浅色模式用 `src`，深色模式用同名加 `-dark` 后缀的图。
  * 两张都进 DOM，靠 Tailwind `dark:` 变体按文档站的 `.dark` 类切换显隐。
  * 图不大，用叠放换实现简单可靠；`darkSrc` 可显式指定不规则命名。
