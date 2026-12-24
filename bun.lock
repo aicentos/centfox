@@ -62,7 +62,7 @@
     },
     "apps/desktop": {
       "name": "@centfox/desktop",
-      "version": "0.1.19",
+      "version": "0.1.20",
       "dependencies": {
         "@centfox-org/capability-sdk": "workspace:*",
         "@centfox-org/plugin-sdk": "workspace:*",
