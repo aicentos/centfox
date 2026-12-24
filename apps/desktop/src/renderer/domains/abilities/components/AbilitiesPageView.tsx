@@ -136,7 +136,7 @@ export function AbilitiesPageView({ model }: AbilitiesPageViewProps): JSX.Elemen
 			<input
 				ref={skillFileInputRef}
 				type="file"
-				accept=".zip,.tar.gz,.tgz,application/zip,application/gzip,application/x-gzip"
+				accept=".centfoxpkg,.zip,.tar.gz,.tgz,application/zip,application/gzip,application/x-gzip"
 				className="hidden"
 				onChange={(event) => {
 					const file = event.target.files?.[0];

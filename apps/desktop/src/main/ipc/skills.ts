@@ -11,6 +11,7 @@ import { recordAbilityInstall } from "../abilities/ability-ledger.js";
 import { getBuiltinSkillPaths } from "../builtin-skills.js";
 import { mainT } from "../i18n/index.js";
 import { pluginAgentContributionService } from "../plugins/plugin-catalog.js";
+import { parseCentfoxPkgManifest, verifyCentfoxPkg } from "../skills/centfoxpkg.js";
 import { parseFrontmatter, rewriteFrontmatterDescription } from "../skills/skill-frontmatter.js";
 import { installSkillFromMarketArchive, installSkillFromMarketSlug } from "../skills/skill-market-install.js";
 import {
@@ -210,6 +211,19 @@ export function registerSkillsIpc(): () => void {
 
 			if (isZip) {
 				const zip = new AdmZip(buffer);
+				// .centfoxpkg 技能包：带 centfoxpkg.json 清单时逐文件校验
+				// SHA-256（及可选 Ed25519 签名），被篡改/增删文件直接拒绝。
+				const manifestEntry = zip.getEntries().find((e) => e.entryName === "centfoxpkg.json");
+				if (manifestEntry) {
+					const manifest = parseCentfoxPkgManifest(manifestEntry.getData().toString("utf-8"));
+					const entries = new Map<string, Buffer>();
+					for (const entry of zip.getEntries()) {
+						if (!entry.isDirectory && entry.entryName !== "centfoxpkg.json") {
+							entries.set(entry.entryName, entry.getData());
+						}
+					}
+					verifyCentfoxPkg(manifest, entries);
+				}
 				zip.extractAllTo(extractDir, true);
 			} else if (isGzip) {
 				const tmpFile = join(tmpBaseDir, `_import_${stamp}.tar.gz`);

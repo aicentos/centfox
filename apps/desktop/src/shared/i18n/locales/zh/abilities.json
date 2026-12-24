@@ -103,7 +103,7 @@
 		"trigger": "添加能力",
 		"title": "选择添加方式",
 		"importSkill": "导入技能压缩包",
-		"importSkillHint": "从本地 zip、tar.gz 或 tgz 压缩包安装",
+		"importSkillHint": "从本地 .centfoxpkg 技能包（或 zip、tar.gz、tgz）安装，包内校验防篡改",
 		"importPlugin": "导入插件包",
 		"importPluginHint": "从本地 .centfoxpkg / .astraviapkg 安装（兼容旧 .zip，需包含 plugin.json）",
 		"addMcp": "手动添加 MCP",

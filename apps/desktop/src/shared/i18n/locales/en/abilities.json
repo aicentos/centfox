@@ -103,7 +103,7 @@
 		"trigger": "Add ability",
 		"title": "Choose how to add",
 		"importSkill": "Import skill archive",
-		"importSkillHint": "Install from a local zip, tar.gz or tgz archive",
+		"importSkillHint": "Install from a local .centfoxpkg skill package (or zip, tar.gz, tgz); package contents are checksum-verified",
 		"importPlugin": "Import plugin package",
 		"importPluginHint": "Install from a local .centfoxpkg / .astraviapkg (legacy .zip with plugin.json also works)",
 		"addMcp": "Add MCP manually",
