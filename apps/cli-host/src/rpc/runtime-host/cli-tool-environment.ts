@@ -20,7 +20,6 @@ import {
 	createNodeShellEnvironment,
 	getNodeShellCommandPrefix,
 	resolveNodeShell,
-	resolveNodeShellCommandPrefix,
 } from "@centfox/runtime-node/coding";
 import { nodeSessionResultDirectories } from "@centfox/runtime-node/host";
 

@@ -122,14 +122,6 @@ export const createDesktopCodingAgentSessionExecutionEnvironment: CodingAgentSes
 			registrations: [
 				...createNodeFileToolRegistrations({
 					cwd: context.cwd,
-					sessionResultDirectories: nodeSessionResultDirectories(
-						context.agentDir ?? getAgentDir(),
-						context.sessionId,
-					),
-					resolveShell: host.resolveShell,
-					environment: command.commandEnvironment,
-					unsandboxedCommandOperations: command.commandOperations,
-					protectedDirectories: host.protectedCommandDirectories,
 					editPathPolicy: host.editPathPolicy,
 					writePathPolicy: host.writePathPolicy,
 					configurationSource: context.configurationSource,
@@ -143,6 +135,10 @@ export const createDesktopCodingAgentSessionExecutionEnvironment: CodingAgentSes
 					createNodeSandboxCodingToolEnvironment({
 						...options,
 						cwd: context.cwd,
+						sessionResultDirectories: nodeSessionResultDirectories(
+							context.agentDir ?? getAgentDir(),
+							context.sessionId,
+						),
 						resolveShell: host.resolveShell,
 						environment: command.commandEnvironment,
 						unsandboxedCommandOperations: command.commandOperations,

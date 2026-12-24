@@ -1,5 +1,5 @@
-import type { InstalledPlugin } from "@preload/api";
 import type { PluginContext } from "@centfox-org/plugin-sdk";
+import type { InstalledPlugin } from "@preload/api";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const activations = vi.hoisted(() => [] as string[]);
