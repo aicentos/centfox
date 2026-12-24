@@ -8,6 +8,7 @@ import {
 	createConversationAgentMessage,
 	createConversationUserMessage,
 	readConversationWakeReason,
+	withRequestedAt,
 } from "@shared/conversation";
 import { isAttachmentPath, isImagePath } from "@shared/lib/input-tokens";
 import { pathBasename } from "@shared/lib/utils";
@@ -585,10 +586,13 @@ export function historyToChat(
 			const target = currentAssistant();
 			if (target.timestamp === undefined) target.timestamp = m.timestamp;
 			if (m.usage) target.usages = [...(target.usages ?? []), m.usage];
-			const blocks = messageToBlocks(m.content, m.stopReason === "aborted" ? "cancelled" : "success", {
-				id: target.id,
-				startIndex: target.blocks!.length,
-			});
+			const blocks = withRequestedAt(
+				messageToBlocks(m.content, m.stopReason === "aborted" ? "cancelled" : "success", {
+					id: target.id,
+					startIndex: target.blocks!.length,
+				}),
+				m.timestamp,
+			);
 			for (const b of blocks) {
 				if (b.type === "tool_call") toolCallIndex.set(b.toolCallId, b);
 			}
@@ -616,6 +620,7 @@ export function historyToChat(
 				block.cards = extractToolCards(m.content, m.details);
 				block.isError = m.isError === true;
 				block.status = m.isError ? "error" : "success";
+				block.endedAt = m.timestamp;
 			}
 		}
 	}
@@ -930,10 +935,13 @@ export function createHistoryChatFold(): HistoryChatFold {
 				target.entryId = entryId;
 				if (!turnId) target.id = entryId;
 			}
-			const blocks = messageToBlocks(m.content, m.stopReason === "aborted" ? "cancelled" : "success", {
-				id: target.id,
-				startIndex: target.blocks!.length,
-			});
+			const blocks = withRequestedAt(
+				messageToBlocks(m.content, m.stopReason === "aborted" ? "cancelled" : "success", {
+					id: target.id,
+					startIndex: target.blocks!.length,
+				}),
+				m.timestamp,
+			);
 			for (const b of blocks) {
 				if (b.type === "tool_call") toolCallIndex.set(b.toolCallId, b);
 			}
@@ -969,6 +977,7 @@ export function createHistoryChatFold(): HistoryChatFold {
 				block.cards = extractToolCards(m.content, m.details);
 				block.isError = m.isError === true;
 				block.status = m.isError ? "error" : "success";
+				block.endedAt = m.timestamp;
 			}
 		}
 	}
