@@ -833,6 +833,10 @@
 			"types": "./src/shared/fileIcons.ts",
 			"import": "./src/shared/fileIcons.ts"
 		},
+		"./shared/FoldAway": {
+			"types": "./src/shared/FoldAway.tsx",
+			"import": "./src/shared/FoldAway.tsx"
+		},
 		"./shared/MultiplierTag": {
 			"types": "./src/shared/MultiplierTag.tsx",
 			"import": "./src/shared/MultiplierTag.tsx"
