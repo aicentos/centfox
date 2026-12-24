@@ -49,6 +49,11 @@ const guides: Record<RoutePath, [string, string, string]> = {
 		"Work 可以整理会议纪要、分析表格。Coding 可以修改项目文件、运行测试并查看 Git 差异。",
 		"Use Work to summarize meetings and analyze tables. Use Coding to edit files, run tests and review Git changes.",
 	],
+	"/marketplace": [
+		"ecosystem/centfox-official-marketplace/",
+		"插件、Skills、MCP 服务、组合包、官方可选插件与主题都在能力市场，条目实时来自官方索引，在客户端里一键安装。",
+		"Plugins, Skills, MCP servers, bundles, official optional plugins and themes live in the marketplace, loaded live from the official index and installed in one click in the app.",
+	],
 	"/download": [
 		"getting-started/installation-and-updates/",
 		"下载页根据设备推荐安装方式。Mac 可在「其他版本」中选择 Apple Silicon 或 Intel 安装包。",
@@ -180,6 +185,36 @@ const SNAPSHOTS: Record<RoutePath, Snapshot> = {
 				"Codemode, declarative themes, automation prechecks, Goal mode",
 				"Update Center, first-run guide, video generation plugin, Magpie guide",
 				"Proactive clarification before acting on missing information",
+			],
+		},
+	},
+	"/marketplace": {
+		zh: {
+			paragraphs: [
+				"能力市场把 Centfox 的扩展收在一处：插件给工作台加面板、工具与渠道，Skills 保存常用步骤让 Agent 照着做，MCP 服务连接已有的外部系统，组合包一次装齐一整套能力，官方可选插件由 Aicentos 维护、独立发版，主题用声明式 JSON 换配色。",
+				"安装在客户端完成：能力市场里点安装，插件包校验签名与权限后启用，更新与回滚都在更新中心。页面条目运行时拉取官方索引（centfox-official-marketplace、centfox-plugins、centfox-skills、centfox-themes），不用登录就能逛、能搜；看中后在客户端的能力市场里一键安装，版本与作者都标在卡片上。想发布自己的能力，从官方模板写插件、做主题，或把仓库按索引格式登记。",
+				"每个分区先展示一部分，点「看全部」展开整区；搜索按名称、描述与作者过滤。卡片链到对应仓库目录，源码、版本与权限声明都可核查。",
+			],
+			points: [
+				"插件、Skills、MCP、组合包、官方可选插件、主题六个分区",
+				"条目实时来自官方索引，不写死、不过期",
+				"不用登录就能逛，客户端里一键安装",
+				"发布入口：插件模板、主题仓库、官方索引登记",
+				"安装校验签名与权限，更新回滚在更新中心",
+			],
+		},
+		en: {
+			paragraphs: [
+				"The marketplace gathers every Centfox extension in one place: plugins add panels, tools and channels, Skills save repeatable steps for the agent to follow, MCP servers connect existing external systems, bundles install a whole capability set at once, official optional plugins are maintained by Aicentos and released independently, and themes restyle the app with declarative JSON.",
+				"Installation happens in the app: one click in the marketplace, packages are verified for signature and permissions before enabling, and updates and rollback live in the Update Center. Entries load at runtime from the official indexes (centfox-official-marketplace, centfox-plugins, centfox-skills, centfox-themes). Browse and search without signing in; install in one click from the in-app marketplace, with version and author on every card. To publish your own, start from the plugin template, make a theme, or register your repository in the index format.",
+				"Each section previews a few items and expands with View all; search filters by name, description and author. Cards link to the source repository, so code, versions and permission declarations are all checkable.",
+			],
+			points: [
+				"Six sections: plugins, Skills, MCP, bundles, official plugins, themes",
+				"Entries load live from the official index — never hardcoded",
+				"Browse without signing in, install in one click in the app",
+				"Publish via the plugin template, theme repo or index registration",
+				"Signed, permission-checked installs; updates and rollback in the Update Center",
 			],
 		},
 	},

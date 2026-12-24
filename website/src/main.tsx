@@ -11,6 +11,7 @@ import { AboutPage } from "./pages/about";
 import { DownloadPage } from "./pages/download";
 import { FeaturesPage } from "./pages/features";
 import { HomePage } from "./pages/home";
+import { MarketplacePage } from "./pages/marketplace";
 import { TopicPage, type TopicPath } from "./pages/topics";
 import { VersionPage } from "./pages/version";
 
@@ -25,6 +26,8 @@ function App() {
 				<VersionPage version={versionFromPath(path) ?? ""} />
 			) : path === "/features" ? (
 				<FeaturesPage />
+			) : path === "/marketplace" ? (
+				<MarketplacePage />
 			) : path === "/download" ? (
 				<DownloadPage />
 			) : path === "/about" ? (

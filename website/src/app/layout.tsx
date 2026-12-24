@@ -13,6 +13,7 @@ type NavItem = {
 const NAV_ITEMS: NavItem[] = [
 	{ path: "/", label: { zh: "产品", en: "Product" } },
 	{ path: "/features", label: { zh: "功能", en: "Features" } },
+	{ path: "/marketplace", label: { zh: "能力市场", en: "Marketplace" } },
 	{ path: "/download", label: { zh: "下载", en: "Download" } },
 	{ path: "/about", label: { zh: "关于", en: "About" } },
 ];
@@ -175,6 +176,9 @@ export function SiteFooter() {
 								</li>
 								<li>
 									<Link to="/features">{zh ? "功能" : "Features"}</Link>
+								</li>
+								<li>
+									<Link to="/marketplace">{zh ? "能力市场" : "Marketplace"}</Link>
 								</li>
 								<li>
 									<Link to="/download">{zh ? "下载" : "Download"}</Link>

@@ -4,6 +4,7 @@ export const SITE_URL = "https://centfox.aicentos.com";
 export const ROUTES = [
 	"/",
 	"/features",
+	"/marketplace",
 	"/download",
 	"/about",
 	"/compare",
@@ -39,6 +40,18 @@ export const ROUTE_META: Record<RoutePath, Record<Lang, Meta>> = {
 			title: "Features · Centfox",
 			description:
 				"Daily work, coding collaboration, rich answers, batch tasks and a capability marketplace, plus unified file preview, session migration, Git worktree isolation, web remote control, Codemode, declarative themes, automation prechecks, Goal mode, an Update Center and video generation.",
+		},
+	},
+	"/marketplace": {
+		zh: {
+			title: "能力市场 · Centfox",
+			description:
+				"Centfox 能力市场：插件、Skills、MCP 服务、组合包、官方可选插件与主题，条目实时来自官方索引，不用登录就能逛，在客户端里一键安装。",
+		},
+		en: {
+			title: "Marketplace · Centfox",
+			description:
+				"The Centfox marketplace: plugins, Skills, MCP servers, bundles, official optional plugins and themes, loaded live from the official index. Browse without signing in, install in one click in the app.",
 		},
 	},
 	"/download": {

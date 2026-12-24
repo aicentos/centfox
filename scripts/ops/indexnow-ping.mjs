@@ -14,6 +14,7 @@ const KEY_LOCATION = `https://${HOST}/${INDEXNOW_KEY}.txt`;
 const DEFAULT_URLS = [
   `https://${HOST}/`,
   `https://${HOST}/features`,
+  `https://${HOST}/marketplace`,
   `https://${HOST}/download`,
   `https://${HOST}/about`,
   `https://${HOST}/compare`,

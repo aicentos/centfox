@@ -10,10 +10,11 @@ import { renderPage } from "./render";
  * 这里钉住路由表、标题与导航目标——新增页面忘了登记、导航指向不存在的路径都会失败。
  */
 describe("路由表", () => {
-	it("登记了四个主路径与四个 SEO 专题路径", () => {
+	it("登记了五个主路径与四个 SEO 专题路径", () => {
 		expect([...ROUTES]).toEqual([
 			"/",
 			"/features",
+			"/marketplace",
 			"/download",
 			"/about",
 			"/compare",
@@ -44,6 +45,7 @@ describe("路由表", () => {
 		expect(normalizePath("/download")).toBe("/download");
 		expect(normalizePath("/download/0.1.6/")).toBe("/download/0.1.6");
 		expect(normalizePath("/download/not-a-version")).toBe("/");
+		expect(normalizePath("/marketplace/")).toBe("/marketplace");
 		expect(normalizePath("/compare/")).toBe("/compare");
 		expect(normalizePath("/session-migration")).toBe("/session-migration");
 		expect(normalizePath("/worktree")).toBe("/worktree");
