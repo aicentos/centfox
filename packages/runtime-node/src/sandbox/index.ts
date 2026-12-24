@@ -18,7 +18,6 @@ export {
 	buildLinuxSandboxArgs,
 	createLinuxBubblewrapCommandOperations,
 	type LinuxBubblewrapCommandOptions,
-	resolveLinuxBubblewrapPath,
 } from "./commands/linux-bubblewrap.js";
 export {
 	buildMacosSandboxProfile,
@@ -41,6 +40,7 @@ export {
 	findLinuxBubblewrapBinary,
 	findUnixExecutableOnPath,
 	type LinuxSandboxBackend,
+	resolveLinuxBubblewrapPath,
 } from "./executables.js";
 export {
 	createNodeSandboxHost,

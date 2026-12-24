@@ -110,16 +110,16 @@ describe("action approval when nobody can approve", () => {
 		expect(written).toEqual([]);
 	});
 
-	it("reports a rejection to the CLI as ACTION_REJECTED and writes nothing", async () => {
+	it("reports a rejection to the CLI as a rejected status and writes nothing", async () => {
 		const written: JsonValue[] = [];
 		const { webContents, sent } = fakeWebContents();
 		const broker = new ActionApprovalBroker(webContents);
-		const pending = failure(() => rpcOver(broker, written).run("swarm-skills.manage", input, context));
+		const pending = rpcOver(broker, written).run("swarm-skills.manage", input, context);
 		await vi.waitFor(() => expect(sent).toHaveLength(1));
 
 		broker.respond(sent[0]?.payload.approvalId ?? "", false);
 
-		expect(await pending).toMatchObject({ code: "ACTION_REJECTED" });
+		expect(await pending).toMatchObject({ status: "rejected", actionId: "swarm-skills.manage" });
 		expect(written).toEqual([]);
 	});
 
