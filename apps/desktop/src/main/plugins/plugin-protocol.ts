@@ -128,6 +128,7 @@ export const readJsonFile = sdk.readJsonFile;
 export const writeJsonFile = sdk.writeJsonFile;
 export const definePluginPromptContext = sdk.definePluginPromptContext;
 export const PluginAppActionError = sdk.PluginAppActionError;
+export const PluginAiError = sdk.PluginAiError;
 export const PluginMediaError = sdk.PluginMediaError;
 export const PluginPreviewToolbar = sdk.PluginPreviewToolbar;
 export const PluginPreviewToolbarButton = sdk.PluginPreviewToolbarButton;

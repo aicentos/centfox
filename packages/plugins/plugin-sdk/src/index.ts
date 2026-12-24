@@ -210,6 +210,8 @@ export type {
 	PluginAiChatUserMessage,
 	PluginAiCompleteRequest,
 	PluginAiCompleteResult,
+	PluginAiErrorCode,
+	PluginAiFailure,
 	PluginAiStreamOptions,
 	PluginAiTextDeltaEvent,
 	PluginAiModel,
@@ -217,6 +219,7 @@ export type {
 	PluginAiToolCall,
 	PluginAiUsage,
 } from "./ai.js";
+export { PluginAiError } from "./ai.js";
 
 // Official host capabilities
 export type {
