@@ -154,6 +154,7 @@ export default defineConfig(({ mode }) => {
 	const sentry = createSentryBuildSetup(env, "dist/renderer");
 
 	return {
+		esbuild: { target: "chrome138" },
 		define: {
 			"process.env.CENTFOX_SHOW_UI_THEME": JSON.stringify(showUiTheme),
 			// 云服务构建期开关：默认 false（lite）；只有 CENTFOX_CLOUD_ENABLED=true 才产出完全体。
