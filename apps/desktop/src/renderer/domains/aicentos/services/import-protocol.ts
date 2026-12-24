@@ -9,7 +9,7 @@ import type { ModelsConfigData, PresetError, PresetModelsResult } from "@preload
  */
 
 export const AICENTOS_ORIGIN = "https://aicentos.com";
-export const AICENTOS_KEYS_URL = `${AICENTOS_ORIGIN}/keys`;
+export const AICENTOS_TOKEN_URL = `${AICENTOS_ORIGIN}/console/token?p=1&page_size=20`;
 /** 内嵌站点独立 partition：登录态持久保留，与通用浏览器互不干扰。 */
 export const AICENTOS_PARTITION = "persist:aicentos";
 

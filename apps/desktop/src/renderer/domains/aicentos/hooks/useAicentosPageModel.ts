@@ -3,8 +3,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-	AICENTOS_KEYS_URL,
 	AICENTOS_PARTITION,
+	AICENTOS_TOKEN_URL,
 	type AicentosImportRequest,
 	type AicentosPresetId,
 	collectImportOutcome,
@@ -77,7 +77,7 @@ export function useAicentosPageModel(active = true): AicentosPageModel {
 	const [failed, setFailed] = useState(false);
 	const [canBack, setCanBack] = useState(false);
 	const [canForward, setCanForward] = useState(false);
-	const [currentUrl, setCurrentUrl] = useState(AICENTOS_KEYS_URL);
+	const [currentUrl, setCurrentUrl] = useState(AICENTOS_TOKEN_URL);
 	const [pending, setPending] = useState<{ request: AicentosImportRequest; selection: ProtocolSelection } | null>(
 		null,
 	);
@@ -240,7 +240,7 @@ export function useAicentosPageModel(active = true): AicentosPageModel {
 		const onReady = (): void => {
 			readyRef.current = true;
 			if (el.getURL() === "about:blank") {
-				void el.loadURL(AICENTOS_KEYS_URL).catch(() => setFailed(true));
+				void el.loadURL(AICENTOS_TOKEN_URL).catch(() => setFailed(true));
 			} else {
 				inject();
 			}

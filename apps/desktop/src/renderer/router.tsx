@@ -149,7 +149,7 @@ const knowledgeRoute = createRoute({
 });
 
 /**
- * 内嵌 Aicentos 中转站（aicentos.com），/keys 页可一键导入 Key。
+ * 内嵌 Aicentos 中转站（aicentos.com），默认打开 /console/token 令牌页可一键导入 Key。
  * 页面本体由根布局 AicentosKeepAlive 保活挂载（切走隐藏不销毁），
  * 路由组件只占位，避免 Outlet 卸载 webview 导致每次进入全量重载白屏。
  */

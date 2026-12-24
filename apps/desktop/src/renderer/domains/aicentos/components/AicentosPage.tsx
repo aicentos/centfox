@@ -5,7 +5,7 @@ import { ImportConfirmDialog } from "./ImportConfirmDialog";
 
 /**
  * 内嵌 Aicentos 中转站：登录、充值、管 key 都在应用内完成；
- * /keys 页每行 token 有注入的「导入到 Centfox」按钮，一键配置双预置。
+ * 默认打开 /console/token 令牌页，每行 token 可一键导入 Centfox 配置双预置。
  */
 export function AicentosPage({ active = true }: { active?: boolean }): JSX.Element {
 	const { t } = useTranslation("aicentos");

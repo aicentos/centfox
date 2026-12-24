@@ -1,6 +1,7 @@
 import type { ModelsConfigData } from "@preload/api.js";
 import { describe, expect, it } from "vitest";
 import {
+	AICENTOS_TOKEN_URL,
 	collectImportOutcome,
 	importedDisplayName,
 	isAicentosOrigin,
@@ -14,6 +15,12 @@ import {
 	selectPresetIds,
 	uniqueProviderId,
 } from "./import-protocol";
+
+describe("AICENTOS_TOKEN_URL", () => {
+	it("内嵌令牌页指向 console/token 第一页", () => {
+		expect(AICENTOS_TOKEN_URL).toBe("https://aicentos.com/console/token?p=1&page_size=20");
+	});
+});
 
 describe("isAicentosOrigin", () => {
 	it("只认 aicentos.com 一个 origin", () => {
