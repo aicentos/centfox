@@ -1,6 +1,6 @@
+import { type AssistantMessage, createAssistantMessage } from "@centfox/ai";
 import type { ConversationAgentMessageViewModel } from "@shared/conversation";
 import { reduceConversationMessageEvent } from "@shared/conversation";
-import { type AssistantMessage, createAssistantMessage } from "@centfox/ai";
 import { describe, expect, it } from "vitest";
 import type { GroupBlock } from "../components/message-list/progressGroupModel";
 import { workDurationSeconds } from "../components/message-list/workDurationModel";

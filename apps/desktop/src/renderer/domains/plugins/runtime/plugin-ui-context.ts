@@ -6,11 +6,13 @@ import type {
 	PluginActivityTabTargetOptions,
 	PluginBottomPanelContribution,
 	PluginCardRendererContribution,
+	PluginComposerActionContribution,
 	PluginComposerButtonContribution,
 	PluginContext,
 	PluginFilePreviewContribution,
 	PluginGlobalSlotContribution,
 	PluginHeaderActionContribution,
+	PluginHeaderActionSurface,
 	PluginImageRef,
 	PluginInputActionContribution,
 	PluginNavBadge,
@@ -49,34 +51,6 @@ import {
 	setActivityTabDefaultWidthAtom,
 	workspaceViewHeaderKey,
 } from "@shared/store/atoms";
-import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
-import type {
-	Disposable,
-	PluginAbilityDetailSlotContribution,
-	PluginActivityPanelWidthOptions,
-	PluginActivityTabContribution,
-	PluginActivityTabTargetOptions,
-	PluginBottomPanelContribution,
-	PluginCardRendererContribution,
-	PluginComposerActionContribution,
-	PluginContext,
-	PluginFilePreviewContribution,
-	PluginGlobalSlotContribution,
-	PluginHeaderActionContribution,
-	PluginHeaderActionSurface,
-	PluginImageRef,
-	PluginInputActionContribution,
-	PluginNavBadge,
-	PluginNewSessionContextContribution,
-	PluginOpenActivityTabOptions,
-	PluginPreviewFileRef,
-	PluginPromptAttachment,
-	PluginShortcutScopeContribution,
-	PluginToolCallSlotContribution,
-	PluginTurnCardContribution,
-	PluginWorkspaceViewContribution,
-	PluginWorkspaceViewHeader,
-} from "@centfox-org/plugin-sdk";
 import { getDefaultStore } from "jotai";
 import QRCode from "qrcode";
 import type { ComponentType } from "react";

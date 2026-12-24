@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
+
+import { PluginAiError, type PluginPermissionApi } from "@centfox-org/plugin-sdk";
 import type { ModelsConfigData } from "@preload/api";
 import { activeSessionAtom, selectedModelAtom } from "@shared/store/atoms";
 import { modelCatalog } from "@shared/store/model-catalog";
 import { localModelsConfigAtom } from "@shared/store/model-catalog-atoms";
-import { PluginAiError, type PluginPermissionApi } from "@centfox-org/plugin-sdk";
 import { getDefaultStore } from "jotai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PluginAiModelFailure } from "../../../../shared/plugin-ai-outcome";

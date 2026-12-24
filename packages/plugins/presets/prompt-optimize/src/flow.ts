@@ -255,6 +255,7 @@ async function generate(draft: string, instruction: string): Promise<void> {
 		runtime.ctx.ui.notify({
 			message: reason ? `${runtime.ctx.i18n.t("notice.failed")} ${reason}` : runtime.ctx.i18n.t("notice.failed"),
 			variant: "error",
+			modelSettingsAction: () => openSettings(),
 		});
 		cancelOptimize();
 		return;

@@ -1,7 +1,7 @@
+import type { PluginNotifyOptions } from "@centfox-org/plugin-sdk";
 import type { InstalledPlugin } from "@preload/api";
 import { i18n } from "@shared/i18n";
 import { showToast, type ToastAction } from "@shared/store/toast-atoms";
-import type { PluginNotifyOptions } from "@centfox-org/plugin-sdk";
 import { findPluginAiError, modelSetupAction } from "./plugin-ai-error";
 import { copyTextToClipboard, formatPluginErrorDetail, resolvePluginDisplayText } from "./plugin-host-apis";
 import { logPluginRuntimeError } from "./plugin-runtime-log";

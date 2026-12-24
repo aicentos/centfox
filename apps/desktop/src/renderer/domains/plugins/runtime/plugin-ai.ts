@@ -1,8 +1,8 @@
+import type { PluginAiApi, PluginPermissionApi } from "@centfox-org/plugin-sdk";
 import { activeSessionAtom, selectedModelAtom } from "@shared/store/atoms";
 import { modelCatalog } from "@shared/store/model-catalog";
 import { localModelsConfigAtom } from "@shared/store/model-catalog-atoms";
 import { readRecentChatModel, resolveNewChatModel } from "@shared/store/new-chat-model";
-import type { PluginAiApi, PluginPermissionApi } from "@centfox-org/plugin-sdk";
 import { getDefaultStore } from "jotai";
 import type { PluginAiOutcome } from "../../../../shared/plugin-ai-outcome";
 import { createPluginAiError } from "./plugin-ai-error";

@@ -1,5 +1,5 @@
-import type { ContentBlock } from "@shared/store/atoms";
 import type { BotActivity } from "@centfox-org/theme-ui/shared/BotStatusAvatar";
+import type { ContentBlock } from "@shared/store/atoms";
 
 /** What a running reply is doing now; a tool still running wins over output written after it. */
 export function selectReplyActivity(blocks: readonly ContentBlock[], text = ""): BotActivity {

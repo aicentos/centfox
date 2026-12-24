@@ -1,6 +1,6 @@
+import { PluginAiError } from "@centfox-org/plugin-sdk";
 import { i18n } from "@shared/i18n";
 import { localModelsConfigAtom } from "@shared/store/model-catalog-atoms";
-import { PluginAiError } from "@centfox-org/plugin-sdk";
 import { getDefaultStore } from "jotai";
 import type { PluginAiModelFailure } from "../../../../shared/plugin-ai-outcome";
 import { router } from "../../../router";

@@ -58,7 +58,6 @@
 		DD2B1B4044414730643E6E48 /* SessionActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70E941304D244E477C0DC238 /* SessionActivityAttributes.swift */; };
 		E4A4C2E95455A079AF368802 /* SessionCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D0C3E804CA080653D80D779 /* SessionCards.swift */; };
 		24C87FC386576EB7B87E0B2C /* SwarmCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0412650D39A1E1C8AAD3F699 /* SwarmCard.swift */; };
-		E7A743327DFB0EB168B74A22 /* TaskBoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32B301B3696520577F2304A6 /* TaskBoardView.swift */; };
 		ECE2FF0657F9D461DDEB6736 /* CentfoxKit in Frameworks */ = {isa = PBXBuildFile; productRef = 51B70375A898D5E8AA409CCE /* CentfoxKit */; };
 		F01CB03A9D990BE947538C21 /* InvitePairView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FC0FE94D72BF914E30CC779 /* InvitePairView.swift */; };
 		F1067014EE4C81086C0C7596 /* NewSessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC2E1F2FB0D02E756B7F6AA1 /* NewSessionView.swift */; };
@@ -114,7 +113,6 @@
 		2331D07493A72D71A77F1A67 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		235BFFCDF6E980836D62015F /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		2F4758CC7087108F8D3DD70B /* FilesPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesPanel.swift; sourceTree = "<group>"; };
-		32B301B3696520577F2304A6 /* TaskBoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskBoardView.swift; sourceTree = "<group>"; };
 		3349C6A956F124CD98792E4E /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		337E1109424B04087031BEE1 /* FilePreviewScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilePreviewScreen.swift; sourceTree = "<group>"; };
 		342EA480E26D2E0B33201BA1 /* RemoteDesktopScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteDesktopScreen.swift; sourceTree = "<group>"; };
@@ -267,7 +265,6 @@
 				342EA480E26D2E0B33201BA1 /* RemoteDesktopScreen.swift */,
 				7C8327F117474F7D05B90BB8 /* SessionView.swift */,
 				7054933C5A2DF9EED3834619 /* SettingsView.swift */,
-				32B301B3696520577F2304A6 /* TaskBoardView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -603,7 +600,6 @@
 				C68353958720F2D3A650B797 /* SkillSheet.swift in Sources */,
 				24C87FC386576EB7B87E0B2C /* SwarmCard.swift in Sources */,
 				DC0F2297CAF5A88EF35D6255 /* SpeechDictation.swift in Sources */,
-				E7A743327DFB0EB168B74A22 /* TaskBoardView.swift in Sources */,
 				D3A21E1CE35911A6EFB3F7BF /* Theme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

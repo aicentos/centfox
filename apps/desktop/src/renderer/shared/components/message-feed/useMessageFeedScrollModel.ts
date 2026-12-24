@@ -2,6 +2,9 @@ import { getStreamingMotion } from "@centfox-org/theme-ui/shared/streaming-motio
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { FollowOutput, IndexLocationWithAlign, StateSnapshot, VirtuosoHandle } from "react-virtuoso";
 import { isWindowResizing, onWindowResizeEnd } from "../../lib/window-resize";
+import { attachScrollbarPresence } from "./scrollbar-presence";
+import { createTailClimb, type TailClimb } from "./tail-climb";
+import { createTailStage, MESSAGE_FEED_LIST_SELECTOR, measureExtent, type TailStage } from "./tail-stage";
 
 /**
  * classic 动效下跟随底部的滑动时间常数（smooth 见 tail-climb）：剩余距离按 e^(-t/τ) 衰减，一行（约 24px）的增长约 200ms 滑完。
@@ -17,7 +20,6 @@ const MAX_GLIDE_FRAME_MS = 100;
 const GLIDE_HOLD_MS = 1200;
 /** 发送时离底部超过一屏：先跳到离底部这么多屏的地方，再滑完剩下的。 */
 const SEND_GLIDE_VIEWPORTS = 0.6;
-const MAX_CACHED_FEED_STATES = 24;
 const SCROLL_SETTLE_DELAY_MS = 180;
 /**
  * 用户滚轮刚动过的这一小段时间里不代他写 scrollTop。
@@ -33,48 +35,6 @@ const INITIAL_TAIL_LOCATION: IndexLocationWithAlign = { index: "LAST", align: "e
 interface InitialViewportSelection {
 	readonly resetKey: string | null | undefined;
 	readonly initialTopMostItemIndex?: IndexLocationWithAlign | number;
-}
-
-const feedStateCache = new Map<string, CachedFeedState>();
-
-function readCachedFeedState(
-	key: string | null | undefined,
-	itemCount: number,
-	itemIdentity: string | null,
-): StateSnapshot | undefined {
-	if (!key || itemCount === 0) return undefined;
-	const cached = feedStateCache.get(key);
-	return cached?.itemCount === itemCount && cached.itemIdentity === itemIdentity ? cached.snapshot : undefined;
-}
-
-function cacheFeedState(
-	key: string | null | undefined,
-	itemCount: number,
-	itemIdentity: string | null,
-	snapshot: StateSnapshot,
-): void {
-	if (!key || itemCount === 0) return;
-	feedStateCache.delete(key);
-	feedStateCache.set(key, {
-		itemIdentity,
-		itemCount,
-		snapshot: {
-			scrollTop: snapshot.scrollTop,
-			ranges: snapshot.ranges.map((range) => ({ ...range })),
-		},
-	});
-	while (feedStateCache.size > MAX_CACHED_FEED_STATES) {
-		const oldestKey = feedStateCache.keys().next().value;
-		if (oldestKey === undefined) break;
-		feedStateCache.delete(oldestKey);
-	}
-}
-
-function getItemIdentity<T>(items: readonly T[], getItemKey?: (item: T) => string | null): string | null {
-	if (!getItemKey || items.length === 0) return null;
-	const first = getItemKey(items[0]);
-	const last = getItemKey(items[items.length - 1]);
-	return `${items.length}:${first ?? ""}:${last ?? ""}`;
 }
 
 /**
