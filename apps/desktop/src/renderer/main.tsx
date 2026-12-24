@@ -7,7 +7,7 @@ import { installInactiveWindowAnimationPause } from "./shared/lib/inactive-windo
 import { installLiveAnimations } from "./shared/lib/live-animations";
 import { applyPlatformAttribute } from "./shared/lib/platform";
 import { installScopedSelectAll } from "./shared/lib/scoped-select-all";
-import { installStreamingMotionAb } from "./shared/lib/streaming-motion-ab";
+import { installWindowResizeGuard } from "./shared/lib/window-resize";
 import { applyInitialTheme } from "./shared/theme/apply";
 import { applyStoredCursorStyle } from "./shared/theme/cursor";
 import { getDefaultStore } from "jotai";
@@ -48,6 +48,8 @@ if (import.meta.env.DEV) installStreamingMotionAb();
 installLiveAnimations();
 // ⌘A 只全选用户最后点过的那块内容；界面文字默认不可选（styles.css）。
 installScopedSelectAll();
+// 拖拽窗口外框缩放期间挂上 data-window-resizing，暂停整屏蒙版、过渡动画与重排，提升跟手度。
+installWindowResizeGuard();
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {

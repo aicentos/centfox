@@ -1,9 +1,7 @@
 import { getStreamingMotion } from "@centfox-org/theme-ui/shared/streaming-motion";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { FollowOutput, IndexLocationWithAlign, StateSnapshot, VirtuosoHandle } from "react-virtuoso";
-import { attachScrollbarPresence } from "./scrollbar-presence";
-import { createTailClimb, type TailClimb } from "./tail-climb";
-import { createTailStage, MESSAGE_FEED_LIST_SELECTOR, measureExtent, type TailStage } from "./tail-stage";
+import { isWindowResizing, onWindowResizeEnd } from "../../lib/window-resize";
 
 /**
  * classic 动效下跟随底部的滑动时间常数（smooth 见 tail-climb）：剩余距离按 e^(-t/τ) 衰减，一行（约 24px）的增长约 200ms 滑完。
@@ -639,6 +637,7 @@ export function useMessageFeedScrollModel<T>({
 	const isResizing = useCallback(
 		() =>
 			layoutResizingRef.current ||
+			isWindowResizing() ||
 			(typeof document !== "undefined" && document.documentElement.hasAttribute("data-resizing")),
 		[],
 	);
@@ -724,20 +723,15 @@ export function useMessageFeedScrollModel<T>({
 			scheduleSnapToBottom();
 		});
 		resizeObserver.observe(element);
-		// Virtuoso 的 totalListHeightChanged 只在它自己的总高度状态更新时回调；流式期间
-		// 单个回复的文字不断变长，直接观察内容列表的高度更可靠，保证每一段新输出都能
-		// 触发贴底滑动，不会停在半路。
-		const list = element.querySelector<HTMLElement>('[data-message-feed-layout-part="list"]');
-		let listObserver: ResizeObserver | null = null;
-		if (list && typeof ResizeObserver !== "undefined") {
-			listObserver = new ResizeObserver(() => {
+		let windowResizeEndFrame: number | null = null;
+		const unsubscribeWindowResizeEnd = onWindowResizeEnd(() => {
+			if (windowResizeEndFrame !== null) cancelAnimationFrame(windowResizeEndFrame);
+			windowResizeEndFrame = requestAnimationFrame(() => {
+				windowResizeEndFrame = null;
 				updateScrollToBottomVisibility();
-				if (!shouldFollowBottomRef.current) return;
-				if (activeRef.current && !layoutResizingRef.current) startFollowingBottom();
-				else scheduleSnapToBottom();
+				snapToBottom();
 			});
-			listObserver.observe(list);
-		}
+		});
 		return () => {
 			element.removeEventListener("wheel", onWheel);
 			element.removeEventListener("touchstart", onTouchStart);
@@ -748,7 +742,11 @@ export function useMessageFeedScrollModel<T>({
 			element.removeEventListener("scroll", onScroll);
 			element.removeEventListener("scrollend", settleScroll);
 			resizeObserver.disconnect();
-			listObserver?.disconnect();
+			unsubscribeWindowResizeEnd();
+			if (windowResizeEndFrame !== null) {
+				cancelAnimationFrame(windowResizeEndFrame);
+				windowResizeEndFrame = null;
+			}
 			if (scrollSettleTimerRef.current !== null) {
 				window.clearTimeout(scrollSettleTimerRef.current);
 				scrollSettleTimerRef.current = null;
@@ -769,7 +767,7 @@ export function useMessageFeedScrollModel<T>({
 		scheduleSnapToBottom,
 		scrollerElement,
 		settleScroll,
-		startFollowingBottom,
+		snapToBottom,
 		updateScrollToBottomVisibility,
 	]);
 
