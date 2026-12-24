@@ -1,4 +1,4 @@
-import { cn } from "@vetta-org/ui/utils";
+import { cn } from "@centfox-org/ui/utils";
 import { type CSSProperties, type JSX, useCallback, useEffect, useState } from "react";
 import { ScrollFade, type ScrollFadeProps } from "./ScrollFade";
 import { attachScrollbarPresence, SCROLLBAR_TRACK_WIDTH } from "./scrollbar-presence";
