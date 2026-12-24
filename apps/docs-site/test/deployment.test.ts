@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -57,6 +57,16 @@ describe("Vercel deployment contract", () => {
 		const page = readFileSync(resolve(appRoot, "app/[lang]/(docs)/[[...slug]]/page.tsx"), "utf8");
 
 		expect(page).toMatch(/^export const dynamicParams = false;$/mu);
+	});
+
+	it("keeps llms routes prerenderable in the static export", () => {
+		// Static export prerenders these routes; reading request.url there makes
+		// Next reject the export as dynamic, so the static branch must come first.
+		for (const route of ["app/llms.txt/route.ts", "app/llms-full.txt/route.ts"]) {
+			const contents = readFileSync(resolve(appRoot, route), "utf8");
+			expect(contents, route).toMatch(/staticExport \? null : new URL\(request\.url\)/u);
+			expect(contents.indexOf("const staticExport"), route).toBeLessThan(contents.indexOf("new URL(request.url)"));
+		}
 	});
 
 	it("disables automatic prefetch for documentation sidebar links", () => {
