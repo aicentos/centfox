@@ -12,7 +12,7 @@ import {
 import { type ChatBackgroundId, getStoredChatBackgroundId } from "../theme/chat-appearance";
 import { type CursorStyle, getStoredCursorStyle } from "../theme/cursor";
 import { getStoredNewSessionTextureId, type NewSessionTextureId } from "../theme/new-session-texture";
-import { applyWinterOrnamentOnce, getStoredOrnamentId, type OrnamentId } from "../theme/ornament";
+import { getStoredOrnamentId, type OrnamentId, syncWinterOrnament } from "../theme/ornament";
 import type { PluginDecor, PluginDecorId } from "../theme/plugin-decor";
 import { getStoredFont, type UiFontFamily } from "../theme/ui-font";
 
@@ -106,7 +106,7 @@ export type { UiFontFamily };
  */
 export const fontAtom = atom<UiFontFamily>(getStoredFont());
 export type { OrnamentId };
-applyWinterOrnamentOnce();
+syncWinterOrnament();
 /** 新会话页装饰件位当前挂着谁。 */
 export const heroOrnamentAtom = atom<OrnamentId | PluginDecorId>(getStoredOrnamentId());
 export type { NewSessionTextureId };
