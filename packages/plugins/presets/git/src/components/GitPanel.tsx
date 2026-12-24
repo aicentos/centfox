@@ -1,5 +1,6 @@
 import { useActiveConversation, useActivityTab, useTranslation } from "@centfox-org/plugin-sdk";
-import { Button, ButtonGroup, ButtonGroupItem } from "@centfox-org/ui";
+import { SegmentedControl } from "@centfox-org/theme-ui/plugin-ui";
+import { Button, ButtonGroup } from "@centfox-org/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { countChanges, parseStatus } from "../git/parseStatus";
 import { initRepo, resolveRepoRoot, statusPorcelain } from "../git/run";
@@ -59,27 +60,86 @@ export function GitPanel(): JSX.Element {
 
 	// 本轮视图跟着审阅走：新一轮开始（或没有改动）时它消失，回到变更视图。
 	const activeView: ViewTab = view === "review" && !review ? "changes" : view;
+	// 不是 Git 仓库的目录（SVN 检出、普通文件夹）也有本轮审阅，快照存在影子仓库里；
+	// 那里没有变更列表和历史可看，面板只剩「本轮」一个视图。
+	const shadowReview = review?.repo.kind === "shadow" && (state.kind === "not-repo" || state.kind === "no-git") ? review : null;
+
+	const load = useCallback(async (): Promise<void> => {
+		const id = ++loadIdRef.current;
+		if (!cwd) {
+			setState({ kind: "no-cwd" });
+			return;
+		}
+		try {
+			const root = await resolveRepoRoot(cwd);
+			if (id !== loadIdRef.current) return;
+			if (!root) {
+				// rev-parse 失败既可能是「不是仓库」，也可能是没装 git；后者给安装引导而不是「初始化仓库」。
+				const available = await isGitAvailable(getGitCommand(), cwd);
+				if (id !== loadIdRef.current) return;
+				setState({ kind: available ? "not-repo" : "no-git" });
+				return;
+			}
+			const raw = await statusPorcelain(root);
+			if (id !== loadIdRef.current) return;
+			setState({ kind: "ready", root, groups: parseStatus(raw) });
+		} catch (err) {
+			if (id !== loadIdRef.current) return;
+			setState({ kind: "error", message: err instanceof Error ? err.message : String(err) });
+		}
+	}, [cwd]);
+
+	// Initial + cwd change.
+	useEffect(() => {
+		setState({ kind: "loading" });
+		void load();
+	}, [load]);
+
+	// Refresh on global signals (agent turn-end) and when the window regains focus.
+	useEffect(() => {
+		const off = onRefreshSignal(() => void load());
+		const onFocus = (): void => void load();
+		window.addEventListener("focus", onFocus);
+		return () => {
+			off();
+			window.removeEventListener("focus", onFocus);
+		};
+	}, [load]);
+
+	const handleInit = useCallback(async (): Promise<void> => {
+		if (!cwd) return;
+		await initRepo(cwd);
+		// 仓库刚被初始化：标签卡要从未上栏的「+」池挪到栏上，探测结论必须重算。
+		invalidateGitTabProbe(cwd);
+		await load();
+		await load();
+	}, [cwd, load]);
+
+	const count = state.kind === "ready" ? countChanges(state.groups) : null;
+
+	const handleRefresh = useCallback(() => {
+		if (activeView === "graph") setGraphReloadToken((n) => n + 1);
+		else void load();
+	}, [activeView, load]);
+
+	// 视图切换用宿主的 SegmentedControl，外观由 git-tabs 改成下划线标签。
+	// 「本轮」只在上一轮确实改了文件时出现，排在最前：它是刚发生的事。
+	const viewItems = useMemo(
+		() => [
+			...(review ? [{ key: "review" as ViewTab, label: t("view.tabReview"), count: turnFileGroups(review).listed.length }] : []),
+			{ key: "changes" as ViewTab, label: t("view.tabChanges"), count: count ?? undefined },
+			{ key: "graph" as ViewTab, label: t("view.tabGraph") },
+		],
+		[review, count, t],
+	);
+
+	return (
 		<div className="git-panel flex h-full flex-col bg-panel">
 			<div className="@container shrink-0 border-b border-border">
-				<div className="flex h-11 items-center gap-2 px-2">
+				<div className="flex h-11 items-center gap-2 pl-3 pr-2">
 					{state.kind === "ready" ? (
 						<>
-							<ButtonGroup blur={false} aria-label={t("panel.views")}>
-								{viewItems.map(({ key, label, count: n }) => (
-									<ButtonGroupItem
-										key={key}
-										active={key === activeView}
-										onClick={() => setView(key)}
-										label={
-											<span className="flex items-center gap-1.5">
-												{label}
-												{n ? <span className="text-[11px] tabular-nums text-muted-foreground">{n}</span> : null}
-											</span>
-										}
-										className={`text-[12px] ${key === activeView ? "" : "text-muted-foreground"}`}
-									/>
-								))}
-							</ButtonGroup>
+							<SegmentedControl items={viewItems} value={activeView} onChange={setView} className="git-tabs" />
 							<ButtonGroup blur={false} className="ml-auto">
 								<BranchBar root={state.root} />
 								<GitActions root={state.root} onRefresh={handleRefresh} />
@@ -87,7 +147,7 @@ export function GitPanel(): JSX.Element {
 						</>
 					) : (
 						<>
-							<div className="flex items-center gap-2 pl-1 text-[13px] font-medium text-foreground">
+							<div className="flex items-center gap-2 text-[13px] font-medium text-foreground">
 								{!shadowReview && <GitIcon className="h-3.5 w-3.5 text-muted-foreground" />}
 								{t(shadowReview ? "view.tabReview" : "panel.title")}
 							</div>
