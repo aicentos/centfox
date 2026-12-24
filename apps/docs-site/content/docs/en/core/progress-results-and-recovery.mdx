@@ -7,6 +7,17 @@ description: Inspect long-running work, verify real artifacts, and recover from 
 
 Use the todo list, interim updates, tool history, background task state, and permission requests to locate the last successful step. Do not repeatedly retry while the failure cause is unknown.
 
+## Reading the chat flow
+
+A reply is no longer one block stacked top to bottom. The work collapses into stages and each conclusion stays where it landed:
+
+- Intermediate steps (thinking, tool calls, interim notes) fold into staged rows labeled "Worked for Ns" with a summary of that stage; expand a row to see the details inside.
+- Each conclusion stays in place instead of being pushed away by later steps. Once you send the next message, earlier replies keep only their final conclusion with the process rows folded — expand them any time to look back.
+- Streaming text fades in smoothly with steadier auto-scroll; scrolling up yourself does not get yanked back to the bottom.
+- Replies carry no avatar or name header; time and duration live in the action bar under the reply.
+
+The phone reads the same way: staged, collapsible execution with conclusions in place. There is no task board on mobile — progress is the conversation itself plus the todo list above the input.
+
 ## Verify results
 
 Check the actual files and diffs, run the relevant read-only or targeted checks, and compare the output with the acceptance criteria. A final response is a report; it is not a substitute for inspecting the artifact.

@@ -25,6 +25,10 @@ Themes load through Module Federation. React, the Theme SDK, and host UI package
 
 The appearance page may be controlled by a feature flag, and only themes bundled with the application can be selected.
 
+## Ornaments
+
+An ornament stands on the top edge of the new-session composer. Pick one under **Settings → Appearance → Ornaments**, or right-click the ornament to switch quickly. The classic ornament is the Centfox fox; in winter there is a Winter Fox with snow and frost composer decor, scheduled by default until Start of Spring, after which the classic returns — a manual choice always wins over the schedule.
+
 ## Declarative color themes from plugins
 
 Beyond theme modules, a plugin can also **declare color themes** in its manifest via `themes` (alongside `backgrounds` for page backgrounds and `ornaments` for decorative elements). Colors are validated by the host in the main process, and broken theme files are rejected at install and packaging time. No code is required — an appearance-only plugin may even omit its entry point.

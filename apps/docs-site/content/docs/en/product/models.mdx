@@ -14,6 +14,16 @@ Two Aicentos presets are built in and listed first among the preset providers:
 
 Both presets share the same API key (get one at [aicentos.com](https://aicentos.com)). Select either preset, paste your key, and Centfox automatically fetches the model list available to your account — no manual model registration needed. Pick the format that matches the models and tooling you use, or add both.
 
+## Image generation models
+
+Models for generating and editing images live under **Settings → Agent configuration → Images**, not on the model configuration page. Pick a default for text-to-image and one for image-to-image, in one of three ways:
+
+- **A specific model**: choose from the dropdown, grouped by service.
+- **Automatic**: follows whichever image service is currently available.
+- **Chosen by agent**: the agent picks from the available models per request; a wrong pick (for example a model without image-to-image support) is retried with a different choice instead of silently switching to automatic.
+
+A custom image service is an OpenAI-compatible endpoint: enter its Base URL and API key (stored encrypted on this machine). One service can register multiple models, each marked as supporting text-to-image, image-to-image, or both. If the service exposes a model-list endpoint you can fetch the list and tick models to add — the list may include models that cannot generate images, so check each model's capability marks after adding. Without a list endpoint, add model IDs manually.
+
 ## Verification checklist
 
 - Use a short test request before starting a large task.

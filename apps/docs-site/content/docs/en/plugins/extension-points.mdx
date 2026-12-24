@@ -111,6 +111,8 @@ Runtime registrations on `ctx.agent`:
 
 The `AssistantMessagePreCommit` lifecycle hook (`^2.21.0`) fires before a reply is shown and saved. The plugin can have the model rewrite it in the background, so the user only sees the reply that passed. While it is registered, replies in the matching conversations no longer stream word by word.
 
+When a plugin calls a model without a configured default, it falls back to the current session model. If model configuration is what makes a plugin unusable, the UI explains why and offers a shortcut into the plugin's settings instead of a generic failure.
+
 Manifest contributions in `plugin.json`:
 
 | Extension point | Field | Permission |
