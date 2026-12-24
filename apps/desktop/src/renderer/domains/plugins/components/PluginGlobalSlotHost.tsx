@@ -25,7 +25,6 @@ import {
 	type RegisteredBottomPanel,
 	type RegisteredAbilityDetailSlot,
 	type RegisteredCardRenderer,
-	type RegisteredFilePreview,
 	type RegisteredFileExplorerContextMenuAction,
 	type RegisteredFileExplorerToolbarAction,
 	type RegisteredInputAction,
@@ -54,20 +53,11 @@ import { logPluginRuntimeError, logPluginRuntimeWarn } from "../runtime/plugin-r
 import { loadPluginSnapshot } from "./plugin-snapshot";
 import { publishWorkspaceViews } from "./plugin-workspace-view-publication";
 import { PluginSlotErrorBoundary } from "./PluginSlotErrorBoundary";
+import { collectFilePreviews } from "./plugin-file-preview-publication";
 import { collectFileExplorerContributions } from "./plugin-file-explorer-publication";
 
 // 串行加载插件快照，避免并发 reload 交叉提交 activation。
 let pluginHostLifecycle = Promise.resolve();
-
-function collectFilePreviews(plugins: readonly LoadedPlugin[]): RegisteredFilePreview[] {
-	return plugins.flatMap((plugin) =>
-		plugin.filePreviews.map((preview) => ({
-			pluginId: plugin.id,
-			extensions: preview.extensions,
-			component: preview.component,
-		})),
-	);
-}
 
 export function PluginGlobalSlotHost(): JSX.Element | null {
 	const [plugins, setPlugins] = useState<LoadedPlugin[]>([]);
