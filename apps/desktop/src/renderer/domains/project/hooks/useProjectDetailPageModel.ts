@@ -1,4 +1,4 @@
-import type { ProjectDetailPageViewProps } from "@centfox-org/theme-ui/project";
+import type { ProjectDetailHeaderActionsProps, ProjectDetailPageViewProps } from "@centfox-org/theme-ui/project";
 import { useScheduledTasks } from "@domains/scheduler/hooks/useScheduledTasks";
 import { newSessionTarget } from "@shared/app-shell/new-session-route";
 import { usePageHeaderTitleHidden } from "@shared/app-shell/page-header";
@@ -140,6 +140,8 @@ function useCreatedAt(cwd: string) {
 }
 
 export interface ProjectDetailPageModel extends Omit<ProjectDetailPageViewProps, "activityPanel" | "batchSection"> {
+	/** 页头右侧按钮组；引用稳定，编辑项目说明时不会反复改写页头插槽。 */
+	headerActions: ProjectDetailHeaderActionsProps;
 	batchProject: ReturnType<typeof useProjectDetail>["batchProject"];
 	decodedCwd: string;
 	isBatch: boolean;
@@ -264,6 +266,32 @@ export function useProjectDetailPageModel(
 		});
 	}, [decodedCwd, displayName, setConfirm, t]);
 
+	const handleNewSession = useCallback(() => {
+		void navigate(newSessionTarget(decodedCwd));
+	}, [decodedCwd, navigate]);
+	const handleShowInFolder = useCallback(() => {
+		void window.centfox.shell.showInFolder(decodedCwd);
+	}, [decodedCwd]);
+	const handleToggleActivity = useCallback(() => setActivityOpen((open) => !open), [setActivityOpen]);
+	const headerActions = useMemo<ProjectDetailHeaderActionsProps>(
+		() => ({
+			activityOpen,
+			exportable,
+			labels: {
+				showInFolderTitle: isMac ? t("detail.showInFinder") : t("detail.showInExplorer"),
+				exportTitle: t("detail.exportTitle"),
+				newSession: t("detail.newSession"),
+				closeActivityPanel: t("detail.closeActivityPanel"),
+				openActivityPanel: t("detail.openActivityPanel"),
+			},
+			onExport: handleExportProject,
+			onNewSession: handleNewSession,
+			onShowInFolder: handleShowInFolder,
+			onToggleActivity: handleToggleActivity,
+		}),
+		[activityOpen, exportable, handleExportProject, handleNewSession, handleShowInFolder, handleToggleActivity, t],
+	);
+
 	useShortcutScope({
 		id: "surface:project-detail-editor",
 		kind: "surface",
@@ -280,7 +308,7 @@ export function useProjectDetailPageModel(
 	});
 
 	return {
-		activityOpen,
+		headerActions,
 		activeDocument,
 		mode,
 		onModeChange: setMode,
@@ -296,18 +324,11 @@ export function useProjectDetailPageModel(
 		decodedCwd,
 		displayName,
 		editorFocused,
-		exportable,
 		isBatch,
 		isDirty,
 		isPersonal,
 		labels: {
 			showInFolderTitle: isMac ? t("detail.showInFinder") : t("detail.showInExplorer"),
-			showInFolder: isMac ? t("detail.finder") : t("detail.explorer"),
-			exportTitle: t("detail.exportTitle"),
-			export: t("detail.export"),
-			newSession: t("detail.newSession"),
-			closeActivityPanel: t("detail.closeActivityPanel"),
-			openActivityPanel: t("detail.openActivityPanel"),
 			persona: t("detail.persona"),
 			unsavedChanges: t("detail.unsavedChanges"),
 			saved: t("detail.saved"),
@@ -361,19 +382,12 @@ export function useProjectDetailPageModel(
 		onContentChange: setContent,
 		onEditorBlur: () => setEditorFocused(false),
 		onEditorFocus: () => setEditorFocused(true),
-		onExport: handleExportProject,
-		onNewSession: () => {
-			void navigate(newSessionTarget(decodedCwd));
-		},
 		onSave: () => {
 			void save();
 		},
-		onShowInFolder: () => {
-			void window.centfox.shell.showInFolder(decodedCwd);
-		},
+		onShowInFolder: handleShowInFolder,
 		onOpenExternal: (href) => {
 			void window.centfox.shell.openExternal(href);
 		},
-		onToggleActivity: () => setActivityOpen((o) => !o),
 	};
 }
