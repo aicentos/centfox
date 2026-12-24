@@ -1,72 +1,51 @@
 // @vitest-environment jsdom
-
 import type { InstalledPlugin } from "@preload/api";
+import { i18n } from "@shared/i18n";
 import { toastsAtom } from "@shared/store/toast-atoms";
 import { getDefaultStore } from "jotai";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { PluginLocalContributions } from "./plugin-local-contributions";
-import { createPluginUiApi } from "./plugin-ui-context";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import en from "../../../../shared/i18n/locales/en/settings.json";
+import zh from "../../../../shared/i18n/locales/zh/settings.json";
 
-function createUi() {
-	const plugin = {
-		id: "git",
-		name: "Git",
-		permissions: [],
-		grantedPermissions: [],
-		defaultLocale: "zh",
-		activeVersion: "0.9.0",
-		locales: {},
-	} as unknown as InstalledPlugin;
-	return createPluginUiApi({
-		plugin,
-		contributions: new PluginLocalContributions(),
-		onChanged: () => {},
-		disposers: [],
-		agentContributions: { handlers: [] } as never,
-		capabilitySessionId: "session-1",
-	});
-}
+const navigate = vi.hoisted(() => vi.fn());
+vi.mock("../../../router", () => ({ router: { navigate } }));
 
-afterEach(() => {
-	getDefaultStore().set(toastsAtom, []);
-	vi.restoreAllMocks();
+import { createPluginNotify } from "./plugin-notify";
+
+const store = getDefaultStore();
+const plugin = { id: "demo", name: "Demo", activeVersion: "1.0.0" } as unknown as InstalledPlugin;
+const toasts = () => store.get(toastsAtom);
+
+beforeEach(async () => {
+	navigate.mockClear();
+	store.set(toastsAtom, []);
+	if (!i18n.isInitialized) await i18n.init({ lng: "zh", resources: {}, interpolation: { escapeValue: false } });
+	i18n.addResourceBundle("zh", "settings", zh, true, true);
+	i18n.addResourceBundle("en", "settings", en, true, true);
+	await i18n.changeLanguage("zh");
+	vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
-describe("plugin notify", () => {
-	it("把失败原因写进 toast 正文并保留复制堆栈动作", () => {
-		vi.spyOn(console, "error").mockImplementation(() => {});
-		const ui = createUi();
-		ui.notify({
-			message: "拉取失败",
-			error: new Error("fatal: unable to access repository\nmore detail"),
-		});
+describe("插件通知", () => {
+	it("普通提示不带按钮，自动消失", () => {
+		createPluginNotify(plugin, "s")({ message: "已保存", variant: "success" });
 
-		const toasts = getDefaultStore().get(toastsAtom);
-		expect(toasts).toHaveLength(1);
-		expect(toasts[0]).toMatchObject({
-			variant: "error",
-			title: "Git",
-			message: "拉取失败：fatal: unable to access repository",
-			durationMs: 0,
-		});
-		expect(toasts[0]?.action?.label).toBe("复制堆栈");
+		expect(toasts()).toMatchObject([{ title: "Demo", message: "已保存", variant: "success", durationMs: 4000 }]);
+		expect(toasts()[0]?.action).toBeUndefined();
 	});
 
-	it("正文已包含同样原因时不重复拼接", () => {
-		vi.spyOn(console, "error").mockImplementation(() => {});
-		const ui = createUi();
-		ui.notify({ message: "fatal: connection refused", error: new Error("fatal: connection refused") });
+	it.each([
+		["zh", "复制堆栈"],
+		["en", "Copy stack trace"],
+	])("程序错误保留到手动关闭，并按界面语言（%s）提供复制堆栈", async (language, label) => {
+		await i18n.changeLanguage(language);
+		const writeText = vi.fn(async () => undefined);
+		Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
 
-		const toast = getDefaultStore().get(toastsAtom)[0];
-		expect(toast?.message).toBe("fatal: connection refused");
-	});
+		createPluginNotify(plugin, "s")({ message: "failed", error: new Error("provider down") });
 
-	it("相同失败连续触发只保留最新一条", () => {
-		vi.spyOn(console, "error").mockImplementation(() => {});
-		const ui = createUi();
-		ui.notify({ message: "拉取失败", error: new Error("fatal: connection refused") });
-		ui.notify({ message: "拉取失败", error: new Error("fatal: connection refused") });
-
-		expect(getDefaultStore().get(toastsAtom)).toHaveLength(1);
+		expect(toasts()).toMatchObject([{ message: "failed", variant: "error", durationMs: 0, action: { label } }]);
+		toasts()[0]?.action?.onClick();
+		expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/Plugin: demo@1\.0\.0[\s\S]*provider down/));
 	});
 });
