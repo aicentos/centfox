@@ -9,7 +9,7 @@ final class RemoteScreenUITests: XCTestCase {
 			throw XCTSkip("Run scripts/screen-test.sh for the synthetic WebRTC host")
 		}
 		let app = XCUIApplication()
-		app.launchArguments = ["-CentfoxEphemeralStorage", "-CentfoxPairURI", invite, "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+		app.launchArguments = ["-CentfoxEphemeralStorage", "-CentfoxRemoteControl", "-CentfoxPairURI", invite, "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
 		app.launch()
 		openScreen(app)
 		assertVideoChanges(app)
