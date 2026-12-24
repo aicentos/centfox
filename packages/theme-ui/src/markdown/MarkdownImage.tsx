@@ -57,7 +57,9 @@ export const MarkdownImage = memo(function MarkdownImage({
 	const { ref, active } = useRichVisibility();
 	const [attempt, setAttempt] = useState(0);
 	const [result, setResult] = useState<{ source: string; url: string }>();
-	const [failed, setFailed] = useState(false);
+	const [loadFailed, setFailed] = useState(false);
+	// The URL filter blanks unsupported addresses; there is nothing to wait for or retry.
+	const failed = loadFailed || !src;
 	const [fit, setFit] = useState<ImageFit>("natural");
 	const imageRef = useRef<HTMLImageElement>(null);
 	const document = layout === "document";
@@ -65,7 +67,7 @@ export const MarkdownImage = memo(function MarkdownImage({
 	// Chat keeps its actions on every image. In a document only a figure gets them: a badge
 	// is furniture on the line, and the row of buttons under it was what broke a centred
 	// badge line into stacked lines — whether or not the badge happened to be a link.
-	const showControls = Boolean(host && !failed) && figure;
+	const showControls = Boolean(host) && figure;
 	const url = result?.source === src ? result.url : undefined;
 	const { action, setAction, run, busy } = useImageActions(host, url, src);
 	useEffect(() => {
@@ -175,7 +177,7 @@ export const MarkdownImage = memo(function MarkdownImage({
 			/>
 		) : <span className={document ? undefined : "min-h-16"} aria-busy="true">{alt}</span>}
 		{showControls && <span className="flex flex-wrap items-center gap-1">
-			{failed && <Button variant="ghost" size="sm" onClick={(event) => { event.preventDefault(); event.stopPropagation(); setFailed(false); setAttempt((value) => value + 1); }}>{rich.retry ?? "Retry"}</Button>}
+			{failed && src && <Button variant="ghost" size="sm" onClick={(event) => { event.preventDefault(); event.stopPropagation(); setFailed(false); setAttempt((value) => value + 1); }}>{rich.retry ?? "Retry"}</Button>}
 			{url && !failed && <>
 				<Button variant="ghost" size="sm" onClick={(event) => { event.preventDefault(); event.stopPropagation(); host?.openImage(url, alt); }}>{rich.enlarge ?? "Enlarge"}</Button>
 				<Button variant="ghost" size="sm" disabled={busy} onClick={(event) => { event.preventDefault(); event.stopPropagation(); void run("copy"); }}>{action === "copied" ? labels.copied : labels.copy}</Button>

@@ -35,12 +35,37 @@ function toPosixSeparators(path: string): string {
 // 发布说明里的本地配图会由主进程内联成 data URL；只放行不执行脚本的栅格图。
 const INLINE_RASTER_IMAGE = /^data:image\/(?:png|jpeg|webp|gif|avif);base64,/i;
 
+const PLUGIN_BLOB_PATH = /[\\/]plugin-data[\\/][\w.-]+[\\/]blobs[\\/][\w.-]+$/;
+
+/**
+ * Whether a URL is an image stored by a plugin (`PluginStoredBlobRef.url`).
+ *
+ * Tool results carry these URLs, so models embed them in replies. The media
+ * scheme can address any previewable local file, hence only image blobs inside
+ * plugin storage qualify rather than the whole scheme.
+ */
+export function isPluginImageUrl(source: string): boolean {
+	if (!/^centfox-media:\/\/local\/stream\?/i.test(source)) return false;
+	const params = new URLSearchParams(source.slice(source.indexOf("?") + 1));
+	const path = params.get("path") ?? "";
+	return (
+		/^image\/[\w.+-]+$/i.test(params.get("mime") ?? "") &&
+		!params.has("token") &&
+		PLUGIN_BLOB_PATH.test(path) &&
+		!path.split(/[\\/]/).includes("..")
+	);
+}
+
 /**
  * Allow local filesystem hrefs that `defaultUrlTransform` would strip because
  * it sees `C:` / `file:` as unsafe protocols. Everything else keeps the
  * library default (blocks `javascript:` etc.).
+ *
+ * Images a plugin generated are allowed as `src` only; as a link target the
+ * media URL has no handler.
  */
-export function chatUrlTransform(url: string): string {
+export function chatUrlTransform(url: string, key?: string): string {
+	if (key === "src" && isPluginImageUrl(url)) return url;
 	// Windows drive: C:\… C:/… or rehype-encoded C:%5C…
 	if (/^[A-Za-z]:[\\/]/.test(url) || /^[A-Za-z]:%5[Cc]/i.test(url)) {
 		return url;
