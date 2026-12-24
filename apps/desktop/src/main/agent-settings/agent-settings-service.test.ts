@@ -132,10 +132,13 @@ describe("AgentSettingsService", () => {
 		});
 	});
 
-	it("merges, clears and resets stale video generation routes", async () => {
+	it("toggles model choice per image mode and keeps it mutually exclusive with pinned routes", async () => {
 		let current: DesktopConfig = {
 			...createConfig(),
-			videoGeneration: { textToVideoProviderId: "custom-video:one", textToVideoModelId: "seedance" },
+			imageGeneration: {
+				textToImageProviderId: "cpa:images",
+				textToImageModelId: "codex/gpt-image-2",
+			},
 		};
 		const service = new AgentSettingsService({
 			readConfig: async () => current,
@@ -145,24 +148,29 @@ describe("AgentSettingsService", () => {
 			},
 		});
 
-		await expect(service.getVideoGeneration()).resolves.toEqual({
-			textToVideoProviderId: "custom-video:one",
-			textToVideoModelId: "seedance",
-		});
+		// 切到模型选择：清掉固定 Provider/Model，只保留模式标记。
 		await expect(
-			service.setVideoGeneration({ imageToVideoProviderId: "custom-video:two", imageToVideoModelId: "hailuo" }),
+			service.setImageGeneration({
+				textToImageProviderId: null,
+				textToImageModelId: null,
+				textToImageModelChoice: true,
+			}),
+		).resolves.toEqual({ textToImageModelChoice: true });
+		// 另一侧不影响文生图，且可单独开启模型选择。
+		await expect(service.setImageGeneration({ imageToImageModelChoice: true })).resolves.toEqual({
+			textToImageModelChoice: true,
+			imageToImageModelChoice: true,
+		});
+		// 显式固定 Provider 时退出模型选择（固定偏好优先）。
+		await expect(
+			service.setImageGeneration({ textToImageProviderId: "remote:images", textToImageModelChoice: true }),
 		).resolves.toEqual({
-			textToVideoProviderId: "custom-video:one",
-			textToVideoModelId: "seedance",
-			imageToVideoProviderId: "custom-video:two",
-			imageToVideoModelId: "hailuo",
+			textToImageProviderId: "remote:images",
+			imageToImageModelChoice: true,
 		});
-		await expect(service.setVideoGeneration({ textToVideoProviderId: null })).resolves.toEqual({
-			imageToVideoProviderId: "custom-video:two",
-			imageToVideoModelId: "hailuo",
-		});
-		await expect(service.setVideoGeneration({ imageToVideoProviderId: "custom-video:three" })).resolves.toEqual({
-			imageToVideoProviderId: "custom-video:three",
+		// 清除模型选择回到自动选择。
+		await expect(service.setImageGeneration({ imageToImageModelChoice: false })).resolves.toEqual({
+			textToImageProviderId: "remote:images",
 		});
 	});
 });

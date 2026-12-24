@@ -9,7 +9,19 @@ import {
 import { SETTINGS_SECTION } from "../registry";
 import { CustomImageModelsDrawer } from "./CustomImageModelsDrawer";
 import type { CustomImageModelDraft } from "./useCustomImageProvidersModel";
-import type { ImageGenerationSettingsModel } from "./useImageGenerationSettingsModel";
+import {
+	AUTO_IMAGE_PROVIDER_ID,
+	type ImageGenerationProviderOption,
+	type ImageGenerationSettingsModel,
+	MODEL_CHOICE_IMAGE_PROVIDER_ID,
+} from "./useImageGenerationSettingsModel";
+
+/** 下拉里至少有一个具体服务/模型可选（跳过自动选择与模型选择两个哨兵项）。 */
+function hasSelectableProvider(options: readonly ImageGenerationProviderOption[]): boolean {
+	return options.some(
+		(option) => option.value !== AUTO_IMAGE_PROVIDER_ID && option.value !== MODEL_CHOICE_IMAGE_PROVIDER_ID,
+	);
+}
 
 /**
  * 只有「自动选择」一项说明当前没有任何图像 provider。这种时候下拉仍然可用——禁用会让入口
@@ -229,9 +241,8 @@ function CustomProviderList({ model }: { model: ImageGenerationSettingsModel["cu
 }
 
 export function ImageGenerationSettingsSection({ model }: { model: ImageGenerationSettingsModel }): JSX.Element {
-	const textToImageMissing = providerMissing(model.textToImageOptions);
-	const imageToImageMissing = providerMissing(model.imageToImageOptions);
-
+	const hasTextToImageOptions = hasSelectableProvider(model.textToImageOptions);
+	const hasImageToImageOptions = hasSelectableProvider(model.imageToImageOptions);
 	return (
 		<div className="mt-6">
 			<SettingSection
