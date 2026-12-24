@@ -290,7 +290,10 @@ export function useRootLayoutModel(): RootLayoutModel {
 				// 官方源条目 id 格式与 buildMarketAbilityId 一致：github:<sourceId>:<type>:<slug>。
 				void navigate({
 					to: "/abilities",
-					search: { detail: `github:centfox-official:${payload.abilityType}:${payload.slug}` },
+					search: {
+						detail: `github:centfox-official:${payload.abilityType}:${payload.slug}`,
+						...(payload.install ? { install: "1" } : {}),
+					},
 				});
 			}
 		});

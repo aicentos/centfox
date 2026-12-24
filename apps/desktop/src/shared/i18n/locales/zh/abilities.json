@@ -105,7 +105,7 @@
 		"importSkill": "导入技能压缩包",
 		"importSkillHint": "从本地 zip、tar.gz 或 tgz 压缩包安装",
 		"importPlugin": "导入插件包",
-		"importPluginHint": "从本地 .centfoxpkg 安装（兼容旧 .zip，需包含 plugin.json）",
+		"importPluginHint": "从本地 .centfoxpkg / .astraviapkg 安装（兼容旧 .zip，需包含 plugin.json）",
 		"addMcp": "手动添加 MCP",
 		"addMcpHint": "手动配置 stdio 或 HTTP MCP 服务",
 		"createSwarmSkill": "新建蜂巢技能",
@@ -660,5 +660,17 @@
 				"generic": "保存失败：{{error}}"
 			}
 		}
+	},
+	"installIntent": {
+		"title": "安装 {{name}}？",
+		"updateTitle": "更新 {{name}}？",
+		"body": "来自官网能力市场的{{type}}，版本 {{version}}。确认后开始下载并安装。",
+		"permissions": "它声明了以下权限，装完后可在权限配置里逐项开关：",
+		"noPermissions": "它没有声明插件权限。",
+		"members": "将安装这些成员：{{names}}",
+		"confirm": "确认安装",
+		"alreadyInstalled": "{{name}} 已安装，无需重复安装",
+		"readonly": "{{name}} 是内置能力，无需安装",
+		"notFound": "能力市场里找不到这个条目，可能已下架或客户端版本太旧"
 	}
 }

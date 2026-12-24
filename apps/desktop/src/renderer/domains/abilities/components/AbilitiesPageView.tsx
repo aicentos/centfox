@@ -147,7 +147,7 @@ export function AbilitiesPageView({ model }: AbilitiesPageViewProps): JSX.Elemen
 			<input
 				ref={pluginFileInputRef}
 				type="file"
-				accept=".centfoxpkg,application/vnd.centfox.plugin+zip,.zip,application/zip"
+				accept=".centfoxpkg,.astraviapkg,.vettapkg,application/vnd.centfox.plugin+zip,.zip,application/zip"
 				className="hidden"
 				onChange={(event) => {
 					const file = event.target.files?.[0];

@@ -410,7 +410,7 @@ function registerProtocolClient(): void {
 let cloudMain: CloudMainHandle | null = null;
 
 function handleProtocolUrl(rawUrl: string): void {
-	// 官网能力市场安装深链：只打开对应条目详情，安装与权限确认走客户端既有流程。
+	// 官网能力市场安装深链：打开对应条目详情；install 意图由 renderer 弹权限确认后安装。
 	const marketplace = parseMarketplaceDeepLink(rawUrl);
 	if (marketplace) {
 		void waitForMainWindowRendererReady(30_000).then(() => {
@@ -420,6 +420,7 @@ function handleProtocolUrl(rawUrl: string): void {
 					type: "marketplace-detail",
 					abilityType: marketplace.type,
 					slug: marketplace.slug,
+					install: marketplace.install,
 				});
 			}
 		});

@@ -3,6 +3,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import type { AbilityScope } from "../types";
 import { useAbilitiesModel } from "../hooks/useAbilitiesModel";
+import { useInstallIntent } from "../hooks/useInstallIntent";
 import { AbilitiesPageView } from "./AbilitiesPageView";
 import { McpSetupPrompt } from "./McpSetupPrompt";
 import { PluginPermissionPrompt } from "./PluginPermissionPrompt";
@@ -16,15 +17,22 @@ import { AbilityDetailSheet } from "./detail/AbilityDetailSheet";
 export function AbilitiesPage(): JSX.Element {
 	// 详情抽屉由来源感知的 catalog id 驱动：同 slug 可并存，返回键即关闭。
 	// `q` / `scope` 只在首次挂载时作为初值交给 model，之后不再回读 URL。
-	const { detail, q, scope } = useSearch({ strict: false }) as {
+	const { detail, q, scope, install } = useSearch({ strict: false }) as {
 		detail?: string;
 		q?: string;
 		scope?: AbilityScope;
+		install?: string;
 	};
 	const model = useAbilitiesModel({ initialSearchQuery: q, initialScope: scope });
 	const navigate = useNavigate();
 	// 页面内已有大号标题，隐藏顶栏左上角路由标题。
 	usePageHeaderTitleHidden();
+
+	// 官网安装深链意图：确认弹窗处理完清掉 install 参数，详情抽屉保持打开看进度。
+	const consumeInstallIntent = useCallback(() => {
+		void navigate({ to: "/abilities", search: detail ? { detail } : {}, replace: true });
+	}, [navigate, detail]);
+	useInstallIntent({ model, detailId: detail, install: install === "1", onConsumed: consumeInstallIntent });
 
 	const closeDetail = useCallback(() => {
 		void navigate({ to: "/abilities", search: {}, replace: true });

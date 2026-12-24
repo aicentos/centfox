@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { buildZip, crc32 } from "../src/lib/marketplace-download";
 import { detailColumns, permissionBadges } from "../src/lib/marketplace-permissions";
 import {
 	MARKET_SOURCES,
@@ -72,11 +73,77 @@ describe("能力详情与安装深链", () => {
 
 	it("详情路径带分区、深链映射客户端 type", () => {
 		expect(marketDetailPath({ section: "plugins", id: "feishu" })).toBe("/marketplace/plugins/feishu");
-		expect(marketInstallLink({ section: "plugins", id: "feishu" })).toBe("centfox://marketplace/plugin/feishu");
+		expect(marketInstallLink({ section: "plugins", id: "feishu" })).toBe("centfox://marketplace/plugin/feishu?install=1");
 		expect(marketInstallLink({ section: "official", id: "model3d-viewer" })).toBe(
-			"centfox://marketplace/plugin/model3d-viewer",
+			"centfox://marketplace/plugin/model3d-viewer?install=1",
 		);
-		expect(marketInstallLink({ section: "themes", id: "fox-dusk" })).toBe("centfox://marketplace/theme/fox-dusk");
+		expect(marketInstallLink({ section: "themes", id: "fox-dusk" })).toBe(
+			"centfox://marketplace/theme/fox-dusk?install=1",
+		);
+	});
+
+	it("下载地址与源码坐标：插件 artifact 直链、技能走源码打包", () => {
+		const data = parseMarketplaceIndex({
+			abilities: [
+				{
+					type: "plugin",
+					slug: "feishu",
+					name: "Feishu",
+					description: "x",
+					source: { path: "abilities/plugins/feishu" },
+					releases: [
+						{
+							permissions: [],
+							artifact: {
+								url: "https://github.com/aicentos/centfox-official-marketplace/releases/download/plugin-feishu/feishu-1.0.12.astraviapkg",
+								sha256: "abc",
+							},
+						},
+					],
+				},
+				{
+					type: "skill",
+					slug: "pump-shape",
+					name: "pump-shape",
+					description: "x",
+					source: { path: "abilities/skills/pump-shape" },
+				},
+			],
+		});
+		expect(data.plugins?.[0].download?.filename).toBe("feishu-1.0.12.astraviapkg");
+		expect(data.plugins?.[0].download?.sha256).toBe("abc");
+		expect(data.skills?.[0].download).toBeUndefined();
+		expect(data.skills?.[0].source).toEqual({
+			repo: "centfox-official-marketplace",
+			ref: "centfox",
+			path: "abilities/skills/pump-shape",
+		});
+		const official = parsePluginsCatalog({
+			plugins: [
+				{
+					id: "model3d-viewer",
+					name: { zh: "3D", en: "3D" },
+					description: { zh: "x", en: "x" },
+					latest: {
+						sha256: "def",
+						download: { raw: "https://raw.githubusercontent.com/aicentos/centfox-plugins/main/releases/model3d-viewer/model3d-viewer-0.1.2.centfoxpkg" },
+					},
+				},
+			],
+		});
+		expect(official[0].download?.filename).toBe("model3d-viewer-0.1.2.centfoxpkg");
+	});
+
+	it("源码 zip 打包：store 方式可被标准解压读回", async () => {
+		const data = new TextEncoder().encode("---\nname: demo\n---\n");
+		const blob = buildZip([{ name: "SKILL.md", data }]);
+		const bytes = new Uint8Array(await blob.arrayBuffer());
+		const view = new DataView(bytes.buffer);
+		expect(view.getUint32(0, true)).toBe(0x04034b50);
+		expect(view.getUint32(14, true)).toBe(crc32(data));
+		expect(new TextDecoder().decode(bytes.slice(30, 30 + "SKILL.md".length))).toBe("SKILL.md");
+		// 中央目录与结束记录在尾部
+		expect(view.getUint32(bytes.length - 22, true)).toBe(0x06054b50);
 	});
 
 	it("权限徽标敏感优先、界面插槽合并；三栏只说未声明", () => {

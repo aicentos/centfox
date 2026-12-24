@@ -7,11 +7,14 @@ describe("parseMarketplaceDeepLink", () => {
 		expect(parseMarketplaceDeepLink("centfox://marketplace/plugin/feishu")).toEqual({
 			type: "plugin",
 			slug: "feishu",
+			install: false,
 		});
-		expect(parseMarketplaceDeepLink("centfox://marketplace/theme/fox-dusk")).toEqual({
-			type: "theme",
-			slug: "fox-dusk",
+		expect(parseMarketplaceDeepLink("centfox://marketplace/skill/pump-shape?install=1")).toEqual({
+			type: "skill",
+			slug: "pump-shape",
+			install: true,
 		});
+		expect(parseMarketplaceDeepLink("centfox://marketplace/theme/fox-dusk?install=yes")?.install).toBe(false);
 	});
 
 	it("拒绝非市场深链与非法 type/slug", () => {

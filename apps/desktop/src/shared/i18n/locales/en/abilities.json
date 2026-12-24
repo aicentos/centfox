@@ -105,7 +105,7 @@
 		"importSkill": "Import skill archive",
 		"importSkillHint": "Install from a local zip, tar.gz or tgz archive",
 		"importPlugin": "Import plugin package",
-		"importPluginHint": "Install from a local .centfoxpkg (legacy .zip is supported; must contain plugin.json)",
+		"importPluginHint": "Install from a local .centfoxpkg / .astraviapkg (legacy .zip with plugin.json also works)",
 		"addMcp": "Add MCP manually",
 		"addMcpHint": "Configure a stdio or HTTP MCP server by hand",
 		"createSwarmSkill": "New swarm skill",
@@ -660,5 +660,17 @@
 				"generic": "Couldn't save: {{error}}"
 			}
 		}
+	},
+	"installIntent": {
+		"title": "Install {{name}}?",
+		"updateTitle": "Update {{name}}?",
+		"body": "A {{type}} from the website marketplace, version {{version}}. Confirm to download and install it.",
+		"permissions": "It declares these permissions; you can toggle each after install:",
+		"noPermissions": "It declares no plugin permissions.",
+		"members": "These members will be installed: {{names}}",
+		"confirm": "Install",
+		"alreadyInstalled": "{{name}} is already installed",
+		"readonly": "{{name}} is built in and needs no install",
+		"notFound": "This item is not in the marketplace — it may have been removed, or the app is too old"
 	}
 }

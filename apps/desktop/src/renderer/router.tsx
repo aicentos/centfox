@@ -88,6 +88,8 @@ const abilitiesRoute = createRoute({
 	component: AbilitiesPage,
 	validateSearch: (search: Record<string, unknown>) => ({
 		...(typeof search.detail === "string" ? { detail: search.detail } : {}),
+		// 官网安装深链意图：打开详情后弹权限确认，确认才安装；处理完即从 URL 清掉。
+		...(search.install === "1" ? { install: "1" as const } : {}),
 		...(typeof search.q === "string" && search.q ? { q: search.q } : {}),
 		...(search.scope === "mine" || search.scope === "discover" ? { scope: search.scope } : {}),
 	}),

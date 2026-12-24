@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight, Check, Download, ShieldAlert, Wrench, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, Download, FileDown, ShieldAlert, Wrench, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { useLangValue } from "../app/i18n";
@@ -9,6 +9,7 @@ import {
 	type MarketItem,
 	type MarketSectionId,
 } from "../lib/marketplace-data";
+import { downloadSourceZip, saveBlob } from "../lib/marketplace-download";
 import { detailColumns, permissionBadges } from "../lib/marketplace-permissions";
 import "./marketplace.css";
 
@@ -26,6 +27,8 @@ export function MarketplaceDetailPage({ section, id }: { section: MarketSectionI
 	const lang = zh ? "zh" : "en";
 	const [item, setItem] = useState<MarketItem | null | undefined>(undefined);
 	const [reload, setReload] = useState(0);
+	const [downloading, setDownloading] = useState(false);
+	const [downloadError, setDownloadError] = useState(false);
 
 	useEffect(() => {
 		let live = true;
@@ -106,8 +109,53 @@ export function MarketplaceDetailPage({ section, id }: { section: MarketSectionI
 					</a>
 					<p>
 						{zh
-							? "唤起已安装的客户端打开这个条目，权限确认与安装都在客户端里完成。"
-							: "Opens this item in the installed app; permission confirmation and install happen there."}
+							? "唤起客户端打开这个条目并弹出权限确认，你确认后才开始安装。"
+							: "Opens this item in the app with a permission confirmation; install starts only after you confirm."}
+					</p>
+					{item.download ? (
+						<a className="market-download" href={item.download.url} download={item.download.filename}>
+							<FileDown size={15} aria-hidden="true" />
+							{zh ? `下载安装包（${item.download.filename}）` : `Download package (${item.download.filename})`}
+						</a>
+					) : item.source ? (
+						<button
+							type="button"
+							className="market-download"
+							disabled={downloading}
+							onClick={() => {
+								setDownloading(true);
+								setDownloadError(false);
+								downloadSourceZip(item)
+									.then(({ blob, filename }) => saveBlob(blob, filename))
+									.catch(() => setDownloadError(true))
+									.finally(() => setDownloading(false));
+							}}
+						>
+							<FileDown size={15} aria-hidden="true" />
+							{downloading
+								? zh
+									? "正在打包…"
+									: "Packaging…"
+								: zh
+									? "下载为文件（zip）"
+									: "Download as file (zip)"}
+						</button>
+					) : null}
+					{downloadError ? (
+						<p>{zh ? "打包下载失败，请稍后重试或从源码页下载。" : "Packaging failed — retry later or download from the source page."}</p>
+					) : null}
+					<p>
+						{item.section === "skills"
+							? zh
+								? "下载的 zip 可在客户端能力市场「添加能力 → 导入技能压缩包」导入安装。"
+								: "Import the downloaded zip in the app via Marketplace → Add → Import skill archive."
+							: item.section === "plugins" || item.section === "official" || item.section === "themes"
+								? zh
+									? "下载的插件包可在客户端能力市场「添加能力 → 导入插件包」导入安装。"
+									: "Import the downloaded package in the app via Marketplace → Add → Import plugin package."
+								: zh
+									? "zip 是源码包留档；安装请用上面的「在 Centfox 中安装」。"
+									: "The zip is a source archive; use “Install in Centfox” above to install."}
 					</p>
 					<p>
 						{zh ? "还没有客户端？" : "No client yet?"}{" "}
