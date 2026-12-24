@@ -65,6 +65,7 @@
 		F1067014EE4C81086C0C7596 /* NewSessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC2E1F2FB0D02E756B7F6AA1 /* NewSessionView.swift */; };
 		F4964BCF51C2EFC90ED0213E /* KeyboardWarmup.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB2A43CF517EA9FAB80D2ABD /* KeyboardWarmup.swift */; };
 		F7677D6284B0ECAF518BF89A /* ChatViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 350CAF80899CC1CE834A4F9C /* ChatViews.swift */; };
+		658580D52F9FD4A1DBF0E2F1 /* ChatFollower.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DC6236A484FCFB223E0C1BD /* ChatFollower.swift */; };
 		FBD9BD47C342A2C613EA850D /* CentfoxApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B19761347281CD9BA07A024 /* CentfoxApp.swift */; };
 		FFAEBEAD2F34EE01E19A66FD /* QRScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C935C011A591E87E7899D38 /* QRScannerView.swift */; };
 		FFB7F4A4856A0CB3D7D768B1 /* CentfoxRTC in Frameworks */ = {isa = PBXBuildFile; productRef = 89DF74782D65590E3C7EAB9A /* CentfoxRTC */; };
@@ -120,6 +121,7 @@
 		342EA480E26D2E0B33201BA1 /* RemoteDesktopScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteDesktopScreen.swift; sourceTree = "<group>"; };
 		347D9DC0F3A721FCBBC822F5 /* ReadAloud.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadAloud.swift; sourceTree = "<group>"; };
 		350CAF80899CC1CE834A4F9C /* ChatViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatViews.swift; sourceTree = "<group>"; };
+		3DC6236A484FCFB223E0C1BD /* ChatFollower.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatFollower.swift; sourceTree = "<group>"; };
 		3B19761347281CD9BA07A024 /* CentfoxApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CentfoxApp.swift; sourceTree = "<group>"; };
 		3C935C011A591E87E7899D38 /* QRScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerView.swift; sourceTree = "<group>"; };
 		3FE18D09155C2DD6D6DEDFB9 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -297,6 +299,7 @@
 				1221CD9B23AAA114E887A252 /* BoardSummary.swift */,
 				0CFB2866246F473451523A83 /* ChatInputBar.swift */,
 				350CAF80899CC1CE834A4F9C /* ChatViews.swift */,
+				3DC6236A484FCFB223E0C1BD /* ChatFollower.swift */,
 				52BC943DFF1080DC66205F07 /* Common.swift */,
 				8F81F4ADE0053196F1062D47 /* HomeDrawer.swift */,
 				9E2BC60447E9BC3C0A380609 /* MarkdownView.swift */,
@@ -575,6 +578,7 @@
 				D66F48FAD4AAB20FD1F838F8 /* BoardSummary.swift in Sources */,
 				89E53AE086623D5EEBA0240B /* ChatInputBar.swift in Sources */,
 				F7677D6284B0ECAF518BF89A /* ChatViews.swift in Sources */,
+				658580D52F9FD4A1DBF0E2F1 /* ChatFollower.swift in Sources */,
 				2F9005E11A8CC7C85FCC082F /* Common.swift in Sources */,
 				2210E90E2C0290D68F7E9BD9 /* DictationHaptics.swift in Sources */,
 				1571066E8D9FA5A0FAD12797 /* FilePreviewScreen.swift in Sources */,
