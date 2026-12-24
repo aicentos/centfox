@@ -18,6 +18,7 @@ export function SessionAgentMessage() {
 					<AgentMessage.CopyAction />
 					<AgentMessage.TokenUsage />
 					<AgentMessage.Time />
+					<AgentMessage.Timing />
 				</AgentMessage.ActionBar>
 				<AgentMessage.PredictingStatus />
 			</AgentMessage.Actions>
