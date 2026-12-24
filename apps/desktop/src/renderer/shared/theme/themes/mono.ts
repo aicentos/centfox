@@ -11,11 +11,12 @@ export const monoTheme: ThemeDef = {
 		...defaultTheme.dark,
 		background: "#0f0f0f",
 		muted: "rgb(24, 24, 24)",
+		// 活动面板底色只比画布(15)略亮一点，层次靠边框区分，不发灰
+		panel: "rgb(18, 18, 18)",
 		secondary: "#171717",
 		card: "rgb(29, 29, 29)",
-		// 浮层要比卡片亮一档：popover 与 card 同深时，菜单贴在卡片上完全看不出边界。
-		// 对齐 default 主题的层级差（background → popover 约 +30），这里取 +25。
-		popover: "rgb(54, 54, 54)",
+		// 覆盖经典偏蓝 popover/border，侧栏设置菜单等浮层保持中性灰
+		popover: "rgb(28, 28, 28)",
 		// 纯黑底上正文再压一档（约 82%），避免近白发飘；muted 拉开层级
 		foreground: "rgb(208, 208, 208)",
 		cardForeground: "rgb(208, 208, 208)",
@@ -23,26 +24,26 @@ export const monoTheme: ThemeDef = {
 		secondaryForeground: "rgb(208, 208, 208)",
 		accentForeground: "rgb(208, 208, 208)",
 		mutedForeground: "rgb(128, 128, 128)",
-		// 描边要比 popover(54) 亮一档，否则浮层外缘会是一道黑线；input 同步抬高
-		border: "rgb(66, 66, 66)",
-		input: "rgb(66, 66, 66)",
+		border: "rgb(42, 42, 42)",
+		input: "rgb(48, 48, 48)",
 		inputBarBg: "rgb(29, 29, 29)",
 		// 强调色仍偏亮但略软于纯白，实心按钮不刺眼
 		primary: "rgb(228, 228, 228)",
 		primaryForeground: "rgb(8, 8, 10)",
 		ring: "rgb(228, 228, 228)",
-		// hover（card / popover item 的 hover:bg-accent）；须明显高于 popover(54)；纯中性灰，不带蓝色相
-		accent: "rgb(74, 74, 74)",
+		// hover（card / popover item 的 hover:bg-accent）；须明显高于 popover(28)；纯中性灰，不带蓝色相
+		accent: "rgb(46, 46, 46)",
 	},
 	light: {
 		...defaultTheme.light,
-		// 画布背景色；card 略压灰（原 248 与 bg 几乎同白），与 bg 拉开层次；
+		// 画布背景色；card 压灰（248、245 与 bg 几乎同白，240 又过灰），与 bg 拉开层次；
 		// 仍要比 accent(232) 浅，card 的 hover 才看得出来
 		background: "#faf9f9",
-		card: "rgb(245, 245, 245)",
+		card: "rgb(243, 243, 243)",
 		popover: "rgb(255, 255, 255)",
-		// 比 card(245) 深约 9~10，bg-muted 的控件（下拉、操作按钮）在 card 上才看得出
+		// 比 card(243) 深约 7，bg-muted 的控件（下拉、操作按钮）在 card 上才看得出
 		muted: "rgb(236, 236, 236)",
+		panel: "rgb(245, 245, 245)",
 		// secondary 略深于 muted，便于 bg-secondary 可辨
 		secondary: "#f1f0f0",
 		// 边框适当加深以适配 #faf9f9 底色，层次清晰不发白
