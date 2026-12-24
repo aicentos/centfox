@@ -40,6 +40,12 @@ const PACKAGE_CONFIG_PATTERN =
 const RUNTIME_CONTRACT_PATTERN = /(?:^|\/)plugin\.json$/i;
 const QUALITY_GATES_TEST = "scripts/quality/quality-gates.test.mjs";
 const PLUGIN_MANIFESTS_TEST = "scripts/quality/plugin-manifests.test.mjs";
+/**
+ * 会在构建产物就绪前加载工作区源码的质量测试，需要先构建它们按包导出解析到的依赖包。
+ * `plugin-manifests.test.mjs` 导入 plugin-sdk 源码，再解析 `@centfox-org/capability-sdk` 的 dist 入口，
+ * 与 `test:quality` 开头构建 capability-sdk 是同一个原因。
+ */
+const QUALITY_TEST_BUILD_DEPENDENCIES = new Map([[PLUGIN_MANIFESTS_TEST, ["@centfox-org/capability-sdk"]]]);
 const WORKFLOW_CONTRACT_TESTS = new Map([
 	[".github/workflows/desktop-packaged.yml", ["scripts/quality/desktop-packaging-scope.test.mjs"]],
 	// 桌面与手机各一条发布链路，各自的契约测试分开钉：改 desktop-release 不该把
@@ -335,7 +341,7 @@ const RETIRED_CODEMODE_TESTS = desktopTests(
 );
 const RETIRED_AGENT_TEAM_DIRECTORY_TESTS = desktopTests("src/renderer/shared/agent-teams/agent-team-directory.test.ts");
 /**
- * Vetta 0.6.61 同步下线的旧组件：右键菜单统一改用宿主菜单组件、ui-design 画廊/舞台重做，
+ * Centfox 0.6.61 同步下线的旧组件：右键菜单统一改用宿主菜单组件、ui-design 画廊/舞台重做，
  * 行为分别由文件右键菜单、会话选区、画廊与设计体系舞台的现存测试接管。
  */
 const RETIRED_CONTEXT_MENU_TESTS = desktopTests(
@@ -793,24 +799,18 @@ function printPlan(plan, selection) {
 	}
 }
 
+/** 计划中需要先构建的工作区依赖：包测试依赖 + 质量测试显式要求的包。 */
+export function impactBuildDependencies(plan) {
+	const dependencies = new Set(buildableTestDependencies(plan.targets.map((target) => target.key)));
+	for (const test of plan.qualityTests) {
+		for (const packageName of QUALITY_TEST_BUILD_DEPENDENCIES.get(test) ?? []) dependencies.add(packageName);
+	}
+	return [...dependencies];
+}
+
 export function runImpactTestPlan(plan) {
 	if (plan.selectionErrors.length > 0) return 1;
-	if (plan.runQuality) {
-		// plugin-manifests 经 plugin-sdk 源码导入 capability-sdk 的包入口（dist），
-		// 全新 checkout 没有 dist，必须先构建，与根 test:quality 的前置一致。
-		if (plan.qualityTests.includes(PLUGIN_MANIFESTS_TEST)) {
-			const buildCode = runBun(["x", "turbo", "run", "build", "--filter=@centfox-org/capability-sdk"]);
-			if (buildCode !== 0) return buildCode;
-		}
-		const qualityCode = runBun([join(repoRoot, "scripts/quality/run-vitest.mjs"), "--run", ...plan.qualityTests]);
-		if (qualityCode !== 0) return qualityCode;
-	}
-	if (plan.targets.length === 0) {
-		ok("[test:impact] no affected testable code; skip");
-		return 0;
-	}
-
-	const buildDependencies = buildableTestDependencies(plan.targets.map((target) => target.key));
+	const buildDependencies = impactBuildDependencies(plan);
 	if (buildDependencies.length > 0) {
 		ok(`[test:impact] building workspace dependencies: ${buildDependencies.join(", ")}`);
 		const buildCode = runBun([
@@ -822,6 +822,14 @@ export function runImpactTestPlan(plan) {
 			...buildDependencies.map((packageName) => `--filter=${packageName}`),
 		]);
 		if (buildCode !== 0) return buildCode;
+	}
+	if (plan.runQuality) {
+		const qualityCode = runBun([join(repoRoot, "scripts/quality/run-vitest.mjs"), "--run", ...plan.qualityTests]);
+		if (qualityCode !== 0) return qualityCode;
+	}
+	if (plan.targets.length === 0) {
+		ok("[test:impact] no affected testable code; skip");
+		return 0;
 	}
 
 	for (const target of plan.targets) {
