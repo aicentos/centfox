@@ -22,19 +22,6 @@ const groups: StatusGroups = {
 	],
 };
 
-/** 同时有暂存与未暂存两段的分区，用来验证分区之间的拉伸。 */
-const MIXED: StatusGroups = {
-	conflict: [],
-	staged: [
-		{ path: "packages/plugins/presets/git/src/staged-a.ts", code: "M" },
-		{ path: "packages/plugins/presets/git/src/staged-b.ts", code: "A" },
-	],
-	unstaged: [
-		{ path: NESTED, code: "M" },
-		{ path: SHALLOW, code: "D" },
-	],
-};
-
 const patch = (path: string) =>
 	`diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -1 +1 @@\n-old\n+${path}\n`;
 
@@ -76,19 +63,24 @@ function drag(handle: HTMLElement, fromY: number, toY: number): void {
 	window.dispatchEvent(new MouseEvent("pointerup", {}));
 }
 
+/** 同时有暂存与未暂存两段的分区，用来验证分区之间的拉伸。 */
+const MIXED: StatusGroups = {
+	conflict: [],
+	staged: [
+		{ path: "packages/plugins/presets/git/src/staged-a.ts", code: "M" },
+		{ path: "packages/plugins/presets/git/src/staged-b.ts", code: "A" },
+	],
+	unstaged: [
+		{ path: NESTED, code: "M" },
+		{ path: SHALLOW, code: "D" },
+	],
+};
+
 function setup(sections: StatusGroups = groups) {
-<<<<<<< HEAD
-	const run = vi.fn(async (_file: string, args: string[] = []) => ({
-		exitCode: 0,
-		stderr: "",
-		stdout: patch(args.at(-1) ?? ""),
-	}));
-=======
 	const run = vi.fn(async (_file: string, args: string[] = []) => {
 		if (args.includes("--numstat")) return { exitCode: 0, stderr: "", stdout: args.includes("--cached") ? "" : `4\t2\t${NESTED}\0` };
 		return { exitCode: 0, stderr: "", stdout: patch(args.at(-1) ?? "") };
 	});
->>>>>>> 11d7bcc60d (feat(plugin-git): Git 面板改成文件面板的样子，所有文件的差异连成一页)
 	setGitCommand({ run });
 	const view = render(<GitChanges root="/repo" groups={sections} onOpenGraph={() => {}} />);
 	// 行的 title 是完整路径，用它定位行；行内文本依次是文件名、目录、行数或状态。
@@ -114,19 +106,10 @@ describe("changes panel", () => {
 		fireEvent.click(screen.getByRole("button", { name: "action.stageAll" }));
 		await waitFor(() => expect(run.mock.calls.some(([, args]) => args?.[0] === "add")).toBe(true));
 
-<<<<<<< HEAD
-		// 两种扩展名必须拿到不同的类型图标，而不是一律那张白纸图标。
-		const tokenOf = (path: string): string | null =>
-			row(path).querySelector("svg")?.getAttribute("data-icon-token") ?? null;
-		expect(tokenOf(NESTED)).toBe("react");
-		expect(tokenOf(SHALLOW)).toBe("typescript");
-		expect(tokenOf(NESTED)).not.toBe(tokenOf(SHALLOW));
-=======
 		cleanup();
 		const mixed = setup(MIXED);
 		expect(mixed.container.textContent).toContain("section.staged");
 		expect(mixed.container.textContent).toContain("section.unstaged");
->>>>>>> 11d7bcc60d (feat(plugin-git): Git 面板改成文件面板的样子，所有文件的差异连成一页)
 	});
 
 	it("names an untracked nested repository by its directory", async () => {
@@ -149,6 +132,7 @@ describe("changes panel", () => {
 		expect(row(SHALLOW).getAttribute("aria-current")).toBe("true");
 		expect(row(NESTED).getAttribute("aria-current")).toBeNull();
 	});
+
 
 	it("lets the lower section grow by dragging the divider", async () => {
 		setup(MIXED);
@@ -185,24 +169,6 @@ describe("changes panel", () => {
 		await waitFor(() => expect(weightOf(staged) * pxPerWeight).toBeGreaterThanOrEqual(76));
 	});
 
-<<<<<<< HEAD
-	it("shows the selected file's full path under its name in the diff header", async () => {
-		const { row } = setup();
-
-		// 拉宽后默认选中第一个改动文件，路径行随即可读。
-		const pathLine = await screen.findByText(NESTED);
-		expect(pathLine.className).toContain("text-muted-foreground");
-		// 文件名在列表里也有一份，这里只取详情头部那一个：它和路径同属一列。
-		const headerColumn = pathLine.parentElement as HTMLElement;
-		const nameLine = headerColumn.querySelector("span") as HTMLElement;
-		expect(nameLine.textContent).toBe("GitChanges.tsx");
-		// 「标题下方」是结构要求：路径必须在文件名之后（同一列内往下）。
-		expect(nameLine.compareDocumentPosition(pathLine) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-
-		fireEvent.click(row(SHALLOW));
-		await waitFor(() => expect(screen.getByText(SHALLOW)).toBeTruthy());
-		expect(screen.queryByText(NESTED)).toBeNull();
-=======
 	it("stacks every file's diff and loads the one picked in the list", async () => {
 		const { container, row, run } = setup();
 		const section = (path: string) => container.querySelector(`[data-diff-key="unstaged:${path}"]`) as HTMLElement;
@@ -216,6 +182,5 @@ describe("changes panel", () => {
 
 		fireEvent.click(row(NESTED));
 		await waitFor(() => expect(diffText(NESTED)).toContain(NESTED));
->>>>>>> 11d7bcc60d (feat(plugin-git): Git 面板改成文件面板的样子，所有文件的差异连成一页)
 	});
 });

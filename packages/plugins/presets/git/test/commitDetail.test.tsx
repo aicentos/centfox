@@ -68,16 +68,6 @@ describe("commit details", () => {
 			stdout: args?.includes("--name-status") ? "M\0src/first.ts\0A\0src/second.ts\0" : patch(args?.at(-1) ?? ""),
 		}));
 		setGitCommand({ run });
-<<<<<<< HEAD
-		localStorage.setItem("centfox-git-view-mode", "tree");
-		const { container } = render(<CommitDetailPane root="/repo" node={node} onClose={() => {}} />);
-		fireEvent.click(await screen.findByRole("button", { name: /second.ts/ }));
-		await waitFor(() => expect(run.mock.calls.some(([, args]) => args?.at(-1) === "src/second.ts")).toBe(true));
-		await waitFor(() =>
-			expect(container.querySelector("diffs-container")?.shadowRoot?.textContent).toContain("src/second.ts"),
-		);
-		expect(screen.getByRole("button", { name: /first.ts/ })).toBeTruthy();
-=======
 		const { container } = render(<Pane />);
 		const diffText = (path: string): string =>
 			container.querySelector(`[data-diff-key="${path}"] diffs-container`)?.shadowRoot?.textContent ?? "";
@@ -91,16 +81,9 @@ describe("commit details", () => {
 		fireEvent.click(screen.getByRole("button", { name: /second.ts/ }));
 		await waitFor(() => expect(diffText("src/second.ts")).toContain("src/second.ts"));
 
->>>>>>> 11d7bcc60d (feat(plugin-git): Git 面板改成文件面板的样子，所有文件的差异连成一页)
 		fireEvent.click(screen.getByTitle("view.switchToTree"));
-		expect(container.querySelector("file-tree-container")?.parentElement?.style.height).toBe("192px");
-		const treeFile = await waitFor(() => {
-			const buttons = container.querySelector("file-tree-container")?.shadowRoot?.querySelectorAll("button") ?? [];
-			const button = Array.from(buttons).find((item) => item.getAttribute("aria-label") === "first.ts");
-			if (!button) throw new Error("First file missing from tree");
-			return button;
-		});
-		fireEvent.click(treeFile);
+		expect(screen.getByRole("button", { name: "src" }).getAttribute("aria-expanded")).toBe("true");
+		fireEvent.click(screen.getByRole("button", { name: "first.ts" }));
 		fireEvent.click(screen.getByTitle("view.switchToFlat"));
 		await waitFor(() => expect(screen.getByRole("button", { name: /first.ts/ }).getAttribute("aria-current")).toBe("true"));
 	});
