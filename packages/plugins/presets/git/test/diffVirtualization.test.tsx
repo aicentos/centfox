@@ -1,9 +1,14 @@
 // @vitest-environment jsdom
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+<<<<<<< HEAD
 import { PatchContent } from "../src/components/PatchContent";
 import { setGitCommand } from "../src/git/runtime";
 import type { ChangeEntry } from "../src/git/types";
+=======
+import { DiffStack } from "../src/components/DiffStack";
+import { PatchContent } from "../src/components/PatchContent";
+>>>>>>> 11d7bcc60d (feat(plugin-git): Git 面板改成文件面板的样子，所有文件的差异连成一页)
 
 vi.mock("@centfox-org/plugin-sdk", () => ({
 	useTranslation: () => ({ t: (key: string) => key, locale: "en" }),
@@ -25,17 +30,12 @@ function bigPatch(): string {
 	].join("\n");
 }
 
-const entry: ChangeEntry = { path: "src/huge.ts", code: "A" };
-
 function renderedLineCount(container: HTMLElement): number {
 	return container.querySelector("diffs-container")?.shadowRoot?.querySelectorAll("[data-line]").length ?? 0;
 }
 
 beforeEach(() => {
 	localStorage.clear();
-	setGitCommand({
-		run: async () => ({ exitCode: 0, stderr: "", stdout: bigPatch() }),
-	});
 	Object.defineProperty(CSSStyleSheet.prototype, "replaceSync", { configurable: true, value() {} });
 	// jsdom 没有布局：给面板一个可测量的视口，虚拟化才能算出窗口。
 	vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(600);
@@ -65,9 +65,22 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
+<<<<<<< HEAD
 describe("diff 面板虚拟化", () => {
 	it("只渲染视口附近的行，不把整份 patch 铺进 DOM", async () => {
 		const { container } = render(<PatchContent patch={bigPatch()} virtualize />);
+=======
+describe("diff stack virtualization", () => {
+	it("keeps the rendered line count bounded instead of materializing the whole patch", async () => {
+		const { container } = render(
+			<DiffStack
+				items={[{ key: "src/huge.ts" }]}
+				activeKey="src/huge.ts"
+				onActiveChange={() => {}}
+				renderItem={() => <PatchContent patch={bigPatch()} />}
+			/>,
+		);
+>>>>>>> 11d7bcc60d (feat(plugin-git): Git 面板改成文件面板的样子，所有文件的差异连成一页)
 
 		await waitFor(() => expect(renderedLineCount(container)).toBeGreaterThan(0));
 

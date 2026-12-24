@@ -1,9 +1,26 @@
 // @vitest-environment jsdom
+<<<<<<< HEAD
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FileVersionSource, FileVersions } from "../src/git/fileVersions";
 import { BinaryFilePreview } from "../src/components/BinaryFilePreview";
 import { readFileVersion } from "../src/git/fileVersions";
+=======
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, realpathSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { PluginCommandApi, PluginFsApi } from "@centfox-org/plugin-sdk";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { HostFilePreviewProvider } from "@centfox-org/theme-ui/file-preview/host-file-preview";
+import type { FilePreviewProps } from "@centfox-org/theme-ui/file-preview/host-file-preview";
+import type { ReactElement } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { GitChanges } from "../src/components/GitChanges";
+import { GitPanel } from "../src/components/GitPanel";
+import { setFsApi, setGitCommand, setPanelOpener, setPanelResizer } from "../src/git/runtime";
+import { handleConversationEvent, requestReview, resetTurnReviews } from "../src/git/turnReview";
+>>>>>>> 11d7bcc60d (feat(plugin-git): Git 面板改成文件面板的样子，所有文件的差异连成一页)
 
 vi.mock("@centfox-org/plugin-sdk", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("@centfox-org/plugin-sdk")>();
@@ -47,8 +64,22 @@ describe("BinaryFilePreview", () => {
 		fireEvent.click(screen.getByText("binaryPreview.before"));
 		await waitFor(() => expect(requested()).toEqual([first.after, first.before]));
 
+<<<<<<< HEAD
 		fireEvent.click(screen.getByText("binaryPreview.after"));
 		await waitFor(() => expect(requested()).toEqual([first.after, first.before, first.after]));
+=======
+		expect(await shown()).toBe(`验收报告.docx:${bytesOf(FINAL)}`);
+		expect(screen.queryByText("diff.binary")).toBeNull();
+		fireEvent.click(screen.getByRole("button", { name: "binaryPreview.before" }));
+		expect(await shown()).toBe(`验收报告.docx:${bytesOf(DRAFT)}`);
+
+		// A deleted document only has its old content, and says so.
+		fireEvent.click(screen.getByRole("button", { name: /旧表格\.docx/ }));
+		const deleted = within(document.querySelector('[data-diff-key="旧表格.docx"]') as HTMLElement);
+		expect(await deleted.findByText("binaryPreview.deletedHint")).toBeTruthy();
+		expect((await deleted.findByTestId("file-preview")).textContent).toBe(`旧表格.docx:${bytesOf(OLD_FORM)}`);
+		expect(deleted.queryByRole("button", { name: "binaryPreview.after" })).toBeNull();
+>>>>>>> 11d7bcc60d (feat(plugin-git): Git 面板改成文件面板的样子，所有文件的差异连成一页)
 	});
 
 	it("换到下一个文件时回到改后，不沿用上一个文件选的改前", async () => {
