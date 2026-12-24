@@ -7,7 +7,9 @@
  * - centfox-skills catalog：官方 Skill
  * - centfox-themes：主题包（fox-dusk plugin.json；主题包在 marketplace 里也有）
  *
- * 每源 jsDelivr 主、raw 备；单源失败只让对应分区报错，不拖垮整页。
+ * 每源 raw 主、jsDelivr 备：jsDelivr 分支缓存可达数小时，新发布条目会被旧索引
+ * 遮住（2026-12-24 pump-shape 详情空白即此因）；raw 缓存约 5 分钟。
+ * 单源失败只让对应分区报错，不拖垮整页。
  */
 
 export type MarketItem = {
@@ -57,8 +59,8 @@ export type MarketSectionId = "plugins" | "skills" | "mcp" | "bundles" | "offici
 export type MarketData = Record<MarketSectionId, MarketItem[] | null>;
 
 const MIRRORS = (repo: string, ref: string, path: string) => [
-	`https://cdn.jsdelivr.net/gh/aicentos/${repo}@${ref}/${path}`,
 	`https://raw.githubusercontent.com/aicentos/${repo}/${ref}/${path}`,
+	`https://cdn.jsdelivr.net/gh/aicentos/${repo}@${ref}/${path}`,
 ];
 
 export const MARKET_SOURCES = {

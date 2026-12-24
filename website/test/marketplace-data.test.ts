@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { detailColumns, permissionBadges } from "../src/lib/marketplace-permissions";
 import {
+	MARKET_SOURCES,
 	marketDetailPath,
 	marketInstallLink,
 	parseMarketplaceIndex,
@@ -62,6 +63,13 @@ describe("能力市场数据源解析", () => {
 });
 
 describe("能力详情与安装深链", () => {
+	it("数据源 raw 为主、jsDelivr 为备，避免分支缓存遮住新条目", () => {
+		for (const urls of Object.values(MARKET_SOURCES)) {
+			expect(urls[0]).toContain("raw.githubusercontent.com");
+			expect(urls[1]).toContain("cdn.jsdelivr.net");
+		}
+	});
+
 	it("详情路径带分区、深链映射客户端 type", () => {
 		expect(marketDetailPath({ section: "plugins", id: "feishu" })).toBe("/marketplace/plugins/feishu");
 		expect(marketInstallLink({ section: "plugins", id: "feishu" })).toBe("centfox://marketplace/plugin/feishu");
