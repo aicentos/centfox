@@ -256,7 +256,7 @@ export function ImageGenerationSettingsSection({ model }: { model: ImageGenerati
 					<>
 						<SettingRow
 							title={model.labels.textToImage}
-							description={textToImageMissing ? model.labels.noProviders : undefined}
+							description={!hasTextToImageOptions ? model.labels.noProviders : undefined}
 						>
 							<ImageRouteSelect
 								ariaLabel={model.labels.textToImage}
@@ -267,7 +267,7 @@ export function ImageGenerationSettingsSection({ model }: { model: ImageGenerati
 						</SettingRow>
 						<SettingRow
 							title={model.labels.imageToImage}
-							description={imageToImageMissing ? model.labels.noProviders : undefined}
+							description={!hasImageToImageOptions ? model.labels.noProviders : undefined}
 							border={false}
 						>
 							<ImageRouteSelect

@@ -360,7 +360,19 @@ const RETIRED_UI_DESIGN_GALLERY_TESTS = {
 const RETIRED_WORKSPACES_SETTINGS_TESTS = desktopTests(
 	"src/renderer/domains/settings/components/SpacesSettings.test.tsx",
 );
+/**
+ * 思考改为与工具调用一样的折叠行后，LiveThinkingView（theme-ui）与桌面侧用例下线，
+ * 「仍在追加的思考」选择逻辑由 messageBlockModel 的 selectLiveThinkingId 用例接管。
+ */
+const RETIRED_LIVE_THINKING_TESTS = desktopTests(
+	"src/renderer/domains/conversation/components/message-list/messageBlockModel.test.ts",
+);
 const RETIRED_SOURCE_TESTS = new Map([
+	[
+		"apps/desktop/src/renderer/domains/conversation/components/blocks/LiveThinkingView.test.tsx",
+		RETIRED_LIVE_THINKING_TESTS,
+	],
+	["packages/theme-ui/src/chat/LiveThinkingView.tsx", RETIRED_LIVE_THINKING_TESTS],
 	["apps/desktop/src/renderer/domains/settings/components/WorkspacesSettings.tsx", RETIRED_WORKSPACES_SETTINGS_TESTS],
 	["apps/desktop/src/renderer/domains/file-explorer/file-context-menu-position.test.tsx", RETIRED_CONTEXT_MENU_TESTS],
 	["packages/theme-ui/src/chat/MessageSelectionContextMenuView.tsx", RETIRED_SELECTION_MENU_TESTS],

@@ -34,7 +34,6 @@ vi.stubGlobal(
 					removedWorktrees.push(path);
 					return { branchDeleted: true };
 				},
-				describeSnapshot: async () => null,
 				discardSnapshot: async () => undefined,
 			},
 		},

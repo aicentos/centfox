@@ -7,6 +7,7 @@ import { installInactiveWindowAnimationPause } from "./shared/lib/inactive-windo
 import { installLiveAnimations } from "./shared/lib/live-animations";
 import { applyPlatformAttribute } from "./shared/lib/platform";
 import { installScopedSelectAll } from "./shared/lib/scoped-select-all";
+import { installStreamingMotionAb } from "./shared/lib/streaming-motion-ab";
 import { installWindowResizeGuard } from "./shared/lib/window-resize";
 import { applyInitialTheme } from "./shared/theme/apply";
 import { applyStoredCursorStyle } from "./shared/theme/cursor";

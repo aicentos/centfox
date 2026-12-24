@@ -32,7 +32,12 @@ import {
 } from "./lib.mjs";
 import { changedLockfileWorkspaceImpacts, changedLockfileWorkspaceKeys } from "./lockfile-impact.mjs";
 import { createChangedTestPlan, parseArgs } from "./test-changed.mjs";
-import { createImpactTestPlan, emptyRelatedSelectionIsCovered, impactBuildDependencies, parseImpactArgs } from "./test-impact.mjs";
+import {
+	createImpactTestPlan,
+	emptyRelatedSelectionIsCovered,
+	impactBuildDependencies,
+	parseImpactArgs,
+} from "./test-impact.mjs";
 
 describe("changed file selection", () => {
 	it("combines committed, working tree, and untracked paths", () => {
