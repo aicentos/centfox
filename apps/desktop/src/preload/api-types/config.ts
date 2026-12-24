@@ -108,11 +108,11 @@ export interface DesktopConfigData {
 	imageGeneration?: {
 		textToImageProviderId?: string | null;
 		textToImageModelId?: string | null;
-		/** 由模型在每次生图时自选可用模型（「模型选择」）。 */
+		/** 由模型在每次生图时自选可用模型（「由 Agent 选择」）。 */
 		textToImageModelChoice?: boolean | null;
 		imageToImageProviderId?: string | null;
 		imageToImageModelId?: string | null;
-		/** 由模型在每次改图时自选可用模型（「模型选择」）。 */
+		/** 由模型在每次改图时自选可用模型（「由 Agent 选择」）。 */
 		imageToImageModelChoice?: boolean | null;
 	};
 	/** 视频生成 Provider 偏好；每个生成方式空值表示自动选择。 */
