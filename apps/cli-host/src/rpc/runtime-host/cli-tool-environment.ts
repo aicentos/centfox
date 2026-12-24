@@ -20,7 +20,9 @@ import {
 	createNodeShellEnvironment,
 	getNodeShellCommandPrefix,
 	resolveNodeShell,
+	resolveNodeShellCommandPrefix,
 } from "@centfox/runtime-node/coding";
+import { nodeSessionResultDirectories } from "@centfox/runtime-node/host";
 
 /**
  * `read` 直读 PDF：文本层优先，扫不动走 OCR。懒建，只影响真的读到 `.pdf` 的那一次调用。
@@ -86,6 +88,10 @@ export function createCliCodingAgentSessionExecutionEnvironmentFactory(
 					createNodeSandboxCodingToolEnvironment({
 						...sandboxOptions,
 						cwd: context.cwd,
+						sessionResultDirectories: nodeSessionResultDirectories(
+							context.agentDir ?? options.agentDir,
+							context.sessionId,
+						),
 						resolveShell: host.resolveShell,
 						environment: command.commandEnvironment,
 						unsandboxedCommandOperations: command.commandOperations,

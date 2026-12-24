@@ -15,6 +15,7 @@ import {
 	NodeTextFileStorage,
 	NodeTransactionalTextStorage,
 	nodeConfigurationValueResolver,
+	nodeResultArtifactRoots,
 	nodeSyncTextFileSource,
 } from "@centfox/runtime-node/host";
 import { createNodeMcpSupervisor } from "@centfox/runtime-node/mcp";
@@ -133,10 +134,7 @@ async function createCodingAgentSdkSessionComposition(
 			configurationValueResolver: nodeConfigurationValueResolver,
 		});
 	const settingsManager = hostContext.settingsManager ?? createCodingAgentNodeSettingsRuntime(cwd, agentDir);
-	const resultArtifacts = createNodeResultArtifactStorage({
-		codingRoot: join(agentDir, "tool-results"),
-		mcpRoot: join(agentDir, "mcp-results"),
-	});
+	const resultArtifacts = createNodeResultArtifactStorage(nodeResultArtifactRoots(agentDir));
 	const mcpToolResultPolicy = createMcpToolResultPolicy({ artifactStore: resultArtifacts.mcp });
 
 	if (!hostContext.modelRegistry) {

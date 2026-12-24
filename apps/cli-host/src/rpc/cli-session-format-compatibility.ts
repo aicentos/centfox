@@ -1,8 +1,7 @@
-import { join } from "node:path";
 import { createCodingAgentHistoricalSessionCatalog } from "@centfox/coding-agent/historical-sessions";
 import { CompositeRuntimeSessionCatalog, type RuntimeSessionCatalog } from "@centfox/runtime-core";
 import { FileConversationRuntimeSessionCatalog } from "@centfox/runtime-node/conversation";
-import { createNodeResultArtifactStorage } from "@centfox/runtime-node/host";
+import { createNodeResultArtifactStorage, nodeResultArtifactRoots } from "@centfox/runtime-node/host";
 import { createCliHistoricalSessionHost } from "../historical-session-host.js";
 
 export interface CliRuntimeSessionCatalogOptions {
@@ -13,10 +12,7 @@ export interface CliRuntimeSessionCatalogOptions {
 
 /** CLI 会话选择使用的格式兼容组合；不创建或恢复活动 Session。 */
 export function createCliRuntimeSessionCatalog(options: CliRuntimeSessionCatalogOptions): RuntimeSessionCatalog {
-	const resultArtifacts = createNodeResultArtifactStorage({
-		codingRoot: join(options.agentDir, "tool-results"),
-		mcpRoot: join(options.agentDir, "mcp-results"),
-	});
+	const resultArtifacts = createNodeResultArtifactStorage(nodeResultArtifactRoots(options.agentDir));
 	return new CompositeRuntimeSessionCatalog([
 		createCodingAgentHistoricalSessionCatalog(
 			createCliHistoricalSessionHost({ cwd: options.cwd, agentDir: options.agentDir }),

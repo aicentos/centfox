@@ -53,6 +53,7 @@ import {
 	createNodeKnowledgeRuntime,
 	createNodeResultArtifactStorage,
 	NodeTextFileStorage,
+	nodeResultArtifactRoots,
 } from "@centfox/runtime-node/host";
 import {
 	createCliCodingAgentSessionExecutionEnvironmentFactory,
@@ -118,10 +119,7 @@ export async function createCliSessionAssembly(options: CliSessionAssemblyOption
 		agentDir: bootstrap.agentDir,
 		settings: bootstrap.settingsManager,
 	});
-	const resultArtifacts = createNodeResultArtifactStorage({
-		codingRoot: join(bootstrap.agentDir, "tool-results"),
-		mcpRoot: join(bootstrap.agentDir, "mcp-results"),
-	});
+	const resultArtifacts = createNodeResultArtifactStorage(nodeResultArtifactRoots(bootstrap.agentDir));
 	const codingToolResultPolicy = createCodingAgentCodingToolResultPolicy({ artifactStore: resultArtifacts.coding });
 	const mcpToolResultPolicy = createMcpToolResultPolicy({ artifactStore: resultArtifacts.mcp });
 	const managedMcpSource = await createCodingAgentMcpRuntimeToolSource({

@@ -28,7 +28,7 @@ import {
 	resolveNodeShell,
 	resolveNodeShellCommandPrefix,
 } from "@centfox/runtime-node/coding";
-import { NodeScopedTextStorage } from "@centfox/runtime-node/host";
+import { NodeScopedTextStorage, nodeSessionResultDirectories } from "@centfox/runtime-node/host";
 import { createSshCodingToolEnvironment, createSshPathPolicies } from "@centfox/runtime-ssh";
 import { parseProjectLocation } from "@centfox/ssh-transport";
 import { resolveProjectSettingsPath } from "./project-settings-path.js";
@@ -122,6 +122,14 @@ export const createDesktopCodingAgentSessionExecutionEnvironment: CodingAgentSes
 			registrations: [
 				...createNodeFileToolRegistrations({
 					cwd: context.cwd,
+					sessionResultDirectories: nodeSessionResultDirectories(
+						context.agentDir ?? getAgentDir(),
+						context.sessionId,
+					),
+					resolveShell: host.resolveShell,
+					environment: command.commandEnvironment,
+					unsandboxedCommandOperations: command.commandOperations,
+					protectedDirectories: host.protectedCommandDirectories,
 					editPathPolicy: host.editPathPolicy,
 					writePathPolicy: host.writePathPolicy,
 					configurationSource: context.configurationSource,
