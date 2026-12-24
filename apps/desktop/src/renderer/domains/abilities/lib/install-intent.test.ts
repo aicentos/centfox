@@ -18,7 +18,18 @@ describe("resolveInstallIntent", () => {
 	it("无 install 意图不动作；加载中找不到先等", () => {
 		expect(resolveInstallIntent({ install: false, loading: false, item: null })).toEqual({ kind: "none" });
 		expect(resolveInstallIntent({ install: true, loading: true, item: null })).toEqual({ kind: "wait" });
-		expect(resolveInstallIntent({ install: true, loading: false, item: null })).toEqual({ kind: "not-found" });
+	});
+
+	it("目录加载完仍找不到先强制刷新一次，刷新后仍没有才报找不到", () => {
+		// pump-shape 回归：新发布技能不在本地旧缓存里时不能直接清掉安装意图。
+		expect(resolveInstallIntent({ install: true, loading: false, item: null })).toEqual({ kind: "refresh" });
+		expect(resolveInstallIntent({ install: true, loading: false, item: null, refreshAttempted: true })).toEqual({
+			kind: "not-found",
+		});
+		// 刷新进行中（loading 含 refreshing）继续等，不重复触发。
+		expect(resolveInstallIntent({ install: true, loading: true, item: null, refreshAttempted: true })).toEqual({
+			kind: "wait",
+		});
 	});
 
 	it("未装条目进确认；已装且无更新只提示；有更新可确认更新", () => {

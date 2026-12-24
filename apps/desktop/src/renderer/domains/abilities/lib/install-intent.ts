@@ -8,6 +8,8 @@ export type InstallIntentDecision =
 	| { kind: "none" }
 	/** 目录还没加载完，先别判定「找不到」。 */
 	| { kind: "wait" }
+	/** 目录已加载但没有该条目：先强制刷新一次市场再判定，防新发布条目被旧缓存遮住。 */
+	| { kind: "refresh" }
 	| { kind: "not-found" }
 	| { kind: "already-installed"; item: AbilityItem }
 	| { kind: "readonly"; item: AbilityItem }
@@ -15,11 +17,17 @@ export type InstallIntentDecision =
 
 export function resolveInstallIntent(input: {
 	install: boolean;
+	/** 本地态或市场目录任一还在加载/刷新：条目可能还没合并进来，不能判定找不到。 */
 	loading: boolean;
 	item: AbilityItem | null;
+	/** 已为这次意图强制刷新过市场：刷新后仍没有才是真找不到。 */
+	refreshAttempted?: boolean;
 }): InstallIntentDecision {
 	if (!input.install) return { kind: "none" };
-	if (!input.item) return input.loading ? { kind: "wait" } : { kind: "not-found" };
+	if (!input.item) {
+		if (input.loading) return { kind: "wait" };
+		return input.refreshAttempted ? { kind: "not-found" } : { kind: "refresh" };
+	}
 	const { item } = input;
 	if (item.readonly) return { kind: "readonly", item };
 	if (item.type === "bundle") {

@@ -22,18 +22,34 @@ export function useInstallIntent(input: {
 	const { t } = useTranslation("abilities");
 	const setConfirm = useSetAtom(confirmDialogAtom);
 	const handledRef = useRef<string | null>(null);
+	const refreshAttemptedRef = useRef<string | null>(null);
 	const item = detailId ? model.findById(detailId) : null;
-	const loading = model.loading;
-	const { install: installItem, installBundleMembers } = model;
+	// model.loading 只等本地安装态，市场目录在后台合并（useAbilityData 首屏策略）：
+	// 只看 loading 会在市场条目合并进来前误判「找不到」并清掉意图，弹窗永远不弹。
+	// refreshing 覆盖市场加载/刷新全程，两者任一未完都先等。
+	const loading = model.loading || model.refreshing;
+	const { install: installItem, installBundleMembers, refresh } = model;
 
 	useEffect(() => {
 		if (!install || !detailId) {
 			handledRef.current = null;
+			refreshAttemptedRef.current = null;
 			return;
 		}
 		if (handledRef.current === detailId) return;
-		const decision = resolveInstallIntent({ install, loading, item });
+		const decision = resolveInstallIntent({
+			install,
+			loading,
+			item,
+			refreshAttempted: refreshAttemptedRef.current === detailId,
+		});
 		if (decision.kind === "wait" || decision.kind === "none") return;
+		if (decision.kind === "refresh") {
+			// 目录里没有（多半是新发布条目、本地还是旧缓存）：强制刷新一次再判定。
+			refreshAttemptedRef.current = detailId;
+			refresh();
+			return;
+		}
 		handledRef.current = detailId;
 
 		if (decision.kind === "not-found") {
@@ -90,5 +106,5 @@ export function useInstallIntent(input: {
 			},
 			onCancel: onConsumed,
 		});
-	}, [install, detailId, loading, item, setConfirm, t, installItem, installBundleMembers, onConsumed]);
+	}, [install, detailId, loading, item, setConfirm, t, installItem, installBundleMembers, refresh, onConsumed]);
 }
