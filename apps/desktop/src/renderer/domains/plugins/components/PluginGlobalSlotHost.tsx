@@ -193,6 +193,7 @@ export function PluginGlobalSlotHost(): JSX.Element | null {
 			if (unmountedRef.current) {
 				await disposePlugins(
 					loadedPlugins.filter((plugin) => !previousPlugins.includes(plugin)),
+					[],
 					"host-unmounted-before-publish",
 				);
 				return;
@@ -213,6 +214,7 @@ export function PluginGlobalSlotHost(): JSX.Element | null {
 			setHostLoading(false);
 			await disposePlugins(
 				previousPlugins.filter((plugin) => !loadedPlugins.includes(plugin)),
+				loadedPlugins,
 				"snapshot-replaced",
 			);
 		});
@@ -235,7 +237,7 @@ export function PluginGlobalSlotHost(): JSX.Element | null {
 			loadedPluginsRef.current = [];
 			pluginHostLifecycle = pluginHostLifecycle
 				.then(async () => {
-					await disposePlugins(activePlugins, "host-unmounted");
+					await disposePlugins(activePlugins, [], "host-unmounted");
 				})
 				.catch((error: unknown) => {
 					logPluginRuntimeError("host disposal failed", { stage: "dispose-host" }, error);
