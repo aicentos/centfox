@@ -1,6 +1,7 @@
 import { AppBootLoadingView } from "@centfox-org/theme-ui/app-boot";
 import { createRoot } from "react-dom/client";
 import { preloadStartupPage } from "./root-layout/preload-startup-page";
+import { resetStartupLocationOnLaunch } from "./root-layout/startup-location";
 import { waitForCommittedPaint } from "./shared/lib/committed-paint";
 import { installInactiveWindowAnimationPause } from "./shared/lib/inactive-window-animations";
 import { installLiveAnimations } from "./shared/lib/live-animations";
@@ -71,6 +72,8 @@ root.render(<AppBootLoadingView />);
 const bootPaintedPromise = waitForCommittedPaint({ timeoutMs: null }).then(() => {
 	window.centfox.appLifecycle.reportRendererBootPainted();
 });
+// 必须早于 renderApp：其中的会话 atom 在模块加载时就读取待恢复记录。
+resetStartupLocationOnLaunch(window.centfox.appLifecycle.launchId);
 const renderAppPromise = import("./renderApp");
 
 /**
