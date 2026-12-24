@@ -11,7 +11,10 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { getDefaultStore, useAtomValue } from "jotai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { updaterCurrentNotesDialogOpenAtom, updaterStateAtom } from "@shared/store/updater-atoms";
-import { LAUNCH_TIPS_REPLAY_EVENT } from "@domains/launch-tips";
+import { LAUNCH_TIPS_REPLAY_EVENT, type LaunchTipsDefinition } from "@domains/launch-tips";
+
+const launchTips = vi.hoisted(() => ({ definitions: [] as LaunchTipsDefinition[] }));
+vi.mock("@domains/launch-tips/definitions", () => ({ LAUNCH_TIPS: launchTips.definitions }));
 import { AboutSettings } from "./AboutSettings";
 
 vi.mock("react-i18next", () => ({
@@ -34,6 +37,7 @@ function NotesProbe(): JSX.Element {
 }
 
 beforeEach(() => {
+	launchTips.definitions.length = 0;
 	openExternal.mockClear();
 	writeText.mockClear();
 	appIconId = "monogram-m";
@@ -182,7 +186,17 @@ describe("设置页「关于」", () => {
 		}
 		expect(writeText).not.toHaveBeenCalled();
 	});
+	it("没有启动提示时不显示重播入口", () => {
+		getDefaultStore().set(updaterStateAtom, { phase: "idle", currentVersion: "0.1.15" });
+		render(<AboutSettings />);
+		expect(screen.queryByRole("button", { name: "aboutLaunchTipsReplay" })).toBeNull();
+	});
 	it("当前版本有启动提示时可以在关于页重播", async () => {
+		launchTips.definitions.push({
+			version: "0.1.15",
+			level: "normal",
+			slides: [{ id: "a", component: () => null }],
+		});
 		let replayRequests = 0;
 		const listener = () => { replayRequests += 1; };
 		window.addEventListener(LAUNCH_TIPS_REPLAY_EVENT, listener);
