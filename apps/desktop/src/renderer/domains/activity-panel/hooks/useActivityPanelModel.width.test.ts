@@ -66,19 +66,19 @@ it("拉满态的面板宽度随窗口 resize 变窄再变宽", () => {
 	});
 
 	act(() => store.set(setActivityPanelWidthAtom, "max"));
-	expect(widths.at(-1)).toBe(1600 - 220 - 320);
+	expect(widths.at(-1)).toBe(1600 - 220 - 352);
 
 	act(() => {
 		setWindowWidth(1000);
 		window.dispatchEvent(new Event("resize"));
 	});
-	expect(widths.at(-1)).toBe(1000 - 220 - 320);
+	expect(widths.at(-1)).toBe(1000 - 220 - 352);
 
 	act(() => {
 		setWindowWidth(1600);
 		window.dispatchEvent(new Event("resize"));
 	});
-	expect(widths.at(-1)).toBe(1600 - 220 - 320);
+	expect(widths.at(-1)).toBe(1600 - 220 - 352);
 	// 侧栏常驻：窗口变化只改变可用宽度，拉满态仍然是「跟随窗口」。
 	expect(store.get(activityPanelWidthModeAtom)).toEqual({ kind: "max" });
 });
@@ -115,7 +115,7 @@ it("侧边栏常驻：拉满态始终让出侧栏宽度，不再自动收起侧�
 	expect(store.get(activityPanelWidthModeAtom)).toEqual({ kind: "max" });
 
 	act(() => store.set(sidebarCollapsedAtom, false));
-	expect(widths.at(-1)).toBe(1600 - 220 - 320);
+	expect(widths.at(-1)).toBe(1600 - 220 - 352);
 	expect(store.get(activityPanelWidthModeAtom)).toEqual({ kind: "max" });
 });
 
