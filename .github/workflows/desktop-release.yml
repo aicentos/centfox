@@ -62,8 +62,24 @@ on:
         description: "Shown on the run summary. Not a secret; do not paste keys."
         type: string
         required: false
+      build_macos_arm64:
+        description: "Build macOS arm64."
+        type: boolean
+        default: true
+      build_windows:
+        description: "Build Windows."
+        type: boolean
+        default: true
+      build_linux:
+        description: "Build Linux."
+        type: boolean
+        default: true
+      build_macos_x64:
+        description: "Build macOS x64 (Intel). Optional: off by default, and its failure does not block promote."
+        type: boolean
+        default: false
       auto_promote:
-        description: "Publish R2 update metadata automatically once every platform build succeeds. Off = run desktop-promote yourself."
+        description: "Publish R2 update metadata automatically once the selected required platform builds succeed (macOS x64 never blocks). Off = run desktop-promote yourself."
         type: boolean
         default: true
 
@@ -96,6 +112,9 @@ jobs:
       tenant: ${{ steps.config.outputs.tenant }}
       update_provider: ${{ steps.config.outputs.update_provider }}
       update_url: ${{ steps.config.outputs.update_url }}
+      build-matrix: ${{ steps.platforms.outputs.build-matrix }}
+      promote-platforms: ${{ steps.platforms.outputs.promote-platforms }}
+      mac-arches: ${{ steps.platforms.outputs.mac-arches }}
 
     steps:
       - uses: actions/checkout@v4
@@ -119,6 +138,16 @@ jobs:
             echo "::notice::Ignoring ${REF_NAME}; desktop package version is ${VERSION}."
             echo "should-build=false" >> "${GITHUB_OUTPUT}"
           fi
+
+      - name: Resolve build platforms
+        if: steps.scope.outputs.should-build == 'true'
+        id: platforms
+        env:
+          INPUT_BUILD_MACOS_ARM64: ${{ github.event.inputs.build_macos_arm64 }}
+          INPUT_BUILD_MACOS_X64: ${{ github.event.inputs.build_macos_x64 }}
+          INPUT_BUILD_WINDOWS: ${{ github.event.inputs.build_windows }}
+          INPUT_BUILD_LINUX: ${{ github.event.inputs.build_linux }}
+        run: node scripts/release/resolve-desktop-build-matrix.mjs >> "${GITHUB_OUTPUT}"
 
       - name: Resolve release configuration
         if: steps.scope.outputs.should-build == 'true'
@@ -255,29 +284,11 @@ jobs:
       contents: write
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - platform: windows
-            runner: windows-latest
-            command: dist:win
-            macArch: ""
-          # arm64 与 x64 必须分两次构建：内置的 node/python 运行时按
-          # CENTFOX_VENDOR_PLATFORM 单架构落盘，一次构建出不了两套。两次都会写同名的
-          # latest-mac.yml，因此各自重命名后上传，由发布任务合并回单一元数据。
-          # 两个架构各自使用匹配的 GitHub-hosted runner：签名与公证凭据来自 CI Secret，
-          # notarytool 只需要网络，不依赖任何一台固定的签名机。
-          - platform: macos-arm64
-            runner: macos-26
-            command: dist:mac:arm64
-            macArch: arm64
-          - platform: macos-x64
-            runner: macos-26-intel
-            command: dist:mac:x64
-            macArch: x64
-          - platform: linux
-            runner: ubuntu-latest
-            command: dist:linux
-            macArch: ""
+      # 平台由 dispatch inputs 选择（默认 arm64/windows/linux，x64 可选），
+      # 矩阵定义在 scripts/release/resolve-desktop-build-matrix.mjs。
+      # arm64 与 x64 必须分两次构建：内置运行时按单架构落盘，两次都写同名
+      # latest-mac.yml，各自重命名后上传，由发布任务合并。
+      matrix: ${{ fromJSON(needs.prepare.outputs.build-matrix) }}
 
     steps:
       - uses: actions/checkout@v4
@@ -697,16 +708,20 @@ jobs:
       ref: ${{ needs.publish-website.outputs.ref }}
     secrets: inherit
 
-  # 全部平台构建成功后自动上线更新清单；任一平台失败时跳过，修好后重跑失败的平台会一并重跑本任务。
+  # 必需平台构建成功后自动上线更新清单。always() 是为可选的 macos-x64：
+  # 它失败时 build 矩阵整体 failure，但不能阻塞 promote；必需平台是否齐全
+  # 由 promote 脚本按暂存清单校验（缺必需平台直接失败、不发布）。
   # 以 GitHub Release 为更新源的构建没有 R2 暂存目录，清单由 publish-update-metadata 直接附到 Release。
   promote:
     name: promote update metadata
     needs: [prepare, build]
-    if: needs.prepare.outputs.should-publish == 'true' && needs.prepare.outputs.release_target == 'r2' && github.event.inputs.auto_promote != 'false'
+    if: always() && needs.build.result != 'cancelled' && needs.prepare.outputs.should-publish == 'true' && needs.prepare.outputs.release_target == 'r2' && github.event.inputs.auto_promote != 'false'
     permissions:
       contents: write
     uses: ./.github/workflows/desktop-promote.yml
     with:
       version: ${{ needs.prepare.outputs.release-version }}
       channel: ${{ needs.prepare.outputs.channel }}
+      platforms: ${{ needs.prepare.outputs.promote-platforms }}
+      mac_arches: ${{ needs.prepare.outputs.mac-arches }}
     secrets: inherit

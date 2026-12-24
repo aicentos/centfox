@@ -16,6 +16,9 @@ on:
       platforms:
         type: string
         default: windows,mac,linux
+      mac_arches:
+        type: string
+        default: arm64,x64
       dry_run:
         type: boolean
         default: false
@@ -34,6 +37,10 @@ on:
         description: "Comma-separated platforms to promote: windows, mac, linux."
         type: string
         default: windows,mac,linux
+      mac_arches:
+        description: "Required macOS architectures (arm64 and/or x64). A staged optional arch is merged when present; a missing optional arch does not block."
+        type: string
+        default: arm64,x64
       dry_run:
         description: "Only verify staged metadata and installers; publish nothing."
         type: boolean
@@ -93,10 +100,11 @@ jobs:
           CENTFOX_R2_BUCKET: ${{ secrets.CENTFOX_R2_BUCKET }}
           PROMOTE_VERSION: ${{ inputs.version }}
           PROMOTE_PLATFORMS: ${{ inputs.platforms }}
+          PROMOTE_MAC_ARCHES: ${{ inputs.mac_arches }}
           PROMOTE_DRY_RUN: ${{ inputs.dry_run }}
         shell: bash
         run: |
-          ARGS=(--version "${PROMOTE_VERSION}" --platforms "${PROMOTE_PLATFORMS}" --output-dir "${RUNNER_TEMP}/promoted")
+          ARGS=(--version "${PROMOTE_VERSION}" --platforms "${PROMOTE_PLATFORMS}" --mac-arches "${PROMOTE_MAC_ARCHES}" --output-dir "${RUNNER_TEMP}/promoted")
           if [[ "${PROMOTE_DRY_RUN}" == "true" ]]; then ARGS+=(--dry-run); fi
           node scripts/promote-update-metadata-r2.mjs "${ARGS[@]}"
 

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
-import { parsePlatforms, preparePromotion, verifyStoredArtifacts } from "./promote-update-metadata-r2.mjs";
+import { parseMacArches, parsePlatforms, preparePromotion, verifyStoredArtifacts } from "./promote-update-metadata-r2.mjs";
 import { verifyLiveFeed } from "./verify-update-feed.mjs";
 
 const sha = (text) => Buffer.from(text).toString("base64");
@@ -131,4 +131,18 @@ test("verifyLiveFeed retries while the CDN still serves the previous metadata", 
 		}),
 		/still stale/,
 	);
+});
+
+test("preparePromotion with macArches=[arm64] promotes arm64 alone and merges x64 when staged", async () => {
+	const { "latest-mac-x64.yml": _omitted, ...partial } = allPlatforms;
+	await withStagedMetadata(partial, async (directory) => {
+		const plan = await preparePromotion({ directory, version: "1.2.3", platforms: ["mac"], macArches: ["arm64"] });
+		assert.deepEqual(plan[0].artifacts.map(({ name }) => name), ["Centfox-1.2.3-arm64-mac.zip"]);
+	});
+	await withStagedMetadata(allPlatforms, async (directory) => {
+		const plan = await preparePromotion({ directory, version: "1.2.3", platforms: ["mac"], macArches: ["arm64"] });
+		assert.deepEqual(plan[0].artifacts.map(({ name }) => name), ["Centfox-1.2.3-mac.zip", "Centfox-1.2.3-arm64-mac.zip"]);
+	});
+	assert.deepEqual(parseMacArches("arm64"), ["arm64"]);
+	assert.throws(() => parseMacArches("ppc"), /unknown mac arch/);
 });

@@ -35,6 +35,13 @@ export const PLATFORM_METADATA = Object.freeze({
 	linux: { published: "latest-linux.yml", staged: ["latest-linux.yml"] },
 });
 
+export function parseMacArches(value) {
+	const arches = [...new Set(String(value ?? "").split(",").map((a) => a.trim().toLowerCase()).filter(Boolean))];
+	const unknown = arches.filter((a) => a !== "arm64" && a !== "x64");
+	if (unknown.length > 0) throw new Error(`[promote-updates] unknown mac arch(es): ${unknown.join(", ")}; use arm64, x64`);
+	return arches;
+}
+
 export function parsePlatforms(value) {
 	const platforms = [
 		...new Set(
@@ -61,11 +68,13 @@ function sha512Hex(base64) {
 /**
  * 在只含待上线清单的目录里合并 macOS 清单，并列出每份清单要求 R2 上已存在的安装包。
  */
-export async function preparePromotion({ directory, version, platforms }) {
+export async function preparePromotion({ directory, version, platforms, macArches = ["arm64", "x64"] }) {
 	const available = new Set(await readdir(directory));
-	const missing = platforms.flatMap((platform) =>
-		PLATFORM_METADATA[platform].staged.filter((fileName) => !available.has(fileName)),
-	);
+	// macArches 是必需架构：默认双架构都必需（手动 promote 旧语义）；发版自动
+	// promote 只传 arm64，x64 暂存清单在就一并合并、不在也不阻塞上线。
+	const requiredStaged = (platform) =>
+		platform === "mac" ? macArches.map((arch) => `latest-mac-${arch}.yml`) : PLATFORM_METADATA[platform].staged;
+	const missing = platforms.flatMap((platform) => requiredStaged(platform).filter((fileName) => !available.has(fileName)));
 	if (missing.length > 0) {
 		throw new Error(
 			`[promote-updates] staged metadata for ${version} is missing ${missing.join(", ")}; wait for those platform builds or deselect the platform`,
@@ -135,6 +144,7 @@ export async function main(argv = process.argv.slice(2)) {
 		options: {
 			version: { type: "string" },
 			platforms: { type: "string", default: Object.keys(PLATFORM_METADATA).join(",") },
+		"mac-arches": { type: "string", default: "arm64,x64" },
 			"dry-run": { type: "boolean", default: false },
 			"output-dir": { type: "string" },
 		},
@@ -144,6 +154,8 @@ export async function main(argv = process.argv.slice(2)) {
 		throw new Error("[promote-updates] --version must be a semantic version such as 0.5.60");
 	}
 	const platforms = parsePlatforms(values.platforms);
+	const macArches = parseMacArches(values["mac-arches"]);
+	if (platforms.includes("mac") && macArches.length === 0) throw new Error("[promote-updates] --mac-arches must name at least one required mac arch");
 	const bucket = requireEnv("CENTFOX_R2_BUCKET");
 	const prefix = normalizePrefix(process.env.CENTFOX_R2_PREFIX ?? "desktop/stable");
 	const updateUrl = requireEnv("CENTFOX_UPDATE_URL");
@@ -161,7 +173,7 @@ export async function main(argv = process.argv.slice(2)) {
 	await mkdir(directory, { recursive: true });
 	const stagedPrefix = stagedMetadataPrefix(prefix, version);
 	await downloadStagedMetadata({ client, bucket, stagedPrefix, directory, platforms });
-	const plan = await preparePromotion({ directory, version, platforms });
+	const plan = await preparePromotion({ directory, version, platforms, macArches });
 
 	await verifyStoredArtifacts(plan, async (name) => {
 		try {

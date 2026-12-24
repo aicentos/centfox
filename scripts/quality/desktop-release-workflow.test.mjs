@@ -355,14 +355,27 @@ describe("Desktop release workflow contracts", () => {
 		expect(upload.run).toContain('grep -qx "index.html"');
 	});
 
-	it("promotes automatically only after every platform build succeeds", () => {
+	it("selects build platforms from dispatch inputs, x64 optional and non-blocking", () => {
+		const inputs = parse(workflow).on.workflow_dispatch.inputs;
+		expect(inputs.build_macos_arm64.default).toBe(true);
+		expect(inputs.build_windows.default).toBe(true);
+		expect(inputs.build_linux.default).toBe(true);
+		expect(inputs.build_macos_x64.default).toBe(false);
+		expect(jobs.build.strategy.matrix).toBe("$" + "{{ fromJSON(needs.prepare.outputs.build-matrix) }}");
+		expect(jobs.promote.with.platforms).toBe("$" + "{{ needs.prepare.outputs.promote-platforms }}");
+		expect(jobs.promote.with.mac_arches).toBe("$" + "{{ needs.prepare.outputs.mac-arches }}");
+	});
+
+	it("promotes automatically after required platform builds, x64 failure does not block", () => {
 		expect(jobs.promote.needs).toEqual(["prepare", "build"]);
 		expect(jobs.promote.uses).toBe("./.github/workflows/desktop-promote.yml");
 		expect(jobs.promote.if).toContain("needs.prepare.outputs.should-publish == 'true'");
 		expect(jobs.promote.if).toContain("needs.prepare.outputs.release_target == 'r2'");
 		expect(jobs.promote.if).toContain("github.event.inputs.auto_promote != 'false'");
-		expect(jobs.promote.if).not.toContain("always()");
-		expect(jobs.promote.if).not.toContain("failure()");
+		// always(): 可选 macos-x64 失败会让 build 矩阵整体 failure，不能阻塞 promote；
+		// 必需平台齐全由 promote 脚本按暂存清单校验。
+		expect(jobs.promote.if).toContain("always()");
+		expect(jobs.promote.if).toContain("needs.build.result != 'cancelled'");
 		expect(jobs.promote.with.version).toBe("$" + "{{ needs.prepare.outputs.release-version }}");
 		expect(jobs.promote.with.channel).toBe("$" + "{{ needs.prepare.outputs.channel }}");
 		expect(jobs.promote.secrets).toBe("inherit");
@@ -426,7 +439,9 @@ describe("Desktop release workflow contracts", () => {
 	});
 
 	it("builds and uploads all Linux release formats", () => {
-		expect(workflow).toContain("command: dist:linux");
+		expect(
+			workflow + readFileSync(join(import.meta.dirname, "../release/resolve-desktop-build-matrix.mjs"), "utf8"),
+		).toContain("dist:linux");
 		expect(workflow).toContain("pkg-config xz-utils rpm");
 		expect(workflow).toContain("apps/desktop/release/*.AppImage");
 		expect(workflow).toContain("apps/desktop/release/*.deb");
@@ -442,7 +457,9 @@ describe("Desktop release workflow contracts", () => {
 	});
 
 	it("builds and uploads all Windows release formats", () => {
-		expect(workflow).toContain("command: dist:win");
+		expect(
+			workflow + readFileSync(join(import.meta.dirname, "../release/resolve-desktop-build-matrix.mjs"), "utf8"),
+		).toContain("dist:win");
 		expect(workflow).toContain("apps/desktop/release/*.exe");
 		expect(workflow).toContain("apps/desktop/release/*.msi");
 		expect(workflow).toContain("apps/desktop/release/*.zip");
@@ -507,8 +524,12 @@ describe("Desktop release workflow contracts", () => {
 
 	it("builds each macOS architecture on a matching hosted runner", () => {
 		expect(workflow).toContain("runs-on: $" + "{{ matrix.runner }}");
-		expect(workflow).toContain("runner: macos-26\n");
-		expect(workflow).toContain("runner: macos-26-intel\n");
+		const matrixScript = readFileSync(
+			join(import.meta.dirname, "../release/resolve-desktop-build-matrix.mjs"),
+			"utf8",
+		);
+		expect(matrixScript).toContain('runner: "macos-26"');
+		expect(matrixScript).toContain('runner: "macos-26-intel"');
 		expect(workflow).not.toContain("centfox-mac");
 	});
 
