@@ -25,4 +25,13 @@ Never use elevated access to hide an incorrect path or an unclear task. Narrow t
 
 Sandboxed commands cannot use the network or read system credentials such as the keychain (the Linux sandbox does not isolate the network yet). When a command needs either, the agent can request it for that one command and must say why: **Network** opens only the network while file restrictions stay; **Unsandboxed** runs that one command with full access to files, the network, and the keychain. The permission drawer shows the reason, command, and directory. With **Don't ask again this session**, network covers every later command in the session, while unsandboxed covers only the same program. A denied command does not run, and Centfox never retries on its own after a network block. Requests from a subagent appear in the parent session's drawer; sessions without an approval UI (CLI, IM) deny these requests.
 
+### Always allow folders outside the workspace
+
+When a local tool you use often keeps its data in a fixed folder, add it under **Settings → General → Folders the sandbox can access**. Sandboxed sessions then stop asking about it, including sessions that are already open:
+
+- **Read and write**: the agent's file tools and commands can read and write there. Choose data folders, not folders that contain programs; a program file the agent changes later runs outside the sandbox.
+- **Read only**: reading doesn't ask. Writing still does.
+
+You can't add a drive root, your home folder, credential folders or Centfox's own data folder. Commands still run in the sandbox, and network access still has to be requested.
+
 Read [security and data boundaries](/reference/security-and-data/) before configuring credentials or external services.

@@ -57,7 +57,8 @@ import {
 	NodeTextFileStorage,
 } from "@centfox/runtime-node/host";
 import { loadCentfoxCredentials } from "@centfox/runtime-node/mcp";
-import { setSandboxSessionReadRootResolver } from "@centfox/runtime-node/sandbox";
+import { setSandboxSessionReadRootResolver, setSandboxUserDirectoriesResolver } from "@centfox/runtime-node/sandbox";
+import { normalizeSandboxDirectories } from "../../shared/sandbox-directories.js";
 import { getModePrompt } from "../agent-modes/index.js";
 import { createDesktopAgentObservability } from "../agent-observability/composition.js";
 import { monitorSwarmWorkerSession } from "../app-monitor/app-monitor-service.js";
@@ -422,6 +423,10 @@ export function createDesktopRuntimeComposition(): DesktopRuntimeComposition {
 	// 同空间兄弟项目：prompt 前按变化告知，read 越界时实时放行。
 	siblingProjects.attachRuntime(runtime);
 	setSandboxSessionReadRootResolver((sessionId) => siblingProjects.readRoots(sessionId));
+	// 用户在设置里长期放行的目录（ADR-0190）：每次工具调用实时读取，改完对已打开的会话也生效。
+	setSandboxUserDirectoriesResolver(async () =>
+		normalizeSandboxDirectories((await readDesktopConfig()).sandboxDirectories),
+	);
 	return { runtime };
 }
 
