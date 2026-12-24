@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { pauseHandlers, useAutoRotate } from "../app/auto-rotate";
 import { Icon, Link, ExternalLink } from "../app/ui";
 import { APPSHOT_FACT_ICONS, Glyph, KB_CHIP_ICONS } from "../app/icons";
-import { useTr } from "../app/i18n";
+import { useLangValue, useTr } from "../app/i18n";
 import { WorkPreview } from "./work-preview";
 import { Journey } from "./home-journey";
 import { Ecosystem } from "./home-ecosystem";
@@ -94,8 +94,19 @@ const DROP_TILES = [
 
 /* ---------- 首屏 ---------- */
 
+/** 首屏下载按钮按访客系统推荐：macOS / Windows / Linux 各一文案，手机与未知回落通用。 */
+function heroDownloadLabel(): { label: string; mac: boolean } {
+	const ua = typeof navigator === "undefined" ? "" : navigator.userAgent;
+	if (/Macintosh|Mac OS X/.test(ua) && !/iPhone|iPad/.test(ua)) return { label: "下载 macOS 版", mac: true };
+	if (/Windows/.test(ua)) return { label: "下载 Windows 版", mac: false };
+	if (/Linux/.test(ua) && !/Android/.test(ua)) return { label: "下载 Linux 版", mac: false };
+	return { label: "下载客户端", mac: false };
+}
+
 function Hero() {
 	const t = useTr();
+	const { zh } = useLangValue();
+	const download = heroDownloadLabel();
 	return (
 		<section className="hero stage">
 			<div className="scene" aria-hidden="true" />
@@ -108,19 +119,18 @@ function Hero() {
 					</Link>
 					<h1 className="hero__title">
 						<span className="hero__line">
-							{t("硬核")}{" "}
-							<span className="hero__sel">{t("Harness")}</span>{" "}
-							{t("平台，")}
+							{t("一个 Key，")}
+							<span className="hero__sel">{t("编码与内容创作")}</span>
 						</span>{" "}
-						<span className="hero__line">{t("顺手到不想关。")}</span>
+						<span className="hero__line">{t("全在桌面跑完。")}</span>
 					</h1>
 					<p className="hero__sub">
-						{t("让 Centfox 在你的电脑上分析数据、整理文档、编写代码。")}
+						{t("Centfox 是 Aicentos 的桌面 Agent：粘贴 Key 即用，写代码、做画布、剪视频、整理文档，都在你的电脑上跑完。客户端免费、免账号、遥测硬关。")}
 					</p>
 					<div className="hero__actions">
 						<Link to="/download" className="btn btn--solid btn--lg">
 							<Icon.Download />
-							<span>{t("下载客户端")}</span>
+							<span>{t(download.label)}</span>
 						</Link>
 						<ExternalLink href="https://centfox.aicentos.com/docs" className="link-arrow">
 							{t("阅读使用指南")}
@@ -129,6 +139,12 @@ function Hero() {
 							</span>
 						</ExternalLink>
 					</div>
+					{download.mac ? (
+						<p className="hero__brew">
+							{zh ? "也可以用 Homebrew：" : "Or with Homebrew: "}
+							<code>brew tap aicentos/tap &amp;&amp; brew install --cask centfox</code>
+						</p>
+					) : null}
 				</div>
 				<div className="appshot" data-section="app">
 					<WorkPreview />

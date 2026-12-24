@@ -458,6 +458,11 @@ function ReleaseCard({
 													<span className="dl-dl-btn__format">{format}</span>
 													{size ? <span className="dl-dl-btn__size">{size}</span> : null}
 												</a>
+												{asset.sha256 ? (
+													<code className="dl-sha" title={asset.sha256}>
+														SHA-256 {asset.sha256.slice(0, 16)}…
+													</code>
+												) : null}
 											</li>
 										);
 									})}
@@ -558,6 +563,54 @@ export function DownloadPage() {
 			<Hero version={version} assets={latestAssets} />
 
 			<Mobile />
+
+			<section className="band band--tight">
+				<div className="wrap">
+					<header className="section-head reveal">
+						<p className="eyebrow">{zh ? "电脑之外" : "Beyond the desktop"}</p>
+						<h2 className="display display--sm">
+							{zh ? "不装客户端，也能先用起来" : "Start before you install"}
+						</h2>
+					</header>
+					<ul className="promises">
+						<li className="promise reveal">
+							<h3 className="promise__title">{zh ? "Web 版远程控制" : "Web remote control"}</h3>
+							<p className="promise__desc">
+								{zh
+									? "浏览器打开 app.centfox.aicentos.com，配对桌面客户端后远程看会话、新建任务，任务仍跑在自己的机器上。"
+									: "Open app.centfox.aicentos.com, pair with the desktop client, and check sessions or start tasks remotely — they still run on your machine."}
+							</p>
+							<p className="promise__desc">
+								<a href="https://app.centfox.aicentos.com" target="_blank" rel="noopener noreferrer">
+									app.centfox.aicentos.com
+								</a>
+							</p>
+						</li>
+						<li className="promise reveal">
+							<h3 className="promise__title">CentCanvas</h3>
+							<p className="promise__desc">
+								{zh
+									? "在线画布，预置 Aicentos 双协议渠道，填入 Key 即可生图；客户端侧栏里也能直接打开。"
+									: "The online canvas with Aicentos presets for both protocols — add your key to generate images, or open it from the client sidebar."}
+							</p>
+							<p className="promise__desc">
+								<a href="https://canvas.centfox.aicentos.com" target="_blank" rel="noopener noreferrer">
+									canvas.centfox.aicentos.com
+								</a>
+							</p>
+						</li>
+						<li className="promise reveal">
+							<h3 className="promise__title">{zh ? "Homebrew（macOS）" : "Homebrew (macOS)"}</h3>
+							<p className="promise__desc">
+								<code>brew tap aicentos/tap &amp;&amp; brew install --cask centfox</code>
+							</p>
+							<p className="promise__desc">
+								{zh ? "Cask 指向最新版 macOS 安装包，构建未签名，首次打开需右键打开。" : "The cask points at the latest macOS build; builds are unsigned, so right-click to open the first time."}
+							</p>
+						</li>
+					</ul>
+				</div>
+			</section>
 
 			<History currentVersion={version} />
 

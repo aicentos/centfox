@@ -15,6 +15,7 @@ describe("路由表", () => {
 			"/",
 			"/features",
 			"/marketplace",
+			"/pricing",
 			"/download",
 			"/about",
 			"/compare",
@@ -46,6 +47,7 @@ describe("路由表", () => {
 		expect(normalizePath("/download/0.1.6/")).toBe("/download/0.1.6");
 		expect(normalizePath("/download/not-a-version")).toBe("/");
 		expect(normalizePath("/marketplace/")).toBe("/marketplace");
+		expect(normalizePath("/pricing/")).toBe("/pricing");
 		expect(normalizePath("/compare/")).toBe("/compare");
 		expect(normalizePath("/session-migration")).toBe("/session-migration");
 		expect(normalizePath("/worktree")).toBe("/worktree");

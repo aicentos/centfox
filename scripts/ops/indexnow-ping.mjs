@@ -15,6 +15,7 @@ const DEFAULT_URLS = [
   `https://${HOST}/`,
   `https://${HOST}/features`,
   `https://${HOST}/marketplace`,
+  `https://${HOST}/pricing`,
   `https://${HOST}/download`,
   `https://${HOST}/about`,
   `https://${HOST}/compare`,

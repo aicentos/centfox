@@ -103,7 +103,7 @@ describe("常见问题", () => {
 	it("默认展开第一问，会话区带着回答与依据", () => {
 		mount(<Faq />);
 		const rows = [...host.querySelectorAll<HTMLButtonElement>(".faq-q")];
-		expect(rows).toHaveLength(5);
+		expect(rows).toHaveLength(7);
 		expect(host.querySelectorAll(".faq-q.is-active")).toHaveLength(1);
 		expect(host.querySelector(".faq-q__bar")).not.toBeNull();
 		expect(host.querySelectorAll(".chat__typing i")).toHaveLength(3);

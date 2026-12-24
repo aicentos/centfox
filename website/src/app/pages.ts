@@ -5,6 +5,7 @@ export const ROUTES = [
 	"/",
 	"/features",
 	"/marketplace",
+	"/pricing",
 	"/download",
 	"/about",
 	"/compare",
@@ -20,12 +21,12 @@ type Meta = { title: string; description: string };
 export const ROUTE_META: Record<RoutePath, Record<Lang, Meta>> = {
 	"/": {
 		zh: {
-			title: "Centfox：Aicentos 桌面 AI Agent，写代码、做设计、处理文档",
+			title: "Centfox：Aicentos 的桌面 Agent，一个 Key 编码与内容创作全在桌面跑完",
 			description:
 				"Centfox 是 Aicentos 的桌面 AI Agent 客户端，支持 macOS、Windows 和 Linux。粘贴 Aicentos Key 即用，双协议接入并自动拉取模型；统一文件预览与动态插件推荐、五家会话迁移、Git worktree 隔离、Web 远程控制、Codemode、Goal 与更新中心都在一个工作台里。",
 		},
 		en: {
-			title: "Centfox: the Aicentos desktop AI agent for code, design and documents",
+			title: "Centfox: the Aicentos desktop agent — one key for coding and content creation",
 			description:
 				"Centfox is the Aicentos desktop AI agent client for macOS, Windows and Linux. Paste your Aicentos key and go — both protocols, models loaded automatically. Unified file preview with dynamic plugin recommendations, session migration from five tools, Git worktree isolation, web remote control, Codemode, Goal mode and an Update Center, all in one workbench.",
 		},
@@ -52,6 +53,18 @@ export const ROUTE_META: Record<RoutePath, Record<Lang, Meta>> = {
 			title: "Marketplace · Centfox",
 			description:
 				"The Centfox marketplace: plugins, Skills, MCP servers, bundles, official optional plugins and themes, loaded live from the official index. Browse without signing in, install in one click in the app.",
+		},
+	},
+	"/pricing": {
+		zh: {
+			title: "定价与边界 · Centfox",
+			description:
+				"Centfox 客户端免费、免账号、遥测硬关；模型按 Aicentos 额度按量计费，Key 保存在本机，也可以连接自己的模型与端点，不用 Aicentos 也能用。收费、账号、数据与锁定边界一页讲清。",
+		},
+		en: {
+			title: "Pricing & boundaries · Centfox",
+			description:
+				"The Centfox client is free, needs no account and has telemetry hard-off. Models are billed by Aicentos usage, your key stays on your machine, and you can connect your own models and endpoints instead. Pricing, accounts, data and lock-in boundaries on one page.",
 		},
 	},
 	"/download": {

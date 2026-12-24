@@ -7607,3 +7607,61 @@ code {
 @media (max-width: 720px) {
 	.topic-points { grid-column: 1 / -1; }
 }
+
+/* 全站下载 CTA 带与首屏 Homebrew 行 */
+.site-cta {
+	border-top: 1px solid color-mix(in srgb, var(--accent) 14%, transparent);
+	padding: clamp(44px, 7vh, 72px) 0;
+}
+
+.site-cta__inner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 24px;
+}
+
+.site-cta__title {
+	font-size: clamp(24px, 3.6vw, 38px);
+	line-height: 1.2;
+	margin: 0 0 10px;
+}
+
+.site-cta__sub {
+	margin: 0;
+	opacity: 0.8;
+	line-height: 1.65;
+}
+
+.site-cta__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 18px;
+}
+
+.hero__brew {
+	margin-top: 16px;
+	font-size: 13.5px;
+	opacity: 0.78;
+}
+
+.hero__brew code {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 12.5px;
+	background: var(--surface);
+	border: 1px solid color-mix(in srgb, var(--accent) 16%, transparent);
+	border-radius: 8px;
+	padding: 3px 8px;
+	white-space: nowrap;
+}
+
+.dl-sha {
+	display: block;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 11px;
+	opacity: 0.62;
+	word-break: break-all;
+	margin-top: 4px;
+}

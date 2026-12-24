@@ -54,6 +54,11 @@ const guides: Record<RoutePath, [string, string, string]> = {
 		"插件、Skills、MCP 服务、组合包、官方可选插件与主题都在能力市场，条目实时来自官方索引，在客户端里一键安装。",
 		"Plugins, Skills, MCP servers, bundles, official optional plugins and themes live in the marketplace, loaded live from the official index and installed in one click in the app.",
 	],
+	"/pricing": [
+		"reference/security-and-data/",
+		"客户端免费、免账号、遥测硬关；模型按 Aicentos 额度按量计费，Key 保存在本机，也可以连接自己的模型与端点。",
+		"The client is free, needs no account and has telemetry hard-off; models are billed by Aicentos usage, your key stays local, and your own providers work too.",
+	],
 	"/download": [
 		"getting-started/installation-and-updates/",
 		"下载页根据设备推荐安装方式。Mac 可在「其他版本」中选择 Apple Silicon 或 Intel 安装包。",
@@ -105,7 +110,7 @@ const SNAPSHOTS: Record<RoutePath, Snapshot> = {
 	"/": {
 		zh: {
 			paragraphs: [
-				"Centfox 是 Aicentos 打造的桌面 AI Agent 客户端，支持 macOS、Windows 和 Linux。在客户端里粘贴你的 Aicentos Key 即可开工：双协议预置已经配好，连接后自动拉取可用模型列表，不用手动填端点、协议细节，也不用逐个手填模型名；你也可以继续连接自己的模型与端点。",
+				"Centfox 是 Aicentos 的桌面 Agent：一个 Key，编码与内容创作全在桌面跑完。支持 macOS、Windows 和 Linux，客户端免费、免账号、遥测硬关。在客户端里粘贴你的 Aicentos Key 即可开工：双协议预置已经配好，连接后自动拉取可用模型列表，不用手动填端点、协议细节，也不用逐个手填模型名；你也可以继续连接自己的模型与端点。",
 				"Work 模式处理日常事务：整理会议纪要、分析表格、撰写文档与演示文稿、处理邮件与日程。Coding 模式面向真实项目：读代码、修改文件、运行命令与测试、审阅 Git 差异并提交，还能设计真实的 React 页面。",
 				"工作区保存在本机，PDF、笔记、表格与导出文件可以原样加入知识库，不必先整理好文件夹。用 Skill 保存常用步骤，用插件添加面板和工具，或通过 MCP 连接已有服务；核心插件随应用预装，官方可选插件从 centfox-plugins 按需安装。文件预览统一分发：文档、媒体与数据文件直接在工作台打开，缺渲染器时动态推荐真实上架的预览插件，3D 模型预览就是这样安装的。离开电脑时，还可以在浏览器里打开 Web 版，远程操控桌面上的 Centfox。",
 				"最近几个版本的新特性：会话迁移并行扫描 Claude Code、Codex、Gemini、OpenCode、OpenClaw 并导入继续聊，自有会话可导出 Markdown/JSON 换机；会话可在 Git worktree 里隔离运行，删除留快照可恢复、闲置自动清理；Codemode 把多步工具调用写成沙箱脚本；插件可声明配色主题；自动化有运行前置检查；Goal 目标模式自主推进；更新中心汇总客户端与官方插件更新；首启向导一键导入 Key；视频生成是独立内置插件；Magpie 接入引导在设置里，magpie-centfox 尚未发布到 npm。构建目前未签名。",
@@ -215,6 +220,38 @@ const SNAPSHOTS: Record<RoutePath, Snapshot> = {
 				"Browse without signing in, install in one click in the app",
 				"Publish via the plugin template, theme repo or index registration",
 				"Signed, permission-checked installs; updates and rollback in the Update Center",
+			],
+		},
+	},
+	"/pricing": {
+		zh: {
+			paragraphs: [
+				"Centfox 客户端免费、全功能、免账号登录，macOS、Windows、Linux 都能装，遥测硬关，没有使用统计与崩溃上报。花钱的只有模型用量：用 Aicentos 就按 Aicentos 额度按量扣，用自己的服务商就付给服务商，客户端没有订阅档位。",
+				"一把 Aicentos Key 双协议接入：Claude 格式走 https://aicentos.com，OpenAI 格式走 https://aicentos.com/v1，预置已配好，粘贴 Key 后模型自动拉取。Key 保存在本机、密钥进系统钥匙串，请求从你的电脑直连服务商，不经 Centfox 服务器转发，导入 Key 总是新增条目不覆盖已有配置。",
+				"不用 Aicentos 也行：任意服务商与端点都能加，本地模型也可以，Centfox 不经手你的 Key、不抽模型分成。工作区、会话与文件在本机，在线模型只收到提示词与任务所需内容；旧会话可从五家工具导入，Centfox 会话可导出 Markdown / JSON 搬走，不锁定。构建目前未签名，请只从官网下载页或 GitHub Releases 安装。",
+			],
+			points: [
+				"客户端免费、免账号、遥测硬关",
+				"模型按量计费，用量与价格以 aicentos.com 控制台为准",
+				"一把 Key 双协议，模型自动拉取",
+				"Key 本机保存、直连服务商、不经手不抽成",
+				"任意服务商与本地模型可接入，不用 Aicentos 也能用",
+				"会话可导入可导出，不锁定",
+			],
+		},
+		en: {
+			paragraphs: [
+				"The Centfox client is free, full-featured and needs no account on macOS, Windows and Linux, with telemetry hard-off — no analytics, no crash reports. Only model usage costs money: Aicentos usage draws on your balance, your own provider bills you directly, and the client has no subscription tiers.",
+				"One Aicentos key covers both protocols — Claude format at https://aicentos.com, OpenAI format at https://aicentos.com/v1 — with presets preconfigured and models loaded automatically. Your key stays on your machine with secrets in the system keychain; requests go straight to the provider with no Centfox relay, and key import always adds a new entry.",
+				"Aicentos is optional: connect any provider or endpoint, local models included; Centfox never handles your key or takes a cut. Workspaces, sessions and files stay local, online models receive only prompts and task-relevant content, sessions import from five tools and export as Markdown / JSON — no lock-in. Builds are not yet code-signed; install only from the official download page or GitHub Releases.",
+			],
+			points: [
+				"Free client, no account, telemetry hard-off",
+				"Models billed by usage; prices follow the aicentos.com console",
+				"One key, both protocols, models loaded automatically",
+				"Key stays local, direct to provider, no handling, no cut",
+				"Any provider or local model — Aicentos optional",
+				"Sessions import and export freely, no lock-in",
 			],
 		},
 	},

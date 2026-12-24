@@ -14,6 +14,7 @@ const NAV_ITEMS: NavItem[] = [
 	{ path: "/", label: { zh: "产品", en: "Product" } },
 	{ path: "/features", label: { zh: "功能", en: "Features" } },
 	{ path: "/marketplace", label: { zh: "能力市场", en: "Marketplace" } },
+	{ path: "/pricing", label: { zh: "定价与边界", en: "Pricing" } },
 	{ path: "/download", label: { zh: "下载", en: "Download" } },
 	{ path: "/about", label: { zh: "关于", en: "About" } },
 ];
@@ -155,8 +156,8 @@ export function SiteFooter() {
 						</Link>
 						<p className="footer__brand-desc">
 							{zh
-								? "工作区保存在本机。在线模型会收到提示词和任务所需的内容。"
-								: "Workspace files are local. Online models receive prompts and relevant content."}
+								? "Aicentos 的桌面 Agent：一个 Key，编码与内容创作全在桌面跑完。工作区保存在本机。"
+								: "The Aicentos desktop agent: one key for coding and content creation, run on your desktop. Workspace files stay local."}
 						</p>
 						<ul className="footer__social" aria-label={zh ? "项目入口" : "Project links"}>
 							<li>
@@ -179,6 +180,9 @@ export function SiteFooter() {
 								</li>
 								<li>
 									<Link to="/marketplace">{zh ? "能力市场" : "Marketplace"}</Link>
+								</li>
+								<li>
+									<Link to="/pricing">{zh ? "定价与边界" : "Pricing & boundaries"}</Link>
 								</li>
 								<li>
 									<Link to="/download">{zh ? "下载" : "Download"}</Link>
@@ -260,6 +264,40 @@ export function SiteFooter() {
  * 首页的页脚由收尾段自己渲染（它在页面内部压住插图，和正文同一套滚动布局），
  * 其余页面沿用这里统一挂载的页脚。
  */
+/** 全站下载 CTA：除首页（收尾段自带）与下载页外，每页页脚前常驻一条。 */
+function DownloadCta() {
+	const { lang } = useLang();
+	const zh = lang === "zh";
+	return (
+		<section className="site-cta">
+			<div className="wrap site-cta__inner">
+				<div>
+					<h2 className="site-cta__title">
+						{zh ? "一个 Key，编码与内容创作全在桌面跑完。" : "One key. Coding and content creation, run on your desktop."}
+					</h2>
+					<p className="site-cta__sub">
+						{zh
+							? "客户端免费、免账号、遥测硬关。macOS、Windows、Linux 都能装。"
+							: "Free client, no account, telemetry hard-off. macOS, Windows and Linux."}
+					</p>
+				</div>
+				<div className="site-cta__actions">
+					<Link to="/download" className="btn btn--solid btn--lg">
+						<Icon.Download />
+						<span>{zh ? "下载客户端" : "Download"}</span>
+					</Link>
+					<Link to="/pricing" className="link-arrow">
+						{zh ? "定价与边界" : "Pricing & boundaries"}
+						<span>
+							<Icon.Arrow size={14} />
+						</span>
+					</Link>
+				</div>
+			</div>
+		</section>
+	);
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
 	const path = useRoutePath();
 	const { lang } = useLang();
@@ -271,6 +309,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 			</a>
 			<SiteHeader />
 			<main id="main">{children}</main>
+			{path !== "/" && !path.startsWith("/download") && <DownloadCta />}
 			{path !== "/" && <SiteFooter />}
 		</>
 	);

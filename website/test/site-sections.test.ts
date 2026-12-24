@@ -73,12 +73,12 @@ describe("产品首页", () => {
 	it("首屏有可读的产品主张与下载入口", () => {
 		const h1 = home.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
 		const text = (h1?.[1] ?? "").replace(/<[^>]+>/g, "").trim();
-		// h1 分两行：第一行「硬核 Harness 平台，」，第二行是那句「顺手到不想关。」。
-		// 品牌名不在标题里重复，框选只框住 Harness 这个词。
-		expect(text).toContain("硬核");
-		expect(text).toContain("Harness 平台");
+		// h1 是定位句两行：「一个 Key，编码与内容创作 / 全在桌面跑完。」
+		// 品牌名不在标题里重复，框选只框住「编码与内容创作」。
+		expect(text).toContain("一个 Key");
+		expect(text).toContain("编码与内容创作");
 		expect(text).not.toContain("Centfox");
-		expect(text).toContain("顺手到不想关");
+		expect(text).toContain("全在桌面跑完");
 		expect(home.slice(0, home.indexOf("你的数据。"))).toContain('href="/download"');
 	});
 
@@ -126,12 +126,12 @@ describe("产品首页", () => {
 		expect(html).toContain("自动拉取 Aicentos 可用模型列表");
 	});
 
-	it("FAQ 是五个问题，默认回答第一个", () => {
+	it("FAQ 是七个阻力拆除问题，默认回答第一个", () => {
 		const html = section(home, "faq");
-		expect([...html.matchAll(/class="faq-q(?=[ "])/g)]).toHaveLength(5);
+		expect([...html.matchAll(/class="faq-q(?=[ "])/g)]).toHaveLength(7);
 		expect(html).toContain("什么是 Centfox？");
 		// 默认展开第一条：会话区里应当已经带着它的回答。
-		expect(html).toContain("本地优先的 AI Agent 桌面应用");
+		expect(html).toContain("编码与内容创作全在桌面跑完");
 	});
 });
 

@@ -19,10 +19,15 @@ export const EN: Record<string, string> = {
 	"跳到主要内容": "Skip to main content",
 
 	// ---------- 首页 · 首屏 ----------
-	"硬核": "A powerful",
-	"平台，": "platform,",
-	"顺手到不想关。": "built for daily work.",
-	"让 Centfox 在你的电脑上分析数据、整理文档、编写代码。": "Analyze data, organize documents and write code on your desktop with Centfox.",
+	"一个 Key，": "One key. ",
+	"编码与内容创作": "Coding and content creation",
+	"全在桌面跑完。": "run on your desktop.",
+	"Centfox 是 Aicentos 的桌面 Agent：粘贴 Key 即用，写代码、做画布、剪视频、整理文档，都在你的电脑上跑完。客户端免费、免账号、遥测硬关。":
+		"Centfox is the Aicentos desktop agent: paste your key and go — code, canvas, video and documents all run on your computer. Free client, no account, telemetry hard-off.",
+	"下载 macOS 版": "Download for macOS",
+	"下载 Windows 版": "Download for Windows",
+	"下载 Linux 版": "Download for Linux",
+	"也可以用 Homebrew：": "Or with Homebrew: ",
 	"为真实工作而生。": "built for real work.",
 	"Centfox 面向工作与编程场景，提供个人与企业可定制、可扩展、可掌控的 AI Agent。":
 		"Centfox targets everyday work and programming. We build agents that people and companies can customise, extend and control.",
@@ -340,29 +345,37 @@ export const EN: Record<string, string> = {
 	// ---------- 首页 · FAQ ----------
 	"问问 Centfox": "Ask Centfox",
 	"开始使用前，人们最关心什么？": "What people ask before they start",
-	"关于模型、隐私、能力与插件的真实问题，用产品本身来回答。":
-		"Real questions about models, privacy, capabilities and plugins — answered by the product itself.",
+	"免费吗、要账号吗、Key 在哪、数据去哪——先把顾虑说清，再开始。":
+		"Is it free, do I need an account, where does my key live, where does data go — concerns answered first.",
 	"产品常见问题": "Product FAQ",
 	"什么是 Centfox？": "What is Centfox?",
-	"产品与品牌形象": "Product and brand",
-	"Aicentos 的桌面 AI Agent 客户端：一套本地优先的 AI Agent 桌面应用，对话、编码、文档、数据库、批量任务、定时任务与设计画布都在同一个工作区里。粘贴 Aicentos Key 即用，也可以连接自己的模型与端点。":
-		"The Aicentos desktop AI agent client: a local-first desktop app with chat, coding, documents, databases, batch tasks, scheduled jobs and a design canvas in one workspace. Paste your Aicentos key and go, or connect your own models and endpoints.",
-	"如何使用 Aicentos 模型？": "How do I use Aicentos models?",
-	"一个密钥，两种协议": "One key, two protocols",
-	"在模型配置中选择 Aicentos 的 Claude 或 OpenAI 预设，填入 Aicentos Key，再选择默认模型。":
-		"Choose the Aicentos Claude or OpenAI preset in model settings, enter your Aicentos key and select a default model.",
-	"Centfox 能扩展哪些能力？": "What can I extend?",
-	"内置、官方可选与社区，都能装、也能自己写": "Built-in, official optional and community — install or write your own",
-	"插件与技能能给应用加面板、加工具，MCP 能接外部服务。核心插件随应用预装，官方可选插件从 centfox-plugins 按需安装，社区扩展从能力市场装；三者也能自己写。装不装由你决定。":
-		"Plugins and skills add panels and tools; MCP connects external services. Core plugins ship with the app, optional official plugins install on demand from centfox-plugins, and community extensions come from the marketplace — or write your own. You decide what to install.",
-	"我的数据安全吗？": "Is my data safe?",
-	"会话保存在本机": "Sessions are stored locally",
-	"会话、工作区、知识库与数据库连接默认都在本机 ~/.centfox，密钥存系统钥匙串；没有遥测、没有崩溃上报，出站请求只发生在你配置的服务商与插件上。":
-		"Sessions, workspaces, the knowledge base and database connections live in ~/.centfox on your machine, and keys go into the system keychain. No telemetry, no crash reporting; outbound requests only reach providers and plugins you configured.",
-	"插件能做什么？": "What can a plugin do?",
-	"扩展应用本身，而不只是多一个工具": "Extend the app itself, not just add a tool",
-	"扩展应用本身，而不只是多一个工具：新增侧栏面板、活动区标签页与命令，接入数据库、外部 API 或内部系统，并把结果留在同一份工作区记录里。":
-		"Extend the app itself rather than adding one more tool: new sidebar panels, activity tabs and commands, connections to databases, external APIs or internal systems — with results kept in the same workspace record.",
+	"Aicentos 的桌面 Agent": "The Aicentos desktop agent",
+	"Aicentos 的桌面 AI Agent 客户端：一个 Key，编码与内容创作全在桌面跑完。写代码、做画布、剪视频、整理文档、跑批量与定时任务，都在同一个工作区里，任务跑在你自己的电脑上。":
+		"The Aicentos desktop AI agent client: one key for coding and content creation, run on your desktop. Code, canvas, video, documents, batch and scheduled tasks in one workspace, running on your own computer.",
+	"免费吗？": "Is it free?",
+	"客户端免费，模型按量": "Free client, models by usage",
+	"客户端免费、全功能、没有订阅档位。花钱的只有模型用量：用 Aicentos 就按 Aicentos 额度扣，用自己的服务商就付给服务商。边界细节在定价与边界页一页讲清。":
+		"The client is free and full-featured, with no subscription tiers. Only model usage costs money: Aicentos usage draws on your balance, your own provider bills you directly. Details are on the pricing & boundaries page.",
+	"要注册账号吗？": "Do I need an account?",
+	"免账号、免登录": "No account, no sign-in",
+	"不用。下载装上就能用全部功能。Aicentos 账号只用来拿 Key 和看用量；连接自己的模型时，连这个也不需要。":
+		"No. Install it and every feature works. An Aicentos account only provides your key and usage view — and connecting your own models needs not even that.",
+	"Key 放在哪？会不会被你们拿走？": "Where does my key live?",
+	"保存在本机，直连服务商": "On your machine, straight to the provider",
+	"Key 保存在本机，密钥进系统钥匙串。请求从你的电脑直连你配置的服务商，不经 Centfox 服务器转发；导入 Key 总是新增条目，不覆盖已有配置。":
+		"Your key stays on your machine, with secrets in the system keychain. Requests go from your computer straight to the provider you configured, with no Centfox relay in between; key import always adds a new entry and never overwrites existing config.",
+	"不用 Aicentos 行吗？": "Can I skip Aicentos?",
+	"任意服务商都能接": "Any provider works",
+	"行。任意服务商与端点都能加，本地模型也可以。Aicentos 预置只是省事：一把 Key 双协议，Claude 格式走 https://aicentos.com，OpenAI 格式走 https://aicentos.com/v1，模型自动拉取。":
+		"Yes. Add any provider or endpoint, local models included. The Aicentos presets are just convenience: one key, both protocols — Claude format at https://aicentos.com, OpenAI format at https://aicentos.com/v1, models loaded automatically.",
+	"我的数据去哪？有遥测吗？": "Where does my data go? Any telemetry?",
+	"本机优先，遥测硬关": "Local first, telemetry hard-off",
+	"会话、工作区与文件在本机 ~/.centfox，本地文件默认本地处理。遥测硬关，没有使用统计与崩溃上报。使用在线模型时，提示词与任务所需内容会发送给该模型服务。":
+		"Sessions, workspaces and files live in ~/.centfox on your machine, and local files are processed locally by default. Telemetry is hard-off — no analytics, no crash reports. With online models, prompts and task-relevant content go to that model service.",
+	"怎么更新？旧会话能带过来吗？": "How do updates and old sessions work?",
+	"自动检查，五家会话可导入": "Auto-checks; import from five tools",
+	"启动时与每两小时检查更新，设置里也能手动检查，更新中心汇总客户端与官方插件。旧会话可从 Claude Code、Codex、Gemini、OpenCode、OpenClaw 导入继续聊，Centfox 会话也能导出搬走。":
+		"Updates are checked on launch and every two hours, or manually in Settings, with client and official plugins in the Update Center. Import old sessions from Claude Code, Codex, Gemini, OpenCode and OpenClaw into continuable chats, and export Centfox sessions to take elsewhere.",
 
 	// ---------- 首页 · 应用截图与收尾 ----------
 	桌面工作区: "Desktop workspace",

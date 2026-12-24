@@ -16,32 +16,44 @@ const FAQ = [
 	{
 		key: "what",
 		q: "什么是 Centfox？",
-		hint: "产品与品牌形象",
-		a: "Aicentos 的桌面 AI Agent 客户端：一套本地优先的 AI Agent 桌面应用，对话、编码、文档、数据库、批量任务、定时任务与设计画布都在同一个工作区里。粘贴 Aicentos Key 即用，也可以连接自己的模型与端点。",
+		hint: "Aicentos 的桌面 Agent",
+		a: "Aicentos 的桌面 AI Agent 客户端：一个 Key，编码与内容创作全在桌面跑完。写代码、做画布、剪视频、整理文档、跑批量与定时任务，都在同一个工作区里，任务跑在你自己的电脑上。",
 	},
 	{
-		key: "open",
-		q: "如何使用 Aicentos 模型？",
-		hint: "一个密钥，两种协议",
-		a: "在模型配置中选择 Aicentos 的 Claude 或 OpenAI 预设，填入 Aicentos Key，再选择默认模型。",
+		key: "free",
+		q: "免费吗？",
+		hint: "客户端免费，模型按量",
+		a: "客户端免费、全功能、没有订阅档位。花钱的只有模型用量：用 Aicentos 就按 Aicentos 额度扣，用自己的服务商就付给服务商。边界细节在定价与边界页一页讲清。",
 	},
 	{
-		key: "extend",
-		q: "Centfox 能扩展哪些能力？",
-		hint: "内置、官方可选与社区，都能装、也能自己写",
-		a: "插件与技能能给应用加面板、加工具，MCP 能接外部服务。核心插件随应用预装，官方可选插件从 centfox-plugins 按需安装，社区扩展从能力市场装；三者也能自己写。装不装由你决定。",
+		key: "account",
+		q: "要注册账号吗？",
+		hint: "免账号、免登录",
+		a: "不用。下载装上就能用全部功能。Aicentos 账号只用来拿 Key 和看用量；连接自己的模型时，连这个也不需要。",
+	},
+	{
+		key: "key",
+		q: "Key 放在哪？会不会被你们拿走？",
+		hint: "保存在本机，直连服务商",
+		a: "Key 保存在本机，密钥进系统钥匙串。请求从你的电脑直连你配置的服务商，不经 Centfox 服务器转发；导入 Key 总是新增条目，不覆盖已有配置。",
+	},
+	{
+		key: "without",
+		q: "不用 Aicentos 行吗？",
+		hint: "任意服务商都能接",
+		a: "行。任意服务商与端点都能加，本地模型也可以。Aicentos 预置只是省事：一把 Key 双协议，Claude 格式走 https://aicentos.com，OpenAI 格式走 https://aicentos.com/v1，模型自动拉取。",
 	},
 	{
 		key: "privacy",
-		q: "我的数据安全吗？",
-		hint: "会话保存在本机",
-		a: "会话、工作区、知识库与数据库连接默认都在本机 ~/.centfox，密钥存系统钥匙串；没有遥测、没有崩溃上报，出站请求只发生在你配置的服务商与插件上。",
+		q: "我的数据去哪？有遥测吗？",
+		hint: "本机优先，遥测硬关",
+		a: "会话、工作区与文件在本机 ~/.centfox，本地文件默认本地处理。遥测硬关，没有使用统计与崩溃上报。使用在线模型时，提示词与任务所需内容会发送给该模型服务。",
 	},
 	{
-		key: "plugin",
-		q: "插件能做什么？",
-		hint: "扩展应用本身，而不只是多一个工具",
-		a: "扩展应用本身，而不只是多一个工具：新增侧栏面板、活动区标签页与命令，接入数据库、外部 API 或内部系统，并把结果留在同一份工作区记录里。",
+		key: "update",
+		q: "怎么更新？旧会话能带过来吗？",
+		hint: "自动检查，五家会话可导入",
+		a: "启动时与每两小时检查更新，设置里也能手动检查，更新中心汇总客户端与官方插件。旧会话可从 Claude Code、Codex、Gemini、OpenCode、OpenClaw 导入继续聊，Centfox 会话也能导出搬走。",
 	},
 ];
 
@@ -75,7 +87,7 @@ export function Faq() {
 				<header className="section-head section-head--center reveal">
 					<p className="eyebrow">{t("问问 Centfox")}</p>
 					<h2 className="display display--md">{t("开始使用前，人们最关心什么？")}</h2>
-					<p className="lede">{t("关于模型、隐私、能力与插件的真实问题，用产品本身来回答。")}</p>
+					<p className="lede">{t("免费吗、要账号吗、Key 在哪、数据去哪——先把顾虑说清，再开始。")}</p>
 				</header>
 
 				<div className="faq-layout">

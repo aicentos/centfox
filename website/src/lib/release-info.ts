@@ -26,6 +26,8 @@ export interface ReleaseAsset {
 	readonly name: string;
 	readonly url: string;
 	readonly size?: number;
+	/** GitHub 资产的 SHA-256（digest 字段，形如 sha256:<hex>），下载页核对用。 */
+	readonly sha256?: string;
 }
 
 export interface ReleaseInfo {
@@ -284,7 +286,8 @@ function parseReleaseAsset(value: unknown): ReleaseAsset | undefined {
 	const url = typeof value.browser_download_url === "string" ? value.browser_download_url.trim() : "";
 	if (!name || !url.startsWith("https://")) return undefined;
 	const size = typeof value.size === "number" && Number.isFinite(value.size) && value.size >= 0 ? value.size : undefined;
-	return { name, url, ...(size === undefined ? {} : { size }) };
+	const digest = typeof value.digest === "string" ? /^sha256:([0-9a-f]{64})$/i.exec(value.digest.trim())?.[1] : undefined;
+	return { name, url, ...(size === undefined ? {} : { size }), ...(digest ? { sha256: digest.toLowerCase() } : {}) };
 }
 
 /** GitHub 返回值是外部输入：逐项收窄，草稿与坏条目不进页面。 */
