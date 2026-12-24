@@ -282,3 +282,48 @@
 		flex-direction: column;
 	}
 }
+
+/* 详情页：权限徽标 + 三栏 + 安装深链 */
+.market-detail__back { margin: calc(var(--section-y) * 0.6) 0 0; }
+.market-detail__back a { color: var(--accent); display: inline-flex; gap: 6px; align-items: center; }
+.market-detail__head {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 300px;
+	gap: 32px;
+	padding: 20px 0 8px;
+	align-items: start;
+}
+.market-detail__head h1 { margin: 0; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; }
+.market-detail__meta { display: flex; flex-wrap: wrap; gap: 14px; margin: 16px 0 0; color: var(--fg-muted); font-size: 14px; }
+.market-detail__tags { margin: 12px 0 0; color: var(--fg-muted); font-size: 13px; }
+.market-badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.market-badge {
+	display: inline-flex; align-items: center; gap: 5px;
+	padding: 4px 10px; border: 1px solid var(--line-soft); border-radius: 999px;
+	font-size: 13px; color: var(--fg-muted); background: var(--surface);
+}
+.market-badge.is-sensitive { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+.market-detail__install {
+	border: 1px solid var(--line-soft); border-radius: var(--radius-lg);
+	background: var(--surface); padding: 20px;
+}
+.market-detail__install p { margin: 12px 0 0; color: var(--fg-muted); font-size: 14px; line-height: 1.6; }
+.market-detail__install a { color: var(--accent); }
+.market-install {
+	display: inline-flex; align-items: center; gap: 8px;
+	padding: 10px 18px; border-radius: 999px;
+	background: var(--accent); color: #fff !important; font-weight: 650; text-decoration: none;
+}
+.market-columns {
+	display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+	padding: 28px 0 calc(var(--section-y) * 0.8);
+}
+.market-column {
+	border: 1px solid var(--line-soft); border-radius: var(--radius-lg);
+	background: var(--surface); padding: 20px;
+}
+.market-column h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 17px; }
+.market-column ul { margin: 0; padding-left: 18px; color: var(--fg-muted); line-height: 1.7; font-size: 14px; }
+@media (max-width: 900px) {
+	.market-detail__head, .market-columns { grid-template-columns: minmax(0, 1fr); }
+}

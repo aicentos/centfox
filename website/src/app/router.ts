@@ -2,13 +2,23 @@ import { useEffect, useState } from "react";
 
 import { useLang } from "./lang";
 
-import { ROUTES, pageInfo, versionFromPath, versionPageInfo, type AppPath, type RoutePath } from "./pages";
+import {
+	ROUTES,
+	marketDetailFromPath,
+	marketDetailPageInfo,
+	pageInfo,
+	versionFromPath,
+	versionPageInfo,
+	type AppPath,
+	type RoutePath,
+} from "./pages";
 export { ROUTES, ROUTE_META, type AppPath, type RoutePath } from "./pages";
 
 export function normalizePath(pathname: string): AppPath {
 	const clean = pathname.replace(/\/+$/, "") || "/";
 	if ((ROUTES as readonly string[]).includes(clean)) return clean as RoutePath;
 	if (versionFromPath(clean)) return clean as AppPath;
+	if (marketDetailFromPath(clean)) return clean as AppPath;
 	return "/";
 }
 
@@ -57,7 +67,12 @@ export function useDocumentMeta(path: AppPath) {
 	const { lang } = useLang();
 	useEffect(() => {
 		const version = versionFromPath(path);
-		const meta = version ? versionPageInfo(version, lang) : pageInfo(path as RoutePath, lang);
+		const marketDetail = marketDetailFromPath(path);
+		const meta = version
+			? versionPageInfo(version, lang)
+			: marketDetail
+				? marketDetailPageInfo(marketDetail.section, marketDetail.id, lang)
+				: pageInfo(path as RoutePath, lang);
 		document.querySelector('link[rel="canonical"]')?.setAttribute("href", meta.url);
 		document.querySelector('link[type="text/markdown"]')?.setAttribute("href", meta.markdown);
 		document.querySelector('meta[property="og:url"]')?.setAttribute("content", meta.url);

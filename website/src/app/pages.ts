@@ -21,12 +21,12 @@ type Meta = { title: string; description: string };
 export const ROUTE_META: Record<RoutePath, Record<Lang, Meta>> = {
 	"/": {
 		zh: {
-			title: "Centfox：Aicentos 的桌面 Agent，一个 Key 编码与内容创作全在桌面跑完",
+			title: "Centfox：Aicentos 的桌面 Agent，编码与内容创作全在桌面跑完",
 			description:
 				"Centfox 是 Aicentos 的桌面 AI Agent 客户端，支持 macOS、Windows 和 Linux。粘贴 Aicentos Key 即用，双协议接入并自动拉取模型；统一文件预览与动态插件推荐、五家会话迁移、Git worktree 隔离、Web 远程控制、Codemode、Goal 与更新中心都在一个工作台里。",
 		},
 		en: {
-			title: "Centfox: the Aicentos desktop agent — one key for coding and content creation",
+			title: "Centfox: the Aicentos desktop agent — coding and content creation",
 			description:
 				"Centfox is the Aicentos desktop AI agent client for macOS, Windows and Linux. Paste your Aicentos key and go — both protocols, models loaded automatically. Unified file preview with dynamic plugin recommendations, session migration from five tools, Git worktree isolation, web remote control, Codemode, Goal mode and an Update Center, all in one workbench.",
 		},
@@ -164,7 +164,41 @@ export function pageInfo(path: RoutePath, lang: Lang) {
 
 /** 每版本独立页 /download/<version>/：构建时从发布说明生成，客户端路由同样识别。 */
 export type VersionPath = `/download/${string}`;
-export type AppPath = RoutePath | VersionPath;
+export type MarketDetailPath = `/marketplace/${string}/${string}`;
+export type AppPath = RoutePath | VersionPath | MarketDetailPath;
+
+const MARKET_DETAIL_PATTERN = /^\/marketplace\/(plugins|skills|mcp|bundles|official|themes)\/([^/]+)$/;
+
+/** 能力详情页 /marketplace/<分区>/<id>：条目运行时拉索引，路由只认形状。 */
+export function marketDetailFromPath(path: string): { section: string; id: string } | undefined {
+	const match = MARKET_DETAIL_PATTERN.exec(path.replace(/\/+$/, ""));
+	if (!match) return undefined;
+	try {
+		return { section: match[1], id: decodeURIComponent(match[2]) };
+	} catch {
+		return undefined;
+	}
+}
+
+export function marketDetailPageInfo(section: string, id: string, lang: Lang) {
+	const title = lang === "zh" ? `${id} · 能力市场 · Centfox` : `${id} · Marketplace · Centfox`;
+	const description =
+		lang === "zh"
+			? `在 Centfox 能力市场查看 ${id} 的版本、作者与声明权限，点安装唤起客户端确认后一键装上。`
+			: `See ${id} in the Centfox marketplace — version, author and declared permissions — then install it in the app with one click.`;
+	const url = `${SITE_URL}/marketplace/${section}/${encodeURIComponent(id)}/`;
+	const schema = JSON.stringify({
+		"@context": "https://schema.org",
+		"@type": "WebPage",
+		"@id": url + "#page",
+		url,
+		name: title,
+		description,
+		inLanguage: lang,
+		isPartOf: { "@type": "WebSite", url: SITE_URL },
+	}).replaceAll("<", "\\u003c");
+	return { title, description, url, markdown: SITE_URL + "/marketplace.md", schema };
+}
 
 const VERSION_PATH_PATTERN = /^\/download\/(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/;
 

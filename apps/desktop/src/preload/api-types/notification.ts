@@ -8,7 +8,9 @@ export type NotificationNavigatePayload =
 			sessionPath: string;
 			cwd: string;
 	  }
-	| { type: "remote-settings" };
+	| { type: "remote-settings" }
+	/** 官网能力市场安装深链（centfox://marketplace/<type>/<slug>）：打开能力市场对应条目详情。 */
+	| { type: "marketplace-detail"; abilityType: string; slug: string };
 
 export interface NotificationSoundPayload {
 	soundId: BuiltinNotificationSoundId;

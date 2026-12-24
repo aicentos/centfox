@@ -67,7 +67,8 @@ export function SiteHeader() {
 							key={item.path}
 							to={item.path}
 							className="nav__link"
-							ariaCurrent={path === item.path || (item.path === "/download" && path.startsWith("/download/"))}
+							ariaCurrent={path === item.path || (item.path === "/download" && path.startsWith("/download/")) ||
+									(item.path === "/marketplace" && path.startsWith("/marketplace/"))}
 							onClick={() => setOpen(false)}
 						>
 							<span>{lang === "zh" ? item.label.zh : item.label.en}</span>
@@ -156,8 +157,8 @@ export function SiteFooter() {
 						</Link>
 						<p className="footer__brand-desc">
 							{zh
-								? "Aicentos 的桌面 Agent：一个 Key，编码与内容创作全在桌面跑完。工作区保存在本机。"
-								: "The Aicentos desktop agent: one key for coding and content creation, run on your desktop. Workspace files stay local."}
+								? "Aicentos 的桌面 Agent：编码与内容创作全在桌面跑完。工作区保存在本机。"
+								: "The Aicentos desktop agent: coding and content creation, run on your desktop. Workspace files stay local."}
 						</p>
 						<ul className="footer__social" aria-label={zh ? "项目入口" : "Project links"}>
 							<li>
@@ -273,7 +274,7 @@ function DownloadCta() {
 			<div className="wrap site-cta__inner">
 				<div>
 					<h2 className="site-cta__title">
-						{zh ? "一个 Key，编码与内容创作全在桌面跑完。" : "One key. Coding and content creation, run on your desktop."}
+						{zh ? "编码与内容创作全在桌面跑完。" : "Coding and content creation, run on your desktop."}
 					</h2>
 					<p className="site-cta__sub">
 						{zh

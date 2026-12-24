@@ -65,9 +65,11 @@ import { reloadKnowledgePoller, shutdownKnowledgePoller } from "./knowledge/poll
 import { getLocalRpcServerEndpointFilePath } from "./local-rpc/endpoint-file.js";
 import { type DesktopLocalRpcServerHandle, startDesktopLocalRpcServer } from "./local-rpc/server.js";
 import { getAppLogger } from "./logger.js";
+import { parseMarketplaceDeepLink } from "./marketplace-deep-link.js";
 import { MEDIA_PROTOCOL_PRIVILEGE, registerMediaProtocolHandler } from "./media-protocol.js";
 import { createMemorySampler } from "./memory/memory-sampler.js";
 import { startPresetModelsAutoSync } from "./models/presets/sync.js";
+import { NOTIFICATION_NAVIGATE_CHANNEL } from "./notifications/notification-service.js";
 import { openExternalUrl } from "./open-external.js";
 import { startPetIdleGuard } from "./pet/pet-idle-guard.js";
 import { initializePetWindow } from "./pet-window.js";
@@ -141,6 +143,7 @@ import {
 	setRendererSuspensionBlocked,
 	setRendererSuspensionBlocker,
 	showMainWindow,
+	waitForMainWindowRendererReady,
 	wakeSuspendedMainWindowRenderer,
 } from "./window-manager.js";
 import { getDesktopWorkingCopies } from "./working-copies/desktop-working-copies.js";
@@ -407,6 +410,21 @@ function registerProtocolClient(): void {
 let cloudMain: CloudMainHandle | null = null;
 
 function handleProtocolUrl(rawUrl: string): void {
+	// 官网能力市场安装深链：只打开对应条目详情，安装与权限确认走客户端既有流程。
+	const marketplace = parseMarketplaceDeepLink(rawUrl);
+	if (marketplace) {
+		void waitForMainWindowRendererReady(30_000).then(() => {
+			const mainWindow = getMainWindow();
+			if (mainWindow && !mainWindow.webContents.isDestroyed()) {
+				mainWindow.webContents.send(NOTIFICATION_NAVIGATE_CHANNEL, {
+					type: "marketplace-detail",
+					abilityType: marketplace.type,
+					slug: marketplace.slug,
+				});
+			}
+		});
+		return;
+	}
 	try {
 		const parsed = new URL(rawUrl);
 		// OAuth 回调（centfox://oauth/callback）由 cloud 模块处理；
@@ -451,6 +469,9 @@ const gotSingleLock = isCliMode
 startupTrace.mark("single-instance-lock-check-end");
 const pluginPackageOpenService = isCliMode ? undefined : createDesktopPluginPackageOpenService();
 pluginPackageOpenService?.enqueueFromArgv(process.argv);
+// Windows/Linux 冷启动：深链在 argv 里（macOS 走 open-url，二实例走 second-instance）。
+const coldStartProtocolUrl = process.argv.find((arg) => arg.startsWith(`${PROTOCOL}://marketplace/`));
+if (coldStartProtocolUrl && gotSingleLock) handleProtocolUrl(coldStartProtocolUrl);
 
 // macOS Finder sends associated files through open-file. The service queues
 // startup events until language, window, and plugin infrastructure are ready.

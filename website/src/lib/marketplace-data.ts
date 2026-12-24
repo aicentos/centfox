@@ -12,13 +12,45 @@
 
 export type MarketItem = {
 	id: string;
+	/** 所属分区，详情路由 /marketplace/<section>/<id> 用它防同名碰撞。 */
+	section: MarketSectionId;
 	name: { zh: string; en: string };
 	description: { zh: string; en: string };
 	version?: string;
 	category?: { zh: string; en: string };
 	author?: string;
+	license?: string;
+	tags?: { zh: string[]; en: string[] };
+	/** 最新 release 声明的权限（官方索引 / 官方插件 catalog）；无声明为 undefined，不猜。 */
+	permissions?: string[];
+	minAppVersion?: string;
+	pluginApiVersion?: string;
+	/** 组合包成员 slug 列表。 */
+	members?: string[];
 	href: string;
 };
+
+/** 详情页路径。 */
+export function marketDetailPath(item: Pick<MarketItem, "section" | "id">): string {
+	return `/marketplace/${item.section}/${encodeURIComponent(item.id)}`;
+}
+
+/**
+ * 安装深链：唤起客户端打开能力市场对应条目详情，安装与权限确认仍在客户端内完成，
+ * 网页不静默安装。官方索引条目用其 type；官方可选插件/主题/Skill 在客户端市场里
+ * 同属官方源，type 分别映射 plugin/theme/skill。
+ */
+export function marketInstallLink(item: Pick<MarketItem, "section" | "id">): string {
+	const type =
+		item.section === "plugins" || item.section === "official"
+			? "plugin"
+			: item.section === "skills"
+				? "skill"
+				: item.section === "themes"
+					? "theme"
+					: item.section;
+	return `centfox://marketplace/${type}/${encodeURIComponent(item.id)}`;
+}
 
 export type MarketSectionId = "plugins" | "skills" | "mcp" | "bundles" | "official" | "themes";
 
@@ -65,8 +97,22 @@ export function parseMarketplaceIndex(json: unknown): Pick<MarketData, "plugins"
 			: {};
 		const cat = isRecord(raw.categoryI18n) ? raw.categoryI18n : {};
 		const sourcePath = isRecord(raw.source) ? str(raw.source.path) : undefined;
+		const releases = arr(raw.releases).filter(isRecord);
+		const latest = releases[releases.length - 1];
+		const members =
+			isRecord(raw.config) && Array.isArray(raw.config.members)
+				? raw.config.members.filter(isRecord).map((m) => str(m.slug)).filter((v): v is string => Boolean(v))
+				: undefined;
 		const item: MarketItem = {
 			id: slug,
+			section:
+				raw.type === "plugin"
+					? "plugins"
+					: raw.type === "skill"
+						? "skills"
+						: raw.type === "mcp"
+							? "mcp"
+							: "bundles",
 			name: { zh: str(zh.name) ?? name, en: name },
 			description: {
 				zh: str(zh.description) ?? str(raw.description) ?? "",
@@ -77,6 +123,17 @@ export function parseMarketplaceIndex(json: unknown): Pick<MarketData, "plugins"
 				? { zh: str(cat.zh) ?? str(raw.category) ?? "", en: str(cat.en) ?? str(raw.category) ?? "" }
 				: undefined,
 			author: str(raw.author),
+			license: str(raw.license),
+			tags: {
+				zh: arr(zh.tags).filter((t): t is string => typeof t === "string"),
+				en: arr(raw.tags).filter((t): t is string => typeof t === "string"),
+			},
+			permissions: latest
+				? arr(latest.permissions).filter((t): t is string => typeof t === "string")
+				: undefined,
+			minAppVersion: latest ? str(latest.minAppVersion) : undefined,
+			pluginApiVersion: latest ? str(latest.pluginApiVersion) : undefined,
+			members: members?.length ? members : undefined,
 			href: sourcePath
 				? `https://github.com/aicentos/centfox-official-marketplace/tree/centfox/${sourcePath}`
 				: "https://github.com/aicentos/centfox-official-marketplace",
@@ -101,9 +158,13 @@ export function parsePluginsCatalog(json: unknown): MarketItem[] {
 		const desc = isRecord(raw.description) ? raw.description : {};
 		out.push({
 			id,
+			section: "official",
 			name: { zh: str(name.zh) ?? str(name.en) ?? id, en: str(name.en) ?? str(name.zh) ?? id },
 			description: { zh: str(desc.zh) ?? str(desc.en) ?? "", en: str(desc.en) ?? str(desc.zh) ?? "" },
 			version: str(raw.version),
+			category: str(raw.category) ? { zh: str(raw.category) ?? "", en: str(raw.category) ?? "" } : undefined,
+			permissions: arr(raw.permissions).filter((t): t is string => typeof t === "string"),
+			pluginApiVersion: str(raw.pluginApiVersion),
 			href: `https://github.com/aicentos/centfox-plugins/tree/main/plugins/${id}`,
 		});
 	}
@@ -121,6 +182,7 @@ export function parseSkillsCatalog(json: unknown): MarketItem[] {
 		const desc = str(raw.description) ?? "";
 		out.push({
 			id,
+			section: "official",
 			name: { zh: id, en: id },
 			description: { zh: desc, en: desc },
 			href: `https://github.com/aicentos/centfox-skills/tree/centfox/${str(raw.path) ?? `skills/${id}`}`,
@@ -138,10 +200,13 @@ export function parseThemePack(json: unknown): MarketItem[] {
 	return [
 		{
 			id,
+			section: "themes",
 			name: { zh: str(json.displayName) ?? str(json.name) ?? id, en: str(json.displayName) ?? str(json.name) ?? id },
 		author: str(json.author),
 			description: { zh: desc, en: desc },
 			version: str(json.version),
+			permissions: [],
+			pluginApiVersion: str(json.pluginApiVersion),
 			href: "https://github.com/aicentos/centfox-themes/tree/centfox/themes/fox-dusk",
 		},
 	];

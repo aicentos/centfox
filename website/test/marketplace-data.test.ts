@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { detailColumns, permissionBadges } from "../src/lib/marketplace-permissions";
 import {
+	marketDetailPath,
+	marketInstallLink,
 	parseMarketplaceIndex,
 	parsePluginsCatalog,
 	parseSkillsCatalog,
@@ -55,5 +58,37 @@ describe("能力市场数据源解析", () => {
 		expect(parseThemePack({ id: "fox-dusk", displayName: "Fox Dusk", version: "0.1.0" })).toHaveLength(1);
 		expect(parseMarketplaceIndex(null).plugins).toEqual([]);
 		expect(parsePluginsCatalog("nope")).toEqual([]);
+	});
+});
+
+describe("能力详情与安装深链", () => {
+	it("详情路径带分区、深链映射客户端 type", () => {
+		expect(marketDetailPath({ section: "plugins", id: "feishu" })).toBe("/marketplace/plugins/feishu");
+		expect(marketInstallLink({ section: "plugins", id: "feishu" })).toBe("centfox://marketplace/plugin/feishu");
+		expect(marketInstallLink({ section: "official", id: "model3d-viewer" })).toBe(
+			"centfox://marketplace/plugin/model3d-viewer",
+		);
+		expect(marketInstallLink({ section: "themes", id: "fox-dusk" })).toBe("centfox://marketplace/theme/fox-dusk");
+	});
+
+	it("权限徽标敏感优先、界面插槽合并；三栏只说未声明", () => {
+		const badges = permissionBadges(["ui.slot.workspace-view", "ui.slot.activity-tab", "network.fetch"]);
+		expect(badges.map((b) => b.permission)).toEqual(["network.fetch", "ui.slot.*"]);
+		expect(badges[0].sensitive).toBe(true);
+		const item = parseMarketplaceIndex({
+			abilities: [
+				{
+					type: "plugin",
+					slug: "feishu",
+					name: "Feishu",
+					description: "Feishu tools",
+					releases: [{ permissions: ["network.fetch"] }],
+				},
+			],
+		}).plugins?.[0];
+		expect(item?.permissions).toEqual(["network.fetch"]);
+		const columns = detailColumns(item!);
+		expect(columns.wont.zh.some((line) => line.includes("未声明「写文件」"))).toBe(true);
+		expect(columns.wont.zh.some((line) => line.includes("未声明「联网」"))).toBe(false);
 	});
 });

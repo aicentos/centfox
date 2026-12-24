@@ -47,6 +47,8 @@ describe("路由表", () => {
 		expect(normalizePath("/download/0.1.6/")).toBe("/download/0.1.6");
 		expect(normalizePath("/download/not-a-version")).toBe("/");
 		expect(normalizePath("/marketplace/")).toBe("/marketplace");
+		expect(normalizePath("/marketplace/plugins/feishu/")).toBe("/marketplace/plugins/feishu");
+		expect(normalizePath("/marketplace/nope/feishu")).toBe("/");
 		expect(normalizePath("/pricing/")).toBe("/pricing");
 		expect(normalizePath("/compare/")).toBe("/compare");
 		expect(normalizePath("/session-migration")).toBe("/session-migration");

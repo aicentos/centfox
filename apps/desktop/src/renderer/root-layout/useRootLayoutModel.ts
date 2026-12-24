@@ -286,6 +286,13 @@ export function useRootLayoutModel(): RootLayoutModel {
 			if (payload.type === "remote-settings") {
 				void navigate({ to: "/settings/$tab", params: { tab: "remote" } });
 			}
+			if (payload.type === "marketplace-detail") {
+				// 官方源条目 id 格式与 buildMarketAbilityId 一致：github:<sourceId>:<type>:<slug>。
+				void navigate({
+					to: "/abilities",
+					search: { detail: `github:centfox-official:${payload.abilityType}:${payload.slug}` },
+				});
+			}
 		});
 	}, [openSession, navigate]);
 

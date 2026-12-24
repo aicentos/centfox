@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { useLangValue } from "../app/i18n";
 import { ExternalLink, Link } from "../app/ui";
-import { loadMarketData, type MarketData, type MarketItem, type MarketSectionId } from "../lib/marketplace-data";
+import { loadMarketData, marketDetailPath, type MarketData, type MarketItem, type MarketSectionId } from "../lib/marketplace-data";
 import "./marketplace.css";
 
 const PREVIEW = 8;
@@ -84,7 +84,7 @@ function ItemCard({ item, zh }: { item: MarketItem; zh: boolean }) {
 	const lang = zh ? "zh" : "en";
 	return (
 		<li className="market-card">
-			<ExternalLink href={item.href} className="market-card__hit">
+			<Link to={marketDetailPath(item)} className="market-card__hit">
 				<span className="market-card__top">
 					<span className="market-card__name">{item.name[lang]}</span>
 					{item.version ? <span className="market-card__version">v{item.version}</span> : null}
@@ -95,7 +95,7 @@ function ItemCard({ item, zh }: { item: MarketItem; zh: boolean }) {
 					{item.author ? <span>{item.author}</span> : null}
 					<ArrowUpRight size={13} aria-hidden="true" />
 				</span>
-			</ExternalLink>
+			</Link>
 		</li>
 	);
 }
