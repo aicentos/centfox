@@ -1,6 +1,19 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { pruneReveals, STREAMING_FADE_MS, type StreamingReveal } from "./streaming-fade";
-import { DEFAULT_RATE_PER_MS, planReveal, REVEAL_TICK_MS, STREAMING_STALL_FLUSH_MS } from "./streaming-reveal";
+import { getStreamingMotion, watchStreamingFrames } from "../shared/streaming-motion";
+import {
+	pruneReveals,
+	REVEAL_SPREAD_MS,
+	STREAMING_FADE_MS,
+	type StreamingReveal,
+	staggerReveal,
+} from "./streaming-fade";
+import {
+	DEFAULT_RATE_PER_MS,
+	planReveal,
+	REVEAL_TICK_MS,
+	STREAMING_STALL_FLUSH_MS,
+	snapToTokenBoundary,
+} from "./streaming-reveal";
 
 /**
  * 逐字 reveal 的长度上限。超过这个长度（上下文压缩摘要能到 20k–72k 字符）不再逐字推进：
@@ -111,9 +124,14 @@ export function useStreamingDisplayText(text: string, active: boolean): Streamin
 			const next = target.slice(0, step.end);
 			displayRef.current = next;
 			const at = performance.now();
+			const batch = { start: shown, end: next.length, at };
+			const added =
+				getStreamingMotion() === "smooth"
+					? staggerReveal(batch, (index) => snapToTokenBoundary(next, index))
+					: [batch];
 			setDisplay((current) => ({
 				text: next,
-				reveals: [...pruneReveals(current.reveals, at), { start: shown, end: next.length, at }],
+				reveals: [...pruneReveals(current.reveals, at), ...added],
 			}));
 			clearTimeoutRef(fadeClearTimerRef);
 			fadeClearTimerRef.current = window.setTimeout(() => {
@@ -122,7 +140,7 @@ export function useStreamingDisplayText(text: string, active: boolean): Streamin
 				setDisplay((current) =>
 					current.reveals.length === 0 ? current : { text: current.text, reveals: NO_REVEALS },
 				);
-			}, STREAMING_FADE_MS);
+			}, STREAMING_FADE_MS + REVEAL_SPREAD_MS);
 			lastAdvanceAtRef.current = now;
 		}
 		if (displayRef.current.length >= target.length) lastAdvanceAtRef.current = now;
@@ -133,6 +151,8 @@ export function useStreamingDisplayText(text: string, active: boolean): Streamin
 			streamedRef.current = false;
 		}
 	}, []);
+
+	useEffect(() => (active ? watchStreamingFrames() : undefined), [active]);
 
 	useEffect(
 		() => () => {
