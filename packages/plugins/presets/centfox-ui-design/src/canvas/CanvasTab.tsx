@@ -1,6 +1,6 @@
 import { useActivityTab, useTranslation } from "@centfox-org/plugin-sdk";
 import { ButtonGroup, ButtonGroupItem } from "@centfox-org/ui";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
 	type EngineProgress,
 	startDesignServer,
@@ -85,6 +85,18 @@ export function CanvasTab() {
 	const exitInteraction = useCallback((): void => {
 		setInteracting(false);
 	}, []);
+	/**
+	 * 设计里有没有画框，决定「交互」能不能点。画布常在空设计刚建好时就打开，画框是之后才写进来的。
+	 * 快照只取布尔值：拖动、改尺寸也会发 frames 事件，但只有「从无到有 / 从有到无」才重渲染这一层。
+	 */
+	const subscribeSession = useCallback(
+		(onChange: () => void): (() => void) => {
+			const handle = session?.on(onChange);
+			return () => handle?.dispose();
+		},
+		[session],
+	);
+	const hasFrames = useSyncExternalStore(subscribeSession, () => (session?.manifest.frames.length ?? 0) > 0);
 	/** 同 captureRef：centfox_design_notes 的锚点保鲜入口，画布挂载后填入。 */
 	const resolveNoteElementsRef = useRef<
 		((frameId: string, queries: ElementQuery[]) => Promise<(SelectedElementPayload | null)[]>) | null
@@ -343,7 +355,7 @@ export function CanvasTab() {
 								key={entry}
 								active={selected}
 								aria-pressed={selected}
-								disabled={entry === "interaction" && session.manifest.frames.length === 0}
+								disabled={entry === "interaction" && !hasFrames}
 								label={t(`interaction.toggle.${entry}`)}
 								onClick={entry === "interaction" ? enterInteraction : exitInteraction}
 							/>
@@ -351,7 +363,7 @@ export function CanvasTab() {
 					})}
 				</ButtonGroup>
 			) : null,
-		[isReady, session, interacting, enterInteraction, exitInteraction, t],
+		[isReady, session, hasFrames, interacting, enterInteraction, exitInteraction, t],
 	);
 
 	/**
