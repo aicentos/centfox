@@ -4,6 +4,10 @@ All notable changes to `@centfox/runtime-core` are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- `RuntimeCapabilityDefinition` 新增可选 `replyReviewer`：每次模型请求前决定是否检查回复，检查期间回复不产生任何事件，被拒的回复与反馈只进入同一次模型调用内的重试请求（ADR-0189）。未提供或不需要检查时保持逐段流式输出。
+
 ### Fixed
 
 - 模型调用没报输入用量时（prompt tokens 为 0），上下文用量按未知处理：沿用上一次有效计量并加上之后新增内容的估算，上下文圆环不再跳回接近 0%。

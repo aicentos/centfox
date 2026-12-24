@@ -662,7 +662,7 @@
     },
     "packages/plugins/plugin-sdk": {
       "name": "@centfox-org/plugin-sdk",
-      "version": "0.3.18",
+      "version": "0.3.28",
       "dependencies": {
         "@centfox-org/capability-sdk": "^0.2.0",
         "@sinclair/typebox": "^0.34.41",
