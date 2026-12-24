@@ -5,10 +5,7 @@ import { SessionStatusIcon } from "../sidebar/SessionStatusIcon";
 import { ConversationTagDotsView } from "./ConversationTagDotsView";
 import { IMMEDIATE_SESSION_SELECTION_STYLE } from "./session-row-transition";
 import { SessionRenameInputView } from "./SessionRenameInputView";
-import {
-	SESSION_ROW_CONTENT_FADE_CLASS,
-	SessionRowMoreButton,
-} from "./SessionRowMoreButton";
+import { SessionRowMoreButton } from "./SessionRowMoreButton";
 import { SessionTitleMarquee } from "./SessionTitleMarquee";
 import { prepareSidebarSelection } from "./useActiveSessionAutoScroll";
 
@@ -25,6 +22,8 @@ export interface DefaultSessionRowViewProps {
 	sessionPath?: string;
 	/** Tooltip / secondary label (e.g. forked-from preview). */
 	titleExtra?: string;
+	/** 标题后的弱化短文本，例如平铺列表中会话所属的项目名。 */
+	secondaryLabel?: string;
 	/** Session was forked from another session. */
 	forked?: boolean;
 	/** Tag colors carried by this conversation; replaces the leading icon when present. */
@@ -32,24 +31,15 @@ export interface DefaultSessionRowViewProps {
 	/** Accessible name for the hover "more" trigger. */
 	moreLabel?: string;
 	onOpenContextMenu: (event: React.MouseEvent) => void;
-	/**
-	 * 指针停在行上时调用，用来提前把这份会话的历史读进缓存。
-	 * 可选：不传就没有预取，行的行为完全不变。
-	 */
-	onPrefetch?: () => void;
-	/** 指针离开行时调用，用于取消还没到时间的预取。 */
-	onPrefetchCancel?: () => void;
 	onRename: (name: string) => void;
 	onRenameDone: () => void;
 	onSelect: () => void;
 	pinned?: boolean;
 	renaming: boolean;
 	running: boolean;
-	/** 会话正等着用户处理；优先于运行灯与标签点。 */
-	waiting?: boolean;
-	/** 行尾的次要标注（平铺视图里是所属项目名）。 */
-	secondaryLabel?: string;
 	scheduled: boolean;
+	/** 会话正等着用户处理；优先于 running/scheduled，左侧换成停转的琥珀色问号。 */
+	waiting?: boolean;
 	/** 自动化会话组组头：本组运行次数。存在时整行点击即展开/收起，不提供更多菜单。 */
 	groupCount?: number;
 	groupExpanded?: boolean;
@@ -66,27 +56,25 @@ export const DefaultSessionRowView = memo(function DefaultSessionRowView({
 	trailingAvatarUrls,
 	sessionPath,
 	titleExtra,
+	secondaryLabel,
 	forked,
 	moreLabel,
 	onOpenContextMenu,
-	onPrefetch,
-	onPrefetchCancel,
 	onRename,
 	onRenameDone,
 	onSelect,
 	pinned = false,
 	renaming,
 	running,
-	waiting = false,
-	secondaryLabel,
 	scheduled,
+	waiting = false,
 	groupCount,
 	groupExpanded,
 	nested = false,
 	tagColors,
 }: DefaultSessionRowViewProps): JSX.Element {
 	const title = renaming ? undefined : titleExtra ? `${label}\n${titleExtra}` : label;
-	// 标签色点让位于「正在运行 / 已排期」这类瞬时状态——那两个是需要立刻读到的信号，
+	// 标签色点让位于「等你处理 / 正在运行 / 已排期」这类瞬时状态——它们是需要立刻读到的信号，
 	// 标签则是长期归属，挤掉钉住/分叉图标即可。
 	const showTagDots = !waiting && !running && !scheduled && tagColors !== undefined && tagColors.length > 0;
 	const leadingIconClassName = running
@@ -98,8 +86,16 @@ export const DefaultSessionRowView = memo(function DefaultSessionRowView({
 				: pinned
 					? "icon-[solar--pin-linear] text-primary/80"
 					: iconClassName;
+	const showMore = !renaming && contextMenuEnabled && groupCount === undefined;
 	return (
-		<div className="group/session-row relative">
+		<div
+			data-session-row="true"
+			className={cn(
+				"group/session-row flex items-stretch rounded-md",
+				active ? "bg-primary/15 text-foreground" : "hover:bg-accent/50",
+			)}
+			style={IMMEDIATE_SESSION_SELECTION_STYLE}
+		>
 			<button
 				type="button"
 				data-session-active={active ? "true" : undefined}
@@ -110,20 +106,16 @@ export const DefaultSessionRowView = memo(function DefaultSessionRowView({
 					prepareSidebarSelection(event.currentTarget);
 					onSelect();
 				}}
-				onPointerEnter={onPrefetch}
-				onPointerLeave={onPrefetchCancel}
-				onFocus={onPrefetch}
 				onContextMenu={(event) => {
 					event.preventDefault();
 					if (!contextMenuEnabled) return;
 					onOpenContextMenu(event);
 				}}
 				className={cn(
-					"flex w-full items-center gap-2 rounded-md py-[6px] pr-2.5 text-left outline-none focus-visible:bg-accent/50",
+					"flex min-w-0 flex-1 items-center gap-2 rounded-md py-[6px] pr-2.5 text-left outline-none focus-visible:bg-accent/50",
 					nested ? "pl-7" : "pl-2.5",
-					active ? "bg-primary/15 text-foreground" : "hover:bg-accent/50",
+					showMore && "group-hover/session-row:pr-0",
 				)}
-				style={IMMEDIATE_SESSION_SELECTION_STYLE}
 			>
 				{renaming ? (
 					<SessionRenameInputView
@@ -132,12 +124,7 @@ export const DefaultSessionRowView = memo(function DefaultSessionRowView({
 						onCommit={onRename}
 					/>
 				) : (
-					<div
-						className={cn(
-							"flex min-w-0 flex-1 items-center gap-2",
-							SESSION_ROW_CONTENT_FADE_CLASS,
-						)}
-					>
+					<div className="flex min-w-0 flex-1 items-center gap-2">
 						{waiting ? (
 							<SessionStatusIcon active={active} running={running} scheduled={scheduled} waiting />
 						) : showTagDots ? (
@@ -145,7 +132,6 @@ export const DefaultSessionRowView = memo(function DefaultSessionRowView({
 						) : leadingIconClassName ? (
 							<span
 								data-session-leading-icon="true"
-								{...(running ? { "data-animate-when-inactive": "" } : {})}
 								aria-hidden="true"
 								className={cn(
 									leadingIconClassName,
@@ -185,13 +171,13 @@ export const DefaultSessionRowView = memo(function DefaultSessionRowView({
 					</div>
 				)}
 			</button>
-			{renaming || !contextMenuEnabled || groupCount !== undefined ? null : (
+			{showMore ? (
 				<SessionRowMoreButton
 					className="rounded-r-md"
 					label={moreLabel}
 					onOpen={onOpenContextMenu}
 				/>
-			)}
+			) : null}
 		</div>
 	);
 });
