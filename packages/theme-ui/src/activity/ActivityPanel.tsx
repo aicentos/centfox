@@ -65,7 +65,9 @@ export function ActivityPanelRoot({
 	onResizeEnd,
 	onResizeReset,
 }: ActivityPanelRootProps): JSX.Element {
-	const liveWidthRef = useRef(width);
+	const clampWidth = (value: number): number => Math.min(maxWidth, Math.max(minWidth, value));
+	const resolvedWidth = clampWidth(width);
+	const liveWidthRef = useRef(resolvedWidth);
 	const locallyResizingRef = useRef(false);
 	const desktopElementRef = useRef<HTMLElement | null>(null);
 	const surfaceElementRef = useRef<HTMLDivElement | null>(null);
@@ -73,8 +75,8 @@ export function ActivityPanelRoot({
 	resizeBoundsRef.current = { minWidth, maxWidth };
 
 	useLayoutEffect(() => {
-		if (!locallyResizingRef.current) liveWidthRef.current = width;
-	}, [width]);
+		if (!locallyResizingRef.current) liveWidthRef.current = resolvedWidth;
+	}, [resolvedWidth]);
 
 	const registerDesktop = useCallback((element: HTMLElement | null) => {
 		desktopElementRef.current = element;
@@ -84,11 +86,11 @@ export function ActivityPanelRoot({
 	}, []);
 
 	const resizeStart = useCallback((): void => {
-		liveWidthRef.current = width;
+		liveWidthRef.current = resolvedWidth;
 		locallyResizingRef.current = true;
 		surfaceElementRef.current?.style.setProperty("transition", "none");
 		onResizeStart?.();
-	}, [onResizeStart, width]);
+	}, [onResizeStart, resolvedWidth]);
 	const resize = useCallback(
 		(delta: number): void => {
 			const bounds = resizeBoundsRef.current;
@@ -116,7 +118,7 @@ export function ActivityPanelRoot({
 	const contextValue = useMemo<ActivityPanelContextValue>(
 		() => ({
 			close,
-			displayedWidth: width,
+			displayedWidth: resolvedWidth,
 			isOpen,
 			isResizing,
 			registerDesktop,
@@ -126,7 +128,7 @@ export function ActivityPanelRoot({
 			resizeReset: onResizeReset,
 			resizeStart,
 		}),
-		[close, isOpen, isResizing, onResizeReset, registerDesktop, registerSurface, resize, resizeEnd, resizeStart, width],
+		[close, isOpen, isResizing, onResizeReset, registerDesktop, registerSurface, resize, resizeEnd, resizeStart, resolvedWidth],
 	);
 
 	return (
@@ -204,7 +206,12 @@ export const ActivityPanelSurface = forwardRef<HTMLDivElement, ActivityPanelSurf
 					isOpen ? "opacity-100" : "pointer-events-none opacity-0",
 					className,
 				)}
-				style={{ ...style, width: displayedWidth, transform: isOpen ? "none" : "translateX(100%)" }}
+				style={{
+					...style,
+					width: displayedWidth,
+					maxWidth: "100%",
+					transform: isOpen ? "none" : "translateX(100%)",
+				}}
 				{...props}
 			>
 				{children}
