@@ -80,3 +80,9 @@ export function listRows<T extends HasPath>(files: readonly T[], mode: ListMode,
 	walk(sorted, "", 0);
 	return rows;
 }
+
+/** Every changed file below a directory row, for its context menu. */
+export function menuPathsBelow(directory: string, entries: readonly HasPath[]): string[] {
+	const prefix = directory.endsWith("/") ? directory : `${directory}/`;
+	return entries.filter((entry) => entry.path.startsWith(prefix)).map((entry) => entry.path);
+}

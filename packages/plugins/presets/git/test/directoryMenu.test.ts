@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { menuPathsBelow } from "../src/components/GitFileTree";
+import { menuPathsBelow } from "../src/git/fileTree";
 import type { ChangeEntry } from "../src/git/types";
 
 const entries: ChangeEntry[] = [
