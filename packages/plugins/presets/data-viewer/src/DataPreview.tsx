@@ -47,11 +47,14 @@ const MermaidDiagram = lazy(() =>
 	import("./MermaidView").then((module) => ({ default: module.MermaidDiagram })),
 );
 
-const TABLE_EXTENSIONS = new Set(["csv", "tsv"]);
-const HTML_EXTENSIONS = new Set(["html", "htm"]);
+const TABLE_EXTENSIONS = new Set(["csv", "tsv", "psv", "ssv"]);
+const TABLE_DELIMITERS: Record<string, string> = { csv: ",", tsv: "\t", psv: "|", ssv: ";" };
+const HTML_EXTENSIONS = new Set(["html", "htm", "xhtml"]);
 const MARKDOWN_EXTENSIONS = new Set(["md", "markdown"]);
 const MERMAID_EXTENSIONS = new Set(["mermaid", "mmd"]);
-const ARCHIVE_EXTENSIONS = new Set(["zip", "jar", "apk"]);
+const ARCHIVE_EXTENSIONS = new Set([
+	"zip", "jar", "war", "ear", "apk", "ipa", "vsix", "nupkg", "whl", "crx",
+]);
 
 type ViewKind = "table" | "html" | "markdown" | "mermaid" | "archive" | "epub" | "notebook";
 
@@ -582,7 +585,7 @@ export default function DataPreview({ file, host }: PluginFilePreviewProps): JSX
 				case "table":
 					return {
 						kind,
-						table: parseDelimited(state.text, extension === "tsv" ? "\t" : ","),
+						table: parseDelimited(state.text, TABLE_DELIMITERS[extension] ?? ","),
 					} as const;
 				case "archive":
 					return {

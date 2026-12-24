@@ -58,6 +58,8 @@ const MIME_BY_EXTENSION: Record<string, string> = {
 	svg: "image/svg+xml",
 	bmp: "image/bmp",
 	avif: "image/avif",
+	jfif: "image/jpeg",
+	apng: "image/apng",
 	tif: "image/tiff",
 	tiff: "image/tiff",
 	mp3: "audio/mpeg",
@@ -67,11 +69,14 @@ const MIME_BY_EXTENSION: Record<string, string> = {
 	m4a: "audio/mp4",
 	aac: "audio/aac",
 	opus: "audio/ogg",
+	weba: "audio/webm",
+	m4b: "audio/mp4",
 	mp4: "video/mp4",
 	webm: "video/webm",
 	mov: "video/quicktime",
 	m4v: "video/x-m4v",
 	ogv: "video/ogg",
+	mkv: "video/x-matroska",
 	pdf: "application/pdf",
 	doc: "application/msword",
 	docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -124,14 +129,64 @@ function declareKind(kind: PreviewFileKind, extensions: string[]): void {
 }
 declareKind("markdown", ["md", "mdx", "markdown"]);
 declareKind("json", ["json", "jsonc", "json5"]);
-declareKind("image", ["png", "jpg", "jpeg", "gif", "webp", "ico", "svg", "bmp", "avif", "tif", "tiff"]);
-declareKind("audio", ["mp3", "wav", "ogg", "flac", "m4a", "aac", "opus"]);
-declareKind("video", ["mp4", "webm", "mov", "m4v", "ogv"]);
+declareKind("image", [
+	"png",
+	"jpg",
+	"jpeg",
+	"jfif",
+	"gif",
+	"webp",
+	"ico",
+	"svg",
+	"bmp",
+	"avif",
+	"apng",
+	"tif",
+	"tiff",
+	"heic",
+	"heif",
+]);
+declareKind("audio", [
+	"mp3",
+	"wav",
+	"ogg",
+	"flac",
+	"m4a",
+	"m4b",
+	"aac",
+	"opus",
+	"weba",
+	"aif",
+	"aiff",
+	"wma",
+	"amr",
+	"mid",
+	"midi",
+]);
+declareKind("video", ["mp4", "webm", "mov", "m4v", "ogv", "mkv", "avi", "wmv", "mpeg", "mpg", "3gp", "ts"]);
 declareKind("pdf", ["pdf"]);
 declareKind("document", ["doc", "docx", "odt", "rtf"]);
-declareKind("spreadsheet", ["xls", "xlsx", "xlsm", "xlsb", "ods", "csv", "tsv"]);
+declareKind("spreadsheet", ["xls", "xlsx", "xlsm", "xlsb", "ods", "csv", "tsv", "psv", "ssv"]);
 declareKind("presentation", ["ppt", "pptx", "odp"]);
-declareKind("archive", ["zip", "jar", "apk", "tar", "gz", "tgz", "7z", "rar", "bz2", "xz"]);
+declareKind("archive", [
+	"zip",
+	"jar",
+	"war",
+	"ear",
+	"apk",
+	"ipa",
+	"vsix",
+	"nupkg",
+	"whl",
+	"crx",
+	"tar",
+	"gz",
+	"tgz",
+	"7z",
+	"rar",
+	"bz2",
+	"xz",
+]);
 declareKind("notebook", ["ipynb"]);
 declareKind("ebook", ["epub", "mobi"]);
 declareKind("database", ["sqlite", "sqlite3", "db"]);
@@ -144,9 +199,28 @@ export function extensionOf(name: string): string {
 	const base = name.split(/[\\/]/).pop() ?? name;
 	const dot = base.lastIndexOf(".");
 	if (dot <= 0) {
-		// 无扩展名的知名文本文件
+		// 无扩展名/点文件的知名文本文件（与 theme-ui getExtension 同口径）
 		const lower = base.toLowerCase();
-		if (lower === "dockerfile" || lower === "makefile") return lower;
+		const known = [
+			"dockerfile",
+			"makefile",
+			"license",
+			"licence",
+			"notice",
+			"readme",
+			"changelog",
+			"authors",
+			"copying",
+			"gemfile",
+			"rakefile",
+			"podfile",
+			"brewfile",
+			"vagrantfile",
+			"justfile",
+			"taskfile",
+		];
+		if (known.includes(lower)) return lower;
+		if (lower.startsWith(".") && lower.length > 1) return lower.slice(1);
 		return "";
 	}
 	return base.slice(dot + 1).toLowerCase();
@@ -332,7 +406,27 @@ export function previewPluginDiscoveryFor(name: string, mime?: string): Recommen
 	const base = name.split(/[\\/]/).pop() ?? name;
 	if (!base || /[\\/]$/.test(name)) return null;
 	const lowerBase = base.toLowerCase();
-	if (lowerBase === "dockerfile" || lowerBase === "makefile") return null;
+	const knownTextNames = [
+		"dockerfile",
+		"makefile",
+		"license",
+		"licence",
+		"notice",
+		"readme",
+		"changelog",
+		"authors",
+		"copying",
+		"gemfile",
+		"rakefile",
+		"podfile",
+		"brewfile",
+		"vagrantfile",
+		"justfile",
+		"taskfile",
+	];
+	if (knownTextNames.includes(lowerBase)) return null;
+	// 点文件（.gitignore/.env 等）按文本预览，不查插件。
+	if (lowerBase.startsWith(".") && !lowerBase.slice(1).includes(".")) return null;
 	const rawMime = mime?.split(";")[0]?.trim().toLowerCase() ?? "";
 	// 明确是目录：即便名字带扩展名也不查；通用二进制则仍可按扩展名查。
 	if (rawMime !== "application/octet-stream" && GENERIC_MIME_TYPES.has(rawMime)) return null;
