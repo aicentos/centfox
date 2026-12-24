@@ -17,7 +17,7 @@ const FAQ = [
 		key: "what",
 		q: "什么是 Centfox？",
 		hint: "Aicentos 的桌面 Agent",
-		a: "Aicentos 的桌面 AI Agent 客户端：一个 Key，编码与内容创作全在桌面跑完。写代码、做画布、剪视频、整理文档、跑批量与定时任务，都在同一个工作区里，任务跑在你自己的电脑上。",
+		a: "Aicentos 的桌面 AI Agent 客户端：编码与内容创作全在桌面跑完。写代码、做画布、剪视频、整理文档、跑批量与定时任务，都在同一个工作区里，任务跑在你自己的电脑上。",
 	},
 	{
 		key: "free",
@@ -41,7 +41,7 @@ const FAQ = [
 		key: "without",
 		q: "不用 Aicentos 行吗？",
 		hint: "任意服务商都能接",
-		a: "行。任意服务商与端点都能加，本地模型也可以。Aicentos 预置只是省事：一把 Key 双协议，Claude 格式走 https://aicentos.com，OpenAI 格式走 https://aicentos.com/v1，模型自动拉取。",
+		a: "行。任意服务商与端点都能加，本地模型也可以。Aicentos 预置只是省事：双协议预置，Claude 格式走 https://aicentos.com，OpenAI 格式走 https://aicentos.com/v1，模型自动拉取。",
 	},
 	{
 		key: "privacy",

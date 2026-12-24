@@ -19,11 +19,11 @@ export const EN: Record<string, string> = {
 	"跳到主要内容": "Skip to main content",
 
 	// ---------- 首页 · 首屏 ----------
-	"一个 Key，": "One key. ",
+	
 	"编码与内容创作": "Coding and content creation",
 	"全在桌面跑完。": "run on your desktop.",
-	"Centfox 是 Aicentos 的桌面 Agent：粘贴 Key 即用，写代码、做画布、剪视频、整理文档，都在你的电脑上跑完。客户端免费、免账号、遥测硬关。":
-		"Centfox is the Aicentos desktop agent: paste your key and go — code, canvas, video and documents all run on your computer. Free client, no account, telemetry hard-off.",
+	"Centfox 是 Aicentos 的桌面 Agent：写代码、做画布、剪视频、整理文档，都在你的电脑上跑完。客户端免费、免账号、遥测硬关。":
+		"Centfox is the Aicentos desktop agent: code, canvas, video and documents all run on your computer. Free client, no account, telemetry hard-off.",
 	"下载 macOS 版": "Download for macOS",
 	"下载 Windows 版": "Download for Windows",
 	"下载 Linux 版": "Download for Linux",
@@ -49,8 +49,8 @@ export const EN: Record<string, string> = {
 	"在 Centfox 里粘贴你的 Aicentos Key，预置已配好，不用手动填端点与协议细节。":
 		"Paste your Aicentos key into Centfox and the presets are already configured — no endpoints or protocol details to fill in by hand.",
 	双协议接入: "Both protocols",
-	"Claude 格式走 https://aicentos.com，OpenAI 格式走 https://aicentos.com/v1，同一把 Key 两种格式都能用。":
-		"Claude format via https://aicentos.com, OpenAI format via https://aicentos.com/v1 — one key works with both.",
+	"Claude 格式走 https://aicentos.com，OpenAI 格式走 https://aicentos.com/v1，两种格式都能用。":
+		"Claude format via https://aicentos.com, OpenAI format via https://aicentos.com/v1 — both protocols supported.",
 	自动拉取模型: "Models load automatically",
 	"连接后自动拉取 Aicentos 可用模型列表，选好模型就能开始，不用逐个手填模型名。":
 		"Once connected, Centfox pulls the available Aicentos model list automatically. Pick a model and start — no typing model names one by one.",
@@ -350,8 +350,8 @@ export const EN: Record<string, string> = {
 	"产品常见问题": "Product FAQ",
 	"什么是 Centfox？": "What is Centfox?",
 	"Aicentos 的桌面 Agent": "The Aicentos desktop agent",
-	"Aicentos 的桌面 AI Agent 客户端：一个 Key，编码与内容创作全在桌面跑完。写代码、做画布、剪视频、整理文档、跑批量与定时任务，都在同一个工作区里，任务跑在你自己的电脑上。":
-		"The Aicentos desktop AI agent client: one key for coding and content creation, run on your desktop. Code, canvas, video, documents, batch and scheduled tasks in one workspace, running on your own computer.",
+	"Aicentos 的桌面 AI Agent 客户端：编码与内容创作全在桌面跑完。写代码、做画布、剪视频、整理文档、跑批量与定时任务，都在同一个工作区里，任务跑在你自己的电脑上。":
+		"The Aicentos desktop AI agent client: coding and content creation, run on your desktop. Code, canvas, video, documents, batch and scheduled tasks in one workspace, running on your own computer.",
 	"免费吗？": "Is it free?",
 	"客户端免费，模型按量": "Free client, models by usage",
 	"客户端免费、全功能、没有订阅档位。花钱的只有模型用量：用 Aicentos 就按 Aicentos 额度扣，用自己的服务商就付给服务商。边界细节在定价与边界页一页讲清。":
@@ -366,8 +366,8 @@ export const EN: Record<string, string> = {
 		"Your key stays on your machine, with secrets in the system keychain. Requests go from your computer straight to the provider you configured, with no Centfox relay in between; key import always adds a new entry and never overwrites existing config.",
 	"不用 Aicentos 行吗？": "Can I skip Aicentos?",
 	"任意服务商都能接": "Any provider works",
-	"行。任意服务商与端点都能加，本地模型也可以。Aicentos 预置只是省事：一把 Key 双协议，Claude 格式走 https://aicentos.com，OpenAI 格式走 https://aicentos.com/v1，模型自动拉取。":
-		"Yes. Add any provider or endpoint, local models included. The Aicentos presets are just convenience: one key, both protocols — Claude format at https://aicentos.com, OpenAI format at https://aicentos.com/v1, models loaded automatically.",
+	"行。任意服务商与端点都能加，本地模型也可以。Aicentos 预置只是省事：双协议预置，Claude 格式走 https://aicentos.com，OpenAI 格式走 https://aicentos.com/v1，模型自动拉取。":
+		"Yes. Add any provider or endpoint, local models included. The Aicentos presets are just convenience: both protocols — Claude format at https://aicentos.com, OpenAI format at https://aicentos.com/v1, models loaded automatically.",
 	"我的数据去哪？有遥测吗？": "Where does my data go? Any telemetry?",
 	"本机优先，遥测硬关": "Local first, telemetry hard-off",
 	"会话、工作区与文件在本机 ~/.centfox，本地文件默认本地处理。遥测硬关，没有使用统计与崩溃上报。使用在线模型时，提示词与任务所需内容会发送给该模型服务。":

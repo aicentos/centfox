@@ -45,8 +45,8 @@ const TOPICS: Record<TopicPath, Topic> = {
 				title: { zh: "模型选择：不被单一厂商绑定", en: "Model choice without vendor lock-in" },
 				paras: [
 					{
-						zh: "Centfox 预置 Aicentos 双协议：一把 Key，Claude 格式走 https://aicentos.com，OpenAI 格式走 https://aicentos.com/v1，连接后自动拉取可用模型，Claude、GPT、Gemini、DeepSeek、Grok 等在同一个客户端里切换。你也可以连接自己的模型与端点，数据流向由你选择的服务决定。",
-						en: "Centfox ships both Aicentos protocol presets: one key, Claude format at https://aicentos.com and OpenAI format at https://aicentos.com/v1, with models loaded automatically — Claude, GPT, Gemini, DeepSeek, Grok and more in one client. You can also connect your own models and endpoints, and data flows where your chosen service takes it.",
+						zh: "Centfox 预置 Aicentos 双协议：Claude 格式走 https://aicentos.com，OpenAI 格式走 https://aicentos.com/v1，连接后自动拉取可用模型，Claude、GPT、Gemini、DeepSeek、Grok 等在同一个客户端里切换。你也可以连接自己的模型与端点，数据流向由你选择的服务决定。",
+						en: "Centfox ships both Aicentos protocol presets: Claude format at https://aicentos.com and OpenAI format at https://aicentos.com/v1, with models loaded automatically — Claude, GPT, Gemini, DeepSeek, Grok and more in one client. You can also connect your own models and endpoints, and data flows where your chosen service takes it.",
 					},
 				],
 			},
@@ -296,7 +296,7 @@ export function TopicPage({ path }: { path: TopicPath }) {
 			<section className="close-band">
 				<div className="closer__glow" aria-hidden="true" />
 				<div className="wrap close-band__inner">
-					<h2 className="display display--md reveal">{zh ? "一把 Key，跑遍所有大模型。" : "One key, every major model."}</h2>
+					<h2 className="display display--md reveal">{zh ? "主流大模型，一个客户端全接。" : "Every major model, one client."}</h2>
 					<p className="lede reveal">
 						{zh
 							? "下载 Centfox，粘贴 Aicentos Key 即可开工；也可以连接自己的模型与端点。"

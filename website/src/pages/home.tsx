@@ -119,13 +119,12 @@ function Hero() {
 					</Link>
 					<h1 className="hero__title">
 						<span className="hero__line">
-							{t("一个 Key，")}
 							<span className="hero__sel">{t("编码与内容创作")}</span>
 						</span>{" "}
 						<span className="hero__line">{t("全在桌面跑完。")}</span>
 					</h1>
 					<p className="hero__sub">
-						{t("Centfox 是 Aicentos 的桌面 Agent：粘贴 Key 即用，写代码、做画布、剪视频、整理文档，都在你的电脑上跑完。客户端免费、免账号、遥测硬关。")}
+						{t("Centfox 是 Aicentos 的桌面 Agent：写代码、做画布、剪视频、整理文档，都在你的电脑上跑完。客户端免费、免账号、遥测硬关。")}
 					</p>
 					<div className="hero__actions">
 						<Link to="/download" className="btn btn--solid btn--lg">
@@ -243,7 +242,7 @@ const AICENTOS_POINTS = [
 	},
 	{
 		title: "双协议接入",
-		desc: "Claude 格式走 https://aicentos.com，OpenAI 格式走 https://aicentos.com/v1，同一把 Key 两种格式都能用。",
+		desc: "Claude 格式走 https://aicentos.com，OpenAI 格式走 https://aicentos.com/v1，两种格式都能用。",
 		icon: (
 			<>
 				<path d="M8 7h11l-3-3" />

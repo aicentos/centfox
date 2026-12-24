@@ -23,7 +23,7 @@ const CARDS: Card[] = [
 		title: { zh: "Aicentos 模型", en: "Aicentos models" },
 		price: { zh: "按量计费", en: "Pay by usage" },
 		points: [
-			{ zh: "一把 Key 双协议：Claude 格式 https://aicentos.com，OpenAI 格式 https://aicentos.com/v1", en: "One key, both protocols: Claude format at https://aicentos.com, OpenAI format at https://aicentos.com/v1" },
+			{ zh: "双协议接入：Claude 格式 https://aicentos.com，OpenAI 格式 https://aicentos.com/v1", en: "Both protocols: Claude format at https://aicentos.com, OpenAI format at https://aicentos.com/v1" },
 			{ zh: "预置已配好，粘贴 Key 后模型自动拉取", en: "Presets preconfigured; models load automatically after you paste the key" },
 			{ zh: "用量与价格以 aicentos.com 控制台为准", en: "Usage and prices follow your aicentos.com console" },
 			{ zh: "导入 Key 总是新增条目，不覆盖已有配置", en: "Key import always adds a new entry, never overwrites existing config" },
@@ -119,8 +119,8 @@ export function PricingPage() {
 					</h1>
 					<p className="pricing-hero__sub reveal">
 						{zh
-							? "Centfox 是 Aicentos 的桌面 Agent：一个 Key，编码与内容创作全在桌面跑完。收费、账号、Key、数据与锁定——这一页全部说清，不用猜。"
-							: "Centfox is the Aicentos desktop agent: one key for coding and content creation, run on your desktop. Pricing, accounts, keys, data and lock-in — all spelled out on this page."}
+							? "Centfox 是 Aicentos 的桌面 Agent：编码与内容创作全在桌面跑完。收费、账号、Key、数据与锁定——这一页全部说清，不用猜。"
+							: "Centfox is the Aicentos desktop agent: coding and content creation, run on your desktop. Pricing, accounts, keys, data and lock-in — all spelled out on this page."}
 					</p>
 					<div className="pricing-hero__actions reveal">
 						<Link to="/download" className="btn btn--solid btn--lg">
