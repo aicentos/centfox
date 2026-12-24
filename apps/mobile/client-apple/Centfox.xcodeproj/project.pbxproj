@@ -17,6 +17,8 @@
 		171A012B68333364A0112171 /* BackgroundRefresh.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BF093567AF4C2680C838AFF /* BackgroundRefresh.swift */; };
 		1DF3B65902F17743AE063CC9 /* CentfoxKit in Frameworks */ = {isa = PBXBuildFile; productRef = A7B5AB996DF47D634FFB3C8D /* CentfoxKit */; };
 		1F170AD9D94CBADD352E194D /* SessionActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70AC0AAD9DD05B8AB444E1D3 /* SessionActivityWidget.swift */; };
+		4CA72EF830266BCC5BCCD64F /* SessionActivityViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 615C164FB6815E9B6879F740 /* SessionActivityViews.swift */; };
+		AA20A21C7505E4D5BB6165E9 /* ActivityFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1398BA849754BBE554A759FF /* ActivityFace.swift */; };
 		2210E90E2C0290D68F7E9BD9 /* DictationHaptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6672EC7D7D3F2B5F543F14 /* DictationHaptics.swift */; };
 		2227C0AB7CF42A20D65084E9 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 3FE18D09155C2DD6D6DEDFB9 /* PrivacyInfo.xcprivacy */; };
 		2971F0DEFFFBDD66495B8991 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E75E54EE00C614A846903B9 /* AppDelegate.swift */; };
@@ -134,6 +136,8 @@
 		66DEB2B8D0BA0A312E82B402 /* PairView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairView.swift; sourceTree = "<group>"; };
 		7054933C5A2DF9EED3834619 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		70AC0AAD9DD05B8AB444E1D3 /* SessionActivityWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionActivityWidget.swift; sourceTree = "<group>"; };
+		1398BA849754BBE554A759FF /* ActivityFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityFace.swift; sourceTree = "<group>"; };
+		615C164FB6815E9B6879F740 /* SessionActivityViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionActivityViews.swift; sourceTree = "<group>"; };
 		70E941304D244E477C0DC238 /* SessionActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionActivityAttributes.swift; sourceTree = "<group>"; };
 		76E4DC462F466A6060435500 /* SkillSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillSheet.swift; sourceTree = "<group>"; };
 		7C8327F117474F7D05B90BB8 /* SessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionView.swift; sourceTree = "<group>"; };
@@ -336,6 +340,8 @@
 				8D19181BD1ABEA9BFD18A906 /* Info.plist */,
 				3FE18D09155C2DD6D6DEDFB9 /* PrivacyInfo.xcprivacy */,
 				70AC0AAD9DD05B8AB444E1D3 /* SessionActivityWidget.swift */,
+				1398BA849754BBE554A759FF /* ActivityFace.swift */,
+				615C164FB6815E9B6879F740 /* SessionActivityViews.swift */,
 			);
 			path = CentfoxWidgets;
 			sourceTree = "<group>";
@@ -543,6 +549,8 @@
 				8DA64E27E9E313604615BC7D /* CentfoxWidgets.swift in Sources */,
 				2E4525E835A30B6C1E6B6C22 /* SessionActivityAttributes.swift in Sources */,
 				1F170AD9D94CBADD352E194D /* SessionActivityWidget.swift in Sources */,
+				AA20A21C7505E4D5BB6165E9 /* ActivityFace.swift in Sources */,
+				4CA72EF830266BCC5BCCD64F /* SessionActivityViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
