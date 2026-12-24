@@ -1064,7 +1064,6 @@
 			"cancel": "Cancel"
 		},
 		"progressGroup": {
-			"fallbackTitle": "Working",
 			"worked": "Worked",
 			"workedFor": "Worked for {{duration}}",
 			"genericRunning": "Working on it",
