@@ -34,6 +34,9 @@ export interface DefaultSessionRowViewProps {
 	onRename: (name: string) => void;
 	onRenameDone: () => void;
 	onSelect: () => void;
+	/** Hover prefetch of session history; cancel on leave. */
+	onPrefetch?: () => void;
+	onPrefetchCancel?: () => void;
 	pinned?: boolean;
 	renaming: boolean;
 	running: boolean;
@@ -63,6 +66,8 @@ export const DefaultSessionRowView = memo(function DefaultSessionRowView({
 	onRename,
 	onRenameDone,
 	onSelect,
+	onPrefetch,
+	onPrefetchCancel,
 	pinned = false,
 	renaming,
 	running,
@@ -90,6 +95,8 @@ export const DefaultSessionRowView = memo(function DefaultSessionRowView({
 	return (
 		<div
 			data-session-row="true"
+			onMouseEnter={onPrefetch}
+			onMouseLeave={onPrefetchCancel}
 			className={cn(
 				"group/session-row flex items-stretch rounded-md",
 				active ? "bg-primary/15 text-foreground" : "hover:bg-accent/50",

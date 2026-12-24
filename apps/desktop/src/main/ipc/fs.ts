@@ -170,6 +170,7 @@ const CHANNELS = {
 	WATCH_DIR: "centfox:fs:watch-dir",
 	UNWATCH_DIR: "centfox:fs:unwatch-dir",
 	DIR_CHANGED: "centfox:fs:dir-changed",
+	GIT_STATUS: "centfox:fs:git-status",
 	CONFIG_GET: "centfox:config:get",
 	CONFIG_SET: "centfox:config:set",
 	CONFIG_CHECK_SANDBOX_DIRECTORY: "centfox:config:check-sandbox-directory",

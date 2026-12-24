@@ -49,7 +49,7 @@ describe("collectFilePreviews", () => {
 		const component = () => null;
 		const previews = collectFilePreviews([
 			pluginWith([{ extensions: ["svg"], component }]),
-			{ id: "other", filePreviews: [] } as LoadedPlugin,
+			{ id: "other", filePreviews: [] } as unknown as LoadedPlugin,
 		]);
 		expect(previews).toHaveLength(1);
 		expect(previews[0].pluginId).toBe("media-viewer");
