@@ -29,6 +29,9 @@ export default defineConfig({
 			"@centfox/runtime-node/conversation": fileURLToPath(
 				new URL("../runtime-node/src/conversation/index.ts", import.meta.url),
 			),
+			"@centfox/runtime-node/working-copy": fileURLToPath(
+				new URL("../runtime-node/src/working-copy/index.ts", import.meta.url),
+			),
 			"@centfox/runtime-node/coding": fileURLToPath(
 				new URL("../runtime-node/src/coding/index.ts", import.meta.url),
 			),
