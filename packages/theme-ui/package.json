@@ -736,6 +736,14 @@
 			"types": "./src/shared/fileIcons.ts",
 			"import": "./src/shared/fileIcons.ts"
 		},
+		"./shared/ScrollArea": {
+			"types": "./src/shared/ScrollArea.tsx",
+			"import": "./src/shared/ScrollArea.tsx"
+		},
+		"./shared/scrollbar-presence": {
+			"types": "./src/shared/scrollbar-presence.ts",
+			"import": "./src/shared/scrollbar-presence.ts"
+		},
 		"./shared/FoldAway": {
 			"types": "./src/shared/FoldAway.tsx",
 			"import": "./src/shared/FoldAway.tsx"
