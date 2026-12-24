@@ -4,6 +4,10 @@ All notable changes to `@centfox-org/theme-ui` are documented in this file.
 
 ## [Unreleased]
 
+- `ToasterView` 的 `message` 保留换行，提示可以分行写「没做成什么」和「原因」。
+
+## [0.6.0] — 2026-12-22
+
 - 去掉四个早已没有对应文件、引用即报错的导出子路径：`./downloads`、`./sidebar/NotificationMessageListView`、`./sidebar/SettingsMenuAccountSection`、`./sidebar/SettingsMenuQuotaSection`。
 - `SwarmPanelView` 新增可选的 `onPauseSwarm`、`onResumeSwarm`：有工蜂在忙或蜂后在思考时，底部显示「暂停」，暂停后换成「继续」；`SwarmLabels` 相应新增必填的 `pauseSwarm`、`resumeSwarm`。
 - 新增 `SwarmBannerView`（与 `SwarmBannerViewProps` 一同从 `swarm` 导出）：蜂巢模式设置页顶部的像素横幅，蜜蜂是带扇翅动作的 `PixelBee`；传 `motionPaused` 暂停动效。
