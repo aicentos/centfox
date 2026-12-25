@@ -137,6 +137,8 @@ Experts and teams contributed from the manifest are laid down as ordinary profil
 
 Teams carry two hard constraints. The leader must be one of this plugin's own experts, because if it pointed at another plugin, uninstalling that plugin would leave a team nobody can open. The leader's brief belongs to the team's `workflow` rather than to a member entry, because writing it in both places makes it impossible to say which one applies. Other members may reference another plugin's expert as `<plugin id>/<agent id>`.
 
+A theme can also name the new-session background, chat background, and ornament it goes with under `pairing` (`^2.22.0`). They are applied when the user picks the theme; each can still be changed on its own or restored in one click.
+
 ### Backgrounds and ornaments
 
 `backgrounds` carries backdrops for the new-session and chat pages: `fit: "cover"` is a wallpaper that fills the page, `fit: "tile"` is a repeating texture. `ornaments` carries small images that stand on the top edge of the new-session composer. Both need Plugin API `^2.20.0`.
