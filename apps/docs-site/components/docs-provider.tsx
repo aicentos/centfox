@@ -1,5 +1,6 @@
 "use client";
 
+import { DocsMotion } from "@/components/docs-motion";
 import { getI18nProvider, localeConfig, type DocsLanguage } from "@/lib/i18n";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import { useEffect, type ReactNode } from "react";
@@ -31,6 +32,7 @@ export function DocsProvider({ language, children }: { language: DocsLanguage; c
 			}}
 		>
 			{children}
+			<DocsMotion />
 		</RootProvider>
 	);
 }
