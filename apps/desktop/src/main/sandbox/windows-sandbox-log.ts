@@ -10,8 +10,11 @@ export interface SandboxLogFile {
 	readonly content: string;
 }
 
-/** 沙盒组件的状态目录。我们启动它时没有传 `--codex-home`，它按 CODEX_HOME、~/.codex 的顺序取。 */
-function windowsSandboxStateDir(): string {
+/**
+ * 沙盒组件的状态目录。现行组件（astravia-sandbox-v1.0.0）仍按 CODEX_HOME、~/.codex 的顺序取，
+ * 与 Codex 共用；换成 Centfox 自己的组件后改为固定目录，见 ADR-0238。
+ */
+export function windowsSandboxStateDir(): string {
 	return join(process.env.CODEX_HOME || join(homedir(), ".codex"), ".sandbox");
 }
 
