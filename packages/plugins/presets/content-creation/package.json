@@ -1,6 +1,6 @@
 {
 	"name": "@centfox/plugin-content-creation",
-	"version": "0.1.2",
+	"version": "0.1.4",
 	"private": true,
 	"type": "module",
 	"scripts": {
@@ -9,11 +9,17 @@
 		"test": "bun ../../../../scripts/quality/run-vitest.mjs --run"
 	},
 	"dependencies": {
-		"@sinclair/typebox": "^0.34.41",
 		"@centfox/toolkit": "workspace:*",
-		"@xyflow/react": "^12.10.2"
+		"@sinclair/typebox": "^0.34.41",
+		"@xyflow/react": "^12.10.2",
+		"three": "^0.187.0"
 	},
 	"devDependencies": {
+		"@centfox-org/plugin-sdk": "workspace:*",
+		"@centfox-org/plugin-vite": "workspace:*",
+		"@centfox-org/theme-ui": "workspace:*",
+		"@centfox-org/ui": "workspace:*",
+		"@centfox/ai": "workspace:*",
 		"@iconify-json/lucide": "^1.2.0",
 		"@iconify/tailwind4": "^1.0.6",
 		"@tailwindcss/vite": "^4.1.12",
@@ -21,11 +27,7 @@
 		"@types/node": "^22.10.5",
 		"@types/react": "^19.1.1",
 		"@types/react-dom": "^19.1.1",
-		"@centfox/ai": "workspace:*",
-		"@centfox-org/plugin-sdk": "workspace:*",
-		"@centfox-org/plugin-vite": "workspace:*",
-		"@centfox-org/theme-ui": "workspace:*",
-		"@centfox-org/ui": "workspace:*",
+		"@types/three": "^0.187.0",
 		"jsdom": "26.1.0",
 		"react": "19.1.1",
 		"react-dom": "19.1.1",

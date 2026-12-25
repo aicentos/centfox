@@ -3,6 +3,9 @@ import { centfoxPluginFederation } from "@centfox-org/plugin-vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
+	// Plugin remotes are served from `centfox-plugin://<id>/dist/...`; absolute `/assets/...` URLs would
+	// resolve against the host origin and 404. Relative base keeps emitted asset URLs next to the bundle.
+	base: "./",
 	plugins: [
 		tailwindcss(),
 		centfoxPluginFederation({
