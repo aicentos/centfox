@@ -50,7 +50,7 @@ export function AbilityDetailSheet({
 				</div>
 			) : (
 				<div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
-					{model.loading ? (
+					{model.loading || model.refreshing ? (
 						<span className="icon-[solar--refresh-linear] h-8 w-8 animate-spin text-muted-foreground/60" />
 					) : (
 						<>

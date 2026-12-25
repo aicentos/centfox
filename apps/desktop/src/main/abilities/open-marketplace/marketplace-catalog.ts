@@ -1,5 +1,6 @@
 import { lstatSync, realpathSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
+import { getAppLogger } from "../../logger.js";
 import { mergeMarketplaceDetail } from "./marketplace-detail.js";
 import type { MarketplaceAbilityManifest, MarketplaceManifest } from "./marketplace-schema.js";
 import { marketplaceDetailSchema } from "./marketplace-schema.js";
@@ -7,6 +8,8 @@ import { validateOpenMarketplaceMcp } from "./open-marketplace-mcp.js";
 import { validateOpenMarketplacePlugin } from "./open-marketplace-plugin.js";
 import { loadOpenMarketplacePresentation, readMarketplaceMemberMetadata } from "./open-marketplace-presentation.js";
 import { assertSafeSkillTree, validateSkillPackage } from "./skill-package.js";
+
+const log = getAppLogger("open-marketplace");
 
 export interface ResolvedMarketplaceCatalog {
 	/** Includes bundle-only packages so every installation uses the same identity and validators. */
@@ -65,13 +68,25 @@ export function loadMarketplaceCatalog(root: string, manifest: MarketplaceManife
 		} else if (ability.type !== "bundle") {
 			validateSkillPackage(sourceDir, ability);
 		}
-		const presentation = loadOpenMarketplacePresentation(sourceDir, ability, manifest.marketplaceVersion);
-		if (presentation) {
-			ability.icon = presentation.icon ?? ability.icon;
-			ability.detail = marketplaceDetailSchema.parse({
-				...mergeMarketplaceDetail(ability.detail, presentation.detail),
-				icon: presentation.icon ?? ability.detail.icon,
-			});
+		// 展示层（ability.json/detail/icon）只是详情页素材：单个条目写错（如未知
+		// detail block 类型）只能降级该条目详情，不能让整源同步失败、目录停在
+		// 旧缓存——那样新条目在客户端永远「找不到」，深链安装也无从下手。
+		// 身份与安装配置校验（上面的 validate*）仍保持严格，照常整源拒绝。
+		try {
+			const presentation = loadOpenMarketplacePresentation(sourceDir, ability, manifest.marketplaceVersion);
+			if (presentation) {
+				ability.icon = presentation.icon ?? ability.icon;
+				ability.detail = marketplaceDetailSchema.parse({
+					...mergeMarketplaceDetail(ability.detail, presentation.detail),
+					icon: presentation.icon ?? ability.detail.icon,
+				});
+			}
+		} catch (error) {
+			log.warn(
+				"marketplace presentation degraded",
+				{ type: ability.type, slug: ability.slug, marketplaceVersion: manifest.marketplaceVersion },
+				error,
+			);
 		}
 	}
 	return { abilities, listedSlugs };

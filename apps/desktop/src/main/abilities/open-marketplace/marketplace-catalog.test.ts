@@ -121,15 +121,40 @@ describe("loadMarketplaceCatalog", () => {
 		expect(() => loadMarketplaceCatalog(root, parseMarketplaceManifest(raw))).toThrow();
 	});
 
-	it("rejects missing descriptors and detail paths escaping the member package", () => {
+	it("rejects missing member descriptors; escaping detail paths degrade instead of reading outside", () => {
 		const { root, directory, raw, metadata } = fixture();
 		writeFileSync(
 			join(directory, "ability.json"),
 			JSON.stringify({ ...metadata, detail: { format: "markdown", path: "../../outside.md" } }),
 		);
-		expect(() => loadMarketplaceCatalog(root, parseMarketplaceManifest(raw))).toThrow("escapes ability source");
+		const catalog = loadMarketplaceCatalog(root, parseMarketplaceManifest(raw));
+		expect(catalog.abilities.find((item) => item.slug === "guide")?.detail.content).toBeUndefined();
 		rmSync(join(directory, "ability.json"));
 		expect(() => loadMarketplaceCatalog(root, parseMarketplaceManifest(raw))).toThrow();
+	});
+
+	it("keeps a listed ability installable when its detail blocks are invalid", () => {
+		// pump-shape 曾用未知 block 类型 "text"：展示层解析抛错拖垮整源同步，
+		// 目录停在旧缓存，深链跳进来只剩「没有找到这个能力」。
+		const { root, directory, raw, metadata } = fixture();
+		writeFileSync(
+			join(directory, "ability.json"),
+			JSON.stringify({ ...metadata, detail: { format: "blocks", path: "detail.json" } }),
+		);
+		writeFileSync(
+			join(directory, "detail.json"),
+			JSON.stringify({ schemaVersion: 1, blocks: [{ type: "text", title: "Install", body: "…" }] }),
+		);
+		const listed = {
+			type: "skill",
+			slug: "guide",
+			name: "Listed Guide",
+			version: "1.0.0",
+			source: { path: "abilities/guide" },
+		};
+		const catalog = loadMarketplaceCatalog(root, parseMarketplaceManifest({ ...raw, abilities: [listed] }));
+		expect(catalog.abilities.map((item) => item.slug)).toEqual(["guide"]);
+		expect(catalog.listedSlugs.has("guide")).toBe(true);
 	});
 
 	it("derives MCP configuration and parameters from mcp.json, not the bundle", () => {
