@@ -73,9 +73,8 @@ describe("产品首页", () => {
 	it("首屏有可读的产品主张与下载入口", () => {
 		const h1 = home.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
 		const text = (h1?.[1] ?? "").replace(/<[^>]+>/g, "").trim();
-		// h1 是定位句两行：「一个 Key，编码与内容创作 / 全在桌面跑完。」
+		// h1 是定位句：「编码与内容创作全在桌面跑完。」
 		// 品牌名不在标题里重复，框选只框住「编码与内容创作」。
-		expect(text).toContain("一个 Key");
 		expect(text).toContain("编码与内容创作");
 		expect(text).not.toContain("Centfox");
 		expect(text).toContain("全在桌面跑完");

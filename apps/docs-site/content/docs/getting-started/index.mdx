@@ -6,10 +6,10 @@ description: 安装 Centfox 后，点侧边栏 Aicentos 登录，导入 API 密�
 <Takeaways>
   <li>与当前系统匹配的桌面端</li>
   <li>一个 Aicentos 账号</li>
-  <li>导入一个 Key 即可选模型开工</li>
+  <li>导入 Key 即可选模型开工</li>
 </Takeaways>
 
-Centfox 已内置 Aicentos 中转站：安装后不用手动填 Base URL 和密钥，在应用里登录 Aicentos、点一下「导入到 Centfox」，模型就配置好了。一把 Key，跑遍所有大模型。整个过程通常只需一次。
+Centfox 已内置 Aicentos 中转站：安装后不用手动填 Base URL 和密钥，在应用里登录 Aicentos、点一下「导入到 Centfox」，模型就配置好了。主流大模型，一个客户端全接。整个过程通常只需一次。
 
 升级现有安装、更换设备或从源码运行，请先阅读[安装、升级与数据迁移](/getting-started/installation-and-updates/)。
 
@@ -66,19 +66,19 @@ Centfox 已内置 Aicentos 中转站：安装后不用手动填 Base URL 和密�
 
 <Beats>
   <li>**新增不覆盖**：每次导入都新增一条配置，已有配置原样保留。导入多个 Key、或同一 Key 分两次导入不同协议，都互不影响。</li>
-  <li>**没有导入按钮的行**：Key 已禁用、已过期、额度耗尽，或所属分组已被删除时，该行不显示导入按钮。先在 Aicentos 站点处理 Key 状态，或换一个 Key 导入。</li>
+  <li>**没有导入按钮的行**：Key 已禁用、已过期、额度耗尽，或所属分组已被删除时，该行不显示导入按钮。先在 Aicentos 站点处理 Key 状态，或换 Key 导入。</li>
   <li>**双协议自动取舍**：同时勾选两种协议时，只保存能拉到模型的那种；提示里会说明跳过了哪种。</li>
   <li>**密钥安全**：导入过程在应用内完成，Key 不经过剪贴板。不要把密钥写入提示词、项目文件或问题报告。</li>
 </Beats>
 
 ## 其他配置方式
 
-不用 Aicentos 时，也可在 **设置 → 模型配置** 里手动添加其他服务商：选择预设（Claude、OpenAI、DeepSeek、Z.ai (GLM)、Kimi、Grok、Qwen、Gemini 等）填写 API Key 并拉取模型，或用「添加服务商」配置自定义 Base URL。手动配置 Aicentos 时，Claude 格式 Base URL 为 `https://aicentos.com`，OpenAI 格式为 `https://aicentos.com/v1`，同一个 Key 通用。详见[配置模型](/product/models/)。
+不用 Aicentos 时，也可在 **设置 → 模型配置** 里手动添加其他服务商：选择预设（Claude、OpenAI、DeepSeek、Z.ai (GLM)、Kimi、Grok、Qwen、Gemini 等）填写 API Key 并拉取模型，或用「添加服务商」配置自定义 Base URL。手动配置 Aicentos 时，Claude 格式 Base URL 为 `https://aicentos.com`，OpenAI 格式为 `https://aicentos.com/v1`，同一凭证通用。详见[配置模型](/product/models/)。
 
 ## 确认准备完成
 
 <Checklist title="开始第一个任务前">
-  <li>已导入至少一个 Key，新建会话能选到模型，没有凭证或连接错误。</li>
+  <li>已导入 Key，新建会话能选到模型，没有凭证或连接错误。</li>
   <li>常用模型已设为默认模型（可选）。</li>
   <li>需要处理本地文件时，已经创建或打开正确的项目目录。</li>
   <li>已理解新会话的执行模式是「沙盒受限」还是「完全访问」。</li>

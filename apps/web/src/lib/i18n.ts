@@ -19,7 +19,7 @@ const zh = {
 	pairPasteLabel: "配对链接",
 	pairPastePlaceholder: "centfox://pair?v=2&…",
 	pairRelayNote: "桌面需开启「云端访问」（relay）Web 版才能连通；同一邀请只能配一台设备，Web 与手机要分别生成。",
-	pairSlogan: "一把 Key，跑遍所有大模型",
+	pairSlogan: "主流大模型，一个客户端全接",
 	pairHeroLead: "桌面 Centfox 在你的电脑上跑 Agent，浏览器是随身遥控器：看会话、回提问、预览文件、看桌面画面。",
 	pairStep1Title: "桌面生成连接码",
 	pairStep1Body: "在桌面 Centfox「远程配对」里开启云端访问，生成连接码与 6 位密码。",
@@ -234,7 +234,7 @@ const en: Record<MessageKey, string> = {
 	pairPastePlaceholder: "centfox://pair?v=2&…",
 	pairRelayNote:
 		"The desktop must have cloud access (relay) enabled for the web client to reach it. Each invite pairs one device only; generate separate invites for web and phone.",
-	pairSlogan: "One key for every major model",
+	pairSlogan: "Every major model, one desktop client",
 	pairHeroLead:
 		"Desktop Centfox runs the agent on your computer; the browser is your pocket remote — follow sessions, answer questions, preview files, and see the desktop screen.",
 	pairStep1Title: "Generate a code on the desktop",

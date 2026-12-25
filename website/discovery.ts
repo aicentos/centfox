@@ -22,8 +22,8 @@ export const LONG_GUIDES = [
 		slug: "aicentos-one-key",
 		zh: "一把 Aicentos Key 接入所有大模型",
 		en: "One Aicentos key for every major model",
-		zhDescription: "同一把 Key 双协议接入：Claude 格式走 https://aicentos.com，OpenAI 格式走 https://aicentos.com/v1，模型自动拉取。",
-		enDescription: "One key, both protocols: Claude format at https://aicentos.com, OpenAI format at https://aicentos.com/v1, models loaded automatically.",
+		zhDescription: "Aicentos 双协议接入：Claude 格式走 https://aicentos.com，OpenAI 格式走 https://aicentos.com/v1，模型自动拉取。",
+		enDescription: "Both protocols, preconfigured: Claude format at https://aicentos.com, OpenAI format at https://aicentos.com/v1, models loaded automatically.",
 	},
 	{
 		slug: "centfox-web-remote-control",
@@ -110,7 +110,7 @@ const SNAPSHOTS: Record<RoutePath, Snapshot> = {
 	"/": {
 		zh: {
 			paragraphs: [
-				"Centfox 是 Aicentos 的桌面 Agent：一个 Key，编码与内容创作全在桌面跑完。支持 macOS、Windows 和 Linux，客户端免费、免账号、遥测硬关。在客户端里粘贴你的 Aicentos Key 即可开工：双协议预置已经配好，连接后自动拉取可用模型列表，不用手动填端点、协议细节，也不用逐个手填模型名；你也可以继续连接自己的模型与端点。",
+				"Centfox 是 Aicentos 的桌面 Agent：编码与内容创作全在桌面跑完。支持 macOS、Windows 和 Linux，客户端免费、免账号、遥测硬关。在客户端里粘贴你的 Aicentos Key 即可开工：双协议预置已经配好，连接后自动拉取可用模型列表，不用手动填端点、协议细节，也不用逐个手填模型名；你也可以继续连接自己的模型与端点。",
 				"Work 模式处理日常事务：整理会议纪要、分析表格、撰写文档与演示文稿、处理邮件与日程。Coding 模式面向真实项目：读代码、修改文件、运行命令与测试、审阅 Git 差异并提交，还能设计真实的 React 页面。",
 				"工作区保存在本机，PDF、笔记、表格与导出文件可以原样加入知识库，不必先整理好文件夹。用 Skill 保存常用步骤，用插件添加面板和工具，或通过 MCP 连接已有服务；核心插件随应用预装，官方可选插件从 centfox-plugins 按需安装。文件预览统一分发：文档、媒体与数据文件直接在工作台打开，缺渲染器时动态推荐真实上架的预览插件，3D 模型预览就是这样安装的。离开电脑时，还可以在浏览器里打开 Web 版，远程操控桌面上的 Centfox。",
 				"最近几个版本的新特性：会话迁移并行扫描 Claude Code、Codex、Gemini、OpenCode、OpenClaw 并导入继续聊，自有会话可导出 Markdown/JSON 换机；会话可在 Git worktree 里隔离运行，删除留快照可恢复、闲置自动清理；Codemode 把多步工具调用写成沙箱脚本；插件可声明配色主题；自动化有运行前置检查；Goal 目标模式自主推进；更新中心汇总客户端与官方插件更新；首启向导一键导入 Key；视频生成是独立内置插件；Magpie 接入引导在设置里，magpie-centfox 尚未发布到 npm。构建目前未签名。",
@@ -233,7 +233,7 @@ const SNAPSHOTS: Record<RoutePath, Snapshot> = {
 			points: [
 				"客户端免费、免账号、遥测硬关",
 				"模型按量计费，用量与价格以 aicentos.com 控制台为准",
-				"一把 Key 双协议，模型自动拉取",
+				"双协议预置，模型自动拉取",
 				"Key 本机保存、直连服务商、不经手不抽成",
 				"任意服务商与本地模型可接入，不用 Aicentos 也能用",
 				"会话可导入可导出，不锁定",
@@ -248,7 +248,7 @@ const SNAPSHOTS: Record<RoutePath, Snapshot> = {
 			points: [
 				"Free client, no account, telemetry hard-off",
 				"Models billed by usage; prices follow the aicentos.com console",
-				"One key, both protocols, models loaded automatically",
+				"Both protocols, preconfigured, models loaded automatically",
 				"Key stays local, direct to provider, no handling, no cut",
 				"Any provider or local model — Aicentos optional",
 				"Sessions import and export freely, no lock-in",
@@ -259,7 +259,7 @@ const SNAPSHOTS: Record<RoutePath, Snapshot> = {
 		zh: {
 			paragraphs: [
 				"Centfox 桌面客户端支持 macOS、Windows 和 Linux，另有手机端。下载页会根据你的设备推荐安装方式：Mac 可在「其他版本」中选择 Apple Silicon 或 Intel 的 DMG / ZIP，Windows 提供 x64 的 Inno Setup、MSI 与 ZIP，Linux 提供 x64 的 AppImage、DEB 与 RPM。",
-				"安装后填入 Aicentos Key，再选择工作区即可开始。双协议预置已经配好：Claude 格式使用 https://aicentos.com，OpenAI 格式使用 https://aicentos.com/v1，同一把 Key 两种格式都能用，连接后模型自动拉取。",
+				"安装后填入 Aicentos Key，再选择工作区即可开始。双协议预置已经配好：Claude 格式使用 https://aicentos.com，OpenAI 格式使用 https://aicentos.com/v1，两种格式共用同一凭证，连接后模型自动拉取。",
 				"暂时不想安装时，可以直接打开 Web 版在浏览器里配对桌面客户端，远程查看会话、新建任务并跟进进度。安装与更新的细节见使用指南，版本更新记录也会同步发布。",
 			],
 			points: [
@@ -274,7 +274,7 @@ const SNAPSHOTS: Record<RoutePath, Snapshot> = {
 		en: {
 			paragraphs: [
 				"The Centfox desktop client runs on macOS, Windows and Linux, with mobile apps as well. The download page suggests an installer for your device: on Mac, choose Apple Silicon or Intel DMG / ZIP under Other builds; Windows offers x64 Inno Setup, MSI and ZIP; Linux offers x64 AppImage, DEB and RPM.",
-				"After installing, enter your Aicentos key and choose a workspace. Both protocol presets are preconfigured — Claude format at https://aicentos.com and OpenAI format at https://aicentos.com/v1 — so one key works for both, and models load automatically once connected.",
+				"After installing, enter your Aicentos key and choose a workspace. Both protocol presets are preconfigured — Claude format at https://aicentos.com and OpenAI format at https://aicentos.com/v1 — so both formats share the same credential, and models load automatically once connected.",
 				"If you would rather not install yet, open the web app to pair with the desktop client from your browser and remotely check sessions, start tasks and follow progress. See the guide for installation and update details; release notes are published with each version.",
 			],
 			points: [
@@ -323,7 +323,7 @@ const SNAPSHOTS: Record<RoutePath, Snapshot> = {
 		zh: {
 			paragraphs: [
 				"Cursor 这类 IDE 内嵌工具离代码最近，补全、内联改写与 diff 都在编辑器里；Claude Code、Codex 这类终端 CLI 轻、快、可脚本化；Centfox 是桌面 Agent，一个工作台同时管代码项目、文档表格、批量与定时任务，适合「交代一件事、看它做完、审阅结果」的工作方式。",
-				"模型上不被单一厂商绑定：Centfox 预置 Aicentos 双协议，一把 Key，Claude 格式走 https://aicentos.com，OpenAI 格式走 https://aicentos.com/v1，连接后自动拉取模型，Claude、GPT、Gemini、DeepSeek、Grok 等自由切换，也可以连接自己的模型与端点。",
+				"模型上不被单一厂商绑定：Centfox 预置 Aicentos 双协议，Claude 格式走 https://aicentos.com，OpenAI 格式走 https://aicentos.com/v1，连接后自动拉取模型，Claude、GPT、Gemini、DeepSeek、Grok 等自由切换，也可以连接自己的模型与端点。",
 				"代码之外，Work 模式处理会议纪要、表格、文档与演示文稿，统一文件预览直接打开 Office、媒体与数据文件；会话可在 Git worktree 里隔离运行，旧会话能从 Claude Code、Codex、Gemini、OpenCode、OpenClaw 迁移进来，离开电脑时浏览器打开 Web 版远程操控桌面。Centfox 基于开源 Open Astravia（Apache-2.0）二次开发，构建暂未签名。",
 			],
 			points: [
@@ -338,7 +338,7 @@ const SNAPSHOTS: Record<RoutePath, Snapshot> = {
 		en: {
 			paragraphs: [
 				"IDE-embedded tools like Cursor sit closest to the code, with completion, inline edits and diffs in the editor; terminal CLIs like Claude Code and Codex are light, fast and scriptable; Centfox is a desktop agent — one workbench for code projects, documents, spreadsheets, batch and scheduled tasks, built around handing over a task, watching it run, and reviewing the result.",
-				"No single-vendor lock-in: both Aicentos protocol presets ship preconfigured, one key with Claude format at https://aicentos.com and OpenAI format at https://aicentos.com/v1, models loaded automatically — Claude, GPT, Gemini, DeepSeek, Grok and more, or your own models and endpoints.",
+				"No single-vendor lock-in: both Aicentos protocol presets ship preconfigured, with Claude format at https://aicentos.com and OpenAI format at https://aicentos.com/v1, models loaded automatically — Claude, GPT, Gemini, DeepSeek, Grok and more, or your own models and endpoints.",
 				"Beyond code, Work mode handles meeting notes, spreadsheets, documents and decks, unified file preview opens Office, media and data files in place, sessions run isolated in Git worktrees, old sessions migrate in from Claude Code, Codex, Gemini, OpenCode and OpenClaw, and the web app drives the desktop remotely. Centfox is built on the open-source Open Astravia (Apache-2.0); builds are not yet code-signed.",
 			],
 			points: [
@@ -488,7 +488,7 @@ export function renderPage(template: string, path: RoutePath) {
 		'<meta property="og:image:width" content="1200">',
 		'<meta property="og:image:height" content="630">',
 		'<meta property="og:image:type" content="image/png">',
-		'<meta property="og:image:alt" content="Centfox — 一把 Key，跑遍所有大模型">',
+		'<meta property="og:image:alt" content="Centfox — 主流大模型，一个客户端全接">',
 		...Object.entries({ title, description, image }).flatMap(([key, value]) => [
 			'<meta property="og:' + key + '" content="' + value + '">',
 			'<meta name="twitter:' + key + '" content="' + value + '">',
@@ -586,7 +586,7 @@ export function renderVersionPage(
 		'<meta property="og:image:width" content="1200">',
 		'<meta property="og:image:height" content="630">',
 		'<meta property="og:image:type" content="image/png">',
-		'<meta property="og:image:alt" content="Centfox — 一把 Key，跑遍所有大模型">',
+		'<meta property="og:image:alt" content="Centfox — 主流大模型，一个客户端全接">',
 		...Object.entries({ title, description, image }).flatMap(([key, value]) => [
 			'<meta property="og:' + key + '" content="' + value + '">',
 			'<meta name="twitter:' + key + '" content="' + value + '">',

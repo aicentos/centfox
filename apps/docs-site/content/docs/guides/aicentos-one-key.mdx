@@ -1,5 +1,5 @@
 ---
-title: 一把 Key 跑遍所有大模型：Aicentos 接入 Centfox 教程
+title: 主流大模型一个客户端全接：Aicentos 接入 Centfox 教程
 description: Aicentos 接入 Centfox 完整教程：同一把 API Key 覆盖 Claude 与 OpenAI 双协议预置，内嵌一键导入 Key，模型批量测试与启用，快速跑通桌面 Agent 的第一个任务。
 ---
 
@@ -9,9 +9,9 @@ description: Aicentos 接入 Centfox 完整教程：同一把 API Key 覆盖 Cla
   <li>模型批量测试、批量启用，配好就能开跑</li>
 </Takeaways>
 
-用桌面 Agent 时最烦的不是写提示词，而是配模型：每个服务商一个账号、一把 Key、一套 Base URL，填错一个 `/v1` 就报错。Centfox 把这件事收敛成一条路径：准备一把 Aicentos Key，导入，批量测试并启用模型，然后开跑。本文按真实功能走一遍这条路径。
+用桌面 Agent 时最烦的不是写提示词，而是配模型：每个服务商一个账号、一套凭证、一套 Base URL，填错一个 `/v1` 就报错。Centfox 把这件事收敛成一条路径：准备 Aicentos Key，导入，批量测试并启用模型，然后开跑。本文按真实功能走一遍这条路径。
 
-## 双协议预置：一把 Key，两种格式
+## 双协议预置：两种格式
 
 Centfox 的预设服务商里，Aicentos 双预置排在最前，区别只是协议格式，Key 是同一把：
 
@@ -24,7 +24,7 @@ Centfox 的预设服务商里，Aicentos 双预置排在最前，区别只是协
 
 </Plate>
 
-记住一个口径就不会填错：**Claude 格式不带 `/v1`，OpenAI 格式带 `/v1`**。按你要用的模型与工具链选其一即可，两个都添加也没问题——它们共用同一个 Key，模型列表按账号实际可用范围自动拉取，无需手动登记模型 ID。
+记住一个口径就不会填错：**Claude 格式不带 `/v1`，OpenAI 格式带 `/v1`**。按你要用的模型与工具链选其一即可，两个都添加也没问题——它们共用同一凭证，模型列表按账号实际可用范围自动拉取，无需手动登记模型 ID。
 
 ## 导入 Key：内嵌一键导入，或手动粘贴
 
@@ -42,7 +42,7 @@ Centfox 的预设服务商里，Aicentos 双预置排在最前，区别只是协
   <Step>
     ### 或手动添加
 
-    也可以打开**设置 → 模型配置**，在预设服务商中选 **Aicentos Claude** 或 **Aicentos**，粘贴同一把 Key，客户端会自动拉取该账号可用的模型列表。
+    也可以打开**设置 → 模型配置**，在预设服务商中选 **Aicentos Claude** 或 **Aicentos**，粘贴同一凭证，客户端会自动拉取该账号可用的模型列表。
   </Step>
 </Steps>
 
