@@ -1,4 +1,5 @@
 import { RemovedWorktreeSessionStage } from "../domains/conversation/components/RemovedWorktreeSessionStage";
+import { SandboxUnavailableStage } from "../domains/conversation/components/SandboxUnavailableStage";
 import { SwarmStages } from "../domains/swarm/components/SwarmStages";
 import { WorktreeWrapUpStage } from "../domains/conversation/components/WorktreeWrapUpStage";
 import { FilePreviewDialog } from "../domains/file-preview/components/FilePreviewDialog";
@@ -84,6 +85,7 @@ export function RootOverlayViews(): JSX.Element {
 			<PluginGlobalSlotHost />
 			<SpaceEditorDialog />
 			<RemovedWorktreeSessionStage />
+			<SandboxUnavailableStage />
 			<SwarmStages />
 			<WorktreeWrapUpStage />
 			{/* 通知中心

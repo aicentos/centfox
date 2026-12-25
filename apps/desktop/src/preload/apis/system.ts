@@ -195,6 +195,7 @@ export function createSystemApi(
 			get: () => ipc.invoke("centfox:config:get"),
 			set: (config) => ipc.invoke("centfox:config:set", config),
 			checkSandboxDirectory: (path) => ipc.invoke("centfox:config:check-sandbox-directory", path),
+			recheckSandbox: () => ipc.invoke("centfox:config:recheck-sandbox"),
 			onShortcutsChanged: (handler) => onIpcEvent(ipc, "centfox:shortcuts:changed", handler),
 			onProjectsChanged: (handler) => onIpcVoidEvent(ipc, PROJECTS_CHANNELS.CHANGED, handler),
 		},

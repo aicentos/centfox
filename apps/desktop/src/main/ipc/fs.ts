@@ -95,6 +95,7 @@ import {
 	getLinuxSandboxCapability,
 	getSandboxCapability,
 	initializeSandboxCapability,
+	recheckSandboxCapability,
 	type SandboxCapability,
 } from "../sandbox/capability.js";
 import { getDesktopShortcutService } from "../shortcuts/shortcut-service.js";
@@ -174,6 +175,7 @@ const CHANNELS = {
 	CONFIG_GET: "centfox:config:get",
 	CONFIG_SET: "centfox:config:set",
 	CONFIG_CHECK_SANDBOX_DIRECTORY: "centfox:config:check-sandbox-directory",
+	CONFIG_RECHECK_SANDBOX: "centfox:config:recheck-sandbox",
 	MODELS_GET: "centfox:models:get",
 	MODELS_SET: "centfox:models:set",
 	MODELS_GET_DIAGNOSTICS: "centfox:models:get-diagnostics",
@@ -598,6 +600,8 @@ export function registerFsIpc(): () => void {
 		return (await checkSandboxUserDirectory(path)) ?? null;
 	});
 
+	ipcMain.handle(CHANNELS.CONFIG_RECHECK_SANDBOX, () => recheckSandboxCapability());
+
 	ipcMain.handle(CHANNELS.MODELS_GET, async (): Promise<ModelsConfig> => {
 		return models.getRendererConfig();
 	});
@@ -789,6 +793,7 @@ export function registerFsIpc(): () => void {
 		ipcMain.removeHandler(CHANNELS.CONFIG_GET);
 		ipcMain.removeHandler(CHANNELS.CONFIG_SET);
 		ipcMain.removeHandler(CHANNELS.CONFIG_CHECK_SANDBOX_DIRECTORY);
+		ipcMain.removeHandler(CHANNELS.CONFIG_RECHECK_SANDBOX);
 		ipcMain.removeHandler(CHANNELS.MODELS_GET);
 		ipcMain.removeHandler(CHANNELS.MODELS_SET);
 		ipcMain.removeHandler(CHANNELS.MODELS_GET_DIAGNOSTICS);
