@@ -15,6 +15,7 @@ import {
 	parseReleaseNotes,
 	releaseDate,
 	RELEASES_PAGE_URL,
+	versionHasIntelBuild,
 	type ReleaseAsset,
 	type ReleaseInfo,
 } from "../lib/release-info";
@@ -48,11 +49,27 @@ export function buildOthers(
 		{ label: { zh: "Linux x64 · DEB", en: "Linux x64 · DEB" }, file: `centfox_${version}_amd64.deb` },
 		{ label: { zh: "Linux x64 · RPM", en: "Linux x64 · RPM" }, file: `centfox-${version}.x86_64.rpm` },
 	];
-	return items.map((item) => ({
-		...item,
-		href: assetHref(assets, item.file),
-		rec: item.file === recommendedFile,
-	}));
+	// 只列真存在的包：拿到 GitHub 资产清单时以清单为准（缺哪个就不列哪个，
+	// 不拼可能 404 的更新源链接）；清单还没回来时 Intel 按版本界限判断，
+	// v0.1.18 起默认不打 x64，先不挂入口，清单回来再校正。
+	const known = assets.length > 0;
+	return items
+		.filter((item) => {
+			if (known) return assets.some((asset) => asset.name === item.file);
+			const isIntel = item.file === `Centfox-${version}.dmg` || item.file === `Centfox-${version}-mac.zip`;
+			return !isIntel || versionHasIntelBuild(version);
+		})
+		.map((item) => ({
+			...item,
+			href: assetHref(assets, item.file),
+			rec: item.file === recommendedFile,
+		}));
+}
+
+/** 当前版本是否真有 Intel 包：资产清单为准，未知时按版本界限。 */
+export function intelBuildAvailable(version: string, assets: readonly ReleaseAsset[]): boolean {
+	if (assets.length > 0) return assets.some((asset) => asset.name === `Centfox-${version}.dmg`);
+	return versionHasIntelBuild(version);
 }
 
 type UserAgentData = { getHighEntropyValues?: (hints: readonly string[]) => Promise<{ architecture?: string }> };
@@ -62,7 +79,7 @@ function uaData(): UserAgentData | undefined {
 }
 
 /** 按设备给出推荐产物；Chromium 能报真实架构，拿不到时先按 Apple 芯片落地。 */
-function useDownloadTarget(version: string): DownloadTarget {
+function useDownloadTarget(version: string, assets: readonly ReleaseAsset[]): DownloadTarget {
 	const userAgent = navigator.userAgent;
 	const canReadArch = typeof uaData()?.getHighEntropyValues === "function";
 	const [architectureHint, setArchitectureHint] = useState<string | undefined>(undefined);
@@ -83,21 +100,26 @@ function useDownloadTarget(version: string): DownloadTarget {
 
 	return resolveDownloadTarget(
 		{ userAgent, architectureHint },
-		{ version, intelHint: !canReadArch && architectureHint === undefined },
+		{
+			version,
+			intelHint: !canReadArch && architectureHint === undefined,
+			intelAvailable: intelBuildAvailable(version, assets),
+		},
 	);
 }
 
 function Hero({ version, assets }: { version: string; assets: readonly ReleaseAsset[] }) {
 	const { lang } = useLang();
 	const zh = lang === "zh";
-	const target = useDownloadTarget(version);
-	const recommendedFile = target.os === "mobile" ? undefined : target.href.split("/").at(-1);
+	const target = useDownloadTarget(version, assets);
+	// 页内锚点（手机端、无 Intel 包的 Intel 设备）不对应具体产物文件。
+	const anchorTarget = target.href.startsWith("#");
+	const recommendedFile = anchorTarget ? undefined : target.href.split("/").at(-1);
 	const others = buildOthers(version, assets, recommendedFile);
 	const detected = resolveDetectedPlatformLabel(target);
 	const unsignedHint = resolveUnsignedInstallHint(target.os);
-	// 主按钮同样优先 GitHub 资产直链；手机端 href 是页内锚点，不替换。
-	const primaryHref =
-		target.os === "mobile" ? target.href : assetHref(assets, target.href.split("/").at(-1) ?? "");
+	// 主按钮同样优先 GitHub 资产直链；页内锚点不替换。
+	const primaryHref = anchorTarget ? target.href : assetHref(assets, target.href.split("/").at(-1) ?? "");
 	const [othersOpen, setOthersOpen] = useState(false);
 
 	// 下载目标文案随语言切换：lib 里的标签是中文的，英文时在这里覆盖。
@@ -124,7 +146,7 @@ function Hero({ version, assets }: { version: string; assets: readonly ReleaseAs
 				</p>
 
 				<div className="dl-hero__cta reveal">
-					<a className="dl-primary" id="dlPrimary" href={primaryHref} target={target.os === "mobile" ? undefined : "_blank"} rel="noopener noreferrer">
+					<a className="dl-primary" id="dlPrimary" href={primaryHref} target={anchorTarget ? undefined : "_blank"} rel="noopener noreferrer">
 						<Icon.Download size={15} />
 						<span id="dlPrimaryText">{primaryLabel}</span>
 						<span className="dl-primary__switch" aria-hidden="true">
@@ -137,7 +159,12 @@ function Hero({ version, assets }: { version: string; assets: readonly ReleaseAs
 					<p className="dl__version" id="dlPrimaryVersion">
 						{zh ? target.versionLabel : target.os === "mobile"
 							? "iOS 26+ · Android APK"
-							: target.versionLabel.replace("Intel 芯片请选「其他版本」", "For Intel, see Other builds")}
+							: target.versionLabel
+									.replace("Intel 芯片请选「其他版本」", "For Intel, see Other builds")
+									.replace(
+										"本版未提供 Intel 包，可在下方历史版本下载",
+										"No Intel build in this release — see earlier releases below",
+									)}
 					</p>
 					<p className="dl-detected" id="dlDetected">
 						{zh

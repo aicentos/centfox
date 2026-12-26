@@ -60,6 +60,26 @@ describe("resolveDownloadTarget", () => {
 		expect(target.label).toBe("MAC X64 (INTEL)");
 	});
 
+	it("本版没有 Intel 包时，Intel Mac 不拿死链、改去历史版本区", () => {
+		// 回归用例：v0.1.18 起默认不打 x64，Intel 入口指向不存在的 DMG（404）。
+		const target = resolveDownloadTarget(
+			{ userAgent: MAC_UA, architectureHint: "x86" },
+			{ version: VERSION, intelAvailable: false },
+		);
+		expect(target.architecture).toBe("x64");
+		expect(target.href).toBe("#dlHistory");
+		expect(target.versionLabel).toContain("未提供 Intel 包");
+	});
+
+	it("本版没有 Intel 包时，未知架构也不指路「其他版本」", () => {
+		const target = resolveDownloadTarget(
+			{ userAgent: MAC_SAFARI_UA },
+			{ version: VERSION, intelAvailable: false },
+		);
+		expect(target.href).toBe(`${BASE}/Centfox-${VERSION}-arm64.dmg`);
+		expect(target.versionLabel).not.toContain("Intel");
+	});
+
 	it("拿不到架构提示时（Safari）默认 arm64，并在版本标签里指路 Intel 版", () => {
 		const target = resolveDownloadTarget({ userAgent: MAC_SAFARI_UA }, { version: VERSION });
 		expect(target.architecture).toBe("unknown");

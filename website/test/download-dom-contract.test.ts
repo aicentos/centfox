@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 
-import { DOWNLOAD_VERSION } from "../src/pages/download";
+import { buildOthers, DOWNLOAD_VERSION, intelBuildAvailable } from "../src/pages/download";
 import { renderPage } from "./render";
 
 const download = renderPage("download");
@@ -54,6 +54,21 @@ describe("下载入口的 DOM 契约", () => {
 		expect(download).toContain("dl-timeline");
 		expect(download).toContain("这一版更新了什么");
 		expect(download).toContain('href="/download/0.1.5/"');
+	});
+
+	it("其他版本只列真存在的包，无 Intel 包的版本不挂 Intel 入口", () => {
+		// 回归用例：v0.1.22 没有 Intel 产物，「其他版本」却挂着指向 404 的入口。
+		const asset = (name: string) => ({ name, url: `https://example.test/${name}` });
+		const noIntel = buildOthers("0.1.22", [asset("Centfox-0.1.22-arm64.dmg"), asset("Centfox-0.1.22-win-x64.exe")]);
+		expect(noIntel.map((item) => item.file)).toEqual(["Centfox-0.1.22-arm64.dmg", "Centfox-0.1.22-win-x64.exe"]);
+		// 资产清单还没回来时按版本界限：新版不挂 Intel，旧版照常挂。
+		expect(buildOthers("0.1.22", []).map((item) => item.file)).not.toContain("Centfox-0.1.22.dmg");
+		expect(buildOthers("0.1.17", []).map((item) => item.file)).toContain("Centfox-0.1.17.dmg");
+		expect(intelBuildAvailable("0.1.22", [])).toBe(false);
+		expect(intelBuildAvailable("0.1.17", [asset("Centfox-0.1.17.dmg")])).toBe(true);
+		// 首屏渲染（构建时版本、无资产清单）同样不出现 Intel 入口。
+		expect(download).not.toContain(`Centfox-${DOWNLOAD_VERSION}.dmg`);
+		expect(download).not.toContain(`Centfox-${DOWNLOAD_VERSION}-mac.zip`);
 	});
 
 	it("版本号只出现在下载页", () => {

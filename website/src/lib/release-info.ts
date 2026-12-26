@@ -329,12 +329,22 @@ export function parseGitHubReleases(value: unknown): ReleaseInfo[] {
 	});
 }
 
+/**
+ * macOS Intel（x64）包只打到 v0.1.17：发版平台选择默认关 x64 后，
+ * v0.1.18 起 Release 里没有 Intel 产物。按命名约定拼链接的回退路径
+ * 必须据此省略 Intel，否则拼出的是 404 死链；有真实资产清单的页面
+ * （下载页历史区）不受此限，清单里有什么就展示什么。若以后重新
+ * 启用 x64 构建，同步更新这个界限。
+ */
+export function versionHasIntelBuild(version: string): boolean {
+	return compareVersions(version, "0.1.18") < 0;
+}
+
 function fallbackAssets(version: string, baseUrl = `${RELEASES_PAGE_URL}/download/v${version}`): ReleaseAsset[] {
 	const names = [
 		`Centfox-${version}-arm64.dmg`,
 		`Centfox-${version}-arm64-mac.zip`,
-		`Centfox-${version}.dmg`,
-		`Centfox-${version}-mac.zip`,
+		...(versionHasIntelBuild(version) ? [`Centfox-${version}.dmg`, `Centfox-${version}-mac.zip`] : []),
 		`Centfox-${version}-win-x64.exe`,
 		`Centfox-${version}-win-x64.msi`,
 		`Centfox-${version}-win-x64.zip`,

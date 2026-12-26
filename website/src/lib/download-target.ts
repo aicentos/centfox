@@ -3,8 +3,10 @@
  *
  * macOS 的 UA 字符串被浏览器冻结成 `Macintosh; Intel Mac OS X`，Apple Silicon
  * 机器同样如此，所以不能据此判成 x64；可用的真实信号只有 Chromium 的 UA-CH
- * 架构提示。拿不到提示（Safari / Firefox）时按装机量多数派默认 Apple 芯片，
- * 同时把 Intel 版留在「其他版本」里明确标注，并在版本标签上指路。
+ * 架构提示。拿不到提示（Safari / Firefox）时按装机量多数派默认 Apple 芯片。
+ * 当前版本不一定有 Intel 包（v0.1.18 起默认不打 x64），调用方按真实资产
+ * 传入 intelAvailable：没有时不指路「其他版本」，Intel 设备的主按钮改带
+ * 用户去历史版本区，而不是给一条 404 死链。
  */
 
 export const DESKTOP_DOWNLOAD_BASE = "https://dl.centfox.aicentos.com/app";
@@ -24,8 +26,10 @@ export interface DownloadTargetOptions {
 	readonly version: string;
 	/** 版本号只出现在文件名中，所有桌面安装包共用下载目录。 */
 	readonly base?: string;
-	/** 架构未知时是否在版本标签里指路 Intel 版，默认 true。 */
+	/** 架构未知时是否在版本标签里指路 Intel 版，默认 true；无 Intel 包时自动不指路。 */
 	readonly intelHint?: boolean;
+	/** 当前版本是否真有 macOS Intel 包（按 Release 资产核对），默认 true。 */
+	readonly intelAvailable?: boolean;
 }
 
 export interface DownloadTarget {
@@ -112,7 +116,7 @@ export function resolveMacArchitecture(signals: DownloadSignals): DownloadArchit
 
 export function resolveDownloadTarget(
 	signals: DownloadSignals,
-	{ version, base = DESKTOP_DOWNLOAD_BASE, intelHint = true }: DownloadTargetOptions,
+	{ version, base = DESKTOP_DOWNLOAD_BASE, intelHint = true, intelAvailable = true }: DownloadTargetOptions,
 ): DownloadTarget {
 	const os = resolveDownloadOs(signals.userAgent);
 
@@ -149,6 +153,17 @@ export function resolveDownloadTarget(
 
 	const architecture = resolveMacArchitecture(signals);
 	if (architecture === "x64") {
+		if (!intelAvailable) {
+			// 本版没有 Intel 包：arm64 包在 Intel 机器上装不了，不拿它冒充推荐；
+			// 带用户去历史版本区，那里有真打过 Intel 包的旧版。
+			return {
+				os,
+				architecture,
+				href: "#dlHistory",
+				label: "MAC X64 (INTEL)",
+				versionLabel: `v${version} · 本版未提供 Intel 包，可在下方历史版本下载`,
+			};
+		}
 		return {
 			os,
 			architecture,
@@ -164,6 +179,8 @@ export function resolveDownloadTarget(
 		href: `${base}/Centfox-${version}-arm64.dmg`,
 		label: "MAC ARM64 (APPLE SILICON)",
 		versionLabel:
-			architecture === "unknown" && intelHint ? `v${version} · DMG · Intel 芯片请选「其他版本」` : `v${version} · DMG`,
+			architecture === "unknown" && intelHint && intelAvailable
+				? `v${version} · DMG · Intel 芯片请选「其他版本」`
+				: `v${version} · DMG`,
 	};
 }

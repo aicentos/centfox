@@ -61,8 +61,8 @@ const guides: Record<RoutePath, [string, string, string]> = {
 	],
 	"/download": [
 		"getting-started/installation-and-updates/",
-		"下载页根据设备推荐安装方式。Mac 可在「其他版本」中选择 Apple Silicon 或 Intel 安装包。",
-		"The download page suggests an installer. Choose Apple Silicon or Intel under Other builds on Mac.",
+		"下载页根据设备推荐安装方式。Mac 当前版本提供 Apple Silicon 安装包，Intel 机型可在历史版本中下载旧版。",
+		"The download page suggests an installer. Current Mac builds are for Apple Silicon; Intel Macs can use an earlier release from the history.",
 	],
 	"/about": [
 		"reference/security-and-data/",
@@ -258,12 +258,12 @@ const SNAPSHOTS: Record<RoutePath, Snapshot> = {
 	"/download": {
 		zh: {
 			paragraphs: [
-				"Centfox 桌面客户端支持 macOS、Windows 和 Linux，另有手机端。下载页会根据你的设备推荐安装方式：Mac 可在「其他版本」中选择 Apple Silicon 或 Intel 的 DMG / ZIP，Windows 提供 x64 的 Inno Setup、MSI 与 ZIP，Linux 提供 x64 的 AppImage、DEB 与 RPM。",
+				"Centfox 桌面客户端支持 macOS、Windows 和 Linux，另有手机端。下载页会根据你的设备推荐安装方式：Mac 当前版本提供 Apple Silicon 的 DMG / ZIP（Intel 机型可在历史版本中下载旧版），Windows 提供 x64 的 Inno Setup、MSI 与 ZIP，Linux 提供 x64 的 AppImage、DEB 与 RPM。",
 				"安装后填入 Aicentos Key，再选择工作区即可开始。双协议预置已经配好：Claude 格式使用 https://aicentos.com，OpenAI 格式使用 https://aicentos.com/v1，两种格式共用同一凭证，连接后模型自动拉取。",
 				"暂时不想安装时，可以直接打开 Web 版在浏览器里配对桌面客户端，远程查看会话、新建任务并跟进进度。安装与更新的细节见使用指南，版本更新记录也会同步发布。",
 			],
 			points: [
-				"macOS：Apple Silicon 与 Intel，DMG / ZIP",
+				"macOS：Apple Silicon DMG / ZIP（Intel 见历史版本）",
 				"Windows x64：Inno Setup、MSI、ZIP",
 				"Linux x64：AppImage、DEB、RPM",
 				"另有手机端，填入 Aicentos Key 即可使用",
@@ -273,12 +273,12 @@ const SNAPSHOTS: Record<RoutePath, Snapshot> = {
 		},
 		en: {
 			paragraphs: [
-				"The Centfox desktop client runs on macOS, Windows and Linux, with mobile apps as well. The download page suggests an installer for your device: on Mac, choose Apple Silicon or Intel DMG / ZIP under Other builds; Windows offers x64 Inno Setup, MSI and ZIP; Linux offers x64 AppImage, DEB and RPM.",
+				"The Centfox desktop client runs on macOS, Windows and Linux, with mobile apps as well. The download page suggests an installer for your device: on Mac, current builds are Apple Silicon DMG / ZIP (Intel Macs can use an earlier release); Windows offers x64 Inno Setup, MSI and ZIP; Linux offers x64 AppImage, DEB and RPM.",
 				"After installing, enter your Aicentos key and choose a workspace. Both protocol presets are preconfigured — Claude format at https://aicentos.com and OpenAI format at https://aicentos.com/v1 — so both formats share the same credential, and models load automatically once connected.",
 				"If you would rather not install yet, open the web app to pair with the desktop client from your browser and remotely check sessions, start tasks and follow progress. See the guide for installation and update details; release notes are published with each version.",
 			],
 			points: [
-				"macOS: Apple Silicon and Intel, DMG / ZIP",
+				"macOS: Apple Silicon DMG / ZIP (Intel: earlier releases)",
 				"Windows x64: Inno Setup, MSI, ZIP",
 				"Linux x64: AppImage, DEB, RPM",
 				"Mobile apps included; get started with an Aicentos key",

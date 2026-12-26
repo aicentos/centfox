@@ -13,6 +13,8 @@ import {
 	releaseDate,
 	parseLatestManifestVersion,
 	parseReleaseNotes,
+	githubReleaseAssets,
+	versionHasIntelBuild,
 } from "../src/lib/release-info";
 
 describe("parseLatestManifestVersion", () => {
@@ -171,6 +173,22 @@ describe("GitHub Releases 历史", () => {
 			"0.1.0",
 		]);
 		expect(fallback[1].assets[0].url).toContain("/releases/download/v0.1.6/Centfox-0.1.6-arm64.dmg");
+	});
+
+	it("Intel 包只拼到 v0.1.17，v0.1.18 起不拼死链", () => {
+		// 回归用例：v0.1.18 起默认不打 x64，按命名约定拼出的 Intel 链接是 404。
+		expect(versionHasIntelBuild("0.1.17")).toBe(true);
+		expect(versionHasIntelBuild("0.1.18")).toBe(false);
+		expect(versionHasIntelBuild("0.1.22")).toBe(false);
+		const names = (version: string) => githubReleaseAssets(version).map((asset) => asset.name);
+		expect(names("0.1.17")).toContain("Centfox-0.1.17.dmg");
+		expect(names("0.1.17")).toContain("Centfox-0.1.17-mac.zip");
+		expect(names("0.1.22")).not.toContain("Centfox-0.1.22.dmg");
+		expect(names("0.1.22")).not.toContain("Centfox-0.1.22-mac.zip");
+		expect(names("0.1.22")).toHaveLength(8);
+		expect(fallbackReleases("0.1.22")[0].assets.map((asset) => asset.name)).not.toContain(
+			"Centfox-0.1.22.dmg",
+		);
 	});
 
 	it("静态回退每版都带各平台安装包", () => {
