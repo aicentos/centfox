@@ -28,6 +28,7 @@ import {
 } from "../preview-registry";
 import { EditableTextFileView } from "./EditableTextFileView";
 import { PluginFilePreview } from "./PluginFilePreview";
+import { PreviewConsentGate } from "./PreviewConsentGate";
 import { previewFileIdentity, rendererIdOf } from "./preview-host";
 
 export {
@@ -97,6 +98,7 @@ export function PreviewBody({
 
 	if (selected && candidates.length > 1) {
 		return (
+			<PreviewConsentGate item={item}>
 			<PluginI18nBoundary pluginId={selected.pluginId}>
 				<PluginFilePreview
 					key={`${selectionKey}-${refreshNonce}-${rendererIdOf(selected)}`}
@@ -118,6 +120,7 @@ export function PreviewBody({
 					}}
 				/>
 			</PluginI18nBoundary>
+			</PreviewConsentGate>
 		);
 	}
 
@@ -125,12 +128,18 @@ export function PreviewBody({
 		return (
 			<div className="flex min-h-0 flex-1 flex-col">
 				<RecommendedPluginBar recommended={discovery} extension={extension} mime={item.mime} />
-				<ReadonlyPreviewBody item={item} refreshNonce={refreshNonce} />
+				<PreviewConsentGate item={item}>
+					<ReadonlyPreviewBody item={item} refreshNonce={refreshNonce} />
+				</PreviewConsentGate>
 			</div>
 		);
 	}
 
-	return <ReadonlyPreviewBody item={item} refreshNonce={refreshNonce} />;
+	return (
+		<PreviewConsentGate item={item}>
+			<ReadonlyPreviewBody item={item} refreshNonce={refreshNonce} />
+		</PreviewConsentGate>
+	);
 }
 
 type PreviewPluginMatch =

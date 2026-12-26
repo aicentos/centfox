@@ -1,5 +1,5 @@
 import { cn } from "@shared/lib/utils";
-import { pluginFilePreviewsAtom, type RegisteredFilePreview } from "@shared/store/atoms";
+import { pluginFilePreviewsAtom, previewConsentRevisionAtom, type RegisteredFilePreview } from "@shared/store/atoms";
 import type { FilePreviewItem } from "@centfox-org/theme-ui/file-preview";
 import { getExtension } from "@centfox-org/theme-ui/file-preview/types";
 import { useAtomValue } from "jotai";
@@ -44,6 +44,7 @@ export function PreviewThumbnail({
 	const [src, setSrc] = useState<string | null>(null);
 	const [failed, setFailed] = useState(false);
 	const identity = previewFileIdentity(item);
+	const consentRevision = useAtomValue(previewConsentRevisionAtom);
 	const ThumbnailComponent = contribution?.thumbnailComponent;
 
 	useEffect(() => {
@@ -72,7 +73,8 @@ export function PreviewThumbnail({
 		};
 		// identity/size 变化才重新生成；item 对象引用变化不重跑
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [identity, item.size, width, height, contribution, file, ThumbnailComponent]);
+		// consentRevision：用户放行项目外文件后，此前读取失败的缩略图要重读
+	}, [identity, item.size, width, height, contribution, file, ThumbnailComponent, consentRevision]);
 
 	if (ThumbnailComponent) {
 		return (

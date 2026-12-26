@@ -174,6 +174,13 @@
 		"invalidName": "name can only contain lowercase letters, numbers and hyphens (1–64 characters)",
 		"alreadyExists": "A skill named {{name}} already exists"
 	},
+	"previewConsent": {
+		"folderMessage": "Allow previewing files in this folder?",
+		"fileMessage": "Allow previewing this file?",
+		"detail": "{{path}}\n\nIt is not in any of your projects. This only lets Centfox show the contents, not change or delete them, and ends when you quit Centfox.",
+		"allow": "Allow",
+		"cancel": "Cancel"
+	},
 	"imBridge": {
 		"pairingConfirmReply": "Paired. You can now chat with Claw.",
 		"switchFailedWechat": "Failed to switch to WeChat",
