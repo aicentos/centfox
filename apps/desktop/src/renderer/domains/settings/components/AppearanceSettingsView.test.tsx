@@ -78,8 +78,6 @@ function model(
 		labels: {
 			colorThemes: { close: "关闭主题", description: "点一下即可换上", viewMore: "查看更多" },
 			themePairing: { intact: "已跟随主题", changed: "已单独改过", restore: "恢复默认搭配" },
-			githubStarPrompt: "显示 GitHub Star 引导",
-			githubStarPromptHint: "githubStarPromptHint",
 			newSessionDecorHint: "newSessionDecorHint",
 			newSessionDecorTitle: "新会话页装饰",
 			ornamentHint: "ornamentHint",

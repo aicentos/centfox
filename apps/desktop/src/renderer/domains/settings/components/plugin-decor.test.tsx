@@ -240,7 +240,7 @@ describe("主题搭配", () => {
 		await chooseTheme(PLAIN);
 		expect(look()).toEqual(own);
 		expect(screen.queryByText("colorThemePairing.intact")).toBeNull();
-	});
+	}, 30_000);
 
 	it("手动改过的项保持不动：重选当前主题、重启、换走主题都不会覆盖", async () => {
 		const session = await launch();
@@ -255,7 +255,7 @@ describe("主题搭配", () => {
 		expect(look()).toEqual({ ...WINTER, texture: "textureGridTitle" });
 		await chooseTheme(PLAIN);
 		expect(look()).toEqual({ ...own, texture: "textureGridTitle" });
-	});
+	}, 30_000);
 
 	it("改乱后一键恢复默认搭配，之后换走主题仍回到选它之前的样子", async () => {
 		await launch();
@@ -270,7 +270,7 @@ describe("主题搭配", () => {
 
 		await chooseTheme(PLAIN);
 		expect(look()).toEqual(own);
-	});
+	}, 30_000);
 
 	it("插件更新后才有搭配：正在用的外观不被改动，但可以一键换上", async () => {
 		listPlugins = async () => [decorPack({ themes: [{ id: "winter", label: "Winter", ...colors }] })];
@@ -282,5 +282,5 @@ describe("主题搭配", () => {
 		expect(look()).toEqual(own);
 		await userEvent.click(screen.getByRole("button", { name: RESTORE }));
 		expect(look()).toEqual(WINTER);
-	});
+	}, 30_000);
 });

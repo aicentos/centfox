@@ -642,6 +642,8 @@ export function createImpactTestPlan(
 		// 工作区（桌面侧三千多个文件）没有额外信息，只会把选择耗时推高十几秒。
 		const mappedByDeclaration =
 			stillDeclared.length > 0 && stillDeclared.every((dependency) => EXPLICIT_DEPENDENCY_SOURCES.has(dependency));
+		// 依赖已整体删除时同样没有要选的测试（见下方 importers 为空分支），不必先扫整个工作区再扔掉结果。
+		if (stillDeclared.length === 0) continue;
 		const importers = mappedByDeclaration ? [] : dependencyImporterFiles(workspace, impact.dependencies);
 		if (importers.length === 0) {
 			// 依赖被整体删掉时源码里当然没有任何 import——这正是删除该达成的结果，不需要再选测试。

@@ -15,7 +15,7 @@ describe("getPluginPortalTarget", () => {
 		expect(getPluginPortalTarget()).toBe(root);
 	});
 
-	it("falls back to document.body when no plugin root exists", () => {
-		expect(getPluginPortalTarget()).toBe(document.body);
+	it("returns null when no plugin root exists so callers render inline", () => {
+		expect(getPluginPortalTarget()).toBeNull();
 	});
 });
