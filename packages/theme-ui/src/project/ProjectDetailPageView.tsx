@@ -2,6 +2,7 @@ import { Button, cn } from "@centfox-org/ui";
 import { AnimatePresence, motion } from "motion/react";
 import { useState, type JSX, type ReactNode, type RefObject } from "react";
 import { MarkdownPreviewView } from "../activity/MarkdownPreviewView";
+import { settingRowDividerClass } from "../settings/SettingChrome";
 import { ScrollArea } from "../shared/ScrollArea";
 
 
@@ -278,13 +279,16 @@ export function ProjectDetailPageView({
 
 									{showAutomations ? (
 										<>
-									<div className="flex flex-col divide-y divide-border/40 overflow-hidden rounded-xl bg-accent/30">
+									<div className="flex flex-col overflow-hidden rounded-xl bg-accent/30">
 										{automations.map((task) => (
 											<button
 												key={task.id}
 												type="button"
 												onClick={() => onOpenAutomation(task.id)}
-												className="group relative flex w-full items-center justify-between gap-4 px-3.5 py-2.5 text-left transition-colors hover:bg-accent/50 hover:text-foreground outline-none focus-visible:bg-accent/50"
+												className={cn(
+													"group relative flex w-full items-center justify-between gap-4 px-3.5 py-2.5 text-left transition-colors hover:bg-accent/50 hover:text-foreground outline-none focus-visible:bg-accent/50",
+													settingRowDividerClass,
+												)}
 											>
 												<div className="flex min-w-0 flex-1 items-center gap-2.5">
 													{task.running ? (
@@ -316,13 +320,16 @@ export function ProjectDetailPageView({
 										</>
 									) : (
 										<>
-									<div className="flex flex-col divide-y divide-border/40 overflow-hidden rounded-xl bg-accent/30">
+									<div className="flex flex-col overflow-hidden rounded-xl bg-accent/30">
 										{recentSessions.map((session) => (
 											<button
 												key={session.path}
 												type="button"
 												onClick={() => onOpenRecentSession(session.path)}
-												className="group relative flex w-full items-center justify-between gap-4 px-3.5 py-2.5 text-left transition-colors hover:bg-accent/50 hover:text-foreground outline-none focus-visible:bg-accent/50"
+												className={cn(
+													"group relative flex w-full items-center justify-between gap-4 px-3.5 py-2.5 text-left transition-colors hover:bg-accent/50 hover:text-foreground outline-none focus-visible:bg-accent/50",
+													settingRowDividerClass,
+												)}
 											>
 												<div className="flex min-w-0 flex-1 items-center gap-2.5">
 													{session.running ? (
