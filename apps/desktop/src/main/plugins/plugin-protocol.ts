@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { extname } from "node:path";
-import { type CustomScheme, protocol } from "electron";
+import { protocol } from "electron";
 import { resolvePluginFilePath } from "./plugin-catalog.js";
 
 function contentTypeForPath(path: string): string {
@@ -257,51 +257,8 @@ export const cn = ui.cn;
 	}
 	return new Response("Not found", { status: 404 });
 }
-/**
- * registerSchemesAsPrivileged 整个进程只能调用一次，
- * 故此处只导出特权声明，由 main.ts 合并所有自定义 scheme 统一注册。
- */
-// 上游市场插件仍以 astravia-plugin:// / astravia-host 读包内文件与宿主模块
-// （影策读 server/boot.mjs 载荷即走此协议），改名后保留旧 scheme 别名，
-// 否则插件 UI 取不到载荷、服务永远装不上。
-export const PLUGIN_PROTOCOL_PRIVILEGES: CustomScheme[] = [
-	{
-		scheme: "astravia-plugin",
-		privileges: {
-			standard: true,
-			secure: true,
-			supportFetchAPI: true,
-			corsEnabled: true,
-		},
-	},
-	{
-		scheme: "astravia-host",
-		privileges: {
-			standard: true,
-			secure: true,
-			supportFetchAPI: true,
-			corsEnabled: true,
-		},
-	},
-	{
-		scheme: "centfox-plugin",
-		privileges: {
-			standard: true,
-			secure: true,
-			supportFetchAPI: true,
-			corsEnabled: true,
-		},
-	},
-	{
-		scheme: "centfox-host",
-		privileges: {
-			standard: true,
-			secure: true,
-			supportFetchAPI: true,
-			corsEnabled: true,
-		},
-	},
-];
+
+export { PLUGIN_PROTOCOL_PRIVILEGES } from "../protocol-privileges.js";
 
 export function registerPluginProtocols(): void {
 	const pluginFileHandler = async (request: Request) => {

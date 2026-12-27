@@ -1,10 +1,6 @@
-import { extname } from "node:path";
 import type { InstalledPlugin, PluginManifest } from "../../preload/api-types/plugins.js";
-import { CENTFOX_PLUGIN_PACKAGE_EXTENSION } from "./plugin-package.js";
-
-export function isCentfoxPluginPackagePath(filePath: string): boolean {
-	return extname(filePath).toLowerCase() === CENTFOX_PLUGIN_PACKAGE_EXTENSION;
-}
+import { isCentfoxPluginPackagePath } from "../plugin-package-extension.js";
+export { isCentfoxPluginPackagePath };
 
 export function findCentfoxPluginPackagePath(argv: readonly string[]): string | undefined {
 	return argv.find(isCentfoxPluginPackagePath);

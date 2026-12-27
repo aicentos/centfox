@@ -29,7 +29,7 @@ interface PluginPackageLogger {
 	warn(message: string, error?: unknown): void;
 }
 
-export const CENTFOX_PLUGIN_PACKAGE_EXTENSION = ".centfoxpkg";
+export { CENTFOX_PLUGIN_PACKAGE_EXTENSION } from "../plugin-package-extension.js";
 export const CENTFOX_PLUGIN_PACKAGE_MIME_TYPE = "application/vnd.centfox.plugin+zip";
 const MAX_PLUGIN_MANIFEST_BYTES = 1024 * 1024;
 

@@ -3,7 +3,7 @@ import { SerializeAddon } from "@xterm/addon-serialize";
 import { Unicode11Addon } from "@xterm/addon-unicode11";
 import { WebLinksAddon } from "@xterm/addon-web-links";
 import { WebglAddon } from "@xterm/addon-webgl";
-import { type IDisposable, Terminal } from "@xterm/xterm";
+import { Terminal } from "@xterm/xterm";
 import "@xterm/xterm/css/xterm.css";
 import { pathBasename } from "@shared/lib/utils";
 import { fontAtom } from "@shared/store/ui-atoms";
@@ -14,7 +14,7 @@ import type { TerminalEventEnvelope } from "../../../../shared/terminal-ipc";
 import { isWindowResizing, onWindowResizeEnd } from "../../../shared/lib/window-resize";
 import { bottomPanelFocusRequestAtom } from "../registry/instance-atoms";
 import { useBottomPanelInstance } from "../registry/instance-context";
-import { detectWebgl2Support, selectTerminalRenderer } from "./select-terminal-renderer";
+import { detectWebgl2Support, TerminalWebglController } from "./select-terminal-renderer";
 import { claimTerminalLaunch, readTerminalLaunchPayload } from "./terminal-launch";
 import { buildTerminalTheme, createDocumentCssVariableReader } from "./terminal-theme";
 import { applyTerminalFont, terminalFontMetrics } from "./terminal-font";
@@ -61,6 +61,7 @@ export function TerminalSurface(): JSX.Element {
 	/** 由建终端的 effect 填上；折叠期间跳过的尺寸变化靠它在展开后补一次。 */
 	const refitRef = useRef<(() => void) | null>(null);
 	const terminalRef = useRef<Terminal | null>(null);
+	const webglControllerRef = useRef<TerminalWebglController<WebglAddon> | null>(null);
 	const [focusRequest, setFocusRequest] = useAtom(bottomPanelFocusRequestAtom);
 	const font = useAtomValue(fontAtom);
 
@@ -70,8 +71,6 @@ export function TerminalSurface(): JSX.Element {
 
 		let disposed = false;
 		let terminalId: string | null = null;
-		let contextLost = false;
-		let rendererAddon: IDisposable | null = null;
 		const cleanups: Array<() => void> = [];
 
 		const terminal = new Terminal({
@@ -98,23 +97,18 @@ export function TerminalSurface(): JSX.Element {
 			if (terminalRef.current === terminal) terminalRef.current = null;
 		});
 
-		const renderer = selectTerminalRenderer({
+		const webglController = new TerminalWebglController<WebglAddon>({
 			hasWebgl2: detectWebgl2Support(),
 			hardwareAccelerated: true,
-			isActiveLeaf: activeRef.current,
-			contextLost,
+			createAddon: () => new WebglAddon(),
+			loadAddon: (addon) => terminal.loadAddon(addon),
 		});
-		// 非活动格保持 xterm 内置的 DOM 渲染器，不再加载 canvas addon。
-		if (renderer === "webgl") {
-			const webgl = new WebglAddon();
-			rendererAddon = webgl;
-			// 丢上下文不处理的话整个终端永久黑屏：丢掉 addon 后 xterm 会自动退回内置渲染器。
-			webgl.onContextLoss(() => {
-				contextLost = true;
-				webgl.dispose();
-			});
-			terminal.loadAddon(webgl);
-		}
+		webglControllerRef.current = webglController;
+		webglController.sync(activeRef.current);
+		cleanups.push(() => {
+			webglController.dispose();
+			if (webglControllerRef.current === webglController) webglControllerRef.current = null;
+		});
 
 		/** 只有容器有真实尺寸时才 fit：折叠时容器高度是 0，fit 会算出 0 行并抛。 */
 		const fitIfMeasurable = (): { cols: number; rows: number } | null => {
@@ -275,7 +269,7 @@ export function TerminalSurface(): JSX.Element {
 			disposed = true;
 			for (const cleanup of cleanups) cleanup();
 			if (terminalId) void window.centfox.terminal.close(terminalId);
-			teardownTerminal(terminal, rendererAddon);
+			teardownTerminal(terminal, null);
 		};
 	}, [cwd, tabId, t]);
 
@@ -285,8 +279,9 @@ export function TerminalSurface(): JSX.Element {
 		handleRef.current.setMeta({ label: label || t("bottomPanel.terminal.title") });
 	}, [cwd, launchLabel, tabId, t]);
 
-	// 重新成为活动格时补一次 fit：折叠期间容器高度是 0，那段时间的尺寸变化都被跳过了。
+	// 重新成为活动格时补一次 fit，并跟随活动状态挂卸 WebGL 上下文，避免后台终端占用 GPU 显存。
 	useEffect(() => {
+		webglControllerRef.current?.sync(active);
 		if (!active) return;
 		const frame = requestAnimationFrame(() => refitRef.current?.());
 		return () => cancelAnimationFrame(frame);
