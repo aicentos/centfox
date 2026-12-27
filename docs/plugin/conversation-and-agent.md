@@ -524,6 +524,7 @@ const { stdout, exitCode } = await ctx.command.run("git", ["status", "--porcelai
 ```
 
 - 未声明 / 用户关闭 / 无权限：拒绝（关闭时宿主会通知用户）。
+- 代理：`run` 与 `spawn` 启动的本机命令会带上 `HTTP_PROXY` / `HTTPS_PROXY` / `ALL_PROXY` / `NO_PROXY`（含小写），取自 Centfox 的环境或「应用代理」设置，两者都没有时跟随系统代理。在 `env` 里传其中任意一个（大小写均可），该变量就以你的值为准；传空字符串则不使用对应的代理。远程项目的命令不带这些变量。
 - 非零 exit：**resolve** 并带 `exitCode`，不 throw（spawn 失败才 reject）。
 - 粒度 = **可执行文件名**（`git` 的所有子命令共用一条声明）。见 ADR-0032、[manifest commands](./manifest.md#commands)。
 
