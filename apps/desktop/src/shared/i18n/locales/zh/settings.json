@@ -976,7 +976,7 @@
 		"appOp": "Centfox 应用操作",
 		"appOpDesc": "开启后，在新建的对话会话中让 agent 使用 Centfox 应用操作能力。",
 		"inputPrediction": "输入预测",
-		"inputPredictionDesc": "开启后，每轮回答结束会预测你接下来可能输入的内容：第一条以淡色显示在空输入框里，按 Tab 填入，其余以建议气泡显示在上方（每轮多一次轻量模型调用）。批量任务与会话转移不适用。",
+		"inputPredictionDesc": "开启后，每轮回答结束会预测你接下来可能输入的内容：列在输入框上方：点击直接发送，按 Tab 把第一条填入输入框（每轮多一次轻量模型调用）。批量任务与会话转移不适用。",
 		"inputMcpReferences": "在输入框中引用 MCP",
 		"inputMcpReferencesDesc": "开启后，斜杠面板会列出会话能用的全部 MCP 服务；项目里的带「项目」标签，可按名字过滤或点进去指定某个工具。",
 		"sessionAssistance": {
@@ -1314,7 +1314,7 @@
 	"appOp": "Centfox 应用操作",
 	"appOpDesc": "开启后，在新建的对话会话中让 agent 使用 Centfox 应用操作能力。",
 	"inputPrediction": "输入预测",
-	"inputPredictionDesc": "开启后，每轮回答结束会预测你接下来可能输入的内容：第一条以淡色显示在空输入框里，按 Tab 填入，其余以建议气泡显示在上方（每轮多一次轻量模型调用）。批量任务与会话转移不适用。",
+	"inputPredictionDesc": "开启后，每轮回答结束会预测你接下来可能输入的内容：列在输入框上方：点击直接发送，按 Tab 把第一条填入输入框（每轮多一次轻量模型调用）。批量任务与会话转移不适用。",
 	"agentSkill": "适配通用 Agent Skill",
 	"agentSkillDesc": "开启后，自动发现 ~/.agents/skills 与项目 .agents/skills 下符合通用约定的 Agent Skill。",
 	"maxTokens": "最大令牌数",
