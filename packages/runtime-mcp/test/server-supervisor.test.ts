@@ -223,6 +223,75 @@ describe("McpServerSupervisor", () => {
 		]);
 	});
 
+	it("suspends idle stdio servers back to idle and restarts on next call", async () => {
+		vi.useFakeTimers();
+		try {
+			const source = new MutableConfigSource({ docs: stdio("docs"), remote: http("remote") });
+			const cache = createMemoryMcpCatalogCache();
+			cache.write("docs", mcpServerConfigFingerprint(stdio("docs")), {
+				tools: [{ name: "tool-docs", inputSchema: { type: "object" } }],
+				resources: [],
+			});
+			const clients = new FakeClientFactory();
+			const supervisor = new McpServerSupervisor({
+				configSource: source,
+				clientFactory: clients.create,
+				protocolVersion: "test",
+				clientInfo: { name: "runtime-test", version: "1" },
+				catalogCache: cache,
+				stdioIdleTimeoutMs: 1_000,
+			});
+			await supervisor.initialize();
+			const client = supervisor.getServerBinding("docs")?.client;
+			if (!client) throw new Error("Missing lazy client");
+
+			await client.callTool("tool-docs", {});
+			expect(clients.clients.filter((c) => c.name === "docs")).toHaveLength(1);
+			expect(supervisor.getServerBinding("docs")?.view.status).toBe("ready");
+
+			await vi.advanceTimersByTimeAsync(1_000);
+			expect(clients.clients.find((c) => c.name === "docs")?.closed).toBe(true);
+			expect(supervisor.getServerBinding("docs")?.view).toMatchObject({ status: "idle", pid: undefined });
+			expect(supervisor.getServerBinding("remote")?.view.status).toBe("ready");
+
+			await client.callTool("tool-docs", {});
+			expect(clients.clients.filter((c) => c.name === "docs")).toHaveLength(2);
+			expect(supervisor.getServerBinding("docs")?.view.status).toBe("ready");
+			await supervisor.shutdown();
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it("does not suspend a stdio server while a lease is held, and reclaims eager stdio servers on demand", async () => {
+		const source = new MutableConfigSource({ eager: stdio("eager") });
+		const clients = new FakeClientFactory();
+		const supervisor = new McpServerSupervisor({
+			configSource: source,
+			clientFactory: clients.create,
+			protocolVersion: "test",
+			clientInfo: { name: "runtime-test", version: "1" },
+			stdioIdleTimeoutMs: 60_000,
+		});
+		await supervisor.initialize();
+		expect(clients.clients).toHaveLength(1);
+		expect(supervisor.getServerBinding("eager")?.view.status).toBe("ready");
+
+		const lease = supervisor.getServerBinding("eager")?.acquireLease();
+		if (!lease) throw new Error("Missing lease");
+		expect(await supervisor.reclaimIdleStdioServers()).toBe(0);
+		expect(clients.clients[0]?.closed).toBe(false);
+
+		await lease.release();
+		expect(await supervisor.reclaimIdleStdioServers()).toBe(1);
+		expect(clients.clients[0]?.closed).toBe(true);
+		expect(supervisor.getServerBinding("eager")?.view.status).toBe("idle");
+
+		await supervisor.getServerBinding("eager")?.client?.callTool("tool-eager", {});
+		expect(clients.clients).toHaveLength(2);
+		await supervisor.shutdown();
+	});
+
 	it("returns from initialize without waiting for handshakes when backgroundStart is on", async () => {
 		const source = new MutableConfigSource({ slow: stdio("slow") });
 		let releaseHandshake!: () => void;

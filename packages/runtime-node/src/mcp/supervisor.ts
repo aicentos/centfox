@@ -40,6 +40,8 @@ export interface NodeMcpSupervisorOptions {
 	readonly backgroundStart?: boolean;
 	/** 目录缓存：提供时 stdio server 先按上次结果以 idle 发布，首次调用才起进程。传 false 可关掉。 */
 	readonly catalogCache?: McpCatalogCachePort | false;
+	/** stdio server 空闲回收超时；0 或不传表示不回收。 */
+	readonly stdioIdleTimeoutMs?: number;
 }
 
 export interface NodeMcpSupervisorComposition {
@@ -70,6 +72,7 @@ export function createNodeMcpSupervisor(options: NodeMcpSupervisorOptions): Node
 					}),
 		configSource,
 		backgroundStart: options.backgroundStart ?? false,
+		stdioIdleTimeoutMs: options.stdioIdleTimeoutMs,
 		catalogCache:
 			options.catalogCache === false
 				? undefined

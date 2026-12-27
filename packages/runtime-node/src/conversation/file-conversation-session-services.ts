@@ -230,7 +230,21 @@ function extendCachedHistory(
 	return extended;
 }
 
-function writeCachedHistory(path: string, entry: CachedSessionHistory): void {
+interface HistoryCacheLimits {
+	readonly entries: number;
+	readonly bytes: number;
+}
+
+const DEFAULT_HISTORY_CACHE_LIMITS: HistoryCacheLimits = {
+	entries: HISTORY_CACHE_LIMIT,
+	bytes: HISTORY_CACHE_BYTE_BUDGET,
+};
+
+function writeCachedHistory(
+	path: string,
+	entry: CachedSessionHistory,
+	limits: HistoryCacheLimits = DEFAULT_HISTORY_CACHE_LIMITS,
+): void {
 	if (historyCache.has(path)) {
 		historyCacheBytes -= Number(historyCache.get(path)?.size ?? 0n);
 		historyCache.delete(path);
@@ -238,10 +252,7 @@ function writeCachedHistory(path: string, entry: CachedSessionHistory): void {
 	historyCache.set(path, entry);
 	historyCacheBytes += Number(entry.size);
 	// 先按条目数上限，再按字节预算：两次裁剪都只丢最久未用的那一份。
-	while (
-		historyCache.size > HISTORY_CACHE_LIMIT ||
-		(historyCacheBytes > HISTORY_CACHE_BYTE_BUDGET && historyCache.size > 1)
-	) {
+	while (historyCache.size > limits.entries || (historyCacheBytes > limits.bytes && historyCache.size > 1)) {
 		const oldest = historyCache.keys().next();
 		if (oldest.done) break;
 		historyCacheBytes -= Number(historyCache.get(oldest.value)?.size ?? 0n);
@@ -250,37 +261,49 @@ function writeCachedHistory(path: string, entry: CachedSessionHistory): void {
 }
 
 /** 把整份解析结果与当前文件身份一并入缓存。 */
-function cacheProjectedFile(path: string, projected: ProjectedSessionFile): void {
+function cacheProjectedFile(
+	path: string,
+	projected: ProjectedSessionFile,
+	limits: HistoryCacheLimits = DEFAULT_HISTORY_CACHE_LIMITS,
+): void {
 	let stats: { size: bigint; mtimeNs: bigint; ino: bigint };
 	try {
 		stats = statSyncBigInt(path);
 	} catch {
 		return;
 	}
-	writeCachedHistory(path, {
-		history: projected.history,
-		size: stats.size,
-		mtimeNs: stats.mtimeNs,
-		ino: stats.ino,
-		projection: {
-			sessionId: projected.sessionId,
-			document: projected.document,
-			accumulator: projected.accumulator,
-			appliedRecords: projected.appliedRecords,
-			historyProjection: projected.historyProjection,
+	writeCachedHistory(
+		path,
+		{
+			history: projected.history,
+			size: stats.size,
+			mtimeNs: stats.mtimeNs,
+			ino: stats.ino,
+			projection: {
+				sessionId: projected.sessionId,
+				document: projected.document,
+				accumulator: projected.accumulator,
+				appliedRecords: projected.appliedRecords,
+				historyProjection: projected.historyProjection,
+			},
 		},
-	});
+		limits,
+	);
 }
 
 /** 只有历史（解析 worker 的产物）：只能命中「文件未变」，变长时回退整份解析。 */
-function cacheHistoryOnly(path: string, history: readonly HistoryEntry[]): void {
+function cacheHistoryOnly(
+	path: string,
+	history: readonly HistoryEntry[],
+	limits: HistoryCacheLimits = DEFAULT_HISTORY_CACHE_LIMITS,
+): void {
 	let stats: { size: bigint; mtimeNs: bigint; ino: bigint };
 	try {
 		stats = statSyncBigInt(path);
 	} catch {
 		return;
 	}
-	writeCachedHistory(path, { history, size: stats.size, mtimeNs: stats.mtimeNs, ino: stats.ino });
+	writeCachedHistory(path, { history, size: stats.size, mtimeNs: stats.mtimeNs, ino: stats.ino }, limits);
 }
 
 function statSyncBigInt(path: string): { size: bigint; mtimeNs: bigint; ino: bigint } {
@@ -488,6 +511,8 @@ export class FileConversationRuntimeSessionCatalog implements RuntimeSessionCata
 export interface FileConversationRuntimeSessionFileHistoryReaderOptions {
 	/** 缓存几份会话的解析结果；一次性批量读取（如搜索）传 0。 */
 	readonly cacheEntries?: number;
+	/** 按原始 JSONL 字节数约束缓存总大小，避免多份超大会话把主进程堆撑大。 */
+	readonly maxBytes?: number;
 }
 
 /**
@@ -502,9 +527,20 @@ export interface FileConversationRuntimeSessionFileHistoryReaderOptions {
 export class FileConversationRuntimeSessionFileHistoryReader implements RuntimeSessionFileHistoryReader {
 	private readonly reading = new Map<string, Promise<{ history: HistoryEntry[] }>>();
 	private readonly cacheEntries: number;
+	private readonly maxBytes: number;
 
 	constructor(options: FileConversationRuntimeSessionFileHistoryReaderOptions = {}) {
 		this.cacheEntries = options.cacheEntries ?? HISTORY_CACHE_LIMIT;
+		this.maxBytes = options.maxBytes ?? HISTORY_CACHE_BYTE_BUDGET;
+	}
+
+	/** 清空已缓存的解析文档与历史投影，供闲时内存回收调用。 */
+	clear(): void {
+		clearSessionHistoryCache();
+	}
+
+	private cacheLimits(): HistoryCacheLimits {
+		return { entries: this.cacheEntries, bytes: this.maxBytes };
 	}
 
 	async canRead(sessionPath: string): Promise<boolean> {
@@ -545,7 +581,7 @@ export class FileConversationRuntimeSessionFileHistoryReader implements RuntimeS
 			const offThread = await readHistoryOffThread(sessionPath);
 			if (offThread) {
 				// 解析 worker 只回传历史；没有文档投影就不能接着增量，只能当纯历史缓存用。
-				if (this.cacheEntries > 0) cacheHistoryOnly(sessionPath, offThread.history);
+				if (this.cacheEntries > 0) cacheHistoryOnly(sessionPath, offThread.history, this.cacheLimits());
 				return offThread;
 			}
 		}
@@ -553,7 +589,7 @@ export class FileConversationRuntimeSessionFileHistoryReader implements RuntimeS
 		// worker 不可用（被裁剪的发行版、构造失败、超时）：回退到调用线程。
 		// 宁可慢一点，也不能因为线程策略打不开会话。
 		const result = projectFile(sessionPath, await readFile(sessionPath, "utf8"));
-		if (this.cacheEntries > 0) cacheProjectedFile(sessionPath, result);
+		if (this.cacheEntries > 0) cacheProjectedFile(sessionPath, result, this.cacheLimits());
 		return { history: result.history };
 	}
 }

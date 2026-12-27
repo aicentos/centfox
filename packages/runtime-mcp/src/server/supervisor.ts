@@ -39,6 +39,7 @@ interface ManagedMcpServer {
 	activeLeases: number;
 	/** 惰性启动的代理句柄；进程真的起来后由 ensureStarted 填上真实客户端。 */
 	lazyClient?: LazyMcpClient;
+	idleTimer?: ReturnType<typeof setTimeout>;
 	/** 正在进行的惰性启动；并发调用合并到同一个 promise。 */
 	startPromise?: Promise<void>;
 	retired: boolean;
@@ -72,6 +73,11 @@ export interface McpServerSupervisorOptions {
 	 * 进程等到第一次真正调用才起；没有缓存或指纹不符时退回正常启动。
 	 */
 	readonly catalogCache?: McpCatalogCachePort;
+	/**
+	 * stdio server 空闲多久后回收进程回 `idle`（保留工具清单与代号，下次调用透明重启）。
+	 * 0 或不传表示不回收。
+	 */
+	readonly stdioIdleTimeoutMs?: number;
 }
 
 const MCP_CANDIDATE_RETRY_BACKOFF_MS = 30_000;
@@ -95,6 +101,7 @@ export class McpServerSupervisor {
 	private enabled: boolean;
 	private readonly backgroundStart: boolean;
 	private readonly catalogCache: McpCatalogCachePort | undefined;
+	private readonly stdioIdleTimeoutMs: number;
 	private readonly builtinServers = new Map<string, McpServerConfig>();
 	private dynamicServers = new Map<string, McpServerConfig>();
 	private dynamicSignature = "none";
@@ -114,6 +121,7 @@ export class McpServerSupervisor {
 		this.enabled = options.enabled ?? true;
 		this.backgroundStart = options.backgroundStart ?? false;
 		this.catalogCache = options.catalogCache;
+		this.stdioIdleTimeoutMs = options.stdioIdleTimeoutMs ?? 0;
 		this.debug = options.debug ?? false;
 		this.onDiagnostic = options.onDiagnostic;
 		this.interactionHandlers = options.interactionHandlers;
@@ -256,6 +264,15 @@ export class McpServerSupervisor {
 		this.log(`Server ${name} disabled`);
 	}
 
+	/** 立即回收所有空闲 stdio server 回 `idle`，不改变工具清单与代号。返回回收个数。 */
+	async reclaimIdleStdioServers(): Promise<number> {
+		let suspended = 0;
+		for (const server of [...this.servers.values()]) {
+			if (await this.suspendStdioServer(server)) suspended += 1;
+		}
+		return suspended;
+	}
+
 	async shutdown(): Promise<void> {
 		this.log("Shutting down all MCP servers");
 		const generations = [...this.servers.values(), ...this.retiredServers];
@@ -369,20 +386,7 @@ export class McpServerSupervisor {
 		const snapshot = cache.read(name, fingerprint);
 		if (!snapshot || snapshot.tools.length === 0) return false;
 		const server = createManagedServer(name, config, "idle");
-		const lazy = new LazyMcpClient(name, async () => {
-			await this.ensureStarted(server);
-			const client = server.client;
-			// 起不来时 `server.client` 仍然是这个代理自己。把它当成已连上的实例返回，
-			// 代理会在自己的 resolve 里再走一遍 connect，形成无限重试外加重启进程。
-			if (!client || client === server.lazyClient) {
-				throw new Error(
-					server.error
-						? `MCP server ${name} failed to start: ${server.error}`
-						: `MCP server ${name} is not connected`,
-				);
-			}
-			return client;
-		});
+		const lazy = this.makeLazyClient(server);
 		server.client = lazy;
 		server.lazyClient = lazy;
 		server.tools = [...snapshot.tools];
@@ -420,10 +424,16 @@ export class McpServerSupervisor {
 		target.pid = started.pid;
 		target.startedAt = started.startedAt;
 		if (started.client) {
-			target.client = started.client;
-			target.lazyClient?.attach(started.client);
+			// 绑定句柄始终是惰性代理：空闲回收后旧句柄仍能透明重启。
+			if (target.lazyClient) {
+				target.lazyClient.attach(started.client);
+				target.client = target.lazyClient;
+			} else {
+				target.client = started.client;
+			}
 		}
 		this.rememberCatalog(target.name, target.config, target);
+		this.scheduleServerIdleShutdown(target);
 	}
 
 	private rememberCatalog(name: string, config: McpServerConfig, server: ManagedMcpServer): void {
@@ -485,8 +495,17 @@ export class McpServerSupervisor {
 
 			server.status = "ready";
 			server.error = undefined;
-			server.lazyClient?.attach(client);
+			if (server.lazyClient) {
+				server.lazyClient.attach(client);
+				server.client = server.lazyClient;
+			} else if (isStdioServerConfig(config) && this.stdioIdleTimeoutMs > 0) {
+				const lazy = this.makeLazyClient(server);
+				lazy.attach(client);
+				server.lazyClient = lazy;
+				server.client = lazy;
+			}
 			this.rememberCatalog(name, config, server);
+			this.scheduleServerIdleShutdown(server);
 			if (publish && this.servers.get(name) !== server) {
 				await this.retireServer(server);
 				return server;
@@ -590,8 +609,79 @@ export class McpServerSupervisor {
 		this.onDiagnostic?.(message);
 	}
 
+	private makeLazyClient(server: ManagedMcpServer): LazyMcpClient {
+		return new LazyMcpClient(
+			server.name,
+			async () => {
+				const target = this.servers.get(server.name) ?? server;
+				await this.ensureStarted(target);
+				const client = target.lazyClient?.attachedClient();
+				// 起不来时代理里没有真实实例。把它当成已连上的实例返回，
+				// 代理会在自己的 resolve 里再走一遍 connect，形成无限重试外加重启进程。
+				if (!client || client === target.lazyClient) {
+					throw new Error(
+						target.error
+							? `MCP server ${server.name} failed to start: ${target.error}`
+							: `MCP server ${server.name} is not connected`,
+					);
+				}
+				return client;
+			},
+			{ onActivity: () => this.scheduleServerIdleShutdown(this.servers.get(server.name) ?? server) },
+		);
+	}
+
+	private clearServerIdleTimer(server: ManagedMcpServer): void {
+		if (server.idleTimer !== undefined) {
+			clearTimeout(server.idleTimer);
+			server.idleTimer = undefined;
+		}
+	}
+
+	private scheduleServerIdleShutdown(server: ManagedMcpServer): void {
+		this.clearServerIdleTimer(server);
+		if (
+			this.stdioIdleTimeoutMs <= 0 ||
+			server.retired ||
+			server.status !== "ready" ||
+			!server.lazyClient ||
+			server.activeLeases > 0 ||
+			!isStdioServerConfig(server.config)
+		) {
+			return;
+		}
+		server.idleTimer = setTimeout(() => {
+			server.idleTimer = undefined;
+			void this.suspendStdioServer(server);
+		}, this.stdioIdleTimeoutMs);
+		(server.idleTimer as { unref?: () => void }).unref?.();
+	}
+
+	private async suspendStdioServer(server: ManagedMcpServer): Promise<boolean> {
+		this.clearServerIdleTimer(server);
+		if (
+			server.retired ||
+			server.status !== "ready" ||
+			!server.lazyClient ||
+			server.activeLeases > 0 ||
+			!isStdioServerConfig(server.config)
+		) {
+			return false;
+		}
+		const suspended = await server.lazyClient.suspend();
+		if (!suspended) return false;
+		if (!server.retired && server.status === "ready" && !server.lazyClient.isAttached()) {
+			server.status = "idle";
+			server.pid = undefined;
+			server.client = server.lazyClient;
+			this.log(`Server ${server.name} suspended to idle`);
+		}
+		return true;
+	}
+
 	private acquireServerLease(server: ManagedMcpServer): McpServerBindingLease {
 		if (server.retired) throw new Error(`MCP server generation is retired: ${server.name}`);
+		this.clearServerIdleTimer(server);
 		// 惰性 server 的真实进程还没起：先把连接拉起来，让绑定的句柄不是空的。
 		if (server.status === "idle") void this.ensureStarted(server);
 		server.activeLeases += 1;
@@ -606,12 +696,14 @@ export class McpServerSupervisor {
 				if (server.activeLeases === 0) {
 					for (const resolve of server.unusedWaiters.splice(0)) resolve();
 					await this.disposeRetiredServer(server);
+					this.scheduleServerIdleShutdown(server);
 				}
 			},
 		};
 	}
 
 	private async retireServer(server: ManagedMcpServer): Promise<void> {
+		this.clearServerIdleTimer(server);
 		if (!server.retired) {
 			server.retired = true;
 			this.retiredServers.add(server);
