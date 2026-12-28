@@ -11,6 +11,7 @@ import { FirstMessageStep } from "./steps/FirstMessageStep";
 import { ExecutionModeStep } from "./steps/ExecutionModeStep";
 import { LanguageAppearanceStep } from "./steps/LanguageAppearanceStep";
 import { PermissionsStep } from "./steps/PermissionsStep";
+import { SessionGroupingStep } from "./steps/SessionGroupingStep";
 import { WelcomeStep } from "./steps/WelcomeStep";
 
 function StepBody({
@@ -38,6 +39,8 @@ function StepBody({
 			return <FirstMessageStep onComplete={onComplete} />;
 		case "executionMode":
 			return <ExecutionModeStep />;
+		case "sessionGrouping":
+			return <SessionGroupingStep />;
 		case "welcome":
 			return <WelcomeStep />;
 	}

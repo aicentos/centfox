@@ -9,6 +9,7 @@ export type SetupWizardStepId =
 	| "defaultModel"
 	| "firstMessage"
 	| "executionMode"
+	| "sessionGrouping"
 	| "welcome";
 
 export interface GetSetupWizardStepsOptions {
@@ -23,8 +24,8 @@ export interface GetSetupWizardStepsOptions {
  */
 export function getSetupWizardSteps(options?: GetSetupWizardStepsOptions): readonly SetupWizardStepId[] {
 	const base: readonly SetupWizardStepId[] = isMac
-		? ["languageAppearance", "permissions", "executionMode", "login", "aicentos", "defaultModel", "firstMessage"]
-		: ["languageAppearance", "executionMode", "login", "aicentos", "defaultModel", "firstMessage"];
+		? ["languageAppearance", "permissions", "executionMode", "sessionGrouping", "login", "aicentos", "defaultModel", "firstMessage"]
+		: ["languageAppearance", "executionMode", "sessionGrouping", "login", "aicentos", "defaultModel", "firstMessage"];
 	// lite 构建（无云服务）不引导云登录；已登录用户同样跳过。Aicentos 导入步两种构建都在。
 	if (!isCloudBuildEnabled() || options?.isLoggedIn) {
 		return base.filter((step) => step !== "login");

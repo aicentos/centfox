@@ -498,7 +498,7 @@ describe("ProjectsPanel session view settings", () => {
 	it("drops the Chat title and its create buttons when grouped by status, keeping More", async () => {
 		const { store } = renderPanel();
 		await screen.findByRole("button", { name: "Existing conversation" });
-		act(() => store.set(sidebarSessionViewAtom, { grouping: "status" }));
+		act(() => store.set(sidebarSessionGroupingAtom, "status"));
 		expect(await screen.findAllByRole("button", { name: /Loaded project session/ })).toHaveLength(2);
 		for (const name of ["Chat", "New Session", "Add Project"]) {
 			expect(screen.queryByRole("button", { name })).toBeNull();
@@ -534,9 +534,9 @@ describe("ProjectsPanel session view settings", () => {
 		expect(screen.queryByText("My batch project")).toBeNull();
 		expect(screen.queryByRole("button", { name: "Existing conversation" })).toBeNull();
 
-		act(() => store.set(sidebarSessionViewAtom, { grouping: "status" }));
+		act(() => store.set(sidebarSessionGroupingAtom, "status"));
 		expect(screen.getAllByRole("button", { name: /Loaded project session/ })).toHaveLength(1);
-		act(() => store.set(sidebarSessionViewAtom, { grouping: "project" }));
+		act(() => store.set(sidebarSessionGroupingAtom, "project"));
 
 		// 筛选菜单底部的恢复默认也会清掉标签。
 		fireEvent.keyDown(screen.getByRole("button", { name: "View options" }), { key: "Enter" });
@@ -563,7 +563,7 @@ describe("ProjectsPanel session view settings", () => {
 				{ cwd: "/test/normal-project", type: "normal", sessionCount: 1 },
 				{ cwd: remoteCwd, name: "Remote app", type: "normal", sessionCount: 1 },
 			]);
-			store.set(sidebarSessionViewAtom, { grouping: "status" });
+			store.set(sidebarSessionGroupingAtom, "status");
 		});
 		expect(await screen.findAllByRole("button", { name: /Loaded project session/ })).toHaveLength(2);
 		const usesIcon = (name: RegExp, icon: string) =>
@@ -576,11 +576,11 @@ describe("ProjectsPanel session view settings", () => {
 	it("offers tags on a project session", async () => {
 		const { store } = renderPanel();
 		await screen.findByRole("button", { name: "Existing conversation" });
-		act(() => store.set(sidebarSessionViewAtom, { grouping: "status" }));
+		act(() => store.set(sidebarSessionGroupingAtom, "status"));
 		expect(await screen.findAllByRole("button", { name: /Loaded project session/ })).toHaveLength(2);
 		act(() => {
 			store.set(expandedProjectsAtom, new Set(["/test/normal-project"]));
-			store.set(sidebarSessionViewAtom, { grouping: "project" });
+			store.set(sidebarSessionGroupingAtom, "project");
 		});
 		fireEvent.contextMenu(await screen.findByRole("button", { name: /Loaded project session/ }));
 		expect(await screen.findByRole("menuitem", { name: "Tags" })).toBeDefined();
@@ -731,7 +731,7 @@ describe("ProjectsPanel section visibility and order", () => {
 		]);
 
 		// 按状态分组沿用同一份选择；再取消「对话」，列表里只剩勾选的项目。
-		act(() => store.set(sidebarSessionViewAtom, { grouping: "status" }));
+		act(() => store.set(sidebarSessionGroupingAtom, "status"));
 		expect((await screen.findByText("Loaded project session")).closest("button")?.textContent).toContain("normal-project");
 		expect(screen.queryByRole("menuitemcheckbox", { name: "My batch project" })).toBeNull();
 		fireEvent.click(option("Chats"));
@@ -750,7 +750,7 @@ describe("ProjectsPanel section visibility and order", () => {
 			store.set(archivedSessionPathsAtom, new Map([["/test/normal-project/session.jsonl", 1]]));
 			// 按项目分组时的展示设置不影响这里。
 			store.set(sidebarSectionLayoutAtom, { ...DEFAULT_SIDEBAR_SECTION_LAYOUT, hidden: ["projects"] });
-			store.set(sidebarSessionViewAtom, { grouping: "status" });
+			store.set(sidebarSessionGroupingAtom, "status");
 		});
 		expect(await screen.findAllByRole("button", { name: /Loaded project session/ })).toHaveLength(1);
 		const blocks = () => sectionTitles(container).filter((title) => /Claw|Archived/.test(title ?? ""));
