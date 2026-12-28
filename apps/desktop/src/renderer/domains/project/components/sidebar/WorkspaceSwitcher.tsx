@@ -82,7 +82,7 @@ export function WorkspaceSwitcher(): JSX.Element {
 						title={othersLabel ? `${current.name}\n${t("spaces.otherActivity", { status: othersLabel })}` : current.name}
 						trailing={
 							<span className="relative flex shrink-0 items-center justify-center">
-								<ChevronsUpDownIcon className="size-3 text-primary" />
+								<ChevronsUpDownIcon className="size-3" />
 								<StatusBadge status={othersStatus} />
 							</span>
 						}
