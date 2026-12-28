@@ -22,6 +22,7 @@ import {
 } from "./plugin-catalog.js";
 import { pluginCliProviderService } from "./plugin-cli-provider-service.js";
 import { stopPluginDevWatch } from "./plugin-dev-watch.js";
+import { clearPluginHostData } from "./plugin-host-data.js";
 import { type PluginLifecycleDependencies, PluginLifecycleService } from "./plugin-lifecycle-service.js";
 import { refreshAgentPlugins } from "./plugin-runtime-service.js";
 import { PluginServiceMcpEnsurer } from "./plugin-service-mcp-ensure.js";
@@ -68,7 +69,10 @@ const dependencies: PluginLifecycleDependencies = {
 	installFromArchive: installPluginFromArchive,
 	installFromUrl: installPluginFromUrl,
 	installFromPath: installPluginFromPath,
-	uninstall: uninstallPlugin,
+	uninstall: (id) => {
+		uninstallPlugin(id);
+		clearPluginHostData(id);
+	},
 	setEnabled: setPluginEnabled,
 	grantPermissions: grantPluginPermissions,
 	revokePermissions: revokePluginPermissions,

@@ -132,6 +132,7 @@
 		"saveFile": "保存文件",
 		"exportHtml": "导出会话 HTML"
 	},
+<<<<<<< HEAD
 	"knowledgeBase": {
 		"invalidName": "非法名称: {{name}}",
 		"invalidPath": "非法路径: {{path}}",
@@ -164,6 +165,17 @@
 		"missingDescription": "SKILL.md frontmatter 缺少 description 字段",
 		"invalidName": "name 仅允许小写字母、数字、连字符（1–64 字符）",
 		"alreadyExists": "已存在同名技能：{{name}}"
+=======
+	"pluginFileGrant": {
+		"directory": {
+			"read": "选择「{{plugin}}」可以读取的文件夹",
+			"write": "选择「{{plugin}}」可以读取和修改的文件夹"
+		},
+		"file": {
+			"read": "选择「{{plugin}}」可以读取的文件",
+			"write": "选择「{{plugin}}」可以读取和修改的文件"
+		}
+>>>>>>> 467816e0a2 (feat(plugin-sdk): 插件可以请用户选择目录或文件并只授权给自己)
 	},
 	"previewConsent": {
 		"folderMessage": "允许预览这个文件夹里的文件？",

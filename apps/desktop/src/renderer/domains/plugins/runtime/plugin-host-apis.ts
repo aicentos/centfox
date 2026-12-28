@@ -113,7 +113,11 @@ export function createConversationApi(plugin: InstalledPlugin, disposers: Array<
 	};
 }
 
-export function createFsApi(plugin: InstalledPlugin, capabilitySessionId: string): PluginFsApi {
+export function createFsApi(
+	plugin: InstalledPlugin,
+	capabilitySessionId: string,
+	disposers: Array<() => void>,
+): PluginFsApi {
 	const permissions = createPermissionApi(plugin);
 	const filesystem = window.centfox.plugins.internalCapabilities.filesystem;
 	return {
@@ -160,6 +164,32 @@ export function createFsApi(plugin: InstalledPlugin, capabilitySessionId: string
 		saveAs: (defaultFileName, content, encoding, options) => {
 			permissions.require("fs.write");
 			return window.centfox.dialog.saveData(defaultFileName, content, encoding, options);
+		},
+		pickDirectory: async (options) => {
+			permissions.require("fs.read");
+			if (options?.access === "write") permissions.require("fs.write");
+			return window.vetta.pluginHost.pickDirectory(capabilitySessionId, options);
+		},
+		pickFile: async (options) => {
+			permissions.require("fs.read");
+			if (options?.access === "write") permissions.require("fs.write");
+			return window.vetta.pluginHost.pickFile(capabilitySessionId, options);
+		},
+		listGrants: async () => {
+			permissions.require("fs.read");
+			return window.vetta.pluginHost.listFileGrants(capabilitySessionId);
+		},
+		releaseGrant: async (grantId) => {
+			permissions.require("fs.read");
+			await window.vetta.pluginHost.releaseFileGrant(capabilitySessionId, grantId);
+		},
+		onDidChangeGrants: (listener) => {
+			permissions.require("fs.read");
+			const dispose = window.vetta.pluginHost.onFileGrantsChanged((event) => {
+				if (event.pluginId === plugin.id) listener();
+			});
+			disposers.push(dispose);
+			return { dispose };
 		},
 		watchDirectory: (dirPath, listener) => {
 			permissions.require("fs.read");
