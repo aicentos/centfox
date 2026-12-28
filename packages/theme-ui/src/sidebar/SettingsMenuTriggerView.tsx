@@ -1,7 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef, type JSX } from "react";
 import { ButtonGroup, ButtonGroupItem } from "@centfox-org/ui/button-group";
 import { cn } from "@centfox-org/ui/utils";
-import { chromeButtonGroupVariant } from "../shared/platform";
 
 export interface SettingsMenuTriggerViewProps extends ComponentPropsWithoutRef<"button"> {
 	/** Claw 在线状态徽章，仅在线时展示。 */
@@ -27,13 +26,13 @@ export const SettingsMenuTriggerView = forwardRef<HTMLButtonElement, SettingsMen
 		const label = clawOnline && clawTitle ? `${settingsFallbackLabel} · ${clawTitle}` : settingsFallbackLabel;
 
 		return (
-			<ButtonGroup blur={false} variant={chromeButtonGroupVariant()} className="no-drag shrink-0">
+			<ButtonGroup size="sm" variant="ghost" className="no-drag shrink-0">
 				<ButtonGroupItem
 					ref={ref}
 					active={Boolean(active)}
 					aria-label={label}
 					title={label}
-					icon={<span aria-hidden="true" className="icon-[solar--settings-minimalistic-linear] size-4 shrink-0" />}
+					icon={<span aria-hidden="true" className="icon-[solar--settings-minimalistic-linear] size-3.5 shrink-0" />}
 					label={iconOnly ? undefined : settingsFallbackLabel}
 					badge={
 						clawOnline ? (

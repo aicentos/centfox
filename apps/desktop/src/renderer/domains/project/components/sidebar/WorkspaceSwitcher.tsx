@@ -6,7 +6,7 @@ import { Button } from "@centfox-org/ui";
 import { ButtonGroup, ButtonGroupItem } from "@centfox-org/ui/button-group";
 import { Popover, PopoverBubbleContent, PopoverTrigger } from "@centfox-org/ui/popover";
 import { cn } from "@centfox-org/ui/utils";
-import { chromeButtonGroupVariant, Kbd } from "@centfox-org/theme-ui/shared";
+import { Kbd } from "@centfox-org/theme-ui/shared";
 import { RunningPulseDot } from "@centfox-org/theme-ui/sidebar/RunningPulseDot";
 import { WaitingPulseBadge } from "@centfox-org/theme-ui/sidebar/WaitingPulseBadge";
 import { useShortcutBindings } from "@shared/hooks/useShortcuts";
@@ -23,6 +23,11 @@ interface SpaceListItem {
 	id: string;
 	name: string;
 	icon: SpaceIcon;
+}
+
+export function SpaceGlyph({ icon, className }: { icon: SpaceIcon; className?: string }): JSX.Element {
+	return icon.kind === "emoji" ? <span aria-hidden="true">{icon.value}</span> :
+		<span aria-hidden="true" className={cn(SPACE_ICONS[icon.value], "size-4 shrink-0", className)} />;
 }
 
 type SpaceStatus = "waiting" | "running" | "idle";
@@ -61,35 +66,30 @@ export function statusLabel(
 }
 
 /** 空间图标 + 右上角状态角标：问号优先，其次运行点；两者都用与项目行相同的呼吸样式。 */
-function SpaceGlyphWithStatus({ spaceId, icon }: { spaceId: string; icon: SpaceIcon }): JSX.Element {
+function SpaceGlyphWithStatus({
+	spaceId,
+	icon,
+	className,
+}: { spaceId: string; icon: SpaceIcon; className?: string }): JSX.Element {
 	const totals = useAtomValue(spaceActivityAtom).get(spaceId);
 	const status = statusOf(totals);
-	if (status === "idle") return <SpaceGlyph icon={icon} />;
+	if (status === "idle") return <SpaceGlyph icon={icon} className={className} />;
 	return (
 		<span className="relative flex items-center justify-center">
-			<SpaceGlyph icon={icon} />
+			<SpaceGlyph icon={icon} className={className} />
 			{status === "waiting" ? <WaitingPulseBadge /> : <RunningPulseDot />}
 		</span>
-	);
-}
-
-/** 图标本体：solar 图标类名，或一个 emoji 字符。 */
-export function SpaceGlyph({ icon }: { icon: SpaceIcon }): JSX.Element {
-	return icon.kind === "emoji" ? (
-		<span aria-hidden="true">{icon.value}</span>
-	) : (
-		<span aria-hidden="true" className={cn(SPACE_ICONS[icon.value], "size-4 shrink-0")} />
 	);
 }
 
 /** 「更多」按钮：被收纳的空间里有人在等 / 在跑时同样点灯。 */
 function MoreDots({ hiddenStatus }: { hiddenStatus: SpaceStatus }): JSX.Element {
 	if (hiddenStatus === "idle") {
-		return <span aria-hidden="true" className="icon-[solar--menu-dots-linear] size-4" />;
+		return <span aria-hidden="true" className="icon-[solar--menu-dots-bold] size-3.5" />;
 	}
 	return (
 		<span className="relative flex items-center justify-center">
-			<span aria-hidden="true" className="icon-[solar--menu-dots-linear] size-4" />
+			<span aria-hidden="true" className="icon-[solar--menu-dots-bold] size-3.5" />
 			{hiddenStatus === "waiting" ? <WaitingPulseBadge /> : <RunningPulseDot />}
 		</span>
 	);
@@ -120,9 +120,9 @@ export function WorkspaceSwitcher(): JSX.Element {
 
 	useEffect(() => {
 		if (!row.current || typeof ResizeObserver === "undefined") return;
-		// 每格 32px，按钮组左右各 2px 内边距。
+		// 每格 28px，按钮组左右各 2px 内边距。
 		const observer = new ResizeObserver(([entry]) =>
-			setSlots(Math.max(2, Math.floor(((entry?.contentRect.width ?? 0) - 4) / 32))),
+			setSlots(Math.max(2, Math.floor(((entry?.contentRect.width ?? 0) - 4) / 28))),
 		);
 		observer.observe(row.current);
 		return () => observer.disconnect();
@@ -160,7 +160,7 @@ export function WorkspaceSwitcher(): JSX.Element {
 
 	return (
 		<div ref={row} className="flex min-w-0 flex-1 items-center" data-workspace-switcher>
-			<ButtonGroup blur={false} variant={chromeButtonGroupVariant()} aria-label={t("spaces.settingsTitle")}>
+			<ButtonGroup size="sm" variant="ghost" aria-label={t("spaces.settingsTitle")}>
 				{visible.map((space) => (
 					<ButtonGroupItem
 						key={space.id}
@@ -169,7 +169,7 @@ export function WorkspaceSwitcher(): JSX.Element {
 						aria-label={titledSpaceName(space.name, space.id)}
 						title={titledSpaceName(space.name, space.id)}
 						data-workspace-id={space.id}
-						icon={<SpaceGlyphWithStatus spaceId={space.id} icon={space.icon} />}
+						icon={<SpaceGlyphWithStatus spaceId={space.id} icon={space.icon} className="size-3.5" />}
 						draggable={space.id !== MAIN_SPACE}
 						onDragStart={(event) => event.dataTransfer.setData(DRAG_TYPE, space.id)}
 						onDragOver={(event) => event.preventDefault()}
@@ -238,7 +238,7 @@ export function WorkspaceSwitcher(): JSX.Element {
 					<ButtonGroupItem
 						aria-label={t("spaces.new")}
 						title={t("spaces.new")}
-						icon={<span aria-hidden="true" className="icon-[solar--add-linear] size-4" />}
+						icon={<span aria-hidden="true" className="icon-[solar--add-linear] size-3.5" />}
 						onClick={createSpace}
 					/>
 				)}
