@@ -177,13 +177,9 @@ describe("worktrees of a project", () => {
 });
 
 describe("removing a worktree", () => {
-<<<<<<< HEAD
-	it("deletes a branch Centfox made when nothing was committed on it", async () => {
-		const created = await createProjectWorktree({ projectCwd: repo, branch: "centfox/empty1" });
-=======
 	it("knows a worktree by a path in another letter case, where the file system does", async ({ skip }) => {
-		const created = await createProjectWorktree({ projectCwd: repo, branch: "vetta/case" });
-		const otherCase = join(repo.toUpperCase(), ".vetta", "worktrees", "vetta-case");
+		const created = await createProjectWorktree({ projectCwd: repo, branch: "centfox/case" });
+		const otherCase = join(repo.toUpperCase(), ".centfox", "worktrees", "centfox-case");
 		if (!existsSync(otherCase)) skip();
 
 		await removeWorktree(otherCase, true);
@@ -191,9 +187,8 @@ describe("removing a worktree", () => {
 		expect(existsSync(created.worktreePath)).toBe(false);
 	});
 
-	it("deletes a branch Vetta made when nothing was committed on it", async () => {
-		const created = await createProjectWorktree({ projectCwd: repo, branch: "vetta/empty1" });
->>>>>>> 683d6ef870 (fix(desktop): Windows 短路径或大小写不同的路径也能认出 worktree)
+	it("deletes a branch Centfox made when nothing was committed on it", async () => {
+		const created = await createProjectWorktree({ projectCwd: repo, branch: "centfox/empty1" });
 		await resolveWorktreeSessionCwd(repo, created.worktreePath);
 
 		expect(await removeWorktree(created.worktreePath, false)).toEqual({ branchDeleted: true, snapshot: false });
@@ -501,6 +496,35 @@ describe("applying a worktree to the project directory", () => {
 		expect(result.applied).toEqual(["app.ts"]);
 		expect(result.conflicts).toEqual([]);
 		expect(read(join(repo, "app.ts"))).toBe("ONE\r\ntwo\r\nthree\r\nfour\r\nFIVE\r\n");
+
+	describe("with core.autocrlf, where a checkout writes CRLF but the project's files were saved with LF", () => {
+		let wt: string;
+		beforeEach(async () => {
+			git(repo, "config", "core.autocrlf", "true");
+			wt = (await createProjectWorktree({ projectCwd: repo, branch: "centfox/crlf" })).worktreePath;
+			expect(read(join(wt, "app.ts"))).toBe("one\r\ntwo\r\nthree\r\nfour\r\nfive\r\n");
+		});
+
+		it("carries edits and deletions over instead of taking the project's files as edited", async () => {
+			write(join(wt, "app.ts"), "one\ntwo\nthree\nfour\nFIVE\n");
+			rmSync(join(wt, "apps", "web", "index.ts"));
+
+			const result = await applyWorktreeToProject(wt);
+
+			expect(result).toMatchObject({ applied: ["app.ts", "apps/web/index.ts"], conflicts: [], unmerged: [] });
+			expect(read(join(repo, "app.ts"))).toBe("one\ntwo\nthree\nfour\nFIVE\n");
+			expect(existsSync(join(repo, "apps", "web", "index.ts"))).toBe(false);
+		});
+
+		it("merges edits in different places and keeps the project file's line endings", async () => {
+			write(join(wt, "app.ts"), "one\r\ntwo\r\nthree\r\nfour\r\nFIVE\r\n");
+			write(join(repo, "app.ts"), "ONE\ntwo\nthree\nfour\nfive\n");
+
+			const result = await applyWorktreeToProject(wt);
+
+			expect(result).toMatchObject({ applied: ["app.ts"], conflicts: [], unmerged: [] });
+			expect(read(join(repo, "app.ts"))).toBe("ONE\ntwo\nthree\nfour\nFIVE\n");
+		});
 	});
 
 	it("leaves a binary file both sides changed as the project has it", async () => {
