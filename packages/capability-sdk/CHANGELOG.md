@@ -6,6 +6,10 @@ All notable changes to `@centfox-org/capability-sdk` are documented in this file
 
 ### Added
 
+- Navigation domain: `HostedRouteRef.params` carries up to 32 string parameters to a hosted page, so a plugin can open its view on a specific item instead of the start page. Additive on version 1.
+
+### Added
+
 - Skill domain: `SkillInfo.swarm` (`{ color: 0-15 }`) marks swarm skills, which only the user can invoke explicitly; `skill.swarm.read` / `create` / `update` / `delete` let official plugins manage the user's swarm skills. The host validates frontmatter, always writes `disable-model-invocation: true` and a palette color, refuses to overwrite an existing skill, and treats built-in skills as read-only. Additive on version 1.
 
 ## [0.2.2] — 2026-12-16

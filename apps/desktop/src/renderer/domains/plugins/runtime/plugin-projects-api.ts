@@ -3,8 +3,8 @@ import { i18n } from "@shared/i18n";
 import { isSubPath, pathBasename } from "@shared/lib/utils";
 import { conversationBucketCwd, defaultConversationCwdAtom } from "@shared/store/atoms";
 import { MAIN_SPACE, type SpaceState, spaceOf, spacesAtom } from "@shared/store/spaces";
-import { isSshProjectUri } from "@vetta/ssh-transport/project-uri";
-import type { Disposable, PluginProject, PluginProjectsApi, PluginSpace, PluginSpacesApi } from "@vetta-org/plugin-sdk";
+import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
+import type { Disposable, PluginProject, PluginProjectsApi, PluginSpace, PluginSpacesApi } from "@centfox-org/plugin-sdk";
 import { getDefaultStore } from "jotai";
 import { createPluginPermissionApi } from "./plugin-permissions";
 import { logPluginRuntimeError } from "./plugin-runtime-log";
@@ -22,7 +22,7 @@ function selectedSpace(state: SpaceState): PluginSpace {
 }
 
 async function readProjects(): Promise<PluginProject[]> {
-	const snapshot = await window.vetta.project.list();
+	const snapshot = await window.centfox.project.list();
 	const store = getDefaultStore();
 	const spaces = store.get(spacesAtom);
 	const defaultCwd = store.get(defaultConversationCwdAtom);
@@ -57,7 +57,7 @@ async function resolveProject(cwd: string): Promise<PluginProject | null> {
 	// 旧版 worktree 建在项目目录之外，先看会话列表记下的归属，再按路径包含关系找。
 	const direct = innermostProject(projects, conversationBucketCwd(cwd, defaultCwd), defaultCwd);
 	if (direct || isSshProjectUri(cwd) || (defaultCwd && isSubPath(cwd, defaultCwd))) return direct;
-	const worktree = await window.vetta.worktrees.describeSession(cwd).catch(() => null);
+	const worktree = await window.centfox.worktrees.describeSession(cwd).catch(() => null);
 	return worktree ? innermostProject(projects, worktree.projectCwd, defaultCwd) : null;
 }
 
@@ -88,7 +88,7 @@ export function createPluginProjectsApi(plugin: InstalledPlugin, disposers: Arra
 				memberships = next;
 				invokeListener(plugin, "projects", listener);
 			});
-			const stopProjects = window.vetta.config.onProjectsChanged(() => invokeListener(plugin, "projects", listener));
+			const stopProjects = window.centfox.config.onProjectsChanged(() => invokeListener(plugin, "projects", listener));
 			return trackedDisposable(disposers, () => {
 				stopSpaces();
 				stopProjects();
