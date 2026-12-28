@@ -120,9 +120,9 @@ export function WorkspaceSwitcher(): JSX.Element {
 
 	useEffect(() => {
 		if (!row.current || typeof ResizeObserver === "undefined") return;
-		// 每格 28px，按钮组左右各 2px 内边距。
+		// n 格占 24n + 间距 4(n - 1) + 按钮组内边距 4 = 28n。
 		const observer = new ResizeObserver(([entry]) =>
-			setSlots(Math.max(2, Math.floor(((entry?.contentRect.width ?? 0) - 4) / 28))),
+			setSlots(Math.max(2, Math.floor((entry?.contentRect.width ?? 0) / 28))),
 		);
 		observer.observe(row.current);
 		return () => observer.disconnect();
@@ -160,7 +160,7 @@ export function WorkspaceSwitcher(): JSX.Element {
 
 	return (
 		<div ref={row} className="flex min-w-0 flex-1 items-center justify-center" data-workspace-switcher>
-			<ButtonGroup size="sm" variant="ghost" aria-label={t("spaces.settingsTitle")}>
+			<ButtonGroup size="sm" variant="ghost" className="gap-1" aria-label={t("spaces.settingsTitle")}>
 				{visible.map((space) => (
 					<ButtonGroupItem
 						key={space.id}
