@@ -4,6 +4,10 @@ All notable changes to `@centfox-org/theme-ui` are documented in this file.
 
 ## [Unreleased]
 
+- 侧边栏分段可排序：`ProjectsPanelView` 用 `sections` 取代 `projectsSection`、`defaultSection`、`archivedSection`、`showProjectsRegion`、`showDefaultRegion`。
+- 「对话」分段可折叠：`DefaultConversationSectionView` 新增 `open`、`onOpenChange`、`count`、`labels.title`，移除 `filterSelect`、`headerActions`、`showNewSession`。移除 `SidebarFilterSelectView`，标签筛选改用 `ContextMenuNodes` 加 `ActiveTagChip`。
+- 标签管理改用 Splash 面板：`ConversationTagEditorDialogView` 更名为 `ConversationTagEditorSplashView`，新增必填的 `open`；`labels` 移除 `cancel`、`done`，新增 `back`、`hintBack`、`hintClose`。
+- 新增 `StatusConversationSectionView`、`SortableMenuItems` 与菜单节点类型 `sortable`；`SessionRowView` 新增 `tagColors`。
 - 侧边栏「更多」改用通用 `DropdownMenu`：入口的角色由 `button` 变为 `menuitem`，菜单在按下时打开，可用 Alt+↑ / Alt+↓ 调整顺序或跨区移动。`SidebarNavMorePanel` 须放在 `DropdownMenuContent` 里，新增必填的 `onMove` 与可选文案 `labels.reorderHint`。
 - `MotionSelect` 弹出的面板改用 `DropdownMenu` 的 `glass` 外观，支持方向键与首字母选择；选项的角色由 `button` 变为 `menuitemradio`，菜单在按下时打开。属性不变。
 - 项目详情页的按钮组移到页头：新增 `ProjectDetailHeaderActions`，由宿主放进页头右侧插槽；`ProjectDetailPageView` 相应移除 `activityOpen`、`exportable`、`onExport`、`onNewSession`、`onToggleActivity` 与对应的按钮文案。标题与路径吸顶，内容从下方滚过时渐隐；滚动条从标题下方开始，下方还有内容时底边渐隐。
