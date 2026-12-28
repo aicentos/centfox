@@ -103,6 +103,7 @@
 			"flat": "All conversations",
 			"groupByStatus": "Status",
 			"statusActive": "In progress",
+			"statusWaiting": "Needs you",
 			"statusUnread": "Unread",
 			"statusIdle": "Idle",
 			"menu": "Conversation view",

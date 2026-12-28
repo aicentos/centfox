@@ -103,6 +103,7 @@
 			"flat": "平铺所有会话",
 			"groupByStatus": "按状态",
 			"statusActive": "进行中",
+			"statusWaiting": "需要你",
 			"statusUnread": "未读",
 			"statusIdle": "空闲",
 			"menu": "会话显示设置",
