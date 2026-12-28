@@ -101,7 +101,7 @@
 			"sortCreated": "按创建时间",
 			"groupByProject": "按项目分组",
 			"flat": "平铺所有会话",
-			"groupByStatus": "按状态",
+			"groupByStatus": "状态",
 			"statusActive": "进行中",
 			"statusWaiting": "需要你",
 			"statusUnread": "未读",

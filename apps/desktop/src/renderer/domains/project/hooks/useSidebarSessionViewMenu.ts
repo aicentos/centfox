@@ -8,7 +8,6 @@ import {
 	sidebarStatusSectionLayoutAtom,
 } from "@shared/store/sidebar-sections";
 import {
-	DEFAULT_SIDEBAR_SESSION_GROUPING,
 	DEFAULT_SIDEBAR_SESSION_SORT,
 	sidebarSessionGroupingAtom,
 	sidebarSessionSortAtom,
@@ -25,10 +24,10 @@ const SECTION_LABEL_KEYS = {
 	archived: "sidebar.view.sectionArchived",
 } as const satisfies Record<SidebarSectionId, string>;
 
-/** 侧栏会话的「过滤 / 标签 / 分组方式 / 排序方式 / 展示」菜单，由侧边栏底部的筛选按钮打开。 */
+/** 侧栏会话的「过滤 / 标签 / 排序方式 / 展示」菜单，由侧边栏底部的筛选按钮打开；分组方式是菜单顶部的分段切换，不在这里。 */
 export function useSidebarSessionViewMenu(): ContextMenuNode[] {
 	const { t } = useTranslation("project");
-	const [grouping, setGrouping] = useAtom(sidebarSessionGroupingAtom);
+	const [grouping] = useAtom(sidebarSessionGroupingAtom);
 	const [sort, setSort] = useAtom(sidebarSessionSortAtom);
 	const [layout, setLayout] = useAtom(
 		grouping === "status" ? sidebarStatusSectionLayoutAtom : sidebarSectionLayoutAtom,
@@ -49,28 +48,6 @@ export function useSidebarSessionViewMenu(): ContextMenuNode[] {
 			label: t("sidebar.view.tags"),
 			iconClassName: "icon-[solar--tag-linear]",
 			items: tagFilter.menuItems,
-		},
-		{
-			kind: "submenu",
-			id: "session-grouping",
-			label: t("sidebar.view.grouping"),
-			iconClassName: "icon-[solar--layers-minimalistic-linear]",
-			items: [
-				{
-					kind: "item",
-					id: "grouping-project",
-					label: t("sidebar.view.groupByProject"),
-					checked: grouping !== "status",
-					onSelect: () => setGrouping(DEFAULT_SIDEBAR_SESSION_GROUPING),
-				},
-				{
-					kind: "item",
-					id: "grouping-status",
-					label: t("sidebar.view.groupByStatus"),
-					checked: grouping === "status",
-					onSelect: () => setGrouping("status"),
-				},
-			],
 		},
 		{
 			kind: "submenu",
