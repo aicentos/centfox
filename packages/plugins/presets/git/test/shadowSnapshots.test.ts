@@ -53,10 +53,11 @@ function fixtureCommand(): PluginCommandApi {
 			throw new Error("not used");
 		},
 		run: async (_file, args = [], options) => {
-			if (options?.cwd !== root) throw new Error("Fixture command escaped the project directory");
+			const dir = options?.cwd ?? (args[0] === "-C" ? args[1] : undefined);
+			if (dir !== root) throw new Error("Fixture command escaped the project directory");
 			return gitAsync(args, {
 				cwd: root,
-				env: { ...process.env, HOME: home, USERPROFILE: home, GIT_CONFIG_NOSYSTEM: "1", ...options.env },
+				env: { ...process.env, HOME: home, USERPROFILE: home, GIT_CONFIG_NOSYSTEM: "1", ...options?.env },
 			});
 		},
 	};
