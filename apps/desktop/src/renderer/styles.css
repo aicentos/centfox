@@ -609,6 +609,37 @@ textarea:disabled,
 	border-right-color: color-mix(in srgb, var(--border) 60%, transparent);
 }
 
+<<<<<<< HEAD
+=======
+/* 玻璃只在 macOS 上画，其余平台按扁平画：Windows / Linux 的窗口底是不透明平涂，没有 macOS 毛玻璃窗口
+   那层透明与阴影做过渡，深色下的内高光、投影和背景模糊会显得突兀。组件本身不判断平台，这是应用层的取舍。 */
+:root:not([data-platform="mac"]) :is([data-slot="button-group"], [data-slot="glass-button"])[data-variant="glass"] {
+	backdrop-filter: none;
+}
+
+/* 阴影只在深色下清：浅色玻璃本来就不加阴影，调用方自带的阴影（如启动器的浮动按钮组）要留着。 */
+:root:not([data-platform="mac"])[data-mode="dark"]
+	:is([data-slot="button-group"], [data-slot="glass-button"])[data-variant="glass"] {
+	box-shadow: none;
+}
+
+/* 常驻在窗口边上的按钮组（侧边栏底部的工作空间切换与设置入口、页头右上角的操作栏）在非 mac 上画成幽灵：
+   窗口墙面是不透明平涂，常驻的胶囊底贴在上面像一块贴片（openvetta/open-vetta#88）。组件传 glass 并打 data-chrome-group 标记，
+   这里去掉容器底和分隔线，只留悬停 / 选中项的底色，与 ButtonGroup 的 ghost 一致。
+   放在样式里而不是按平台传 variant，平台外观只在这一处决定。
+   设置子页贴在页头右上角的操作（如「从 ssh config 导入 / 添加主机」）由 useSettingsPageHeader 包上 data-settings-header-action，同样画成幽灵。 */
+:root:not([data-platform="mac"]) [data-slot="button-group"][data-chrome-group],
+:root:not([data-platform="mac"]) [data-settings-header-action] [data-slot="button-group"] {
+	background-color: transparent;
+	box-shadow: none;
+}
+
+:root:not([data-platform="mac"]) [data-slot="button-group"][data-chrome-group] > *::before,
+:root:not([data-platform="mac"]) [data-settings-header-action] [data-slot="button-group"] > *::before {
+	display: none;
+}
+
+>>>>>>> 54393248d4 (feat(ui): 新增通用的玻璃按钮 GlassButton)
 /* 页头右上角：活动面板开关与窗口控制器同一组，与左边的操作栏都是幽灵态，连成一排分不出组。
    在两组之间的 8px 空隙正中画一条与按钮组分隔线同款的竖线；用伪元素，不改变布局。 */
 :root:not([data-platform="mac"]) [data-header-action-pinned][data-header-action-divided]::before {
