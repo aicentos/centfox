@@ -21,6 +21,7 @@ import type { PluginNetworkApi } from "./network.js";
 import type { PluginOfficialApi } from "./official.js";
 import type { PluginPermission } from "./permissions.js";
 import type { PluginProjectsApi, PluginSpacesApi } from "./projects.js";
+import type { PluginScheduleApi } from "./schedule.js";
 import type { PluginSecretsApi } from "./secrets.js";
 import type { PluginServiceApi } from "./service-provider.js";
 import type { PluginStorageApi } from "./storage.js";
@@ -55,6 +56,8 @@ export interface PluginContext {
 	projects: PluginProjectsApi;
 	/** The user's spaces, which group projects (`projects.read`, Plugin API `^2.23.0`). */
 	spaces: PluginSpacesApi;
+	/** Background tasks on the host clock (`schedule.register`, Plugin API `^2.23.0`). */
+	schedule: PluginScheduleApi;
 	conversation: PluginConversationApi;
 	agent: PluginAgentApi;
 	appActions: PluginAppActionsApi;

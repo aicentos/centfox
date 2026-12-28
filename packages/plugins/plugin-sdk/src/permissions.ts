@@ -20,6 +20,7 @@ export const PLUGIN_PERMISSIONS = [
 	"ui.sidebar.control",
 	"workspace.read",
 	"projects.read",
+	"schedule.register",
 	"agent.session.read",
 	"agent.session.metrics",
 	"agent.session.write",
