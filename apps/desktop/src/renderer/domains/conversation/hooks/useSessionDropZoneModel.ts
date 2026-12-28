@@ -1,6 +1,7 @@
 import type { SessionDropZoneViewProps } from "@centfox-org/theme-ui/chat";
 import { recordInputFilesAdded } from "@shared/lib/app-monitor-events";
 import { isImagePath } from "@shared/lib/input-tokens";
+import { isPluginPackageFile } from "@shared/lib/plugin-package-files";
 import { prepareLocalAttachments } from "@shared/lib/remote-attachments";
 import { isSubPath, pathBasename } from "@shared/lib/utils";
 import { activeSessionAtom, type MentionedFile, mentionedFilesAtom } from "@shared/store/atoms";
@@ -133,7 +134,8 @@ export function useSessionDropZoneModel(cwdOverride?: string): SessionDropZoneMo
 
 			for (let i = 0; i < files.length; i++) {
 				const file = files[i];
-				if (!file) continue;
+				// 插件包由应用级的安装舞台接手，不当成附件。
+				if (!file || isPluginPackageFile(file)) continue;
 				const item = items[i];
 				let isDirectory = false;
 				if (item && typeof item.webkitGetAsEntry === "function") {

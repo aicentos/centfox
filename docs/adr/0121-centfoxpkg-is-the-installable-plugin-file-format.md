@@ -16,9 +16,10 @@ Centfox 插件一直使用 ZIP 容器，但公开文件仍以 `.zip` 发布。�
 2. `@centfox-org/plugin-vite`、插件工作台和市场发布流水线只生成新的扩展名。npm 分发信封的
    默认稳定路径改为 `release/centfox-plugin.centfoxpkg`。
 3. Desktop 打包时向 Windows、macOS 和 Linux 注册文件关联。冷启动参数、Windows/Linux
-   第二实例参数和 macOS `open-file` 事件进入同一个串行处理服务；服务在安装前解析并校验
-   `plugin.json`，展示身份、权限与命令，只有用户确认后才安装、授权并启用。
-4. 主动打开文件只识别 `.centfoxpkg`，避免 Centfox 声明普通 ZIP 的系统关联。本地路径安装和
+   第二实例参数和 macOS `open-file` 事件进入同一个队列；安装前解析并校验
+   `plugin.json`，展示身份、权限与命令，只有用户确认后才安装、授权并启用
+   （确认界面见 [ADR-0241](./0241-plugin-packages-are-authorized-in-app-before-install.md)）。
+4. 主动打开文件只识别 `.centfoxpkg`（兼容 `.vettapkg`），避免 Centfox 声明普通 ZIP 的系统关联。本地路径安装和
    CLI 继续接受旧 `.zip` 插件包，作为存量制品迁移路径；安全校验和安装存储不分叉。
 5. 市场制品仍按 ADR-0120 校验 HTTPS、大小、SHA-256、身份和声明。扩展名不参与信任判断，
    也不替代包内清单校验。

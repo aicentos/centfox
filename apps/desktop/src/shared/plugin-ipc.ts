@@ -14,9 +14,14 @@ export const PLUGIN_MANAGEMENT_CHANNELS = {
 	REVOKE_COMMANDS: "centfox:plugins:revoke-commands",
 	APPLY_SETUP: "centfox:plugins:apply-setup",
 	RELOAD: "centfox:plugins:reload",
+	PREVIEW_PACKAGE: "centfox:plugins:preview-package",
+	TAKE_OPENED_PACKAGES: "centfox:plugins:take-opened-packages",
 	DEV_WATCH_START: "centfox:plugins:dev-watch-start",
 	DEV_WATCH_STOP: "centfox:plugins:dev-watch-stop",
 } as const;
+
+/** Main → renderer: package files opened from the OS are waiting in TAKE_OPENED_PACKAGES. */
+export const PLUGIN_PACKAGE_OPEN_EVENT = "centfox:plugins:package-opened";
 
 export const PLUGIN_EXECUTION_CHANNELS = {
 	COMMAND_RUN: "centfox:plugins:command-run",

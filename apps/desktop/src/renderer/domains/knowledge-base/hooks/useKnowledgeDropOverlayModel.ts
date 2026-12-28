@@ -1,4 +1,5 @@
 import type { KnowledgeDropOverlayViewProps } from "@centfox-org/theme-ui/overlays";
+import { isPluginPackageFile } from "@shared/lib/plugin-package-files";
 import { knowledgeImportDraftAtom } from "@shared/store/atoms";
 import { useMatches, useNavigate } from "@tanstack/react-router";
 import { useSetAtom } from "jotai";
@@ -11,6 +12,7 @@ function hasExternalFiles(event: DragEvent): boolean {
 
 function toSourcePaths(dataTransfer: DataTransfer): string[] {
 	return Array.from(dataTransfer.files)
+		.filter((file) => !isPluginPackageFile(file))
 		.map((file) => window.centfox.fs.pathForFile(file))
 		.filter(Boolean);
 }

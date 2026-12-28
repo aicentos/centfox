@@ -8,6 +8,7 @@ import type { ExternalApplicationKind } from "../preload/api-types/system.js";
 import { resolveAppUserModelId } from "../shared/app-icon.js";
 import { APP_RUNTIME_NAME } from "../shared/app-identity.js";
 import { isCloudBuildEnabled } from "../shared/feature-flags.js";
+import { PLUGIN_PACKAGE_OPEN_EVENT } from "../shared/plugin-ipc.js";
 import { configureRendererCdp } from "./app-debug/ui/renderer-cdp.js";
 import { registerAppLifecycleIpc } from "./app-lifecycle.js";
 import { getAppVersion } from "./app-version.js";
@@ -33,7 +34,7 @@ import { parseMarketplaceDeepLink } from "./marketplace-deep-link.js";
 import { createMemorySampler } from "./memory/memory-sampler.js";
 import { NOTIFICATION_NAVIGATE_CHANNEL } from "./notifications/notification-service.js";
 import { openExternalUrl } from "./open-external.js";
-import { isCentfoxPluginPackagePath } from "./plugin-package-extension.js";
+import { pluginPackageOpenQueue } from "./plugins/plugin-package-open-queue.js";
 import {
 	APP_ASSET_PROTOCOL_PRIVILEGE,
 	FILE_PROTOCOL_PRIVILEGE,
@@ -233,15 +234,6 @@ let teardownAllIpcRef: typeof import("./ipc/index.js").teardownAllIpc | undefine
 let registerSchedulerIpcRef: typeof import("./ipc/index.js").registerSchedulerIpc | undefined;
 let terminalIpcModule: typeof import("./ipc/terminal.js") | undefined;
 let sharedRuntimeModule: typeof import("./runtime.js") | undefined;
-let pluginPackageOpenService: import("./plugins/plugin-package-open-service.js").PluginPackageOpenService | undefined;
-const pendingPluginPackagePaths: string[] = [];
-
-function enqueuePluginPackagePath(filePath: string): boolean {
-	if (!isCentfoxPluginPackagePath(filePath)) return false;
-	if (pluginPackageOpenService) pluginPackageOpenService.enqueue(filePath);
-	else pendingPluginPackagePaths.push(filePath);
-	return true;
-}
 
 function ensureAppMonitorInitialized(): Promise<void> {
 	appMonitorInitializationPromise ??= import("./app-monitor/app-monitor-service.js").then((module) =>
@@ -386,17 +378,16 @@ const gotSingleLock = isCliMode
 		});
 startupTrace.mark("single-instance-lock-check-end");
 if (!isCliMode) {
-	const packagePath = process.argv.find(isCentfoxPluginPackagePath);
-	if (packagePath) pendingPluginPackagePaths.push(packagePath);
+	pluginPackageOpenQueue.enqueueFromArgv(process.argv);
 }
 // Windows/Linux 冷启动：深链在 argv 里（macOS 走 open-url，二实例走 second-instance）。
 const coldStartProtocolUrl = process.argv.find((arg) => arg.startsWith(`${PROTOCOL}://marketplace/`));
 if (coldStartProtocolUrl && gotSingleLock) handleProtocolUrl(coldStartProtocolUrl);
 
-// macOS Finder sends associated files through open-file. The service queues
-// startup events until language, window, and plugin infrastructure are ready.
+// macOS Finder sends associated files through open-file. The queue holds
+// startup events until the window can show the install authorization.
 app.on("open-file", (event, filePath) => {
-	if (!enqueuePluginPackagePath(filePath)) return;
+	if (!pluginPackageOpenQueue.enqueue(filePath)) return;
 	event.preventDefault();
 });
 
@@ -416,8 +407,7 @@ if (!gotSingleLock) {
 		if (protocolUrl) {
 			handleProtocolUrl(protocolUrl);
 		}
-		const packagePath = argv.find(isCentfoxPluginPackagePath);
-		if (packagePath) enqueuePluginPackagePath(packagePath);
+		pluginPackageOpenQueue.enqueueFromArgv(argv);
 		showMainWindow();
 	});
 	/*
@@ -1005,10 +995,9 @@ if (!gotSingleLock) {
 		const { registerKnowledgeIpc } = await import("./knowledge/ipc.js");
 		registerKnowledgeIpc();
 		appLifecycle.markReady();
-		const { createDesktopPluginPackageOpenService } = await import("./plugins/plugin-package-open.js");
-		pluginPackageOpenService = createDesktopPluginPackageOpenService();
-		for (const filePath of pendingPluginPackagePaths.splice(0)) pluginPackageOpenService.enqueue(filePath);
-		pluginPackageOpenService.markReady();
+		pluginPackageOpenQueue.connect(() => {
+			showMainWindow().webContents.send(PLUGIN_PACKAGE_OPEN_EVENT);
+		});
 		void remoteAccessManager.restore().catch((error: unknown) => {
 			mainLog.error("remote access restore failed", error);
 		});

@@ -189,6 +189,17 @@ export function useAbilityData(): AbilityData {
 		() => mergeAbilityCatalogs(serverMarket, open.catalog.snapshots),
 		[open.catalog.snapshots, serverMarket],
 	);
+	// 插件也会在本页之外装上：双击或拖入插件包、Agent 与 CLI 安装。热更新的连接状态不影响列表。
+	useEffect(
+		() =>
+			window.centfox.plugins.onPluginsChanged((event) => {
+				if (event?.reason === "dev-status") return;
+				void refreshLocalInstallState().catch(() => undefined);
+			}),
+		[refreshLocalInstallState],
+	);
+
+	const market = useMemo(() => mergeAbilityCatalogs([], open.catalog.snapshots), [open.catalog.snapshots]);
 
 	const error = shouldReportAbilityLoadFailure({
 		localFailed,
