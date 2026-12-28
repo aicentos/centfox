@@ -7,6 +7,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuRadioGroup,
 	DropdownMenuRadioItem,
+	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@centfox-org/ui/dropdown-menu";
 import { GlassButton } from "@centfox-org/ui/glass-button";
@@ -21,6 +22,11 @@ import { MAIN_SPACE, MAIN_SPACE_ICON, SPACE_ICONS, spaceEditorAtom, spacesAtom }
 import type { SpaceIcon } from "@shared/store/spaces";
 import { spaceActivityAtom } from "@shared/workspace/space-activity-atom";
 import { useSpaceNavigation } from "../../hooks/useSpaceNavigation";
+
+/** 高亮行铺主题色，行内的快捷键和状态图标跟着变成反白。 */
+const ROW_CLASS =
+	"group/space min-h-8 gap-2.5 data-highlighted:bg-primary data-highlighted:text-primary-foreground dark:data-highlighted:bg-primary";
+const ROW_HINT_CLASS = "text-muted-foreground group-data-highlighted/space:text-primary-foreground/75";
 
 /** 一个工作空间在切换列表里的展示数据。 */
 interface SpaceListItem {
@@ -71,7 +77,7 @@ export function WorkspaceSwitcher(): JSX.Element {
 			<DropdownMenu modal={false}>
 				<DropdownMenuTrigger asChild>
 					<GlassButton
-						className="no-drag max-w-full shrink"
+						className="no-drag max-w-full shrink px-3.5 font-semibold"
 						aria-label={[t("spaces.settingsTitle"), current.name, othersLabel].filter(Boolean).join(" · ")}
 						title={othersLabel ? `${current.name}\n${t("spaces.otherActivity", { status: othersLabel })}` : current.name}
 						trailing={
@@ -84,7 +90,7 @@ export function WorkspaceSwitcher(): JSX.Element {
 						{current.name}
 					</GlassButton>
 				</DropdownMenuTrigger>
-				<DropdownMenuContent side="top" align="center" className="w-56">
+				<DropdownMenuContent side="top" align="center" className="w-max min-w-44 max-w-64">
 					<DropdownMenuRadioGroup value={current.id} onValueChange={(id) => void switchSpace(id)}>
 						{items.map((space, index) => {
 							// Ctrl+1..9 对应完整顺序里的前 9 个工作空间，更多的没有快捷键可用。
@@ -94,29 +100,38 @@ export function WorkspaceSwitcher(): JSX.Element {
 								<DropdownMenuRadioItem
 									key={space.id}
 									value={space.id}
+									indicatorSide="start"
+									className={ROW_CLASS}
 									aria-label={withStatus(space.name, activity.get(space.id))}
 									aria-keyshortcuts={shortcut || undefined}
 								>
 									<span className="min-w-0 flex-1 truncate">{space.name}</span>
 									{status === "idle" ? null : (
-										<SessionStatusIcon
-											active={false}
-											running={status === "running"}
-											scheduled={false}
-											waiting={status === "waiting"}
-										/>
+										<span className="flex shrink-0 group-data-highlighted/space:[&>span]:text-primary-foreground">
+											<SessionStatusIcon
+												active={false}
+												running={status === "running"}
+												scheduled={false}
+												waiting={status === "waiting"}
+											/>
+										</span>
 									)}
-									{shortcut ? <CentfoxKbd keys={shortcut} size="xs" /> : null}
-									{shortcut ? <Kbd keys={shortcut} size="xs" /> : null}
+									{shortcut ? <Kbd keys={shortcut} variant="plain" className={ROW_HINT_CLASS} /> : null}
 								</DropdownMenuRadioItem>
 							);
 						})}
 					</DropdownMenuRadioGroup>
-					{/* 列表与操作之间靠留白分区，不画分隔线。 */}
-					<DropdownMenuItem className="mt-2" onSelect={() => editSpace({})}>
+					<DropdownMenuSeparator />
+					{/* 图标与上面的选中标记同列，文字才能对齐。 */}
+					<DropdownMenuItem className={cn(ROW_CLASS, "gap-1.5")} onSelect={() => editSpace({})}>
+						<span aria-hidden="true" className="icon-[solar--add-circle-linear] -ml-0.5 size-4 shrink-0" />
 						{t("spaces.new")}
 					</DropdownMenuItem>
-					<DropdownMenuItem onSelect={() => void navigate({ to: "/settings/$tab", params: { tab: "spaces" } })}>
+					<DropdownMenuItem
+						className={cn(ROW_CLASS, "gap-1.5")}
+						onSelect={() => void navigate({ to: "/settings/$tab", params: { tab: "spaces" } })}
+					>
+						<span aria-hidden="true" className="icon-[solar--settings-linear] -ml-0.5 size-4 shrink-0" />
 						{t("spaces.spaceSettings")}
 					</DropdownMenuItem>
 				</DropdownMenuContent>
