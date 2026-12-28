@@ -25,8 +25,16 @@ interface SpaceListItem {
 	icon: SpaceIcon;
 }
 
+/**
+ * 按钮组里的图标：未选中时压低透明度，悬停、选中或菜单展开时恢复。
+ * 只作用在图标上，运行 / 等待角标保持原样，否则余光里会看不清。
+ */
+const GROUP_ITEM = "group/space";
+const GROUP_GLYPH =
+	"size-3.5 opacity-60 transition-opacity group-hover/space:opacity-100 group-data-[active]/space:opacity-100 group-data-[state=open]/space:opacity-100";
+
 export function SpaceGlyph({ icon, className }: { icon: SpaceIcon; className?: string }): JSX.Element {
-	return icon.kind === "emoji" ? <span aria-hidden="true">{icon.value}</span> :
+	return icon.kind === "emoji" ? <span aria-hidden="true" className={cn(className, "size-auto")}>{icon.value}</span> :
 		<span aria-hidden="true" className={cn(SPACE_ICONS[icon.value], "size-4 shrink-0", className)} />;
 }
 
@@ -85,11 +93,11 @@ function SpaceGlyphWithStatus({
 /** 「更多」按钮：被收纳的空间里有人在等 / 在跑时同样点灯。 */
 function MoreDots({ hiddenStatus }: { hiddenStatus: SpaceStatus }): JSX.Element {
 	if (hiddenStatus === "idle") {
-		return <span aria-hidden="true" className="icon-[solar--menu-dots-bold] size-3.5" />;
+		return <span aria-hidden="true" className={cn("icon-[solar--menu-dots-bold]", GROUP_GLYPH)} />;
 	}
 	return (
 		<span className="relative flex items-center justify-center">
-			<span aria-hidden="true" className="icon-[solar--menu-dots-bold] size-3.5" />
+			<span aria-hidden="true" className={cn("icon-[solar--menu-dots-bold]", GROUP_GLYPH)} />
 			{hiddenStatus === "waiting" ? <WaitingPulseBadge /> : <RunningPulseDot />}
 		</span>
 	);
@@ -164,12 +172,13 @@ export function WorkspaceSwitcher(): JSX.Element {
 				{visible.map((space) => (
 					<ButtonGroupItem
 						key={space.id}
+						className={GROUP_ITEM}
 						active={state.selected === space.id}
 						aria-pressed={state.selected === space.id}
 						aria-label={titledSpaceName(space.name, space.id)}
 						title={titledSpaceName(space.name, space.id)}
 						data-workspace-id={space.id}
-						icon={<SpaceGlyphWithStatus spaceId={space.id} icon={space.icon} className="size-3.5" />}
+						icon={<SpaceGlyphWithStatus spaceId={space.id} icon={space.icon} className={GROUP_GLYPH} />}
 						draggable={space.id !== MAIN_SPACE}
 						onDragStart={(event) => event.dataTransfer.setData(DRAG_TYPE, space.id)}
 						onDragOver={(event) => event.preventDefault()}
@@ -236,9 +245,10 @@ export function WorkspaceSwitcher(): JSX.Element {
 					</Popover>
 				) : (
 					<ButtonGroupItem
+						className={GROUP_ITEM}
 						aria-label={t("spaces.new")}
 						title={t("spaces.new")}
-						icon={<span aria-hidden="true" className="icon-[solar--add-linear] size-3.5" />}
+						icon={<span aria-hidden="true" className={cn("icon-[solar--add-linear]", GROUP_GLYPH)} />}
 						onClick={createSpace}
 					/>
 				)}
