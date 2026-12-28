@@ -106,6 +106,12 @@
 			"statusUnread": "Unread",
 			"statusIdle": "Idle",
 			"menu": "Conversation view",
+			"sections": "Show",
+			"sectionProjects": "Projects",
+			"sectionConversations": "Chats",
+			"sectionClaw": "Claw chats",
+			"sectionArchived": "Archived",
+			"sectionReorderHint": "Drag, or press {{keys}}, to reorder",
 			"grouping": "Grouping",
 			"sort": "Sort by"
 		}

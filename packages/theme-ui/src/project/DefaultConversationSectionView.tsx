@@ -10,6 +10,8 @@ export interface DefaultConversationSectionViewLabels {
 export interface DefaultConversationSectionViewProps {
 	className?: string;
 	filterSelect: ReactNode;
+	/** 标题行右侧、更多按钮之前的额外操作。 */
+	headerActions?: ReactNode;
 	labels: DefaultConversationSectionViewLabels;
 	list: ReactNode;
 	onMoreClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
@@ -26,6 +28,7 @@ export interface DefaultConversationSectionViewProps {
 export function DefaultConversationSectionView({
 	className,
 	filterSelect,
+	headerActions,
 	labels,
 	list,
 	onMoreClick,
@@ -43,6 +46,7 @@ export function DefaultConversationSectionView({
 			>
 				<div className="flex min-w-0 items-center gap-0.5">{filterSelect}</div>
 				<div className="flex items-center">
+					{headerActions}
 					<SidebarSectionActionButton
 						iconClassName="icon-[solar--menu-dots-bold]"
 						label={labels.more}

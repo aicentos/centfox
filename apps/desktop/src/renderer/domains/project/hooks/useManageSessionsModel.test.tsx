@@ -53,6 +53,8 @@ function session(path: string, firstMessage: string, modifiedAt: number): Sideba
  */
 function buildPanel(sessions: SidebarConversationInfo[]) {
 	const list = [...sessions];
+const clawChat = session("/claw.jsonl", "claw-chat", 1);
+const clawProject: Project = { cwd: "/im", name: "Claw", isDefault: true } as Project;
 	const actions = {
 		deleteSession: vi.fn((target: SidebarConversationInfo) => {
 			const index = list.findIndex((entry) => entry.path === target.path);
@@ -66,11 +68,12 @@ function buildPanel(sessions: SidebarConversationInfo[]) {
 		loadSessions: vi.fn(),
 	};
 	const model = {
+		clawProject,
+		clawSessions: [clawChat],
 		defaultConversationFilter: "conversation",
 		defaultProject: undefined,
 		// 「对话」档项目的会话来自 defaultSessions，其它项目来自 projectSessions；两者共享同一份列表。
 		defaultSessions: list,
-		defaultSessionsCwd: PROJECT.cwd,
 		defaultSessionsLoading: false,
 		imCwd: "/im",
 		projectSessions: () => list,
@@ -226,5 +229,18 @@ describe("管理会话面板模型", () => {
 		// 项目内会话没有标签维度：列出标签页只会切出一份空列表。
 		expect(result.current.tabs).toEqual([]);
 		expect(result.current.rows.map((row) => row.tagColors)).toEqual([undefined]);
+	});
+
+	it("Claw 会话只读：不提供改名、删除、标签，清空走 clearClaw", () => {
+		const { model, actions } = buildPanel([session("/a.jsonl", "甲", 1)]);
+		const { result } = renderPanel(clawProject, model);
+		expect(titles(result.current.rows)).toEqual(["claw-chat"]);
+		pressKey({ key: "x", ctrlKey: true });
+		expect(actions.deleteSession).not.toHaveBeenCalled();
+		pressKey({ key: "k", ctrlKey: true });
+		expect(result.current.menuItems.map((item) => item.id)).toEqual(["pin", "open-in-folder"]);
+		pressKey({ key: "Escape" });
+		act(() => result.current.onClearAll());
+		expect(actions.clearClaw).toHaveBeenCalledTimes(1);
 	});
 });

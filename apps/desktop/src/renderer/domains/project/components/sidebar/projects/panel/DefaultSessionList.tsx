@@ -1,4 +1,4 @@
-import type { DefaultConversationFilter } from "@shared/store/atoms";
+import type { SidebarSessionListScope } from "@shared/store/atoms";
 import { sidebarIdleSessionsOpenAtom } from "@shared/store/sidebar-session-view-atoms";
 import { DefaultSessionListView } from "@centfox-org/theme-ui/project/DefaultSessionListView";
 import { DefaultSessionRowView } from "@centfox-org/theme-ui/project/DefaultSessionRowView";
@@ -91,7 +91,7 @@ interface DefaultSessionListProps {
 	activeSessionPath: string;
 	className?: string;
 	cwd: string;
-	filter: DefaultConversationFilter;
+	filter: SidebarSessionListScope;
 	loading: boolean;
 	onNewSession?: () => void;
 	onRenameSession: (cwd: string, sessionPath: string, name: string) => void;
