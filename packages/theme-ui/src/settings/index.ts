@@ -253,7 +253,10 @@ export type { ShortcutRecorderViewProps } from "./ShortcutRecorderView";
 export { ShortcutRecorderView } from "./ShortcutRecorderView";
 export type { ShortcutActionRowView, ShortcutsSettingsViewProps } from "./ShortcutsSettingsView";
 export { ShortcutsSettingsView } from "./ShortcutsSettingsView";
-export type { SpaceEditorDialogViewLabels, SpaceEditorDialogViewProps } from "./SpaceEditorDialogView";
+export type {
+	SpaceEditorDialogViewLabels,
+	SpaceEditorDialogViewProps,
+} from "./SpaceEditorDialogView";
 export { SpaceEditorDialogView } from "./SpaceEditorDialogView";
 export type {
 	SpacesSettingsFeatureView,

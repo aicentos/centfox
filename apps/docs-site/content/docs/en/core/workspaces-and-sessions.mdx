@@ -19,7 +19,52 @@ Remote projects have no sandbox. A sandbox can constrain only processes on this 
 
 A session keeps messages, tool calls, permission decisions, background work, and results together. Reuse a session when the goal is one continuous piece of work; start a new session when the context or authorization boundary changes.
 
-Before continuing an old session, check the current project path, model, outstanding todos, and the last verified artifact. History is context, not proof that the current files are unchanged.
+<Beats>
+  <li>Click a workspace icon at the bottom of the sidebar, or press `Control` + `1`–`9` to jump to a workspace in sidebar order (only the first nine have shortcuts). The shortcuts are listed under **Settings → Shortcuts**.</li>
+  <li>Click **New workspace** at the bottom of the sidebar to create one with a name and the sibling-project switch described below. Edit or remove existing workspaces under **Settings → Workspaces**; the sidebar's workspace menu also opens **Workspace settings**.</li>
+  <li>Right-click a project or session and choose **Move to workspace**. Anything unassigned stays in the **Main workspace**.</li>
+  <li>Each workspace remembers the project or session you last opened and takes you back to it.</li>
+  <li>Creating workspaces and moving items between them only changes grouping. Project files stay where they are, and global search still finds everything. Grouping is stored in `~/.centfox/spaces.v1.json`.</li>
+  <li>When removing a workspace in Settings, you can remove only the workspace (its projects and conversations move back to the main workspace) or remove it together with its projects. The latter deletes the workspace's standalone sessions and their working directories but keeps project files, and asks you to type the workspace name to confirm.</li>
+</Beats>
+
+### Conversations can see projects in this space
+
+The dialog for creating or editing a workspace has a **Conversations can see projects in this space** switch. It is on by default; the main workspace does not have it. When it is on:
+
+- Sessions in the workspace are told which other projects share it (name and path).
+- The Agent's read tool can read files in those projects without asking each time.
+- Changes to those projects still need your approval each time.
+- SSH remote projects and archived projects are not included.
+
+Turning the switch off only stops the notice and the read allowance. It is **not isolation**: the Agent may still reach content outside its directory in other ways, such as commands. To really limit access, use [Sandboxed mode](/core/context-tools-and-permissions/#tools-and-execution-modes).
+
+## Projects and sessions
+
+<Relationship aria-label="How projects relate to sessions">
+  <RelationshipRoot><strong>Project</strong><span>Directory, AGENTS.md, files, and artifacts</span></RelationshipRoot>
+  <RelationshipChildren>
+    <div><strong>Session A</strong><span>Fix a login bug</span></div>
+    <div><strong>Session B</strong><span>Add deployment notes</span></div>
+    <div><strong>Session C</strong><span>Forked from B to try another approach</span></div>
+  </RelationshipChildren>
+</Relationship>
+
+<Beats>
+  <li>A project can have many sessions. They share the project directory but keep separate conversation and execution history.</li>
+  <li>A new goal usually gets a new session; continue the same goal in the original session.</li>
+  <li>**Fork to new session** explores another path from existing context without overwriting the original session.</li>
+  <li>Editing an earlier message creates a new version within the same session, as described next.</li>
+</Beats>
+
+## Edit an earlier message and resend
+
+Hover a message you sent and click **Edit**; its content returns to the input box:
+
+- Editing the last message replaces the original message and reply when you send.
+- Editing an earlier message answers again from that point and keeps the previous continuation as another version. The message shows its position (for example "Version 2 of 2"); use **Previous version** / **Next version** to switch.
+
+If a reply is still being generated, editing or switching versions first asks you to confirm the interruption; content already produced stays in the original version. Versions only affect the conversation; they do not roll back files the Agent already wrote to disk.
 
 ## Ask a side question
 

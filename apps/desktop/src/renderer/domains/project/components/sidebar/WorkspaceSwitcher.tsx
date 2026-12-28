@@ -12,6 +12,7 @@ import {
 import { GlassButton } from "@centfox-org/ui/glass-button";
 import { cn } from "@centfox-org/ui/utils";
 import { Kbd } from "@centfox-org/theme-ui/shared";
+import { SessionStatusIcon } from "@centfox-org/theme-ui/sidebar/SessionStatusIcon";
 import { RunningPulseDot } from "@centfox-org/theme-ui/sidebar/RunningPulseDot";
 import { WaitingPulseBadge } from "@centfox-org/theme-ui/sidebar/WaitingPulseBadge";
 import { useShortcutBindings } from "@shared/hooks/useShortcuts";
@@ -25,17 +26,6 @@ import { useSpaceNavigation } from "../../hooks/useSpaceNavigation";
 interface SpaceListItem {
 	id: string;
 	name: string;
-	icon: SpaceIcon;
-}
-
-export function SpaceGlyph({ icon, className }: { icon: SpaceIcon; className?: string }): JSX.Element {
-	return icon.kind === "emoji" ? (
-		<span aria-hidden="true" className={cn(className, "size-auto")}>
-			{icon.value}
-		</span>
-	) : (
-		<span aria-hidden="true" className={cn(SPACE_ICONS[icon.value], "size-4 shrink-0", className)} />
-	);
 }
 
 
@@ -61,7 +51,7 @@ export function WorkspaceSwitcher(): JSX.Element {
 	const navigate = useNavigate();
 	const bindings = useShortcutBindings();
 	const activity = useAtomValue(spaceActivityAtom);
-	const main: SpaceListItem = { id: MAIN_SPACE, name: t("spaces.main"), icon: MAIN_SPACE_ICON };
+	const main: SpaceListItem = { id: MAIN_SPACE, name: t("spaces.main") };
 	const items: SpaceListItem[] = [main, ...state.spaces];
 	const current = items.find(({ id }) => id === state.selected) ?? main;
 
@@ -84,7 +74,6 @@ export function WorkspaceSwitcher(): JSX.Element {
 						className="no-drag max-w-full shrink"
 						aria-label={[t("spaces.settingsTitle"), current.name, othersLabel].filter(Boolean).join(" · ")}
 						title={othersLabel ? `${current.name}\n${t("spaces.otherActivity", { status: othersLabel })}` : current.name}
-						icon={<SpaceGlyph icon={current.icon} />}
 						trailing={
 							<span className="relative flex shrink-0 items-center justify-center">
 								<ChevronsUpDownIcon className="size-3 text-primary" />
@@ -99,6 +88,7 @@ export function WorkspaceSwitcher(): JSX.Element {
 					<DropdownMenuRadioGroup value={current.id} onValueChange={(id) => void switchSpace(id)}>
 						{items.map((space, index) => {
 							// Ctrl+1..9 对应完整顺序里的前 9 个工作空间，更多的没有快捷键可用。
+							const status = statusOf(activity.get(space.id));
 							const shortcut = index < 9 ? getEffectiveShortcut(`switch-space-${index + 1}`, bindings) : "";
 							return (
 								<DropdownMenuRadioItem
@@ -107,11 +97,16 @@ export function WorkspaceSwitcher(): JSX.Element {
 									aria-label={withStatus(space.name, activity.get(space.id))}
 									aria-keyshortcuts={shortcut || undefined}
 								>
-									<span className="relative flex shrink-0 items-center justify-center">
-										<SpaceGlyph icon={space.icon} />
-										<StatusBadge status={statusOf(activity.get(space.id))} />
-									</span>
 									<span className="min-w-0 flex-1 truncate">{space.name}</span>
+									{status === "idle" ? null : (
+										<SessionStatusIcon
+											active={false}
+											running={status === "running"}
+											scheduled={false}
+											waiting={status === "waiting"}
+										/>
+									)}
+									{shortcut ? <CentfoxKbd keys={shortcut} size="xs" /> : null}
 									{shortcut ? <Kbd keys={shortcut} size="xs" /> : null}
 								</DropdownMenuRadioItem>
 							);
@@ -119,11 +114,9 @@ export function WorkspaceSwitcher(): JSX.Element {
 					</DropdownMenuRadioGroup>
 					{/* 列表与操作之间靠留白分区，不画分隔线。 */}
 					<DropdownMenuItem className="mt-2" onSelect={() => editSpace({})}>
-						<span aria-hidden="true" className="icon-[solar--add-linear] size-4 shrink-0" />
 						{t("spaces.new")}
 					</DropdownMenuItem>
 					<DropdownMenuItem onSelect={() => void navigate({ to: "/settings/$tab", params: { tab: "spaces" } })}>
-						<span aria-hidden="true" className="icon-[solar--settings-minimalistic-linear] size-4 shrink-0" />
 						{t("spaces.spaceSettings")}
 					</DropdownMenuItem>
 				</DropdownMenuContent>
@@ -167,7 +160,7 @@ export function statusLabel(
 	return undefined;
 }
 
-/** 图标右上角的状态角标：问号优先，其次运行点；与项目行相同的呼吸样式。 */
+/** 胶囊箭头右上角的状态角标：问号优先，其次运行点；与项目行相同的呼吸样式。 */
 function StatusBadge({ status }: { status: SpaceStatus }): JSX.Element | null {
 	if (status === "waiting") return <WaitingPulseBadge />;
 	return status === "running" ? <RunningPulseDot /> : null;

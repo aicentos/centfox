@@ -831,6 +831,9 @@
 		"./sidebar/SettingsMenuActionButton": {
 			"types": "./src/sidebar/SettingsMenuActionButton.tsx",
 			"import": "./src/sidebar/SettingsMenuActionButton.tsx"
+		"./sidebar/SessionStatusIcon": {
+			"types": "./src/sidebar/SessionStatusIcon.tsx",
+			"import": "./src/sidebar/SessionStatusIcon.tsx"
 		},
 		"./sidebar/SettingsMenuDivider": {
 			"types": "./src/sidebar/SettingsMenuDivider.tsx",
