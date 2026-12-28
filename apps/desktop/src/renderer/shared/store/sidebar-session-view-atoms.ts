@@ -52,16 +52,16 @@ export const sidebarSessionSortAtom = atomWithStorage<SidebarSessionSort>(
  * 侧栏会话的分组方式。
  *
  * - `project`：按项目分组，默认「对话」区在最上；
- * - `flat`：把各项目会话并进一个列表，跨项目一起按时间排。
+ * - `status`：把各项目会话并进一个列表，按进行中、未读、空闲分段（旧值 `flat` 沿用为此）。
  */
-export type SidebarSessionGrouping = "project" | "flat";
+export type SidebarSessionGrouping = "project" | "status";
 
 export const SIDEBAR_SESSION_GROUPING_STORAGE_KEY = "centfox-sidebar-session-grouping";
 
 export const DEFAULT_SIDEBAR_SESSION_GROUPING: SidebarSessionGrouping = "project";
 
 function normalizeGrouping(value: unknown): SidebarSessionGrouping {
-	return value === "flat" ? "flat" : DEFAULT_SIDEBAR_SESSION_GROUPING;
+	return value === "status" || value === "flat" ? "status" : DEFAULT_SIDEBAR_SESSION_GROUPING;
 }
 
 export const sidebarSessionGroupingAtom = atomWithStorage<SidebarSessionGrouping>(
@@ -90,5 +90,15 @@ export const sidebarSessionGroupingAtom = atomWithStorage<SidebarSessionGrouping
 				// 同上。
 			}
 		},
+	},
+);
+
+/** 按状态分组时「空闲」段是否展开；「进行中」「未读」始终展开，没有开关。 */
+export const sidebarIdleSessionsOpenAtom = atomWithStorage<boolean>(
+	"centfox-sidebar-idle-sessions-open",
+	true,
+	undefined,
+	{
+		getOnInit: true,
 	},
 );

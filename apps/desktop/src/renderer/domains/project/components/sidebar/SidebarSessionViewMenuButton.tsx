@@ -48,7 +48,7 @@ export function SidebarSessionViewMenuButton(): JSX.Element {
 					kind: "item",
 					id: "grouping-project",
 					label: t("sidebar.view.groupByProject"),
-					checked: grouping !== "flat",
+					checked: grouping !== "status",
 					onSelect: () => {
 						setGrouping(DEFAULT_SIDEBAR_SESSION_GROUPING);
 						close();
@@ -57,10 +57,10 @@ export function SidebarSessionViewMenuButton(): JSX.Element {
 				{
 					kind: "item",
 					id: "grouping-flat",
-					label: t("sidebar.view.flat"),
-					checked: grouping === "flat",
+					label: t("sidebar.view.groupByStatus"),
+					checked: grouping === "status",
 					onSelect: () => {
-						setGrouping("flat");
+						setGrouping("status");
 						close();
 					},
 				},

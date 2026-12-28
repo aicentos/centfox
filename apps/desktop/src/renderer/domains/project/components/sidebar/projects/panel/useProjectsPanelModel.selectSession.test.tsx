@@ -80,7 +80,7 @@ describe("useProjectsPanelModel 平铺会话归属", () => {
 	it("平铺视图透出每行会话真正所属的项目，而不是默认区 cwd", () => {
 		const defaultCwd = "/default/conversations";
 		const projectCwd = "/repo/b";
-		getDefaultStore().set(sidebarSessionGroupingAtom, "flat");
+		getDefaultStore().set(sidebarSessionGroupingAtom, "status");
 		useProjectsMock.mockReturnValue(
 			projectsState(
 				new Map([
@@ -97,7 +97,7 @@ describe("useProjectsPanelModel 平铺会话归属", () => {
 			useProjectsPanelModel({ filter: "all", onOpenSession: vi.fn().mockResolvedValue(undefined) }),
 		);
 
-		expect(result.current.grouping).toBe("flat");
+		expect(result.current.grouping).toBe("status");
 		expect(result.current.defaultSessions.map((session) => session.path)).toEqual(
 			expect.arrayContaining(["d1", "p1"]),
 		);

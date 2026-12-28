@@ -34,7 +34,7 @@ export function ProjectsPanel(props: ProjectsPanelProps): JSX.Element {
 	// Full-panel empty only when neither region has content (rare: no default project either).
 	const showEmpty = !hasUserProjects && !showDefaultRegion;
 	// 平铺时所有会话都已经在对话区里，项目区不再列一遍；标题行仍保留，加号是唯一的「添加项目」入口。
-	const showProjectsContent = hasUserProjects && model.grouping !== "flat";
+	const showProjectsContent = hasUserProjects && model.grouping !== "status";
 
 	const defaultCwd = model.defaultProject?.cwd;
 	const newConversation = (): void => {

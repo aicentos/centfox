@@ -615,7 +615,7 @@ export function useProjectsPanelModel({
 		}
 	}, [archivedSessionPaths, loadSessions, sessionsMap, filteredProjects]);
 	const grouping = useAtomValue(sidebarSessionGroupingAtom);
-	const flatEnabled = grouping === "flat" && defaultConversationSource === "conversation";
+	const flatEnabled = grouping === "status" && defaultConversationSource === "conversation";
 	// 平铺要跨项目合并：未展开过的项目会话还没加载，进平铺时补读一次。
 	useEffect(() => {
 		if (!flatEnabled) return;

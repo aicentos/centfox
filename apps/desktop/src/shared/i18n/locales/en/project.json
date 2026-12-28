@@ -101,6 +101,10 @@
 			"sortCreated": "Date created",
 			"groupByProject": "By project",
 			"flat": "All conversations",
+			"groupByStatus": "Status",
+			"statusActive": "In progress",
+			"statusUnread": "Unread",
+			"statusIdle": "Idle",
 			"menu": "Conversation view",
 			"grouping": "Grouping",
 			"sort": "Sort by"

@@ -37,7 +37,7 @@ describe("sidebar session view atoms", () => {
 		globalThis.localStorage.setItem(SIDEBAR_SESSION_SORT_STORAGE_KEY, "created");
 		globalThis.localStorage.setItem(SIDEBAR_SESSION_GROUPING_STORAGE_KEY, "flat");
 		expect(readAfterMount(sidebarSessionSortAtom)).toBe("created");
-		expect(readAfterMount(sidebarSessionGroupingAtom)).toBe("flat");
+		expect(readAfterMount(sidebarSessionGroupingAtom)).toBe("status");
 	});
 
 	// 旧版本或手改过的值不能让侧栏直接崩掉，落到默认值上。

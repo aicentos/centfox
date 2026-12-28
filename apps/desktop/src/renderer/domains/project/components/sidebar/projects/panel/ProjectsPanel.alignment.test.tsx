@@ -35,7 +35,7 @@ vi.mock("../../SidebarSessionViewMenuButton", () => ({
 	SidebarSessionViewMenuButton: () => <button type="button" />,
 }));
 
-const panelState = vi.hoisted(() => ({ grouping: "project" as "project" | "flat", hasProjects: true }));
+const panelState = vi.hoisted(() => ({ grouping: "project" as "project" | "status", hasProjects: true }));
 
 vi.mock("./useProjectsPanelModel", () => ({
 	useProjectsPanelModel: () =>
@@ -143,7 +143,7 @@ describe("项目区标题行的对齐来源", () => {
 	});
 
 	it("平铺时收起项目列表但保留标题行", () => {
-		panelState.grouping = "flat";
+		panelState.grouping = "status";
 		renderPanel();
 		const projectsRegion = document.querySelector('[data-tour="sidebar-projects"]');
 		expect(
