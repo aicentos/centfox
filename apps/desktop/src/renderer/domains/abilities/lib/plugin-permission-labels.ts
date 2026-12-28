@@ -25,6 +25,7 @@ export const PLUGIN_PERMISSION_LABEL_KEYS = {
 	"ui.file-explorer.toolbar": "permission.uiFileExplorerToolbar",
 	"ui.sidebar.control": "permission.uiSidebarControl",
 	"workspace.read": "permission.workspaceRead",
+	"projects.read": "permission.projectsRead",
 	"agent.session.read": "permission.agentSessionRead",
 	"agent.session.metrics": "permission.agentSessionMetrics",
 	"agent.session.write": "permission.agentSessionWrite",
@@ -239,6 +240,12 @@ export const PLUGIN_PERMISSION_PRESENTATIONS = {
 	},
 	"workspace.read": {
 		descriptionKey: "permission.description.workspaceRead",
+		group: "projectData",
+		risk: "medium",
+		visual: "data",
+	},
+	"projects.read": {
+		descriptionKey: "permission.description.projectsRead",
 		group: "projectData",
 		risk: "medium",
 		visual: "data",
