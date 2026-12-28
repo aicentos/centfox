@@ -14,6 +14,7 @@ import { attentionSessionPathsAtom } from "@shared/store/attention-sessions-atom
 import { pendingInteractionPathsAtom } from "@shared/store/pending-interactions-atoms";
 import { waitingSessionPathsAtom } from "@shared/store/session-waiting-atoms";
 import { sidebarSessionGroupingAtom } from "@shared/store/sidebar-session-view-atoms";
+import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -76,6 +77,8 @@ export interface DefaultSessionListItemView extends AutomationGroupRowFields {
 	/** 平铺视图里显示在行尾的所属项目名；按项目分组时为空。 */
 	projectLabel?: string;
 	tagColors?: readonly string[];
+	/** 所属项目在 SSH 远程主机上。 */
+	projectRemote?: boolean;
 	session: SidebarConversationInfo;
 }
 
@@ -220,6 +223,7 @@ export function useDefaultSessionListModel({
 				conversationLabel: sessionDisplayLabel(session),
 			});
 			const isActive = isSidebarConversationActive(session, activeSessionPath);
+			const origin = projectOrigins.get(identity.key);
 			const isRenaming = renamingSessionPath === session.path;
 			const isRunning = runningSessionPaths.has(session.path);
 			const isSchedule =
@@ -240,6 +244,7 @@ export function useDefaultSessionListModel({
 				projectLabel,
 				titleExtra: session.titleExtra && session.titleExtra !== projectLabel ? session.titleExtra : undefined,
 				tagColors: tagFilterId === null ? sessionTagColors(tags, tagColorById, session.path) : undefined,
+				projectRemote: origin !== undefined && isSshProjectUri(origin.cwd),
 				session,
 			};
 		};

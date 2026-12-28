@@ -30,6 +30,7 @@ import { createStore, Provider } from "jotai";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "../../../../../../shared/components/ui/tooltip";
+import { NO_PROJECT_ICON, PROJECT_TYPE_ICONS, REMOTE_PROJECT_ICON } from "@centfox-org/theme-ui/project";
 import { ProjectsPanel } from "./ProjectsPanel";
 
 const STORAGE_KEY = "centfox-sidebar-projects-open";
@@ -210,16 +211,12 @@ describe("ProjectsPanel project disclosure", () => {
 		await screen.findByRole("button", { name: "Existing conversation" });
 		fireEvent.click(screen.getByRole("button", { name: "Chat", expanded: true }));
 		expect(screen.queryByRole("button", { name: "Existing conversation" })).toBeNull();
-<<<<<<< HEAD
-		expect(localStorage.getItem("centfox-sidebar-conversations-open")).toBe("false");
-=======
 		expect(screen.getByRole("button", { name: /^Chat/, expanded: false }).textContent).toBe("Chat1");
-		expect(localStorage.getItem("vetta-sidebar-conversations-open")).toBe("false");
+		expect(localStorage.getItem("centfox-sidebar-conversations-open")).toBe("false");
 
 		// 两个普通项目加一个批量项目。
 		fireEvent.click(screen.getByRole("button", { name: "Projects", expanded: true }));
 		expect(screen.getByRole("button", { name: /^Projects/, expanded: false }).textContent).toBe("Projects3");
->>>>>>> 7303e46dfe (style(sidebar): 折叠的分段在标题旁显示数量，箭头只在悬停时出现)
 	});
 
 	it("shows both project types by default, keeps conversations accessible, and resets disclosure on remount", async () => {
@@ -547,6 +544,26 @@ describe("ProjectsPanel session view settings", () => {
 		expect(screen.getByRole("button", { name: "Existing conversation" })).toBeDefined();
 		// 筛选时的自动展开不留下痕迹。
 		expect(screen.queryByRole("button", { name: /Loaded project session/ })).toBeNull();
+	});
+
+	it("tells remote projects, local projects and plain chats apart by icon when grouped by status", async () => {
+		const { store } = renderPanel();
+		await screen.findByRole("button", { name: "Existing conversation" });
+		const remoteCwd = "ssh://host-1/srv/app";
+		act(() => {
+			store.set(projectsAtom, [
+				{ cwd: DEFAULT_CWD, type: "normal", isDefault: true, sessionCount: 1 },
+				{ cwd: "/test/normal-project", type: "normal", sessionCount: 1 },
+				{ cwd: remoteCwd, name: "Remote app", type: "normal", sessionCount: 1 },
+			]);
+			store.set(sidebarSessionViewAtom, { grouping: "status" });
+		});
+		expect(await screen.findAllByRole("button", { name: /Loaded project session/ })).toHaveLength(2);
+		const usesIcon = (name: RegExp, icon: string) =>
+			screen.getByRole("button", { name }).querySelector(`[class*="${icon}]"]`) !== null;
+		expect(usesIcon(/Remote app$/, REMOTE_PROJECT_ICON.slice(6, -1))).toBe(true);
+		expect(usesIcon(/normal-project$/, PROJECT_TYPE_ICONS.normal.slice(6, -1))).toBe(true);
+		expect(usesIcon(/^Existing conversation$/, NO_PROJECT_ICON.slice(6, -1))).toBe(true);
 	});
 
 	it("offers tags on a project session", async () => {

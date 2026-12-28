@@ -12,6 +12,8 @@ interface SessionRowViewLike {
 	label: string;
 	iconClassName?: string;
 	tagColors?: readonly string[];
+	projectLabel?: string;
+	projectRemote?: boolean;
 	active: boolean;
 	renaming: boolean;
 	running: boolean;
@@ -45,6 +47,8 @@ export function reuseUnchangedSessionViews<T extends SessionRowViewLike>(cache: 
 			cached.label === view.label &&
 			cached.iconClassName === view.iconClassName &&
 			sameTagColors(cached.tagColors, view.tagColors) &&
+			cached.projectLabel === view.projectLabel &&
+			cached.projectRemote === view.projectRemote &&
 			cached.active === view.active &&
 			cached.renaming === view.renaming &&
 			cached.running === view.running &&
