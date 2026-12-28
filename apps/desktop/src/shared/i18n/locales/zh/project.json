@@ -106,6 +106,7 @@
 			"statusWaiting": "需要你",
 			"statusUnread": "未读",
 			"statusIdle": "空闲",
+			"noProject": "无项目",
 			"menu": "会话显示设置",
 			"tags": "标签",
 			"tagAll": "全部",

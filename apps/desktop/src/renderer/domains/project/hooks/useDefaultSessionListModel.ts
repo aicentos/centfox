@@ -383,6 +383,7 @@ export function useDefaultSessionListModel({
 		labels: {
 			collapse: t("sidebar.projects.collapseSessions"),
 			more: t("actions.more"),
+			noProject: t("sidebar.view.noProject"),
 			expand: t("sidebar.projects.expandMore", { count: ordering.hiddenCount }),
 			...emptyLabels,
 		},

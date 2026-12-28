@@ -2,7 +2,7 @@ import type { SidebarSessionListScope } from "@shared/store/atoms";
 import { sidebarIdleSessionsOpenAtom } from "@shared/store/sidebar-session-view-atoms";
 import { DefaultSessionListView } from "@centfox-org/theme-ui/project/DefaultSessionListView";
 import { DefaultSessionRowView } from "@centfox-org/theme-ui/project/DefaultSessionRowView";
-import { SessionStatusSectionView } from "@centfox-org/theme-ui/project/SessionStatusSectionView";
+import { SessionStatusSectionView } from "@centfox-org/theme-ui/project/SessionStatusSectionView";import { StatusSessionRowView } from "@centfox-org/theme-ui/project/StatusSessionRowView";
 import { useAtom } from "jotai";
 import { memo, useCallback } from "react";
 import {
@@ -10,11 +10,15 @@ import {
 	useDefaultSessionListModel,
 } from "../../../../hooks/useDefaultSessionListModel";
 import type { SidebarConversationInfo } from "../../../../services/sidebar-conversation-projection";
+import type { SidebarStatusSection } from "../../../../services/sidebar-status-sections";
 import type { SidebarConversationOrigin } from "../../../../services/sidebar-flat-conversations";
 import {
 	cancelSessionHistoryPrefetch,
 	scheduleSessionHistoryPrefetch,
 } from "../../../../services/session-history-prefetch";
+
+/** 两行布局的行高，只用作虚拟列表的初始估计，实际高度由列表自己测。 */
+const STATUS_ROW_HEIGHT = 50;
 
 /**
  * 每行一个 memo 组件，per-row 回调在这里用 useCallback 固定住。
@@ -30,6 +34,8 @@ const DefaultSessionRow = memo(function DefaultSessionRow({
 	onRenameDone,
 	onSelect,
 	onToggleGroup,
+	noProjectLabel,
+	status,
 }: {
 	item: DefaultSessionListItemView;
 	contextMenuEnabled: boolean;
@@ -39,6 +45,9 @@ const DefaultSessionRow = memo(function DefaultSessionRow({
 	onRenameDone: () => void;
 	onSelect: (session: SidebarConversationInfo) => void;
 	onToggleGroup: (taskId: string) => void;
+	noProjectLabel: string;
+	/** 所在的状态分段；缺省表示不按状态分组，用单行布局。 */
+	status?: SidebarStatusSection;
 }): JSX.Element {
 	const { session, groupTaskId } = item;
 	const handleContextMenu = useCallback(
@@ -58,6 +67,34 @@ const DefaultSessionRow = memo(function DefaultSessionRow({
 		() => (groupTaskId ? onToggleGroup(groupTaskId) : onSelect(session)),
 		[groupTaskId, onSelect, onToggleGroup, session],
 	);
+
+	if (status) {
+		return (
+			<StatusSessionRowView
+				active={item.active}
+				contextMenuEnabled={contextMenuEnabled && !groupTaskId}
+				groupCount={item.groupCount}
+				groupExpanded={item.groupExpanded}
+				nested={item.nested}
+				label={item.label}
+				moreLabel={moreLabel}
+				noProjectLabel={noProjectLabel}
+				projectLabel={item.projectLabel}
+				pinned={item.pinned}
+				renaming={item.renaming}
+				running={item.running}
+				scheduled={item.scheduled}
+				tagColors={item.tagColors}
+				titleExtra={item.titleExtra}
+				unread={status === "unread"}
+				waiting={item.waiting}
+				onOpenContextMenu={handleContextMenu}
+				onRename={handleRename}
+				onRenameDone={onRenameDone}
+				onSelect={handleSelect}
+			/>
+		);
+	}
 
 	return (
 		<DefaultSessionRowView
@@ -119,7 +156,8 @@ export const DefaultSessionList = memo(function DefaultSessionList(
 		onEmptyAction: model.actions.emptyAction,
 		onToggleShowAll: model.actions.toggleShowAll,
 		scrollParent: props.scrollParent,
-		renderSession: (item: DefaultSessionListItemView) => (
+	};
+	const renderRow = (item: DefaultSessionListItemView, status?: SidebarStatusSection): JSX.Element => (
 			<DefaultSessionRow
 				key={item.key}
 				item={item}
@@ -130,9 +168,10 @@ export const DefaultSessionList = memo(function DefaultSessionList(
 				onRenameDone={model.actions.renameDone}
 				onSelect={model.actions.select}
 				onToggleGroup={model.actions.toggleGroup}
+				noProjectLabel={model.labels.noProject}
+				status={status}
 			/>
-		),
-	};
+	);
 
 	if (model.statusSections && !props.loading) {
 		return (
@@ -150,6 +189,8 @@ export const DefaultSessionList = memo(function DefaultSessionList(
 						>
 							<DefaultSessionListView
 								{...listProps}
+								renderSession={(item: DefaultSessionListItemView) => renderRow(item, section.id)}
+								rowHeight={STATUS_ROW_HEIGHT}
 								hasMore={idle && model.hasMore}
 								sessions={section.sessions}
 								showAll={idle && model.showAll}
@@ -169,6 +210,7 @@ export const DefaultSessionList = memo(function DefaultSessionList(
 	return (
 		<DefaultSessionListView
 			{...listProps}
+			renderSession={(item: DefaultSessionListItemView) => renderRow(item)}
 			className={props.className}
 			hasMore={model.hasMore}
 			sessions={model.sessions}

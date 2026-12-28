@@ -106,6 +106,7 @@
 			"statusWaiting": "Needs you",
 			"statusUnread": "Unread",
 			"statusIdle": "Idle",
+			"noProject": "No project",
 			"menu": "Conversation view",
 			"tags": "Tag",
 			"tagAll": "All",
