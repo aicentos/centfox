@@ -1,4 +1,4 @@
-import { useAtomValue, useSetAtom } from "jotai";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -12,13 +12,14 @@ import {
 } from "@centfox-org/ui/dropdown-menu";
 import { GlassButton } from "@centfox-org/ui/glass-button";
 import { cn } from "@centfox-org/ui/utils";
-import { Kbd, ScrollFade } from "@centfox-org/theme-ui/shared";
+import { Kbd, MENU_REORDER_KEYSHORTCUTS, MenuDropLine, ScrollFade, useMenuReorder } from "@centfox-org/theme-ui/shared";
 import { SessionStatusIcon } from "@centfox-org/theme-ui/sidebar/SessionStatusIcon";
 import { RunningPulseDot } from "@centfox-org/theme-ui/sidebar/RunningPulseDot";
 import { WaitingPulseBadge } from "@centfox-org/theme-ui/sidebar/WaitingPulseBadge";
 import { useShortcutBindings } from "@shared/hooks/useShortcuts";
+import { formatShortcut } from "@shared/lib/platform";
 import { getEffectiveShortcut } from "@shared/lib/shortcuts";
-import { MAIN_SPACE, MAIN_SPACE_ICON, SPACE_ICONS, spaceEditorAtom, spacesAtom } from "@shared/store/spaces";
+import { MAIN_SPACE, MAIN_SPACE_ICON, SPACE_ICONS, moveSpaceBefore, spaceEditorAtom, spacesAtom } from "@shared/store/spaces";
 import type { SpaceIcon } from "@shared/store/spaces";
 import { spaceActivityAtom } from "@shared/workspace/space-activity-atom";
 import { useSpaceNavigation } from "../../hooks/useSpaceNavigation";
@@ -49,10 +50,10 @@ function ChevronsUpDownIcon({ className }: { className?: string }): JSX.Element 
 	);
 }
 
-/** 侧边栏底部居中的胶囊：显示当前工作空间，点开切换、新建或进入设置。名称过长时截断，不会挤到两侧按钮。 */
+/** 侧边栏底部居中的胶囊：显示当前工作空间，点开切换、拖动排序、新建或进入设置。名称过长时截断，不会挤到两侧按钮。 */
 export function WorkspaceSwitcher(): JSX.Element {
 	const { t } = useTranslation("project");
-	const state = useAtomValue(spacesAtom);
+	const [state, setSpaces] = useAtom(spacesAtom);
 	const switchSpace = useSpaceNavigation();
 	const editSpace = useSetAtom(spaceEditorAtom);
 	const navigate = useNavigate();
@@ -61,6 +62,12 @@ export function WorkspaceSwitcher(): JSX.Element {
 	const main: SpaceListItem = { id: MAIN_SPACE, name: t("spaces.main") };
 	const items: SpaceListItem[] = [main, ...state.spaces];
 	const current = items.find(({ id }) => id === state.selected) ?? main;
+
+	const reorder = useMenuReorder(
+		state.spaces.map(({ id }) => id),
+		(id, beforeId) => setSpaces((current) => moveSpaceBefore(current, id, beforeId)),
+	);
+	const reorderHint = t("sidebar.view.sectionReorderHint", { keys: `${formatShortcut("alt")} ↑/↓` });
 
 	const countLabelOf = (status: "waiting" | "running", count: number): string =>
 		status === "waiting" ? t("spaces.activity.waiting", { count }) : t("spaces.activity.running", { count });
@@ -103,15 +110,22 @@ export function WorkspaceSwitcher(): JSX.Element {
 								// Ctrl+1..9 对应完整顺序里的前 9 个工作空间，更多的没有快捷键可用。
 								const status = statusOf(activity.get(space.id));
 								const shortcut = index < 9 ? getEffectiveShortcut(`switch-space-${index + 1}`, bindings) : "";
+								// 主工作空间固定在最前；只有一个自建空间时没有顺序可调。
+								const sortIndex = state.spaces.length > 1 ? index - 1 : -1;
+								const sortable = sortIndex >= 0;
+								const dropEdge = sortable ? reorder.dropEdge(sortIndex) : null;
 								return (
 									<DropdownMenuRadioItem
+										{...(sortable ? reorder.itemProps(sortIndex) : undefined)}
 										key={space.id}
 										value={space.id}
 										indicatorSide="start"
-										className="min-h-8 gap-2.5"
+										className={cn("min-h-8 gap-2.5", sortable && reorder.isDragging(sortIndex) && "opacity-40")}
+										title={sortable ? `${space.name}\n${reorderHint}` : undefined}
 										aria-label={withStatus(space.name, activity.get(space.id))}
-										aria-keyshortcuts={shortcut || undefined}
+										aria-keyshortcuts={[shortcut, sortable && MENU_REORDER_KEYSHORTCUTS].filter(Boolean).join(" ") || undefined}
 									>
+										{dropEdge ? <MenuDropLine className={dropEdge === "top" ? "top-0" : "bottom-0"} /> : null}
 										<span className="min-w-0 flex-1 truncate">{space.name}</span>
 										{status === "idle" ? null : (
 											<SessionStatusIcon
