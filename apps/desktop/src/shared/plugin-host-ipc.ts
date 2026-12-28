@@ -10,6 +10,7 @@ export const PLUGIN_HOST_CHANNELS = {
 	FILE_GRANT_PICK: "centfox:plugin-host:file-grant:pick",
 	FILE_GRANT_LIST: "centfox:plugin-host:file-grant:list",
 	FILE_GRANT_RELEASE: "centfox:plugin-host:file-grant:release",
+	SYSTEM_NOTIFICATION: "centfox:plugin-host:system-notification",
 	SCHEDULE_REGISTER: "centfox:plugin-host:schedule:register",
 	SCHEDULE_UNREGISTER: "centfox:plugin-host:schedule:unregister",
 	SCHEDULE_RUN_NOW: "centfox:plugin-host:schedule:run-now",
@@ -20,8 +21,7 @@ export const PLUGIN_HOST_CHANNELS = {
 	MANAGE_SCHEDULE_LIST: "centfox:plugin-host:manage:schedule:list",
 	MANAGE_SCHEDULE_SET_ENABLED: "centfox:plugin-host:manage:schedule:set-enabled",
 	MANAGE_FILE_GRANT_LIST: "centfox:plugin-host:manage:file-grant:list",
-	MANAGE_FILE_GRANT_REVOKE: "centfox:plugin-host:manage:file-grant:revoke",
-} as const;
+	MANAGE_FILE_GRANT_REVOKE: "centfox:plugin-host:manage:file-grant:revoke",} as const;
 
 export const PLUGIN_HOST_EVENTS = {
 	FILE_GRANTS_CHANGED: "centfox:plugin-host:file-grants-changed",
@@ -57,4 +57,10 @@ export interface PluginScheduleAbortEvent {
 export interface PluginScheduleChangedEvent {
 	readonly pluginId: string;
 	readonly status: PluginScheduleStatus;
+}
+
+export interface PluginSystemNotificationRequest {
+	readonly title: string;
+	readonly message: string;
+	readonly openView?: { readonly viewId: string; readonly params?: Readonly<Record<string, string>> };
 }

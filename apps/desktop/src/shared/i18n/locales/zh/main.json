@@ -140,7 +140,8 @@
 		"file": {
 			"read": "选择「{{plugin}}」可以读取的文件",
 			"write": "选择「{{plugin}}」可以读取和修改的文件"
-		},
+		}
+	},
 	"knowledgeBase": {
 		"invalidName": "非法名称: {{name}}",
 		"invalidPath": "非法路径: {{path}}",

@@ -1,6 +1,6 @@
 import { showToast } from "@shared/store/toast-atoms";
-import { Switch } from "@vetta-org/ui";
-import type { PluginScheduleStatus } from "@vetta-org/plugin-sdk";
+import { Switch } from "@centfox-org/ui";
+import type { PluginScheduleStatus } from "@centfox-org/plugin-sdk";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -12,7 +12,7 @@ export function PluginSchedulesSection({ pluginId }: { pluginId: string }): JSX.
 	useEffect(() => {
 		let cancelled = false;
 		const load = () => {
-			void window.vetta.pluginHost.manage
+			void window.centfox.pluginHost.manage
 				.listSchedules(pluginId)
 				.then((next) => {
 					if (!cancelled) setTasks(next);
@@ -20,7 +20,7 @@ export function PluginSchedulesSection({ pluginId }: { pluginId: string }): JSX.
 				.catch((error: unknown) => console.warn("Plugin schedules load failed", error));
 		};
 		load();
-		const unsubscribe = window.vetta.pluginHost.onScheduleChanged((event) => {
+		const unsubscribe = window.centfox.pluginHost.onScheduleChanged((event) => {
 			if (event.pluginId !== pluginId) return;
 			setTasks((current) => {
 				if (current.some((task) => task.id === event.status.id)) {
@@ -39,7 +39,7 @@ export function PluginSchedulesSection({ pluginId }: { pluginId: string }): JSX.
 
 	const toggle = useCallback(
 		(task: PluginScheduleStatus, enabled: boolean) => {
-			void window.vetta.pluginHost.manage
+			void window.centfox.pluginHost.manage
 				.setScheduleEnabled(pluginId, task.id, enabled)
 				.catch((error: unknown) => {
 					console.warn("Plugin schedule update failed", error);

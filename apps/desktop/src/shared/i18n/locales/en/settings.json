@@ -2723,8 +2723,8 @@
 		"fillCredentials": "Open settings"
 	},
 	"pluginNotify": {
+		"view": "View",
 		"copyStack": "Copy stack trace",
 		"stackCopied": "Stack trace copied to the clipboard",
 		"stackCopyFailed": "Couldn't copy. See the logs for details."
-	}
-}
+	}}

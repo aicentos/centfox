@@ -10,8 +10,8 @@ export type NotificationNavigatePayload =
 	  }
 	| { type: "remote-settings" }
 	/** 官网能力市场安装深链（centfox://marketplace/<type>/<slug>）：打开能力市场对应条目详情。 */
-	| { type: "marketplace-detail"; abilityType: string; slug: string; install?: boolean };
-
+	| { type: "marketplace-detail"; abilityType: string; slug: string; install?: boolean }
+	| { type: "plugin-view"; pluginId: string; viewId: string; params?: Readonly<Record<string, string>> };
 export interface NotificationSoundPayload {
 	soundId: BuiltinNotificationSoundId;
 	volume: number;

@@ -1,5 +1,5 @@
 import type { InstalledPlugin } from "@preload/api";
-import type { PluginScheduleApi, PluginScheduleProgress, PluginScheduleTask } from "@vetta-org/plugin-sdk";
+import type { PluginScheduleApi, PluginScheduleProgress, PluginScheduleTask } from "@centfox-org/plugin-sdk";
 import type { PluginScheduleRunEvent } from "../../../../shared/plugin-host-ipc";
 import { type PluginScheduleInput, parsePluginSchedule } from "../../../../shared/plugin-schedule";
 import { resolvePluginDisplayText } from "./plugin-host-apis";
@@ -18,7 +18,7 @@ export function createPluginScheduleApi(
 	disposers: Array<() => void>,
 	pendingRuntimeRegistrations: Promise<void>[],
 ): PluginScheduleApi {
-	const host = window.vetta.pluginHost;
+	const host = window.centfox.pluginHost;
 	const permissions = createPluginPermissionApi(plugin);
 	const tasks = new Map<string, PluginScheduleTask>();
 	const running = new Map<string, AbortController>();

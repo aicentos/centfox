@@ -14,8 +14,7 @@ import { FILE_EDITOR_SAVE_EVENT } from "@/shared/shortcuts";
 import { loadNewSessionPage } from "../domains/conversation/components/loadNewSessionPage";
 import { useAppInit } from "../domains/conversation/hooks/useAppInit";
 import { useSessionManager } from "../domains/conversation/hooks/useSessionManager";
-import { useNotificationInit } from "../domains/message/hooks/useNotificationInit";
-import { useProjectActions } from "../domains/project/hooks/useProjects";
+import { useNotificationInit } from "../domains/message/hooks/useNotificationInit";import { pluginWorkspaceRoute } from "../domains/plugins/runtime/plugin-hosted-route-capability";import { useProjectActions } from "../domains/project/hooks/useProjects";
 import {
 	decodeRouteValue,
 	rememberSpaceLocation,
@@ -34,6 +33,7 @@ import { useSessionPinsSync } from "../shared/hooks/useSessionPinsSync";
 import { useGlobalShortcuts } from "../shared/hooks/useShortcuts";
 import { useSwarmWorkingSync } from "../shared/hooks/useSwarmWorkingSync";
 import { useUpdaterInit } from "../shared/hooks/useUpdaterInit";
+import { desktopHostedRouteService } from "../shared/hosted-routes/hosted-route-service";
 import { i18n } from "../shared/i18n";
 import {
 	activeSessionAtom,
@@ -285,6 +285,12 @@ export function useRootLayoutModel(): RootLayoutModel {
 			}
 			if (payload.type === "remote-settings") {
 				void navigate({ to: "/settings/$tab", params: { tab: "remote" } });
+				return;
+			}
+			if (payload.type === "plugin-view") {
+				void desktopHostedRouteService
+					.open(pluginWorkspaceRoute(payload.pluginId, payload.viewId, payload.params))
+					.catch((error: unknown) => console.warn("Plugin view open failed", error));
 			}
 			if (payload.type === "marketplace-detail") {
 				// 官方源条目 id 格式与 buildMarketAbilityId 一致：github:<sourceId>:<type>:<slug>。

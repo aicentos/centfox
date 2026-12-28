@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { PluginScheduleStatus } from "@vetta-org/plugin-sdk";
+import type { PluginScheduleStatus } from "@centfox-org/plugin-sdk";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PluginSchedulesSection } from "./PluginSchedulesSection";
 

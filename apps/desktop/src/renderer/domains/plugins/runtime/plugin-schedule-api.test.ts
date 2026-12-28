@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { InstalledPlugin } from "@preload/api";
-import type { PluginScheduleRunContext } from "@vetta-org/plugin-sdk";
+import type { PluginScheduleRunContext } from "@centfox-org/plugin-sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PluginScheduleAbortEvent, PluginScheduleRunEvent } from "../../../../shared/plugin-host-ipc";
 import { createPluginScheduleApi } from "./plugin-schedule-api";

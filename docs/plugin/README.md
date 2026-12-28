@@ -59,9 +59,8 @@
 
 | 能力 | 入口 | 权限 | 文档 |
 | --- | --- | --- | --- |
-| **全局 Toast / 错误通知** | `ctx.ui.notify` | 无 | [ui-slots](./ui-slots.md#全局通知-notify) |
-| **持久化诊断日志** | `logger`（`@centfox-org/plugin-sdk/logger`） | 无 | [logging](./logging.md) |
-| 全局浮层 UI | `ctx.ui.registerGlobalSlot` | `ui.slot.global` | [ui-slots](./ui-slots.md#全局浮层-registerglobalslot) |
+| **全局 Toast / 错误通知** | `ctx.ui.notify` | 无；系统通知需 `notifications.system` | [ui-slots](./ui-slots.md#全局通知-notify) |
+| **持久化诊断日志** | `logger`（`@centfox-org/plugin-sdk/logger`） | 无 | [logging](./logging.md) || 全局浮层 UI | `ctx.ui.registerGlobalSlot` | `ui.slot.global` | [ui-slots](./ui-slots.md#全局浮层-registerglobalslot) |
 | **工作区视图**（整页 + 侧边栏入口） | `ctx.ui.registerWorkspaceView` | `ui.slot.workspace-view` | [ui-slots](./ui-slots.md#工作区视图-registerworkspaceview) |
 | 文件预览 | `ctx.ui.registerFilePreview` | `ui.slot.file-preview` | [ui-slots](./ui-slots.md#文件预览-registerfilepreview) |
 | **项目与工作空间**（列出、订阅、反查归属） | `ctx.projects` / `ctx.spaces` | `projects.read` | [projects-and-spaces](./projects-and-spaces.md) |
