@@ -20,6 +20,7 @@ import {
 	sessionsMapAtom,
 } from "@shared/store/atoms";
 import { forgetRemovedSessionReferences } from "@shared/store/session-reference-cleanup";
+import { sidebarHiddenProjectsAtom } from "@shared/store/sidebar-sections";
 import { spaceOf, spacesAtom } from "@shared/store/spaces";
 import {
 	assignWorkspaceAtom,
@@ -414,25 +415,36 @@ export function useProjectActions() {
 		[setExpandedProjects, loadSessions],
 	);
 
+	/** 项目离开列表时清掉它的「过滤」记录，否则以后再添加回来会看不见。 */
+	const showInSidebar = useCallback(
+		(cwd: string) => {
+			const hidden = new Set(store.get(sidebarHiddenProjectsAtom));
+			if (hidden.delete(cwd)) store.set(sidebarHiddenProjectsAtom, hidden);
+		},
+		[store],
+	);
+
 	const removeProject = useCallback(
 		async (cwd: string) => {
 			// 默认「对话」项目不允许从列表中移除。
 			if (cwd === store.get(defaultConversationCwdAtom)) return;
 			await window.centfox.project.remove(cwd);
+			showInSidebar(cwd);
 			// 项目已不存在：把这条归属写回主分组（即删掉记录），不留悬空项。
 			assignWorkspace({ groupId: PRIMARY_WORKSPACE_ID, items: [{ id: cwd, kind: "project" }] });
 			await refreshProjects();
 		},
-		[assignWorkspace, refreshProjects, store],
+		[assignWorkspace, refreshProjects, showInSidebar, store],
 	);
 
 	const archiveProject = useCallback(
 		async (cwd: string) => {
 			if (cwd === store.get(defaultConversationCwdAtom)) return;
 			await window.centfox.project.archive(cwd);
+			showInSidebar(cwd);
 			await refreshProjects();
 		},
-		[refreshProjects, store],
+		[refreshProjects, showInSidebar, store],
 	);
 
 	const unarchiveProject = useCallback(

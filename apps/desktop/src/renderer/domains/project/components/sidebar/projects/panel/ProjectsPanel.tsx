@@ -37,9 +37,7 @@ export function ProjectsPanel(props: ProjectsPanelProps): JSX.Element {
 		model.filteredProjects.length > 0 || (model.showBatchGroup && model.batchProjects.length > 0);
 	const byProject = model.grouping === "project";
 	const projectsVisible = model.visibleSections.includes("projects");
-	// 按状态分组时两类会话合在一个列表里，任一类要显示就得有这个列表。
-	const conversationsVisible =
-		model.visibleSections.includes("conversations") || (!byProject && projectsVisible);
+	const conversationsVisible = model.visibleSections.includes("conversations");
 	const showEmpty = !hasUserProjects && !model.defaultProject;
 
 	const defaultCwd = model.defaultProject?.cwd;
@@ -52,7 +50,7 @@ export function ProjectsPanel(props: ProjectsPanelProps): JSX.Element {
 		conversationsVisible &&
 		!hasUserProjects &&
 		!model.defaultSessionsLoading &&
-		model.defaultSessions.length === 0 &&
+		model.defaultMatchCount === 0 &&
 		model.defaultConversationFilter === "conversation";
 	// 「添加项目」必须始终可达（openvetta/open-vetta#94）：引导卡片不在时，
 	// 没有项目也要露出带「+」的项目区标题。
@@ -60,7 +58,6 @@ export function ProjectsPanel(props: ProjectsPanelProps): JSX.Element {
 	// 按状态分组时项目会话已并入同一个列表，项目区整体收起；此时从顶部「新会话」页添加项目。
 	const showProjectsRegion =
 		projectsVisible &&
-		byProject &&
 		(model.filteringByTag
 			? model.projectGroups.length > 0 || model.batchGroups.length > 0
 			: hasUserProjects || showAddProjectHeader);
@@ -124,11 +121,9 @@ export function ProjectsPanel(props: ProjectsPanelProps): JSX.Element {
 			onSelectSession={model.actions.defaultSelectSession}
 		/>
 	) : null;
-	// 合并后的列表占「项目」「对话」里排在前面的那个位置。
-	const mergedSlot = model.visibleSections.find((id) => id === "projects" || id === "conversations");
 	const sectionContent: Record<SidebarSectionId, ReactNode> = {
-		projects: byProject ? projectsSection : mergedSlot === "projects" ? defaultSection : null,
-		conversations: byProject || mergedSlot === "conversations" ? defaultSection : null,
+		projects: projectsSection,
+		conversations: defaultSection,
 		claw: clawSection,
 		archived: archivedSection,
 	};
@@ -138,7 +133,7 @@ export function ProjectsPanel(props: ProjectsPanelProps): JSX.Element {
 			key: id,
 			content: sectionContent[id],
 			tourAnchor:
-				sectionContent[id] === defaultSection
+				id === "conversations"
 					? "sidebar-conversations"
 					: id === "projects"
 						? "sidebar-projects"

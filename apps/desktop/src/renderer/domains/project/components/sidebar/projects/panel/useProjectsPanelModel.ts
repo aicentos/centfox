@@ -17,7 +17,12 @@ import {
 	pendingSessionOpenAtom,
 } from "@shared/store/atoms";
 import { forgetRemovedSessionReferences } from "@shared/store/session-reference-cleanup";
-import { sidebarSectionLayoutAtom } from "@shared/store/sidebar-sections";
+import {
+	type SidebarSectionId,
+	sidebarHiddenProjectsAtom,
+	sidebarSectionLayoutAtom,
+	sidebarStatusSectionLayoutAtom,
+} from "@shared/store/sidebar-sections";
 import { sidebarSessionGroupingAtom } from "@shared/store/sidebar-session-view-atoms";
 import { MAIN_SPACE, spacesAtom } from "@shared/store/spaces";
 import { showToast } from "@shared/store/toast-atoms";
@@ -45,7 +50,6 @@ import { useSidebarSelectionIntent } from "./useSidebarSelectionIntent";
 const EMPTY_SESSIONS: SessionInfo[] = [];
 const EMPTY_BATCH_PROJECTS: BatchProjectEntry[] = [];
 const EMPTY_CONVERSATIONS: SidebarConversationInfo[] = [];
-const EMPTY_PROJECTS: Project[] = [];
 
 /**
  * 侧栏只关心当前会话的 path / cwd。订阅 activeSession 整个对象会让 session 上任何字段
@@ -107,17 +111,22 @@ export function useProjectsPanelModel({
 	const spacesState = useAtomValue(spacesAtom);
 	const tagFilterId = conversationFilterTagId(defaultConversationFilter);
 	const tags = useAtomValue(conversationTagsAtom);
-	const sectionLayout = useAtomValue(sidebarSectionLayoutAtom);
+	const sessionGrouping = useAtomValue(sidebarSessionGroupingAtom);
+	const projectSectionLayout = useAtomValue(sidebarSectionLayoutAtom);
+	const statusSectionLayout = useAtomValue(sidebarStatusSectionLayoutAtom);
+	const hiddenProjects = useAtomValue(sidebarHiddenProjectsAtom);
+	const conversationsShown = !projectSectionLayout.hidden.includes("conversations");
+	const sectionLayout = sessionGrouping === "status" ? statusSectionLayout : projectSectionLayout;
 	// Claw 会话不归属任何自建工作空间，只在主工作空间显示。
-	const visibleSections = useMemo(
-		() =>
-			sectionLayout.order.filter(
-				(id) =>
-					!sectionLayout.hidden.includes(id) &&
-					(id !== "claw" || (spacesState.selected === MAIN_SPACE && imCwd !== "")),
-			),
-		[imCwd, sectionLayout, spacesState.selected],
-	);
+	const visibleSections = useMemo<SidebarSectionId[]>(() => {
+		const sections = sectionLayout.order.filter(
+			(id) =>
+				!sectionLayout.hidden.includes(id) &&
+				(id !== "claw" || (spacesState.selected === MAIN_SPACE && imCwd !== "")),
+		);
+		// 按状态分组时项目和对话合成的列表固定在最上面，占「对话」这一段。
+		return sessionGrouping === "status" ? ["conversations", ...sections] : sections;
+	}, [imCwd, sectionLayout, sessionGrouping, spacesState.selected]);
 	const clawVisible = visibleSections.includes("claw");
 	const clawProject = useMemo<Project | undefined>(
 		() => (clawVisible ? { cwd: imCwd, name: "Claw", type: "normal", isDefault: true, sessionCount: 0 } : undefined),
@@ -195,6 +204,12 @@ export function useProjectsPanelModel({
 		if (filter === "all") return visible;
 		return visible.filter((project) => project.type === filter);
 	}, [projects, filter, workspaceState]);
+	// 「过滤」只影响列表里显示什么；空状态等判断仍看工作空间里实际有没有项目。
+	const shownUserProjects = useMemo(
+		() =>
+			hiddenProjects.size === 0 ? filteredProjects : filteredProjects.filter(({ cwd }) => !hiddenProjects.has(cwd)),
+		[filteredProjects, hiddenProjects],
+	);
 
 	const navigateProject = useCallback(
 		(cwd: string) => {
@@ -571,7 +586,12 @@ export function useProjectsPanelModel({
 		const seen = new Set<string>();
 		const defaultCwdValue = defaultSessionsCwd ?? "";
 		for (const { sessions, cwd, allowMutations } of [
-			{ sessions: allDefaultSessions, cwd: defaultCwdValue, allowMutations: true },
+			// 按项目分组时「已归档」是独立的一段，不随「对话列表」一起隐藏。
+			{
+				sessions: conversationsShown || sessionGrouping === "project" ? allDefaultSessions : EMPTY_CONVERSATIONS,
+				cwd: defaultCwdValue,
+				allowMutations: true,
+			},
 			{ sessions: allClawSessions, cwd: imCwd, allowMutations: false },
 		]) {
 			for (const session of sessions) {
@@ -581,7 +601,7 @@ export function useProjectsPanelModel({
 				entries.push({ archivedAt, allowMutations, cwd, session });
 			}
 		}
-		for (const project of filteredProjects) {
+		for (const project of shownUserProjects) {
 			const projectLabel = project.name ?? pathBasename(project.cwd);
 			for (const session of allProjectSidebarSessions.get(project.cwd) ?? []) {
 				const archivedAt = archivedSessionPaths.get(session.path)?.archivedAt;
@@ -603,6 +623,7 @@ export function useProjectsPanelModel({
 		allDefaultSessions,
 		allProjectSidebarSessions,
 		archivedSessionPaths,
+		conversationsShown,
 		defaultSessionsCwd,
 		filteredProjects,
 		imCwd,
@@ -650,14 +671,13 @@ export function useProjectsPanelModel({
 	const projectGroups = useMemo(
 		() =>
 			filterGroups(
-				filteredProjects.map((project) => ({
+				shownUserProjects.map((project) => ({
 					project,
 					sessions: projectSidebarSessions.get(project.cwd) ?? EMPTY_CONVERSATIONS,
 				})),
 			),
-		[filterGroups, projectSidebarSessions, filteredProjects],
+		[filterGroups, projectSidebarSessions, shownUserProjects],
 	);
-	const batchGroups = useMemo(() => filterGroups(spaceScopedBatchProjects), [filterGroups, spaceScopedBatchProjects]);
 	// 筛选中默认全部展开，否则只看到项目名、看不到结果；此间的折叠是临时的，不改用户原来的展开状态。
 	const [collapsedInFilter, setCollapsedInFilter] = useState<ReadonlySet<string>>(() => new Set<string>());
 	const [prevTagFilterId, setPrevTagFilterId] = useState(tagFilterId);
@@ -676,12 +696,12 @@ export function useProjectsPanelModel({
 	const expandInFilter = useCallback((cwd: string) => setExpandedInFilter(cwd, true), [setExpandedInFilter]);
 	const collapseInFilter = useCallback((cwd: string) => setExpandedInFilter(cwd, false), [setExpandedInFilter]);
 	const filtering = tagFilterId !== null;
-	const grouping = useAtomValue(sidebarSessionGroupingAtom);
+	const grouping = sessionGrouping;
 	const flatEnabled = grouping === "status";
 	const flatDefaultSessions = visibleSections.includes("conversations")
 		? defaultSessions.filter(matchesTag)
 		: EMPTY_CONVERSATIONS;
-	const flatProjects = visibleSections.includes("projects") ? filteredProjects : EMPTY_PROJECTS;
+	const flatProjects = shownUserProjects;
 	useEffect(() => {
 		if (!flatEnabled && tagFilterId === null) return;
 		for (const project of flatProjects) {

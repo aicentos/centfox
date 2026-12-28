@@ -18,7 +18,8 @@ import {
 	type SessionInfo,
 } from "@shared/store/atoms";
 import { sidebarSessionGroupingAtom } from "@shared/store/sidebar-session-view-atoms";
-import { activeSessionAtom, pendingQuestionsAtom } from "@shared/store/chat-atoms";import { DEFAULT_SIDEBAR_SECTION_LAYOUT, sidebarSectionLayoutAtom } from "@shared/store/sidebar-sections";
+import { activeSessionAtom, pendingQuestionsAtom } from "@shared/store/chat-atoms";
+import { DEFAULT_SIDEBAR_SECTION_LAYOUT, DEFAULT_STATUS_SECTION_LAYOUT, sidebarSectionLayoutAtom, sidebarStatusSectionLayoutAtom } from "@shared/store/sidebar-sections";
 import { attentionSessionPathsAtom } from "@shared/store/attention-sessions-atoms";
 import { pendingInteractionPathsAtom } from "@shared/store/pending-interactions-atoms";
 import { runningSessionPathsAtom } from "@shared/store/running-sessions-atoms";
@@ -128,9 +129,12 @@ beforeEach(() => {
 	localStorage.removeItem(VIEW_STORAGE_KEY);
 	localStorage.removeItem(IDLE_OPEN_STORAGE_KEY);
 	localStorage.removeItem("centfox-sidebar-section-layout");
+	localStorage.removeItem("centfox-sidebar-status-section-layout");
+	localStorage.removeItem("centfox-sidebar-hidden-projects");
 	localStorage.removeItem("centfox-sidebar-conversations-open");
 	localStorage.removeItem("centfox-default-conversation-filter");
-	localStorage.removeItem("centfox.desktop-spaces.v1");	availableSidebarWidth = undefined;
+	localStorage.removeItem("centfox.desktop-spaces.v1");
+	availableSidebarWidth = undefined;
 	vi.stubGlobal("ResizeObserver", class {
 		constructor(private readonly callback: (entries: { contentRect: { width: number } }[]) => void) {}
 		observe() {
@@ -159,8 +163,11 @@ afterEach(() => {
 	localStorage.removeItem(VIEW_STORAGE_KEY);
 	localStorage.removeItem(IDLE_OPEN_STORAGE_KEY);
 	localStorage.removeItem("centfox-sidebar-section-layout");
+	localStorage.removeItem("centfox-sidebar-status-section-layout");
+	localStorage.removeItem("centfox-sidebar-hidden-projects");
 	localStorage.removeItem("centfox-sidebar-conversations-open");
-	localStorage.removeItem("centfox.desktop-spaces.v1");	vi.unstubAllGlobals();
+	localStorage.removeItem("centfox.desktop-spaces.v1");
+	vi.unstubAllGlobals();
 });
 
 describe("ProjectsPanel project disclosure", () => {
@@ -699,19 +706,62 @@ describe("ProjectsPanel section visibility and order", () => {
 		expect(sectionTitles(container)).toEqual(["Chat", "Projects"]);
 	});
 
-	it("lets the switches decide what the status-grouped list contains", async () => {
+	it("filters which projects and chats are listed, in both groupings, and remembers it", async () => {
 		const { store } = renderPanel();
 		await screen.findByRole("button", { name: "Existing conversation" });
 		act(() => store.set(sidebarSessionGroupingAtom, "status"));
 		expect(await screen.findAllByRole("button", { name: /Loaded project session/ })).toHaveLength(2);
+		const openFilter = (): void => {
+			fireEvent.keyDown(screen.getByRole("button", { name: "View options" }), { key: "Enter" });
+			fireEvent.click(screen.getByRole("menuitem", { name: "Filter by" }));
+		};
 
-		act(() => store.set(sidebarSectionLayoutAtom, { ...DEFAULT_SIDEBAR_SECTION_LAYOUT, hidden: ["claw", "conversations"] }));
-		expect(screen.queryByRole("button", { name: "Existing conversation" })).toBeNull();
-		expect(screen.getAllByRole("button", { name: /Loaded project session/ })).toHaveLength(2);
+		// 按项目分组：取消勾选的项目不再列出；菜单不关，可以接着勾。
+		openFilter();
+		expect(screen.getByRole("menuitem", { name: "Show all" }).getAttribute("aria-disabled")).toBe("true");
+		fireEvent.click(option("second-project"));
+		fireEvent.click(option("My batch project"));
+		expect(option("second-project").getAttribute("aria-checked")).toBe("false");
+		expect(screen.queryByText("second-project", { selector: "button" })).toBeNull();
+		expect(screen.queryByText("My batch project", { selector: "button" })).toBeNull();
+		expect(screen.getByText("normal-project", { selector: "button" })).toBeDefined();
+		expect(JSON.parse(localStorage.getItem("centfox-sidebar-hidden-projects") ?? "[]")).toEqual([
+			"/test/second-project",
+			"batch-1",
+		]);
 
-		act(() => store.set(sidebarSectionLayoutAtom, { ...DEFAULT_SIDEBAR_SECTION_LAYOUT, hidden: ["claw", "projects"] }));
+		// 按状态分组沿用同一份选择；再取消「对话」，列表里只剩勾选的项目。
+		act(() => store.set(sidebarSessionViewAtom, { grouping: "status" }));
+		expect((await screen.findByText("Loaded project session")).closest("button")?.textContent).toContain("normal-project");
+		expect(screen.queryByRole("menuitemcheckbox", { name: "My batch project" })).toBeNull();
+		fireEvent.click(option("Chats"));
+		expect(screen.queryByText("Existing conversation")).toBeNull();
+
+		fireEvent.click(screen.getByRole("menuitem", { name: "Show all" }));
 		expect(screen.getByRole("button", { name: "Existing conversation" })).toBeDefined();
-		expect(screen.queryByRole("button", { name: /Loaded project session/ })).toBeNull();
+		await waitFor(() => expect(screen.getAllByRole("button", { name: /Loaded project session/ })).toHaveLength(2));
+	});
+
+	it("keeps Claw and Archived below the status list, both off until turned on", async () => {
+		listSessions.mockImplementation(async (cwd: string) => (cwd === IM_CWD ? [clawSession] : listProjectSession(cwd)));
+		const { store, container } = renderPanel();
+		act(() => {
+			store.set(defaultImConversationCwdAtom, IM_CWD);
+			store.set(archivedSessionPathsAtom, new Map([["/test/normal-project/session.jsonl", 1]]));
+			// 按项目分组时的展示设置不影响这里。
+			store.set(sidebarSectionLayoutAtom, { ...DEFAULT_SIDEBAR_SECTION_LAYOUT, hidden: ["projects"] });
+			store.set(sidebarSessionViewAtom, { grouping: "status" });
+		});
+		expect(await screen.findAllByRole("button", { name: /Loaded project session/ })).toHaveLength(1);
+		const blocks = () => sectionTitles(container).filter((title) => /Claw|Archived/.test(title ?? ""));
+		expect(blocks()).toEqual([]);
+
+		openSectionsMenu();
+		expect(screen.getAllByRole("menuitemcheckbox").map((item) => item.textContent)).toEqual(["Claw chats", "Archived"]);
+		fireEvent.click(option("Claw chats"));
+		fireEvent.click(option("Archived"));
+		expect(blocks()).toEqual([expect.stringContaining("Claw"), expect.stringContaining("Archived")]);
+		expect(sectionTitles(container)[0]).toContain("Idle");
 	});
 });
 
@@ -786,7 +836,10 @@ describe("ProjectsPanel archived sessions", () => {
 		await waitFor(() => expect(opened).toEqual([[DEFAULT_CWD, chatPath]]));
 
 		// Flat view also keeps archived sessions out of the main list.
-		act(() => store.set(sidebarSessionGroupingAtom, "status"));
+		act(() => {
+			store.set(sidebarStatusSectionLayoutAtom, { ...DEFAULT_STATUS_SECTION_LAYOUT, hidden: ["claw"] });
+			store.set(sidebarSessionGroupingAtom, "status");
+		});
 		expect(screen.getByRole("button", { name: /Project thread/ })).toBeDefined();
 		expect(screen.getAllByRole("button", { name: "Existing conversation" })).toHaveLength(1);
 
