@@ -127,19 +127,18 @@ describe("plugin notifications", () => {
 		await send("seo", openView);
 		expect(mocks.Notification.instances[0]?.options).toMatchObject({ title: "SEO", body: "掉出索引" });
 		await click();
-		expect(mocks.send).toHaveBeenCalledWith(service.NOTIFICATION_NAVIGATE_CHANNEL, {
-			type: "plugin-view",
-			pluginId: "seo",
-			...openView,
-		});
+		expect(mocks.send.mock.lastCall).toEqual([
+			service.NOTIFICATION_NAVIGATE_CHANNEL,
+			{ type: "plugin-view", pluginId: "seo", ...openView },
+		]);
 
 		mocks.send.mockReset();
 		await send("seo");
 		await click();
-		expect(mocks.send).not.toHaveBeenCalled();
+		expect(mocks.send.mock.calls).toEqual([]);
 	});
 
-	it("stays quiet while the user is looking at Vetta or turned notifications off, without using up the limit", async () => {
+	it("stays quiet while the user is looking at Centfox or turned notifications off, without using up the limit", async () => {
 		mocks.isFocused.mockReturnValue(true);
 		for (let index = 0; index < 6; index++) await send("quiet");
 		mocks.isFocused.mockReturnValue(false);
