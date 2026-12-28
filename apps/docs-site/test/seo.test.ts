@@ -33,11 +33,11 @@ describe("site URL helpers", () => {
 });
 
 describe("metadata", () => {
-	it("uses a title template at the site root and does not suffix the homepage", () => {
+	it("uses a descriptive title template at the site root and does not suffix the homepage", () => {
 		const root = buildRootMetadata(origin);
 		expect(root.title).toEqual({
-			default: site.title,
-			template: `%s | ${site.title}`,
+			default: "Centfox 文档 — 开源本地优先桌面 AI Agent 官方使用指南",
+			template: "%s | Centfox 开源桌面 AI Agent 文档",
 		});
 
 		const home = buildPageMetadata({
@@ -46,7 +46,7 @@ describe("metadata", () => {
 			path: "/",
 			isHome: true,
 		});
-		expect(home.title).toEqual({ absolute: site.title });
+		expect(home.title).toEqual({ absolute: "Centfox 文档 — 开源本地优先桌面 AI Agent 官方使用指南" });
 		expect(home.alternates).toEqual({
 			canonical: "/",
 			types: undefined,
@@ -55,7 +55,7 @@ describe("metadata", () => {
 		expect(home.openGraph).toMatchObject({ type: "website" });
 	});
 
-	it("emits unique article metadata, canonical, and markdown alternate", () => {
+	it("emits unique article metadata, canonical, enriched short descriptions, and markdown alternate", () => {
 		const metadata = buildPageMetadata({
 			title: "配置模型",
 			description: "在设置中添加预设或自定义服务商。",
@@ -64,7 +64,8 @@ describe("metadata", () => {
 		});
 
 		expect(metadata.title).toBe("配置模型");
-		expect(metadata.description).toBe("在设置中添加预设或自定义服务商。");
+		expect(metadata.description).toContain("在设置中添加预设或自定义服务商。");
+		expect((metadata.description ?? "").length).toBeGreaterThanOrEqual(70);
 		expect(metadata.alternates).toEqual({
 			canonical: "/product/models/",
 			types: { "text/markdown": "/product/models.md" },
@@ -112,7 +113,8 @@ describe("metadata", () => {
 				"x-default": "/product/models/",
 			},
 		});
-		expect(metadata.title).toEqual({ absolute: "Configure models | Centfox Documentation" });
+		expect(metadata.title).toEqual({ absolute: "Configure models | Centfox Desktop AI Agent Docs" });
+		expect((metadata.description ?? "").length).toBeGreaterThanOrEqual(70);
 		expect(metadata.alternates?.languages).toBeDefined();
 		expect(metadata.openGraph).toMatchObject({
 			locale: "en_US",
