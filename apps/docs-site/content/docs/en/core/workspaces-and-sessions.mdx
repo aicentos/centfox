@@ -20,8 +20,8 @@ Remote projects have no sandbox. A sandbox can constrain only processes on this 
 A session keeps messages, tool calls, permission decisions, background work, and results together. Reuse a session when the goal is one continuous piece of work; start a new session when the context or authorization boundary changes.
 
 <Beats>
-  <li>Click a workspace icon at the bottom of the sidebar, or press `Control` + `1`–`9` to jump to a workspace in sidebar order (only the first nine have shortcuts). The shortcuts are listed under **Settings → Shortcuts**.</li>
-  <li>Click **New workspace** at the bottom of the sidebar to create one with a name and the sibling-project switch described below. Edit or remove existing workspaces under **Settings → Workspaces**; the sidebar's workspace menu also opens **Workspace settings**.</li>
+  <li>The bottom of the sidebar shows the current workspace; click it to switch, or press `Control` + `1`–`9` to jump to a workspace in sidebar order (only the first nine have shortcuts). The shortcuts are listed under **Settings → Shortcuts**.</li>
+  <li>Choose **New workspace** in the same menu to create one with a name and the sibling-project switch described below. Edit or remove existing workspaces under **Settings → Workspaces**; the same menu also opens **Workspace settings**.</li>
   <li>Right-click a project or session and choose **Move to workspace**. Anything unassigned stays in the **Main workspace**.</li>
   <li>Each workspace remembers the project or session you last opened and takes you back to it.</li>
   <li>Creating workspaces and moving items between them only changes grouping. Project files stay where they are, and global search still finds everything. Grouping is stored in `~/.centfox/spaces.v1.json`.</li>
@@ -77,3 +77,64 @@ Notes use a fixed text snapshot up to the source message. Existing compaction su
 ## Safe branching
 
 Use a new session or a worktree when you need an isolated attempt. Make the acceptance criteria explicit so two attempts can be compared by files, tests, and diffs rather than by conversation tone.
+
+## Project instructions
+
+**Project instructions** on the project detail page preview and edit three files:
+
+| File | Purpose |
+| --- | --- |
+| `AGENTS.md` | Project-level AI instructions, loaded automatically by every session |
+| `CLAUDE.md` | Also loaded automatically; when it conflicts with `AGENTS.md`, `AGENTS.md` wins |
+| `CONTEXT.md` | Core project background, domain model, and long-lived context notes |
+
+Instruction files suit rules every session must follow, such as the tech stack, test commands, directory ownership, and forbidden actions. An instruction file in a subdirectory applies only to that directory, and deeper files take precedence; requirements you give directly in the conversation always override instruction files.
+
+<Plate no="01" title="Project rules">
+
+```markdown
+# Project rules
+
+- Use Bun; do not switch package managers.
+- Run `bun run test:auth` after changing the auth module.
+- Do not edit `generated/`; the build script produces it.
+```
+
+</Plate>
+
+Do not put one-off tasks, keys, or temporary personal information in project instructions. One-off requirements belong in the current message.
+
+## Manage history and artifacts
+
+<Beats>
+  <li>The filter button at the bottom right of the sidebar (**View options**) groups sessions by **Project** or **Status**. Status sorts every session into **Needs you** (waiting for your answer or approval), **In progress**, **Unread**, and **Idle**. Sort sessions by **Last reply** or **Created**.</li>
+  <li>**Filter by** in the same menu picks which projects in the current workspace to list, and whether to list **Chats** that belong to no project; **Show all** resets it. The filter button changes color while something is filtered out.</li>
+  <li>**Show** controls which sections appear; drag to reorder them. Grouped by project, these are **Projects**, **Chats**, **Claw chats** (hidden by default), and **Archived**. Grouped by status, only **Claw chats** and **Archived** remain, below the status list and hidden by default.</li>
+  <li>Right-click a session to rename it, **Pin conversation**, add tags, move it to a workspace, open its artifact folder, **Create automation from this session**, or delete it. Pinned sessions also appear in the project detail's recent and pinned list.</li>
+  <li>Sessions in projects and chats can both be tagged. **Tag** in the same menu creates and manages tags; pick one to list only its sessions, and click the tag at the top of the list to clear it.</li>
+  <li>Right-click a project and choose **Manage sessions** to search, rename, move to a tag, or delete sessions, or to **Clear all**.</li>
+  <li>The project detail page shows the session count and offers a new session, export, the activity panel, and running background tasks and ports.</li>
+  <li>Exporting a project includes the project files, `.centfox/sessions` history, and batch task state; file locks are excluded.</li>
+  <li>**Clear artifacts** in the activity panel's Files tab deletes artifact files in the project directory but keeps session records.</li>
+</Beats>
+
+<Callout type="warn" title="Know which operation you are choosing">
+  <ul>
+    <li>**Remove from list**: removes the project from Centfox's list without deleting files on disk.</li>
+    <li>**Archive project**: hides it from the sidebar; restore it under **Settings → Archived**. Permanently deleting it there also removes only the record, not the project directory.</li>
+    <li>**Delete** a session: permanently deletes the session record; sessions under Chat are deleted together with their own working directory.</li>
+    <li>**Clear sessions** (right-click Chat): deletes all Chat sessions together with the files in their working directories; Claw sessions are not affected. A project's **Manage sessions → Clear all** deletes only sessions, never project files.</li>
+  </ul>
+  None of these deletions can be undone; read the confirmation dialog first.
+</Callout>
+
+## Recommended habits
+
+<Checklist title="Keep these habits for long-term use">
+  <li>One stable directory per project.</li>
+  <li>One clear goal per session.</li>
+  <li>Related projects share a workspace; unrelated work lives apart.</li>
+  <li>Long-lived rules go in `AGENTS.md`; this task's acceptance criteria go in the task message.</li>
+  <li>Compare approaches by forking or by editing an earlier message into a new version, not by overwriting goals back and forth in one session.</li>
+  <li>Export important projects or use your own version control before destructive operations.</li>
+</Checklist>
