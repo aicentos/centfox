@@ -4,7 +4,7 @@ import { PLUGIN_SYSTEM_CHANNELS } from "../../shared/plugin-capability-ipc.js";
 import { PLUGIN_MANAGEMENT_CHANNELS } from "../../shared/plugin-ipc.js";
 import { getDesktopCapabilityHost } from "../capabilities/capability-host.js";
 import { mainT } from "../i18n/index.js";
-import { VETTA_PLUGIN_PACKAGE_EXTENSION } from "../plugin-package-extension.js";
+import { CENTFOX_PLUGIN_PACKAGE_EXTENSION } from "../plugin-package-extension.js";
 import type { PluginActionService } from "../plugins/plugin-action-service.js";
 import { PLUGIN_API_VERSION } from "../plugins/plugin-api-version.js";
 import {
@@ -53,8 +53,8 @@ export function registerPluginManagementIpc(pluginActionService: PluginActionSer
 		const { version, sourceDir } = getInstalledPluginPackage(pluginId);
 		const options: SaveDialogOptions = {
 			title: mainT("pluginPackage.exportTitle"),
-			defaultPath: join(app.getPath("downloads"), `${pluginId}-${version}${VETTA_PLUGIN_PACKAGE_EXTENSION}`),
-			filters: [{ name: mainT("pluginPackage.fileType"), extensions: [VETTA_PLUGIN_PACKAGE_EXTENSION.slice(1)] }],
+			defaultPath: join(app.getPath("downloads"), `${pluginId}-${version}${CENTFOX_PLUGIN_PACKAGE_EXTENSION}`),
+			filters: [{ name: mainT("pluginPackage.fileType"), extensions: [CENTFOX_PLUGIN_PACKAGE_EXTENSION.slice(1)] }],
 			properties: ["createDirectory", "showOverwriteConfirmation"],
 		};
 		const owner = BrowserWindow.fromWebContents(event.sender);
