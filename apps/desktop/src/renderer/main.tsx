@@ -20,6 +20,7 @@ import { applyStoredFont } from "./shared/theme/ui-font";
 import { captureReactError, initializeRendererErrorMonitoring } from "./telemetry/error-monitoring";
 import { initializeLongTaskProbe } from "./telemetry/long-task-probe";
 import { initializeViteHmrDiagnostics } from "./telemetry/vite-hmr-diagnostics";
+import { installDesktopControlHandlers } from "./desktop-control/install.js";
 import "./styles.css";
 
 initializeViteHmrDiagnostics();
@@ -53,6 +54,8 @@ installScopedSelectAll();
 installFormulaCopy();
 // 拖拽窗口外框缩放期间挂上 data-window-resizing，暂停整屏蒙版、过渡动画与重排，提升跟手度。
 installWindowResizeGuard();
+// own-window 桌面操控：元素树收集与 DOM 动作执行经 preload 接到主进程。
+installDesktopControlHandlers();
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {

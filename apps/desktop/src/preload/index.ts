@@ -12,6 +12,7 @@ import { createAppshotApi } from "./apis/appshot.js";
 import { createBatchTasksApi } from "./apis/batch-tasks.js";
 import { createBrowserCaptureApi } from "./apis/browser-capture.js";
 import { createConversationTagsApi } from "./apis/conversation-tags.js";
+import { createDesktopControlApi } from "./apis/desktop-control.js";
 import { createDownloadsApi } from "./apis/downloads.js";
 import { createI18nApi } from "./apis/i18n.js";
 import { createImApi } from "./apis/im.js";
@@ -84,6 +85,7 @@ const rawApi: Omit<DesktopApi, "hostAccess"> = {
 	...createRuntimeConfigurationApi(ipcRenderer),
 	remotePairing: createRemotePairingApi(ipcRenderer),
 	...createAppshotApi(ipcRenderer),
+	...createDesktopControlApi(ipcRenderer),
 	...createI18nApi(ipcRenderer),
 	...createTelemetryApi(ipcRenderer),
 	...createSystemApi(ipcRenderer, webUtils),

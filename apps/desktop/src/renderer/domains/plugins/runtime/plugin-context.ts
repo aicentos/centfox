@@ -14,6 +14,7 @@ import {
 	createCaptureApi,
 	createCommandApi,
 	createConversationApi,
+	createDesktopControlApi,
 	createFsApi,
 	createGatewayApi,
 	createI18nApi,
@@ -110,6 +111,7 @@ export function createPluginContext({
 		artifacts: createArtifactsApi(plugin, capabilitySessionId),
 		capture: createCaptureApi(plugin, disposers),
 		browser: createBrowserApi(plugin, capabilitySessionId),
+		desktopControl: createDesktopControlApi(plugin, capabilitySessionId),
 		agent: agentContributions.api,
 		appActions: createPluginAppActionsApi({
 			plugin,

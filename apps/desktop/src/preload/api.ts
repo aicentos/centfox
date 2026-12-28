@@ -13,6 +13,7 @@ import type { DesktopBatchTasksApi } from "./api-types/batch-tasks.js";
 import type { DesktopConfigApi } from "./api-types/config.js";
 import type { DesktopConversationTagsApi } from "./api-types/conversation-tags.js";
 import type { DesktopDebugApi } from "./api-types/debug.js";
+import type { DesktopDesktopControlApi } from "./api-types/desktop-control.js";
 import type { DesktopDiagnosticsApi } from "./api-types/diagnostics.js";
 import type { DesktopDialogApi } from "./api-types/dialog.js";
 import type { DesktopDownloadsApi } from "./api-types/downloads.js";
@@ -69,6 +70,7 @@ export type * from "./api-types/auth.js";
 export type * from "./api-types/batch-tasks.js";
 export type * from "./api-types/config.js";
 export type * from "./api-types/debug.js";
+export type * from "./api-types/desktop-control.js";
 export type * from "./api-types/dialog.js";
 export type * from "./api-types/downloads.js";
 export type * from "./api-types/i18n.js";
@@ -165,6 +167,7 @@ export interface DesktopApi {
 	runtimeConfiguration: DesktopRuntimeConfigurationApi;
 	appshot: DesktopAppshotApi;
 	worktrees: DesktopWorktreesApi;
+	desktopControl: DesktopDesktopControlApi;
 }
 
 declare global {

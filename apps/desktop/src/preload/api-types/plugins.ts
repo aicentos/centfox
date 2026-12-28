@@ -13,6 +13,17 @@ import type {
 	BatchTaskCommandResult,
 	DownloadItem as CapabilityDownloadItem,
 	DefaultExecutionModeSettingInput,
+	DesktopActInput,
+	DesktopActionResult,
+	DesktopElementSnapshot,
+	DesktopElementSnapshotInput,
+	DesktopLaunchAppInput,
+	DesktopLaunchAppResult,
+	DesktopPermissionRequestInput,
+	DesktopPermissionRequestResult,
+	DesktopPermissionStatus,
+	DesktopScreenSnapshot,
+	DesktopScreenSnapshotInput,
 	GeneralExecutionMode,
 	GeneralSettingsSnapshot,
 	ImageGenerationSettings,
@@ -812,6 +823,15 @@ export interface DesktopPluginCapabilityBrowserApi {
 	): Promise<PluginBrowserActionResult>;
 }
 
+export interface DesktopPluginCapabilityDesktopControlApi {
+	elementSnapshot(sessionId: string, input: DesktopElementSnapshotInput): Promise<DesktopElementSnapshot>;
+	screenSnapshot(sessionId: string, input: DesktopScreenSnapshotInput): Promise<DesktopScreenSnapshot>;
+	act(sessionId: string, input: DesktopActInput): Promise<DesktopActionResult>;
+	launchApp(sessionId: string, input: DesktopLaunchAppInput): Promise<DesktopLaunchAppResult>;
+	permissionStatus(sessionId: string): Promise<DesktopPermissionStatus>;
+	permissionRequest(sessionId: string, input: DesktopPermissionRequestInput): Promise<DesktopPermissionRequestResult>;
+}
+
 /** @internal Host bridge used to implement the public plugin-sdk facade. */
 export interface DesktopPluginInternalCapabilitiesApi {
 	openSession(pluginId: string): Promise<string>;
@@ -821,6 +841,7 @@ export interface DesktopPluginInternalCapabilitiesApi {
 	artifacts: DesktopPluginCapabilityArtifactsApi;
 	batchTasks: DesktopPluginCapabilityBatchTasksApi;
 	browser: DesktopPluginCapabilityBrowserApi;
+	desktopControl: DesktopPluginCapabilityDesktopControlApi;
 	filesystem: DesktopPluginCapabilityFilesystemApi;
 	generalSettings: DesktopPluginCapabilityGeneralSettingsApi;
 	im: DesktopPluginCapabilityImApi;

@@ -143,7 +143,7 @@ description: 声明插件身份、加载入口、样式、权限、命令、网�
 | `2.20.0` | 清单 `themes`、`backgrounds`、`ornaments`：携带配色主题、背景与装饰件；只带外观的插件可省略 `entry` |
 | `2.21.0` | 在回复显示和保存之前检查（`registerHook` 的 `AssistantMessagePreCommit`） |
 | `2.22.0` | 清单 `themes[].pairing`：主题指定一起换上的背景与装饰件 |
-| `2.23.0` | 项目与工作空间、后台定时任务、能力目录、OAuth 账号（清单 `providers.oauth`）、目录与文件选择、存储变更通知、可选 CLI（`providers.cli[].optional`）、整页视图参数、可更新的提示与系统通知、网络请求的重定向/大小/编码选项 |
+| `2.23.0` | 项目与工作空间、后台定时任务、能力目录、OAuth 账号（清单 `providers.oauth`）、目录与文件选择、存储变更通知、可选 CLI（`providers.cli[].optional`）、整页视图参数、可更新的提示与系统通知、网络请求的重定向/大小/编码选项、桌面操控（`ctx.desktopControl` 与 `desktop-control.*` 权限） |
 
 ## Skill 展示策略
 
@@ -218,6 +218,9 @@ description: 声明插件身份、加载入口、样式、权限、命令、网�
   </Accordion>
   <Accordion title="浏览器">
     `browser.open`、`browser.read`、`browser.interact`、`browser.profile.persist`、`browser.attach`、`browser.runtime.manage`。`browser.interact` 必须与 `browser.read` 一起声明，`browser.open` 只打开内置浏览器面板、不读取也不操作页面。
+  </Accordion>
+  <Accordion title="桌面操控">
+    `desktop-control.observe`、`desktop-control.interact`、`desktop-control.frontmost`。前两项覆盖 Centfox 自有窗口的元素树/截屏与动作，免系统隐私权限；`desktop-control.frontmost` 才允许操作最前应用、打开外部应用以及查询/申请辅助功能与屏幕录制权限。
   </Accordion>
   <Accordion title="模型、媒体与 OCR">
     `ai.models.list`、`ai.complete`、`models.manage`、`media.generate`、`media.provider.register`、`ai.ocr.recognize`、`ai.ocr.provider.register`

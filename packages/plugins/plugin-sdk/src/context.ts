@@ -10,6 +10,7 @@ import type { PluginShellApi } from "./shell.js";
 import type { PluginCliProviderApi } from "./cli-provider.js";
 import type { PluginConnectionsApi } from "./connections.js";
 import type { PluginConversationApi } from "./conversation.js";
+import type { PluginDesktopControlApi } from "./desktop-control.js";
 import type { Disposable } from "./disposable.js";
 import type { PluginFileExplorerApi } from "./file-explorer.js";
 import type { PluginFsApi } from "./fs.js";
@@ -86,6 +87,8 @@ export interface PluginContext {
 	capture?: PluginCaptureApi;
 	/** 宿主管理的浏览器能力；各具体方法会根据插件权限单独校验。 */
 	browser: PluginBrowserApi;
+	/** 宿主桌面操控能力（`desktop-control.*` 权限）。 */
+	desktopControl: PluginDesktopControlApi;
 	network: PluginNetworkApi;
 	/**
 	 * Centfox 服务端网关调用。**仅内置 official 插件可用**，

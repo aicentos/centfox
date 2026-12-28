@@ -143,7 +143,7 @@ The desktop host currently implements Plugin API `2.23.0` (since Centfox 0.1.24;
 | `2.20.0` | `themes`, `backgrounds`, and `ornaments` in the manifest: bundled color themes, backdrops, and ornaments; appearance-only plugins may omit `entry` |
 | `2.21.0` | Reviewing a reply before it is shown and saved (`AssistantMessagePreCommit` on `registerHook`) |
 | `2.22.0` | `themes[].pairing` in the manifest: the backgrounds and ornament a theme brings along |
-| `2.23.0` | Projects and spaces, background schedules, the abilities catalog, OAuth accounts (`providers.oauth` in the manifest), folder and file pickers, storage change events, optional CLIs (`providers.cli[].optional`), workspace view params, updatable toasts and system notifications, and redirect, size and encoding options for network requests |
+| `2.23.0` | Projects and spaces, background schedules, the abilities catalog, OAuth accounts (`providers.oauth` in the manifest), folder and file pickers, storage change events, optional CLIs (`providers.cli[].optional`), workspace view params, updatable toasts and system notifications, redirect, size and encoding options for network requests, and desktop control (`ctx.desktopControl` with the `desktop-control.*` permissions) |
 
 ## Skill presentation
 
@@ -218,6 +218,9 @@ On update the host keeps permissions that were already granted and are still dec
   </Accordion>
   <Accordion title="Browser">
     `browser.open`, `browser.read`, `browser.interact`, `browser.profile.persist`, `browser.attach`, `browser.runtime.manage`. `browser.interact` must be declared together with `browser.read`, and `browser.open` only opens the built-in browser panel without reading or driving the page.
+  </Accordion>
+  <Accordion title="Desktop control">
+    `desktop-control.observe`, `desktop-control.interact`, `desktop-control.frontmost`. The first two cover element snapshots/screenshots and actions inside Centfox's own window without any system privacy permission; `desktop-control.frontmost` is required to operate the frontmost app, launch external apps, and query or request Accessibility and Screen Recording permission.
   </Accordion>
   <Accordion title="Models, media, and OCR">
     `ai.models.list`, `ai.complete`, `models.manage`, `media.generate`, `media.provider.register`, `ai.ocr.recognize`, `ai.ocr.provider.register`
