@@ -16,6 +16,7 @@ export const PLUGIN_MANAGEMENT_CHANNELS = {
 	RELOAD: "centfox:plugins:reload",
 	PREVIEW_PACKAGE: "centfox:plugins:preview-package",
 	TAKE_OPENED_PACKAGES: "centfox:plugins:take-opened-packages",
+	EXPORT_PACKAGE: "centfox:plugins:export-package",
 	DEV_WATCH_START: "centfox:plugins:dev-watch-start",
 	DEV_WATCH_STOP: "centfox:plugins:dev-watch-stop",
 } as const;

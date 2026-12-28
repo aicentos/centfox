@@ -97,7 +97,8 @@
 		"refresh": "Refresh",
 		"loadMore": "Load more ({{remaining}} remaining)",
 		"reload": "Reload",
-		"cancel": "Cancel"
+		"cancel": "Cancel",
+		"share": "Share"
 	},
 	"add": {
 		"trigger": "Add ability",
@@ -128,7 +129,8 @@
 		"installSourceConflict": "The same ability identifier is installed from another source and will not be overwritten. Check the source on the details page.",
 		"membersUnavailable": "These members are unavailable and were not installed: {{names}}",
 		"partial": "Some abilities could not be loaded: {{error}}",
-		"openMarketplaceSyncFailed": "Community plugin marketplace sync failed; the last usable snapshot was kept"
+		"openMarketplaceSyncFailed": "Community plugin marketplace sync failed; the last usable snapshot was kept",
+		"shareFailed": "Could not export {{name}}: {{error}}"
 	},
 	"message": {
 		"installed": "Installed {{name}}",
@@ -138,7 +140,9 @@
 		"uninstalledCount": "Removed {{count}} abilities",
 		"imported": "Imported {{name}}",
 		"updatedAndReloaded": "Updated and reloaded {{name}} {{version}}",
-		"reloaded": "Reloaded {{name}} {{version}}"
+		"reloaded": "Reloaded {{name}} {{version}}",
+		"shared": "{{name}} was exported as a plugin package. Send it to someone to install",
+		"sharedReveal": "Show in folder"
 	},
 	"detail": {
 		"noContent": "No further description. Add it and use it straight from chat.",
