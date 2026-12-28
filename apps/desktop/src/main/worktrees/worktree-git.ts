@@ -80,8 +80,8 @@ export function git(
 
 /**
  * Git reports real paths; `~/.centfox` or a temp directory may sit behind a symlink.
- * The native call also expands Windows 8.3 short names (`RUNNER~1`), which the JS
- * implementation keeps — mixing the two spellings breaks every path comparison.
+ * The native lookup also expands Windows short names (`RUNNER~1`) and corrects letter
+ * case, as Git does; the plain one keeps both, and such a path never matches Git's.
  */
 export function real(path: string): string {
 	try {
