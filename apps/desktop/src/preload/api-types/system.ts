@@ -17,7 +17,8 @@ export interface ExternalApplication {
 
 export interface DesktopShellApi {
 	showInFolder(fullPath: string): Promise<void>;
-	showItemInFolder(fullPath: string): Promise<void>;
+	/** 在系统文件管理器里定位该路径；路径不存在时返回 false。 */
+	showItemInFolder(fullPath: string): Promise<boolean>;
 	openExternal(url: string): Promise<void>;
 	/**
 	 * 列出能打开指定路径的外部应用（macOS / Windows / Linux 三平台均支持）。

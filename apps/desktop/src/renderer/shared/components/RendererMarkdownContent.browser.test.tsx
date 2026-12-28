@@ -110,13 +110,19 @@ describe("Markdown file links", () => {
 		);
 	}
 
-	function stubDesktop(stat: { size: number } | null): { showItemInFolder: ReturnType<typeof vi.fn> } {
-		const showItemInFolder = vi.fn(async () => undefined);
+	function stubDesktop(exists: boolean): { revealedPaths: string[] } {
+		const revealedPaths: string[] = [];
 		vi.stubGlobal("centfox", {
-			fs: { stat: vi.fn(async () => (stat ? { ...stat, modifiedAt: 0, createdAt: 0 } : null)) },
-			shell: { showItemInFolder },
+			// 与主进程一致：项目外的路径不允许 stat，定位文件不能依赖它。
+			fs: { stat: async () => Promise.reject(new Error("Access denied")) },
+			shell: {
+				showItemInFolder: async (path: string) => {
+					if (exists) revealedPaths.push(path);
+					return exists;
+				},
+			},
 		});
-		return { showItemInFolder };
+		return { revealedPaths };
 	}
 
 	afterEach(() => {
@@ -125,17 +131,17 @@ describe("Markdown file links", () => {
 	});
 
 	it("reveals the resolved file in the system file manager from the context menu", async () => {
-		const { showItemInFolder } = stubDesktop({ size: 12 });
+		const { revealedPaths } = stubDesktop(true);
 		renderFileLink("/Users/me/project");
 
 		fireEvent.contextMenu(screen.getByRole("button", { name: /showcase\.tsx/ }));
 		fireEvent.click(await screen.findByRole("menuitem", { name: /markdown\.reveal/ }));
 
-		await waitFor(() => expect(showItemInFolder).toHaveBeenCalledWith("/Users/me/project/src/showcase.tsx"));
+		await waitFor(() => expect(revealedPaths).toEqual(["/Users/me/project/src/showcase.tsx"]));
 	});
 
 	it("tells the user when the file no longer exists instead of doing nothing", async () => {
-		const { showItemInFolder } = stubDesktop(null);
+		const { revealedPaths } = stubDesktop(false);
 		renderFileLink("/Users/me/project");
 
 		fireEvent.contextMenu(screen.getByRole("button", { name: /showcase\.tsx/ }));
@@ -144,11 +150,11 @@ describe("Markdown file links", () => {
 		await waitFor(() =>
 			expect(getDefaultStore().get(toastsAtom).map((toast) => toast.message)).toEqual(["markdown.fileMissing"]),
 		);
-		expect(showItemInFolder).not.toHaveBeenCalled();
+		expect(revealedPaths).toEqual([]);
 	});
 
 	it("offers no reveal menu for files in a remote project", () => {
-		stubDesktop({ size: 12 });
+		stubDesktop(true);
 		renderFileLink(formatSshProjectUri("host-1", "/srv/app"));
 
 		fireEvent.contextMenu(screen.getByRole("button", { name: /showcase\.tsx/ }));

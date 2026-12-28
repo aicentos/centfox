@@ -40,17 +40,9 @@ export function useRendererMarkdownModel(
 	const revealFile = useCallback(
 		(path: string) => {
 			const resolved = resolveLocalFilePath(path, cwd);
-			// showItemInFolder 遇到不存在的路径会静默无反应，先确认文件还在。
-			void window.centfox.fs
-				.stat(resolved)
-				.catch(() => null)
-				.then((stat) => {
-					if (stat) {
-						void window.centfox.shell.showItemInFolder(resolved);
-						return;
-					}
-					showToast({ variant: "warning", message: t("markdown.fileMissing", { path: resolved }) });
-				});
+			void window.centfox.shell.showItemInFolder(resolved).then((found) => {
+				if (!found) showToast({ variant: "warning", message: t("markdown.fileMissing", { path: resolved }) });
+			});
 		},
 		[cwd, t],
 	);
