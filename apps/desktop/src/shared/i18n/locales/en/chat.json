@@ -820,6 +820,7 @@
 		"forkOpenFailed": "The fork was created, but it could not be opened.",
 		"userMessage": {
 			"seeScreenshots": "See the screenshots",
+			"seeNotes": "See my notes",
 			"seeAttachments": "See the attachments",
 			"expand": "Expand message",
 			"skillBadge": "Skill",
@@ -1706,6 +1707,24 @@
 		"tokens_one": "~{{formatted}} token",
 		"tokens_other": "~{{formatted}} tokens",
 		"keptOutNote": "Estimated from the text: full tool output {{toolOutput}}, returned by the script {{returned}}, the script itself {{script}}; the difference stayed out of the context. The fixed cost of the codemode tool definition on every request is not counted, and that output would have been read again on every later turn, so the real saving is usually larger."
+	},
+	"messageNotes": {
+		"toolbar": "Selected text actions",
+		"addTitle": "Add note",
+		"editTitle": "Edit note",
+		"comment": "Note",
+		"placeholder": "Write a note (optional)",
+		"add": "Add",
+		"save": "Save",
+		"send": "Send now",
+		"close": "Close note",
+		"edit": "Edit note",
+		"remove": "Delete note",
+		"clear": "Clear all notes",
+		"count_one": "{{count}} note",
+		"count_other": "{{count}} notes",
+		"locate": "Go to passage",
+		"marker": "Note {{number}}"
 	},
 	"worktreeBadge": {
 		"title": "Running in a worktree: {{branch}}",

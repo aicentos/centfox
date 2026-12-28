@@ -14,6 +14,7 @@ import { usePluginTokenMeta } from "../../hooks/usePluginTokenMeta";
 import { useSkillTokenMeta } from "../../hooks/useSkillTokenMeta";
 import { AppshotCard } from "../AppshotCard";
 import { TextBlockView } from "../blocks/TextBlock";
+import { SentMessageNotes } from "../message-notes/MessageNoteList";
 import { MessageBrowserCapture } from "./MessageBrowserCapture";
 import { MessageThumbnail } from "./MessageThumbnail";
 import { isSettingsAssistTabId, projectUserMessage, userMessagePreviewSource } from "./userMessageProjection";
@@ -87,15 +88,19 @@ export const UserMessage = memo(function UserMessage({
 	const hasThumbnails = captures.length > 0 || projection.imageItems.length > 0;
 	const hasFileBadges = projection.fileBadges.length > 0;
 	const hasAppshot = Boolean(projection.appshot);
+	const notes = message.messageNotes ?? [];
+	const hasNotes = notes.length > 0;
 	const empty =
-		!projection.displayText && !hasSettingsAssistBadge && !hasFileBadges && !hasThumbnails && !hasAppshot;
+		!projection.displayText && !hasSettingsAssistBadge && !hasFileBadges && !hasThumbnails && !hasAppshot && !hasNotes;
 	// 只发了截图或附件、没写字：气泡仍然留着，免得缩略图孤零零地悬着，文案替用户说一句「请看…」。
-	const attachmentOnly = !projection.displayText.trim() && (hasThumbnails || hasFileBadges || hasAppshot);
+	const attachmentOnly = !projection.displayText.trim() && (hasThumbnails || hasFileBadges || hasAppshot || hasNotes);
 	const attachmentOnlyText = attachmentOnly
 		? t(
-				captures.length > 0 && projection.imageItems.length === 0 && !hasFileBadges && !hasAppshot
-					? "messageList.userMessage.seeScreenshots"
-					: "messageList.userMessage.seeAttachments",
+				hasNotes && !hasThumbnails && !hasFileBadges && !hasAppshot
+					? "messageList.userMessage.seeNotes"
+					: captures.length > 0 && projection.imageItems.length === 0 && !hasFileBadges && !hasAppshot
+						? "messageList.userMessage.seeScreenshots"
+						: "messageList.userMessage.seeAttachments",
 			)
 		: "";
 	const hasBubble = Boolean(projection.displayText) || empty || attachmentOnly;
@@ -133,11 +138,16 @@ export const UserMessage = memo(function UserMessage({
 								</div>
 							) : null}
 							{projection.appshot ? <AppshotCard data={projection.appshot} /> : null}
-							{/* 侧边操作对准气泡本身，而不是把它上方的图片、App shot 或文件徽标一起算进去；
+							{hasNotes ? (
+								<div className={hasThumbnails || hasAppshot ? "mt-2" : undefined}>
+									<SentMessageNotes notes={notes} />
+								</div>
+							) : null}
+														{/* 侧边操作对准气泡本身，而不是把它上方的图片、App shot 或文件徽标一起算进去；
 							    没有气泡时退回按整条消息居中。 */}
 							{hasBubble ? (
 								<div
-									className={`relative flex max-w-full flex-col items-end ${hasThumbnails || hasAppshot || hasSettingsAssistBadge ? "mt-2" : ""}`}
+									className={`relative flex max-w-full flex-col items-end ${hasThumbnails || hasAppshot || hasNotes || hasSettingsAssistBadge ? "mt-2" : ""}`}
 								>
 									{projection.displayText && !attachmentOnly ? (
 										<MessageVisual.OutgoingBubble

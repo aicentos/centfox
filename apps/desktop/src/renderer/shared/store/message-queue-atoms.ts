@@ -1,5 +1,6 @@
 import { atom } from "jotai";
 import type { BrowserCapture } from "../../../shared/browser-capture";
+import type { MessageNote } from "../../../shared/message-notes";
 import type { InputSegment } from "../lib/input-tokens";
 import type { AppshotAttachment, AttachedImage, MentionedFile } from "./chat-atoms";
 
@@ -23,6 +24,7 @@ export interface RecalledComposerDraft {
 	readonly mentionedFiles: MentionedFile[];
 	readonly appshot: AppshotAttachment | null;
 	readonly browserCaptures: BrowserCapture[];
+	readonly messageNotes: MessageNote[];
 }
 
 export interface StashedRecalledMessage {

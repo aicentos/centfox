@@ -3,6 +3,7 @@ import { isImagePath } from "@shared/lib/input-tokens";
 import { prepareLocalAttachments } from "@shared/lib/remote-attachments";
 import { pathBasename } from "@shared/lib/utils";
 import type { MentionedFile } from "@shared/store/atoms";
+import { browserCapturesAtom, messageNotesAtom } from "@shared/store/atoms";
 import type { FilePreviewContext, FilePreviewItem } from "@shared/store/file-preview-atoms";
 import { useCallback } from "react";
 import { focusInputEditor, insertFileToken, insertImageToken, removeImageToken } from "./editor/inputEditorHandle";
@@ -36,6 +37,8 @@ export function useInputBarAttachmentModel({
 	setPendingMessageEdit: (value: null) => void;
 	setPromptAttachment: (value: null) => void;
 }) {
+	const setCaptures = useSetAtom(browserCapturesAtom);
+	const setNotes = useSetAtom(messageNotesAtom);
 	const handleSelectImages = useCallback(async () => {
 		if (!hasSession) return;
 		const selected = await window.centfox.dialog.selectImages();
@@ -88,11 +91,13 @@ export function useInputBarAttachmentModel({
 	const removePromptAttachment = useCallback(() => setPromptAttachment(null), [setPromptAttachment]);
 	const removeAppshot = useCallback(() => setAppshotAttachment(null), [setAppshotAttachment]);
 	const cancelPendingEdit = useCallback(() => {
+		setCaptures([]);
+		setNotes([]);
 		setPendingMessageEdit(null);
 		setInputValue("");
 		setMentionedFiles([]);
 		setAppshotAttachment(null);
-	}, [setAppshotAttachment, setInputValue, setMentionedFiles, setPendingMessageEdit]);
+	}, [setCaptures, setNotes, setAppshotAttachment, setInputValue, setMentionedFiles, setPendingMessageEdit]);
 
 	return {
 		cancelPendingEdit,

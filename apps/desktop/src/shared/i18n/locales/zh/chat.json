@@ -819,6 +819,7 @@
 		"forkOpenFailed": "分叉已创建，但打开失败",
 		"userMessage": {
 			"seeScreenshots": "请看截图",
+			"seeNotes": "请看批注",
 			"seeAttachments": "请看附件",
 			"expand": "展开消息",
 			"skillBadge": "技能",
@@ -1696,6 +1697,23 @@
 		"keptOut": "未进上下文",
 		"tokens_other": "约 {{formatted}} token",
 		"keptOutNote": "按文字估算：工具完整输出 {{toolOutput}}，脚本带回 {{returned}}，脚本本身 {{script}}，相减即未进上下文的部分。没算 codemode 工具定义每次请求带来的固定开销；这些内容本会在后续每一轮被重复读取，实际节省通常更多。"
+	},
+	"messageNotes": {
+		"toolbar": "选中文字的操作",
+		"addTitle": "添加批注",
+		"editTitle": "编辑批注",
+		"comment": "批注内容",
+		"placeholder": "写下你的批注（可留空）",
+		"add": "添加",
+		"save": "保存",
+		"send": "直接发送",
+		"close": "关闭批注",
+		"edit": "编辑批注",
+		"remove": "删除批注",
+		"clear": "清空批注",
+		"count": "{{count}} 条批注",
+		"locate": "回到原文",
+		"marker": "批注 {{number}}"
 	},
 	"worktreeBadge": {
 		"title": "在 worktree 里运行：{{branch}}",

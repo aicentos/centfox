@@ -3,7 +3,7 @@ import { InputBarToolbar } from "./InputBarToolbarActions";
 import { InputBarModelAction } from "./InputBarToolbar";
 import { useBottomPanelPills } from "@domains/bottom-panel/hooks/useBottomPanelPills";
 import { pathBasename, toCentfoxFileUrl } from "@shared/lib/utils";
-import { browserCapturesAtom, currentScenarioAtom } from "@shared/store/atoms";
+import { browserCapturesAtom, currentScenarioAtom, messageNotesAtom, submitInputRequestAtom } from "@shared/store/atoms";
 import type { InputBarContextMenuViewProps } from "@centfox-org/theme-ui/chat";
 import { useAtomValue } from "jotai";
 import { memo, useCallback, useMemo } from "react";
@@ -45,6 +45,9 @@ export const DefaultInputBarConnector = memo(function DefaultInputBarConnector(p
 	const session = useInputBarSessionSource(props.cwdOverride);
 	const draft = useInputBarDraftSource();
 	const captures = useAtomValue(browserCapturesAtom);
+	const notes = useAtomValue(messageNotesAtom);
+	// 不在文本流里、但没写字也能单独发出的内容。
+	const hasDetachedContent = captures.length > 0 || notes.length > 0;
 	const runtimeId = session.activeSession?.runtimeId;
 	const interactions = useInputBarInteractionSource(runtimeId);
 	// 输入框里的灰字预测：占位显示首条，Tab 填入。
@@ -75,7 +78,7 @@ export const DefaultInputBarConnector = memo(function DefaultInputBarConnector(p
 		? session.hasSession && !session.isStreaming && !session.isBlank && !goalMode.busy
 		: session.hasSession &&
 			!session.isStreaming &&
-			(!session.isBlank || captures.length > 0 || Boolean(draft.appshotAttachment));
+			(!session.isBlank || hasDetachedContent || Boolean(draft.appshotAttachment));
 	const swarm = useSwarmComposer(runtimeId);
 	const holdSwarmSkillDraft = useSwarmSkillSendGate(runtimeId, session.effectiveCwd || undefined);
 	const handleSend = useCallback(
@@ -98,8 +101,9 @@ export const DefaultInputBarConnector = memo(function DefaultInputBarConnector(p
 		canSend: canSend,
 		firstSuggestion: firstSuggestion,
 		focusInputRequest: session.focusInputRequest,
+		submitInputRequest: useAtomValue(submitInputRequestAtom),
 		hasSession: session.hasSession,
-		isEmpty: session.isBlank && captures.length === 0,
+		isEmpty: session.isBlank && !hasDetachedContent,
 		isStreaming: session.isStreaming,
 		onAbort: props.onAbort,
 		onExpandedChange: props.onExpandedChange,
@@ -135,11 +139,7 @@ export const DefaultInputBarConnector = memo(function DefaultInputBarConnector(p
 		],
 		[actionBar],
 	);
-	const hasCapsules =
-		captures.length > 0 ||
-		imageAttachments.length > 0 ||
-		Boolean(draft.appshotAttachment) ||
-		Boolean(draft.pendingMessageEdit);
+	const hasCapsules = hasDetachedContent || imageAttachments.length > 0 || Boolean(draft.appshotAttachment) || Boolean(draft.pendingMessageEdit);
 	const drawerItems = useMemo<InputBarDrawerItem[]>(() => {
 		const items: InputBarDrawerItem[] = [];
 		if (interactions.sandboxPermission) {
@@ -206,7 +206,7 @@ export const DefaultInputBarConnector = memo(function DefaultInputBarConnector(p
 		appshotAttachment: draft.appshotAttachment,
 		hasSession: session.hasSession,
 		canSend: canSend,
-		isEmpty: session.isBlank && captures.length === 0,
+		isEmpty: session.isBlank && !hasDetachedContent,
 		showPlaceholder: session.placeholderVisible,
 		hasCapsules,
 		effectiveCwd: session.effectiveCwd,

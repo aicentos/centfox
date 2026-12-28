@@ -1,3 +1,5 @@
+import type { MessageNote } from "../../../shared/message-notes";
+import { messageNoteEditorAtom, messageNotesAtom } from "./message-note-atoms";
 /**
  * 按作用域隔离的输入草稿 + 已发送历史。
  *
@@ -41,6 +43,7 @@ export {
 } from "./session-input-draft-logic";
 
 export interface SessionInputDraft {
+	notes?: MessageNote[];
 	text: string;
 	/** Structured editor snapshot; absent on legacy/programmatic text-only drafts. */
 	segments?: InputSegment[];
@@ -87,6 +90,7 @@ export function captureSessionInputDraft(): SessionInputDraft {
 		text: store.get(inputValueAtom),
 		segments: store.get(inputSegmentsAtom),
 		captures: store.get(browserCapturesAtom),
+		notes: store.get(messageNotesAtom),
 		attachedImages: store.get(attachedImagesAtom),
 		appshot: store.get(appshotAttachmentAtom),
 	};
@@ -94,6 +98,7 @@ export function captureSessionInputDraft(): SessionInputDraft {
 
 export function applySessionInputDraft(draft: SessionInputDraft): void {
 	const store = getDefaultStore();
+	store.set(messageNotesAtom, draft.notes ?? []);
 	store.set(inputSegmentsAtom, draft.segments ?? parseInputSegments(draft.text).segments);
 	store.set(inputValueAtom, draft.text);
 	store.set(appshotAttachmentAtom, draft.appshot);
@@ -127,6 +132,7 @@ export function persistSessionInputDraft(key: string, draft: SessionInputDraft):
 		existing &&
 		existing.text === draft.text &&
 		existing.captures === draft.captures &&
+		existing.notes === draft.notes &&
 		existing.attachedImages === draft.attachedImages &&
 		existing.segments === draft.segments &&
 		existing.appshot === draft.appshot
@@ -167,6 +173,8 @@ export function switchSessionInputDraftScope(nextKey: string | null): void {
 		applySessionInputDraft(emptySessionInputDraft());
 	}
 
+	// 开着的批注小窗属于上一个作用域；发送清空草稿不走这里，不会关掉正在写的批注。
+	store.set(messageNoteEditorAtom, null);
 	store.set(activeInputDraftKeyAtom, nextKey);
 }
 

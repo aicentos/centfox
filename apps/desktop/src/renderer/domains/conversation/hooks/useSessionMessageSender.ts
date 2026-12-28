@@ -34,6 +34,7 @@ import {
 	isStreamingAtom,
 	knowledgeRetrievalActiveAtom,
 	mentionedFilesAtom,
+	messageNotesAtom,
 	modelSupportsImagesAtom,
 	pendingMessageEditAtom,
 	pendingSessionCreationAtom,
@@ -55,6 +56,7 @@ import {
 import { getDefaultStore, useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useRef } from "react";
 import { buildBrowserCaptureContext } from "../../../../shared/browser-capture";
+import { buildMessageNotesContext, messageNotesToMarkdown } from "../../../../shared/message-notes";
 import { fullHistoryToChat, isUserImageFile, nextId, toChatErrorDetails } from "../services/chat-service";
 import { claimUnboundConversationFeed, dispatchConversationFeed } from "../services/conversation-feed-store";
 import { planFailedResendRollback } from "../services/failed-resend-rollback";
@@ -147,6 +149,7 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 			const mentionedFiles = stagedInput?.mentionedFiles ?? mentionedFilesRef.current;
 			const appshot = stagedInput ? stagedInput.appshot : appshotRef.current;
 			const browserCaptures = stagedInput?.browserCaptures ?? store.get(browserCapturesAtom);
+			const draftNotes = stagedInput ? (stagedInput.messageNotes ?? []) : store.get(messageNotesAtom);
 			const selectedModel = stagedInput ? stagedInput.selectedModel : selectedModelRef.current;
 			// 图片能力必须和 selectedModel 出自同一快照：暂存期间切换模型不能改变这条消息的载荷。
 			const modelSupportsImages = stagedInput?.modelSupportsImages ?? store.get(modelSupportsImagesAtom);
@@ -162,7 +165,8 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 					attachedImages.length === 0 &&
 					mentionedFiles.length === 0 &&
 					!appshot &&
-					browserCaptures.length === 0)
+					browserCaptures.length === 0 &&
+					draftNotes.length === 0)
 			) {
 				return;
 			}
@@ -242,6 +246,7 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 			}
 			perfSendMark("sender-enter", interactionId);
 			claimUnboundConversationFeed(session.runtimeId);
+			const messageNotes = hasOverride ? [] : draftNotes;
 			const rawText = stagedInput?.rawText ?? (hasOverride ? override : inputValue.trim());
 			const preparedInput = prepareInputPrompt(rawText, hasOverride ? undefined : inputSegments);
 			const images = !hasOverride && attachedImages.length > 0 ? attachedImages : undefined;
@@ -270,7 +275,8 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 						store.get(attachedImagesAtom) !== attachedImages ||
 						store.get(mentionedFilesAtom) !== mentionedFiles ||
 						store.get(appshotAttachmentAtom) !== appshot ||
-						store.get(browserCapturesAtom) !== browserCaptures)
+						store.get(browserCapturesAtom) !== browserCaptures ||
+						store.get(messageNotesAtom) !== draftNotes)
 				) {
 					releaseCapturePreparation();
 					return;
@@ -435,6 +441,7 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 				}
 				if (appshot) userMessage.appshot = appshot;
 				if (!hasOverride) userMessage.browserCaptures = browserCaptures;
+				if (messageNotes.length > 0) userMessage.messageNotes = messageNotes;
 				userMessage.mentionedFiles = mentionedFiles.slice();
 				const settingsAssistTabId = options?.settingsAssistTabId?.trim();
 				if (settingsAssistTabId) userMessage.settingsAssistTabId = settingsAssistTabId;
@@ -451,7 +458,7 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 				// 「跑了很久才失败」那一轮的全部产出。
 				if (!pendingEdit) {
 					const messages = store.get(chatMessagesAtom);
-					const rollback = planFailedResendRollback(messages, text);
+					const rollback = planFailedResendRollback(messages, text, messageNotes);
 					if (rollback) {
 						try {
 							await window.centfox.session.replaceLastUserMessage(session.runtimeId, rollback.entryId);
@@ -518,6 +525,7 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 							setMentionedFiles(mentionedFiles);
 							store.set(appshotAttachmentAtom, appshot);
 							store.set(browserCapturesAtom, browserCaptures);
+							store.set(messageNotesAtom, draftNotes);
 							persistCurrentSessionInputDraft();
 						}
 						if (optimisticUserMsgId) {
@@ -531,11 +539,11 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 					return { status: "failed", error: { message } };
 				}
 				try {
-					// The batch resume contract still accepts text only. Preserve attachment
-					// behavior there through the legacy prefix format until that API is migrated.
+					// The batch resume contract accepts text only, so captures cannot be resumed safely.
+					const noted = [messageNotesToMarkdown(messageNotes), text].filter(Boolean).join("\n\n");
 					const legacyText = attachments.length
-						? `${attachments.map((attachment) => `@${attachment.path}`).join("\n")}\n${text}`
-						: text;
+						? `${attachments.map((attachment) => `@${attachment.path}`).join("\n")}\n${noted}`
+						: noted;
 					await window.centfox.batchTasks.resumeTaskWithText(
 						pausedBatch.projectId,
 						pausedBatch.taskId,
@@ -600,6 +608,9 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 				promptReq.context = [buildBrowserCaptureContext(browserCaptures, promptMessageId)];
 				promptReq.images = captureImages;
 			}
+			if (messageNotes.length > 0) {
+				promptReq.context = [...(promptReq.context ?? []), buildMessageNotesContext(messageNotes, promptMessageId)];
+			}
 			let hiddenOptimisticMessageId: string | undefined;
 			// 排队消息发出前输入框已清空；失败时撤下排队快照，并把正文、附件和截图交回
 			// 现有恢复路径：输入框为空就直接还原，否则进入可找回列表，不覆盖新草稿。
@@ -613,6 +624,7 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 					mentionedFiles,
 					appshot,
 					browserCaptures,
+					messageNotes: draftNotes,
 					selectedModel,
 					modelSupportsImages,
 					optimisticMessage: createUserSnapshot(id),

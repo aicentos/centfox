@@ -294,6 +294,11 @@
 	}
 }
 
+/* 批注原文。只改背景：Custom Highlight 不参与布局，见 message-notes/note-highlights.ts。 */
+::highlight(centfox-message-note) {
+	background-color: color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
 /* 黑白主题浅色：纯黑 primary 的 15%/10% 叠色作侧栏选中过深，压到约 7%/5%。
    仅覆盖 tint 工具类，不影响 solid bg-primary 按钮。 */
 [data-theme="mono"][data-mode="light"] .bg-primary\/15 {
@@ -616,6 +621,51 @@ textarea:disabled,
 	transform: translateY(-50%);
 	background-color: color-mix(in srgb, var(--foreground) 15%, transparent);
 	pointer-events: none;
+}
+
+/* 气泡（悬停提示、点击弹出的同款浮层）同理：去掉内高光，底改回实色、不模糊。
+   投影保留，深色下再补一圈细边：气泡浮在内容之上，实色底压在深色界面上没有投影和边就分不出层次。 */
+:root:not([data-platform="mac"])
+	:is([data-slot="tooltip"], [data-slot="popover-bubble"])[data-variant="glass"]
+	> [data-slot="bubble-sheen"] {
+	display: none;
+}
+
+:root:not([data-platform="mac"])
+	:is([data-slot="tooltip"], [data-slot="popover-bubble"])[data-variant="glass"]
+	> [data-slot="bubble-surface"] {
+	background-color: var(--popover);
+	backdrop-filter: none;
+}
+
+/* 细边原本只在浅色画（黑 8%）；深色改用白 10%，才压得住深色底。 */
+:root:not([data-platform="mac"])[data-mode="dark"]
+	:is([data-slot="tooltip"], [data-slot="popover-bubble"])[data-variant="glass"]
+	> [data-slot="bubble-hairline"] {
+	display: block;
+}
+
+:root:not([data-platform="mac"])[data-mode="dark"]
+	:is([data-slot="tooltip"], [data-slot="popover-bubble"])[data-variant="glass"]
+	> [data-slot="bubble-hairline"]
+	> path {
+	stroke: rgb(255 255 255 / 0.1);
+}
+
+/* 下拉菜单，以及同一块面的浮动面板（选区操作条、批注小窗）同理：与组件的 flat 外观一致——实色底、一圈细边加投影，高亮项也不带上沿亮线。
+   浅色的 glass 本来就画成 flat，只需要改深色。 */
+:root:not([data-platform="mac"])[data-mode="dark"]
+	:is(
+		[data-slot="dropdown-menu-content"],
+		[data-slot="dropdown-menu-sub-content"],
+		[data-slot="floating-panel"]
+	)[data-variant="glass"] {
+	--menu-item-sheen: none;
+	background-color: var(--popover);
+	backdrop-filter: none;
+	box-shadow:
+		0 0 0 1px rgb(255 255 255 / 0.1),
+		0 6px 20px rgb(0 0 0 / 0.4);
 }
 
 /* 右下角全局通知同理，取值与组件的 flat 外观一致。浅色的 glass 本来就画成 flat。 */

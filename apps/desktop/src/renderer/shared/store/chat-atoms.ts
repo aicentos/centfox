@@ -14,6 +14,7 @@ import { atom } from "jotai";
 import { selectAtom } from "jotai/utils";
 import { DESKTOP_DEFAULT_EXECUTION_MODE } from "@/shared/execution-mode-defaults";
 import type { BrowserCapture } from "../../../shared/browser-capture";
+import type { MessageNote } from "../../../shared/message-notes";
 import type { LastActiveSession } from "./last-active-session-storage";
 import { LAST_ACTIVE_SESSION_STORAGE_KEY, readLastActiveSession } from "./last-active-session-storage";
 import type { RegisteredPromptAttachment } from "./plugin-atoms";
@@ -523,6 +524,7 @@ export interface OpenSessionOptions {
 export interface StagedSendInput {
 	/** 这条消息随行的浏览器截图（已固定图片，不含草稿态）。 */
 	browserCaptures?: BrowserCapture[];
+	messageNotes?: MessageNote[];
 	/** Draft scope that owned the input when the user submitted it. */
 	draftKey: string | null;
 	rawText: string;
