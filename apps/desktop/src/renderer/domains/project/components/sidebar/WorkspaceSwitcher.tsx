@@ -159,7 +159,7 @@ export function WorkspaceSwitcher(): JSX.Element {
 	}
 
 	return (
-		<div ref={row} className="flex min-w-0 flex-1 items-center" data-workspace-switcher>
+		<div ref={row} className="flex min-w-0 flex-1 items-center justify-center" data-workspace-switcher>
 			<ButtonGroup size="sm" variant="ghost" aria-label={t("spaces.settingsTitle")}>
 				{visible.map((space) => (
 					<ButtonGroupItem

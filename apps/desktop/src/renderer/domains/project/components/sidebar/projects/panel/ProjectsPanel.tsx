@@ -10,7 +10,6 @@ import { useAtom } from "jotai";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AddProjectMenu } from "../../add-project/AddProjectMenu";
-import { SidebarSessionViewMenuButton } from "../../SidebarSessionViewMenuButton";
 import { useConversationTagsSync } from "../../../../hooks/useConversationTagsSync";
 import { ArchivedSessionsSection } from "./ArchivedSessionsSection";
 import { DefaultConversationSection } from "./DefaultConversationSection";
@@ -89,12 +88,6 @@ export function ProjectsPanel(props: ProjectsPanelProps): JSX.Element {
 			scrollElement={scrollEl}
 			projectsSection={
 				<>
-					{/*
-					 * 标题行与下方列表都在这层容器里，水平内缩只由容器（ProjectsPanelView 的 px-1.5）
-					 * 提供：左端与对话区标题行同源，右端 pr-1 让图标行与对话区「更多」按钮落同一列
-					 * （对话区标题行是 -mx-1.5 + pr-2.5，净距同为本行 pr-1 的值）。这里不再写
-					 * pl-* / px-*，否则就又回到「靠常量凑齐两段标题行」。
-					 */}
 					<div className={cn("group relative z-20 flex items-center gap-1 pb-1 pr-1", props.projectsToolbarClassName)}>
 						<SidebarProjectDisclosureTrigger
 							contentId={projectsContentId}
@@ -103,7 +96,6 @@ export function ProjectsPanel(props: ProjectsPanelProps): JSX.Element {
 							onOpenChange={setProjectsOpen}
 						/>
 						<div className="ml-auto flex shrink-0 items-center">
-							<SidebarSessionViewMenuButton />
 							<AddProjectMenu className="shrink-0" reveal={hasUserProjects ? "hover" : "always"} />
 						</div>
 					</div>

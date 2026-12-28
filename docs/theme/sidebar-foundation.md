@@ -103,6 +103,127 @@ SidebarBottomBar    工作空间切换、设置入口（直达设置页）
 - 展开状态用名称旁的小箭头表示（`SidebarSectionTriggerLabel`），**不要顶替项目类型图标**：
   类型图标要常驻，否则展开态下看不出这是远程项目还是批量任务；
 - 折叠内容在收起时 `inert` + `aria-hidden`，避免键盘焦点落进看不见的区域。
+### 层级与背景约束
+
+侧边栏可主题化区域必须遵守固定层级：
+
+```txt
+root:       relative，承载尺寸、定位、圆角、基础背景、基础边框
+decoration: absolute inset-0 z-0 pointer-events-none overflow-visible
+content:    relative z-10，默认透明，只负责真实 UI、布局和必要裁剪
+```
+
+背景不能默认设置在 content 层。原因是 content 层在 decoration 层之上，如果 content 层有不透明背景，会把装饰层完全盖住。
+
+需要基础面板背景时，放在 root 层。需要裁剪内容时，放在 content 层。需要图片边框、角图、纹理、DOM 特效时，放在 decoration 层。
+
+装饰层默认不能遮挡内容，也不能接收交互事件。只有明确的 overlay 装饰才允许通过主题配置提升层级，但需要单独评估遮挡和可点击区域。
+
+## CornerImageFrame
+
+实现位置：
+
+```txt
+packages/theme-ui/src/appearance/CornerImageFrame.tsx
+```
+
+当前已支持：
+
+- `className`
+- `contentClassName`
+- `decoration`
+- `imageUrl`
+- 普通 `div` props 透传
+
+它不应该绑定侧边栏业务，只是通用装饰容器。
+
+## SidebarClassNames
+
+为了让默认侧边栏组件可以被主题复用，`SidebarProps` 已支持 `classNames`：
+
+```ts
+export interface SidebarClassNames {
+  bottomBar?: string;
+  bottomBarSettings?: string;
+  navigation?: string;
+  navIndicator?: string;
+  navItem?: string;
+  navItemBadge?: string;
+  navItemIcon?: string;
+  navItemLabel?: string;
+  panel?: string;
+  panelContent?: string;
+  projects?: string;
+  projectsList?: string;
+  projectsToolbar?: string;
+  topBar?: string;
+  topBarActions?: string;
+  topBarBrand?: string;
+  topBarClawButton?: string;
+  topBarCollapseButton?: string;
+}
+```
+
+使用示例：
+
+```tsx
+<Sidebar
+  onOpenSession={openSession}
+  classNames={{
+    panel: "border-primary/40",
+    projectsToolbar: "px-3",
+    navItem: "rounded-lg"
+  }}
+/>
+```
+
+`classNames` 是低成本复用默认组件的能力。它不能替代组件 override，但能覆盖大量“不想重写组件，只想调整局部样式”的主题需求。
+
+## 组件分区
+
+当前默认侧边栏分为：
+
+```txt
+SidebarPanel
+  外壳、resize、sidebar.panel surface
+
+SidebarTopBar
+  品牌区、更新按钮、Claw 状态、折叠按钮
+
+SidebarNavigation
+  导航区、选中指示器、导航按钮
+
+ProjectsPanel
+  项目折叠区、新建项目、默认对话列表
+
+SidebarBottomBar
+  设置入口（左）、工作空间切换（居中）、分组与排序菜单（右）
+```
+
+子目录职责：
+
+```txt
+add-project/
+  新建项目菜单
+
+filters/
+  默认对话筛选器
+
+message-center/
+  消息中心触发器、弹层、tab、列表
+
+projects/
+  项目组、项目行、会话行
+
+projects/panel/
+  项目面板 model、默认会话、右键菜单
+
+settings-menu/
+  设置菜单触发器、弹层、主题、额度、账号、下载入口
+
+update/
+  侧边栏更新按钮
+```
 
 ## 设计约定
 
