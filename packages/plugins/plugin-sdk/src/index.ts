@@ -15,6 +15,7 @@ export type {
 	PluginAgentManifest,
 	PluginBrowserManifest,
 	PluginCliProviderManifest,
+	PluginOAuthProviderManifest,
 	PluginServiceArtifact,
 	PluginServicePlatform,
 	PluginServiceProviderManifest,
@@ -559,3 +560,4 @@ export type {
 	PluginAbilitySearchField,
 	PluginAbilityType,
 } from "./abilities.js";
+export type { PluginConnectionClient, PluginConnectionStatus, PluginConnectionsApi } from "./connections.js";

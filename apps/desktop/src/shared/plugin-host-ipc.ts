@@ -20,16 +20,25 @@ export const PLUGIN_HOST_CHANNELS = {
 	SCHEDULE_FINISH: "centfox:plugin-host:schedule:finish",
 	MANAGE_SCHEDULE_LIST: "centfox:plugin-host:manage:schedule:list",
 	MANAGE_SCHEDULE_SET_ENABLED: "centfox:plugin-host:manage:schedule:set-enabled",
+	CONNECTION_STATUS: "centfox:plugin-host:connection:status",
+	CONNECTION_SET_CLIENT: "centfox:plugin-host:connection:set-client",
+	CONNECTION_AUTHORIZE: "centfox:plugin-host:connection:authorize",
+	CONNECTION_ACCESS_TOKEN: "centfox:plugin-host:connection:access-token",
+	CONNECTION_DISCONNECT: "centfox:plugin-host:connection:disconnect",
+	MANAGE_CONNECTION_LIST: "centfox:plugin-host:manage:connection:list",
+	MANAGE_CONNECTION_DISCONNECT: "centfox:plugin-host:manage:connection:disconnect",
 	MANAGE_FILE_GRANT_LIST: "centfox:plugin-host:manage:file-grant:list",
-	MANAGE_FILE_GRANT_REVOKE: "centfox:plugin-host:manage:file-grant:revoke",} as const;
+	MANAGE_FILE_GRANT_REVOKE: "centfox:plugin-host:manage:file-grant:revoke",
+} as const;
 
 export const PLUGIN_HOST_EVENTS = {
 	FILE_GRANTS_CHANGED: "centfox:plugin-host:file-grants-changed",
 	SCHEDULE_RUN: "centfox:plugin-host:schedule-run",
 	SCHEDULE_ABORT: "centfox:plugin-host:schedule-abort",
 	SCHEDULE_CHANGED: "centfox:plugin-host:schedule-changed",
-	STORAGE_CHANGED: "centfox:plugin-host:storage-changed",} as const;
-
+	CONNECTION_CHANGED: "centfox:plugin-host:connection-changed",
+	STORAGE_CHANGED: "centfox:plugin-host:storage-changed",
+} as const;
 export interface PluginFileGrantsChangedEvent {
 	readonly pluginId: string;
 }
@@ -63,4 +72,10 @@ export interface PluginSystemNotificationRequest {
 	readonly title: string;
 	readonly message: string;
 	readonly openView?: { readonly viewId: string; readonly params?: Readonly<Record<string, string>> };
+}
+
+/** 只说哪个连接变了；账号信息由有权限的一方自己来取。 */
+export interface PluginConnectionChangedEvent {
+	readonly pluginId: string;
+	readonly providerId: string;
 }

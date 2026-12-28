@@ -8,6 +8,7 @@ import type { PluginCaptureApi } from "./capture.js";
 import type { PluginCommandApi } from "./command.js";
 import type { PluginShellApi } from "./shell.js";
 import type { PluginCliProviderApi } from "./cli-provider.js";
+import type { PluginConnectionsApi } from "./connections.js";
 import type { PluginConversationApi } from "./conversation.js";
 import type { Disposable } from "./disposable.js";
 import type { PluginFileExplorerApi } from "./file-explorer.js";
@@ -59,6 +60,8 @@ export interface PluginContext {
 	spaces: PluginSpacesApi;
 	/** Installed and available abilities (`abilities.read`, Plugin API `^2.23.0`). */
 	abilities: PluginAbilitiesApi;
+	/** OAuth accounts of this plugin (`connections.manage`, Plugin API `^2.23.0`). */
+	connections: PluginConnectionsApi;
 	/** Background tasks on the host clock (`schedule.register`, Plugin API `^2.23.0`). */
 	schedule: PluginScheduleApi;
 	conversation: PluginConversationApi;
