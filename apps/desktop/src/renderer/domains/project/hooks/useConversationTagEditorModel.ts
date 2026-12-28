@@ -1,11 +1,18 @@
-import type { ConversationTagEditorDialogViewProps } from "@centfox-org/theme-ui/project";
 import { conversationTagEditorAtom, conversationTagsAtom } from "@shared/store/atoms";
+
+<<<<<<< HEAD
+=======
+
+import type { ConversationTagEditorSplashViewProps } from "@centfox-org/theme-ui/project";
+
+>>>>>>> b9f680fa3c (feat(sidebar): 标签管理改用居中面板，漏斗的标签菜单里可直接打开)
+
 import { useAtom, useAtomValue } from "jotai";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { CONVERSATION_TAG_PRESET_COLORS, conversationCountForTag } from "../../../../shared/conversation-tags";
 
-export function useConversationTagEditorModel(): ConversationTagEditorDialogViewProps | null {
+export function useConversationTagEditorModel(): ConversationTagEditorSplashViewProps {
 	const { t } = useTranslation("project");
 	const [editor, setEditor] = useAtom(conversationTagEditorAtom);
 	const snapshot = useAtomValue(conversationTagsAtom);
@@ -45,10 +52,9 @@ export function useConversationTagEditorModel(): ConversationTagEditorDialogView
 		void window.centfox.conversationTags.remove(tagId);
 	}, []);
 
-	if (!editor) return null;
-
 	return {
-		mode: editor.mode,
+		open: editor !== null,
+		mode: editor?.mode ?? "manage",
 		tags,
 		presetColors: CONVERSATION_TAG_PRESET_COLORS,
 		labels: {
@@ -58,12 +64,13 @@ export function useConversationTagEditorModel(): ConversationTagEditorDialogView
 			colorLabel: t("tagEditor.colorLabel"),
 			customColor: t("tagEditor.customColor"),
 			emptyNameError: t("tagEditor.emptyNameError"),
-			cancel: t("tagEditor.cancel"),
 			create: t("tagEditor.create"),
-			done: t("tagEditor.done"),
 			newTag: t("tagEditor.newTag"),
 			remove: t("tagEditor.remove"),
 			empty: t("tagEditor.empty"),
+			back: t("addProjectSplash.back"),
+			hintBack: t("addProjectSplash.hintBack"),
+			hintClose: t("addProjectSplash.hintClose"),
 		},
 		onCreate: create,
 		onRename: rename,
