@@ -721,7 +721,7 @@ export function useProjectsPanelModel({
 		clawProject,
 		clawSessions,
 		filteringByTag: filtering,
-		hasDefaultMatches: !filtering || defaultSessions.some(matchesTag),
+		defaultMatchCount: filtering ? defaultSessions.filter(matchesTag).length : defaultSessions.length,
 		isProjectExpanded: (cwd) =>
 			filtering ? !collapsedInFilter.has(cwd) : expandedProjects.has(cwd) || expandedBatchProjects.has(cwd),
 		projectGroups,

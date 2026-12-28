@@ -65,10 +65,11 @@ export function ProjectsPanel(props: ProjectsPanelProps): JSX.Element {
 			? model.projectGroups.length > 0 || model.batchGroups.length > 0
 			: hasUserProjects || showAddProjectHeader);
 	const defaultSection =
-		conversationsVisible && model.defaultProject && (!byProject || model.hasDefaultMatches) ? (
+		conversationsVisible && model.defaultProject && (!byProject || !model.filteringByTag || model.defaultMatchCount > 0) ? (
 			<>
 				<DefaultConversationSection
 					groupByStatus={!byProject}
+					count={model.defaultMatchCount}
 					activeSessionPath={model.activeSessionPath}
 					defaultConversationFilter={model.defaultConversationFilter}
 					listClassName={props.defaultSessionListClassName}
@@ -97,6 +98,7 @@ export function ProjectsPanel(props: ProjectsPanelProps): JSX.Element {
 			<div className={cn("group relative z-20 flex items-center gap-1 pb-1 pr-1", props.projectsToolbarClassName)}>
 				<SidebarProjectDisclosureTrigger
 					contentId={projectsContentId}
+					count={projectsOpen ? undefined : model.projectGroups.length + model.batchGroups.length}
 					label={t("sidebar.projects.title")}
 					open={projectsOpen}
 					onOpenChange={setProjectsOpen}
