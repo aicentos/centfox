@@ -141,6 +141,7 @@
 			"read": "Choose a file {{plugin}} can read",
 			"write": "Choose a file {{plugin}} can read and change"
 		}
+	},
 	"knowledgeBase": {
 		"invalidName": "Invalid name: {{name}}",
 		"invalidPath": "Invalid path: {{path}}",
