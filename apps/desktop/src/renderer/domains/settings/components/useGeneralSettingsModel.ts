@@ -1,4 +1,3 @@
-import { openSetupWizard } from "@domains/setup-wizard";
 import type {
 	BuiltinNotificationSoundId,
 	DesktopNotificationPreferences,
@@ -34,7 +33,6 @@ export interface GeneralSettingsModel {
 		exportDiagnostics: () => Promise<void>;
 		resetWorkspace: () => Promise<void>;
 		selectWorkspace: () => Promise<void>;
-		startAppGuide: () => void;
 		toggleDebug: (checked: boolean) => void;
 		toggleNotifications: (checked: boolean) => void;
 		toggleSound: (enabled: boolean) => void;
@@ -76,13 +74,10 @@ interface GeneralSettingsLabels {
 	reset: string;
 	sandboxTitle: string;
 	sections: {
-		app: string;
 		basics: string;
 		developer: string;
 		notifications: string;
 	};
-	startAppGuide: string;
-	startAppGuideAction: string;
 	systemNotifications: string;
 	notificationSound: string;
 	notificationSystemTiming: string;
@@ -266,11 +261,6 @@ export function useGeneralSettingsModel(): GeneralSettingsModel {
 		[executionMode, sandboxUnavailableReason, setExecutionMode, notifySandboxUnavailable],
 	);
 
-	const startAppGuide = useCallback(() => {
-		openSetupWizard();
-		recordSettingsUsage({ tab: "general", action: "selected", target: "setup-guide" });
-	}, []);
-
 	const changeLinkOpenTarget = useCallback(
 		(target: LinkOpenTarget) => {
 			if (target === linkOpenTarget) return;
@@ -297,13 +287,10 @@ export function useGeneralSettingsModel(): GeneralSettingsModel {
 			reset: t("reset"),
 			sandboxTitle: t("sandbox.title"),
 			sections: {
-				app: t(SETTINGS_SECTION["general-app"].titleKey),
 				basics: t(SETTINGS_SECTION["general-basics"].titleKey),
 				developer: t(SETTINGS_SECTION["general-developer"].titleKey),
 				notifications: t(SETTINGS_SECTION["general-notifications"].titleKey),
 			},
-			startAppGuide: t("startAppGuide"),
-			startAppGuideAction: t("startAppGuideAction"),
 			systemNotifications: t("systemNotifications"),
 			notificationSound: t("notificationSound"),
 			notificationSystemTiming: t("notificationSystemTiming"),
@@ -357,7 +344,6 @@ export function useGeneralSettingsModel(): GeneralSettingsModel {
 			exportDiagnostics,
 			resetWorkspace,
 			selectWorkspace,
-			startAppGuide,
 			toggleDebug,
 			toggleNotifications,
 			toggleSound: (enabled) => updateNotificationPreferences((current) => ({ ...current, soundEnabled: enabled })),

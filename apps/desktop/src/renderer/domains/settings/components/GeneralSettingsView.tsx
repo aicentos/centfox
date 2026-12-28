@@ -21,7 +21,6 @@ export function GeneralSettingsView({ model }: GeneralSettingsViewProps): JSX.El
 			sections={{
 				basics: SETTINGS_SECTION["general-basics"],
 				notifications: SETTINGS_SECTION["general-notifications"],
-				app: SETTINGS_SECTION["general-app"],
 				developer: SETTINGS_SECTION["general-developer"],
 			}}
 			workspacePath={model.workspacePath}
@@ -66,7 +65,6 @@ export function GeneralSettingsView({ model }: GeneralSettingsViewProps): JSX.El
 			onDebugChange={model.actions.toggleDebug}
 			// 导出阶段由引导弹窗自己显示；入口这里不再挂 loading。
 			onExportDiagnostics={() => void model.actions.exportDiagnostics()}
-			onStartAppGuide={model.actions.startAppGuide}
 			networkSection={
 				<>
 					<SandboxDirectoriesSection />

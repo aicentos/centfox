@@ -1,5 +1,6 @@
 import { CENTFOX_DOWNLOAD_URL, CENTFOX_FEEDBACK_URL, CENTFOX_WEBSITE_URL, openCentfoxDocs } from "@shared/centfox-links";
 import { LAUNCH_TIPS, openLaunchTipsReplay, selectLatestLaunchTips } from "@domains/launch-tips";
+import { openSetupWizard } from "@domains/setup-wizard";
 import { useAppIcon } from "@shared/hooks/useAppIcon";
 import { useUpdateCheckerModel } from "@shared/hooks/useUpdateCheckerModel";
 import { shouldShowUpdateDetail, UpdateCheckerAction, UpdateCheckerDetail } from "@centfox-org/theme-ui/overlays";
@@ -10,6 +11,7 @@ import { useAtomValue, useSetAtom } from "jotai";
 import { useTranslation } from "react-i18next";
 import { useAppIconPreview } from "../useAppIconPreview";
 import { SETTINGS_SECTION } from "../registry";
+import { recordSettingsUsage } from "./recordSettingsUsage";
 import { useSettingsPageHeader } from "./useSettingsPageHeader";
 import { SquircleIcon } from "./SquircleIcon";
 
@@ -134,6 +136,14 @@ export function AboutSettings(): JSX.Element {
 						}
 					: undefined
 			}
+			appGuideAction={{
+				title: t("startAppGuide"),
+				actionLabel: t("startAppGuideAction"),
+				onStart: () => {
+					openSetupWizard();
+					recordSettingsUsage({ tab: "about", action: "selected", target: "setup-guide" });
+				},
+			}}
 			links={links}
 		/>
 	);
