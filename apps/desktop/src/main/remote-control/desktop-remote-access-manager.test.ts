@@ -1023,6 +1023,7 @@ describe("DesktopRemoteAccessManager", () => {
 			pluginViews: true,
 			swarm: true,
 			swarmDetail: true,
+			projectCreate: true,
 		});
 		expect(manager.getState().devices[0]?.desktopControl).toBe(true);
 
