@@ -26,6 +26,7 @@ export const PLUGIN_PERMISSION_LABEL_KEYS = {
 	"ui.sidebar.control": "permission.uiSidebarControl",
 	"workspace.read": "permission.workspaceRead",
 	"projects.read": "permission.projectsRead",
+	"abilities.read": "permission.abilitiesRead",
 	"schedule.register": "permission.scheduleRegister",
 	"notifications.system": "permission.notificationsSystem",
 	"agent.session.read": "permission.agentSessionRead",
@@ -250,6 +251,12 @@ export const PLUGIN_PERMISSION_PRESENTATIONS = {
 		descriptionKey: "permission.description.projectsRead",
 		group: "projectData",
 		risk: "medium",
+		visual: "data",
+	},
+	"abilities.read": {
+		descriptionKey: "permission.description.abilitiesRead",
+		group: "projectData",
+		risk: "low",
 		visual: "data",
 	},
 	"notifications.system": {

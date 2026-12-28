@@ -2,6 +2,7 @@ import type { PluginContext, PluginSecretsApi } from "@centfox-org/plugin-sdk";
 import type { InstalledPlugin } from "@preload/api";
 import { defaultAgentModeAtom } from "@shared/store/atoms";
 import { getDefaultStore } from "jotai";
+import { createPluginAbilitiesApi } from "./plugin-abilities-api";
 import { createPluginAgentApi, createPluginAppActionsApi } from "./plugin-agent-context";
 import { createPluginAiApi } from "./plugin-ai";
 import { createPluginCliProviderApi } from "./plugin-cli-provider-api";
@@ -92,6 +93,7 @@ export function createPluginContext({
 		}),
 		projects: createPluginProjectsApi(plugin, disposers),
 		spaces: createPluginSpacesApi(plugin, disposers),
+		abilities: createPluginAbilitiesApi(plugin),
 		schedule: createPluginScheduleApi(plugin, capabilitySessionId, disposers, pendingRuntimeRegistrations),
 		conversation,
 		fs,
