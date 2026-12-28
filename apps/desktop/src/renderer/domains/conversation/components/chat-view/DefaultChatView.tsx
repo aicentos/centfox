@@ -19,6 +19,7 @@ export interface DefaultChatViewProps {
 	readonly children: ReactNode;
 	/** 消息流上方的常驻条（Team 的成员胶囊条就住在这里）。 */
 	readonly subHeader?: ReactNode;
+	/** Export 时才需要完整消息；普通会话视图不传，避免随每条流式增量重渲染整层外壳。 */
 	readonly messages?: readonly ChatConversationItem[];
 	readonly workspace: ActivityWorkspace;
 	readonly workSurface: WorkSurfaceScope | null;
@@ -56,6 +57,15 @@ function sameActivity(
 		sameOptionalIds(left.enabledBuiltinTabs, right.enabledBuiltinTabs);
 }
 
+function ChatExportHostFromStore({
+	title,
+	participants,
+	onFinished,
+}: Pick<NonNullable<DefaultChatViewProps["exportState"]>, "title" | "participants" | "onFinished">): JSX.Element {
+	const messages = useAtomValue(chatMessagesAtom);
+	return <ChatExportHost messages={messages} title={title} participants={participants} onFinished={onFinished} />;
+}
+
 const ActivityColumn = memo(
 	function ActivityColumn({ workspace, activity }: Pick<DefaultChatViewProps, "workspace" | "activity">) {
 		return activity ? (
@@ -75,19 +85,6 @@ const ActivityColumn = memo(
 		sameIds(previous.workspace.runtimeIds, next.workspace.runtimeIds) &&
 		sameActivity(previous.activity, next.activity),
 );
-
-function StoreChatExportHost({
-	title,
-	participants,
-	onFinished,
-}: {
-	readonly title: string;
-	readonly participants?: readonly ConversationParticipantViewModel[];
-	readonly onFinished: () => void;
-}) {
-	const messages = useAtomValue(chatMessagesAtom);
-	return <ChatExportHost messages={messages} title={title} participants={participants} onFinished={onFinished} />;
-}
 
 export function DefaultChatView({
 	children,
@@ -113,7 +110,7 @@ export function DefaultChatView({
 							onFinished={exportState.onFinished}
 						/>
 					) : (
-						<StoreChatExportHost
+						<ChatExportHostFromStore
 							title={exportState.title}
 							participants={exportState.participants}
 							onFinished={exportState.onFinished}

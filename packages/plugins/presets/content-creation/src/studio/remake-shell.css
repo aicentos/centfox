@@ -3598,10 +3598,26 @@ textarea.adp-input {
 .rmk-workbench-main {
 	display: flex;
 	flex-direction: column;
+	align-items: stretch;
 	gap: var(--od-space-10);
 	min-height: 0;
 	padding: 0;
-	overflow: auto;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+/* 纵向堆叠时三个面板按内容自然撑开，由 main 统一滚动；否则列方向 flex
+ * 会把带 min-height: 0 的面板压缩到视口高度，内容溢出后盖住相邻面板。 */
+@container (max-width: 959px) {
+	.rmk-workbench-main > .rmk-workbench-plans,
+	.rmk-workbench-main > .rmk-workbench-editor,
+	.rmk-workbench-main > .rmk-workbench-side {
+		flex: 0 0 auto;
+		width: 100%;
+		min-height: auto;
+		height: auto;
+		overflow: visible;
+		scrollbar-gutter: auto;
+	}
 }
 /* Every pane is the same card: rounded border, shell surface and one spacing scale. */
 .rmk-workbench-plans,

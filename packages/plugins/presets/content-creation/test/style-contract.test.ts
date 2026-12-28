@@ -240,6 +240,15 @@ describe("content-creation style contract", () => {
 		expect(css).toMatch(
 			/@container \(min-width: 960px\) \{\s*\.rmk-workbench-main\s*\{[^}]*display:\s*grid[^}]*grid-template-columns:\s*196px minmax\(0, 1fr\) clamp\(300px, 30%, 400px\)/,
 		);
+		// 纵向堆叠时三块面板必须按内容自然撑开：只设 min-height: 0 的列方向 flex 子项会被压缩，
+		// 内容溢出后盖住相邻面板，表现为窄宽度下卡片互相重叠。
+		const narrowWorkbench = css.slice(
+			css.indexOf("@container (max-width: 959px)"),
+			css.indexOf("@container (min-width: 960px)"),
+		);
+		expect(narrowWorkbench).toMatch(
+			/\.rmk-workbench-main > \.rmk-workbench-plans,\s*\n\s*\.rmk-workbench-main > \.rmk-workbench-editor,\s*\n\s*\.rmk-workbench-main > \.rmk-workbench-side \{[^}]*flex:\s*0 0 auto[^}]*min-height:\s*auto[^}]*height:\s*auto[^}]*overflow:\s*visible/,
+		);
 		// Three panes (plan rail | editor | production rail) share one card language: rounded
 		// border, shell surface and the same gap; no straight full-height dividers.
 		expect(css).toMatch(

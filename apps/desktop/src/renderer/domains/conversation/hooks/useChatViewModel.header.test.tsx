@@ -92,6 +92,27 @@ describe("useChatViewModel 引用稳定性", () => {
 		expect(result.current.model.header).toBe(firstHeader);
 	});
 
+	it("追加流式消息不引起 ChatView 外壳重渲染", () => {
+		const renders = { count: 0 };
+		renderHook(() => {
+			renders.count += 1;
+			return useChatViewModel();
+		});
+		const before = renders.count;
+
+		act(() => {
+			const store = getDefaultStore();
+			const prev = store.get(atoms.chatMessagesAtom);
+			store.set(atoms.chatMessagesAtom, [
+				...prev,
+				{ id: "m3", role: "assistant", blocks: [{ type: "text", text: "delta" }] },
+			] as never);
+		});
+
+		// useChatViewModel 不再订阅整份消息数组；只有空/非空状态翻转才更新外壳。
+		expect(renders.count).toBe(before);
+	});
+
 	it("activeSession 无关字段变动不改变 header 引用与 sessionId", () => {
 		const { result, rerender } = renderHook(() => useChatViewModel());
 		const firstHeader = result.current.model.header;

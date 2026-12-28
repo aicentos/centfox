@@ -1,4 +1,4 @@
-import { useSetAtom } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
 import { memo, useCallback, useLayoutEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { usePageHeaderImmersive } from "@shared/app-shell/page-header";
@@ -15,6 +15,7 @@ import { ChatHeaderActions } from "@centfox-org/theme-ui/chat";
 import type { HeaderActionBarItem } from "@centfox-org/theme-ui/chat";
 import { ConversationHeaderActions } from "@domains/header-actions/ConversationHeaderActions";
 import { BackgroundTasksBadge } from "./BackgroundTasksBadge";
+import { runningShellCommandsAtom } from "../services/running-shell-commands-atom";
 import { SandboxGrantsBadge } from "./SandboxGrantsBadge";
 import { SessionHeaderCrumb } from "./SessionHeaderCrumb";
 import { ChatHeaderNewSessionButton } from "./chat-view/ChatHeaderNewSessionButton";
@@ -50,7 +51,7 @@ export function ChatView(props: ChatViewProps): JSX.Element {
 	const { t } = useTranslation("chat");
 	const { actions, model } = useChatViewModel();
 	const runtimeIds = useActiveSessionRuntimeIds();
-	const runningCommands = model.runningCommands;
+	const runningCommands = useAtomValue(runningShellCommandsAtom);
 	const pin = useWindowPinAction();
 	const notifications = useNotificationHeaderAction();
 	const terminal = useOpenTerminal(model.workSurface);
