@@ -223,7 +223,7 @@ describe("McpServerSupervisor", () => {
 		]);
 	});
 
-	it("suspends idle stdio servers back to idle and restarts on next call", async () => {
+	it("keeps a called stdio server running past the idle timeout", async () => {
 		vi.useFakeTimers();
 		try {
 			const source = new MutableConfigSource({ docs: stdio("docs"), remote: http("remote") });
@@ -249,14 +249,12 @@ describe("McpServerSupervisor", () => {
 			expect(clients.clients.filter((c) => c.name === "docs")).toHaveLength(1);
 			expect(supervisor.getServerBinding("docs")?.view.status).toBe("ready");
 
+			// 用过的进程可能持有登录态等状态，空闲超时也不关。
 			await vi.advanceTimersByTimeAsync(1_000);
-			expect(clients.clients.find((c) => c.name === "docs")?.closed).toBe(true);
-			expect(supervisor.getServerBinding("docs")?.view).toMatchObject({ status: "idle", pid: undefined });
-			expect(supervisor.getServerBinding("remote")?.view.status).toBe("ready");
-
-			await client.callTool("tool-docs", {});
-			expect(clients.clients.filter((c) => c.name === "docs")).toHaveLength(2);
+			expect(clients.clients.find((c) => c.name === "docs")?.closed).toBe(false);
 			expect(supervisor.getServerBinding("docs")?.view.status).toBe("ready");
+			expect(supervisor.getServerBinding("remote")?.view.status).toBe("ready");
+			expect(await supervisor.reclaimIdleStdioServers()).toBe(0);
 			await supervisor.shutdown();
 		} finally {
 			vi.useRealTimers();

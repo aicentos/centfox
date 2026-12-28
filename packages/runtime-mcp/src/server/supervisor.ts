@@ -74,7 +74,8 @@ export interface McpServerSupervisorOptions {
 	 */
 	readonly catalogCache?: McpCatalogCachePort;
 	/**
-	 * stdio server 空闲多久后回收进程回 `idle`（保留工具清单与代号，下次调用透明重启）。
+	 * 只为列工具而启动、从未被调用的 stdio server 多久后回收进程回 `idle`
+	 *（保留工具清单与代号，首次调用透明重启）；被调用过的可能持有状态，不回收。
 	 * 0 或不传表示不回收。
 	 */
 	readonly stdioIdleTimeoutMs?: number;
@@ -264,7 +265,7 @@ export class McpServerSupervisor {
 		this.log(`Server ${name} disabled`);
 	}
 
-	/** 立即回收所有空闲 stdio server 回 `idle`，不改变工具清单与代号。返回回收个数。 */
+	/** 立即回收所有启动后从未被调用的 stdio server 回 `idle`，不改变工具清单与代号。返回回收个数。 */
 	async reclaimIdleStdioServers(): Promise<number> {
 		let suspended = 0;
 		for (const server of [...this.servers.values()]) {
@@ -610,25 +611,21 @@ export class McpServerSupervisor {
 	}
 
 	private makeLazyClient(server: ManagedMcpServer): LazyMcpClient {
-		return new LazyMcpClient(
-			server.name,
-			async () => {
-				const target = this.servers.get(server.name) ?? server;
-				await this.ensureStarted(target);
-				const client = target.lazyClient?.attachedClient();
-				// 起不来时代理里没有真实实例。把它当成已连上的实例返回，
-				// 代理会在自己的 resolve 里再走一遍 connect，形成无限重试外加重启进程。
-				if (!client || client === target.lazyClient) {
-					throw new Error(
-						target.error
-							? `MCP server ${server.name} failed to start: ${target.error}`
-							: `MCP server ${server.name} is not connected`,
-					);
-				}
-				return client;
-			},
-			{ onActivity: () => this.scheduleServerIdleShutdown(this.servers.get(server.name) ?? server) },
-		);
+		return new LazyMcpClient(server.name, async () => {
+			const target = this.servers.get(server.name) ?? server;
+			await this.ensureStarted(target);
+			const client = target.lazyClient?.attachedClient();
+			// 起不来时代理里没有真实实例。把它当成已连上的实例返回，
+			// 代理会在自己的 resolve 里再走一遍 connect，形成无限重试外加重启进程。
+			if (!client || client === target.lazyClient) {
+				throw new Error(
+					target.error
+						? `MCP server ${server.name} failed to start: ${target.error}`
+						: `MCP server ${server.name} is not connected`,
+				);
+			}
+			return client;
+		});
 	}
 
 	private clearServerIdleTimer(server: ManagedMcpServer): void {
