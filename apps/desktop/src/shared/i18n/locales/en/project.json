@@ -418,7 +418,7 @@
 		"editorDescription": "Choose a name and icon for this workspace.",
 		"siblingProjectsDescription": "Sessions in this space know which other projects share it and can read their files without asking each time; changes still need your approval. Turning this off stops that, but doesn't isolate projects. SSH remote projects aren't included.",
 		"remove": "Remove workspace",
-		"removeDescription": "Removing only the workspace moves its projects and conversations back to the main workspace.",
+		"removeDescription": "Removing only the workspace moves its projects and conversations back to Main.",
 		"icons": {
 			"folder": "Folder",
 			"code": "Code",
@@ -486,7 +486,7 @@
 	"sessionExport.done": "Exported {{count}} messages to {{path}}",
 	"sessionExport.failed": "Export failed: {{message}}",
 	"spaces": {
-		"main": "Main workspace",
+		"main": "Main",
 		"otherActivity": "Other workspaces: {{status}}",
 		"settings": "Settings",
 		"settingsTitle": "Workspaces",
@@ -503,8 +503,8 @@
 		"remove": "Remove workspace",
 		"removeWithProjects": "Remove workspace and projects",
 		"removeTitle": "Remove {{name}}?",
-		"removeDescription": "Removing only the workspace moves its projects and conversations back to the main workspace.",
-		"removalImpact": "Removes {{projects}} projects from Centfox and deletes {{sessions}} standalone conversations and their working directories. Project files and project conversations are kept. {{archived}} archived projects move to the main workspace.",
+		"removeDescription": "Removing only the workspace moves its projects and conversations back to Main.",
+		"removalImpact": "Removes {{projects}} projects from Centfox and deletes {{sessions}} standalone conversations and their working directories. Project files and project conversations are kept. {{archived}} archived projects move to Main.",
 		"confirmName": "Type {{name}} to confirm",
 		"running": "Stop these conversations or wait for them to finish before removing the workspace.",
 		"error": "Could not complete the operation. You can try again.",
@@ -515,7 +515,7 @@
 			"listTitle": "Your workspaces",
 			"group": {
 				"title": "Group by what you're working on",
-				"description": "Right-click a project or session and choose Move to workspace. Anything unassigned stays in the main workspace."
+				"description": "Right-click a project or session and choose Move to workspace. Anything unassigned stays in Main."
 			},
 			"switch": {
 				"title": "Switch from the bottom of the sidebar",
