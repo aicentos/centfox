@@ -103,6 +103,7 @@ const CHANNELS = {
 	CLEAR_DEFAULT_ARTIFACTS: "centfox:session:clear-default-artifacts",
 	VIEWER_OPEN: "centfox:session:viewer-open",
 	VIEWER_OPEN_TAIL: "centfox:session:viewer-open-tail",
+	VIEWER_PREFETCH: "centfox:session:viewer-prefetch",
 	VIEWER_SUBSCRIBE: "centfox:session:viewer-subscribe",
 	VIEWER_UNSUBSCRIBE: "centfox:session:viewer-unsubscribe",
 	VIEWER_EVENT: "centfox:session:viewer-event",
@@ -246,6 +247,7 @@ export function createSessionApi(ipc: IpcRenderer): Pick<DesktopApi, "session"> 
 			clearDefaultArtifacts: (scope) => ipc.invoke(CHANNELS.CLEAR_DEFAULT_ARTIFACTS, scope),
 			openViewer: (path) => ipc.invoke(CHANNELS.VIEWER_OPEN, path),
 			openViewerTail: (path, tailBytes) => ipc.invoke(CHANNELS.VIEWER_OPEN_TAIL, path, tailBytes),
+			prefetchViewer: (path) => ipc.invoke(CHANNELS.VIEWER_PREFETCH, path),
 			subscribeViewer: (path, handler) =>
 				subscribeById(ipc, CHANNELS.VIEWER_SUBSCRIBE, CHANNELS.VIEWER_EVENT, CHANNELS.VIEWER_UNSUBSCRIBE, handler, [
 					path,
