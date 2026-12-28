@@ -1269,6 +1269,12 @@
 		"back": "Back",
 		"getStarted": "Get started",
 		"progress": "{{current}} / {{total}}",
+		"star": {
+			"title": "Enjoying Centfox? Give it a star",
+			"desc": "Centfox is open source. Your star helps more people find it",
+			"action": "Star on GitHub",
+			"opened": "Opened in your browser. Thank you!"
+		},
 		"permissions": {
 			"title": "Grant permissions",
 			"subtitle": "Enable screenshots, automation, and system notifications. You can finish this later in Settings",

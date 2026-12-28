@@ -1,10 +1,10 @@
 import { WindowControls } from "@shared/app-shell/window-controls";
 import { cn } from "@shared/lib/utils";
 import { Button } from "@centfox-org/ui/button";
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import type { SetupWizardModel } from "../hooks/useSetupWizard";
 import type { SetupWizardStepId } from "../steps";
 import { CloudLoginStep } from "@shared/components/cloud-slots";
+import { SetupWizardStepper } from "./SetupWizardStepper";
 import { AicentosStep } from "./steps/AicentosStep";
 import { DefaultModelStep } from "./steps/DefaultModelStep";
 import { FirstMessageStep } from "./steps/FirstMessageStep";
@@ -43,55 +43,10 @@ function StepBody({
 	}
 }
 
-const easeOut = [0.22, 1, 0.36, 1] as const;
-const softSpring = { type: "spring" as const, stiffness: 300, damping: 28 };
-const snappySpring = { type: "spring" as const, stiffness: 380, damping: 26 };
-
-function StepIndicator({
-	stepIndex,
-	totalSteps,
-}: {
-	stepIndex: number;
-	totalSteps: number;
-}): JSX.Element {
-	return (
-		<div className="flex items-center gap-2" aria-hidden>
-			{Array.from({ length: totalSteps }, (_, i) => {
-				const active = i === stepIndex;
-				const done = i < stepIndex;
-				return (
-					<span key={i} className="relative flex h-2 items-center justify-center">
-						{active ? (
-							<motion.span
-								layoutId="setup-wizard-active-dot"
-								className="block h-1.5 w-5 rounded-full bg-primary"
-								transition={softSpring}
-							/>
-						) : (
-							<motion.span
-								className={cn(
-									"block h-1.5 w-1.5 rounded-full",
-									done ? "bg-primary/50" : "bg-muted-foreground/25",
-								)}
-								initial={false}
-								animate={{
-									scale: done ? 1 : 0.9,
-									opacity: done ? 1 : 0.7,
-								}}
-								transition={{ duration: 0.22, ease: easeOut }}
-							/>
-						)}
-					</span>
-				);
-			})}
-		</div>
-	);
-}
-
 export function SetupWizardView({ model }: { model: SetupWizardModel }): JSX.Element | null {
 	if (!model.open) return null;
 
-	const { actions, currentStep, isFirst, isLast, labels, stepIndex, totalSteps } = model;
+	const { actions, currentStep, direction, isFirst, isLast, labels, stepIndex, steps } = model;
 
 	return (
 		<div className="fixed inset-0 z-[100] flex flex-col bg-background text-foreground">
@@ -109,97 +64,45 @@ export function SetupWizardView({ model }: { model: SetupWizardModel }): JSX.Ele
 				<WindowControls className="[-webkit-app-region:no-drag]" />
 			</div>
 
-			<div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 pb-2 pt-1">
-				<div
-					className={cn(
-						"flex w-full flex-1 flex-col py-3",
-						currentStep === "aicentos" ? "max-w-[920px]" : "max-w-[560px] justify-center",
-					)}
-				>
-					<AnimatePresence mode="wait" initial={false}>
-						<motion.div
-							className={currentStep === "aicentos" ? "flex min-h-0 flex-1 flex-col" : undefined}
-							key={currentStep}
-							initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
-							animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-							exit={{ opacity: 0, y: -10, filter: "blur(6px)" }}
-							transition={{ duration: 0.32, ease: easeOut }}
-						>
-							<StepBody step={currentStep} onLoginSuccess={actions.next} onComplete={actions.complete} />
-						</motion.div>
-					</AnimatePresence>
+			<div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+				<div className={cn("mx-auto flex min-h-full w-full flex-col px-8 py-8", currentStep === "aicentos" ? "max-w-[920px]" : "max-w-[600px] justify-center")}>
+					<div key={currentStep} data-direction={direction} className="setup-wizard-step">
+						<StepBody step={currentStep} onLoginSuccess={actions.next} onComplete={actions.complete} />
+					</div>
 				</div>
 			</div>
 
-			{/* 无边框 stepper：指示点 + 操作，居中紧凑 */}
-			<div className="flex shrink-0 flex-col items-center gap-4 px-6 pb-10 pt-2">
-				<label className="flex cursor-pointer items-center gap-2 text-[12px] text-muted-foreground">
-					<input
-						type="checkbox"
-						checked={model.dontShowAgain}
-						onChange={(event) => actions.setDontShowAgain(event.target.checked)}
-						className="h-3.5 w-3.5 accent-primary"
-					/>
-					{labels.dontShowAgain}
-				</label>
-				<StepIndicator stepIndex={stepIndex} totalSteps={totalSteps} />
-
-				<LayoutGroup id="setup-wizard-actions">
-					<div className="flex items-center gap-3">
-						<div className="flex h-9 w-[5.5rem] items-center justify-end">
-							<AnimatePresence initial={false} mode="popLayout">
-								{!isFirst && (
-									<motion.div
-										key="back"
-										initial={{ opacity: 0, x: -8 }}
-										animate={{ opacity: 1, x: 0 }}
-										exit={{ opacity: 0, x: -8 }}
-										transition={snappySpring}
-									>
-										<motion.div whileHover={{ x: -2 }} whileTap={{ scale: 0.96 }} transition={snappySpring}>
-											<Button
-												variant="ghost"
-												size="sm"
-												onClick={actions.back}
-												className="gap-1 text-muted-foreground hover:text-foreground"
-											>
-												<span className="icon-[solar--alt-arrow-left-linear] h-3.5 w-3.5" />
-												{labels.back}
-											</Button>
-										</motion.div>
-									</motion.div>
-								)}
-							</AnimatePresence>
-						</div>
-
-						<motion.div layout transition={softSpring} className="min-w-[9.5rem]">
-							<AnimatePresence mode="wait" initial={false}>
-								<motion.div
-									key={isLast ? "done" : "next"}
-									initial={{ opacity: 0, y: 8, scale: 0.98 }}
-									animate={{ opacity: 1, y: 0, scale: 1 }}
-									exit={{ opacity: 0, y: -6, scale: 0.98 }}
-									transition={{ duration: 0.2, ease: easeOut }}
-								>
-								<motion.div whileTap={{ scale: 0.97 }} transition={snappySpring}>
-										{isLast ? (
-											<Button className="h-9 w-full gap-1.5 px-5" onClick={actions.complete}>
-												{labels.getStarted}
-												<span className="icon-[solar--arrow-right-linear] h-3.5 w-3.5" />
-											</Button>
-										) : (
-											<Button className="h-9 w-full gap-1.5 px-5" onClick={actions.next}>
-												{labels.next}
-												<span className="icon-[solar--alt-arrow-right-linear] h-3.5 w-3.5" />
-											</Button>
-										)}
-									</motion.div>
-								</motion.div>
-							</AnimatePresence>
-						</motion.div>
-					</div>
-				</LayoutGroup>
+			{/* 底栏不随换步重建：焦点留在「下一步」上，可以一路回车走完。 */}
+			<div className="mx-auto grid w-full max-w-[600px] shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 px-8 pt-4 pb-8">
+				<div>
+					<Button
+						variant="ghost"
+						disabled={isFirst}
+						onClick={actions.back}
+						aria-label={labels.back}
+						className="-ml-2.5 gap-1.5 text-muted-foreground hover:text-foreground disabled:opacity-0"
+					>
+						<span className="icon-[solar--alt-arrow-left-linear] size-4" />
+						<span className="max-[520px]:hidden">{labels.back}</span>
+					</Button>
+				</div>
+				<SetupWizardStepper
+					labels={labels.steps}
+					onSelect={actions.goTo}
+					progressLabel={labels.progress}
+					stepIndex={stepIndex}
+					steps={steps}
+				/>
+				<div className="flex justify-end">
+					<Button className="h-9 rounded-full px-5" onClick={isLast ? actions.complete : actions.next}>
+						{isLast ? labels.getStarted : labels.next}
+					</Button>
+				</div>
 			</div>
+			<label className="flex shrink-0 cursor-pointer items-center justify-center gap-2 pb-2 text-[12px] text-muted-foreground">
+				<input type="checkbox" checked={model.dontShowAgain} onChange={(event) => actions.setDontShowAgain(event.target.checked)} className="h-3.5 w-3.5 accent-primary" />
+				{labels.dontShowAgain}
+			</label>
 		</div>
 	);
 }

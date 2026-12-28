@@ -1269,6 +1269,12 @@
 		"back": "上一步",
 		"getStarted": "开始使用",
 		"progress": "{{current}} / {{total}}",
+		"star": {
+			"title": "喜欢 Centfox？给它点个 Star",
+			"desc": "Centfox 是开源项目，你的 Star 能让更多人发现它",
+			"action": "去 GitHub 点 Star",
+			"opened": "已在浏览器打开，谢谢支持"
+		},
 		"permissions": {
 			"title": "授予权限",
 			"subtitle": "授权后可使用截图、自动化与系统通知等能力；均可稍后在设置中完成",
