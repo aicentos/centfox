@@ -375,8 +375,35 @@ export function useSessionOpener(): SessionOpenerController {
 				}
 			}
 
-			// worktree 准备（ADR-0172）：导航并首帧绘制后才执行，git worktree add 与 setup
-			// 命令的耗时落在过渡态里，不阻塞新会话页跳转。null 表示放弃/失败，退回新会话页。
+			const isBatchSession =
+				sessionPath !== undefined &&
+				batchProjectsRef.current.some((project) => project.tasks.some((task) => task.sessionPath === sessionPath));
+			const isBatchProject = batchProjectsRef.current.some((project) => project.id === cwd);
+			const projectType = getProjects().find((project) => project.cwd === cwd)?.type;
+			const sessionKind = isBatchSession || isBatchProject || projectType === "batch" ? "other" : "conversation";
+			// 对话场景显式下发（不依赖 sessionKind，避免改 kind 牵动 CENTFOX_CLI/子目录等行为）：
+			// 批量 → batch（与 batch-task-executor 一致），默认「对话」项目 → conversation，
+			// 其余交互式项目 → project。此前普通项目被 sessionKind="conversation" 误标成
+			// "conversation"，导致 scope_use:["project"] 的工具/插件插槽永不命中。
+			// 新会话页与项目详情页复用同一个纯函数，插槽过滤才不会与建会话时的判定错位。
+			const requestedBucketCwd = conversationBucketCwd(cwd, defaultConversationCwdRef.current);
+			const scenario = resolveConversationScenario({
+				cwd,
+				defaultConversationCwd: defaultConversationCwdRef.current,
+				batch: isBatchSession || isBatchProject,
+				projectType,
+			});
+			// 分叉等新落盘会话在 session.create 完成前尚未进入侧边栏列表；远程项目的 session.create
+			// 需要走远端 SSH 资源扫描，不能等到它返回才读本机列表，否则侧边栏长时间无条目也无选中反馈。
+			let preOpenRefresh: Promise<void> | undefined;
+			if (sessionPath !== undefined) {
+				const listed = getDefaultStore().get(sessionsMapAtom).get(requestedBucketCwd) ?? [];
+				if (!listed.some((s) => s.path === sessionPath)) {
+					preOpenRefresh = loadSessions(requestedBucketCwd).catch((err) => {
+						console.warn("[useSessionManager] pre-open session list refresh failed", err);
+					});
+				}
+			}
 			let resolvedWorktreePath = options?.worktreePath;
 			if (!isExistingSessionOpen && options?.prepareWorktree) {
 				const prepared = await options.prepareWorktree((label) => {
@@ -404,37 +431,8 @@ export function useSessionOpener(): SessionOpenerController {
 				resolvedWorktreePath = prepared ?? resolvedWorktreePath;
 			}
 
-			const isBatchSession =
-				sessionPath !== undefined &&
-				batchProjectsRef.current.some((project) => project.tasks.some((task) => task.sessionPath === sessionPath));
-			const isBatchProject = batchProjectsRef.current.some((project) => project.id === cwd);
-			const projectType = getProjects().find((project) => project.cwd === cwd)?.type;
-			const sessionKind = isBatchSession || isBatchProject || projectType === "batch" ? "other" : "conversation";
-			// 对话场景显式下发（不依赖 sessionKind，避免改 kind 牵动 CENTFOX_CLI/子目录等行为）：
-			// - 批量 → "batch"（与 batch-task-executor 一致，重开不退化成 project，输入栏 badge 不复活）。
-			// - 默认「对话」项目（cwd 归一到 defaultConversationCwd）→ "conversation"。
-			// - 其余交互式项目 → "project"。此前普通项目被 sessionKind="conversation" 误标成
-			//   "conversation"，导致 scope_use:["project"] 的工具/插件插槽永不命中。
 			const defaultCwd = defaultConversationCwdRef.current;
-			const requestedBucketCwd = conversationBucketCwd(cwd, defaultCwd);
 			const isDefaultConversation = !!defaultCwd && requestedBucketCwd === defaultCwd;
-			const scenario = resolveConversationScenario({
-				cwd,
-				defaultConversationCwd: defaultConversationCwdRef.current,
-				batch: isBatchSession || isBatchProject,
-				projectType,
-			});
-			// 分叉等新落盘会话在 session.create 完成前尚未进入侧边栏列表；远程项目的 session.create
-			// 需要走远端 SSH 资源扫描，不能等到它返回才读本机列表，否则侧边栏长时间无条目也无选中反馈。
-			let preOpenRefresh: Promise<void> | undefined;
-			if (sessionPath !== undefined) {
-				const listed = getDefaultStore().get(sessionsMapAtom).get(requestedBucketCwd) ?? [];
-				if (!listed.some((s) => s.path === sessionPath)) {
-					preOpenRefresh = loadSessions(requestedBucketCwd).catch((err) => {
-						console.warn("[useSessionManager] pre-open session list refresh failed", err);
-					});
-				}
-			}
 			let createResult: Awaited<ReturnType<typeof window.centfox.session.create>>;
 			let remoteLoadingToastId: string | null = null;
 			const remoteLoadingTimer = cwd.startsWith("ssh://")
@@ -641,9 +639,9 @@ export function useSessionOpener(): SessionOpenerController {
 				finishCancelledOpen();
 				return;
 			}
-			// 标签只落在「对话」项目的会话上（右键菜单也只对这一档开放打标）。
+			// 正按标签筛选时新会话继承该标签，否则一建出来就从侧栏消失；批量任务的会话不是用户在侧栏里开的，不标。
 			// 不 await：标注是旁路的用户资产写入，失败不该拖慢或中断会话打开。
-			if (!isExistingSessionOpen && isDefaultConversation) {
+			if (!isExistingSessionOpen && sessionKind === "conversation") {
 				void applyActiveTagFilterToNewConversation(resolvedSessionPath).catch((error) => {
 					console.error("[useSessionOpener] inherit tag filter failed:", error);
 				});

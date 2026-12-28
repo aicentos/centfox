@@ -8,6 +8,8 @@ import {
 	archivedSessionPathsAtom,
 	batchProjectsAtom,
 	confirmDialogAtom,
+	conversationFilterTagId,
+	conversationTagsAtom,
 	defaultConversationCwdAtom,
 	defaultConversationFilterAtom,
 	defaultImConversationCwdAtom,
@@ -23,8 +25,9 @@ import { assignmentKey, groupOf, workspaceStateAtom } from "@shared/workspace/wo
 import { useMatches, useNavigate } from "@tanstack/react-router";
 import { useAtom, useAtomValue, useSetAtom, useStore } from "jotai";
 import { selectAtom } from "jotai/utils";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { conversationTagIds } from "../../../../../../../shared/conversation-tags";
 import { resolveProjectGoneCleanup } from "../../../../hooks/project-gone-cleanup";
 import { resolveSessionOpenTarget } from "../../../../hooks/session-open-target";
 import { useProjects } from "../../../../hooks/useProjects";
@@ -102,6 +105,8 @@ export function useProjectsPanelModel({
 	const { deleteTask: deleteBatchTask, deleteProject: deleteBatchProject } = useBatchTasks();
 	const defaultConversationFilter = useAtomValue(defaultConversationFilterAtom);
 	const spacesState = useAtomValue(spacesAtom);
+	const tagFilterId = conversationFilterTagId(defaultConversationFilter);
+	const tags = useAtomValue(conversationTagsAtom);
 	const sectionLayout = useAtomValue(sidebarSectionLayoutAtom);
 	// Claw 会话不归属任何自建工作空间，只在主工作空间显示。
 	const visibleSections = useMemo(
@@ -627,17 +632,62 @@ export function useProjectsPanelModel({
 			void loadSessions(cwd);
 		}
 	}, [archivedSessionPaths, loadSessions, sessionsMap, filteredProjects]);
+	const matchesTag = useCallback(
+		(session: SidebarConversationInfo) =>
+			tagFilterId === null || conversationTagIds(tags, session.path).includes(tagFilterId),
+		[tagFilterId, tags],
+	);
+	// 筛选中只留有匹配会话的项目；没有筛选时直接沿用原数组，不打断各项目组的 memo。
+	const filterGroups = useCallback(
+		(groups: BatchProjectEntry[]): BatchProjectEntry[] =>
+			tagFilterId === null
+				? groups
+				: groups
+						.map(({ project, sessions }) => ({ project, sessions: sessions.filter(matchesTag) }))
+						.filter(({ sessions }) => sessions.length > 0),
+		[matchesTag, tagFilterId],
+	);
+	const projectGroups = useMemo(
+		() =>
+			filterGroups(
+				filteredProjects.map((project) => ({
+					project,
+					sessions: projectSidebarSessions.get(project.cwd) ?? EMPTY_CONVERSATIONS,
+				})),
+			),
+		[filterGroups, projectSidebarSessions, filteredProjects],
+	);
+	const batchGroups = useMemo(() => filterGroups(spaceScopedBatchProjects), [filterGroups, spaceScopedBatchProjects]);
+	// 筛选中默认全部展开，否则只看到项目名、看不到结果；此间的折叠是临时的，不改用户原来的展开状态。
+	const [collapsedInFilter, setCollapsedInFilter] = useState<ReadonlySet<string>>(() => new Set<string>());
+	const [prevTagFilterId, setPrevTagFilterId] = useState(tagFilterId);
+	if (prevTagFilterId !== tagFilterId) {
+		setPrevTagFilterId(tagFilterId);
+		setCollapsedInFilter(new Set());
+	}
+	const setExpandedInFilter = useCallback((cwd: string, expanded: boolean) => {
+		setCollapsedInFilter((prev) => {
+			const next = new Set(prev);
+			if (expanded) next.delete(cwd);
+			else next.add(cwd);
+			return next;
+		});
+	}, []);
+	const expandInFilter = useCallback((cwd: string) => setExpandedInFilter(cwd, true), [setExpandedInFilter]);
+	const collapseInFilter = useCallback((cwd: string) => setExpandedInFilter(cwd, false), [setExpandedInFilter]);
+	const filtering = tagFilterId !== null;
 	const grouping = useAtomValue(sidebarSessionGroupingAtom);
 	const flatEnabled = grouping === "status";
-	const flatDefaultSessions = visibleSections.includes("conversations") ? defaultSessions : EMPTY_CONVERSATIONS;
+	const flatDefaultSessions = visibleSections.includes("conversations")
+		? defaultSessions.filter(matchesTag)
+		: EMPTY_CONVERSATIONS;
 	const flatProjects = visibleSections.includes("projects") ? filteredProjects : EMPTY_PROJECTS;
-	// 平铺要跨项目合并：未展开过的项目会话还没加载，进平铺时补读一次。
 	useEffect(() => {
-		if (!flatEnabled) return;
+		if (!flatEnabled && tagFilterId === null) return;
 		for (const project of flatProjects) {
 			if (!sessionsMap.has(project.cwd)) void loadSessions(project.cwd);
 		}
-	}, [flatEnabled, flatProjects, sessionsMap, loadSessions]);
+	}, [flatEnabled, flatProjects, sessionsMap, loadSessions, tagFilterId]);
 	const flatConversations = useMemo(
 		() =>
 			flatEnabled
@@ -645,19 +695,23 @@ export function useProjectsPanelModel({
 						flatDefaultSessions,
 						flatProjects.map((project) => ({
 							project,
-							sessions: projectSidebarSessions.get(project.cwd) ?? [],
+							sessions:
+								projectGroups.find((group) => group.project.cwd === project.cwd)?.sessions ??
+								projectSidebarSessions.get(project.cwd) ??
+								EMPTY_CONVERSATIONS,
 						})),
 					)
 				: undefined,
-		[flatEnabled, flatDefaultSessions, flatProjects, projectSidebarSessions],
+		[flatEnabled, flatDefaultSessions, flatProjects, projectGroups, projectSidebarSessions],
 	);
-	const flatSessions = flatConversations?.sessions ?? defaultSessions;
+	const flatSessions = flatConversations?.sessions ?? defaultSessions.filter(matchesTag);
 	const defaultProjectOrigins = flatConversations?.projectOrigins;
 	const defaultSessionsLoaded = Boolean(defaultSessionsCwd && sessionsMap.has(defaultSessionsCwd));
 
 	return {
 		activeSessionPath,
-		archivedSessions,
+		archivedSessions: filtering ? archivedSessions.filter(({ session }) => matchesTag(session)) : archivedSessions,
+		batchGroups,
 		batchProjects: spaceScopedBatchProjects,
 		defaultConversationFilter,
 		defaultProject,
@@ -666,6 +720,11 @@ export function useProjectsPanelModel({
 		defaultProjectOrigins,
 		clawProject,
 		clawSessions,
+		filteringByTag: filtering,
+		hasDefaultMatches: !filtering || defaultSessions.some(matchesTag),
+		isProjectExpanded: (cwd) =>
+			filtering ? !collapsedInFilter.has(cwd) : expandedProjects.has(cwd) || expandedBatchProjects.has(cwd),
+		projectGroups,
 		visibleSections,
 		defaultSessionsLoading: Boolean(
 			defaultSessionsCwd && sessionLoadingCwds.has(defaultSessionsCwd) && !defaultSessionsLoaded,
@@ -687,14 +746,14 @@ export function useProjectsPanelModel({
 			batchNewSession: newSession,
 			clearClaw,
 			clearConversation,
-			collapseBatchProject,
-			collapseProject,
+			collapseBatchProject: filtering ? collapseInFilter : collapseBatchProject,
+			collapseProject: filtering ? collapseInFilter : collapseProject,
 			removeProject: removePanelProject,
 			deleteSession: deletePanelSession,
 			defaultNewSession,
 			defaultSelectSession,
-			expandBatchProject,
-			expandProject,
+			expandBatchProject: filtering ? expandInFilter : expandBatchProject,
+			expandProject: filtering ? expandInFilter : expandProject,
 			isProjectActive,
 			navigateProject,
 			openClawSettings: () => {

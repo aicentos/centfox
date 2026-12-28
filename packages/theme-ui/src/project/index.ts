@@ -1,5 +1,7 @@
 // 面板用来渲染一行会话的视图合同；「管理会话」在宿主侧组装这些行，所以它得能取到类型。
 export type { CommandMenuItemView } from "../overlays/command-menu-types";
+export type { ActiveTagChipProps } from "./ActiveTagChip";
+export { ActiveTagChip } from "./ActiveTagChip";
 export type {
 	BatchQueueStatusViewLabels,
 	BatchQueueStatusViewProps,
@@ -107,6 +109,8 @@ export {
 } from "./SidebarProjectDisclosure";
 export type { SidebarProjectsSectionViewProps } from "./SidebarProjectsSectionView";
 export { SidebarProjectsSectionView } from "./SidebarProjectsSectionView";
+export type { StatusConversationSectionViewProps } from "./StatusConversationSectionView";
+export { StatusConversationSectionView } from "./StatusConversationSectionView";
 export type { ProjectSessionRowItem, ProjectTypeIconKey } from "./types";
 export {
 	DEFAULT_VISIBLE_SESSIONS,

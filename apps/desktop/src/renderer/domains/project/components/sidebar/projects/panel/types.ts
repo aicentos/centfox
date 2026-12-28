@@ -56,7 +56,15 @@ export interface ProjectsPanelModel {
 	/** 当前分组方式；平铺时项目区不渲染，默认对话区已含全部会话。 */
 	grouping: SidebarSessionGrouping;
 	imCwd: string;
-	noOtherProjects: boolean;
+	noOtherProjects: boolean /** 正按标签筛选：只显示有匹配会话的项目与分段。 */;
+	filteringByTag: boolean;
+	/** 「对话」里有没有符合当前筛选的会话；没有筛选时恒为真。 */
+	hasDefaultMatches: boolean;
+	isProjectExpanded: (cwd: string) => boolean;
+	/** 列表里要显示的项目及其会话，已按标签筛选；`userProjects` / `projectSessions` 始终是全量。 */
+	projectGroups: BatchProjectEntry[];
+	batchGroups: BatchProjectEntry[];
+	userProjects: Project[];
 	projectSessions: (cwd: string) => SidebarConversationInfo[];
 	projectSessionsLoading: (cwd: string) => boolean;
 	projectsLoading: boolean;

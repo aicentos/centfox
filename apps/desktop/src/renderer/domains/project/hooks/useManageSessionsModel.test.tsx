@@ -243,4 +243,14 @@ describe("管理会话面板模型", () => {
 		act(() => result.current.onClearAll());
 		expect(actions.clearClaw).toHaveBeenCalledTimes(1);
 	});
+
+	it("项目会话也能打标签：更多菜单提供标签入口", () => {
+		const { model } = buildPanel([session("/a.jsonl", "甲", 1)]);
+		const { result } = renderPanel(PROJECT, model, {
+			tags: [{ id: "t1", name: "待办", color: "#ff5f57", createdAt: 1 }],
+			assignments: {},
+		});
+		pressKey({ key: "k", ctrlKey: true });
+		expect(result.current.menuItems.map((item) => item.id)).toContain("tags");
+	});
 });

@@ -335,7 +335,7 @@ const readSidebarWidth = (): number => {
 export const sidebarWidthAtom = atom<number>(readSidebarWidth());
 export const sidebarFilterAtom = atom<SidebarFilter>("all");
 
-/** 「对话」标题下拉里的标签档；标签只能打在普通对话上。 */
+/** 侧栏的标签筛选档，对项目、对话、已归档的会话同时生效。 */
 export type DefaultConversationTagFilter = `tag:${string}`;
 export type DefaultConversationFilter = "conversation" | DefaultConversationTagFilter;
 /** 会话列表展示的内容：「对话」区的筛选档，或独立的 Claw 分段。 */
@@ -420,7 +420,8 @@ export const sessionContextMenuAtom = atom<{
 	session: SessionInfo;
 	/** Read-only sources still allow pin/folder actions, but hide rename/delete. */
 	allowMutations: boolean;
-	/** 仅侧边栏下方的普通会话可打标签；项目内会话没有承载标签筛选的入口。 */
+	independent?: boolean;
+	/** 「对话」与项目里的会话都可打标签；Claw 与已归档的不行。 */
 	canTag: boolean;
 	/** 项目内会话跟着项目走，不能单独换空间；只有不归属任何项目的会话可以。 */
 	independent: boolean;
