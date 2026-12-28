@@ -4,6 +4,11 @@ All notable changes to `@centfox-org/ui` are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- 新增 `./floating-panel` 子路径：`FloatingPanel` 与 `FloatingPanelButton`，与 `DropdownMenu` 同一块面（`variant` 取 `glass` / `flat`），由调用方自己定位，用于选区旁的操作条、可拖动的小窗。只从子路径导出，不进包根入口，插件运行时不提供。`DropdownMenu` 外观不变。
+
+
 ### Changed
 
 - `SessionTopItem` 的气泡模式（`popoverContent`）改用与 `Tooltip` 同一套外观的点击气泡（`PopoverBubbleContent`）：带指向按钮的尖角，向下弹出、放不下时翻到上方，底色不透明（深色保留玻璃的投影与内阴影）。行为仍是点击浮层（可输入、可嵌套下拉与对话框），props 不变；`popoverClassName` 作用于气泡内的内容区（默认 `p-2.5`，滚动也在这一层）。插件顶栏动作的 `popover` 随宿主一起换外观，插件无需改动。
