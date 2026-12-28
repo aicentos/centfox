@@ -1,5 +1,13 @@
 import { useActivityTab, useTranslation } from "@centfox-org/plugin-sdk";
-import { ButtonGroup, ButtonGroupItem } from "@centfox-org/ui";
+import {
+	ButtonGroup,
+	ButtonGroupItem,
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@centfox-org/ui";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
 	type EngineProgress,
@@ -383,19 +391,27 @@ export function CanvasTab() {
 	const titleSlot = useMemo(
 		() => (
 			<>
-				<select
-					value={selectedPath ?? ""}
-					onChange={(event) => setSelectedPath(event.target.value)}
-					title={t("canvas.picker.label")}
-					aria-label={t("canvas.picker.label")}
-					className="h-7 min-w-0 max-w-52 truncate rounded-md border-none bg-transparent px-1 text-sm font-medium text-foreground outline-none transition-colors hover:bg-accent focus:outline-none"
-				>
-					{files.map((file) => (
-						<option key={file} value={file}>
-							{file.split("/").pop()}
-						</option>
-					))}
-				</select>
+				<Select value={selectedPath ?? undefined} onValueChange={setSelectedPath}>
+					<SelectTrigger
+						size="sm"
+						title={t("canvas.picker.label")}
+						aria-label={t("canvas.picker.label")}
+						className="h-7 min-w-0 max-w-52 rounded-md bg-transparent px-1.5 text-sm font-medium text-foreground hover:bg-accent data-[state=open]:bg-accent"
+					>
+						<SelectValue placeholder={t("canvas.picker.label")} />
+					</SelectTrigger>
+					<SelectContent
+						data-centfox-plugin-root="centfox-ui-design"
+						className="max-h-80"
+						onCloseAutoFocus={(event) => event.preventDefault()}
+					>
+						{files.map((file) => (
+							<SelectItem key={file} value={file}>
+								{file.split("/").pop()}
+							</SelectItem>
+						))}
+					</SelectContent>
+				</Select>
 				{SHOW_EXPORT_SHARE ? (
 					<button
 						type="button"
