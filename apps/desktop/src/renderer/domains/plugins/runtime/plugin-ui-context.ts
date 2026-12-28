@@ -1057,7 +1057,7 @@ export function createPluginUiApi({
 		disposers.push(dispose);
 		return { dispose };
 	};
-	const notify = createPluginNotify(plugin, capabilitySessionId);
+	const notify = createPluginNotify(plugin, capabilitySessionId, disposers);
 
 	return {
 		registerGlobalSlot,

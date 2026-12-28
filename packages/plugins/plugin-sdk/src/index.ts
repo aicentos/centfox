@@ -137,6 +137,7 @@ export type {
 	PluginToolCallSlotProps,
 	PluginToolCallSlotContribution,
 	PluginTurnCardContribution,
+	PluginNotification,
 	PluginNotifyOptions,
 	PluginHeaderActionContribution,
 	PluginHeaderActionMenuItem,
