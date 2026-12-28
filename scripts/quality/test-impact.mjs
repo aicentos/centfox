@@ -261,6 +261,22 @@ const EXPLICIT_SOURCE_TESTS = new Map([
 	["packages/plugins/plugin-sdk/src/ui.ts", { workspaceKey: "theme-ui", tests: ["src/plugin-ui/exports.test.ts"] }],
 	// 技能导入处理器此前没有任何测试；该测试用真实压缩包走完整的导入处理器，由它兜底。
 	["apps/desktop/src/main/ipc/skills.ts", desktopTests("src/main/ipc/skills-import-i18n.test.ts")],
+	// 插件桌面操控 facade 的权限校验在桌面侧插件上下文中验证。
+	[
+		"packages/plugins/plugin-sdk/src/context.ts",
+		desktopTests("src/renderer/domains/plugins/runtime/plugin-context-desktop-control.test.ts"),
+	],
+	[
+		"packages/plugins/plugin-sdk/src/desktop-control.ts",
+		desktopTests("src/renderer/domains/plugins/runtime/plugin-context-desktop-control.test.ts"),
+	],
+	[
+		"packages/plugins/plugin-sdk/src/permissions.ts",
+		desktopTests(
+			"src/renderer/domains/plugins/runtime/plugin-context-desktop-control.test.ts",
+			"src/renderer/domains/plugins/runtime/plugin-context-browser.test.ts",
+		),
+	],
 ]);
 
 /**
