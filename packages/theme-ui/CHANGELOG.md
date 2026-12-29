@@ -4,6 +4,8 @@ All notable changes to `@centfox-org/theme-ui` are documented in this file.
 
 ## [Unreleased]
 
+- 桌宠大小滑块在外部值变化（如滚轮缩放）时清掉拖动草稿，滑块与真实值保持一致。
+
 - 新增 `useMenuReorder`：让菜单里的一组项可以拖动或用 Alt+↑/↓ 排序，外观由调用方决定；`MenuDropLine` 一并导出。
 - 「App 引导」从通用设置移到关于页：`GeneralSettingsView` 移除 `onStartAppGuide`、`labels.startAppGuide`、`labels.startAppGuideAction` 与 `app` 分区，`AboutSettingsView` 新增必填的 `appGuideAction`。
 - `SpaceEditorDialogView` 新增必填的 `nameMaxLength`；`InputField` 新增可选的 `maxLength`。

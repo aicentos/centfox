@@ -4,6 +4,10 @@ All notable changes to `@centfox-org/ui` are documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- `Slider` 拖动改为 window 级指针监听并统一清理：指针移出滑块或捕获失败时拖动不再中断。
+
 ### Added
 
 - `DropdownMenuRadioItem` 新增 `indicatorSide`：`start` 把选中标记放到左侧一列，右侧留给快捷键。默认仍贴右。
