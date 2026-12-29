@@ -356,6 +356,11 @@ const RETIRED_CODEMODE_TESTS = desktopTests(
 	"src/renderer/domains/conversation/session-conversation/MessageListFooter.test.tsx",
 );
 const RETIRED_AGENT_TEAM_DIRECTORY_TESTS = desktopTests("src/renderer/shared/agent-teams/agent-team-directory.test.ts");
+/** 内容创作设置页删除自绘外壳样式后，导航与布局约定由设置页测试继续钉住。 */
+const RETIRED_CONTENT_CREATION_SETTINGS_TESTS = {
+	workspaceKey: "presets/content-creation",
+	tests: ["test/settings-view.dom.test.tsx"],
+};
 /**
  * Centfox 0.6.61 同步下线的旧组件：右键菜单统一改用宿主菜单组件、ui-design 画廊/舞台重做，
  * 行为分别由文件右键菜单、会话选区、画廊与设计体系舞台的现存测试接管。
@@ -384,6 +389,10 @@ const RETIRED_LIVE_THINKING_TESTS = desktopTests(
 	"src/renderer/domains/conversation/components/message-list/messageBlockModel.test.ts",
 );
 const RETIRED_SOURCE_TESTS = new Map([
+	[
+		"packages/plugins/presets/content-creation/src/settings/settings-shell.css",
+		RETIRED_CONTENT_CREATION_SETTINGS_TESTS,
+	],
 	[
 		"apps/desktop/src/renderer/domains/conversation/components/blocks/LiveThinkingView.test.tsx",
 		RETIRED_LIVE_THINKING_TESTS,
