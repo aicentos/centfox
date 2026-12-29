@@ -395,7 +395,6 @@
 	"tool.vetd_direction": "Design direction",
 	"tool.vetd_assets": "Design pictures"
 	"toolCall.create.creating": "Creating…",
-	"toolCall.create.created": "Design created",
 	"toolCall.create.failed": "Couldn’t create the design",
 	"toolCall.create.cancelled": "Cancelled",
 	"toolCall.create.product.mobile": "Mobile app",
