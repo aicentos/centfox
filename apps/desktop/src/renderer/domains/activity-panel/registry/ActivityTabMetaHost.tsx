@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import type { ActivityTabDefinition, ActivityTabId, ActivityTabMeta } from "./types";
 
 type MetaById = ReadonlyMap<ActivityTabId, ActivityTabMeta | null>;
@@ -21,17 +21,6 @@ function definitionKey(definition: ActivityTabDefinition): number {
 	return assigned;
 }
 
-/**
- * `ActivityTabMeta` 是扁平字段集合（label / icon / badge / pinned）。
- * `icon` 允许是 ReactNode：那种情况只有引用相等才算未变——插件每次渲染都新建节点时
- * 依然会重建 Map，但内置标签传字符串 class，这条路不会走到。
- */
-function shallowEqualMeta(left: ActivityTabMeta, right: ActivityTabMeta): boolean {
-	const leftKeys = Object.keys(left) as (keyof ActivityTabMeta)[];
-	const rightKeys = Object.keys(right) as (keyof ActivityTabMeta)[];
-	if (leftKeys.length !== rightKeys.length) return false;
-	return leftKeys.every((key) => Object.is(left[key], right[key]));
-}
 
 interface MetaFoldProps {
 	definitions: readonly ActivityTabDefinition[];
@@ -50,13 +39,27 @@ interface MetaFoldProps {
  */
 function MetaFoldStep({ definitions, index, metas, render }: MetaFoldProps): JSX.Element {
 	const definition = definitions[index]!;
-	const meta = definition.useMeta();
-	// 同一份 meta 对象不重建 Map：下游把它当依赖做 useMemo，每帧换引用会让标签栏
-	// 与面板模型整条链重算。只有内容真的变了才产出新 Map。
-	const previous = metas.get(definition.id);
-	const unchanged = previous === meta || (previous != null && meta != null && shallowEqualMeta(previous, meta));
-	const next = unchanged ? metas : new Map(metas).set(definition.id, meta);
+	const meta = useStableMeta(definition.useMeta());
+	// 引用只随内容变化：tab 栏的解析结果和各 tab 的内容都以它为依据，每次换新会让整个面板陪着重渲。
+	const next = useMemo(() => new Map(metas).set(definition.id, meta), [definition.id, meta, metas]);
 	return <MetaFold definitions={definitions} index={index + 1} metas={next} render={render} />;
+}
+
+/** `useMeta` 每次渲染都返回新对象；字段都没变时沿用上一个。 */
+function useStableMeta(meta: ActivityTabMeta | null): ActivityTabMeta | null {
+	const previous = useRef(meta);
+	const stable = sameMeta(previous.current, meta) ? previous.current : meta;
+	useEffect(() => {
+		previous.current = stable;
+	}, [stable]);
+	return stable;
+}
+
+function sameMeta(left: ActivityTabMeta | null, right: ActivityTabMeta | null): boolean {
+	if (left === right) return true;
+	if (!left || !right) return false;
+	const keys = Object.keys({ ...left, ...right }) as (keyof ActivityTabMeta)[];
+	return keys.every((key) => Object.is(left[key], right[key]));
 }
 
 function MetaFold(props: MetaFoldProps): JSX.Element {
