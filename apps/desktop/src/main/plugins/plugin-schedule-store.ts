@@ -1,4 +1,4 @@
-import type { PluginScheduleStatus } from "@vetta-org/plugin-sdk";
+import type { PluginScheduleStatus } from "@centfox-org/plugin-sdk";
 import { asRecord, PluginHostJsonStore } from "./plugin-host-json-store.js";
 
 export interface PluginScheduleRecord {

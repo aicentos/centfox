@@ -538,14 +538,14 @@ export function useAbilityActions({
 
 	const sharePlugin = useCallback(async (item: PluginAbility, name: string): Promise<void> => {
 		try {
-			const { path } = await window.vetta.plugins.exportPackage(item.slug);
+			const { path } = await window.centfox.plugins.exportPackage(item.slug);
 			if (!path) return;
 			showToast({
 				variant: "success",
 				message: i18n.t("abilities:message.shared", { name }),
 				action: {
 					label: i18n.t("abilities:message.sharedReveal"),
-					onClick: () => void window.vetta.shell.showItemInFolder(path),
+					onClick: () => void window.centfox.shell.showItemInFolder(path),
 				},
 			});
 		} catch (reason) {

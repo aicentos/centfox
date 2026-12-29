@@ -98,7 +98,7 @@ export function createPluginNotify(
 	};
 
 	const notifySystem = (options: PluginNotifyOptions): void => {
-		void window.vetta.pluginHost
+		void window.centfox.pluginHost
 			.showSystemNotification(capabilitySessionId, {
 				title: resolvePluginDisplayText(plugin, options.title?.trim() || plugin.name),
 				message: options.message.trim(),

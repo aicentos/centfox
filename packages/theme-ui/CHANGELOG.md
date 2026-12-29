@@ -7,7 +7,7 @@ All notable changes to `@centfox-org/theme-ui` are documented in this file.
 - 新增 `useMenuReorder`：让菜单里的一组项可以拖动或用 Alt+↑/↓ 排序，外观由调用方决定；`MenuDropLine` 一并导出。
 - 「App 引导」从通用设置移到关于页：`GeneralSettingsView` 移除 `onStartAppGuide`、`labels.startAppGuide`、`labels.startAppGuideAction` 与 `app` 分区，`AboutSettingsView` 新增必填的 `appGuideAction`。
 - `SpaceEditorDialogView` 新增必填的 `nameMaxLength`；`InputField` 新增可选的 `maxLength`。
-- `CentfoxKbd` 新增外观 `plain`：不画键帽，只有一段文字，用在菜单行尾。
+- `Kbd` 新增外观 `plain`：不画键帽，只有一段文字，用在菜单行尾。
 - 侧边栏分段可排序：`ProjectsPanelView` 用 `sections` 取代 `projectsSection`、`defaultSection`、`archivedSection`、`showProjectsRegion`、`showDefaultRegion`。
 - 「对话」分段可折叠：`DefaultConversationSectionView` 新增 `open`、`onOpenChange`、`count`、`labels.title`，移除 `filterSelect`、`headerActions`、`showNewSession`。移除 `SidebarFilterSelectView`，标签筛选改用 `ContextMenuNodes` 加 `ActiveTagChip`。
 - 标签管理改用 Splash 面板：`ConversationTagEditorDialogView` 更名为 `ConversationTagEditorSplashView`，新增必填的 `open`；`labels` 移除 `cancel`、`done`，新增 `back`、`hintBack`、`hintClose`。

@@ -39,13 +39,8 @@ export function createPluginCliProviderApi(
 			disposers.push(unsubscribe);
 			return { dispose: unsubscribe };
 		},
-<<<<<<< HEAD
 		retry: (providerId) => window.centfox.plugins.retryCliProvider(plugin.id, assertDeclared(providerId)),
-=======
-		retry: (providerId) => window.vetta.plugins.retryCliProvider(plugin.id, assertDeclared(providerId)),
-		install: (providerId) => window.vetta.plugins.installCliProvider(plugin.id, assertDeclared(providerId)),
->>>>>>> 994469ae4a (feat(plugin-sdk): 插件可以声明可选 CLI 并由用户点击安装)
-		run: (providerId, args, options) =>
+		install: (providerId) => window.centfox.plugins.installCliProvider(plugin.id, assertDeclared(providerId)),		run: (providerId, args, options) =>
 			window.centfox.plugins.runCliProvider(plugin.id, assertDeclared(providerId), args ?? [], options),
 		spawn: async (providerId, args, options): Promise<PluginCommandSpawnHandle> => {
 			ensureExitSubscription();

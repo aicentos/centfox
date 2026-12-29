@@ -1,4 +1,4 @@
-import type { PluginConnectionClient, PluginScheduleProgress } from "@vetta-org/plugin-sdk";
+import type { PluginConnectionClient, PluginScheduleProgress } from "@centfox-org/plugin-sdk";
 import { ipcMain } from "electron";
 import {
 	PLUGIN_HOST_CHANNELS,

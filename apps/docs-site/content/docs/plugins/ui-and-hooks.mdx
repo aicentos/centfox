@@ -99,7 +99,7 @@ function ModelField({ value, onChange }: { value: string | null; onChange(key: s
 | `StageDialogContent` | 全屏舞台浮层，适合海报、大图；`artwork` 是主体，`children` 是可选的右侧说明列，传 `closeLabel` 会显示右上角关闭按钮。外层使用 `@centfox-org/ui` 的 `Dialog`，并提供 `DialogTitle` |
 | `ModelSelectorView` | 模型选择器的纯视图，只在需要完全自定义清单时使用；普通选模型请用 `ModelPicker` |
 | `ProviderIcon`、`getProviderIcon`、`PROVIDER_ICONS` | 模型服务商图标，`symbol` 未知时不渲染 |
-| `CentfoxKbd` | 快捷键键帽，`keys` 传 `"mod+shift+k"` 这类快捷键串或键位数组，`mod` 在 macOS 显示 ⌘、Windows 显示 Ctrl |
+| `Kbd` | 快捷键键帽，`keys` 传 `"mod+shift+k"` 这类快捷键串或键位数组，`mod` 在 macOS 显示 ⌘、Windows 显示 Ctrl |
 | `MultiplierTag`、`fmtMultiplier` | 倍率小标签与倍率格式化 |
 
 ```tsx

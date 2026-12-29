@@ -168,24 +168,24 @@ export function createFsApi(
 		pickDirectory: async (options) => {
 			permissions.require("fs.read");
 			if (options?.access === "write") permissions.require("fs.write");
-			return window.vetta.pluginHost.pickDirectory(capabilitySessionId, options);
+			return window.centfox.pluginHost.pickDirectory(capabilitySessionId, options);
 		},
 		pickFile: async (options) => {
 			permissions.require("fs.read");
 			if (options?.access === "write") permissions.require("fs.write");
-			return window.vetta.pluginHost.pickFile(capabilitySessionId, options);
+			return window.centfox.pluginHost.pickFile(capabilitySessionId, options);
 		},
 		listGrants: async () => {
 			permissions.require("fs.read");
-			return window.vetta.pluginHost.listFileGrants(capabilitySessionId);
+			return window.centfox.pluginHost.listFileGrants(capabilitySessionId);
 		},
 		releaseGrant: async (grantId) => {
 			permissions.require("fs.read");
-			await window.vetta.pluginHost.releaseFileGrant(capabilitySessionId, grantId);
+			await window.centfox.pluginHost.releaseFileGrant(capabilitySessionId, grantId);
 		},
 		onDidChangeGrants: (listener) => {
 			permissions.require("fs.read");
-			const dispose = window.vetta.pluginHost.onFileGrantsChanged((event) => {
+			const dispose = window.centfox.pluginHost.onFileGrantsChanged((event) => {
 				if (event.pluginId === plugin.id) listener();
 			});
 			disposers.push(dispose);

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { PluginScheduleProgress, PluginScheduleStatus } from "@vetta-org/plugin-sdk";
+import type { PluginScheduleProgress, PluginScheduleStatus } from "@centfox-org/plugin-sdk";
 import type { PluginScheduleAbortEvent, PluginScheduleRunEvent } from "../../shared/plugin-host-ipc.js";
 import {
 	nextTriggerTime,

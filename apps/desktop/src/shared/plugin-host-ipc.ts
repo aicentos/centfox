@@ -1,4 +1,4 @@
-import type { PluginScheduleStatus } from "@vetta-org/plugin-sdk";
+import type { PluginScheduleStatus } from "@centfox-org/plugin-sdk";
 
 /**
  * 插件宿主服务（按插件授权的目录等）的 IPC 通道。

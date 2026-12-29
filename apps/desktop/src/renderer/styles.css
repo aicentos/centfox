@@ -609,8 +609,6 @@ textarea:disabled,
 	border-right-color: color-mix(in srgb, var(--border) 60%, transparent);
 }
 
-<<<<<<< HEAD
-=======
 /* 玻璃只在 macOS 上画，其余平台按扁平画：Windows / Linux 的窗口底是不透明平涂，没有 macOS 毛玻璃窗口
    那层透明与阴影做过渡，深色下的内高光、投影和背景模糊会显得突兀。组件本身不判断平台，这是应用层的取舍。 */
 :root:not([data-platform="mac"]) :is([data-slot="button-group"], [data-slot="glass-button"])[data-variant="glass"] {
@@ -639,7 +637,6 @@ textarea:disabled,
 	display: none;
 }
 
->>>>>>> 54393248d4 (feat(ui): 新增通用的玻璃按钮 GlassButton)
 /* 页头右上角：活动面板开关与窗口控制器同一组，与左边的操作栏都是幽灵态，连成一排分不出组。
    在两组之间的 8px 空隙正中画一条与按钮组分隔线同款的竖线；用伪元素，不改变布局。 */
 :root:not([data-platform="mac"]) [data-header-action-pinned][data-header-action-divided]::before {

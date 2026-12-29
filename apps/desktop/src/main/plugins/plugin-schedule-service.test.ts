@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PluginScheduleStatus } from "@vetta-org/plugin-sdk";
+import type { PluginScheduleStatus } from "@centfox-org/plugin-sdk";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PluginScheduleRunEvent } from "../../shared/plugin-host-ipc.js";
 import { type PluginScheduleInput, parsePluginSchedule } from "../../shared/plugin-schedule.js";

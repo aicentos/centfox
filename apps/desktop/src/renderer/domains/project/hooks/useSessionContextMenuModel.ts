@@ -24,8 +24,8 @@ import {
 	sessionsMapAtom,
 	setSessionArchivedAtom,
 	setSessionPinnedAtom,
-	sidebarSessionViewAtom,
 } from "@shared/store/atoms";
+import { sidebarSessionGroupingAtom } from "@shared/store/sidebar-session-view-atoms";
 import { showToast } from "@shared/store/toast-atoms";
 import { useNavigate } from "@tanstack/react-router";
 import { useAtomValue, useSetAtom } from "jotai";
@@ -63,7 +63,7 @@ export function useSessionContextMenuModel(
 	const setManageSessionsProject = useSetAtom(manageSessionsProjectAtom);
 	const setActiveSession = useSetAtom(activeSessionAtom);
 	const setInlineFilePreview = useSetAtom(inlineFilePreviewAtom);
-	const { grouping } = useAtomValue(sidebarSessionViewAtom);
+	const grouping = useAtomValue(sidebarSessionGroupingAtom);
 	const archived = archivedSessionPaths.has(session.path);
 	const pinned = pinnedSessionPaths.has(session.path);
 	// 只有能续写的普通会话才能作为自动化的绑定会话；团队会话由团队编排，不接受外部投递。

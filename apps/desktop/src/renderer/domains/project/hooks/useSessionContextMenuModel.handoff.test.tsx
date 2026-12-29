@@ -6,8 +6,8 @@ import {
 	projectsAtom,
 	type SessionInfo,
 	sessionsMapAtom,
-	sidebarSessionViewAtom,
 } from "@shared/store/atoms";
+import { sidebarSessionGroupingAtom } from "@shared/store/sidebar-session-view-atoms";
 import { getDefaultStore } from "jotai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useSessionContextMenuModel } from "./useSessionContextMenuModel";
@@ -100,10 +100,10 @@ describe("opening the project a session belongs to", () => {
 		const { result } = renderHook(() => useSessionContextMenuModel(target, true, false, vi.fn(), vi.fn()));
 		return result.current.extraItems?.find((item) => item.id === "project-detail");
 	};
-	afterEach(() => store.set(sidebarSessionViewAtom, { grouping: "project" }));
+	afterEach(() => store.set(sidebarSessionGroupingAtom, "project"));
 
 	it("goes to the project page when grouped by status, also for a session running in a worktree", async () => {
-		store.set(sidebarSessionViewAtom, { grouping: "status" });
+		store.set(sidebarSessionGroupingAtom, "status");
 		const item = detailItemFor(session("/s/there.jsonl", WORKTREE));
 		await act(async () => {
 			if (item?.kind === "item") item.onSelect();
@@ -113,7 +113,7 @@ describe("opening the project a session belongs to", () => {
 	});
 
 	it("is left out when grouped by project, where the project row is right there", () => {
-		store.set(sidebarSessionViewAtom, { grouping: "project" });
+		store.set(sidebarSessionGroupingAtom, "project");
 		expect(detailItemFor(session("/s/here.jsonl", PROJECT))).toBeUndefined();
 	});
 });

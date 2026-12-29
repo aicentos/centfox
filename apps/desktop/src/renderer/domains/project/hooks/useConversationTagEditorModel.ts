@@ -1,11 +1,8 @@
 import { conversationTagEditorAtom, conversationTagsAtom } from "@shared/store/atoms";
 
-<<<<<<< HEAD
-=======
 
 import type { ConversationTagEditorSplashViewProps } from "@centfox-org/theme-ui/project";
 
->>>>>>> b9f680fa3c (feat(sidebar): 标签管理改用居中面板，漏斗的标签菜单里可直接打开)
 
 import { useAtom, useAtomValue } from "jotai";
 import { useCallback, useMemo } from "react";

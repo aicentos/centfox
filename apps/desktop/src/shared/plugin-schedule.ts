@@ -1,5 +1,5 @@
 /** 插件定时任务的定义校验与触发时刻计算；renderer 注册时先校验，主进程不信任它、再校验一遍。 */
-import type { PluginScheduleTask } from "@vetta-org/plugin-sdk";
+import type { PluginScheduleTask } from "@centfox-org/plugin-sdk";
 import { isValidCronExpression, nextFireTime } from "./automation-timing.js";
 
 export const MIN_PLUGIN_SCHEDULE_INTERVAL_MS = 5 * 60_000;
