@@ -19,10 +19,17 @@ export interface SessionSearchSource extends DesktopSessionSearchSource {
 	readonly sessionDir?: string;
 	readonly sessions?: readonly DesktopSessionHistoryInfo[];
 	readonly executionModeByPath?: ReadonlyMap<string, SessionExecutionMode>;
+	/** 只要这几个会话时给出它们的路径：逐个读取，不列目录。 */
+	readonly sessionPaths?: readonly string[];
 }
 
 export interface SessionSearchServiceDependencies {
 	readonly listSessions: (source: SessionSearchSource) => Promise<readonly DesktopSessionHistoryInfo[]>;
+	/** 单个会话的摘要；读不出来时为 undefined。 */
+	readonly describeSession: (
+		path: string,
+		source: SessionSearchSource,
+	) => Promise<DesktopSessionHistoryInfo | undefined>;
 	readonly readHistory: (path: string) => Promise<{ history: HistoryEntry[] }>;
 	readonly readFingerprint: (path: string) => Promise<string>;
 	readonly now?: () => number;
@@ -68,7 +75,8 @@ export class SessionSearchService {
 		);
 		let newest: DesktopSessionSearchResult[] = [];
 		let skipped = 0;
-		if (!query) return { limited: false, skipped };
+		// 空查询只列逐个给出的会话（sessionPaths）；没有这类来源时无事可做。
+		if (!query && !sources.some((source) => source.sessionPaths?.length)) return { limited: false, skipped };
 		const seen = new Set<string>();
 		const candidates: { session: DesktopSessionHistoryInfo; source: SessionSearchSource }[] = [];
 		const canEnterResults = (session: DesktopSessionHistoryInfo) =>
@@ -101,13 +109,18 @@ export class SessionSearchService {
 				const revision = this.catalogRevision;
 				const key = `${source.cwd}\0${source.sessionDir ?? ""}`;
 				const cached = this.catalogs.get(key);
+				const { sessionPaths } = source;
 				sessions =
 					source.sessions ??
+					(sessionPaths &&
+						(
+							await Promise.all(sessionPaths.map((path) => this.dependencies.describeSession(path, source)))
+						).filter((session) => session !== undefined)) ??
 					(cached && this.now() - cached.at < 1_000
 						? cached.sessions
 						: await this.dependencies.listSessions(source));
 				signal.throwIfAborted();
-				if (!source.sessions && revision === this.catalogRevision && sessions.length <= 10_000) {
+				if (!source.sessions && !sessionPaths && revision === this.catalogRevision && sessions.length <= 10_000) {
 					this.catalogs.delete(key);
 					this.catalogs.set(key, { at: this.now(), sessions });
 					let count = [...this.catalogs.values()].reduce((sum, entry) => sum + entry.sessions.length, 0);

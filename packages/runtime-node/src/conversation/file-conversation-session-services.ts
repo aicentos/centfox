@@ -405,6 +405,21 @@ export class FileConversationRuntimeSessionCatalog implements RuntimeSessionCata
 		return Array.from(sessions.values()).sort((left, right) => right.modifiedAt - left.modifiedAt);
 	}
 
+	async describeSession(sessionPath: string, fallbackCwd: string): Promise<SessionHistoryInfo | undefined> {
+		if (!sessionPath.endsWith(CONVERSATION_FILE_SUFFIX)) return undefined;
+		try {
+			return await readListedSessionHistoryInfo(sessionPath, fallbackCwd, this.sessionInfoIndex);
+		} catch (error) {
+			// 文件真的没了才是删除了。其它失败（比如另一写入者正在替换/追写，这一趟读不出完整文件）
+			// 只是暂时读不到：返回上一次的结果，否则会话会从侧栏凭空消失。
+			if (nodeErrorCode(error) === "ENOENT") return undefined;
+			const cached = sessionInfoCache.get(sessionInfoCacheKey(resolve(sessionPath), fallbackCwd))?.info;
+			if (cached) return cached;
+			// 冷启动时还没有缓存：退到“只读文件头”的降级结果，而不是把会话藏起来。
+			return readDegradedSessionHistoryInfo(sessionPath, fallbackCwd);
+		}
+	}
+
 	async renameSession(sessionPath: string, name: string): Promise<void> {
 		const path = resolve(sessionPath);
 		await requireConversationHeader(path);
@@ -488,21 +503,7 @@ export class FileConversationRuntimeSessionCatalog implements RuntimeSessionCata
 		const sessions = await Promise.all(
 			entries
 				.filter((entry) => entry.isFile() && entry.name.endsWith(CONVERSATION_FILE_SUFFIX))
-				.map(async (entry) => {
-					const sessionPath = join(sessionDir, entry.name);
-					try {
-						return await readListedSessionHistoryInfo(sessionPath, cwd, this.sessionInfoIndex);
-					} catch (error) {
-						// 文件真的没了才是删除了。其它失败（比如另一写入者正在替换/追写，这一趟读不出完整文件）
-						// 只是暂时读不到：返回上一次的结果，否则会话会从侧栏凭空消失。
-						if (nodeErrorCode(error) === "ENOENT") return undefined;
-						const cached = sessionInfoCache.get(sessionInfoCacheKey(resolve(sessionPath), cwd))?.info;
-						if (cached) return cached;
-						// 冷启动时还没有缓存：退到“只读文件头”的降级结果，而不是把会话藏起来。
-						// 侧栏宁可少一条预览，也不能让用户以为会话被删了。
-						return readDegradedSessionHistoryInfo(sessionPath, cwd);
-					}
-				}),
+				.map((entry) => this.describeSession(join(sessionDir, entry.name), cwd)),
 		);
 		return sessions.filter((session): session is SessionHistoryInfo => session !== undefined);
 	}

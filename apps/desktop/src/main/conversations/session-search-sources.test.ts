@@ -38,7 +38,7 @@ vi.mock("node:fs/promises", async (importOriginal) => ({
 	readFile: async (path: string) => JSON.stringify({ type: path.includes("batch") ? "batch" : "project" }),
 }));
 
-import { listDesktopSessionSearchSources } from "./session-search-sources.js";
+import { listDesktopSessionSearchSources, narrowSessionSearchSources } from "./session-search-sources.js";
 
 describe("desktop session search sources", () => {
 	it("uses registered sources only, preserving default buckets and batch working directories", async () => {
@@ -50,5 +50,39 @@ describe("desktop session search sources", () => {
 		expect(sources[3].sessions?.[0]).toMatchObject({ path: "C:/sessions/task", cwd: "C:/batch/item" });
 		expect([...sources[3].executionModeByPath!.values()]).toEqual(["sandbox"]);
 		expect(getProject).toHaveBeenCalledWith("C:/batch");
+	});
+});
+
+describe("narrowSessionSearchSources", () => {
+	const sources = [
+		{ cwd: "C:/conversation", kind: "conversation" as const },
+		{ cwd: "C:/im", kind: "claw" as const },
+		{ cwd: "C:/project", kind: "project" as const, name: "Project" },
+		{ cwd: "C:/other", kind: "project" as const, name: "Other" },
+		{ cwd: "C:/batch", kind: "batch" as const, name: "Batch", sessions: [] },
+	];
+
+	it("assigns each watched session to the source that owns it, plus inline batch sources", () => {
+		const narrowed = narrowSessionSearchSources(sources, [
+			{ path: "p1", cwd: "C:/project" },
+			{ path: "c1", cwd: "C:/conversation/chat-1" },
+			{ path: "p2", cwd: "C:/project" },
+		]);
+		expect(narrowed.map(({ cwd, sessionPaths }) => [cwd, sessionPaths])).toEqual([
+			["C:/conversation", ["c1"]],
+			["C:/project", ["p1", "p2"]],
+			["C:/batch", undefined],
+		]);
+	});
+
+	it("skips a session whose header cannot be read instead of listing every directory", () => {
+		const narrowed = narrowSessionSearchSources(sources, [
+			{ path: "deleted", cwd: undefined },
+			{ path: "im", cwd: "C:/im" },
+		]);
+		expect(narrowed.map(({ cwd, sessionPaths }) => [cwd, sessionPaths])).toEqual([
+			["C:/im", ["im"]],
+			["C:/batch", undefined],
+		]);
 	});
 });
