@@ -3,10 +3,16 @@
  * 外观设置页的「新会话页装饰」这块区域：装饰件与纹理收在同一块里，
  * 用户点纹理卡片能把选择交回模型，选中态跟着走。
  */
-import { render, within } from "@testing-library/react";
+import { act, render, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { AppIconChoice } from "@/shared/app-icon";
+import { useChatBackground } from "@shared/hooks/useChatBackground";
+import { CHAT_BACKGROUND_STORAGE_KEY } from "@shared/theme/chat-background";
+import { THEMES } from "@shared/theme/themes";
+import { applyInitialUserBubbleAppearance, USER_BUBBLE_PALETTE } from "@shared/theme/user-bubble-appearance";
+import { createStore, Provider } from "jotai";
+import { useState } from "react";
 import type { AppearanceSettingsModel } from "./useAppearanceSettingsModel";
 
 const { renderMarioPreview } = vi.hoisted(() => ({ renderMarioPreview: vi.fn() }));
@@ -151,7 +157,10 @@ function model(
 			{ active: false, hint: "cursorStoatHint", id: "stoat", label: "小狐狸", preview: "stoat.png" },
 		],
 		chatBackgroundId: "none",
-		chatBackgroundOptions: [{ active: true, hint: "chatBackgroundNoneHint", id: "none", label: "无" }],
+		chatBackgroundOptions: [
+			{ active: true, hint: "chatBackgroundNoneHint", id: "none", label: "无" },
+			{ active: false, hint: "chatBackgroundDoodleHint", id: "doodle", label: "涂鸦" },
+		],
 		themeName: "default",
 		themePairing: null,
 		themes: [],
@@ -179,7 +188,7 @@ function AppearanceWithAppIcon() {
 			model={{
 				...base,
 				actions: { ...base.actions, setAppIcon: setIconId },
-				appIconOptions: base.appIconOptions.map((option) => ({ ...option, active: option.id === iconId })),
+				appIconGroups: base.appIconGroups.map((group) => ({ ...group, options: group.options.map((option) => ({ ...option, active: option.id === iconId })) })),
 			}}
 		/>
 	);
@@ -213,6 +222,15 @@ describe("AppearanceSettingsView 的主题颜色区域", () => {
 		within(root)
 			.getAllByRole("button", { name: /^配色/ })
 			.map((button) => button.textContent);
+
+	it("在主题舞台里点卡片之间的空白会关闭舞台", async () => {
+		const user = userEvent.setup();
+		const view = render(<AppearanceWithTheme themes={manyThemes(10)} />);
+		await user.click(view.getByRole("button", { name: "查看更多" }));
+
+		await user.click(within(view.getByRole("dialog")).getByRole("button", { name: "配色 10" }).parentElement as HTMLElement);
+		expect(view.queryByRole("dialog")).toBeNull();
+	});
 
 	it("九款以内全部平铺，没有「查看更多」", () => {
 		const view = render(<AppearanceWithTheme themes={manyThemes(9)} />);
@@ -249,13 +267,16 @@ describe("AppearanceSettingsView 的聊天外观区域", () => {
 		applyInitialUserBubbleAppearance();
 		try {
 			const settings = openSettings();
-			const shape = settings.getByRole("button", { name: "userBubbleShape" });
+			const shape = settings.getByRole("combobox", { name: "userBubbleShape" });
 			const colorGroup = () => settings.getByRole("radiogroup", { name: "userBubbleColor" });
 			const preview = settings.getByText("userBubblePreview");
 			expect(preview.closest('[data-message-visual="outgoingbubble"]')).not.toBeNull();
 			const section = preview.closest('[data-setting-section-id="appearance-chat-background"]');
 			expect(settings.getByRole("heading", { name: "section_appearance-chat-background" })).toBeTruthy();
-			// 没选过时默认铺涂鸦，预览里就有那层纹路。
+			// 选了涂鸦时预览里就有那层纹路。
+			await user.click(settings.getByRole("button", { name: "chatAppearanceBackground" }));
+			await user.click(settings.getByTitle("chatBackgroundDoodleHint"));
+			await user.keyboard("{Escape}");
 			expect(section?.querySelector("svg pattern")).not.toBeNull();
 			await user.click(settings.getByRole("button", { name: "chatAppearanceBackground" }));
 			await user.click(settings.getByRole("button", { name: "无" }));
@@ -265,8 +286,7 @@ describe("AppearanceSettingsView 的聊天外观区域", () => {
 			expect(root.dataset.userBubbleShape).toBe("default");
 			expect(root.style.getPropertyValue("--user-bubble-bg")).toBe("");
 
-			await user.click(shape);
-			await user.click(settings.getByRole("menuitemradio", { name: "userBubbleShapes.chat" }));
+			await user.selectOptions(settings.getByRole("combobox", { name: "userBubbleShape" }), "chat");
 			expect(root.dataset.userBubbleShape).toBe("chat");
 			// 气泡颜色是一排色点：默认（跟随主题）在最前，选中的那枚标出 aria-checked。
 			expect(colorGroup()).toBeTruthy();
@@ -276,8 +296,7 @@ describe("AppearanceSettingsView 的聊天外观区域", () => {
 			expect(root.dataset.userBubbleShape).toBe("chat");
 			expect(root.style.getPropertyValue("--user-bubble-bg")).toBe(USER_BUBBLE_PALETTE.yellow.background);
 			expect(root.style.getPropertyValue("--user-bubble-fg")).toBe(USER_BUBBLE_PALETTE.yellow.foreground);
-			await user.click(settings.getByRole("button", { name: "userBubbleWeight" }));
-			await user.click(settings.getByRole("menuitemradio", { name: "userBubbleWeights.semibold" }));
+			await user.selectOptions(settings.getByRole("combobox", { name: "userBubbleWeight" }), "semibold");
 			expect(root.dataset.userBubbleWeight).toBe("semibold");
 			settings.unmount();
 
@@ -286,15 +305,14 @@ describe("AppearanceSettingsView 的聊天外观区域", () => {
 			root.style.removeProperty("--user-bubble-bg");
 			applyInitialUserBubbleAppearance();
 			const reopened = openSettings();
-			expect(reopened.getByRole("button", { name: "userBubbleWeight" }).textContent).toContain("userBubbleWeights.semibold");
+			expect(reopened.getByRole("combobox", { name: "userBubbleWeight" }).textContent).toContain("userBubbleWeights.semibold");
 			expect(root.dataset.userBubbleWeight).toBe("semibold");
-			expect(reopened.getByRole("button", { name: "userBubbleShape" }).textContent).toContain("userBubbleShapes.chat");
+			expect(reopened.getByRole("combobox", { name: "userBubbleShape" }).textContent).toContain("userBubbleShapes.chat");
 			expect(reopened.getByRole("radio", { name: "userBubbleColors.yellow" }).getAttribute("aria-checked")).toBe("true");
 			expect(root.dataset.userBubbleShape).toBe("chat");
 			expect(root.style.getPropertyValue("--user-bubble-bg")).toBe(USER_BUBBLE_PALETTE.yellow.background);
 
-			await user.click(reopened.getByRole("button", { name: "userBubbleShape" }));
-			await user.click(reopened.getByRole("menuitemradio", { name: "userBubbleShapes.default" }));
+			await user.selectOptions(reopened.getByRole("combobox", { name: "userBubbleShape" }), "default");
 			expect(root.dataset.userBubbleShape).toBe("default");
 			expect(root.dataset.userBubbleColor).toBe("yellow");
 			await user.click(reopened.getByRole("radio", { name: "userBubbleColors.default" }));
@@ -347,6 +365,14 @@ describe("AppearanceSettingsView 的聊天外观区域", () => {
 describe("AppearanceSettingsView 的新会话页装饰区域", () => {
 	// 整页渲染要挂载主题、字体与装饰预览；CI 上并发跑时 5s 默认值会偶发不够。
 	const RENDER_TIMEOUT = 20_000;
+
+	it("在纹理舞台里点卡片之间的空白会关闭舞台", async () => {
+		const view = render(<AppearanceSettingsView model={model()} />);
+		await userEvent.click(view.getByRole("button", { name: "纹理" }));
+
+		await userEvent.click((await view.findByTitle("textureNoneHint")).parentElement as HTMLElement);
+		expect(view.queryByRole("dialog")).toBeNull();
+	});
 
 	it("图标按风格分组：打开时停在当前图标那组，可切到另一组", async () => {
 		const view = render(<AppearanceSettingsView model={model()} />);

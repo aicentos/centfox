@@ -5,6 +5,10 @@ import { Dialog } from "radix-ui";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { StageDialog, StageDialogContent } from "./StageDialogContent";
 
+const DialogTitle = Dialog.Title;
+const DialogDescription = Dialog.Description;
+const stage = () => document.querySelector<HTMLElement>('[role="dialog"]');
+
 /**
  * 舞台右上角的工具位：图标入口排在关闭按钮左边，且两者同层——插件给节点，
  * 宿主负责尺寸与顺序，否则每个插件都会各自摆一份。
@@ -132,15 +136,68 @@ describe("StageDialogContent 工具位", () => {
 		expect(document.activeElement).toBe(opener);
 	});
 
+	describe("with a card grid as the artwork", () => {
+		const cards: string[] = [];
+		const press = (from: string, to = from): void => {
+			const target = (id: string) => document.querySelector<HTMLElement>(`#${id}`);
+			act(() => {
+				target(from)?.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+				target(to)?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+			});
+		};
+		const openGrid = (dismissOnBackdrop = true): void =>
+			act(() =>
+				root.render(
+					<Dialog.Root defaultOpen>
+						<StageDialogContent
+							dismissOnBackdrop={dismissOnBackdrop}
+							artwork={
+								<div id="grid" data-stage-backdrop>
+									<button id="card" type="button" onClick={() => cards.push("card")}>
+										<span id="preview" />
+									</button>
+									<p id="note">Note</p>
+								</div>
+							}
+						>
+							<DialogTitle>Pick a theme</DialogTitle>
+							<DialogDescription>Click one to use it.</DialogDescription>
+						</StageDialogContent>
+					</Dialog.Root>,
+				),
+			);
+
+		it("closes on the gaps between cards", () => {
+			openGrid();
+			press("grid");
+			expect(stage()).toBeNull();
+		});
+
+		it("stays open for cards, plain content, and drags that end in a gap", () => {
+			openGrid();
+			press("preview");
+			press("note");
+			press("card", "grid");
+			expect(stage()).not.toBeNull();
+			expect(cards).toEqual(["card"]);
+		});
+
+		it("keeps the gaps inert when the backdrop may not close the stage", () => {
+			openGrid(false);
+			press("grid");
+			expect(stage()).not.toBeNull();
+		});
+	});
+
 	it("can keep the backdrop from closing the stage", () => {
 		act(() =>
 			root.render(
-				<Dialog defaultOpen>
+				<Dialog.Root defaultOpen>
 					<StageDialogContent dismissOnBackdrop={false} artwork={<p>Poster</p>}>
 						<DialogTitle>Share poster</DialogTitle>
 						<DialogDescription>Save it as an image.</DialogDescription>
 					</StageDialogContent>
-				</Dialog>,
+				</Dialog.Root>,
 			),
 		);
 		expect(stage()?.textContent).toContain("Poster");
