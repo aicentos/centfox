@@ -1,5 +1,5 @@
 import { useTranslation } from "@centfox-org/plugin-sdk";
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { TemplateGalleryStage } from "../cards/TemplateGalleryStage";
 import {
 	applyDesignSystem,
@@ -13,7 +13,7 @@ import { designSystemById } from "../design-systems/index";
 import { getPluginCtx, notify } from "../plugin-context";
 import { Button } from "@centfox-org/ui";
 import type { DesignSession } from "../centfox-design/design-session";
-import { ConfirmDialog } from "./ConfirmDialog";
+import { StageConfirmDialog } from "./StageConfirmDialog";
 
 interface DesignSystemDialogProps {
 	session: DesignSession;
@@ -26,11 +26,6 @@ type PendingAction =
 	| { kind: "restyle"; systemId: string; frameCount: number }
 	| { kind: "overwrite"; systemId: string }
 	| { kind: "restore" };
-
-/** 舞台内部叠层：在 Dialog 内容里渲染，继承 Radix 放行的指针事件。 */
-function ConfirmLayer({ children }: { children: ReactNode }) {
-	return <div className="fixed inset-0 z-[1010]">{children}</div>;
-}
 
 /**
  * 画布工具栏的「设计资源」入口：直接复用会话里那张选择卡的模板 Dialog（宫格 +
@@ -137,10 +132,30 @@ export function DesignSystemDialog({ session, open, onClose }: DesignSystemDialo
 
 	const pendingSystem = pending && pending.kind !== "restore" ? designSystemById(pending.systemId) : undefined;
 
-	const overlay =
-		pending?.kind === "restyle" && pendingSystem ? (
-			<ConfirmLayer>
-				<ConfirmDialog
+	return (
+		<>
+			<TemplateGalleryStage
+				appliedId={appliedId}
+				busy={busy}
+				headerActions={
+					backupAvailable ? (
+						<Button
+							variant="field"
+							size="sm"
+							className="w-full"
+							disabled={busy}
+							onClick={() => setPending({ kind: "restore" })}
+						>
+							{t("ds.restore")}
+						</Button>
+					) : undefined
+				}
+				onApply={(systemId) => requestApply(systemId)}
+				onClose={onClose}
+			/>
+
+			{pending?.kind === "restyle" && pendingSystem ? (
+				<StageConfirmDialog
 					title={t("ds.confirm.restyle.title", { name: pendingSystem.name })}
 					description={t("ds.confirm.restyle.desc", { count: pending.frameCount })}
 					confirmLabel={t("ds.confirm.apply")}
@@ -148,10 +163,9 @@ export function DesignSystemDialog({ session, open, onClose }: DesignSystemDialo
 					onConfirm={() => doApply(pendingSystem.id)}
 					onCancel={() => setPending(null)}
 				/>
-			</ConfirmLayer>
-		) : pending?.kind === "overwrite" && pendingSystem ? (
-			<ConfirmLayer>
-				<ConfirmDialog
+			) : null}
+			{pending?.kind === "overwrite" && pendingSystem ? (
+				<StageConfirmDialog
 					title={t("ds.confirm.overwrite.title")}
 					description={t("ds.confirm.overwrite.desc", { name: pendingSystem.name })}
 					confirmLabel={t("ds.confirm.apply")}
@@ -159,10 +173,9 @@ export function DesignSystemDialog({ session, open, onClose }: DesignSystemDialo
 					onConfirm={() => doApply(pendingSystem.id)}
 					onCancel={() => setPending(null)}
 				/>
-			</ConfirmLayer>
-		) : pending?.kind === "restore" ? (
-			<ConfirmLayer>
-				<ConfirmDialog
+			) : null}
+			{pending?.kind === "restore" ? (
+				<StageConfirmDialog
 					title={t("ds.confirm.restore.title")}
 					description={t("ds.confirm.restore.desc")}
 					confirmLabel={t("ds.confirm.restore.confirm")}
@@ -171,30 +184,7 @@ export function DesignSystemDialog({ session, open, onClose }: DesignSystemDialo
 					onConfirm={doRestore}
 					onCancel={() => setPending(null)}
 				/>
-			</ConfirmLayer>
-		) : null;
-
-	return (
-		<TemplateGalleryStage
-			appliedId={appliedId}
-			busy={busy}
-			escDisabled={pending !== null}
-			overlay={overlay}
-			headerActions={
-				backupAvailable ? (
-					<Button
-						variant="field"
-						size="sm"
-						className="w-full"
-						disabled={busy}
-						onClick={() => setPending({ kind: "restore" })}
-					>
-						{t("ds.restore")}
-					</Button>
-				) : undefined
-			}
-			onApply={(systemId) => requestApply(systemId)}
-			onClose={onClose}
-		/>
+			) : null}
+		</>
 	);
 }

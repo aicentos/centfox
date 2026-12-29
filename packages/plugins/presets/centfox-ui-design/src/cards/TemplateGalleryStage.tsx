@@ -1,7 +1,7 @@
 import { useTranslation } from "@centfox-org/plugin-sdk";
 import { StageDialogContent } from "@centfox-org/theme-ui/plugin-ui";
 import { Button, Dialog, DialogClose, DialogDescription, DialogTitle } from "@centfox-org/ui";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { designSystemById, useDesignSystems } from "../design-systems/index";
 import { useDemoDwell } from "../gallery/use-demo-dwell";
 import { PluginScope } from "../plugin-portal";
@@ -16,15 +16,6 @@ interface TemplateGalleryStageProps {
 	busy?: boolean;
 	/** 右列附加动作（画布入口的「还原备份」）。 */
 	headerActions?: ReactNode;
-	/** 上面压着二次确认框时让出 Esc，否则一次按键把两层一起关掉。 */
-	escDisabled?: boolean;
-	/**
-	 * 叠在舞台之上的内容（画布入口的二次确认框）。
-	 * 必须渲染在 Dialog 内容内部：Radix 模态弹窗只给自己的内容节点放行指针事件，
-	 * portal 到 body 的同级浮层会继承 block-interactivity 的 pointer-events:none，
-	 * 按钮可见却点不动；点在浮层上还会被当成「点击外部」先把整个舞台关掉。
-	 */
-	overlay?: ReactNode;
 }
 
 /**
@@ -37,8 +28,6 @@ export function TemplateGalleryStage({
 	appliedId,
 	busy,
 	headerActions,
-	escDisabled,
-	overlay,
 }: TemplateGalleryStageProps) {
 	const { t } = useTranslation();
 	const systems = useDesignSystems();
@@ -47,18 +36,6 @@ export function TemplateGalleryStage({
 	const applied = appliedId ? designSystemById(appliedId) : undefined;
 	// 和画廊风格墙同一套预算：静止只铺封面，悬停停留够久的那一张才挂 demo iframe。
 	const { demoId, handlersFor } = useDemoDwell();
-
-	// 二次确认框打开时拦住 Esc，别让舞台的关闭层也收到。
-	useEffect(() => {
-		if (!escDisabled) return;
-		const onKeyDown = (event: KeyboardEvent): void => {
-			if (event.key !== "Escape") return;
-			event.stopPropagation();
-			event.preventDefault();
-		};
-		window.addEventListener("keydown", onKeyDown, true);
-		return () => window.removeEventListener("keydown", onKeyDown, true);
-	}, [escDisabled]);
 
 	return (
 		// portal 只逃出了 DOM，React 事件仍沿组件树冒泡：画布入口的祖先是画布根，它在
@@ -157,7 +134,6 @@ export function TemplateGalleryStage({
 								</Button>
 							</DialogClose>
 						</div>
-						{overlay}
 					</PluginScope>
 				</StageDialogContent>
 			</Dialog>
