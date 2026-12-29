@@ -24,6 +24,7 @@ import { AbilitiesBanner } from "./AbilitiesBanner";
 import { AbilityCard, type AbilityCardActions } from "./AbilityCard";
 import { AbilityFilterMenu, countActiveAbilityFilters } from "./AbilityFilterMenu";
 import { AbilityMcpDialogs } from "./AbilityMcpDialogs";
+import { AbilityUpdatesStage } from "./AbilityUpdatesStage";
 import { AddAbilityMenu } from "./AddAbilityMenu";
 import { MarketplaceSourcesDialog } from "./MarketplaceSourcesDialog";
 import { OfficialPluginsShowcase } from "./OfficialPluginsShowcase";
@@ -174,6 +175,26 @@ export function AbilitiesPageView({ model }: AbilitiesPageViewProps): JSX.Elemen
 							</h1>
 						</div>
 						<div className="flex min-h-8 shrink-0 items-center gap-2">
+							{model.batchUpdate.availableCount > 0 || model.batchUpdate.phase === "running" ? (
+								<Button variant="secondary" size="sm" onClick={model.batchUpdate.show}>
+									{model.batchUpdate.phase === "running" ? (
+										<>
+											<span aria-hidden className="centfox-live-spin h-3.5 w-3.5" />
+											{t("updateAll.progress", {
+												done: model.batchUpdate.finishedCount,
+												total: model.batchUpdate.rows.length,
+											})}
+										</>
+									) : (
+										<>
+											{t("updateAll.trigger")}
+											<span className="tabular-nums text-amber-600 dark:text-amber-400">
+												{model.batchUpdate.availableCount}
+											</span>
+										</>
+									)}
+								</Button>
+							) : null}
 							<Button variant="ghost" size="sm" onClick={() => setSourcesDialogOpen(true)}>
 								<span className="icon-[mdi--github] h-3.5 w-3.5" />
 								{t("sources.trigger")}
@@ -362,6 +383,7 @@ export function AbilitiesPageView({ model }: AbilitiesPageViewProps): JSX.Elemen
 				</div>
 			</div>
 
+			{model.batchUpdate.open ? <AbilityUpdatesStage model={model.batchUpdate} /> : null}
 			<AbilityMcpDialogs mcp={model.mcp} />
 			{sourcesDialogOpen && (
 				<MarketplaceSourcesDialog
