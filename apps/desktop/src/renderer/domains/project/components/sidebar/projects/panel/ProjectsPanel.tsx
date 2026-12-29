@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import { useConversationTagFilterModel } from "../../../../hooks/useConversationTagFilterModel";
 import { AddProjectMenu } from "../../add-project/AddProjectMenu";
 import { useConversationTagsSync } from "../../../../hooks/useConversationTagsSync";
+import { SIDEBAR_BOTTOM_INSET } from "../../bottom-bar-layout";
 import { ArchivedSessionsSection } from "./ArchivedSessionsSection";
 import { ClawSection } from "./ClawSection";
 import { DefaultConversationSection } from "./DefaultConversationSection";
@@ -162,6 +163,7 @@ export function ProjectsPanel(props: ProjectsPanelProps): JSX.Element {
 
 	return (
 		<ProjectsPanelView
+			bottomInset={SIDEBAR_BOTTOM_INSET}
 			emptyState={<ProjectsPanelEmptyState onNewConversation={newConversation} />}
 			menus={<ProjectsPanelMenus model={model} />}
 			onScrollRef={setScrollEl}
