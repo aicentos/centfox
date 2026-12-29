@@ -4,6 +4,8 @@ All notable changes to `@centfox-org/plugin-sdk` are documented in this file.
 
 ## [Unreleased]
 
+- `ctx.ui.registerToolCallSlot` 新增可选的 `foldable`，需要 Plugin API `^2.24.0`：工具调用留在折叠的工作过程里，用户展开那一行才看到插件的视图，适合过程记录而不是交付物。这类工具不会多出 `md_intro` 参数，codemode 脚本仍可调用；手机端按普通工具行显示。缺省行为不变，旧宿主忽略这个选项。
+
 ## [0.3.30] — 2026-12-29
 
 - 新增 `ctx.desktopControl` 与权限 `desktop-control.observe` / `desktop-control.interact` / `desktop-control.frontmost`，需要 Plugin API `^2.23.0`：插件可以读取 Centfox 自有窗口的交互元素树与截屏并在其中点击、输入、按键、滚动与拖拽，不需要系统隐私权限；操作最前应用、打开外部应用与查询/申请辅助功能和屏幕录制权限需要单独的 `frontmost` 权限。此前插件想做语音或屏幕伴侣只能靠截图猜坐标，也没有受权限约束的桌面动作入口。旧宿主不认识这三个权限，声明它们的插件必须写 `^2.23.0`。
