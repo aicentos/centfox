@@ -1,3 +1,4 @@
+import { RESIZING_ATTRIBUTE, RESIZING_PINNED } from "@centfox-org/theme-ui/layout";
 import { attachScrollbarPresence } from "@centfox-org/theme-ui/shared/scrollbar-presence";
 import { getStreamingMotion } from "@centfox-org/theme-ui/shared/streaming-motion";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -25,7 +26,6 @@ const SEND_GLIDE_VIEWPORTS = 0.6;
 const HOLD_ROW_MS = 300;
 /** 收起后离底部不到这么远，就当读者回到了末尾；与 Virtuoso 的 atBottomThreshold 一致。 */
 const AT_BOTTOM_THRESHOLD_PX = 80;
-const MAX_CACHED_FEED_STATES = 24;
 const SCROLL_SETTLE_DELAY_MS = 180;
 /**
  * 用户滚轮刚动过的这一小段时间里不代他写 scrollTop。
@@ -683,20 +683,21 @@ export function useMessageFeedScrollModel<T>({
 		if (Math.abs(target - element.scrollTop) > 0.5) element.scrollTop = target;
 	}, []);
 
+	const isResizing = useCallback(() => {
+		if (isWindowResizing()) return true;
+		const resizing =
+			typeof document === "undefined" ? null : document.documentElement.getAttribute(RESIZING_ATTRIBUTE);
+		// 拖面板时消息流的宽度是锁住的，高度变化只来自新内容或停顿后的重排，照常跟随。
+		if (resizing === RESIZING_PINNED) return false;
+		return layoutResizingRef.current || resizing !== null;
+	}, []);
+
 	const scheduleSnapToBottom = useCallback(() => {
-		if (layoutResizingRef.current || !shouldFollowBottomRef.current || snapAnimationFrameRef.current !== null) {
+		if (isResizing() || !shouldFollowBottomRef.current || snapAnimationFrameRef.current !== null) {
 			return;
 		}
 		snapAnimationFrameRef.current = requestAnimationFrame(snapToBottom);
-	}, [snapToBottom]);
-
-	const isResizing = useCallback(
-		() =>
-			layoutResizingRef.current ||
-			isWindowResizing() ||
-			(typeof document !== "undefined" && document.documentElement.hasAttribute("data-resizing")),
-		[],
-	);
+	}, [isResizing, snapToBottom]);
 
 	/** 内容高度刚变、还没绘制：立刻按新高度补偿正文之后的部分，否则标签会错位一帧再回来。 */
 	const holdTail = useCallback(() => {
