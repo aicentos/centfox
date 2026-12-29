@@ -34,9 +34,9 @@ import { changedLockfileWorkspaceImpacts, changedLockfileWorkspaceKeys } from ".
 import { createChangedTestPlan, parseArgs } from "./test-changed.mjs";
 import {
 	createImpactTestPlan,
-	emptyRelatedSelectionIsCovered,
 	impactBuildDependencies,
 	parseImpactArgs,
+	relatedTestsExitCode,
 } from "./test-impact.mjs";
 
 describe("changed file selection", () => {
@@ -553,6 +553,19 @@ describe("affected package selection", () => {
 		]);
 	});
 
+	it("accepts sources whose only related tests are the direct tests that already ran", () => {
+		const none = { code: 1, output: "No test files found, exiting with code 1" };
+		const passed = { code: 0, output: "" };
+		const failed = { code: 2, output: "AssertionError" };
+		const direct = ["test/seo.test.ts"];
+
+		expect(relatedTestsExitCode(direct, (excluded) => (excluded.length > 0 ? none : passed))).toBe(0);
+		expect(relatedTestsExitCode(direct, () => none)).toBeNull();
+		expect(relatedTestsExitCode([], () => none)).toBeNull();
+		expect(relatedTestsExitCode(direct, () => failed)).toBe(2);
+		expect(relatedTestsExitCode(direct, (excluded) => (excluded.length > 0 ? none : failed))).toBe(2);
+	});
+
 	it("keeps public contracts on related tests and fails unselectable changes without a package-test fallback", () => {
 		const publicContract = createImpactTestPlan(["packages/ai/src/index.ts"]);
 		expect(publicContract.selectionErrors).toEqual([]);
@@ -590,12 +603,6 @@ describe("affected package selection", () => {
 		).toEqual([
 			"apps/desktop/src/renderer/domains/skills/unregistered.ts was deleted; add an explicit regression test or mapping",
 		]);
-	});
-
-	it("treats an empty related selection as covered once direct tests ran", () => {
-		// 源文件唯一的导入方就是它自己的 companion 测试；related 阶段把 direct 测试排除后必然为空。
-		expect(emptyRelatedSelectionIsCovered(["src/activity/PluginTabPickerView.test.tsx"])).toBe(true);
-		expect(emptyRelatedSelectionIsCovered([])).toBe(false);
 	});
 
 	it("never exposes a package-test fallback from the changed-test runner", () => {
