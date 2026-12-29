@@ -40,6 +40,31 @@ function knownError(error: string): (typeof KNOWN_ERRORS)[keyof typeof KNOWN_ERR
 	return Object.hasOwn(KNOWN_ERRORS, error) ? KNOWN_ERRORS[error as keyof typeof KNOWN_ERRORS] : undefined;
 }
 
+/**
+ * Map a thrown swarm refusal to its localized wording. IPC rejections arrive as
+ * prose (not the kernel's named codes above), so match the refusal semantics:
+ * unknown worker, retired worker, swarm not running, swarm unavailable.
+ * Anything unrecognized returns undefined and is shown as it came.
+ */
+export function swarmActionErrorKey(
+	error: unknown,
+): (typeof KNOWN_ERRORS)[keyof typeof KNOWN_ERRORS] | undefined {
+	const raw = error instanceof Error ? error.message : String(error);
+	const named = knownError(raw);
+	if (named) return named;
+	if (/unknown[- ]member|unknown swarm worker:/i.test(raw)) return "errors.unknownWorker";
+	if (/retired[- ]member|has retired|worker is retired/i.test(raw)) return "errors.retiredWorker";
+	if (
+		/swarm-not-running|cannot accept|not running|swarm is (paused|ending|completed|failed|cancelled)|resume it before/i.test(
+			raw,
+		)
+	) {
+		return "errors.notRunning";
+	}
+	if (/swarm mode is disabled|swarm.*unavailable|swarm not available/i.test(raw)) return "errors.unavailable";
+	return undefined;
+}
+
 /** The user's swarm actions on one coordinator session; a failure is reported once, as a toast. */
 export function useSwarmActions(sessionId: string | null): SwarmActions {
 	const { t } = useTranslation("swarm");
@@ -60,11 +85,16 @@ export function useSwarmActions(sessionId: string | null): SwarmActions {
 					setEndRequest({ sessionId });
 					return false;
 				}
-				const known = knownError(result.error);
+				const known = swarmActionErrorKey(result.error);
 				showToast({ variant: "error", title, message: known ? t(known) : result.error });
 				return false;
 			} catch (error) {
-				showToast({ variant: "error", title, message: error instanceof Error ? error.message : String(error) });
+				const known = swarmActionErrorKey(error);
+				showToast({
+					variant: "error",
+					title,
+					message: known ? t(known) : error instanceof Error ? error.message : String(error),
+				});
 				return false;
 			} finally {
 				setBusy(false);
