@@ -292,6 +292,7 @@ export class DefaultCodingAgentContextRuntime
 		return this.readSettings().enabled;
 	}
 
+	/** 每个会话事件都会问一次；文档没变时直接沿用上次的答案。 */
 	readCompactionEligibility(document: ConversationDocument): ContextCompactionEligibility {
 		const settings = this.readSettings();
 		const settingsKey = `${settings.enabled}:${settings.reserveTokens}:${settings.minFreePercent}:${settings.keepRecentTokens}`;

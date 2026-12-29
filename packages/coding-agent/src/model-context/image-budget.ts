@@ -1,6 +1,7 @@
 import type { AgentMessage } from "@centfox/agent-core";
 import type { ImageContent, TextContent, ToolResultMessage, UserMessage } from "@centfox/ai";
 import { CODING_IMAGE_CONFIGURATION } from "@centfox/runtime-tools";
+import { memoizeMessageMeasure } from "./message-measure.js";
 
 const IMAGE_OMITTED_PLACEHOLDER = "[earlier image omitted to conserve memory]";
 /** 省略后替换进去的那一项；序列化一次复用，避免每张图重新算一遍占位体积。 */
@@ -125,8 +126,11 @@ function projectOmittedImages(
 	});
 }
 
+/** 等于整个数组序列化后的字节数：各条消息之和，加上方括号与逗号。 */
 export function estimateModelMessageRequestBytes(messages: readonly AgentMessage[]): number {
-	return serializedByteLength(messages);
+	let bytes = 2 + Math.max(0, messages.length - 1);
+	for (const message of messages) bytes += messageBytes(message);
+	return bytes;
 }
 
 function serializedByteLength(value: unknown): number {
@@ -162,6 +166,8 @@ function utf8ByteLength(text: string): number {
 	}
 	return bytes;
 }
+
+const messageBytes = memoizeMessageMeasure((message) => utf8ByteLength(JSON.stringify(message) ?? "null"));
 
 function positiveInteger(value: number | undefined, fallback: number): number {
 	return value !== undefined && Number.isInteger(value) && value > 0 ? value : fallback;

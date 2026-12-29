@@ -198,12 +198,15 @@ function findCurrentInputIndex(messages: readonly Message[], input: Message | un
 	for (let index = messages.length - 1; index >= 0; index -= 1) {
 		if (messages[index] === input) return index;
 	}
-	// 引用不同（例如消息在进入上下文前被复制过）时回退到全量比较，但只扫尾部：
+	// 引用不同（例如消息在进入上下文前被复制过）时回退到结构比较，但只扫尾部：
 	// 本次输入不可能是三十条以前的历史，有上限才能保证不会退化成 O(历史)。
 	const inputKey = stableJsonStringify(input);
 	const floor = Math.max(0, messages.length - CURRENT_INPUT_SCAN_LIMIT);
 	for (let index = messages.length - 1; index >= floor; index -= 1) {
-		if (stableJsonStringify(messages[index]) === inputKey) return index;
+		const message = messages[index];
+		// 角色和时间戳不同就不可能相等，不必把整段历史逐条序列化。
+		if (!message || message.role !== input.role || message.timestamp !== input.timestamp) continue;
+		if (stableJsonStringify(message) === inputKey) return index;
 	}
 	return -1;
 }
