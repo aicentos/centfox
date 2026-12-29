@@ -109,28 +109,33 @@ export function useFileTree(cwdOverride?: string | null) {
 		return visibleCacheFactoryRef.current.compute(rootCwd, cache, preferences);
 	}, [cache, rootCwd, preferences]);
 
-	// 在途读目录的同步登记（loadingDirs atom 的更新要等重渲染才看得见，
-	// 根目录初始化 effect 需要当场知道根目录是否已经在读）。
-	const inflightLoadsRef = useRef(new Map<string, number>());
+	// 同一目录可能被根初始化与「定位到文件」同时请求：共用一次读盘，避免第二次读取
+	// 把已就绪的缓存覆盖掉，或让等待中的 reveal 永远等不到自己那次结果。
+	const inflightLoadsRef = useRef(new Map<string, Promise<void>>());
 	const loadDir = useCallback(
-		async (dirPath: string) => {
-			inflightLoadsRef.current.set(dirPath, (inflightLoadsRef.current.get(dirPath) ?? 0) + 1);
-			setLoadingDirs((prev) => new Set([...prev, dirPath]));
-			try {
-				const entries = await window.centfox.fs.readDir(dirPath);
-				setCache((prev) => new Map([...prev, [dirPath, entries as FsEntry[]]]));
-			} catch (err) {
-				console.error("Failed to load directory:", dirPath, err);
-			} finally {
-				const remaining = (inflightLoadsRef.current.get(dirPath) ?? 1) - 1;
-				if (remaining > 0) inflightLoadsRef.current.set(dirPath, remaining);
-				else inflightLoadsRef.current.delete(dirPath);
-				setLoadingDirs((prev) => {
-					const next = new Set(prev);
-					next.delete(dirPath);
-					return next;
-				});
-			}
+		(dirPath: string): Promise<void> => {
+			const inflight = inflightLoadsRef.current.get(dirPath);
+			if (inflight) return inflight;
+			const task = (async () => {
+				setLoadingDirs((prev) => new Set([...prev, dirPath]));
+				try {
+					const entries = await window.centfox.fs.readDir(dirPath);
+					setCache((prev) => new Map([...prev, [dirPath, entries as FsEntry[]]]));
+				} catch (err) {
+					console.error("Failed to load directory:", dirPath, err);
+				} finally {
+					setLoadingDirs((prev) => {
+						const next = new Set(prev);
+						next.delete(dirPath);
+						return next;
+					});
+				}
+			})();
+			inflightLoadsRef.current.set(dirPath, task);
+			void task.finally(() => {
+				if (inflightLoadsRef.current.get(dirPath) === task) inflightLoadsRef.current.delete(dirPath);
+			});
+			return task;
 		},
 		[setCache, setLoadingDirs],
 	);
@@ -155,7 +160,12 @@ export function useFileTree(cwdOverride?: string | null) {
 
 	const expandDir = useCallback(
 		async (dirPath: string) => {
-			setExpandedDirs((prev) => new Set([...prev, dirPath]));
+			setExpandedDirs((prev) => {
+				if (prev.has(dirPath)) return prev;
+				const next = new Set(prev);
+				next.add(dirPath);
+				return next;
+			});
 			if (!cache.has(dirPath)) await loadDir(dirPath);
 		},
 		[cache, loadDir, setExpandedDirs],
@@ -306,8 +316,17 @@ export function useFileTree(cwdOverride?: string | null) {
 				directories.filter((directory) => !cacheRef.current.has(directory)).map((directory) => loadDir(directory)),
 			);
 			setExpandedDirs((previous) => {
-				const next = new Set(previous);
-				for (const directory of directories.slice(1)) next.add(directory);
+				let changed = false;
+				let next = previous;
+				for (const directory of directories.slice(1)) {
+					if (next.has(directory)) continue;
+					if (!changed) {
+						next = new Set(previous);
+						changed = true;
+					}
+					next.add(directory);
+				}
+				// 集合没变时保持同一引用：否则每次点击都会重建行列表并让虚拟列表跳动。
 				return next;
 			});
 		},
@@ -345,7 +364,16 @@ export function useFileTree(cwdOverride?: string | null) {
 				});
 				return;
 			}
-			setCache(new Map());
+			// 首次挂载不能整表清空：布局阶段的定位可能已经并行读完了子目录，
+			// 清掉会让 reveal 展开的目录没有内容（表现就是定位到文件后树里找不到它）。
+			setCache((prev) => {
+				if (prev.size === 0) return prev;
+				const next = new Map<string, FsEntry[]>();
+				for (const [dirPath, entries] of prev) {
+					if (isSubPath(dirPath, rootCwd)) next.set(dirPath, entries);
+				}
+				return next.size === prev.size ? prev : next;
+			});
 			setExpandedDirs(restored);
 			setLoadingDirs(new Set([rootCwd]));
 			void loadDir(rootCwd);
