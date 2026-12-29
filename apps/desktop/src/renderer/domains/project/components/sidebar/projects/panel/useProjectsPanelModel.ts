@@ -625,8 +625,9 @@ export function useProjectsPanelModel({
 		archivedSessionPaths,
 		conversationsShown,
 		defaultSessionsCwd,
-		filteredProjects,
 		imCwd,
+		sessionGrouping,
+		shownUserProjects,
 	]);
 	// 存在已归档会话但尚未在已加载列表中找到时，首帧绘制后补读未展开的项目，避免重启后丢失已归档入口。
 	const requestedArchivedCwdsRef = useRef(new Set<string>());

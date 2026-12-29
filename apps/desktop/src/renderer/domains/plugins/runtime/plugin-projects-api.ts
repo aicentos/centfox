@@ -1,10 +1,16 @@
+import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
+import type {
+	Disposable,
+	PluginProject,
+	PluginProjectsApi,
+	PluginSpace,
+	PluginSpacesApi,
+} from "@centfox-org/plugin-sdk";
 import type { InstalledPlugin } from "@preload/api";
 import { i18n } from "@shared/i18n";
 import { isSubPath, pathBasename } from "@shared/lib/utils";
 import { conversationBucketCwd, defaultConversationCwdAtom } from "@shared/store/atoms";
 import { MAIN_SPACE, type SpaceState, spaceOf, spacesAtom } from "@shared/store/spaces";
-import { isSshProjectUri } from "@centfox/ssh-transport/project-uri";
-import type { Disposable, PluginProject, PluginProjectsApi, PluginSpace, PluginSpacesApi } from "@centfox-org/plugin-sdk";
 import { getDefaultStore } from "jotai";
 import { createPluginPermissionApi } from "./plugin-permissions";
 import { logPluginRuntimeError } from "./plugin-runtime-log";
@@ -88,7 +94,9 @@ export function createPluginProjectsApi(plugin: InstalledPlugin, disposers: Arra
 				memberships = next;
 				invokeListener(plugin, "projects", listener);
 			});
-			const stopProjects = window.centfox.config.onProjectsChanged(() => invokeListener(plugin, "projects", listener));
+			const stopProjects = window.centfox.config.onProjectsChanged(() =>
+				invokeListener(plugin, "projects", listener),
+			);
 			return trackedDisposable(disposers, () => {
 				stopSpaces();
 				stopProjects();

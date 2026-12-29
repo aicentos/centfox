@@ -1,8 +1,5 @@
-import { conversationTagEditorAtom, conversationTagsAtom } from "@shared/store/atoms";
-
-
 import type { ConversationTagEditorSplashViewProps } from "@centfox-org/theme-ui/project";
-
+import { conversationTagEditorAtom, conversationTagsAtom } from "@shared/store/atoms";
 
 import { useAtom, useAtomValue } from "jotai";
 import { useCallback, useMemo } from "react";

@@ -496,6 +496,7 @@ describe("applying a worktree to the project directory", () => {
 		expect(result.applied).toEqual(["app.ts"]);
 		expect(result.conflicts).toEqual([]);
 		expect(read(join(repo, "app.ts"))).toBe("ONE\r\ntwo\r\nthree\r\nfour\r\nFIVE\r\n");
+	});
 
 	describe("with core.autocrlf, where a checkout writes CRLF but the project's files were saved with LF", () => {
 		let wt: string;

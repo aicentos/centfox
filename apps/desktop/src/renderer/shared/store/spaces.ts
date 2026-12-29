@@ -22,7 +22,7 @@ export type SpaceIcon = { kind: "solar"; value: SpaceIconValue } | { kind: "emoj
 /** 新建/编辑工作空间时可选的图标：主工作空间专用的 `home` 不在其中。 */
 export const SPACE_ICON_VALUES = (Object.keys(SPACE_ICONS) as SpaceIconValue[]).filter((value) => value !== "home");
 export const MAIN_SPACE_ICON: SpaceIcon = { kind: "solar", value: "home" };
-const FALLBACK_SPACE_ICON: SpaceIcon = { kind: "solar", value: "folder" };
+const _FALLBACK_SPACE_ICON: SpaceIcon = { kind: "solar", value: "folder" };
 
 export interface Space {
 	id: string;

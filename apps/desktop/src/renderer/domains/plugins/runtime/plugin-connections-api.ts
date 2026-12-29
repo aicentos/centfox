@@ -1,5 +1,5 @@
-import type { InstalledPlugin } from "@preload/api";
 import type { PluginConnectionsApi } from "@centfox-org/plugin-sdk";
+import type { InstalledPlugin } from "@preload/api";
 import { createPluginPermissionApi } from "./plugin-permissions";
 
 /** `ctx.connections`：授权流程、令牌保存与刷新都在主进程，这里只做权限检查与转发。 */

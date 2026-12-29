@@ -73,7 +73,8 @@ export const PLUGIN_EXECUTION_CHANNELS = {
 	SECRETS_KEYS: "centfox:plugins:secrets:keys",
 	SECRETS_SET: "centfox:plugins:secrets:set",
 	SECRETS_DELETE: "centfox:plugins:secrets:delete",
-	SECRETS_CHANGED: "centfox:plugins:secrets:changed",} as const;
+	SECRETS_CHANGED: "centfox:plugins:secrets:changed",
+} as const;
 
 export const PLUGIN_CONTRIBUTION_CHANNELS = {
 	HOST_READY: "centfox:plugins:agent-contribution-host-ready",

@@ -1,5 +1,5 @@
-import type { InstalledPlugin } from "@preload/api";
 import type { PluginScheduleApi, PluginScheduleProgress, PluginScheduleTask } from "@centfox-org/plugin-sdk";
+import type { InstalledPlugin } from "@preload/api";
 import type { PluginScheduleRunEvent } from "../../../../shared/plugin-host-ipc";
 import { type PluginScheduleInput, parsePluginSchedule } from "../../../../shared/plugin-schedule";
 import { resolvePluginDisplayText } from "./plugin-host-apis";

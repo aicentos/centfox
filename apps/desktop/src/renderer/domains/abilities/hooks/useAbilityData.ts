@@ -72,7 +72,8 @@ export function useAbilityData(): AbilityData {
 	const [localFailed, setLocalFailed] = useState(false);
 	const loadGenerationRef = useRef(0);
 
-	const applyLocalState = useCallback((value: LocalAbilities) => {		setLocalFailed(false);
+	const applyLocalState = useCallback((value: LocalAbilities) => {
+		setLocalFailed(false);
 		setLedger(value.ledger);
 		setLocalPresentations(value.localPresentations);
 		setSkillManifest(value.skillManifest);
@@ -176,8 +177,6 @@ export function useAbilityData(): AbilityData {
 			}),
 		[refreshLocalInstallState],
 	);
-
-	const market = useMemo(() => mergeAbilityCatalogs([], open.catalog.snapshots), [open.catalog.snapshots]);
 
 	const error = shouldReportAbilityLoadFailure({
 		localFailed,

@@ -64,5 +64,5 @@ export { UpdateEntryButtonFace } from "./UpdateEntryButtonFace";
 export { useDelayedUnmount } from "./useDelayedUnmount";
 export type { ImeCompositionGuard, ImeCompositionKeyEvent } from "./useImeCompositionGuard";
 export { useImeCompositionGuard } from "./useImeCompositionGuard";
-export { useWindowActive } from "./useWindowActive";
 export { MENU_REORDER_KEYSHORTCUTS, type MenuReorder, useMenuReorder } from "./useMenuReorder";
+export { useWindowActive } from "./useWindowActive";

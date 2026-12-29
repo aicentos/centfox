@@ -14,7 +14,9 @@ import { FILE_EDITOR_SAVE_EVENT } from "@/shared/shortcuts";
 import { loadNewSessionPage } from "../domains/conversation/components/loadNewSessionPage";
 import { useAppInit } from "../domains/conversation/hooks/useAppInit";
 import { useSessionManager } from "../domains/conversation/hooks/useSessionManager";
-import { useNotificationInit } from "../domains/message/hooks/useNotificationInit";import { pluginWorkspaceRoute } from "../domains/plugins/runtime/plugin-hosted-route-capability";import { useProjectActions } from "../domains/project/hooks/useProjects";
+import { useNotificationInit } from "../domains/message/hooks/useNotificationInit";
+import { pluginWorkspaceRoute } from "../domains/plugins/runtime/plugin-hosted-route-capability";
+import { useProjectActions } from "../domains/project/hooks/useProjects";
 import {
 	decodeRouteValue,
 	rememberSpaceLocation,

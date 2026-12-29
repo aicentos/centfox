@@ -432,7 +432,7 @@ export function useSessionOpener(): SessionOpenerController {
 			}
 
 			const defaultCwd = defaultConversationCwdRef.current;
-			const isDefaultConversation = !!defaultCwd && requestedBucketCwd === defaultCwd;
+			const _isDefaultConversation = !!defaultCwd && requestedBucketCwd === defaultCwd;
 			let createResult: Awaited<ReturnType<typeof window.centfox.session.create>>;
 			let remoteLoadingToastId: string | null = null;
 			const remoteLoadingTimer = cwd.startsWith("ssh://")

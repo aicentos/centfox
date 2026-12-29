@@ -7,7 +7,7 @@ import { ArtifactStore } from "../artifacts/artifact-store.js";
 import { getBrowserAutomationService } from "../browser-automation/index.js";
 import { JobManager } from "../jobs/job-manager.js";
 import { getAppLogger } from "../logger.js";
-import { getPluginLookup, listPlugins } from "../plugins/plugin-catalog.js";
+import { getPluginLookup } from "../plugins/plugin-catalog.js";
 import { getPluginFileGrants } from "../plugins/plugin-file-grants-production.js";
 import { getPluginScheduleService } from "../plugins/plugin-schedule-production.js";
 import { registerDesktopDomainProviders } from "./domain-providers.js";

@@ -1,6 +1,3 @@
-import type { InstalledPlugin } from "@preload/api";
-import { i18n } from "@shared/i18n";
-import { pluginI18nByIdAtom } from "@shared/store/atoms";
 import {
 	type PluginAbilitiesApi,
 	type PluginAbilityInfo,
@@ -8,6 +5,9 @@ import {
 	type PluginAbilitySearchField,
 	resolvePluginText,
 } from "@centfox-org/plugin-sdk";
+import type { InstalledPlugin } from "@preload/api";
+import { i18n } from "@shared/i18n";
+import { pluginI18nByIdAtom } from "@shared/store/atoms";
 import { getDefaultStore } from "jotai";
 import { filterAbilityCatalog } from "../../abilities/lib/ability-catalog-query";
 import { localizeMarketAbility } from "../../abilities/lib/ability-presentation";

@@ -564,7 +564,6 @@ export function createStorageApi(plugin: InstalledPlugin, capabilitySessionId: s
 		},
 	};
 	return createPluginStorageApi(capabilitySessionId, bridge, requireRead, requireWrite);
-	return createPluginStorageApi(capabilitySessionId, bridge, requireRead, requireWrite);
 }
 
 export function createI18nApi(plugin: InstalledPlugin): PluginI18nApi {

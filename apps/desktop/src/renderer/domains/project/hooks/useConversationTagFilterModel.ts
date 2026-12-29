@@ -1,5 +1,5 @@
-import type { ActiveTagChipProps, ActiveTagChipProps } from "@centfox-org/theme-ui/project/ActiveTagChip";
-import type { ContextMenuNode, ContextMenuNode } from "@centfox-org/theme-ui/shared/ContextMenuView";
+import type { ActiveTagChipProps } from "@centfox-org/theme-ui/project/ActiveTagChip";
+import type { ContextMenuNode } from "@centfox-org/theme-ui/shared/ContextMenuView";
 import {
 	conversationFilterTagId,
 	conversationTagEditorAtom,

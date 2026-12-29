@@ -6,7 +6,6 @@ import { getDesktopCapabilityHost } from "../capabilities/capability-host.js";
 import { mainT } from "../i18n/index.js";
 import { CENTFOX_PLUGIN_PACKAGE_EXTENSION } from "../plugin-package-extension.js";
 import type { PluginActionService } from "../plugins/plugin-action-service.js";
-import { PLUGIN_API_VERSION } from "../plugins/plugin-api-version.js";
 import {
 	getInstalledPluginPackage,
 	listPlugins,

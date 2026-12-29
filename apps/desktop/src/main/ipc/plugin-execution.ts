@@ -31,8 +31,8 @@ import {
 	setPluginSecret,
 } from "../plugins/plugin-catalog.js";
 import { pluginCliProviderService } from "../plugins/plugin-cli-provider-service.js";
-import { ensureEnabledPluginServiceMcp } from "../plugins/plugin-lifecycle-production.js";
 import { broadcastPluginHostEvent } from "../plugins/plugin-host-events.js";
+import { ensureEnabledPluginServiceMcp } from "../plugins/plugin-lifecycle-production.js";
 import { pluginServiceProviderService } from "../plugins/plugin-service-provider-service.js";
 import { asPluginId, asRequiredString } from "./plugin-input-parsers.js";
 
