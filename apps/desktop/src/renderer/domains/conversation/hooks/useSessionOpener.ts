@@ -48,6 +48,8 @@ import { dismissToast, showToast } from "@shared/store/toast-atoms";
 import { useNavigate } from "@tanstack/react-router";
 import { getDefaultStore, useAtomValue, useSetAtom } from "jotai";
 import { type MutableRefObject, startTransition, useCallback, useRef } from "react";
+import type { HistoryCursor } from "@/shared/history-delta";
+import { historyCursorOf } from "@/shared/history-delta";
 import { sandboxUnavailableOf } from "@/shared/sandbox-unavailable";
 import { removedWorktreeOf } from "@/shared/worktrees-ipc";
 import { removedWorktreeSessionAtom } from "../components/RemovedWorktreeSessionStage";
@@ -56,6 +58,7 @@ import {
 	bumpOpenSessionToken,
 	currentUnsubscribe,
 	fullHistoryToChat,
+	fullHistoryToChatAsync,
 	getOpenSessionToken,
 	setChatStreamOwner,
 	setCurrentUnsubscribe,
@@ -300,6 +303,7 @@ export function useSessionOpener(): SessionOpenerController {
 			// rows from the items it starts with, and history inserted above shown rows later
 			// cannot be placed without visible corrections while scrolling up.
 			let previewPresentation: Promise<void> | undefined;
+			let previewHistoryCursor: HistoryCursor | null = null;
 			let resolvePreviewFirstScreen: (() => void) | undefined;
 			const previewFirstScreen = new Promise<void>((resolve) => {
 				resolvePreviewFirstScreen = resolve;
@@ -340,9 +344,12 @@ export function useSessionOpener(): SessionOpenerController {
 					},
 					onFull: async (history) => {
 						markSessionSwitch("session-preview-history-loaded");
+						previewHistoryCursor = historyCursorOf(history);
+						const items = await fullHistoryToChatAsync(history);
+						if (myOpenToken !== getOpenSessionToken()) return;
 						dispatchConversationFeed({
 							type: "history.loaded",
-							items: fullHistoryToChat(history),
+							items,
 							revision: fullRevision,
 						});
 						markSessionSwitch("session-preview-history-committed");
@@ -652,11 +659,19 @@ export function useSessionOpener(): SessionOpenerController {
 			// Turn is rebuilt from its events alone, so the snapshot has no gap or overlap.
 			const applyAttachSnapshot = (snapshot: DesktopSessionAttachmentSnapshot): void => {
 				const revision = nextConversationHistoryRevision();
-				const attach = (): void => {
+				const attach = async (): Promise<void> => {
 					const store = getDefaultStore();
 					const shown = store.get(conversationFeedAtom).items;
 					try {
-						const items = fullHistoryToChat(snapshot.history);
+						let items: ReturnType<typeof fullHistoryToChat> | typeof shown;
+						if (snapshot.historyUnchanged) {
+							// 主进程确认历史与预览游标一致：整份历史没有再过一次 IPC，直接沿用当前画面。
+							items = shown;
+						} else {
+							// 没有可沿用的预览时分片映射，避免上万条记录把渲染主线程按住。
+							items = await fullHistoryToChatAsync(snapshot.history ?? []);
+						}
+						if (myOpenToken !== getOpenSessionToken()) return;
 						markSessionSwitch("session-history-mapped");
 						startTransition(() => {
 							dispatchConversationFeed(
@@ -681,10 +696,16 @@ export function useSessionOpener(): SessionOpenerController {
 						releaseFeedWrites(sessionId);
 					}
 				};
+				const runAttach = (): void => {
+					void attach().catch((error: unknown) => {
+						console.error("[useSessionOpener] apply attach snapshot failed", error);
+						releaseFeedWrites(sessionId);
+					});
+				};
 				// A new session has nothing to map, and a running Turn streams onto this
 				// snapshot, so neither waits.
 				if (sessionPath === undefined || snapshot.runningTurnId) {
-					attach();
+					runAttach();
 					return;
 				}
 				// An idle session's file history already owns the first screen; mapping the
@@ -693,8 +714,11 @@ export function useSessionOpener(): SessionOpenerController {
 				perfSendMark("session-history-loaded", interactionId);
 				markSessionSwitch("session-history-loaded");
 				scheduleHistoryBackfill(() => {
-					if (myOpenToken !== getOpenSessionToken()) return;
-					attach();
+					if (myOpenToken !== getOpenSessionToken()) {
+						releaseFeedWrites(sessionId);
+						return;
+					}
+					runAttach();
 				});
 			};
 			const subscribeForPrompt = async (): Promise<boolean> => {
@@ -702,10 +726,14 @@ export function useSessionOpener(): SessionOpenerController {
 				markSessionSwitch("session-subscribe-start");
 				let unsubscribeFn: () => void;
 				try {
-					unsubscribeFn = await window.centfox.session.attach(sessionId, {
-						onSnapshot: applyAttachSnapshot,
-						onEvent: createSessionEventHandler(sessionId),
-					});
+					unsubscribeFn = await window.centfox.session.attach(
+						sessionId,
+						{
+							onSnapshot: applyAttachSnapshot,
+							onEvent: createSessionEventHandler(sessionId),
+						},
+						isExistingSessionOpen ? previewHistoryCursor : null,
+					);
 				} catch (error) {
 					failSessionHydration("subscribe", error);
 					return false;
