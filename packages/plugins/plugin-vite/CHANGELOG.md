@@ -6,6 +6,10 @@ All notable changes to `@centfox-org/plugin-vite` are documented in this file.
 
 ### Added
 
+- `validate` and `pack` include the images declared under `appIcons` and reject one that is not a square PNG between 512 and 2048 pixels. Such an icon would otherwise only show up as a blurry or stretched Dock icon on the user's machine. Requires `@centfox-org/plugin-sdk >=0.3.30`.
+
+### Added
+
 - Package installable plugins as `.centfoxpkg` files while retaining the ZIP container and manifest layout. The dedicated extension lets Desktop register double-click installation without claiming ordinary ZIP files.
 
 - Bind `@centfox-org/plugin-sdk/logger` to the current plugin's validated manifest identity in both production builds and the development server. The generated facade keeps plugin code free from `ctx` plumbing without using a mutable shared-SDK identity; this release requires `@centfox-org/plugin-sdk >=0.3.7`.

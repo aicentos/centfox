@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parsePluginManifest } from "@centfox-org/plugin-sdk/manifest";
 import { startCentfoxPluginDevServer } from "./dev-server.js";
-import { assertPluginThemeFiles, createCentfoxPluginPackage } from "./pack.js";
+import { assertPluginAppearanceFiles, createCentfoxPluginPackage } from "./pack.js";
 
 type CliCommand = "dev" | "pack" | "validate";
 
@@ -52,7 +52,7 @@ async function validateManifest(rootDir: string): Promise<void> {
 	const manifestPath = resolve(rootDir, "plugin.json");
 	const raw: unknown = JSON.parse(await readFile(manifestPath, "utf8"));
 	const manifest = parsePluginManifest(raw);
-	await assertPluginThemeFiles(rootDir, manifest);
+	await assertPluginAppearanceFiles(rootDir, manifest);
 	process.stdout.write(
 		`${JSON.stringify({
 			ok: true,
