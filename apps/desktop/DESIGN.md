@@ -85,6 +85,8 @@ Alpha 写法只允许 `/5 /10 /15 /20 /25 /30 /40 /50 /60 /70 /80`，例：`bg-p
 - **输入控件** 保留静态 `border` 与 `focus` / `focus-visible` 样式，只去掉 `hover:border-*`；不要写 `hover:border-transparent`
 - **预览图网格**（主题、配色预览）保留静态边框，hover 只做轻微变暗 `group-hover:opacity-90`，不改描边颜色
 
+**例外：能力详情面板**（`domains/abilities/components/detail`）不用上面的描边卡片，也不画分隔线、不用渐变和光晕。分层只靠留白、字号和平铺底色，底色与图标块、次要按钮统一取自 `ability-detail-surface.tsx`；强调用 `bg-primary/10`，每块内容最多一处。
+
 ### 2.2 阴影规则
 
 | 场景                   | 允许                                |

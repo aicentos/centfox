@@ -187,7 +187,6 @@
 			"stepProgress": "{{current}} / {{total}}",
 			"stepPrevious": "Back",
 			"stepNext": "Next",
-			"replayScene": "Play conversation",
 			"previewImage": "View image",
 			"closePreview": "Close"
 		}
