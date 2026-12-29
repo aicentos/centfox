@@ -48,7 +48,7 @@ export function ProjectsPanel(props: ProjectsPanelProps): JSX.Element {
 	// 全新用户（没有任何项目、对话区也空着）才展示起步卡片。
 	const showStartCard =
 		conversationsVisible &&
-		!hasUserProjects &&
+		!model.hasAnyUserProjects &&
 		!model.defaultSessionsLoading &&
 		model.defaultMatchCount === 0 &&
 		model.defaultConversationFilter === "conversation";

@@ -669,6 +669,11 @@ export function useProjectsPanelModel({
 						.filter(({ sessions }) => sessions.length > 0),
 		[matchesTag, tagFilterId],
 	);
+	const batchGroups = useMemo(
+		() =>
+			filterGroups(spaceScopedBatchProjects.filter(({ project }) => !hiddenProjects.has(project.id ?? project.cwd))),
+		[filterGroups, hiddenProjects, spaceScopedBatchProjects],
+	);
 	const projectGroups = useMemo(
 		() =>
 			filterGroups(
@@ -699,9 +704,7 @@ export function useProjectsPanelModel({
 	const filtering = tagFilterId !== null;
 	const grouping = sessionGrouping;
 	const flatEnabled = grouping === "status";
-	const flatDefaultSessions = visibleSections.includes("conversations")
-		? defaultSessions.filter(matchesTag)
-		: EMPTY_CONVERSATIONS;
+	const flatDefaultSessions = conversationsShown ? defaultSessions.filter(matchesTag) : EMPTY_CONVERSATIONS;
 	const flatProjects = shownUserProjects;
 	useEffect(() => {
 		if (!flatEnabled && tagFilterId === null) return;
@@ -753,6 +756,8 @@ export function useProjectsPanelModel({
 		expandedBatchProjects,
 		expandedProjects,
 		filteredProjects,
+		hasAnyUserProjects:
+			projects.some((project) => !project.isDefault && project.type !== "batch") || batchProjects.length > 0,
 		grouping,
 		imCwd,
 		noOtherProjects,

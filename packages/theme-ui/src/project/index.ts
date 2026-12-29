@@ -107,8 +107,6 @@ export {
 	SidebarProjectDisclosureContent,
 	SidebarProjectDisclosureTrigger,
 } from "./SidebarProjectDisclosure";
-export type { SidebarProjectsSectionViewProps } from "./SidebarProjectsSectionView";
-export { SidebarProjectsSectionView } from "./SidebarProjectsSectionView";
 export type { StatusConversationSectionViewProps } from "./StatusConversationSectionView";
 export { StatusConversationSectionView } from "./StatusConversationSectionView";
 export type { StatusSessionRowViewProps } from "./StatusSessionRowView";

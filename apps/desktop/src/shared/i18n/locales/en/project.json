@@ -99,7 +99,7 @@
 		"view": {
 			"sortUpdated": "Last reply",
 			"sortCreated": "Date created",
-			"groupByProject": "By project",
+			"groupByProject": "Project",
 			"flat": "All conversations",
 			"groupByStatus": "Status",
 			"statusActive": "In progress",
@@ -107,7 +107,7 @@
 			"statusUnread": "Unread",
 			"statusIdle": "Idle",
 			"noProject": "No project",
-			"menu": "Conversation view",
+			"menu": "View options",
 			"filter": "Filter by",
 			"filterConversations": "Chats",
 			"filterReset": "Reset filters",
@@ -120,7 +120,7 @@
 			"sectionClaw": "Claw chats",
 			"sectionArchived": "Archived",
 			"sectionReorderHint": "Drag, or press {{keys}}, to reorder",
-			"grouping": "Grouping",
+			"grouping": "Group by",
 			"sort": "Sort by"
 		}
 	},

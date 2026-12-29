@@ -53,6 +53,8 @@ export interface ProjectsPanelModel {
 	expandedBatchProjects: Set<string>;
 	expandedProjects: Set<string>;
 	filteredProjects: Project[];
+	/** 任意工作空间里有没有用户项目；当前空间为空但别处有项目时不算全新用户。 */
+	hasAnyUserProjects: boolean;
 	/** 当前分组方式；平铺时项目区不渲染，默认对话区已含全部会话。 */
 	grouping: SidebarSessionGrouping;
 	imCwd: string;

@@ -223,7 +223,7 @@ export function useDefaultSessionListModel({
 				conversationLabel: sessionDisplayLabel(session),
 			});
 			const isActive = isSidebarConversationActive(session, activeSessionPath);
-			const origin = projectOrigins.get(identity.key);
+			const origin = projectOrigins?.get(identity.key);
 			const isRenaming = renamingSessionPath === session.path;
 			const isRunning = runningSessionPaths.has(session.path);
 			const isSchedule =

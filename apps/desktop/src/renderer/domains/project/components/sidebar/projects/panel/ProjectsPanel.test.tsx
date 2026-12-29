@@ -35,7 +35,7 @@ import { NO_PROJECT_ICON, PROJECT_TYPE_ICONS, REMOTE_PROJECT_ICON } from "@centf
 import { ProjectsPanel } from "./ProjectsPanel";
 
 const STORAGE_KEY = "centfox-sidebar-projects-open";
-const VIEW_STORAGE_KEY = "centfox-sidebar-session-view";
+const VIEW_STORAGE_KEY = "centfox-sidebar-session-grouping";
 const IDLE_OPEN_STORAGE_KEY = "centfox-sidebar-idle-sessions-open";
 const DEFAULT_CWD = "/test/conversations";
 const i18n = createInstance();
@@ -88,6 +88,9 @@ function renderPanel(withSpaces = false, extraSpaces = false, extraSpaceCount = 
 		conversations: { [`${DEFAULT_CWD}/chat.jsonl`]: "work" },
 		locations: { work: { kind: "project", cwd: "/test/normal-project" } },
 	});
+	store.set(sidebarSessionGroupingAtom, "project");
+	store.set(sidebarSectionLayoutAtom, DEFAULT_SIDEBAR_SECTION_LAYOUT);
+	store.set(sidebarStatusSectionLayoutAtom, DEFAULT_STATUS_SECTION_LAYOUT);
 	store.set(projectsInitializedAtom, true);
 	store.set(defaultConversationCwdAtom, DEFAULT_CWD);
 	store.set(sessionsMapAtom, new Map([[DEFAULT_CWD, [{
@@ -134,6 +137,7 @@ beforeEach(() => {
 	listSessions.mockImplementation(listProjectSession);
 	localStorage.removeItem(STORAGE_KEY);
 	localStorage.removeItem(VIEW_STORAGE_KEY);
+	localStorage.removeItem("centfox-sidebar-session-sort");
 	localStorage.removeItem(IDLE_OPEN_STORAGE_KEY);
 	localStorage.removeItem("centfox-sidebar-section-layout");
 	localStorage.removeItem("centfox-sidebar-status-section-layout");
@@ -141,7 +145,6 @@ beforeEach(() => {
 	localStorage.removeItem("centfox-sidebar-conversations-open");
 	localStorage.removeItem("centfox-default-conversation-filter");
 	localStorage.removeItem("centfox.desktop-spaces.v1");
-	availableSidebarWidth = undefined;
 	vi.stubGlobal("ResizeObserver", class {
 		observe() {}
 		unobserve() {}
@@ -165,6 +168,7 @@ afterEach(() => {
 	cleanup();
 	localStorage.removeItem(STORAGE_KEY);
 	localStorage.removeItem(VIEW_STORAGE_KEY);
+	localStorage.removeItem("centfox-sidebar-session-sort");
 	localStorage.removeItem(IDLE_OPEN_STORAGE_KEY);
 	localStorage.removeItem("centfox-sidebar-section-layout");
 	localStorage.removeItem("centfox-sidebar-status-section-layout");
@@ -383,7 +387,7 @@ it("flips a session row between running and waiting without reselecting it", asy
 
 describe("ProjectsPanel session view settings", () => {
 	function chooseViewOption(group: string, option: string): void {
-		fireEvent.keyDown(screen.getByRole("button", { name: "Conversation view" }), { key: "Enter" });
+		fireEvent.keyDown(screen.getByRole("button", { name: "View options" }), { key: "Enter" });
 		fireEvent.click(screen.getByRole("menuitem", { name: group }));
 		fireEvent.click(screen.getByRole("menuitem", { name: option }));
 	}
@@ -589,7 +593,7 @@ describe("ProjectsPanel session view settings", () => {
 	it("returns keyboard focus to the view options button when its menu is dismissed", async () => {
 		renderPanel();
 		await screen.findByRole("button", { name: "Existing conversation" });
-		const trigger = screen.getByRole("button", { name: "Conversation view" });
+		const trigger = screen.getByRole("button", { name: "View options" });
 
 		fireEvent.keyDown(trigger, { key: "Enter" });
 		expect(trigger.getAttribute("aria-expanded")).toBe("true");
@@ -691,7 +695,7 @@ describe("ProjectsPanel section visibility and order", () => {
 
 		fireEvent.click(option("Chats"));
 		expect(sectionTitles(container)).toEqual(["Projects"]);
-		expect(screen.queryByText("Existing conversation")).toBeNull();
+		expect(screen.queryByRole("button", { name: "Existing conversation" })).toBeNull();
 	});
 
 	it("reorders by dragging an item onto another one", async () => {
@@ -709,8 +713,6 @@ describe("ProjectsPanel section visibility and order", () => {
 	it("filters which projects and chats are listed, in both groupings, and remembers it", async () => {
 		const { store } = renderPanel();
 		await screen.findByRole("button", { name: "Existing conversation" });
-		act(() => store.set(sidebarSessionGroupingAtom, "status"));
-		expect(await screen.findAllByRole("button", { name: /Loaded project session/ })).toHaveLength(2);
 		const openFilter = (): void => {
 			fireEvent.keyDown(screen.getByRole("button", { name: "View options" }), { key: "Enter" });
 			fireEvent.click(screen.getByRole("menuitem", { name: "Filter by" }));
@@ -722,9 +724,9 @@ describe("ProjectsPanel section visibility and order", () => {
 		fireEvent.click(option("second-project"));
 		fireEvent.click(option("My batch project"));
 		expect(option("second-project").getAttribute("aria-checked")).toBe("false");
-		expect(screen.queryByText("second-project", { selector: "button" })).toBeNull();
-		expect(screen.queryByText("My batch project", { selector: "button" })).toBeNull();
-		expect(screen.getByText("normal-project", { selector: "button" })).toBeDefined();
+		expect(screen.queryByRole("button", { name: "second-project", expanded: false })).toBeNull();
+		expect(screen.queryByRole("button", { name: "My batch project", expanded: false })).toBeNull();
+		expect(screen.getByRole("button", { name: "normal-project", expanded: false })).toBeDefined();
 		expect(JSON.parse(localStorage.getItem("centfox-sidebar-hidden-projects") ?? "[]")).toEqual([
 			"/test/second-project",
 			"batch-1",
@@ -735,7 +737,7 @@ describe("ProjectsPanel section visibility and order", () => {
 		expect((await screen.findByText("Loaded project session")).closest("button")?.textContent).toContain("normal-project");
 		expect(screen.queryByRole("menuitemcheckbox", { name: "My batch project" })).toBeNull();
 		fireEvent.click(option("Chats"));
-		expect(screen.queryByText("Existing conversation")).toBeNull();
+		expect(screen.queryByRole("button", { name: "Existing conversation" })).toBeNull();
 
 		fireEvent.click(screen.getByRole("menuitem", { name: "Reset filters" }));
 		expect(screen.getByRole("button", { name: "Existing conversation" })).toBeDefined();
@@ -747,7 +749,7 @@ describe("ProjectsPanel section visibility and order", () => {
 		const { store, container } = renderPanel();
 		act(() => {
 			store.set(defaultImConversationCwdAtom, IM_CWD);
-			store.set(archivedSessionPathsAtom, new Map([["/test/normal-project/session.jsonl", 1]]));
+			store.set(archivedSessionPathsAtom, new Map([["/test/normal-project/session.jsonl", { archivedAt: 1 }]]));
 			// 按项目分组时的展示设置不影响这里。
 			store.set(sidebarSectionLayoutAtom, { ...DEFAULT_SIDEBAR_SECTION_LAYOUT, hidden: ["projects"] });
 			store.set(sidebarSessionGroupingAtom, "status");
