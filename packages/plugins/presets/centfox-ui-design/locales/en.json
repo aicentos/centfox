@@ -394,4 +394,14 @@
 	"tool.vetd_export": "Export design",
 	"tool.vetd_direction": "Design direction",
 	"tool.vetd_assets": "Design pictures"
+	"toolCall.create.creating": "Creating…",
+	"toolCall.create.created": "Design created",
+	"toolCall.create.failed": "Couldn’t create the design",
+	"toolCall.create.cancelled": "Cancelled",
+	"toolCall.create.product.mobile": "Mobile app",
+	"toolCall.create.product.desktop": "Desktop app",
+	"toolCall.create.product.watch": "Watch app",
+	"toolCall.create.product.landing": "Landing page",
+	"toolCall.create.product.slide": "Slides",
+	"toolCall.create.product.poster": "Poster"
 }

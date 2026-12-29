@@ -394,4 +394,14 @@
 	"tool.vetd_export": "导出设计产物",
 	"tool.vetd_direction": "设计方向",
 	"tool.vetd_assets": "设计配图"
+	"toolCall.create.creating": "正在新建设计…",
+	"toolCall.create.created": "设计已新建",
+	"toolCall.create.failed": "新建设计失败",
+	"toolCall.create.cancelled": "已取消",
+	"toolCall.create.product.mobile": "手机应用",
+	"toolCall.create.product.desktop": "桌面应用",
+	"toolCall.create.product.watch": "手表应用",
+	"toolCall.create.product.landing": "落地页",
+	"toolCall.create.product.slide": "幻灯片",
+	"toolCall.create.product.poster": "海报"
 }
