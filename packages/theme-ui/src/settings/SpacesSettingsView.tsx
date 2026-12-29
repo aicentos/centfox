@@ -22,7 +22,7 @@ export interface SpacesSettingsViewLabels {
 	readonly edit: (name: string) => string;
 	readonly remove: (name: string) => string;
 	/** 主工作空间固定存在，只有名称，没有移动、编辑和移除动作。 */
-	readonly main: SpacesSettingsViewItem;
+	readonly main: SpacesSettingsSpaceView;
 }
 
 export interface SpacesSettingsViewProps {
@@ -36,6 +36,8 @@ export interface SpacesSettingsViewProps {
 	readonly onRemove: (id: string) => void;
 	readonly onReorder: (sourceId: string, targetId: string) => void;
 }
+
+const DRAG_TYPE = "application/x-centfox-space";
 
 /**
  * 设置 → 工作空间的纯视图：主空间固定首行，自定义空间可拖拽换位、编辑与移除；
@@ -94,11 +96,12 @@ export function SpacesSettingsView({
 							key={space.id}
 							className={cn("relative flex items-center gap-2 px-4 py-3", settingRowDividerClass)}
 							draggable
-							onDragStart={(event) => event.dataTransfer.setData("application/x-vetta-space", space.id)}
+							onDragStart={(event) => event.dataTransfer.setData(DRAG_TYPE, space.id)}
 							onDragOver={(event) => event.preventDefault()}
 							onDrop={(event) => {
 								event.preventDefault();
-								onReorder(event.dataTransfer.getData("application/x-vetta-space"), space.id);
+								const source = event.dataTransfer.getData(DRAG_TYPE);
+								if (source && source !== space.id) onReorder(source, space.id);
 							}}
 						>
 							<span
@@ -127,35 +130,9 @@ export function SpacesSettingsView({
 								/>
 							</ButtonGroup>
 						</div>
-					</div>
-				))}
-			</SettingSection>
-			<Dialog open={guideOpen} onOpenChange={onGuideOpenChange}>
-				<DialogContent showCloseButton={false}>
-					<DialogHeader>
-						<DialogTitle>{labels.featuresTitle}</DialogTitle>
-						<DialogDescription>{labels.subtitle}</DialogDescription>
-					</DialogHeader>
-					<ul className="grid gap-3">
-						{features.map((feature) => (
-							<li key={feature.title} className="flex items-start gap-3">
-								<span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-									<span aria-hidden="true" className={`${feature.icon} h-4 w-4`} />
-								</span>
-								<div className="min-w-0 flex-1">
-									<div className="text-[13px] font-medium text-foreground">{feature.title}</div>
-									<p className="mt-0.5 text-[12px] text-muted-foreground">{feature.description}</p>
-								</div>
-							</li>
-						))}
-					</ul>
-					<DialogFooter>
-						<Button variant="ghost" type="button" onClick={() => onGuideOpenChange(false)}>
-							{labels.close}
-						</Button>
-					</DialogFooter>
-				</DialogContent>
-			</Dialog>
+					))}
+				</SettingSection>
+			</div>
 		</>
 	);
 }
