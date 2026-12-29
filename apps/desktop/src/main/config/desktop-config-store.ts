@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { getCentfoxHomePath } from "@centfox/action-rpc";
 import type { SshHost } from "@centfox/ssh-transport";
 import { atomicWriteJSON, atomicWriteJSONAsync } from "@centfox/toolkit/atomic-write";
-import { normalizeAppIconId } from "../../shared/app-icon.js";
+import { type AppIconChoice, normalizeAppIconChoice } from "../../shared/app-icon.js";
 import { DESKTOP_DEFAULT_EXECUTION_MODE } from "../../shared/execution-mode-defaults.js";
 import { isLanguagePreference, type LanguagePreference } from "../../shared/i18n/config.js";
 import {
@@ -105,7 +105,7 @@ export interface DesktopConfig {
 	/** 主窗口界面缩放比例（设置 → 外观 → 界面大小）。缺省按 100%。 */
 	uiZoomFactor?: number;
 	/** 应用图标 id（设置 → 外观 → 应用图标）；缺省或未知值回落到出厂图标。 */
-	appIconId?: string;
+	appIconId?: AppIconChoice;
 	/**
 	 * 手机遥控本机的配置。设备列表为空时桌面端不开端口、不连中继，
 	 * 移动端相关逻辑完全不加载。
@@ -541,7 +541,7 @@ function parseDesktopConfig(parsed: Record<string, unknown>, sshHosts: SshHost[]
 			typeof parsed.uiZoomFactor === "number" && Number.isFinite(parsed.uiZoomFactor)
 				? parsed.uiZoomFactor
 				: undefined,
-		appIconId: normalizeAppIconId(parsed.appIconId),
+		appIconId: normalizeAppIconChoice(parsed.appIconId),
 		projects: migrateProjectEntries(parsed.projects),
 		archivedProjects: migrateProjectEntries(parsed.archivedProjects),
 		workspacePath:
@@ -561,6 +561,7 @@ function parseDesktopConfig(parsed: Record<string, unknown>, sshHosts: SshHost[]
 		notificationPreferences: normalizeNotificationPreferences(parsed.notificationPreferences),
 		linkOpenTarget: normalizeLinkOpenTarget(parsed.linkOpenTarget),
 		language: isLanguagePreference(parsed.language) ? parsed.language : undefined,
+
 		experimental: normalizeExperimental(parsed.experimental),
 		proxy: normalizeProxyConfig(parsed.proxy),
 		imageGeneration: normalizeImageGeneration(parsed.imageGeneration),

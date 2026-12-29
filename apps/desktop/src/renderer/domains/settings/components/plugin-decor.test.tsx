@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * 插件随包的背景与装饰件：在外观设置里挑选 → 页面换上 → 重启仍在 → 停用插件回落默认 →
+ * 插件随包的背景、装饰件与应用图标：在外观设置里挑选 → 页面换上 → 重启仍在 → 停用插件回落默认 →
  * 重新启用恢复。设置页、新会话页与对话页都用真实组件，只替掉与此无关的宿主能力。
  */
 import type { InstalledPlugin } from "@preload/api";
@@ -48,6 +48,8 @@ function decorPack(overrides: Partial<InstalledPlugin> = {}): InstalledPlugin {
 
 let listPlugins: () => Promise<InstalledPlugin[]>;
 let notifyPluginsChanged: () => void = () => {};
+/** 主进程里记着的应用图标，重启后仍在。 */
+let storedAppIcon: string;
 
 /** 每次都重新加载模块，等同于应用重启：内存状态清空，只剩 localStorage。 */
 async function launch() {
@@ -114,12 +116,20 @@ beforeAll(async () => {
 
 beforeEach(() => {
 	localStorage.clear();
+	storedAppIcon = "monogram-m";
 	listPlugins = async () => [decorPack()];
 	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: {
 			i18n: { onLanguageChanged: () => () => {} },
-			appIcon: { get: async () => "default", onChanged: () => () => {} },
+			appIcon: {
+				get: async () => storedAppIcon,
+				set: async (id: string) => {
+					storedAppIcon = id;
+					return id;
+				},
+				onChanged: () => () => {},
+			},
 			uiZoom: { get: async () => 1, onChanged: () => () => {} },
 			plugins: {
 				list: () => listPlugins(),
@@ -283,4 +293,83 @@ describe("主题搭配", () => {
 		await userEvent.click(screen.getByRole("button", { name: RESTORE }));
 		expect(look()).toEqual(WINTER);
 	}, 30_000);
+
+	describe("气泡颜色与应用图标", () => {
+		const FROST = "decor/frost";
+		const bubble = () => document.documentElement.style;
+		const iconPack = (pairing: object, overrides: Partial<InstalledPlugin> = {}) =>
+			decorPack({
+				appIcons: [{ id: "frost", label: "Frost", image: "centfox-plugin://decor/frost.png", path: "frost.png" }],
+				themes: [
+					{ id: "winter", label: "Winter", ...colors, pairing },
+					{ id: "slate", label: "Slate", ...colors },
+				],
+				...overrides,
+			});
+		const usePack = (pairing: object) => {
+			listPlugins = async () => [iconPack(pairing)];
+		};
+
+		it("选中主题时一起换上，离开主题后换回用户自己的颜色和图标", async () => {
+			localStorage.setItem("centfox-user-bubble-appearance", JSON.stringify({ shape: "chat", color: "green" }));
+			storedAppIcon = "router";
+			usePack({ bubble: { background: "#0B3D91", foreground: "#F0F8FF" }, appIcon: "frost" });
+			await launch();
+
+			await chooseTheme(PAIRED);
+			expect(bubble().getPropertyValue("--user-bubble-bg")).toBe("#0b3d91");
+			expect(bubble().getPropertyValue("--user-bubble-fg")).toBe("#f0f8ff");
+			expect(document.documentElement.dataset.userBubbleShape).toBe("chat");
+			expect(storedAppIcon).toBe(FROST);
+			expect(setting("Frost")).toBe("Frost");
+
+			await chooseTheme(PLAIN);
+			expect(document.documentElement.dataset.userBubbleColor).toBe("green");
+			expect(storedAppIcon).toBe("router");
+		});
+
+		it("只写背景色时文字自动取看得清的颜色，写预设名时用预设", async () => {
+			usePack({ bubble: { background: "#ffffff" } });
+			await launch();
+			await chooseTheme(PAIRED);
+			expect(bubble().getPropertyValue("--user-bubble-fg")).toBe("#1d1d1f");
+
+			await changePlugins([iconPack({ bubble: "blue" })]);
+			await userEvent.click(screen.getByRole("button", { name: RESTORE }));
+			expect(document.documentElement.dataset.userBubbleColor).toBe("blue");
+			expect(storedAppIcon).toBe("monogram-m");
+		});
+
+		it("单独换过的图标不被主题收回；重启后仍记得，恢复搭配再换回来", async () => {
+			usePack({ bubble: "purple", appIcon: "frost" });
+			const session = await launch();
+			await chooseTheme(PAIRED);
+			await userEvent.click(screen.getByRole("button", { name: "Frost" }));
+			await userEvent.click(screen.getByRole("button", { name: "appIconGroup_pixel" }));
+			await userEvent.click(await screen.findByTitle("appIcon_coding"));
+			session.unmount();
+
+			await launch();
+			await userEvent.click(screen.getByRole("button", { name: RESTORE }));
+			expect(storedAppIcon).toBe(FROST);
+			await chooseTheme(PLAIN);
+			expect(storedAppIcon).toBe("monogram-m");
+			expect(document.documentElement.dataset.userBubbleColor).toBe("default");
+		});
+
+		it("插件图标能单独选；停用插件时显示默认图标，重新启用后恢复", async () => {
+			usePack({ bubble: "purple" });
+			await launch();
+			await userEvent.click(screen.getByRole("button", { name: "appIcon_monogram-m" }));
+			await userEvent.click(screen.getByRole("button", { name: "Decor Pack" }));
+			await userEvent.click(await screen.findByTitle("Frost"));
+			await userEvent.keyboard("{Escape}");
+			expect(storedAppIcon).toBe(FROST);
+
+			await changePlugins([iconPack({ bubble: "purple" }, { enabled: false })]);
+			expect(screen.getByRole("button", { name: "appIcon_monogram-m" })).toBeTruthy();
+			await changePlugins([iconPack({ bubble: "purple" })]);
+			expect(setting("Frost")).toBe("Frost");
+		});
+	});
 });

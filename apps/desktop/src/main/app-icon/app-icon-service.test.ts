@@ -1,16 +1,36 @@
+import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { setIcon, setAppDetails, dockSetIcon, createFromPath, isDestroyed, windows, icons, env } = vi.hoisted(() => ({
 	setIcon: vi.fn(),
 	setAppDetails: vi.fn(),
 	dockSetIcon: vi.fn(),
-	createFromPath: vi.fn((path: string) => ({ isEmpty: () => false, path })),
+	createFromPath: vi.fn((path: string) => {
+		const size = path.includes("-mac") ? 1024 : 512;
+		const image = {
+			path,
+			isEmpty: () => false,
+			getSize: () => ({ width: size, height: size }),
+			resize: ({ width }: { width: number }) => ({ ...image, getSize: () => ({ width, height: width }) }),
+			toBitmap: () => Buffer.alloc(size * size * 4, 0xff),
+			toPNG: () => Buffer.from(`${path}:${size}`),
+		};
+		return image;
+	}),
 	isDestroyed: vi.fn(() => false),
 	windows: [] as Array<Record<string, unknown>>,
 	/** 当前"配置里保存的图标 id"，测试可以改。 */
 	icons: { id: "coding" as string },
 	/** 是否打包态；任务栏身份（appId）跟着它变。 */
 	env: { packaged: false },
+}));
+const catalog = vi.hoisted(() => ({ plugins: [] as Array<Record<string, unknown>> }));
+const config = vi.hoisted(() => ({ current: {} as { appIconId?: string } }));
+const electron = vi.hoisted(() => ({
+	userDefaults: new Map<string, string>(),
+	setDockIcon: undefined as unknown,
 }));
 
 vi.mock("electron", () => ({
@@ -24,18 +44,47 @@ vi.mock("electron", () => ({
 	BrowserWindow: {
 		getAllWindows: () => windows,
 	},
+	systemPreferences: {
+		setUserDefault: (key: string, _type: string, value: string) => electron.userDefaults.set(key, value),
+		removeUserDefault: (key: string) => electron.userDefaults.delete(key),
+		postNotification: () => {},
+	},
 	nativeImage: {
 		createFromPath,
 		createEmpty: () => ({ isEmpty: () => true }),
+		createFromBitmap: (_bitmap: Buffer, { width }: { width: number }) => fakeImage("composed", width),
 	},
 }));
-
+vi.mock("../plugins/plugin-catalog.js", () => ({
+	listPlugins: () => catalog.plugins,
+	onPluginsChanged: () => () => {},
+}));
+vi.mock("../logger.js", () => ({ getAppLogger: () => ({ info: vi.fn(), warn: vi.fn() }) }));
+vi.mock("../cache/application-cache-service.js", () => ({
+	getApplicationCacheService: () => ({
+		namespace: (name: string) => ({ path: (...parts: string[]) => join(cacheRoot, name, ...parts) }),
+	}),
+}));
 vi.mock("../config/desktop-config-store.js", () => ({
 	readAppIconIdSync: () => icons.id,
-	updateDesktopConfig: vi.fn(async () => undefined),
+	updateDesktopConfig: vi.fn(async (mutate: (config: { appIconId?: string }) => { appIconId?: string }) => {
+		config.current = mutate(config.current);
+	}),
 }));
 
-vi.mock("../logger.js", () => ({ getAppLogger: () => ({ warn: vi.fn(), info: vi.fn() }) }));
+let cacheRoot = "";
+
+/** 不透明的方图；内容不重要，只看尺寸是否对得上。 */
+function fakeImage(path: string, size: number) {
+	return {
+		path,
+		isEmpty: () => false,
+		getSize: () => ({ width: size, height: size }),
+		resize: ({ width }: { width: number }) => fakeImage(path, width),
+		toBitmap: () => Buffer.alloc(size * size * 4, 0xff),
+		toPNG: () => Buffer.from(`${path}:${size}`),
+	};
+}
 
 vi.mock("./windows-shortcuts.js", () => ({
 	shortcutDirectories: () => [],
@@ -50,6 +99,16 @@ vi.mock("./windows-shortcuts.js", () => ({
 async function load() {
 	vi.resetModules();
 	return import("./app-icon-service.js");
+}
+
+/** 插件图标用例的加载口：默认 macOS 打包态，Dock 插件同步才会走。 */
+async function loadService(options: { appIconId?: string; platform?: NodeJS.Platform } = {}) {
+	icons.id = options.appIconId ?? "monogram-m";
+	env.packaged = true;
+	Object.defineProperty(process, "resourcesPath", { value: "/resources", configurable: true });
+	electron.setDockIcon = dockSetIcon;
+	Object.defineProperty(process, "platform", { value: options.platform ?? "darwin", configurable: true });
+	return load();
 }
 
 /** 在指定平台上跑一段断言，跑完把 platform 还原。 */
@@ -135,6 +194,7 @@ describe("Windows 任务栏图标绑定", () => {
 		const win = fakeWindow();
 		windows.push(win);
 		env.packaged = true;
+		Object.defineProperty(process, "resourcesPath", { value: "/resources", configurable: true });
 		// 打包态的资源根是 process.resourcesPath，测试环境里没有，得先给它一个。
 		const originalResources = process.resourcesPath;
 		Object.defineProperty(process, "resourcesPath", { value: "/app/resources", configurable: true });
@@ -360,5 +420,76 @@ describe("出厂图标（monogram-m）也要给出一张真图", () => {
 			).toBe(true);
 			expect(setIcon).toHaveBeenCalledWith(expect.objectContaining({ isEmpty: expect.any(Function) }));
 		});
+	});
+});
+
+describe("插件随包的应用图标", () => {
+	const ID = "winter-pack/frost";
+	let root: string;
+	const iconFile = () => electron.userDefaults.get("DockTileIconFile") as string | undefined;
+	const plugin = (overrides: Record<string, unknown> = {}) => ({
+		id: "winter-pack",
+		enabled: true,
+		version: "1.0.0",
+		rootPath: root,
+		appIcons: [{ id: "frost", label: "Frost", path: "frost.png" }],
+		...overrides,
+	});
+
+	beforeEach(() => {
+		root = mkdtempSync(join(tmpdir(), "centfox-app-icon-"));
+		cacheRoot = join(root, "cache");
+		writeFileSync(join(root, "frost.png"), "frost");
+		catalog.plugins = [plugin()];
+	});
+
+	it("选中后 Dock 换上裁好的图，退出后 Dock 插件也能按路径找到它", async () => {
+		const service = await loadService({ appIconId: "mini" });
+		service.applyAppIcon();
+		await service.setAppIconId(ID);
+
+		expect(config.current.appIconId).toBe(ID);
+		expect(existsSync(iconFile() ?? "")).toBe(true);
+		expect(electron.setDockIcon.mock.lastCall?.[0]).toMatchObject({ path: iconFile() });
+		expect(electron.userDefaults.has("DockTileIcon")).toBe(false);
+	});
+
+	it("重启后不等插件列表就能直接套用", async () => {
+		await (await loadService()).setAppIconId(ID);
+		const file = iconFile();
+		catalog.plugins = [];
+		electron.setDockIcon.mockClear();
+
+		(await loadService({ appIconId: ID })).applyAppIcon();
+		expect(electron.setDockIcon.mock.lastCall?.[0]).toMatchObject({ path: file });
+	});
+
+	it("停用插件后回到默认图标但记住选择，重新启用就恢复", async () => {
+		const service = await loadService();
+		await service.setAppIconId(ID);
+
+		catalog.plugins = [plugin({ enabled: false })];
+		expect(await service.refreshPluginAppIcon()).toBe(true);
+		expect(electron.userDefaults.size).toBe(0);
+		expect(service.getAppIconId()).toBe(ID);
+
+		catalog.plugins = [plugin()];
+		expect(await service.refreshPluginAppIcon()).toBe(true);
+		expect(iconFile()).toBeTruthy();
+	});
+
+	it("插件没变就不重做图标，更新后才换新图；Windows 用的文件名不含路径分隔符", async () => {
+		const service = await loadService({ platform: "win32" });
+		await service.setAppIconId(ID);
+		expect(service.getAppIconFileKey()).toMatch(/^winter-pack@frost@\d+$/);
+		expect(await service.refreshPluginAppIcon()).toBe(false);
+
+		catalog.plugins = [plugin({ version: "1.1.0" })];
+		expect(await service.refreshPluginAppIcon()).toBe(true);
+	});
+
+	it.each(["../../etc/passwd", "winter-pack/../x", "a/b/c"])("拒绝会拼出其他路径的 id：%s", async (id) => {
+		const service = await loadService({ appIconId: "mini" });
+		expect(await service.setAppIconId(id)).toBe("monogram-m");
 	});
 });

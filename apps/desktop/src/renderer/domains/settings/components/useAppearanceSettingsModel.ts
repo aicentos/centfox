@@ -24,7 +24,7 @@ import type { UiFontFamily } from "@shared/theme/ui-font";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { APP_ICON_GROUPS, type AppIconGroupId, type AppIconId } from "@/shared/app-icon";
+import { APP_ICON_GROUPS, type AppIconChoice, type AppIconGroupId, type AppIconId } from "@/shared/app-icon";
 import { isAppearanceUiThemeEnabled } from "@/shared/feature-flags";
 import type { LanguagePreference } from "@/shared/i18n/config";
 import { UI_ZOOM_DEFAULT, UI_ZOOM_STEPS, uiZoomStepIndex } from "@/shared/ui-zoom";
@@ -121,13 +121,15 @@ export interface AppearanceChatBackgroundOption {
 
 export interface AppearanceAppIconOption {
 	active: boolean;
-	id: AppIconId;
+	id: AppIconChoice;
 	label: string;
+	/** 图标来自哪个插件；内置图标没有。 */
+	pluginName?: string;
 	preview: string;
 }
 
 export interface AppearanceAppIconGroup {
-	id: AppIconGroupId;
+	id: AppIconGroupId | `plugin:${string}`;
 	label: string;
 	options: AppearanceAppIconOption[];
 }
@@ -143,6 +145,7 @@ export interface AppearanceSettingsModel {
 		changeLanguage: (language: LanguagePreference) => void;
 		changeMode: (mode: ThemeMode, point: AppearancePoint) => void;
 		changeThemeName: (id: string, point: AppearancePoint) => void;
+		setAppIcon: (id: AppIconChoice) => void;
 		selectUiTheme: (id: string) => void;
 		setOrnament: (id: OrnamentId | PluginDecorId) => void;
 		setTexture: (id: NewSessionTextureId | PluginDecorId) => void;
@@ -154,10 +157,7 @@ export interface AppearanceSettingsModel {
 		/** 界面大小：只接受档位表里的值，主进程负责套用到主窗口。 */
 		setUiZoom: (factor: number) => void;
 		resetUiZoom: () => void;
-		setChatBackground: (id: ChatBackgroundId | PluginDecorId) => void;
-		/** 新会话页问候语末尾的「给 Centfox 点 Star」是否显示。 */
-		setGithubStarVisible: (visible: boolean) => void;
-		/** 把背景与装饰件恢复成当前主题的默认搭配。 */
+		/** 把背景、装饰件、气泡颜色与应用图标恢复成当前主题的默认搭配。 */
 		restoreThemePairing: () => void;
 	};
 	activeUiThemeId: string;
@@ -336,20 +336,29 @@ export function useAppearanceSettingsModel(): AppearanceSettingsModel {
 
 	const { family: font, setFamily: setFont } = useUiFont();
 	const { factor: uiZoomFactor, setFactor: setUiZoomFactor, reset: resetUiZoomFactor } = useUiZoom();
-	const appIconGroups = useMemo<AppearanceAppIconGroup[]>(
-		() =>
-			APP_ICON_GROUPS.map((group) => ({
-				id: group.id,
-				label: t(`appIconGroup_${group.id}`),
-				options: group.icons.map((id) => ({
-					id,
-					active: appIconId === id,
-					label: t(`appIcon_${id}`),
-					preview: APP_ICON_PREVIEWS[id],
-				})),
+	const appIconGroups = useMemo<AppearanceAppIconGroup[]>(() => {
+		const groups: AppearanceAppIconGroup[] = APP_ICON_GROUPS.map((group) => ({
+			id: group.id,
+			label: t(`appIconGroup_${group.id}`),
+			options: group.icons.map((id) => ({
+				id,
+				active: appIconId === id,
+				label: t(`appIcon_${id}`),
+				preview: APP_ICON_PREVIEWS[id],
 			})),
-		[appIconId, t],
-	);
+		}));
+		// 插件随包图标按插件名各成一组，跟在内置三组后面。
+		for (const { id, image, label, pluginName } of decor?.appIcons ?? []) {
+			const groupId = `plugin:${pluginName}` as const;
+			let group = groups.find((entry) => entry.id === groupId);
+			if (!group) {
+				group = { id: groupId, label: pluginName, options: [] };
+				groups.push(group);
+			}
+			group.options.push({ id, active: appIconId === id, label, pluginName, preview: image });
+		}
+		return groups;
+	}, [appIconId, decor, t]);
 
 	const languages = useMemo<AppearanceLanguageOption[]>(
 		() => [

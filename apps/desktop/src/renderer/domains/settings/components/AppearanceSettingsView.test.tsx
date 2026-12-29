@@ -6,6 +6,7 @@
 import { render, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import type { AppIconChoice } from "@/shared/app-icon";
 import type { AppearanceSettingsModel } from "./useAppearanceSettingsModel";
 
 const { renderMarioPreview } = vi.hoisted(() => ({ renderMarioPreview: vi.fn() }));
@@ -164,6 +165,184 @@ function model(
 		...overrides,
 	};
 }
+
+function AppearanceWithChatBackground() {
+	const { background, setBackground } = useChatBackground();
+	return <AppearanceSettingsView model={model({ chatBackgroundId: background.id, actions: { setChatBackground: setBackground } })} />;
+}
+
+function AppearanceWithAppIcon() {
+	const [iconId, setIconId] = useState<AppIconChoice>("default");
+	const base = model();
+	return (
+		<AppearanceSettingsView
+			model={{
+				...base,
+				actions: { ...base.actions, setAppIcon: setIconId },
+				appIconOptions: base.appIconOptions.map((option) => ({ ...option, active: option.id === iconId })),
+			}}
+		/>
+	);
+}
+
+function AppearanceWithTheme({ themes = THEMES }: { themes?: AppearanceSettingsModel["themes"] }) {
+	const [themeName, setThemeName] = useState(themes[0]?.id ?? "default");
+	return <AppearanceSettingsView model={model({ themeName, themes, actions: { changeThemeName: setThemeName } })} />;
+}
+
+/** 名字取「配色 1」起，按顺序排。 */
+function manyThemes(count: number): AppearanceSettingsModel["themes"] {
+	const [base] = THEMES;
+	if (!base) throw new Error("no built-in theme");
+	return Array.from({ length: count }, (_, index) => ({ ...base, id: `t${index + 1}`, label: `配色 ${index + 1}` }));
+}
+
+describe("AppearanceSettingsView 的主题颜色区域", () => {
+	it("点另一款主题颜色后，选中态移到那一款，原来那款取消选中", async () => {
+		const [current, next] = THEMES;
+		const view = render(<AppearanceWithTheme />);
+		expect(view.getByRole("button", { name: current?.label, pressed: true })).toBeTruthy();
+
+		await userEvent.click(view.getByRole("button", { name: next?.label, pressed: false }));
+
+		expect(view.getByRole("button", { name: next?.label, pressed: true })).toBeTruthy();
+		expect(view.getByRole("button", { name: current?.label, pressed: false })).toBeTruthy();
+	});
+
+	const themeNames = (root: HTMLElement) =>
+		within(root)
+			.getAllByRole("button", { name: /^配色/ })
+			.map((button) => button.textContent);
+
+	it("九款以内全部平铺，没有「查看更多」", () => {
+		const view = render(<AppearanceWithTheme themes={manyThemes(9)} />);
+
+		expect(themeNames(view.container)).toHaveLength(9);
+		expect(view.queryByRole("button", { name: "查看更多" })).toBeNull();
+	});
+
+	it("满十款时第九格变成「查看更多」，在舞台里选中的主题回到设置页仍看得见", async () => {
+		const user = userEvent.setup();
+		const view = render(<AppearanceWithTheme themes={manyThemes(10)} />);
+		expect(themeNames(view.container)).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map((n) => `配色 ${n}`));
+
+		await user.click(view.getByRole("button", { name: "查看更多" }));
+		const stage = view.getByRole("dialog");
+		expect(themeNames(stage)).toHaveLength(10);
+
+		await user.click(within(stage).getByRole("button", { name: "配色 10" }));
+		// 选完不关，可以接着换。
+		expect(within(stage).getByRole("button", { name: "配色 10", pressed: true })).toBeTruthy();
+
+		await user.click(within(stage).getByRole("button", { name: "关闭主题" }));
+		expect(view.queryByRole("dialog")).toBeNull();
+		expect(themeNames(view.container)).toEqual([1, 2, 3, 4, 5, 6, 7, 10].map((n) => `配色 ${n}`));
+		expect(view.getByRole("button", { name: "配色 10", pressed: true })).toBeTruthy();
+	});
+});
+
+describe("AppearanceSettingsView 的聊天外观区域", () => {
+	it("预览聊天背景，独立切换气泡形状、颜色和字重并恢复气泡偏好", async () => {
+		const root = document.documentElement;
+		const user = userEvent.setup();
+		const openSettings = () => render(<Provider store={createStore()}><AppearanceWithChatBackground /></Provider>);
+		applyInitialUserBubbleAppearance();
+		try {
+			const settings = openSettings();
+			const shape = settings.getByRole("button", { name: "userBubbleShape" });
+			const colorGroup = () => settings.getByRole("radiogroup", { name: "userBubbleColor" });
+			const preview = settings.getByText("userBubblePreview");
+			expect(preview.closest('[data-message-visual="outgoingbubble"]')).not.toBeNull();
+			const section = preview.closest('[data-setting-section-id="appearance-chat-background"]');
+			expect(settings.getByRole("heading", { name: "section_appearance-chat-background" })).toBeTruthy();
+			// 没选过时默认铺涂鸦，预览里就有那层纹路。
+			expect(section?.querySelector("svg pattern")).not.toBeNull();
+			await user.click(settings.getByRole("button", { name: "chatAppearanceBackground" }));
+			await user.click(settings.getByRole("button", { name: "无" }));
+			await user.keyboard("{Escape}");
+			expect(section?.querySelector("svg pattern")).toBeNull();
+			expect(localStorage.getItem(CHAT_BACKGROUND_STORAGE_KEY)).toBe("none");
+			expect(root.dataset.userBubbleShape).toBe("default");
+			expect(root.style.getPropertyValue("--user-bubble-bg")).toBe("");
+
+			await user.click(shape);
+			await user.click(settings.getByRole("menuitemradio", { name: "userBubbleShapes.chat" }));
+			expect(root.dataset.userBubbleShape).toBe("chat");
+			// 气泡颜色是一排色点：默认（跟随主题）在最前，选中的那枚标出 aria-checked。
+			expect(colorGroup()).toBeTruthy();
+			expect(settings.getByRole("radio", { name: "userBubbleColors.default" }).getAttribute("aria-checked")).toBe("true");
+
+			await user.click(settings.getByRole("radio", { name: "userBubbleColors.yellow" }));
+			expect(root.dataset.userBubbleShape).toBe("chat");
+			expect(root.style.getPropertyValue("--user-bubble-bg")).toBe(USER_BUBBLE_PALETTE.yellow.background);
+			expect(root.style.getPropertyValue("--user-bubble-fg")).toBe(USER_BUBBLE_PALETTE.yellow.foreground);
+			await user.click(settings.getByRole("button", { name: "userBubbleWeight" }));
+			await user.click(settings.getByRole("menuitemradio", { name: "userBubbleWeights.semibold" }));
+			expect(root.dataset.userBubbleWeight).toBe("semibold");
+			settings.unmount();
+
+			delete root.dataset.userBubbleShape;
+			delete root.dataset.userBubbleWeight;
+			root.style.removeProperty("--user-bubble-bg");
+			applyInitialUserBubbleAppearance();
+			const reopened = openSettings();
+			expect(reopened.getByRole("button", { name: "userBubbleWeight" }).textContent).toContain("userBubbleWeights.semibold");
+			expect(root.dataset.userBubbleWeight).toBe("semibold");
+			expect(reopened.getByRole("button", { name: "userBubbleShape" }).textContent).toContain("userBubbleShapes.chat");
+			expect(reopened.getByRole("radio", { name: "userBubbleColors.yellow" }).getAttribute("aria-checked")).toBe("true");
+			expect(root.dataset.userBubbleShape).toBe("chat");
+			expect(root.style.getPropertyValue("--user-bubble-bg")).toBe(USER_BUBBLE_PALETTE.yellow.background);
+
+			await user.click(reopened.getByRole("button", { name: "userBubbleShape" }));
+			await user.click(reopened.getByRole("menuitemradio", { name: "userBubbleShapes.default" }));
+			expect(root.dataset.userBubbleShape).toBe("default");
+			expect(root.dataset.userBubbleColor).toBe("yellow");
+			await user.click(reopened.getByRole("radio", { name: "userBubbleColors.default" }));
+			expect(root.dataset.userBubbleColor).toBe("default");
+			expect(root.style.getPropertyValue("--user-bubble-bg")).toBe("");
+			expect(root.style.getPropertyValue("--user-bubble-fg")).toBe("");
+			expect(root.dataset.userBubbleWeight).toBe("semibold");
+		} finally {
+			localStorage.removeItem(CHAT_BACKGROUND_STORAGE_KEY);
+			localStorage.removeItem("centfox-user-bubble-appearance");
+			applyInitialUserBubbleAppearance();
+		}
+	});
+
+	it("气泡颜色可以自定义：挑完颜色后气泡变量、选中态与持久化都跟着走", async () => {
+		const root = document.documentElement;
+		const user = userEvent.setup();
+		applyInitialUserBubbleAppearance();
+		try {
+			const settings = render(<Provider store={createStore()}><AppearanceWithChatBackground /></Provider>);
+
+			await user.click(settings.getByRole("radio", { name: "userBubbleColorCustom" }));
+			const input = await settings.findByRole("textbox", { name: "userBubbleColorValueInput" });
+			await user.clear(input);
+			await user.type(input, "#8ec5ff{Enter}");
+
+			// 亮底黑字：自选色要自己决定前景，否则浅色气泡上的白字看不清。
+			expect(root.dataset.userBubbleColor).toBe("#8ec5ff");
+			expect(root.style.getPropertyValue("--user-bubble-bg")).toBe("#8ec5ff");
+			expect(root.style.getPropertyValue("--user-bubble-fg")).toBe("#1d1d1f");
+			const saved = JSON.parse(localStorage.getItem("centfox-user-bubble-appearance") ?? "null") as { color?: string } | null;
+			expect(saved?.color).toBe("#8ec5ff");
+			settings.unmount();
+
+			delete root.dataset.userBubbleColor;
+			root.style.removeProperty("--user-bubble-bg");
+			root.style.removeProperty("--user-bubble-fg");
+			applyInitialUserBubbleAppearance();
+			const reopened = render(<Provider store={createStore()}><AppearanceWithChatBackground /></Provider>);
+			expect(reopened.getByRole("radio", { name: "userBubbleColorCustom" }).getAttribute("aria-checked")).toBe("true");
+			expect(reopened.getByRole("radio", { name: "userBubbleColors.yellow" }).getAttribute("aria-checked")).toBe("false");
+			expect(root.style.getPropertyValue("--user-bubble-bg")).toBe("#8ec5ff");
+		} finally {
+			localStorage.removeItem("centfox-user-bubble-appearance");
+			applyInitialUserBubbleAppearance();
+		}
+	});
+});
 
 describe("AppearanceSettingsView 的新会话页装饰区域", () => {
 	// 整页渲染要挂载主题、字体与装饰预览；CI 上并发跑时 5s 默认值会偶发不够。

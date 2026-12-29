@@ -1097,6 +1097,16 @@ if (!gotSingleLock) {
 				// 避免在 cold start 关键路径上产生注册表/文件系统 I/O 与原生 UI 创建开销。
 				registerProtocolClient();
 				createTray();
+				void Promise.all([
+					import("./app-icon/app-icon-service.js"),
+					import("./app-icon/plugin-app-icon-sync.js"),
+				]).then(([{ refreshPluginAppIcon }, { followPluginAppIcon }]) =>
+					followPluginAppIcon(() => {
+						void refreshPluginAppIcon().then((changed) => {
+							if (changed) syncWindowsTaskbarIdentity();
+						});
+					}),
+				);
 				void import("./image-cache/image-cache-service.js").then(({ cleanupOldImageCaches }) =>
 					cleanupOldImageCaches(),
 				);
