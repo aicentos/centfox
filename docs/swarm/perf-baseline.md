@@ -120,12 +120,12 @@ CENTFOX_PERF=1 CENTFOX_PERF_COUNTS=5,8 CENTFOX_PERF_REPEATS=3 \
 
 ```bash
 cd packages/coding-agent
-VETTA_PERF=1 VETTA_PERF_COUNTS=8 VETTA_PERF_TURNS=40 VETTA_PERF_FIRST_MS=60 VETTA_PERF_CPS=2500 \
-  VETTA_PERF_PARENT_CHARS=400000 VETTA_PERF_PROFILE_DIR=/tmp/prof VETTA_PERF_OUT=/tmp/perf.json \
+CENTFOX_PERF=1 CENTFOX_PERF_COUNTS=8 CENTFOX_PERF_TURNS=40 CENTFOX_PERF_FIRST_MS=60 CENTFOX_PERF_CPS=2500 \
+  CENTFOX_PERF_PARENT_CHARS=400000 CENTFOX_PERF_PROFILE_DIR=/tmp/prof CENTFOX_PERF_OUT=/tmp/perf.json \
   node ../../scripts/quality/run-vitest.mjs run test/perf/subagent-concurrency.perf.test.ts
 ```
 
-**渲染进程**：`apps/desktop/scripts/swarm-render.bench.mjs`，无头 Chromium，8 个工作中的成员、30 条留言、40 轮会话。设 `VETTA_BENCH_REF=<git 版本>` 可以用旧版本的源码构建出对照。
+**渲染进程**：`apps/desktop/scripts/swarm-render.bench.mjs`，无头 Chromium，8 个工作中的成员、30 条留言、40 轮会话。设 `CENTFOX_BENCH_REF=<git 版本>` 可以用旧版本的源码构建出对照。
 
 | | 改动前 | 改动后 |
 |---|---|---|
@@ -134,3 +134,22 @@ VETTA_PERF=1 VETTA_PERF_COUNTS=8 VETTA_PERF_TURNS=40 VETTA_PERF_FIRST_MS=60 VETT
 | 滚动会话时的主线程占用（概览 / 留言板 / 没有蜂群） | 20.6% / 17.3% / 14.6% | 18.1% / 14.4% / 13.1% |
 
 没有覆盖：真机窗口的合成开销、真实 provider 的网络与解析、工作副本的 git 操作。单次停顿仍有约 58ms 的尖峰，没有定位来源。
+
+## 对比：多个会话同时运行时的持续占用（2026-12-29）
+
+起因：openvetta/open-vetta#239，多会话运行时 GPU 与渲染进程各占一成多。
+
+根因：侧边栏、工具行、后台任务的转圈用平滑旋转，只要有一个在转，整个窗口就按屏幕刷新率不停出帧，和会话数量、有没有新内容都无关。
+
+改法：转圈换成八辐图形，每 100ms 走一格，与其他「进行中」指示器同一刻换帧。
+
+`node apps/desktop/scripts/running-sessions.bench.mjs`，无头 Chromium，60Hz，2 轮取中位数；CPU 为占单核的百分比：
+
+| | 每秒出帧（前 → 后） | 渲染进程（前 → 后） | GPU 进程（前 → 后） |
+|---|---|---|---|
+| 全部空闲 | 0 → 0 | 0 → 0 | 0.5 → 0.4 |
+| 8 个会话在后台运行，当前会话空闲 | 61 → 10 | 3.8 → 1.4 | 4.4 → 1.9 |
+| 当前会话正在输出，另有 8 个在运行 | 60 → 60 | 23.0 → 23.3 | 13.6 → 13.0 |
+
+- 正文输出时没有变化：匀速上升贴底的滚动本来就逐帧进行，这是有意保留的效果。
+- 没有覆盖：真机毛玻璃窗口的系统合成开销、120Hz 屏幕、真实模型的网络与解析。

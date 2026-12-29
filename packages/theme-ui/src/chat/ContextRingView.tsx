@@ -85,12 +85,7 @@ export function ContextRingView({
             <svg
               width={SIZE}
               height={SIZE}
-              className={isCompacting ? "" : "rotate-[-90deg]"}
-              style={
-                isCompacting
-                  ? { animation: "context-ring-spin 1s linear infinite" }
-                  : undefined
-              }
+              className={isCompacting ? "centfox-live-orbit" : "rotate-[-90deg]"}
             >
               <circle
                 cx={SIZE / 2}

@@ -1,6 +1,10 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render as rtlRender } from "@testing-library/react";
+import { TooltipProvider } from "@centfox-org/ui";
+import type { ReactElement } from "react";
+
+const render = (ui: ReactElement) => rtlRender(<TooltipProvider>{ui}</TooltipProvider>);
 import {
 	DefaultSessionRowView,
 	type DefaultSessionRowViewProps,
@@ -132,7 +136,7 @@ describe("DefaultSessionRowView leading icon", () => {
 
 		const icons = view.container.querySelectorAll('[data-session-leading-icon="true"]');
 		expect(icons).toHaveLength(1);
-		expect(icons[0]?.className).toContain("icon-[solar--refresh-linear]");
+		expect(icons[0]?.className).toContain("centfox-live-spin");
 	});
 
 	it("keeps status icons on the left and grouped avatars on the right", () => {
@@ -147,7 +151,7 @@ describe("DefaultSessionRowView leading icon", () => {
 
 		expect(view.container.querySelector('[data-avatar-stack="true"]')?.querySelectorAll("img")).toHaveLength(1);
 		expect(view.container.querySelector('[data-session-leading-icon="true"]')?.className).toContain(
-			"icon-[solar--refresh-linear]",
+			"centfox-live-spin",
 		);
 	});
 
@@ -158,7 +162,7 @@ describe("DefaultSessionRowView leading icon", () => {
 
 		expect(stack?.querySelectorAll("img")).toHaveLength(3);
 		expect(stack?.querySelector('[data-avatar-overflow]')).toBeNull();
-		view.rerender(<DefaultSessionRowView {...props({ trailingAvatarUrls: [...threeAvatars, "/avatar-3.webp"] })} />);
+		view.rerender(<TooltipProvider><DefaultSessionRowView {...props({ trailingAvatarUrls: [...threeAvatars, "/avatar-3.webp"] })} /></TooltipProvider>);
 
 		const overflow = view.container.querySelector('[data-avatar-overflow="1"]');
 		expect(view.container.querySelectorAll('[data-avatar-stack="true"] img')).toHaveLength(3);
@@ -262,7 +266,7 @@ describe("DefaultSessionRowView tag dots", () => {
 
 		expect(dots(view.container)).toBeNull();
 		expect(view.container.querySelector('[data-session-leading-icon="true"]')?.className).toContain(
-			"icon-[solar--refresh-linear]",
+			"centfox-live-spin",
 		);
 	});
 });
@@ -424,7 +428,6 @@ describe("session row title overflow", () => {
 		const titleViewport = title.closest<HTMLElement>('[data-session-title="true"]');
 		if (!titleViewport) throw new Error("missing session title viewport");
 
-		expect(titleViewport.getAttribute("title")).toBe(longTitle);
 		expect(title.className).toContain("truncate");
 		makeTitleOverflow(title);
 
@@ -464,7 +467,6 @@ describe("session row title overflow", () => {
 
 		fireEvent.mouseEnter(titleViewport);
 
-		expect(titleViewport.getAttribute("title")).toBe(longTitle);
 		expect(titleViewport.dataset.sessionTitleScrolling).toBe("true");
 		expect(view.getByText(longTitle).className).not.toContain("truncate");
 	});
