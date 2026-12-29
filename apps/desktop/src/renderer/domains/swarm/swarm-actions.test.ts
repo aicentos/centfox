@@ -11,9 +11,7 @@ describe("swarmActionErrorKey", () => {
 	it("maps thrown prose refusals by semantics", () => {
 		expect(swarmActionErrorKey(new Error("unknown swarm worker: ada"))).toBe("errors.unknownWorker");
 		expect(swarmActionErrorKey(new Error("worker ada has retired"))).toBe("errors.retiredWorker");
-		expect(swarmActionErrorKey(new Error("swarm is paused; resume it before messaging"))).toBe(
-			"errors.notRunning",
-		);
+		expect(swarmActionErrorKey(new Error("swarm is paused; resume it before messaging"))).toBe("errors.notRunning");
 		expect(swarmActionErrorKey(new Error("swarm mode is disabled"))).toBe("errors.unavailable");
 	});
 

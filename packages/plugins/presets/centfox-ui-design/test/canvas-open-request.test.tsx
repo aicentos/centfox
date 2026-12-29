@@ -153,7 +153,7 @@ it("leaves a request for another project's cwd for that project's canvas", async
 	expect(mocks.startDesignServer).toHaveBeenCalledTimes(1);
 });
 
-it("switches the open design from the Astravia design picker", async () => {
+it("switches the open design from the Centfox design picker", async () => {
 	mocks.designs = [FIRST, SECOND];
 	await act(async () => root.render(<CanvasTab />));
 	await flush();

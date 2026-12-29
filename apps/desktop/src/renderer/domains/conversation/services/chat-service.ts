@@ -1059,9 +1059,7 @@ function yieldToRenderer(): Promise<void> {
  * 上万条历史同步映射是一次几百毫秒到秒级的主线程长任务，期间点击、输入与滚动都会卡住。
  * 这里每映射一段就让出一次事件循环，让界面继续响应；结果与同步版逐条一致。
  */
-export async function fullHistoryToChatAsync(
-	entries: readonly HistoryEntry[],
-): Promise<ChatConversationItem[]> {
+export async function fullHistoryToChatAsync(entries: readonly HistoryEntry[]): Promise<ChatConversationItem[]> {
 	if (entries.length <= FULL_HISTORY_MAP_CHUNK) return fullHistoryToChat(entries);
 	const fold = createHistoryChatFold();
 	for (let index = 0; index < entries.length; index += 1) {

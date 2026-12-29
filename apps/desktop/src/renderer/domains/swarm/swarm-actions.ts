@@ -46,9 +46,7 @@ function knownError(error: string): (typeof KNOWN_ERRORS)[keyof typeof KNOWN_ERR
  * unknown worker, retired worker, swarm not running, swarm unavailable.
  * Anything unrecognized returns undefined and is shown as it came.
  */
-export function swarmActionErrorKey(
-	error: unknown,
-): (typeof KNOWN_ERRORS)[keyof typeof KNOWN_ERRORS] | undefined {
+export function swarmActionErrorKey(error: unknown): (typeof KNOWN_ERRORS)[keyof typeof KNOWN_ERRORS] | undefined {
 	const raw = error instanceof Error ? error.message : String(error);
 	const named = knownError(raw);
 	if (named) return named;

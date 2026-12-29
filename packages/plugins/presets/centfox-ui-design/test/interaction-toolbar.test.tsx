@@ -113,7 +113,7 @@ describe("InteractionToolbar", () => {
 		expect(has(host, "interaction.openExternal.short")).toBe(true);
 	});
 
-	it("页面下拉用 Astravia Select，选中页面后通知切换", () => {
+	it("页面下拉用 Centfox Select，选中页面后通知切换", () => {
 		const picked: string[] = [];
 		const host = document.createElement("div");
 		document.body.appendChild(host);
