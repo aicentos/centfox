@@ -54,6 +54,7 @@ export function useMessageListScrollModel({
 			scrollToBottom: feed.scrollToBottom,
 			scrollToMessage: feed.scrollToItem,
 			showScrollToBottom: feed.showScrollToBottom && !activityPanelFocused,
+			toggleInPlace: feed.toggleInPlace,
 			virtuosoRef: feed.virtuosoRef,
 			restoreStateFrom: feed.restoreStateFrom,
 		}),
@@ -69,6 +70,7 @@ export function useMessageListScrollModel({
 			feed.scrollToItem,
 			feed.showScrollToBottom,
 			activityPanelFocused,
+			feed.toggleInPlace,
 			feed.virtuosoRef,
 		],
 	);
