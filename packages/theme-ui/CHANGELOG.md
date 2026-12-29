@@ -7,6 +7,7 @@ All notable changes to `@centfox-org/theme-ui` are documented in this file.
 - 桌宠大小滑块在外部值变化（如滚轮缩放）时清掉拖动草稿，滑块与真实值保持一致。
 - 侧边栏底部栏可以浮在列表上方，列表从玻璃按钮后面滚过：`DefaultSidebar` 新增可选的 `bottomBarOverlay`，`ProjectsPanelView` 与 `QuickScrollOverlay` 新增可选的 `bottomInset`。默认布局不变。
 - 侧边栏底部栏可以浮在列表上方，列表从玻璃按钮后面滚过：`DefaultSidebar` 新增可选的 `bottomBarOverlay`，`ProjectsPanelView` 与 `QuickScrollOverlay` 新增可选的 `bottomInset`。`ScrollFade` 也新增 `bottomInset`：内容在浮层后面保持很淡，浮层上的字不受干扰。默认布局不变。
+- `QuickScrollOverlay` 的「回到顶部」「去底部」由占一行高度的箭头条改为浮在列表两端的小按钮，鼠标移入列表时出现，不再推动列表；没有玻璃效果时带一圈细边。`ProjectsPanelView` 的列表顶部也会渐隐。属性不变。
 
 - 新增 `useMenuReorder`：让菜单里的一组项可以拖动或用 Alt+↑/↓ 排序，外观由调用方决定；`MenuDropLine` 一并导出。
 - 「App 引导」从通用设置移到关于页：`GeneralSettingsView` 移除 `onStartAppGuide`、`labels.startAppGuide`、`labels.startAppGuideAction` 与 `app` 分区，`AboutSettingsView` 新增必填的 `appGuideAction`。
