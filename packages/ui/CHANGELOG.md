@@ -7,6 +7,11 @@ All notable changes to `@centfox-org/ui` are documented in this file.
 ### Fixed
 
 - `Slider` 拖动改为 window 级指针监听并统一清理：指针移出滑块或捕获失败时拖动不再中断。
+### Added
+
+- `SessionTopPopoverContent` 新增可选的 `side`（默认 `bottom`），输入栏动作用它向上弹出同一款气泡。
+
+## [0.1.7] — 2026-12-28
 
 ### Added
 
