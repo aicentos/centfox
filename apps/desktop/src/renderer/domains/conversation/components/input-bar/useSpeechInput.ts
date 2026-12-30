@@ -1,6 +1,7 @@
 import type { SpeechInputErrorCode, SpeechInputStatus } from "@preload/api";
 import { isSpeechInputPlatform } from "@shared/lib/platform";
 import { showToast } from "@shared/store/toast-atoms";
+import { useStore } from "jotai";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { isSpeechInputBuildEnabled } from "@/shared/feature-flags";
@@ -25,6 +26,7 @@ const INITIAL_STATUS: SpeechInputStatus = {
 };
 
 export function useSpeechInput(enabled: boolean): SpeechInputModel {
+	const store = useStore();
 	const { t } = useTranslation("chat");
 	const buildEnabled = isSpeechInputBuildEnabled();
 	const [status, setStatus] = useState<SpeechInputStatus>(INITIAL_STATUS);
@@ -46,11 +48,11 @@ export function useSpeechInput(enabled: boolean): SpeechInputModel {
 		const unsubscribe = window.centfox.speechInput.onEvent((event) => {
 			if (!active) return;
 			if (event.type === "status") setStatus(event.status);
-			if (event.type === "partial") replaceSpeechText(event.text);
+			if (event.type === "partial") replaceSpeechText(event.text, store);
 			if (event.type === "final" && event.text) {
-				replaceSpeechText(event.text);
-				clearSpeechText();
-				focusInputEditor();
+				replaceSpeechText(event.text, store);
+				clearSpeechText(store);
+				focusInputEditor(store);
 			}
 			if (event.type === "error") {
 				setStatus((current) => ({ ...current, phase: "error", errorCode: event.code }));
@@ -64,9 +66,9 @@ export function useSpeechInput(enabled: boolean): SpeechInputModel {
 			unsubscribe();
 			void captureRef.current?.stop();
 			if (sessionIdRef.current) void window.centfox.speechInput.cancel(sessionIdRef.current);
-			clearSpeechText();
+			clearSpeechText(store);
 		};
-	}, [buildEnabled]);
+	}, [buildEnabled, store]);
 
 	const errorText = useCallback(
 		(code?: SpeechInputErrorCode): string => {
@@ -95,8 +97,8 @@ export function useSpeechInput(enabled: boolean): SpeechInputModel {
 		captureRef.current = null;
 		await capture?.stop();
 		if (sessionId) await window.centfox.speechInput.stop(sessionId);
-		clearSpeechText();
-	}, []);
+		clearSpeechText(store);
+	}, [store]);
 
 	const toggle = useCallback(async (): Promise<void> => {
 		if (!buildEnabled || !enabled || !isSpeechInputPlatform) return;

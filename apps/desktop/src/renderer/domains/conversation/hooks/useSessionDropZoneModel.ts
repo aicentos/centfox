@@ -5,7 +5,8 @@ import { isPluginPackageFile } from "@shared/lib/plugin-package-files";
 import { prepareLocalAttachments } from "@shared/lib/remote-attachments";
 import { isSubPath, pathBasename } from "@shared/lib/utils";
 import { activeSessionAtom, type MentionedFile, mentionedFilesAtom } from "@shared/store/atoms";
-import { useAtomValue } from "jotai";
+import type { SessionDropZoneViewProps } from "@centfox-org/theme-ui/chat";
+import { useAtomValue, useStore } from "jotai";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { insertFileTokens, insertImageToken } from "../components/input-bar/editor/inputEditorHandle";
@@ -23,6 +24,7 @@ import {
 export interface SessionDropZoneModel extends Omit<SessionDropZoneViewProps, "children"> {}
 
 export function useSessionDropZoneModel(cwdOverride?: string): SessionDropZoneModel {
+	const store = useStore();
 	const { t } = useTranslation("chat");
 	const activeSession = useAtomValue(activeSessionAtom);
 	const rootDirectory = cwdOverride ?? activeSession?.cwd ?? null;
@@ -90,11 +92,11 @@ export function useSessionDropZoneModel(cwdOverride?: string): SessionDropZoneMo
 			}
 			if (additions.length === 0) return;
 			// 文件 token 合并成一次编辑器更新：拖几十个文件时逐个插会卡住输入框。
-			insertFileTokens(fileTokens);
-			for (const path of imagePaths) insertImageToken(path);
+			insertFileTokens(fileTokens, store);
+			for (const path of imagePaths) insertImageToken(path, undefined, store);
 			recordInputFilesAdded("drop", additions);
 		},
-		[mentionedFiles],
+		[mentionedFiles, store],
 	);
 
 	const handleDrop = useCallback(
@@ -160,7 +162,7 @@ export function useSessionDropZoneModel(cwdOverride?: string): SessionDropZoneMo
 			if (imageFiles.length > 0) {
 				// 先落盘拿到路径，才能插入行内缩略图 token。
 				const paths = await persistImageFiles(imageFiles, activeSession?.runtimeId ?? null, "drop");
-				for (const path of paths) insertImageToken(path);
+				for (const path of paths) insertImageToken(path, undefined, store);
 			}
 			pushMentioned(
 				await prepareLocalAttachments(otherEntries, {
@@ -169,7 +171,7 @@ export function useSessionDropZoneModel(cwdOverride?: string): SessionDropZoneMo
 				}),
 			);
 		},
-		[activeSession?.runtimeId, enabled, pushMentioned, resetDrag, rootDirectory],
+		[activeSession?.runtimeId, enabled, pushMentioned, resetDrag, rootDirectory, store],
 	);
 
 	return {

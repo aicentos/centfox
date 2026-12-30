@@ -1,5 +1,10 @@
 import type { SkillInfo } from "@preload/api";
-import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useShortcutScope, type ShortcutBinding } from "@shared/shortcuts";
+import { activeSessionAtom, contextCompactionEligibilityAtom } from "@shared/store/atoms";
+import { getQueueForSession, messageQueueBySessionAtom } from "@shared/store/message-queue-atoms";
+import { showToast } from "@shared/store/toast-atoms";
+import { useAtomValue, useStore } from "jotai";
+import { type RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
 	ADD_PANEL_CATEGORY_ORDER,
@@ -71,6 +76,7 @@ export function useCommandPanelModel({
 	allowCompaction = true,
 	onOpenAbilityPlaza,
 }: CommandPanelModelInput): CommandPanelModel {
+	const store = useStore();
 	const { t } = useTranslation("chat");
 	const normalizedFilter = filter.startsWith("/") ? filter.slice(1) : filter;
 
@@ -260,6 +266,21 @@ export function useCommandPanelModel({
 				: (activeEntry?.key ?? null);
 
 	const labels = useMemo(() => buildCommandPanelLabels(t), [t]);
+	const selectCompaction = useCallback(() => {
+		if (!activeSession || queueingCompaction || queuedCompaction || contextRing?.isCompacting) return;
+		setQueueingCompaction(true);
+		removeInputTrigger(store);
+		onClose();
+		focusInputEditor(store);
+		void window.centfox.session.queueContextCompaction(activeSession.runtimeId).catch((error) => {
+			console.warn("[useCommandPanelModel] queue context compaction failed", error);
+			showToast({
+				variant: "error",
+				title: t("slashPanel.compaction.errorTitle"),
+				message: error instanceof Error ? error.message : t("slashPanel.compaction.errorMessage"),
+			});
+		}).finally(() => setQueueingCompaction(false));
+	}, [activeSession, contextRing?.isCompacting, onClose, queuedCompaction, queueingCompaction, t]);
 
 	const activateEntry = useCallback(
 		(entry: AddPanelEntry) => {
