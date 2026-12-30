@@ -38,6 +38,15 @@ export function useAssistantMessageModel({
 		() => new Set(toolCallSlots.filter((slot) => !slot.foldable).map((slot) => slot.toolName)),
 		[toolCallSlots],
 	);
+	const presentationToolCallIds = useMemo(
+		() => new Set(message.toolCallPresentations?.map((presentation) => presentation.toolCallId) ?? []),
+		[message.toolCallPresentations],
+	);
+	// 已批准的计划在列表里是独立卡片、不并入工具组；但不参与折叠分界（见 pinApprovedPlanBlocks）。
+	const standaloneToolCallIds = useMemo(
+		() => standaloneToolCallIdsOf(message.blocks, presentationToolCallIds),
+		[message.blocks, presentationToolCallIds],
+	);
 	// 已批准的计划在列表里是独立卡片、不并入工具组。
 	const standaloneToolCallIds = useMemo(() => standaloneToolCallIdsOf(message.blocks), [message.blocks]);
 	const isCurrentlyStreaming =

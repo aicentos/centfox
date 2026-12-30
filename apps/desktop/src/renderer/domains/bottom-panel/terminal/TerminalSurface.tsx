@@ -227,6 +227,10 @@ export function TerminalSurface(): JSX.Element {
 		let lastRows = 0;
 		let fitFrame: number | null = null;
 		const applyFit = (): void => {
+			if (isWindowResizing()) {
+				pendingFitAfterWindowResize = true;
+				return;
+			}
 			const size = fitIfMeasurable();
 			if (!size || !terminalId) return;
 			if (size.cols === lastCols && size.rows === lastRows) return;

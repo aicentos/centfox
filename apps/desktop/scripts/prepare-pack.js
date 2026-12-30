@@ -386,7 +386,11 @@ if (process.platform === "darwin") {
 }
 
 for (const { dep, dir } of externalDepInfos) {
-	stageDepTree(dep, dir, join(buildStageDir, "node_modules", dep));
+	const stagedDepDir = join(buildStageDir, "node_modules", dep);
+	stageDepTree(dep, dir, stagedDepDir);
+	if (dep === "koffi") {
+		pruneKoffiNativeBuilds(stagedDepDir, resolvePlatformTagsFromEnv());
+	}
 }
 
 // =============================================================================

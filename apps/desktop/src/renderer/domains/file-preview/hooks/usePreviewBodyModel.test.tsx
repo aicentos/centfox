@@ -39,6 +39,10 @@ describe("usePreviewBodyModel", () => {
 		setDeferredFilePreviewPluginsPending(false);
 	});
 
+	afterEach(() => {
+		setDeferredFilePreviewPluginsPending(false);
+	});
+
 	beforeEach(() => {
 		disposePreviewContentCache();
 		readFile = vi.fn();

@@ -180,6 +180,7 @@ export function withLineEndingOf(project: Buffer, content: Buffer): Buffer {
 	return Buffer.from(wanted === "crlf" ? lf.replaceAll("\n", "\r\n") : lf, "latin1");
 }
 
+/** Git's own test: a NUL byte in the first 8000 bytes. */
 /** A file an apply could not finish: left with conflict markers, or not mergeable line by line. */
 export interface PendingFile {
 	/** Absolute path in the project directory. */

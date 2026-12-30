@@ -1,6 +1,7 @@
 import { useBatchTasks } from "@domains/batch-tasks/hooks/useBatchTasks";
 import { newSessionTarget } from "@shared/app-shell/new-session-route";
 import { i18n } from "@shared/i18n";
+import { listBusySessionPaths } from "@shared/lib/session-busy-paths";
 import { pathBasename } from "@shared/lib/utils";
 import type { Project, SessionInfo } from "@shared/store/atoms";
 import {

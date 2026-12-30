@@ -6,6 +6,8 @@ import type {
 	DesktopElementSnapshotInput,
 	DesktopLaunchAppInput,
 	DesktopLaunchAppResult,
+	DesktopOverlayAnnotation,
+	DesktopOverlayInput,
 	DesktopPermissionKind,
 	DesktopPermissionRequestInput,
 	DesktopPermissionRequestResult,
@@ -27,6 +29,7 @@ export class DesktopControlService {
 	constructor(
 		private readonly engine: DesktopControlEngine,
 		private readonly logger: DesktopControlLogger,
+		private readonly presentGuideOverlay?: GuideOverlayPresenter,
 	) {}
 
 	private currentRevision(target: DesktopTarget): number {
@@ -94,6 +97,33 @@ export class DesktopControlService {
 
 	async launchApp(input: DesktopLaunchAppInput, signal?: AbortSignal): Promise<DesktopLaunchAppResult> {
 		return this.engine.launchApp(input, signal);
+	}
+
+	/** 在最前应用窗口上显示/清除引导与预演浮层；不改 revision，也不触发引擎动作。 */
+	async overlay(input: DesktopOverlayInput, signal?: AbortSignal): Promise<void> {
+		if (input.target !== "frontmost") {
+			throw new DesktopControlError("invalid_request", "引导浮层仅用于 frontmost 目标");
+		}
+		const hasContent = input.annotations.length > 0 || Boolean(input.answer?.trim());
+		if (!hasContent) {
+			await this.presentGuideOverlay?.({ bounds: null, annotations: [] });
+			return;
+		}
+		if (signal?.aborted) {
+			throw new DesktopControlError("engine_failed", "请求已取消");
+		}
+		let bounds: DesktopWindowBounds | null = null;
+		try {
+			bounds = (await this.engine.frontmostWindowBounds?.(signal)) ?? null;
+		} catch {
+			bounds = null;
+		}
+		if (!bounds) return;
+		await this.presentGuideOverlay?.({
+			bounds,
+			annotations: input.annotations,
+			...(input.answer ? { answer: input.answer } : {}),
+		});
 	}
 
 	async permissionStatus(signal?: AbortSignal): Promise<DesktopPermissionStatus> {

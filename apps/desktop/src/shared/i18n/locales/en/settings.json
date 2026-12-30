@@ -422,6 +422,23 @@
 		"commandDisabledMessage": "\"{{plugin}}\" tried to run {{file}}, but you turned it off in the plugin settings.",
 		"openSettings": "Open Settings"
 	},
+=======
+	"pluginAi": {
+		"notConfigured": "No model is available yet. Add one first.",
+		"defaultUnavailable": "The model {{model}} is no longer available. Choose another one.",
+		"requestedUnavailable": "The selected model {{model}} is no longer available. Choose another one in the plugin.",
+		"credentialsMissing": "{{provider}} has no usable credentials. Enter an API key or sign in again.",
+		"addModel": "Add a model",
+		"changeModel": "Change model",
+		"fillCredentials": "Open settings"
+	},
+	"pluginNotify": {
+		"copyStack": "Copy stack trace",
+		"stackCopied": "Stack trace copied to the clipboard",
+		"stackCopyFailed": "Copy failed — copy it manually from the console",
+		"view": "View"
+	},
+>>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 	"extensions": {
 		"title": "More options",
 		"description": "Pages contributed by installed plugins. Each plugin's own settings live inside its page.",
@@ -1397,6 +1414,7 @@
 	"tabAppshot": "App Snapshot",
 	"tabFarsight": "Farsight",
 	"farsight": {
+		"description": "Voice and screen companion: local speech recognition, vision planning, and cross-app control.",
 		"permission": {
 			"granted": "Granted",
 			"required": "Required",
@@ -1407,7 +1425,8 @@
 			"accessibility": "Accessibility",
 			"accessibilityHint": "Cross-app clicks and typing",
 			"screen": "Screen Recording",
-			"screenHint": "Cross-app screen reading"
+			"screenHint": "Cross-app screen reading",
+			"notRequired": "No extra permission needed on this platform"
 		},
 		"brain": {
 			"model": "Default vision model",
@@ -1425,6 +1444,9 @@
 			"sttLocal": "Local refine SenseVoice",
 			"sttDuplex": "Full duplex AmphionLive",
 			"screenControl": "Control screen",
+			"controlTarget": "Control target",
+			"controlTargetOwn": "Centfox window",
+			"controlTargetFrontmost": "Frontmost app (cross-app)",
 			"duplex": "Full duplex interaction",
 			"tts": "Speak replies",
 			"capsule": "Floating capsule shape",
@@ -1435,6 +1457,18 @@
 		},
 		"models": {
 			"download": "Download",
+			"pause": "Pause",
+			"resume": "Resume",
+			"retry": "Retry",
+			"cancel": "Cancel",
+			"reveal": "Show in folder",
+			"remove": "Delete",
+			"mirror": "Download mirror",
+			"mirrorHint": "Where model weights are downloaded from; Auto benchmarks both first",
+			"mirrorAuto": "Auto",
+			"mirrorCn": "China mirror",
+			"mirrorDirect": "Direct HuggingFace",
+			"managedOnly": "Installed via managed service",
 			"running": "Running",
 			"role": {
 				"streaming": "Real-time bilingual streaming recognition (bundled)",
@@ -1505,6 +1539,7 @@
 	"ornamentHint": "The ornament slot above the composer on the new session page. Right-click the ornament there to switch it.",
 	"ornamentNoneTitle": "None",
 	"ornamentNoneHint": "Leave the spot empty for a cleaner page.",
+<<<<<<< HEAD
 	"ornamentViviTitle": "Classic fox",
 	"ornamentViviHint": "Centfox's stoat Vivi, lying on top of the composer with its paws and tail hanging over the edge.",
 	"ornamentMarioTitle": "Mario",

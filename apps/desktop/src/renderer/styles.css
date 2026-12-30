@@ -826,26 +826,6 @@ textarea:disabled,
 	visibility: hidden;
 }
 
-:root[data-platform="mac"][data-resizing] [data-chat-doodle] {
-	will-change: transform;
-}
-
-/* 拖拽 OS 窗口外框缩放期间（window-resize.ts 在 <html> 上挂 data-window-resizing），
-   窗口尺寸每帧连续变化。临时停掉 CSS 过渡、大面积 mask-image 光栅化与嵌套 backdrop-filter，
-   把主线程和 GPU 合成开销压到最低，避免渲染落后于窗口边界并露出底层毛玻璃；停手后立即恢复。
-   例外是 macOS 的侧边栏列表与玻璃按钮：列表从底部按钮后面滚过，拖窗口时一关渐隐和模糊，文字就会突然变亮、
-   在按钮背后滑动，看起来像按钮在抖。这一窄条面积小，保留的开销可以接受。 */
-:root[data-window-resizing],
-:root[data-window-resizing] *,
-:root[data-window-resizing] *::before,
-:root[data-window-resizing] *::after {
-	transition: none !important;
-}
-
-:root[data-window-resizing] .message-feed-fade,
-:root[data-window-resizing] [data-chat-column-scrim],
-:root[data-window-resizing] [data-scroll-fade]:not([data-sidebar-selection-scroll]),
-:root[data-window-resizing]:not([data-platform="mac"]) [data-scroll-fade] {
 	mask-image: none !important;
 	-webkit-mask-image: none !important;
 }
@@ -1090,6 +1070,26 @@ textarea:disabled,
    与覆盖整行的顶栏遮罩使用同一组色标，观感不变。消息列在沉浸式顶栏下被负 margin
    上提到窗口顶端，所以这里从 top:0 起算即可与顶栏对齐。 */
 :root:not([data-platform="mac"]) [data-header-overlay="true"] :has(> [data-feed-fade])::before {
+	content: "";
+	position: absolute;
+	inset: 0 0 auto 0;
+	z-index: 20;
+	height: calc(2.5rem + 48px);
+	pointer-events: none;
+	background: linear-gradient(
+		to bottom,
+		var(--background) 0,
+		var(--background) 42px,
+		color-mix(in srgb, var(--background) 85%, transparent) 54px,
+		color-mix(in srgb, var(--background) 50%, transparent) 70px,
+		transparent 100%
+	);
+}
+
+/* macOS 平时靠消息流渐隐处理顶栏；拖动面板或窗口期间渐隐临时关掉，换成同一条实心底，
+   滚上来的消息不会与标题、按钮叠在一起，松手后恢复渐隐。 */
+:root[data-platform="mac"][data-resizing] [data-header-overlay="true"] :has(> [data-feed-fade])::before,
+:root[data-platform="mac"][data-window-resizing] [data-header-overlay="true"] :has(> [data-feed-fade])::before {
 	content: "";
 	position: absolute;
 	inset: 0 0 auto 0;

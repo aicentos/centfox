@@ -65,6 +65,7 @@ export function ResizePage() {
 }
 
 export const mount = (options: { swarm: boolean }): Promise<void> => mountBase(options, ResizePage);
+export { pushView } from "./swarm-render.bench.tsx";
 
 /** 开始记帧间隔；返回的函数停止并汇总。 */
 let gaps: number[] = [];

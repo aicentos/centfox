@@ -24,6 +24,15 @@ describe("shareStructure", () => {
 		expect(shared.phase).toBe(previous.phase);
 	});
 
+	it("takes opaque values from the new data without deep-comparing them", () => {
+		const previous = { name: "x", snapshot: { files: { "a.txt": "1" } } };
+		const next = { name: "x", snapshot: { files: { "a.txt": "1" } } };
+		const shared = shareStructure(previous, next, new Set(["snapshot"]));
+		expect(shared).not.toBe(previous);
+		expect(shared.snapshot).toBe(next.snapshot);
+		expect(shared.name).toBe("x");
+	});
+
 	it("notices added, removed and undefined fields and shorter lists", () => {
 		expect(shareStructure<object>({ a: 1 }, { a: 1, b: undefined })).toEqual({ a: 1, b: undefined });
 		expect(Object.keys(shareStructure<object>({ a: 1, b: undefined }, { a: 1, c: undefined }))).toEqual(["a", "c"]);

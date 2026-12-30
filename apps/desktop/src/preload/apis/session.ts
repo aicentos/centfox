@@ -245,6 +245,7 @@ export function createSessionApi(ipc: IpcRenderer): Pick<DesktopApi, "session"> 
 			onSwarmWorkingChanged: (handler) => onIpcEvent(ipc, CHANNELS.SWARM_WORKING_CHANGED, handler),
 			listRunningCwds: () => ipc.invoke(CHANNELS.LIST_RUNNING_CWDS),
 			onRunningChanged: (handler) => onIpcEvent(ipc, CHANNELS.RUNNING_CHANGED, handler),
+			onSwarmWorkingChanged: (handler) => onIpcEvent(ipc, CHANNELS.SWARM_WORKING_CHANGED, handler),
 			clearDefaultConversation: (scope) => ipc.invoke(CHANNELS.CLEAR_DEFAULT_CONVERSATION, scope),
 			clearDefaultArtifacts: (scope) => ipc.invoke(CHANNELS.CLEAR_DEFAULT_ARTIFACTS, scope),
 			openViewer: (path) => ipc.invoke(CHANNELS.VIEWER_OPEN, path),

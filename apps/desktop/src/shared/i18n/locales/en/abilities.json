@@ -339,6 +339,40 @@
 		"contributedSkills": "Skills",
 		"expandList": "Show {{count}} more",
 		"collapseList": "Show less",
+=======
+		"connections": {
+			"title": "Connected accounts",
+			"connected": "Connected",
+			"needsReauth": "Sign in again",
+			"disconnect": "Disconnect",
+			"disconnectLabel": "Disconnect {{name}}",
+			"disconnectFailed": "Could not disconnect. Try again."
+		},
+		"schedules": {
+			"title": "Background tasks",
+			"hint": "They run only while Centfox is running, even with the window closed. Nothing runs after you quit.",
+			"running": "Running",
+			"off": "Off",
+			"next": "Next {{time}}",
+			"last": {
+				"success": "Finished {{time}}",
+				"failed": "Failed {{time}}",
+				"cancelled": "Cancelled {{time}}",
+				"interrupted": "Did not finish {{time}}"
+			},
+			"toggle": "Run {{name}} automatically",
+			"updateFailed": "Could not save the setting. Try again."
+		},
+		"fileGrants": {
+			"title": "Folders and files you granted",
+			"read": "Read only",
+			"write": "Read and write",
+			"unavailable": "Not found right now",
+			"revoke": "Revoke",
+			"revokeLabel": "Revoke access to {{name}}",
+			"revokeFailed": "Could not revoke access. Try again."
+		},
+>>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 		"package": {
 			"title": "Install plugin",
 			"hint": "Review the permissions and commands to grant. Nothing is installed until you confirm.",
@@ -350,6 +384,7 @@
 			"reading": "Reading plugin package",
 			"readingHint": "The permissions it needs will be listed next.",
 			"failedTitle": "This plugin can't be installed",
+<<<<<<< HEAD
 			"failedHint": "The file may be damaged, or it isn't a valid Centfox plugin package.",
 			"blockedSystem": "It uses the same identifier as a plugin built into Centfox, and built-in plugins can't be replaced.",
 			"blockedApi": "It needs a plugin API version this Centfox doesn't support. Update Centfox, or ask the author for a compatible version.",
@@ -577,6 +612,13 @@
 			"browserProfilePersist": "Keeps an isolated browser profile and its sign-in state for later sessions owned by this plugin.",
 			"browserAttach": "Connects to an already open browser and may access its tabs and sign-in state.",
 			"browserRuntimeManage": "Installs or repairs the host-managed browser automation runtime.",
+=======
+			"desktopControlObserve": "Reads the interactive element tree and screenshots of Centfox's own window.",
+			"desktopControlInteract": "Clicks, types, presses keys, scrolls, and drags inside Centfox's own window.",
+			"desktopControlFrontmost": "Reads and operates the frontmost app and queries or requests Accessibility and Screen Recording permission.",
+			"speechInput": "Uses the host microphone for streaming speech recognition and receives its transcripts.",
+			"downloadsManage": "Downloads files through the host download manager, manages download tasks, and reveals them in their folder.",
+>>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 			"agentSystemPromptRead": "Reads the system prompt that defines the Agent's baseline behavior.",
 			"agentSystemPromptWrite": "Adds or changes plugin-managed content in the Agent system prompt.",
 			"agentSystemPromptFullControl": "Replaces or reorganizes the full system prompt and can substantially change Agent behavior.",
@@ -614,6 +656,7 @@
 			"uiSlotNewSessionContext": "Lets the plugin show a block beneath the new-session input, only when you mention one of its abilities.",
 			"uiSlotHeaderAction": "Lets the plugin place custom buttons on the conversation page header, to the left of the built-in button group (for example “Open in external app”).",
 			"uiSlotComposerAction": "Lets the plugin place icon buttons to the left of the model picker in the input box. Buttons that don't fit go into the tray at the right end.",
+<<<<<<< HEAD
 			"conversationDraftRead": "Lets the plugin read what you have typed but not yet sent. Provided only while that plugin's context block is on screen, or when you click its button in the input box.",
 			"conversationDraftWrite": "Lets the plugin rewrite what you have typed but not yet sent, for example replacing it with an improved version. Sending is still up to you.",
 			"conversationEmbed": "Lets the plugin show your conversation and input box inside its own interface. The plugin can see what is shown there; sending is still up to you."
@@ -651,6 +694,13 @@
 		"browserProfilePersist": "Keep browser sign-in profiles",
 		"browserAttach": "Connect to an open browser",
 		"browserRuntimeManage": "Manage the browser runtime",
+=======
+		"desktopControlObserve": "Observe desktop windows",
+		"desktopControlInteract": "Interact with desktop windows",
+		"desktopControlFrontmost": "Control the frontmost app",
+		"speechInput": "Use streaming speech input",
+		"downloadsManage": "Manage host downloads",
+>>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 		"agentSystemPromptRead": "Read agent system prompt",
 		"agentSystemPromptWrite": "Modify agent system prompt",
 		"agentSystemPromptFullControl": "Full control of agent system prompt",
@@ -688,6 +738,7 @@
 		"uiSlotNewSessionContext": "New Session Context Slot",
 		"uiSlotHeaderAction": "Conversation header action",
 		"uiSlotComposerAction": "Input box button",
+<<<<<<< HEAD
 		"conversationDraftRead": "Read input draft",
 		"conversationDraftWrite": "Rewrite input draft",
 		"conversationEmbed": "Show conversations in the plugin"

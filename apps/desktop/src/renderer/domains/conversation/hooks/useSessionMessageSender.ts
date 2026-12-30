@@ -676,6 +676,9 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 					// prompt IPC 直到整轮结束才返回；admission（远程项目的资源刷新等）期间
 					// 先点亮忙碌态，界面上能看到「正在回复」与停止按钮而不是像卡死。
 					setActiveSessionStreaming(true);
+				} else {
+					// prompt IPC 直到整轮结束才返回；admission 期间先点亮忙碌态，界面才会显示正在回复与停止按钮。
+					setActiveSessionStreaming(true);
 				}
 				perfSendMark("await-plugin-host", interactionId);
 				// 只等首次激活：热重载期间旧工具注册仍有效（last-known-good），

@@ -214,7 +214,7 @@ function ToolSpecificContent({
 	}
 	return projection.hasResult ? (
 		<pre className="max-h-[300px] overflow-auto whitespace-pre-wrap break-words text-[11px] leading-[1.5] text-muted-foreground/60">
-			{block.result}
+			<AnsiText text={block.result ?? ""} />
 		</pre>
 	) : null;
 }
@@ -222,7 +222,7 @@ function ToolSpecificContent({
 function ToolErrorResult({ block }: { block: ToolCallBlock }) {
 	return block.isError && block.result ? (
 		<pre className="mt-2 max-h-[300px] overflow-auto whitespace-pre-wrap break-words text-[11px] leading-[1.5] text-destructive/70">
-			{block.result}
+			<AnsiText text={block.result} />
 		</pre>
 	) : null;
 }

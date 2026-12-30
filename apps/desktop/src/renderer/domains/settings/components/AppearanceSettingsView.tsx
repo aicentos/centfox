@@ -367,7 +367,7 @@ function UiZoomPopover({ model }: { model: AppearanceSettingsModel }): JSX.Eleme
 	);
 }
 
-/** 设置项右侧的下拉式触发器：显示当前选项名，点开 popover 里是方格预览网格；选中后自动收起。 */
+/** 设置项右侧的下拉式触发器
 /**
  * 超椭圆（n=5）轮廓：图标本身是满铺方图，用 clip-path 裁成与系统应用图标同一形状的圆角方块。
  *

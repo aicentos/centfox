@@ -349,6 +349,47 @@ export function createWindow(): BrowserWindow {
 	return mainWindow;
 }
 
+function resumeCrashedRendererIfPending(win: BrowserWindow): boolean {
+	if (!pendingCrashReloads.delete(win)) return false;
+	if (win.isDestroyed() || win.webContents.isDestroyed()) return false;
+	getAppLogger("window").info("reloading renderer that crashed while hidden");
+	void loadMainWindow(win);
+	return true;
+}
+
+/**
+ * mac 窗口背景是透明毛玻璃，加载期间会露出一块空玻璃，所以首帧画好前保持全透明。
+ * 不能改成先不显示：隐藏窗口不出帧，首帧永远等不到。
+ */
+function concealUntilBootPainted(win: BrowserWindow): void {
+	win.setOpacity(0);
+	void rendererBootPaintGate.wait(RESUME_PAINT_TIMEOUT_MS).then(() => {
+		if (!win.isDestroyed()) win.setOpacity(1);
+	});
+}
+
+function resumeSuspendedRenderer(win: BrowserWindow, keepHidden: boolean): boolean {
+	const suspension = rendererSuspensions.get(win);
+	if (!suspension?.takeSuspension()) return false;
+	resetRendererSuspensionBlocked();
+	getAppLogger("window").info(
+		keepHidden ? "waking suspended renderer for background work" : "resuming suspended renderer",
+	);
+	if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
+		rendererBootPaintGate.reset();
+		if (!keepHidden && isMac) concealUntilBootPainted(win);
+		void loadMainWindow(win);
+	}
+	if (keepHidden) suspension.onHidden();
+	return true;
+}
+
+/** 后台工作开始时唤醒仍隐藏的已回收 renderer，恢复插件工具与主进程事件的接收能力。 */
+export function wakeSuspendedMainWindowRenderer(): boolean {
+	if (!mainWindow || mainWindow.isDestroyed()) return false;
+	return resumeSuspendedRenderer(mainWindow, true);
+}
+
 export async function loadMainWindow(win: BrowserWindow): Promise<void> {
 	if (win.isDestroyed()) return;
 	const windowLog = getAppLogger("window");

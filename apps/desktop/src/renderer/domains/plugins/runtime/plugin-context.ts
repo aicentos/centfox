@@ -15,6 +15,7 @@ import {
 	createCommandApi,
 	createConversationApi,
 	createDesktopControlApi,
+	createDownloadsApi,
 	createFsApi,
 	createGatewayApi,
 	createI18nApi,
@@ -22,6 +23,7 @@ import {
 	createMediaApi,
 	createOcrApi,
 	createShellApi,
+	createSpeechApi,
 	createStorageApi,
 } from "./plugin-host-apis";
 import type { PluginLocalContributions } from "./plugin-local-contributions";
@@ -43,6 +45,7 @@ export interface CreatePluginContextOptions {
 	pendingRuntimeRegistrations: Promise<void>[];
 	activationId: string;
 	capabilitySessionId: string;
+	isActivating?: () => boolean;
 }
 
 export function createPluginContext({
@@ -54,6 +57,7 @@ export function createPluginContext({
 	pendingRuntimeRegistrations,
 	activationId,
 	capabilitySessionId,
+	isActivating,
 }: CreatePluginContextOptions): PluginContext {
 	const { toolCallSlots } = contributions;
 	/**
@@ -77,6 +81,7 @@ export function createPluginContext({
 		disposers,
 		agentContributions,
 		capabilitySessionId,
+		isActivating,
 	});
 	const permissions = createPermissionApi(plugin);
 	return {
@@ -100,6 +105,11 @@ export function createPluginContext({
 		schedule: createPluginScheduleApi(plugin, capabilitySessionId, disposers, pendingRuntimeRegistrations),
 		conversation,
 		fs,
+		projects: createPluginProjectsApi(plugin, disposers),
+		spaces: createPluginSpacesApi(plugin, disposers),
+		abilities: createPluginAbilitiesApi(plugin),
+		connections: createPluginConnectionsApi(plugin, capabilitySessionId, disposers),
+		schedule: createPluginScheduleApi(plugin, capabilitySessionId, disposers, pendingRuntimeRegistrations),
 		command: createCommandApi(plugin, capabilitySessionId, disposers),
 		shell: createShellApi(plugin, capabilitySessionId),
 		cliProviders: createPluginCliProviderApi(plugin, disposers),
@@ -112,6 +122,8 @@ export function createPluginContext({
 		capture: createCaptureApi(plugin, disposers),
 		browser: createBrowserApi(plugin, capabilitySessionId),
 		desktopControl: createDesktopControlApi(plugin, capabilitySessionId),
+		speech: createSpeechApi(plugin),
+		downloads: createDownloadsApi(plugin),
 		agent: agentContributions.api,
 		appActions: createPluginAppActionsApi({
 			plugin,

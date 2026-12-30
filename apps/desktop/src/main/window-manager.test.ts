@@ -105,6 +105,93 @@ describe("hidden main window renderer", () => {
 
 		manager.showMainWindow();
 
+		expect(win.webContents.forcefullyCrashRenderer).not.toHaveBeenCalled();
+		expect(win.loads).toBe(0);
+		expect(win.opacity).toBe(1);
+	});
+
+	it("stays transparent after a real suspension until the boot frame is painted", async () => {
+		const { manager, win } = await openWindow();
+		win.hide();
+		vi.advanceTimersByTime(manager.RENDERER_SUSPEND_DELAY_MS);
+		expect(win.webContents.forcefullyCrashRenderer).toHaveBeenCalledOnce();
+
+		manager.showMainWindow();
+		expect(win.loads).toBe(1);
+		expect(win.visible).toBe(true);
+		expect(win.opacity).toBe(0);
+
+		manager.markMainWindowBootPainted();
+		await vi.advanceTimersByTimeAsync(0);
+		expect(win.opacity).toBe(1);
+	});
+
+	it("reloads when the system shows the window and reveals it even if painting never finishes", async () => {
+		const { manager, win } = await openWindow();
+		win.hide();
+		vi.advanceTimersByTime(manager.RENDERER_SUSPEND_DELAY_MS);
+
+		win.show(); // ⌘Tab：不经过 showMainWindow
+		expect(win.loads).toBe(1);
+		expect(win.opacity).toBe(0);
+
+		await vi.advanceTimersByTimeAsync(2_000);
+		expect(win.opacity).toBe(1);
+	});
+
+	it("wakes for background work without revealing the window", async () => {
+		const { manager, win } = await openWindow();
+		win.hide();
+		vi.advanceTimersByTime(manager.RENDERER_SUSPEND_DELAY_MS);
+
+		expect(manager.wakeSuspendedMainWindowRenderer()).toBe(true);
+
+		expect(win.loads).toBe(1);
+		expect(win.visible).toBe(false);
+		expect(win.opacity).toBe(1);
+	});
+
+	it("suspends a minimized window after the delay, notifies listener, and reloads on restore", async () => {
+		const { manager, win } = await openWindow();
+		let suspendedNotifications = 0;
+		manager.setRendererSuspendedListener(() => {
+			suspendedNotifications += 1;
+		});
+
+		win.minimize();
+		vi.advanceTimersByTime(manager.RENDERER_SUSPEND_DELAY_MS);
+		expect(win.webContents.forcefullyCrashRenderer).toHaveBeenCalledOnce();
+		expect(suspendedNotifications).toBe(1);
+
+		win.restore();
+		expect(win.loads).toBe(1);
+		expect(win.opacity).toBe(0);
+
+		manager.markMainWindowBootPainted();
+		await vi.advanceTimersByTimeAsync(0);
+		expect(win.opacity).toBe(1);
+	});
+
+	it("defers crash reload while minimized until the window is restored", async () => {
+		const { win } = await openWindow();
+		win.minimize();
+
+		win.webContents.emit("render-process-gone", {}, { reason: "crashed", exitCode: 11 });
+		expect(win.loads).toBe(0);
+
+		win.restore();
+		expect(win.loads).toBe(1);
+	});
+});
+
+describe("hidden main window renderer", () => {
+	it("keeps the page when the window was only covered by another window", async () => {
+		const { manager, win } = await openWindow();
+		win.emit("hide"); // macOS 遮挡：发 hide，但 isVisible() 仍为 true
+		vi.advanceTimersByTime(manager.RENDERER_SUSPEND_DELAY_MS * 2);
+
+		manager.showMainWindow();
+
 		expect(win.webContents.rendererAlive).toBe(true);
 		expect(win.loads).toBe(0);
 		expect(win.opacity).toBe(1);
@@ -223,6 +310,21 @@ describe("unexpected renderer crash recovery", () => {
 		vi.advanceTimersByTime(manager.RENDERER_CRASH_WINDOW_MS + 1);
 		win.webContents.emit("render-process-gone", {}, { reason: "crashed", exitCode: 11 });
 		expect(win.loads).toBe(manager.RENDERER_CRASH_MAX_RELOADS + 1);
+	});
+});
+
+describe("renderer console diagnostic filtering", () => {
+	it("suppresses Chromium ResizeObserver delivery warnings even when sourceId carries the page URL", async () => {
+		const { win } = await openWindow();
+
+		win.webContents.emit("console-message", {
+			level: "error",
+			message: "ResizeObserver loop completed with undelivered notifications.",
+			lineNumber: 0,
+			sourceId: "http://127.0.0.1:3020/#/",
+		});
+
+		expect(rendererConsoleErrors).toEqual([]);
 	});
 });
 

@@ -103,6 +103,52 @@ describe("插件系统通知", () => {
 	});
 });
 
+describe("插件系统通知", () => {
+	const plugin = { id: "demo", name: "Demo", activeVersion: "1.0.0" } as unknown as InstalledPlugin;
+	const withPermissions = (permissions: InstalledPlugin["permissions"]): InstalledPlugin => ({
+		...plugin,
+		permissions,
+		grantedPermissions: permissions,
+	});
+	/** 系统通知中心是外部边界：记下发出去的内容。 */
+	let delivered: unknown[];
+
+	beforeEach(() => {
+		delivered = [];
+		const showSystemNotification = async (sessionId: string, notification: object) => {
+			delivered.push({ sessionId, ...notification });
+		};
+		Object.assign(window, { centfox: { pluginHost: { showSystemNotification } } });
+	});
+
+	it("同时显示应用内提示，并带上要打开的视图；更新进度不会再发一条", () => {
+		const openView = { viewId: "main", params: { site: "acme" } };
+		const handle = createPluginNotify(
+			withPermissions(["notifications.system"]),
+			"s",
+		)({
+			message: "掉出索引",
+			system: true,
+			openView,
+		});
+
+		expect(toasts()).toMatchObject([{ message: "掉出索引", action: { label: "查看" } }]);
+		expect(delivered).toEqual([{ sessionId: "s", title: "Demo", message: "掉出索引", openView }]);
+
+		handle.update({ message: "正在复查" });
+		expect(delivered).toHaveLength(1);
+		handle.update({ message: "已恢复", system: true });
+		expect(delivered).toMatchObject([{ message: "掉出索引" }, { message: "已恢复" }]);
+	});
+
+	it("没有权限时拒绝，不留下半截提示", () => {
+		expect(() => createPluginNotify(withPermissions([]), "s")({ message: "x", system: true })).toThrow(
+			"notifications.system",
+		);
+		expect(toasts()).toEqual([]);
+	});
+});
+
 describe("插件遇到模型配置问题", () => {
 	const settings = (section: string) => ({ to: "/settings/$tab", params: { tab: "models" }, search: { section } });
 

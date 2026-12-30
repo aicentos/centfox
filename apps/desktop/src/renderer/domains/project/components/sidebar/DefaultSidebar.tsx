@@ -23,6 +23,7 @@ export function DefaultSidebar({ classNames, model, onOpenSession }: DefaultSide
 	const projectsReady = useDeferredSidebarProjects();
 	return (
 		<ThemeDefaultSidebar
+			bottomBarOverlay={SIDEBAR_BOTTOM_BAR_OVERLAY}
 			classNames={classNames}
 			model={model}
 			navCustomizeLabels={{

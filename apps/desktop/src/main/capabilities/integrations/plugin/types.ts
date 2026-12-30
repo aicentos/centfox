@@ -32,6 +32,8 @@ export interface PluginCapabilityAdapterOptions {
 	/** 用户在系统选择框里授给这个插件的位置；省略表示宿主没有这项能力。 */
 	readonly resolveFileGrantRoots?: (pluginId: string, access: "read" | "write") => readonly string[];
 	readonly resolveBrowserAllowedHosts?: (pluginId: string) => readonly string[];
+	/** 用户在系统选择框里授给这个插件的位置；省略表示宿主没有这项能力。 */
+	readonly resolveFileGrantRoots?: (pluginId: string, access: "read" | "write") => readonly string[];
 	readonly onSessionClosed?: (pluginId: string) => void;
 	readonly onSessionLifecycle?: (event: PluginCapabilitySessionLifecycleEvent) => void;
 	readonly onBrowserSessionsReleased?: (pluginId: string, browserSessionIds: readonly string[]) => void;

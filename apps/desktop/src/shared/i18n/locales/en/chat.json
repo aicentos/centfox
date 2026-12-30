@@ -30,7 +30,8 @@
 		"temp_root_not_isolated": "sandbox temporary folder is not usable",
 		"write_root_not_enforced": "sandbox did not block writes outside allowed folders",
 		"deny_write_not_enforced": "sandbox did not block a forbidden write",
-		"unknown_error": "unknown sandbox error"
+		"unknown_error": "unknown sandbox error",
+		"binary_not_found_linux": "sandbox component was not found; bubblewrap is required"
 	},
 	"annotations": {
 		"title": "Q&A notes",
@@ -465,7 +466,15 @@
 		"backgroundKilled": "Background task {{id}} was stopped",
 		"backgroundFailed": "Background task {{id}} failed",
 		"copyCommand": "Copy command",
-		"metaDescription": "Local metadata, UI only, not sent to the model"
+		"metaDescription": "Local metadata, UI only, not sent to the model",
+		"executing": "Running…",
+		"executed": "Ran command",
+		"failed": "Command failed",
+		"cancelled": "Cancelled",
+		"backgroundRunning": "Background task {{id}} is running…",
+		"backgroundCompleted": "Background task {{id}} completed",
+		"backgroundKilled": "Background task {{id}} was stopped",
+		"backgroundFailed": "Background task {{id}} failed"
 	},
 	"bottomPanel": {
 		"tablist": "Bottom panel tabs",
@@ -671,7 +680,8 @@
 		},
 		"copyDiff": "Copy diff",
 		"newTextEmpty": "Empty replacement text",
-		"oldTextEmpty": "Empty match text"
+		"oldTextEmpty": "Empty match text",
+		"copyDiff": "Copy diff"
 	},
 	"executionModeSelector": {
 		"fullAccess": {
@@ -713,7 +723,8 @@
 		"processedLabel": "Model input",
 		"showInFolderButton": "Show original in file manager",
 		"showInFinderButton": "Show original in Finder",
-		"showInExplorerButton": "Show original in Explorer"
+		"showInExplorerButton": "Show original in Explorer",
+		"loadError": "Could not load this image"
 	},
 	"inputActionBar": {
 		"chip": {
@@ -865,7 +876,8 @@
 				"shortcuts": "Shortcut setup assist",
 				"agent": "Agent setup assist",
 				"unknown": "Settings setup assist"
-			}
+			},
+			"seeNotes": "See my notes"
 		},
 		"assistantFoldTip": {
 			"collapseLabel": "Collapse",
@@ -1869,5 +1881,29 @@
 		"movedToProject": "Session moved back to the project directory",
 		"applied": "Applied {{count}} files",
 		"leftToMerge": "{{count}} files were changed on both sides and are left to merge in the project directory; this session can merge them."
+	},
+	"previewConsent": {
+		"title": "This file is not in any of your projects",
+		"description": "Allow access to preview it and other files in the same folder.",
+		"allow": "Allow preview…",
+		"error": "This file could not be found. It may have been moved or deleted."
+	},
+	"messageNotes": {
+		"toolbar": "Selected text actions",
+		"addTitle": "Add note",
+		"editTitle": "Edit note",
+		"comment": "Note",
+		"placeholder": "Write a note (optional)",
+		"add": "Add",
+		"save": "Save",
+		"send": "Send now",
+		"close": "Close note",
+		"edit": "Edit note",
+		"remove": "Delete note",
+		"clear": "Clear all notes",
+		"count_one": "{{count}} note",
+		"count_other": "{{count}} notes",
+		"locate": "Go to passage",
+		"marker": "Note {{number}}"
 	}
 }

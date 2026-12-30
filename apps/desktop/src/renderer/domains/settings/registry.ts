@@ -200,6 +200,14 @@ export const SETTINGS_TABS: readonly SettingsTabRegistration[] = [
 		macOnly: true,
 	},
 	{
+		key: "swarm",
+		label: "蜂巢模式",
+		labelKey: "tabSwarm",
+		icon: "icon-[mdi--bee]",
+		iconBackgroundClass: "bg-settings-icon-7",
+		group: "agent",
+	},
+	{
 		key: "experimental",
 		label: "实验性功能",
 		labelKey: "tabExperimental",

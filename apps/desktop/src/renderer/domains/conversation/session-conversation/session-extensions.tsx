@@ -177,7 +177,7 @@ export function SessionWaitingFooter() {
 		tail?.kind === "agent" && tail.blocks.some((block) => block.type === "compaction" && block.status === "running");
 	return (
 		<MessageListFooter
-			isCompacting={isCompacting && !compactingInReply}
+			isCompacting={isCompacting}
 			waiting={isStreaming && items.at(-1)?.kind !== "agent"}
 			sessionId={feed.key ?? undefined}
 			swarmRuntimeId={feed.capabilities.subagentRuntimeId}

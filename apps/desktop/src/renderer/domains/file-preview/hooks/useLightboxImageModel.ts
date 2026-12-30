@@ -3,6 +3,7 @@ import { getExtension } from "@centfox-org/theme-ui/file-preview/types";
 import { previewConsentRevisionAtom } from "@shared/store/atoms";
 import { useAtomValue } from "jotai";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 const MIME_MAP: Record<string, string> = {
 	png: "image/png",
@@ -50,11 +51,12 @@ export function useImageSrc(item: FilePreviewItem): { src: string; error: boolea
 
 export function useLightboxImageModel(item: FilePreviewItem, onClose: () => void): LightboxImageViewProps {
 	const { src, error } = useImageSrc(item);
+	const { t } = useTranslation("chat");
 	return {
 		src,
 		error,
 		alt: item.name,
-		errorLabel: "无法加载此图片",
+		errorLabel: t("imagePreview.loadError"),
 		onClose,
 	};
 }

@@ -244,6 +244,18 @@ interface LayerSize {
 	readonly height: number;
 }
 
+=======
+const RESIZING_ATTRIBUTE = "data-resizing";
+
+/** 拖拽侧栏/活动面板期间，宿主会在 <html> 上挂 data-resizing；拖拽窗口外框时挂 data-window-resizing。 */
+function isResizingDocument(): boolean {
+	return (
+		isWindowResizing() ||
+		(typeof document !== "undefined" && document.documentElement.hasAttribute(RESIZING_ATTRIBUTE))
+	);
+}
+
+>>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 /**
  * 量出底衬的实际像素尺寸，交给 SVG 的遮罩与填充矩形。
  *
@@ -308,6 +320,7 @@ function useLayerSize(): readonly [RefObject<HTMLDivElement | null>, LayerSize |
 			}
 			update(box.width, box.height);
 		});
+<<<<<<< HEAD
 		observer.observe(node);
 		document.addEventListener("pointerup", onPointerUp, { passive: true });
 		const unsubscribeWindowResizeEnd = onWindowResizeEnd(onPointerUp);

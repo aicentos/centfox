@@ -116,6 +116,31 @@ export function AbilitiesPageView({ model }: { model: AbilitiesModel }): JSX.Ele
 				return resolveCategoryLabel(group.category, group.categoryI18n, i18n.language);
 		}
 	};
+	// 卡片是长列表的行组件：只有把回调引用固定下来，`memo` 才能在搜索/操作状态下跳过没变的行。
+	const cardActions = useMemo<AbilityCardActions>(
+		() => ({
+			install: model.install,
+			uninstall: model.uninstall,
+			toggle: model.toggle,
+			reloadPlugin: model.reloadPlugin,
+			setup: model.setup,
+			configure: model.configure,
+			edit: model.edit,
+			revokeAuthorization: model.revokeAuthorization,
+			sharePlugin: model.sharePlugin,
+		}),
+		[
+			model.install,
+			model.uninstall,
+			model.toggle,
+			model.reloadPlugin,
+			model.setup,
+			model.configure,
+			model.edit,
+			model.revokeAuthorization,
+			model.sharePlugin,
+		],
+	);
 
 	return (
 		<div className="relative flex h-full w-full flex-1 flex-col overflow-hidden">

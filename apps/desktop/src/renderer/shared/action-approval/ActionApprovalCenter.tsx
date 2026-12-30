@@ -1,5 +1,6 @@
 import { useSetAtom } from "jotai";
 import { useEffect } from "react";
+import { reportRendererIpcReady } from "../lib/renderer-suspend-guard";
 import { autoRejectActionApprovalAtom, enqueueActionApprovalAtom } from "../store/action-approval-atoms";
 
 export function ActionApprovalCenter(): null {

@@ -123,7 +123,7 @@ describe("QuickScrollOverlay", () => {
 		scrollElement.scrollTop = 500;
 		document.body.appendChild(scrollElement);
 
-		const { getByLabelText } = renderOverlay(scrollElement);
+		const { container } = renderOverlay(scrollElement);
 		// 挂载时同步计算过一次；此后滚动全部合帧。
 		fireEvent.scroll(scrollElement);
 		fireEvent.scroll(scrollElement);

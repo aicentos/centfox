@@ -249,7 +249,7 @@ solar 常用对照：菜单 `menu-dots`、关闭 `close-circle`、删除 `trash-
 
 ### 7.6 媒体面板（视频背景上的文字）
 
-登录卡右侧面板以 `build/login-ui/hero-neural.mp4` 为底（素材与 `pet/`、`icons/` 同处打包目录）：
+登录卡右侧面板以 `build/login-ui/hero-neural.mp4` 为底（由 `LoginHeroMedia.tsx` 经 Vite 静态导入，随渲染层产物输出）：
 
 - **文字不能跟主题走**：浅色主题下 `--foreground` 是黑色，压在深色视频上不可读。
   该面板用 `[data-login-hero]` 作用域的 `--hero-ink / --hero-ink-2 / --hero-ink-3 / --hero-surface / --hero-line`，
@@ -260,8 +260,8 @@ solar 常用对照：菜单 `menu-dots`、关闭 `close-circle`、删除 `trash-
   就直接渲染封面 `<img>`，不要留黑块、也不要往控制台喷 `Not implemented`。
 - **`prefers-reduced-motion` 不挂 `<video>`**：只显示封面。
 - **看不见就不出帧**：`visibilitychange` / `focus` / `blur` 时暂停，与 §5.4 同一条纪律。
-- **打包过滤**：`scripts/build-resource-filters.mjs` 只放行 `login-ui/*.mp4` 与 `login-ui/*.jpg`；
-  `login-ui/source/` 是 11.9MB 的母版，不进安装包（有 node 测试锁着这条）。
+- **打包过滤**：`scripts/build-resource-filters.mjs` 不再复制 `login-ui/`；渲染层产物已包含带 hash 的视频与封面，
+  `login-ui/source/` 的 11.9MB 母版不进安装包。
 
 ## 8. 组件使用纪律
 

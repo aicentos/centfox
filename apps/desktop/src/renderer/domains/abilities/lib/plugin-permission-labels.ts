@@ -49,6 +49,8 @@ export const PLUGIN_PERMISSION_LABEL_KEYS = {
 	"desktop-control.observe": "permission.desktopControlObserve",
 	"desktop-control.interact": "permission.desktopControlInteract",
 	"desktop-control.frontmost": "permission.desktopControlFrontmost",
+	"speech.input": "permission.speechInput",
+	"downloads.manage": "permission.downloadsManage",
 	"agent.systemPrompt.read": "permission.agentSystemPromptRead",
 	"agent.systemPrompt.write": "permission.agentSystemPromptWrite",
 	"agent.systemPrompt.fullControl": "permission.agentSystemPromptFullControl",
@@ -516,6 +518,18 @@ export const PLUGIN_PERMISSION_PRESENTATIONS = {
 		descriptionKey: "permission.description.desktopControlFrontmost",
 		group: "execution",
 		risk: "high",
+		visual: "external",
+	},
+	"speech.input": {
+		descriptionKey: "permission.description.speechInput",
+		group: "execution",
+		risk: "medium",
+		visual: "external",
+	},
+	"downloads.manage": {
+		descriptionKey: "permission.description.downloadsManage",
+		group: "execution",
+		risk: "medium",
 		visual: "external",
 	},
 	"app.actions.register": {

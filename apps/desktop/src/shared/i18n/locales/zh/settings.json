@@ -431,6 +431,23 @@
 		"commandDisabledMessage": "「{{plugin}}」尝试执行 {{file}}，但你已在插件设置里关闭它。",
 		"openSettings": "前往设置"
 	},
+=======
+	"pluginAi": {
+		"notConfigured": "还没有可用的模型，请先添加一个。",
+		"defaultUnavailable": "模型 {{model}} 已不可用，请换一个。",
+		"requestedUnavailable": "选用的模型 {{model}} 已不可用，请在插件里换一个。",
+		"credentialsMissing": "服务商 {{provider}} 没有可用的凭据，请填写 API Key 或重新登录。",
+		"addModel": "去添加模型",
+		"changeModel": "更换模型",
+		"fillCredentials": "前往设置"
+	},
+	"pluginNotify": {
+		"copyStack": "复制堆栈",
+		"stackCopied": "错误堆栈已复制到剪贴板",
+		"stackCopyFailed": "复制失败，请手动从控制台复制",
+		"view": "查看"
+	},
+>>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 	"extensions": {
 		"title": "更多选项",
 		"description": "已安装插件提供的页面入口，点击直接打开。插件自身的配置在各自页面里。",
@@ -1570,6 +1587,7 @@
 	"tabAppshot": "应用快照",
 	"tabFarsight": "千里眼",
 	"farsight": {
+		"description": "语音与屏幕操控伴侣：本地语音识别、看屏决策与跨应用操控。",
 		"permission": {
 			"granted": "已开启",
 			"required": "需开启",
@@ -1580,7 +1598,8 @@
 			"accessibility": "辅助功能",
 			"accessibilityHint": "跨应用点击与打字",
 			"screen": "屏幕录制",
-			"screenHint": "跨应用看屏"
+			"screenHint": "跨应用看屏",
+			"notRequired": "当前平台无需额外授权"
 		},
 		"brain": {
 			"model": "默认看屏模型",
@@ -1598,6 +1617,9 @@
 			"sttLocal": "本地精修 SenseVoice",
 			"sttDuplex": "全双工 AmphionLive",
 			"screenControl": "操控屏幕",
+			"controlTarget": "操控目标",
+			"controlTargetOwn": "Centfox 自有窗口",
+			"controlTargetFrontmost": "最前应用（跨应用）",
 			"duplex": "全双工交互",
 			"tts": "语音反馈播报",
 			"capsule": "悬浮胶囊形态",
@@ -1608,6 +1630,18 @@
 		},
 		"models": {
 			"download": "下载",
+			"pause": "暂停",
+			"resume": "继续",
+			"retry": "重试",
+			"cancel": "取消",
+			"reveal": "显示位置",
+			"remove": "删除",
+			"mirror": "下载镜像",
+			"mirrorHint": "模型权重的下载源，自动会先测速再选择",
+			"mirrorAuto": "自动选择",
+			"mirrorCn": "国内镜像",
+			"mirrorDirect": "海外直连",
+			"managedOnly": "需受管服务安装",
 			"running": "运行中",
 			"role": {
 				"streaming": "中文实时流式识别（随包）",
@@ -1692,6 +1726,7 @@
 	"ornamentHint": "新会话页输入框上方那块挂饰位，在页面上右键它也能快速切换",
 	"ornamentNoneTitle": "无",
 	"ornamentNoneHint": "空着这块位置，页面更清爽。",
+<<<<<<< HEAD
 	"ornamentViviTitle": "经典小狐狸",
 	"ornamentViviHint": "让小狐狸趴在新会话的输入框上方。",
 	"ornamentMarioTitle": "马里奥",
@@ -2359,6 +2394,8 @@
 	"shortcutOpenSettingsDesc": "打开设置页面",
 	"shortcutOpenCommandMenuLabel": "打开命令面板",
 	"shortcutOpenCommandMenuDesc": "居中弹出，搜索项目、会话、能力、设置与插件视图",
+	"shortcutToggleFarsightCapsuleLabel": "显示/隐藏千里眼胶囊",
+	"shortcutToggleFarsightCapsuleDesc": "切换千里眼悬浮胶囊的显示状态",
 	"shortcutOpenModelSelectorLabel": "打开模型选择器",
 	"shortcutOpenModelSelectorDesc": "在输入框上方弹出模型与思考强度面板",
 	"shortcutSaveFileLabel": "保存文件",

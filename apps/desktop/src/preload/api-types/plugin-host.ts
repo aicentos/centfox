@@ -17,6 +17,7 @@ import type {
 	PluginSystemNotificationRequest,
 } from "../../shared/plugin-host-ipc.js";
 import type { PluginScheduleInput } from "../../shared/plugin-schedule.js";
+
 /** 插件宿主服务。`sessionId` 是插件的 capability session；`manage` 只给宿主自己的界面用。 */
 export interface DesktopPluginHostApi {
 	pickDirectory(sessionId: string, options?: PluginFsPickDirectoryOptions): Promise<PluginFsGrant | null>;

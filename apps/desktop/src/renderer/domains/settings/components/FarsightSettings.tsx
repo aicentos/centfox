@@ -3,11 +3,26 @@ import { MotionSelect, SettingRow, SettingSection, SettingsPageShellView } from 
 import { useNavigate } from "@tanstack/react-router";
 import type { SpeechInputStatus } from "@preload/api";
 import { useTranslation } from "react-i18next";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+	computeDownloadSpeed,
+	type DownloadSpeedSample,
+	FARSIGHT_MODELS,
+	type FarsightMirrorMode,
+	formatDownloadSpeed,
+	modelDownloadDir,
+	readFarsightMirrorMode,
+	reconcileFarsightDownloads,
+	resolveMirror,
+	resolveModelFiles,
+	writeFarsightMirrorMode,
+} from "../farsight/model-library";
 import { SETTINGS_SECTION } from "../registry";
+import { useSettingsPageHeader } from "./useSettingsPageHeader";
 
 type Mode = "drive" | "guide" | "dry-run";
 type SttEngine = "stream" | "local" | "duplex";
+type ControlTarget = "own-window" | "frontmost";
 
 interface FarsightPrefs {
 	visionModel: string;
@@ -15,6 +30,7 @@ interface FarsightPrefs {
 	sttEngine: SttEngine;
 	ttsOn: boolean;
 	screenControl: boolean;
+	controlTarget: ControlTarget;
 	duplex: boolean;
 	collapsed: boolean;
 	hidden: boolean;
@@ -43,12 +59,14 @@ function readPrefs(): FarsightPrefs {
 	const bool = (key: string, fallback: boolean): boolean => (get(key) === null ? fallback : get(key) !== "0");
 	const mode = get(PREF_KEYS.mode);
 	const stt = get(PREF_KEYS.sttEngine);
+	const target = get(PREF_KEYS.controlTarget);
 	return {
 		visionModel: get(PREF_KEYS.visionModel) || "builtin-local:qwen2.5-vl-7b",
 		mode: mode === "guide" || mode === "dry-run" ? mode : "drive",
 		sttEngine: stt === "local" || stt === "duplex" ? stt : "stream",
 		ttsOn: bool(PREF_KEYS.ttsOn, true),
 		screenControl: bool(PREF_KEYS.screenControl, true),
+		controlTarget: target === "frontmost" ? "frontmost" : "own-window",
 		duplex: bool(PREF_KEYS.duplex, false),
 		collapsed: bool(PREF_KEYS.collapsed, true),
 		hidden: bool(PREF_KEYS.hidden, false),
@@ -68,6 +86,7 @@ function writePrefs(patch: Partial<FarsightPrefs>): void {
 	if (patch.sttEngine !== undefined) put(PREF_KEYS.sttEngine, patch.sttEngine);
 	if (patch.ttsOn !== undefined) put(PREF_KEYS.ttsOn, patch.ttsOn ? "1" : "0");
 	if (patch.screenControl !== undefined) put(PREF_KEYS.screenControl, patch.screenControl ? "1" : "0");
+	if (patch.controlTarget !== undefined) put(PREF_KEYS.controlTarget, patch.controlTarget);
 	if (patch.duplex !== undefined) put(PREF_KEYS.duplex, patch.duplex ? "1" : "0");
 	if (patch.collapsed !== undefined) put(PREF_KEYS.collapsed, patch.collapsed ? "1" : "0");
 	if (patch.hidden !== undefined) put(PREF_KEYS.hidden, patch.hidden ? "1" : "0");
@@ -85,32 +104,7 @@ interface PermissionState {
 	screenRecording: "granted" | "denied" | "unknown";
 }
 
-interface ModelEntry {
-	id: string;
-	name: string;
-	roleKey: string;
-	tierKey: string;
-	downloadUrl?: string;
-	filename?: string;
-	healthUrl?: string;
-}
-
-const MODELS: ModelEntry[] = [
-	{ id: "streaming-asr", name: "Zipformer Streaming ASR", roleKey: "farsight.models.role.streaming", tierKey: "farsight.models.tier.bundled" },
-	{ id: "sensevoice", name: "SenseVoiceSmall", roleKey: "farsight.models.role.sensevoice", tierKey: "farsight.models.tier.recommended", healthUrl: "http://127.0.0.1:8081/" },
-	{ id: "amphion-live", name: "AmphionLive", roleKey: "farsight.models.role.amphion", tierKey: "farsight.models.tier.flagship", healthUrl: "http://127.0.0.1:8769/healthz" },
-	{
-		id: "whisper-base",
-		name: "Whisper Base",
-		roleKey: "farsight.models.role.whisper",
-		tierKey: "farsight.models.tier.fallback",
-		downloadUrl: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin",
-		filename: "ggml-base.bin",
-	},
-	{ id: "livekit-eou", name: "LiveKit Turn-Detector", roleKey: "farsight.models.role.eou", tierKey: "farsight.models.tier.pairing", healthUrl: "http://127.0.0.1:8085/" },
-	{ id: "qwen2.5-vl-7b", name: "Qwen2.5-VL-7B-Instruct", roleKey: "farsight.models.role.vlm", tierKey: "farsight.models.tier.offline", healthUrl: "http://127.0.0.1:8086/v1/models" },
-	{ id: "dexter-0.8b", name: "Dexter-1-0.8B", roleKey: "farsight.models.role.dexter", tierKey: "farsight.models.tier.advanced", healthUrl: "http://127.0.0.1:8084/" },
-];
+const MODELS = FARSIGHT_MODELS;
 
 const MODEL_STATE_KEY = "centfox.farsight.model-downloads";
 
@@ -129,53 +123,6 @@ function writeModelStates(states: Record<string, string>): void {
 	} catch {
 		// ignore
 	}
-}
-
-function ChoiceRow<T extends string>({
-	value,
-	options,
-	onChange,
-}: {
-	value: T;
-	options: readonly { value: T; label: string }[];
-	onChange: (value: T) => void;
-}): JSX.Element {
-	return (
-		<div className="flex items-center gap-1 rounded-full bg-foreground/[0.06] p-0.5">
-			{options.map((option) => (
-				<button
-					key={option.value}
-					type="button"
-					aria-pressed={value === option.value}
-					onClick={() => onChange(option.value)}
-					className={`h-7 rounded-full px-3 text-[12px] font-medium transition-colors ${
-						value === option.value
-							? "bg-foreground/[0.1] text-foreground"
-							: "text-foreground/80 hover:bg-foreground/[0.07]"
-					}`}
-				>
-					{option.label}
-				</button>
-			))}
-		</div>
-	);
-}
-
-function Switch({ checked, onChange, label }: { checked: boolean; onChange: (next: boolean) => void; label: string }): JSX.Element {
-	return (
-		<button
-			type="button"
-			role="switch"
-			aria-checked={checked}
-			aria-label={label}
-			onClick={() => onChange(!checked)}
-			className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${checked ? "bg-primary" : "bg-foreground/20"}`}
-		>
-			<span
-				className={`absolute top-0.5 h-4 w-4 rounded-full bg-background transition-transform ${checked ? "translate-x-4" : "translate-x-0.5"}`}
-			/>
-		</button>
-	);
 }
 
 export function FarsightSettings(): JSX.Element {
@@ -205,25 +152,73 @@ export function FarsightSettings(): JSX.Element {
 
 	useEffect(() => {
 		let cancelled = false;
-		for (const model of MODELS) {
-			if (!model.healthUrl) continue;
-			void (async () => {
-				let ok = false;
+		let inFlight = false;
+		const probeHealth = async (): Promise<void> => {
+			if (inFlight) return;
+			inFlight = true;
+			try {
+				await Promise.all(
+					MODELS.filter((model) => Boolean(model.healthUrl)).map(async (model) => {
+						let ok = false;
+						try {
+							const controller = new AbortController();
+							const timer = window.setTimeout(() => controller.abort(), 800);
+							try {
+								const response = await fetch(model.healthUrl ?? "", { signal: controller.signal });
+								ok = response.ok;
+							} finally {
+								window.clearTimeout(timer);
+							}
+						} catch {
+							ok = false;
+						}
+						if (!cancelled) {
+							setHealth((prev) => (prev[model.id] === ok ? prev : { ...prev, [model.id]: ok }));
+						}
+					}),
+				);
+			} finally {
+				inFlight = false;
+			}
+		};
+		void probeHealth();
+		const healthTimer = window.setInterval(() => void probeHealth(), 5000);
+		const onFocus = (): void => void probeHealth();
+		window.addEventListener("focus", onFocus);
+		return () => {
+			cancelled = true;
+			window.clearInterval(healthTimer);
+			window.removeEventListener("focus", onFocus);
+		};
+	}, []);
+
+	useEffect(() => {
+		let cancelled = false;
+		void (async () => {
+			try {
+				const controller = new AbortController();
+				const timer = window.setTimeout(() => controller.abort(), 1200);
 				try {
-					const controller = new AbortController();
-					const timer = window.setTimeout(() => controller.abort(), 800);
-					try {
-						const response = await fetch(model.healthUrl ?? "", { signal: controller.signal });
-						ok = response.ok;
-					} finally {
-						window.clearTimeout(timer);
+					const response = await fetch("http://127.0.0.1:11434/api/tags", {
+						method: "GET",
+						signal: controller.signal,
+					});
+					if (!response.ok) return;
+					const payload = (await response.json()) as { models?: Array<{ name?: string; model?: string }> };
+					const names: string[] = [];
+					for (const entry of payload.models ?? []) {
+						const name = typeof entry.name === "string" ? entry.name : entry.model ?? "";
+						if (!name || !/(?:vl|vision|llava|moondream|minicpm-v)/i.test(name) || names.includes(name)) continue;
+						names.push(name);
 					}
-				} catch {
-					ok = false;
+					if (!cancelled) setOllamaModels(names.sort());
+				} finally {
+					window.clearTimeout(timer);
 				}
-				if (!cancelled) setHealth((prev) => ({ ...prev, [model.id]: ok }));
-			})();
-		}
+			} catch {
+				// Ollama 未运行时不展示额外选项。
+			}
+		})();
 		return () => {
 			cancelled = true;
 		};
@@ -276,8 +271,11 @@ export function FarsightSettings(): JSX.Element {
 	};
 
 	return (
-		<div className="mx-auto w-full max-w-3xl px-4 py-2">
-			<SettingSection section={SETTINGS_SECTION["farsight-permissions"]}>
+		<SettingsPageShellView>
+			<SettingSection
+				section={SETTINGS_SECTION["farsight-permissions"]}
+				title={t(SETTINGS_SECTION["farsight-permissions"].titleKey)}
+			>
 				<SettingRow title={t("farsight.permission.mic")} description={t("farsight.permission.micHint")}>
 					<div className="flex items-center gap-2">
 						<span className={`text-[12px] ${permissionTone(permissions.microphone)}`}>
@@ -302,92 +300,271 @@ import type { SpeechInputStatus } from "@preload/api";
 				</SettingRow>
 			</SettingSection>
 
-			<SettingSection section={SETTINGS_SECTION["farsight-brain"]}>
-				<SettingRow title={t("farsight.brain.model")} description={t("farsight.brain.modelHint")}>
-					<ChoiceRow
+			<SettingSection
+				section={SETTINGS_SECTION["farsight-brain"]}
+				title={t(SETTINGS_SECTION["farsight-brain"].titleKey)}
+			>
+				<SettingRow
+					title={t("farsight.brain.model")}
+					description={t("farsight.brain.modelHint")}
+					border={false}
+				>
+					<MotionSelect
 						value={prefs.visionModel}
+						onValueChange={(visionModel) => update({ visionModel })}
 						options={[
 							{ value: "builtin-local:qwen2.5-vl-7b", label: t("farsight.brain.builtin") },
 							{ value: "local-ollama", label: t("farsight.brain.ollama") },
+							...ollamaModels.map((name) => ({
+								value: `local-ollama:${name}`,
+								label: `${t("farsight.brain.ollama")} · ${name}`,
+							})),
+							...(prefs.visionModel &&
+							!["builtin-local:qwen2.5-vl-7b", "local-ollama", ...ollamaModels.map((name) => `local-ollama:${name}`)].includes(
+								prefs.visionModel,
+							)
+								? [{ value: prefs.visionModel, label: prefs.visionModel }]
+								: []),
 						]}
-						onChange={(visionModel) => update({ visionModel })}
+						triggerClassName="min-w-[150px]"
+						aria-label={t("farsight.brain.model")}
 					/>
 				</SettingRow>
 			</SettingSection>
 
-			<SettingSection section={SETTINGS_SECTION["farsight-prefs"]}>
+			<SettingSection
+				section={SETTINGS_SECTION["farsight-prefs"]}
+				title={t(SETTINGS_SECTION["farsight-prefs"].titleKey)}
+			>
 				<SettingRow title={t("farsight.prefs.mode")}>
-					<ChoiceRow
+					<MotionSelect
 						value={prefs.mode}
+						onValueChange={(next) => update({ mode: next as Mode })}
 						options={[
 							{ value: "drive", label: t("farsight.prefs.modeDrive") },
 							{ value: "guide", label: t("farsight.prefs.modeGuide") },
 							{ value: "dry-run", label: t("farsight.prefs.modeDryRun") },
 						]}
-						onChange={(mode) => update({ mode })}
+						triggerClassName="min-w-[150px]"
+						aria-label={t("farsight.prefs.mode")}
 					/>
 				</SettingRow>
 				<SettingRow title={t("farsight.prefs.stt")}>
-					<ChoiceRow
+					<MotionSelect
 						value={prefs.sttEngine}
+						onValueChange={(next) =>
+							update({ sttEngine: next as SttEngine, duplex: next === "duplex" })
+						}
 						options={[
 							{ value: "stream", label: t("farsight.prefs.sttStream") },
 							{ value: "local", label: t("farsight.prefs.sttLocal") },
 							{ value: "duplex", label: t("farsight.prefs.sttDuplex") },
 						]}
-						onChange={(sttEngine) => update({ sttEngine, duplex: sttEngine === "duplex" })}
+						triggerClassName="min-w-[150px]"
+						aria-label={t("farsight.prefs.stt")}
 					/>
 				</SettingRow>
 				<SettingRow title={t("farsight.prefs.screenControl")}>
-					<Switch checked={prefs.screenControl} onChange={(screenControl) => update({ screenControl })} label={t("farsight.prefs.screenControl")} />
+					<Switch
+						checked={prefs.screenControl}
+						onCheckedChange={(screenControl) => update({ screenControl })}
+						aria-label={t("farsight.prefs.screenControl")}
+					/>
 				</SettingRow>
-				<SettingRow title={t("farsight.prefs.duplex")}>
-					<Switch checked={prefs.duplex} onChange={(duplex) => update({ duplex })} label={t("farsight.prefs.duplex")} />
+				<SettingRow title={t("farsight.prefs.controlTarget")}>
+					<MotionSelect
+						value={prefs.controlTarget}
+						onValueChange={(next) => update({ controlTarget: next as ControlTarget })}
+						options={[
+							{ value: "own-window", label: t("farsight.prefs.controlTargetOwn") },
+							{ value: "frontmost", label: t("farsight.prefs.controlTargetFrontmost") },
+						]}
+						triggerClassName="min-w-[150px]"
+						aria-label={t("farsight.prefs.controlTarget")}
+					/>
+				</SettingRow>				<SettingRow title={t("farsight.prefs.duplex")}>
+					<Switch
+						checked={prefs.duplex}
+						onCheckedChange={(duplex) => update({ duplex })}
+						aria-label={t("farsight.prefs.duplex")}
+					/>
 				</SettingRow>
 				<SettingRow title={t("farsight.prefs.tts")}>
-					<Switch checked={prefs.ttsOn} onChange={(ttsOn) => update({ ttsOn })} label={t("farsight.prefs.tts")} />
+					<Switch
+						checked={prefs.ttsOn}
+						onCheckedChange={(ttsOn) => update({ ttsOn })}
+						aria-label={t("farsight.prefs.tts")}
+					/>
 				</SettingRow>
-				<SettingRow title={t("farsight.prefs.capsule")} description={t("farsight.prefs.capsuleHint")}>
-					<ChoiceRow
+				<SettingRow
+					title={t("farsight.prefs.capsule")}
+					description={t("farsight.prefs.capsuleHint")}
+					border={false}
+				>
+					<MotionSelect
 						value={prefs.hidden ? "hidden" : prefs.collapsed ? "orb" : "expanded"}
+						onValueChange={(shape) =>
+							update({ hidden: shape === "hidden", collapsed: shape !== "expanded" })
+						}
 						options={[
 							{ value: "expanded", label: t("farsight.prefs.capsuleExpanded") },
 							{ value: "orb", label: t("farsight.prefs.capsuleOrb") },
 							{ value: "hidden", label: t("farsight.prefs.capsuleHidden") },
 						]}
-						onChange={(shape) => update({ hidden: shape === "hidden", collapsed: shape !== "expanded" })}
+						triggerClassName="min-w-[150px]"
+						aria-label={t("farsight.prefs.capsule")}
 					/>
 				</SettingRow>
 			</SettingSection>
 
-			<SettingSection section={SETTINGS_SECTION["farsight-models"]}>
-				{MODELS.map((model) => {
-					const state = modelStates[model.id] ?? (model.id === "streaming-asr" ? "bundled" : "idle");
-					const downloadable = Boolean(model.downloadUrl);
+			<SettingSection
+				section={SETTINGS_SECTION["farsight-models"]}
+				title={t(SETTINGS_SECTION["farsight-models"].titleKey)}
+			>
+				<SettingRow title={t("farsight.models.mirror")} description={t("farsight.models.mirrorHint")}>
+					<MotionSelect
+						value={mirrorMode}
+						onValueChange={(next) => {
+							const mode: FarsightMirrorMode = next === "cn" || next === "direct" ? next : "auto";
+							setMirrorMode(mode);
+							writeFarsightMirrorMode(mode);
+						}}
+						options={[
+							{ value: "auto", label: t("farsight.models.mirrorAuto") },
+							{ value: "cn", label: t("farsight.models.mirrorCn") },
+							{ value: "direct", label: t("farsight.models.mirrorDirect") },
+						]}
+						triggerClassName="min-w-[150px]"
+						aria-label={t("farsight.models.mirror")}
+					/>
+				</SettingRow>
+				{MODELS.map((model, index) => {
+					const state = modelStates[model.id] ?? (model.bundled ? "bundled" : "idle");
+					const downloadable = !model.bundled;
+					const modelProgress = progress[model.id];
+					const busy = busyModel === model.id;
 					return (
-						<SettingRow key={model.id} title={model.name} description={tx(model.roleKey)}>
-							<div className="flex items-center gap-2">
-								<span className="rounded-full bg-foreground/[0.07] px-2 py-0.5 text-[11px] text-muted-foreground">
-									{tx(model.tierKey)}
-								</span>
+						<SettingRow
+							key={model.id}
+							title={model.name}
+							description={`${tx(model.roleKey)} · ${tx(model.tierKey)}`}
+							border={index < MODELS.length - 1}
+						>
+							<div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
 								{health[model.id] && (
-									<span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] text-emerald-500">{tx("farsight.models.running")}</span>
+									<span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-400">
+										{t("farsight.models.running")}
+									</span>
 								)}
-								<span className="text-[12px] text-muted-foreground">{tx(`farsight.models.state.${state}`)}</span>
-								{downloadable && state !== "downloaded" && state !== "downloading" && (
-									<button
+								<span className={`text-[12px] ${modelStateTone(state)}`}>
+									{tx(`farsight.models.state.${state}`)}
+								</span>
+								{(state === "downloading" || state === "paused") &&
+									modelProgress &&
+									modelProgress.total > 0 && (
+										<span className="text-[11px] text-muted-foreground">
+											{Math.round(modelProgress.received / 1048576)} /{" "}
+											{Math.round(modelProgress.total / 1048576)} MB
+											{speeds[model.id] ? ` · ${formatDownloadSpeed(speeds[model.id])}` : ""}
+										</span>
+									)}
+								{downloadable &&
+									state !== "downloaded" &&
+									state !== "downloading" &&
+									state !== "paused" &&
+									state !== "failed" && (
+										<Button
+											type="button"
+											variant="primary"
+											size="sm"
+											disabled={busy}
+											onClick={() => void downloadModel(model)}
+										>
+											{t("farsight.models.download")}
+										</Button>
+									)}
+								{downloadable && state === "downloading" && (
+									<>
+										<Button
+											type="button"
+											variant="field"
+											size="sm"
+											disabled={busy}
+											onClick={() => void pauseModel(model.id)}
+										>
+											{t("farsight.models.pause")}
+										</Button>
+										<Button
+											type="button"
+											variant="ghost"
+											size="sm"
+											disabled={busy}
+											onClick={() => void cancelModel(model.id)}
+										>
+											{t("farsight.models.cancel")}
+										</Button>
+									</>
+								)}
+								{downloadable && state === "paused" && (
+									<Button
 										type="button"
-										onClick={() => void downloadModel(model)}
-										className="h-7 rounded-full bg-primary px-3 text-[12px] font-medium text-primary-foreground"
+										variant="primary"
+										size="sm"
+										disabled={busy}
+										onClick={() => void resumeModel(model.id)}
 									>
-										{t("farsight.models.download")}
-									</button>
+										{t("farsight.models.resume")}
+									</Button>
+								)}
+								{downloadable && state === "failed" && (
+									<>
+										<Button
+											type="button"
+											variant="primary"
+											size="sm"
+											disabled={busy || downloadsFor(model.id).length === 0}
+											onClick={() => void resumeModel(model.id)}
+										>
+											{t("farsight.models.retry")}
+										</Button>
+										<Button
+											type="button"
+											variant="destructive"
+											size="sm"
+											disabled={busy}
+											onClick={() => void removeModel(model.id)}
+										>
+											{t("farsight.models.remove")}
+										</Button>
+									</>
+								)}
+								{downloadable && state === "downloaded" && (
+									<>
+										<Button
+											type="button"
+											variant="field"
+											size="sm"
+											disabled={busy}
+											onClick={() => revealModel(model.id)}
+										>
+											{t("farsight.models.reveal")}
+										</Button>
+										<Button
+											type="button"
+											variant="destructive"
+											size="sm"
+											disabled={busy}
+											onClick={() => void removeModel(model.id)}
+										>
+											{t("farsight.models.remove")}
+										</Button>
+									</>
 								)}
 							</div>
 						</SettingRow>
 					);
 				})}
 			</SettingSection>
-		</div>
+		</SettingsPageShellView>
 	);
 }

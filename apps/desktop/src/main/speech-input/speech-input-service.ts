@@ -140,6 +140,7 @@ export class SpeechInputService {
 
 	async start(): Promise<{ sessionId: string }> {
 		if (this.activeSessionId) return { sessionId: this.activeSessionId };
+		this.clearIdleTimer();
 		const status = await this.modelManager.getStatus();
 		if (status.phase !== "ready") throw new Error("Speech recognition model is not ready");
 		this.clearIdleTimer();
@@ -350,6 +351,23 @@ export class SpeechInputService {
 	private resolveSessionWaiter(): void {
 		this.sessionWaiter?.resolve();
 		this.sessionWaiter = null;
+	}
+
+	private clearIdleTimer(): void {
+		if (this.idleTimer !== null) {
+			clearTimeout(this.idleTimer);
+			this.idleTimer = null;
+		}
+	}
+
+	private scheduleIdleShutdown(): void {
+		this.clearIdleTimer();
+		if (this.idleShutdownMs <= 0 || this.activeSessionId || !this.child) return;
+		this.idleTimer = setTimeout(() => {
+			this.idleTimer = null;
+			this.reclaimIdle();
+		}, this.idleShutdownMs);
+		this.idleTimer.unref?.();
 	}
 
 	private rejectWaiters(error: Error): void {

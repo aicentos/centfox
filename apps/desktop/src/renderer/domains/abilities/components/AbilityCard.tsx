@@ -237,10 +237,6 @@ export const AbilityCard = memo(function AbilityCard({
 							className="max-w-full"
 						/>
 					</div>
-				) : (
-					<p className="mt-0.5 line-clamp-1 text-[11.5px] leading-relaxed text-muted-foreground/70">
-						{description || t("card.noDescription")}
-					</p>
 				)}
 			</div>
 			{!item.busy && (

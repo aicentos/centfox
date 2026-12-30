@@ -9,6 +9,7 @@ import type {
 	PluginCommandSpawnHandle,
 	PluginConversationApi,
 	PluginDesktopControlApi,
+	PluginDownloadsApi,
 	PluginFsApi,
 	PluginGatewayApi,
 	PluginI18nApi,
@@ -192,6 +193,32 @@ export function createFsApi(
 			disposers.push(dispose);
 			return { dispose };
 		},
+		pickDirectory: async (options) => {
+			permissions.require("fs.read");
+			if (options?.access === "write") permissions.require("fs.write");
+			return window.centfox.pluginHost.pickDirectory(capabilitySessionId, options);
+		},
+		pickFile: async (options) => {
+			permissions.require("fs.read");
+			if (options?.access === "write") permissions.require("fs.write");
+			return window.centfox.pluginHost.pickFile(capabilitySessionId, options);
+		},
+		listGrants: async () => {
+			permissions.require("fs.read");
+			return window.centfox.pluginHost.listFileGrants(capabilitySessionId);
+		},
+		releaseGrant: async (grantId) => {
+			permissions.require("fs.read");
+			await window.centfox.pluginHost.releaseFileGrant(capabilitySessionId, grantId);
+		},
+		onDidChangeGrants: (listener) => {
+			permissions.require("fs.read");
+			const dispose = window.centfox.pluginHost.onFileGrantsChanged((event) => {
+				if (event.pluginId === plugin.id) listener();
+			});
+			disposers.push(dispose);
+			return { dispose };
+		},
 		watchDirectory: (dirPath, listener) => {
 			permissions.require("fs.read");
 			const unsubscribe = window.centfox.fs.onDirChanged(listener);
@@ -341,6 +368,10 @@ export function createDesktopControlApi(plugin: InstalledPlugin, capabilitySessi
 			permissions.require("desktop-control.frontmost");
 			return desktopControl.launchApp(capabilitySessionId, input);
 		},
+		overlay: (input) => {
+			permissions.require(input.target === "frontmost" ? "desktop-control.frontmost" : "desktop-control.observe");
+			return desktopControl.overlay(capabilitySessionId, input);
+		},
 		permissionStatus: () => {
 			permissions.require("desktop-control.observe");
 			return desktopControl.permissionStatus(capabilitySessionId);
@@ -348,6 +379,80 @@ export function createDesktopControlApi(plugin: InstalledPlugin, capabilitySessi
 		permissionRequest: (input) => {
 			permissions.require("desktop-control.frontmost");
 			return desktopControl.permissionRequest(capabilitySessionId, input);
+		},
+	};
+}
+
+export function createSpeechApi(plugin: InstalledPlugin): PluginSpeechApi {
+	const permissions = createPermissionApi(plugin);
+	return {
+		getStatus: () => {
+			permissions.require("speech.input");
+			return window.centfox.speechInput.getStatus();
+		},
+		start: () => {
+			permissions.require("speech.input");
+			return window.centfox.speechInput.start();
+		},
+		stop: (sessionId) => {
+			permissions.require("speech.input");
+			return window.centfox.speechInput.stop(sessionId);
+		},
+		cancel: (sessionId) => {
+			permissions.require("speech.input");
+			return window.centfox.speechInput.cancel(sessionId);
+		},
+		onEvent: (listener) => {
+			permissions.require("speech.input");
+			const unsubscribe = window.centfox.speechInput.onEvent(listener);
+			return { dispose: unsubscribe };
+		},
+	};
+}
+
+export function createDownloadsApi(plugin: InstalledPlugin): PluginDownloadsApi {
+	const permissions = createPermissionApi(plugin);
+	return {
+		start: (params) => {
+			permissions.require("downloads.manage");
+			return window.centfox.downloads.start(params);
+		},
+		pause: (id) => {
+			permissions.require("downloads.manage");
+			return window.centfox.downloads.pause(id);
+		},
+		resume: (id) => {
+			permissions.require("downloads.manage");
+			return window.centfox.downloads.resume(id);
+		},
+		cancel: (id) => {
+			permissions.require("downloads.manage");
+			return window.centfox.downloads.cancel(id);
+		},
+		remove: (id, deleteFile) => {
+			permissions.require("downloads.manage");
+			return window.centfox.downloads.remove(id, deleteFile);
+		},
+		list: () => {
+			permissions.require("downloads.manage");
+			return window.centfox.downloads.list();
+		},
+		openFile: (id) => {
+			permissions.require("downloads.manage");
+			return window.centfox.downloads.openFile(id);
+		},
+		showInFolder: (id) => {
+			permissions.require("downloads.manage");
+			return window.centfox.downloads.showInFolder(id);
+		},
+		getDefaultDir: () => {
+			permissions.require("downloads.manage");
+			return window.centfox.downloads.getDefaultDir();
+		},
+		onEvent: (listener) => {
+			permissions.require("downloads.manage");
+			const unsubscribe = window.centfox.downloads.onEvent(listener);
+			return { dispose: unsubscribe };
 		},
 	};
 }

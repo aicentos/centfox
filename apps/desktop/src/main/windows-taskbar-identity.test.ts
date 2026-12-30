@@ -217,6 +217,23 @@ describe("快捷方式跟随应用图标", () => {
 		expect(windowIcon).toBe("E:\\Centfox\\Centfox.exe");
 	});
 
+	it("任务栏上固定了其它程序时，不读取它们的快捷方式", async () => {
+		const pinnedDir = win32.dirname(pinned);
+		const oldElectronPin = `${pinnedDir}\\Electron.lnk`;
+		const foreignPins = [`${pinnedDir}\\WeChat.lnk`, `${pinnedDir}\\Microsoft Edge.lnk`];
+		windows.shortcuts.set(oldElectronPin, { target: "E:\\Centfox\\versions\\0.6.30\\Centfox.exe" });
+		for (const path of foreignPins) windows.shortcuts.set(path, { target: "C:\\Other\\app.exe" });
+
+		await start().sync();
+
+		expect(windows.reads.filter((path) => foreignPins.includes(path))).toEqual([]);
+		expect(windows.reads).toContain(pinned);
+		expect(windows.shortcuts.get(oldElectronPin)).toMatchObject({
+			target: "E:\\Centfox\\Centfox.exe",
+			appUserModelId: WINDOWS_APP_USER_MODEL_ID,
+		});
+	});
+
 	it("连续换图标时以最后一次为准", async () => {
 		const identity = start();
 		windows.appIcon = "mini";

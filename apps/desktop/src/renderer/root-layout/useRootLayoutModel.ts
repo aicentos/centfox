@@ -34,6 +34,7 @@ import { useSwarmWorkingSync } from "../shared/hooks/useSwarmWorkingSync";
 import { useUpdaterInit } from "../shared/hooks/useUpdaterInit";
 import { desktopHostedRouteService } from "../shared/hosted-routes/hosted-route-service";
 import { i18n } from "../shared/i18n";
+import { toggleFarsightCapsuleVisibility } from "../shared/lib/farsight-capsule-shortcut";
 import {
 	activeSessionAtom,
 	appshotAttachmentAtom,
@@ -170,6 +171,8 @@ export function useRootLayoutModel(): RootLayoutModel {
 	// 全局 running-sessions 订阅必须挂在始终挂载的 App 上：它是 streaming 状态真值
 	// 来源之一，挂在会被卸载的 Sidebar 上会在卸载期间丢 RUNNING_CHANGED 事件。
 	useRunningSessionsSync();
+	// 蜂后可以空闲但工蜂仍在干活；列表运行标记与空闲回收都依赖这份独立的集合。
+	useSwarmWorkingSync();
 	// 「需要回来看」的会话集合同样在主进程（与 Dock 角标同一份），必须常驻订阅。
 	useSwarmWorkingSync();
 	useAttentionSessionsSync();
@@ -544,6 +547,10 @@ export function useRootLayoutModel(): RootLayoutModel {
 					case "open-command-menu": {
 						// 面板内自己绑了一条 mod+k 关闭；能走到这里说明面板是关着的。
 						setCommandMenuOpen(true);
+						break;
+					}
+					case "toggle-farsight-capsule": {
+						toggleFarsightCapsuleVisibility();
 						break;
 					}
 					case "save-file": {

@@ -30,44 +30,6 @@ export interface PluginPackageSource {
 	onClose: (installed: boolean) => void;
 }
 
-export interface PluginPackageInstallModel {
-	state: PluginPackageInstallState;
-	displayName: string;
-	submitting: boolean;
-	/** 安装失败的原因；舞台保留，可以重试。 */
-	error: string | null;
-	setDraft: (draft: PluginSetupDraft) => void;
-	install: () => Promise<void>;
-	close: () => void;
-}
-
-function toState(preview: PluginPackagePreview): PluginPackageInstallState {
-	if (preview.blocked) return { status: "blocked", blocked: preview.blocked };
-	const { installed } = preview;
-	if (!installed) return { status: "ready", preview, draft: initialPluginSetupDraft(preview) };
-	const permissionChanges = changeSet(installed.permissions, preview.permissions);
-	const commandChanges = changeSet(installed.commands, preview.commands);
-	return {
-		status: "ready",
-		preview,
-		permissionChanges,
-		commandChanges,
-		draft: initialPluginSetupDraft(preview, {
-			enabled: installed.enabled,
-			grantedPermissions: installed.grantedPermissions,
-			grantedCommands: installed.grantedCommands,
-			addedPermissions: permissionChanges.added,
-			addedCommands: commandChanges.added,
-		}),
-	};
-}
-
-/** 一个插件包从读取、授权到安装的过程；用户确认之前不写入任何东西。 */
-export function usePluginPackageInstallModel({
-	path,
-	install: installPackage,
-	onClose,
-}: PluginPackageSource): PluginPackageInstallModel {
 	const resolveText = usePluginI18n();
 	const [state, setState] = useState<PluginPackageInstallState>({ status: "reading" });
 	const [submitting, setSubmitting] = useState(false);
@@ -84,6 +46,10 @@ export function usePluginPackageInstallModel({
 		};
 	}, [path]);
 
+=======
+	const close = useCallback(() => finish(path), [finish, path]);
+
+>>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 	const preview = state.status === "ready" ? state.preview : undefined;
 	const resolvedName = preview ? resolveText(preview, preview.name) : "";
 	// 语言包里查不到时会得到裸 key，不如显示插件标识。
@@ -95,6 +61,7 @@ export function usePluginPackageInstallModel({
 		setSubmitting(true);
 		setError(null);
 		try {
+<<<<<<< HEAD
 			await installPackage(confirmed);
 			await window.centfox.plugins.applySetup(confirmed.id, draft);
 			showToast({

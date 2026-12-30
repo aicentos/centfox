@@ -109,6 +109,11 @@ function provenanceOf(item: AbilityItem): Exclude<AbilityProvenanceFilter, "all"
 	return isCommunityAbility(item) ? "community" : "market";
 }
 
+/** 「分享」只给「个人」里的插件：市场插件对方可以直接在市场安装，内置插件不能重复安装。 */
+export function canSharePlugin(item: AbilityItem): item is PluginAbility {
+	return item.type === "plugin" && isAbilityListedInPersonal(item);
+}
+
 /** 按分区、关键词与各筛选维度过滤并排序，不分页。 */
 export function filterAbilityCatalog(items: AbilityItem[], filter: AbilityCatalogFilter): AbilityItem[] {
 	const keyword = filter.keyword?.trim().toLowerCase() ?? "";

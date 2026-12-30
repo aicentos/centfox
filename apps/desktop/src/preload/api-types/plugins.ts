@@ -19,6 +19,7 @@ import type {
 	DesktopElementSnapshotInput,
 	DesktopLaunchAppInput,
 	DesktopLaunchAppResult,
+	DesktopOverlayInput,
 	DesktopPermissionRequestInput,
 	DesktopPermissionRequestResult,
 	DesktopPermissionStatus,
@@ -839,6 +840,7 @@ export interface DesktopPluginCapabilityDesktopControlApi {
 	screenSnapshot(sessionId: string, input: DesktopScreenSnapshotInput): Promise<DesktopScreenSnapshot>;
 	act(sessionId: string, input: DesktopActInput): Promise<DesktopActionResult>;
 	launchApp(sessionId: string, input: DesktopLaunchAppInput): Promise<DesktopLaunchAppResult>;
+	overlay(sessionId: string, input: DesktopOverlayInput): Promise<void>;
 	permissionStatus(sessionId: string): Promise<DesktopPermissionStatus>;
 	permissionRequest(sessionId: string, input: DesktopPermissionRequestInput): Promise<DesktopPermissionRequestResult>;
 }

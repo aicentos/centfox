@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { runningSessionPathsAtom, sessionContextMenuAtom } from "@shared/store/atoms";
+import { conversationTagsAtom, runningSessionPathsAtom, sessionContextMenuAtom } from "@shared/store/atoms";
 import { createStore, Provider } from "jotai";
 import type { PropsWithChildren } from "react";
 import { act, renderHook } from "@testing-library/react";

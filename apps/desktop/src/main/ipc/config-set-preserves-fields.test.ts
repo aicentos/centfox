@@ -41,3 +41,15 @@ it("accepts the sessionAssistance preference patch instead of dropping it", () =
 	expect(handler).toContain("sessionAssistance:");
 	expect(handler).toContain("mergeSessionAssistancePreferences(");
 });
+
+/**
+ * 设置 → 存储的「自动清理 worktree」与设置 → Agent 配置的「在输入框中引用 MCP」
+ * 也曾经这样静默丢失：界面写进去了，切个会话读到的又是默认值。
+ */
+it("accepts the worktreeCleanup and inputMcpReferences patches instead of dropping them", () => {
+	const handler = readConfigSetHandler();
+
+	expect(handler).toContain("worktreeCleanup:");
+	expect(handler).toContain("normalizeWorktreeCleanup(");
+	expect(handler).toContain("inputMcpReferences:");
+});

@@ -95,6 +95,11 @@ export interface CreatePluginUiApiOptions {
 	disposers: Array<() => void>;
 	agentContributions: PluginAgentApiRegistration;
 	capabilitySessionId: string;
+	/**
+	 * 插件的 `activate` 是否还没返回。activate 里的调用会随每次启动/热更新重放，
+	 * 宿主据此区分「重放」与「用户或工具此刻要打开」。缺省视为已激活完毕。
+	 */
+	isActivating?: () => boolean;
 }
 
 /**
@@ -172,6 +177,7 @@ function openPluginActivityTab(
 	capabilitySessionId: string,
 	tabId: string,
 	options?: PluginOpenActivityTabOptions,
+	activating = false,
 ): void {
 	const store = getDefaultStore();
 	// 后台会话的工具请求只把标签卡挂上去，不在用户眼前打开面板、切标签卡。
@@ -228,6 +234,7 @@ function openPluginActivityTab(
 			pluginId,
 			tabId,
 			alreadyAttached,
+			activating,
 			widthRequested: options?.width != null,
 		})}`,
 	);
@@ -272,6 +279,7 @@ export function createPluginUiApi({
 	disposers,
 	agentContributions,
 	capabilitySessionId,
+	isActivating = () => false,
 }: CreatePluginUiApiOptions): PluginContext["ui"] {
 	const {
 		slots,
@@ -938,7 +946,7 @@ export function createPluginUiApi({
 		}
 		validateActivityTabCwd(options?.cwd);
 		assertActivityTabSessionId(options?.sessionId);
-		openPluginActivityTab(plugin.id, plugin.activeVersion, capabilitySessionId, tabId, options);
+		openPluginActivityTab(plugin.id, plugin.activeVersion, capabilitySessionId, tabId, options, isActivating());
 	};
 	const setActivityTabVisible = (tabId: string, visible: boolean, options?: PluginActivityTabTargetOptions): void => {
 		createPluginPermissionApi(plugin).require("ui.slot.activity-tab");

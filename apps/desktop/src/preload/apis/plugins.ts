@@ -93,6 +93,8 @@ export function createPluginsApi(ipc: IpcRenderer, webUtils: WebUtils): Pick<Des
 					act: (sessionId, input) => ipc.invoke(PLUGIN_CAPABILITY_CHANNELS.DESKTOP_CONTROL_ACT, sessionId, input),
 					launchApp: (sessionId, input) =>
 						ipc.invoke(PLUGIN_CAPABILITY_CHANNELS.DESKTOP_CONTROL_LAUNCH_APP, sessionId, input),
+					overlay: (sessionId, input) =>
+						ipc.invoke(PLUGIN_CAPABILITY_CHANNELS.DESKTOP_CONTROL_OVERLAY, sessionId, input),
 					permissionStatus: (sessionId) =>
 						ipc.invoke(PLUGIN_CAPABILITY_CHANNELS.DESKTOP_CONTROL_PERMISSION_STATUS, sessionId),
 					permissionRequest: (sessionId, input) =>

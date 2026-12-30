@@ -9,8 +9,19 @@ import { resolveAppUserModelId } from "../shared/app-icon.js";
 import { APP_RUNTIME_NAME } from "../shared/app-identity.js";
 import { isCloudBuildEnabled } from "../shared/feature-flags.js";
 import { PLUGIN_PACKAGE_OPEN_EVENT } from "../shared/plugin-ipc.js";
+=======
+import { stopAllOpenMarketplaceMcpRuntimes } from "./abilities/open-marketplace/open-marketplace-mcp-runtime-host.js";
+import { prewarmDesktopApplicationMcp } from "./agent-runtime/composition.js";
+import { desktopSwarmActivity } from "./agent-swarm/swarm-activity.js";
+import { ActionApprovalBroker } from "./app-actions/approval-broker.js";
+import { createAppActionSystem } from "./app-actions/index.js";
+import { createActionRpcRuntime } from "./app-actions/rpc.js";
+import { createAppDebugRuntime } from "./app-debug/index.js";
+import { createDebugRpcRuntime } from "./app-debug/rpc.js";
+>>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 import { configureRendererCdp } from "./app-debug/ui/renderer-cdp.js";
 import { registerAppLifecycleIpc } from "./app-lifecycle.js";
+<<<<<<< HEAD
 import { getAppVersion } from "./app-version.js";
 import { CENTFOX_HOME_ENV, getCentfoxHomePath } from "./centfox-home.js";
 import { detectCliMode } from "./cli/detect-cli-mode.js";
@@ -20,27 +31,48 @@ import { ensureCentfoxCommandShim, ensureDevCentfoxCliShim, ensureDevCliShim } f
 import { getDiagnosticsLogPath, installChromiumFetchForMain, installMainDiagnostics } from "./diagnostics.js";
 import { listExternalApplications, openPathWithApplication, openPathWithDefaultApplication } from "./external-apps.js";
 import { revealItemInFolder } from "./filesystem/reveal-item.js";
-import { fixPathAsync } from "./fix-path.js";
-import { initAppLanguage } from "./i18n/index.js";
-import type { IpcTeardown } from "./ipc/index.js";
-import { syncQuickPanelTrigger } from "./ipc/quickpanel.js";
-import type { DesktopLocalRpcServerHandle } from "./local-rpc/server.js";
-import { getAppLogger } from "./logger.js";
-import { parseMarketplaceDeepLink } from "./marketplace-deep-link.js";
 import { createMemorySampler } from "./memory/memory-sampler.js";
 import { NOTIFICATION_NAVIGATE_CHANNEL } from "./notifications/notification-service.js";
 import { openExternalUrl } from "./open-external.js";
 import { pluginPackageOpenQueue } from "./plugins/plugin-package-open-queue.js";
 import {
+=======
+	discoverSystemPlugins,
+	listPlugins,
+	onPluginsChanged,
+	pluginDevLinkService,
+} from "./plugins/plugin-catalog.js";
+import { startConfiguredPluginDevWatches } from "./plugins/plugin-dev-bootstrap.js";
+import { stopAllPluginDevWatches } from "./plugins/plugin-dev-watch.js";
+import { migrateLegacyPluginSettings } from "./plugins/plugin-legacy-settings-migration.js";
+import { pluginPackageOpenQueue } from "./plugins/plugin-package-open-queue.js";
+import {
+>>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 	APP_ASSET_PROTOCOL_PRIVILEGE,
 	FILE_PROTOCOL_PRIVILEGE,
 	MEDIA_PROTOCOL_PRIVILEGE,
 	PLUGIN_PROTOCOL_PRIVILEGES,
 	THEME_PROTOCOL_PRIVILEGE,
 } from "./protocol-privileges.js";
+<<<<<<< HEAD
 import { createQuickPanelWindow } from "./quickpanel-window.js";
 import { executeBeforeQuit, setQuitCleanup } from "./quit-cleanup.js";
 import { configureRemoteVideoEncoding } from "./remote-control/remote-video-encoding.js";
+=======
+import { startRendererAfterSessionPreparation } from "./renderer-startup.js";
+import {
+	beginSharedRuntimeShutdown,
+	disposeSharedRuntime,
+	getSharedRuntime,
+	onSharedRuntimeCreated,
+	peekSharedRuntime,
+} from "./runtime.js";
+import { getRuntimeManager } from "./runtimes/manager.js";
+import { initializeSandboxCapability } from "./sandbox/capability.js";
+import { createDesktopSchedulerDependencies } from "./scheduler/desktop-scheduler-wiring.js";
+import { initScheduler, shutdownScheduler } from "./scheduler/scheduler.js";
+import { initializeDesktopSchedulerService } from "./scheduler/scheduler-service.js";
+>>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 import { acquireSingleInstanceLockWithRetry } from "./single-instance-lock.js";
 import { createStartupTrace } from "./startup-trace.js";
 import { initializeMainTelemetry, shutdownMainTelemetry } from "./telemetry/index.js";
@@ -66,38 +98,8 @@ import {
 	setRendererSuspensionBlocked,
 	setRendererSuspensionBlocker,
 	showMainWindow,
+<<<<<<< HEAD
 	waitForMainWindowRendererReady,
-	wakeSuspendedMainWindowRenderer,
-} from "./window-manager.js";
-
-configureRemoteVideoEncoding(app.commandLine, process.platform, process.versions.chrome ?? "");
-
-// 启动早期异步修复 GUI 进程的 PATH(补回 homebrew 等登录 shell 路径),不阻塞
-// app.whenReady() 和首屏窗口创建。详见 fix-path.ts。
-void fixPathAsync();
-
-const PROTOCOL = "centfox";
-// AppUserModelID 定义在 shared/app-icon：图标服务绑定窗口时用的是同一份。
-// 三处（打包 appId、安装器、窗口绑定）不一致时任务栏会把同一个应用当成两个。
-// registerSchemesAsPrivileged 整个进程只能调用一次且须在 ready 前：
-// 所有自定义 scheme（插件、主题、应用资源、媒体流）的特权声明在此合并注册。
-protocol.registerSchemesAsPrivileged([
-	...PLUGIN_PROTOCOL_PRIVILEGES,
-	THEME_PROTOCOL_PRIVILEGE,
-	MEDIA_PROTOCOL_PRIVILEGE,
-	FILE_PROTOCOL_PRIVILEGE,
-	APP_ASSET_PROTOCOL_PRIVILEGE,
-]);
-const isMac = process.platform === "darwin";
-const appRoot = app.isPackaged ? app.getAppPath() : process.cwd();
-const devMainEntryPath = join(appRoot, "dist/main/index.js");
-const packagedCliBinaryName = process.platform === "win32" ? "centfox.exe" : "centfox";
-const packagedCliPlatformTag = `${process.platform}-${process.arch}`;
-const packagedCliAppPath = join(process.resourcesPath, "cli-app", "bin", packagedCliPlatformTag, packagedCliBinaryName);
-// 仅扫描 argv 判断是否 one-shot CLI / agent-rpc，不提前加载各 CLI 实现模块；
-// 具体的 parse/run 在 app.whenReady 对应分支里按需动态导入。
-const cliMode = detectCliMode(process.argv);
-const isCliMode = cliMode !== null;
 
 initializeMainTelemetry({ enabled: !isCliMode });
 
@@ -436,17 +438,6 @@ if (!gotSingleLock) {
 			return;
 		}
 
-		if (cliMode === "pdf") {
-			const { parsePdfCliCommand, runPdfCliCommand } = await import("./cli/pdf-command.js");
-			const command = parsePdfCliCommand(process.argv);
-			const exitCode = command ? await runPdfCliCommand(command) : 1;
-			// `app.quit()` does not honour `process.exitCode` reliably on macOS —
-			// the graceful-quit flow can race with stdio flush and end up reporting
-			// 0. Use `app.exit()` for headless one-shot CLI invocations.
-			app.exit(exitCode);
-			return;
-		}
-
 		if (cliMode === "help") {
 			const { runHelpCliCommand } = await import("./cli/help-command.js");
 			const exitCode = runHelpCliCommand();
@@ -455,6 +446,14 @@ if (!gotSingleLock) {
 		}
 
 		if (cliMode === "agent-rpc") {
+=======
+			const { parseAgentRpcCommand, runAgentRpcCommand } = await import("./cli/agent-rpc-command.js");
+			const agentRpcArgs = parseAgentRpcCommand(process.argv);
+			if (agentRpcArgs === null) {
+				app.exit(1);
+				return;
+			}
+>>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 			// agent-rpc 子进程会发出 LLM 网络请求；macOS 15 Local Network
 			// Privacy 会拦截 Node 默认 fetch 对私网地址的访问。改为直接使用
 			// electron.net.fetch（Chromium 网络栈），不在启动时发送探测连接，
@@ -502,6 +501,7 @@ if (!gotSingleLock) {
 			onRendererSuspensionBlocked: (blocked) => setRendererSuspensionBlocked(blocked),
 			onRendererBootPainted: () => markMainWindowBootPainted(),
 			onRendererIpcReady: () => markMainWindowRendererReady(),
+<<<<<<< HEAD
 		});
 
 import { ensureCentfoxCommandShim, ensureDevCentfoxCliShim, ensureDevCliShim } from "./dev-cli-shim.js";

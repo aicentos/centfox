@@ -258,6 +258,7 @@ describe("batch RuntimeHost consumer", () => {
 			getMessages: () => [assistantMessage("multi completed")],
 			prompt,
 			renameSessionById: vi.fn(),
+			disposeSession: vi.fn(async () => {}),
 		} as unknown as RuntimeHost;
 		const completed = waitForBatchEvent((event) => event.type === "task.completed" && event.taskId === task.id);
 

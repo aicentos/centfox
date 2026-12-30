@@ -61,6 +61,16 @@ import { collectFileExplorerContributions } from "./plugin-file-explorer-publica
 // 串行加载插件快照，避免并发 reload 交叉提交 activation。
 let pluginHostLifecycle = Promise.resolve();
 
+function collectFilePreviews(plugins: readonly LoadedPlugin[]): RegisteredFilePreview[] {
+	return plugins.flatMap((plugin) =>
+		plugin.filePreviews.map((preview) => ({
+			pluginId: plugin.id,
+			extensions: preview.extensions,
+			component: preview.component,
+		})),
+	);
+}
+
 export function PluginGlobalSlotHost(): JSX.Element | null {
 	const [plugins, setPlugins] = useState<LoadedPlugin[]>([]);
 	const [revision, forceUpdate] = useReducer((value: number) => value + 1, 0);

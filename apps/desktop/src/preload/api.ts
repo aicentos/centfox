@@ -159,6 +159,7 @@ export interface DesktopApi {
 	runtimes: DesktopRuntimesApi;
 	permissions: DesktopPermissionsApi;
 	notification: DesktopNotificationApi;
+	pluginHost: DesktopPluginHostApi;
 	plugins: DesktopPluginsApi;
 	pluginHost: DesktopPluginHostApi;
 	pet: DesktopPetApi;

@@ -5,14 +5,6 @@ import { describe, expect, it } from "vitest";
 import {
 	createSubagentsPublisher,
 	SUBAGENT_SESSION_ATOM_CACHE_LIMIT,
-	type SubagentTask,
-	subagentsForSessionAtom,
-	useSessionSubagents,
-	useSubagentsBySession,
-} from "./subagents-atoms";
-
-function task(id: string, status: SubagentTask["status"] = "running"): SubagentTask {
-	return { id, taskName: id, path: `/root/${id}`, agentType: "general", status, task: id, parentSessionId: "p", startedAt: 1, generation: 1 };
 }
 
 /** 记下每个视图渲染了几次，以及它当前显示的子代理。 */

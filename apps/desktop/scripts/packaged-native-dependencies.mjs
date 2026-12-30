@@ -11,6 +11,9 @@
  * 结果新增 external 时漏掉 staging 就成了必然（ws 即如此）。现在两边都从这里读。
  */
 
+import { existsSync, readdirSync, rmSync } from "node:fs";
+import { join } from "node:path";
+
 const DEFINITIONS = [
 	{ name: "@silvia-odwyer/photon-node", platforms: "all", unpack: true },
 	{ name: "builder-util-runtime", platforms: "all", unpack: false },

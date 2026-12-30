@@ -1,4 +1,5 @@
 import { useProjectActions } from "@domains/project/hooks/useProjects";
+import { listBusySessionPaths } from "@shared/lib/session-busy-paths";
 import { activeSessionAtom, confirmDialogAtom, type SessionInfo, sessionsMapAtom } from "@shared/store/atoms";
 import { showToast } from "@shared/store/toast-atoms";
 import { useNavigate } from "@tanstack/react-router";
