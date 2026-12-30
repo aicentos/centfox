@@ -78,6 +78,7 @@ export function createNodeMcpSupervisor(options: NodeMcpSupervisorOptions): Node
 				? undefined
 				: (options.catalogCache ??
 					createFileMcpCatalogCache({ filePath: defaultMcpCatalogCachePath(options.agentDir) })),
+		stdioIdleTimeoutMs: options.stdioIdleTimeoutMs,
 		clientFactory: (name, config, clientOptions) =>
 			clientFactory(name, config, {
 				...clientOptions,

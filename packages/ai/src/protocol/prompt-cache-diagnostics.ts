@@ -218,6 +218,10 @@ function normalizeStableLength(value: number | undefined, promptLength: number):
 	return Math.min(promptLength, Math.max(0, Math.trunc(value)));
 }
 
+const serializeDiagnosticMessage = memoizeByMessage<Message, string>((message) =>
+	stableSerialize(canonicalizeMessage(message)),
+);
+
 function canonicalizeMessage(message: Message): unknown {
 	switch (message.role) {
 		case "user":

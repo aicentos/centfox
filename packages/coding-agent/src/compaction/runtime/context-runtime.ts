@@ -7,6 +7,9 @@ import {
 import {
 	type ConversationDocument,
 	type ConversationDocumentEntry,
+	conversationDocumentAppendedBranchEntries,
+	conversationDocumentModelMessage,
+	selectConversationDocumentEntries,
 	selectConversationDocumentModelMessages,
 } from "@centfox/runtime-core/conversation";
 import {
@@ -48,7 +51,11 @@ import { CodingAgentAutomaticCompactionStrategy } from "./automatic-compaction-s
 import { CodingAgentCompactionCommitLifecycle } from "./compaction-commit-lifecycle.js";
 import { CompactionPrefireCache } from "./compaction-prefire-cache.js";
 import { CodingAgentContextSummaryStrategy } from "./context-summary-strategy.js";
-import { isRuntimeMessage, toCompactionSessionEntries } from "./conversation-compaction-projection.js";
+import {
+	isRuntimeMessage,
+	toCompactionSessionEntries,
+	toCompactionSessionEntry,
+} from "./conversation-compaction-projection.js";
 import { CodingAgentImageRequestFailureRecovery } from "./image-request-failure-recovery.js";
 import { CodingAgentManualCompactionStrategy } from "./manual-compaction-strategy.js";
 import { projectModelCallContext } from "./model-call-context-projection.js";
@@ -79,17 +86,22 @@ export class DefaultCodingAgentContextRuntime
 	private readonly contextSummary: CodingAgentContextSummaryStrategy;
 	private readonly commitLifecycle: CodingAgentCompactionCommitLifecycle;
 	private autoCompactionEnabledOverride: boolean | undefined;
-	/**
-	 * 压缩资格只由「分支条目 + activeLeafId + 压缩设置」决定，与触发刷新的事件无关。
-	 * `refreshContextState` 在每个非 assistant 事件后都会问一次，而回答它需要把整条
-	 * 分支投影成 session entries 并跑一次 `prepareCompaction`（O(历史)）。长会话下这个
-	 * 重复计算会占满主进程，故按内容版本缓存；非条目事件不会使缓存失效。
-	 */
-	private eligibilityCache:
+	private modelProjectionCache:
 		| {
-				readonly entries: readonly ConversationDocumentEntry[];
-				readonly revision: number;
-				readonly activeLeafId: string | null;
+				readonly document: ConversationDocument;
+				readonly messages: readonly Message[];
+				readonly estimatedTokens: number;
+		  }
+		| undefined;
+	/**
+	 * 压缩资格只由「分支转换后的条目类型/数量/id + activeLeafId + 压缩设置」决定。
+	 * `refreshContextState` 在每个非 assistant 事件后都会问一次；长会话下全量转换 +
+	 * `prepareCompaction` 是 O(历史)，故沿追加分支增量维护摘要，只在异常 id 时回退全量。
+	 */
+	private eligibilityProjection: CompactionEligibilityProjection | undefined;
+	private fallbackEligibilityCache:
+		| {
+				readonly projection: CompactionEligibilityProjection;
 				readonly settings: string;
 				readonly value: ContextCompactionEligibility;
 		  }
@@ -122,8 +134,7 @@ export class DefaultCodingAgentContextRuntime
 			});
 		const circuitBreaker = new ConsecutiveFailureCircuitBreaker({ now: this.now });
 		this.usage = new RuntimeContextUsageTracker({
-			estimateDocumentTokens: (document) =>
-				estimateContextTokens(selectConversationDocumentModelMessages(document).filter(isRuntimeMessage)).tokens,
+			estimateDocumentTokens: (document) => this.estimateDocumentTokens(document),
 		});
 		this.prefire = new CompactionPrefireCache({
 			resolveApiKey: options.resolveApiKey,
@@ -295,25 +306,15 @@ export class DefaultCodingAgentContextRuntime
 	/** 每个会话事件都会问一次；文档没变时直接沿用上次的答案。 */
 	readCompactionEligibility(document: ConversationDocument): ContextCompactionEligibility {
 		const settings = this.readSettings();
+		const projection = this.resolveEligibilityProjection(document);
+		if (!projection.hasHistory) return { status: "ineligible", reason: "no_history" };
+		if (projection.lastType === "compaction") return { status: "ineligible", reason: "already_compacted" };
+		if (projection.allIdsTruthy) return { status: "eligible" };
 		const settingsKey = `${settings.enabled}:${settings.reserveTokens}:${settings.minFreePercent}:${settings.keepRecentTokens}`;
-		const cached = this.eligibilityCache;
-		if (
-			cached &&
-			cached.entries === document.entries &&
-			cached.revision === document.revision &&
-			cached.activeLeafId === document.activeLeafId &&
-			cached.settings === settingsKey
-		) {
-			return { ...cached.value };
-		}
+		const cached = this.fallbackEligibilityCache;
+		if (cached && cached.projection === projection && cached.settings === settingsKey) return { ...cached.value };
 		const value = computeCompactionEligibility(document, settings);
-		this.eligibilityCache = {
-			entries: document.entries,
-			revision: document.revision,
-			activeLeafId: document.activeLeafId,
-			settings: settingsKey,
-			value,
-		};
+		this.fallbackEligibilityCache = { projection, settings: settingsKey, value };
 		return { ...value };
 	}
 
@@ -363,6 +364,16 @@ export class DefaultCodingAgentContextRuntime
 			? settings
 			: { ...settings, enabled: this.autoCompactionEnabledOverride };
 	}
+}
+
+type CompactionSessionEntryType = NonNullable<ReturnType<typeof toCompactionSessionEntry>>["type"];
+
+interface CompactionEligibilityProjection {
+	readonly entries: readonly ConversationDocumentEntry[];
+	readonly activeLeafId: string | null;
+	readonly hasHistory: boolean;
+	readonly lastType: CompactionSessionEntryType | undefined;
+	readonly allIdsTruthy: boolean;
 }
 
 export function createDefaultCodingAgentContextRuntime(

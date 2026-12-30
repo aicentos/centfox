@@ -102,11 +102,48 @@ describe("orphaned tool calls during message transformation", () => {
 		];
 
 		const result = transformMessages(messages, makeModel());
+		const [orphan] = syntheticToolResults(result);
 
 		expect(result.map((message) => message.role)).toEqual(["user", "assistant", "toolResult"]);
 		expect(syntheticToolResults(result)).toEqual([
 			expect.objectContaining({ toolCallId: "call-1", toolName: "bash", isError: true }),
 		]);
+	});
+
+	it("skips duplicate tool results while keeping missing calls paired", () => {
+		const assistant: AssistantMessage = {
+			...assistantWithToolCall("call-1", "bash"),
+			content: [
+				{ type: "toolCall", id: "call-1", name: "bash", arguments: {} },
+				{ type: "toolCall", id: "call-2", name: "read", arguments: {} },
+			],
+		};
+		const messages: Message[] = [
+			{ role: "user", content: "run commands", timestamp: 1 },
+			assistant,
+			{
+				role: "toolResult",
+				toolCallId: "call-1",
+				toolName: "bash",
+				content: [{ type: "text", text: "ok" }],
+				isError: false,
+				timestamp: 3,
+			},
+			{
+				role: "toolResult",
+				toolCallId: "call-1",
+				toolName: "bash",
+				content: [{ type: "text", text: "duplicate" }],
+				isError: false,
+				timestamp: 4,
+			},
+			{ role: "user", content: "follow up", timestamp: 5 },
+		];
+
+		const result = transformMessages(messages, makeModel());
+
+		expect(result.map((message) => message.role)).toEqual(["user", "assistant", "toolResult", "toolResult", "user"]);
+		expect(syntheticToolResults(result).map((message) => message.toolCallId)).toEqual(["call-1", "call-2"]);
 	});
 
 	it("drops errored and aborted assistant turns without adding their tool calls", () => {

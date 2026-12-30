@@ -8,6 +8,10 @@ import type { McpClientHandle } from "../client/index.js";
  *
  * 只代理 IMcpClient 的必选方法：可选的任务/订阅接口在没有实例时一律不存在，调用方本来就
  * 按可选处理。代理不吞错：起不来时抛原始错误，与预热启动失败的表现一致。
+ *
+ * `suspend()` 关闭「只为列出工具而启动、从未被调用过」的进程但不退休这个代理：下次调用以
+ * 同一句柄透明重启，已发布的工具清单与 server generation 不变。被调用过的进程可能持有登录态、
+ * 打开的页面或连接，不再因空闲被关闭。
  */
 export class LazyMcpClient implements McpClientHandle {
 	private client: McpClientHandle | undefined;
@@ -94,7 +98,6 @@ export class LazyMcpClient implements McpClientHandle {
 		await this.pending?.catch(() => undefined);
 		const client = this.client;
 		this.client = undefined;
-		this.pending = undefined;
 		await client?.close();
 	}
 
@@ -110,12 +113,25 @@ export class LazyMcpClient implements McpClientHandle {
 		return this.client?.isClientInitialized() ?? false;
 	}
 
+	private async withClient<T>(run: (client: McpClientHandle) => Promise<T>): Promise<T> {
+		this.called = true;
+		return run(await this.resolve());
+	}
+
 	private async resolve(): Promise<McpClientHandle> {
 		if (this.closed) throw new Error(`MCP server connection is closed: ${this.serverName}`);
 		if (this.suspending) await this.suspending;
 		if (this.closed) throw new Error(`MCP server connection is closed: ${this.serverName}`);
 		if (this.client) return this.client;
-		this.pending ??= this.connect().finally(() => {
+		this.pending ??= (async () => {
+			const client = await this.connect();
+			if (this.closed) {
+				await client.close().catch(() => undefined);
+				throw new Error(`MCP server connection is closed: ${this.serverName}`);
+			}
+			this.client = client;
+			return client;
+		})().finally(() => {
 			this.pending = undefined;
 		});
 		const client = await this.pending;

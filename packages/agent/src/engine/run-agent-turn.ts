@@ -242,6 +242,18 @@ async function executeRun(
 				finish("failed", state, emit, new AgentOutputLimitExhaustedError(MAX_TRUNCATED_TOOL_CALL_CONTINUATIONS));
 				return;
 			}
+			state.consecutiveInvalidToolInputs =
+				!userInterjected && isInvalidToolInputBatch(batch.results) ? state.consecutiveInvalidToolInputs + 1 : 0;
+			if (state.consecutiveInvalidToolInputs > MAX_INVALID_TOOL_INPUT_CONTINUATIONS) {
+				const toolName = batch.results.at(-1)?.toolName ?? "a tool";
+				finish(
+					"failed",
+					state,
+					emit,
+					new AgentInvalidToolInputExhaustedError(toolName, state.consecutiveInvalidToolInputs),
+				);
+				return;
+			}
 			// 批次内任一工具结束后都可能已到达后台任务通知；整批结束后并入本次回合，
 			// 让模型在下一次调用就看到结果，而不是等到整轮结束再续跑。
 			state.consecutiveInvalidToolInputs =

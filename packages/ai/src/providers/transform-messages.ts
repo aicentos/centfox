@@ -192,6 +192,13 @@ export function transformMessages<TApi extends Api>(
 
 			result.push(msg);
 		} else if (msg.role === "toolResult") {
+			if (
+				skippedToolCallIds.has(msg.toolCallId) ||
+				synthesizedToolCallIds.has(msg.toolCallId) ||
+				existingToolResultIds.has(msg.toolCallId)
+			) {
+				continue;
+			}
 			const matchingToolCall = pendingToolCallsById.get(msg.toolCallId);
 			if (
 				skippedToolCallIds.has(msg.toolCallId) ||

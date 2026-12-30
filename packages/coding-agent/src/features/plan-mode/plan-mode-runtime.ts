@@ -33,6 +33,11 @@ const DEFAULT_STATE: CodingAgentPlanModeState = Object.freeze({ permissionMode: 
  */
 export class CodingAgentPlanModeRuntime {
 	private state: CodingAgentPlanModeState = DEFAULT_STATE;
+	private readonly snapshotTracker = new ConversationDocumentBranchEntryTracker<CodingAgentPlanModeState>((entry) =>
+		entry.type === "custom" && entry.customType === PLAN_MODE_SNAPSHOT_TYPE
+			? parsePlanModeSnapshot(entry.data, entry.id)
+			: undefined,
+	);
 	private readonly listeners = new Set<PlanModeStateListener>();
 	private documentContext: RuntimeDocumentParticipantContext | undefined;
 	private readonly pendingSnapshots: CodingAgentPlanModeState[] = [];
@@ -85,7 +90,7 @@ export class CodingAgentPlanModeRuntime {
 	initialize(document: ConversationDocument, context: RuntimeDocumentParticipantContext): void {
 		if (this.documentContext) throw new Error("Coding Agent Plan Mode Runtime is already initialized");
 		this.documentContext = context;
-		const snapshot = latestPlanModeSnapshot(document);
+		const snapshot = this.snapshotTracker.update(document);
 		if (snapshot) this.restore(snapshot);
 		else if (this.state !== DEFAULT_STATE) this.captureSnapshot();
 	}
@@ -93,7 +98,7 @@ export class CodingAgentPlanModeRuntime {
 	onDocumentChanged(document: ConversationDocument): void {
 		// Turn 内的改动要等 toolResult 或 Turn 结束才落盘；此时回灌旧快照会撤销刚发生的审批。
 		if (this.pendingSnapshots.length > 0) return;
-		this.restore(latestPlanModeSnapshot(document) ?? DEFAULT_STATE);
+		this.restore(this.snapshotTracker.update(document) ?? DEFAULT_STATE);
 	}
 
 	async onSessionEvent(event: StoredSessionEvent): Promise<void> {
@@ -158,14 +163,6 @@ export class CodingAgentPlanModeRuntime {
 		this.latestPersistence = operation;
 		this.persistenceTail = operation.catch(() => undefined);
 	}
-}
-
-function latestPlanModeSnapshot(document: ConversationDocument): CodingAgentPlanModeState | undefined {
-	for (const entry of [...selectConversationDocumentEntries(document)].reverse()) {
-		if (entry.type !== "custom" || entry.customType !== PLAN_MODE_SNAPSHOT_TYPE) continue;
-		return parsePlanModeSnapshot(entry.data, entry.id);
-	}
-	return undefined;
 }
 
 function samePlanModeState(left: CodingAgentPlanModeState, right: CodingAgentPlanModeState): boolean {

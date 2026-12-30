@@ -662,12 +662,17 @@ class FakeClient implements McpClientHandle {
 	}
 }
 
-function createSupervisor(source: McpConfigSource, clientFactory: RuntimeMcpClientFactory) {
+function createSupervisor(
+	source: McpConfigSource,
+	clientFactory: RuntimeMcpClientFactory,
+	options: { catalogCache?: ReturnType<typeof createMemoryMcpCatalogCache>; stdioIdleTimeoutMs?: number } = {},
+) {
 	return new McpServerSupervisor({
 		configSource: source,
 		clientFactory,
 		protocolVersion: "test",
 		clientInfo: { name: "runtime-test", version: "1" },
+		...options,
 	});
 }
 
