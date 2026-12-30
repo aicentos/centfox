@@ -1,3 +1,4 @@
+import { StandaloneMenu } from "@domains/activity-panel/components/StandaloneMenu";
 import type { HeaderActionBarItem } from "@centfox-org/theme-ui/chat";
 import { ChatHeaderActions } from "@centfox-org/theme-ui/chat/ChatHeaderActionsView";
 import { ConversationHeaderActions } from "@domains/header-actions/ConversationHeaderActions";
@@ -6,8 +7,8 @@ import { useNotificationHeaderAction } from "@domains/message/hooks/useNotificat
 interface NewSessionHeaderActionsProps {
 	activityOpen: boolean;
 	onToggleActivity: () => void;
-	/** 独立模式没有右侧面板，面板开关换成退出独立模式。 */
-	standalone: { title: string; onExit: () => void } | null;
+	/** 独立模式没有右侧面板，面板开关换成独立模式菜单。 */
+	standalone: boolean;
 	onTogglePin: () => void;
 	panelTitle: string;
 	pinTitle: string;
@@ -52,7 +53,7 @@ export function NewSessionHeaderActions({
 			surface="new-session"
 			pinned={
 				standalone ? (
-					<ChatHeaderActions.ExitStandalone title={standalone.title} onClick={standalone.onExit} />
+					<StandaloneMenu />
 				) : (
 					<ChatHeaderActions.Panel title={panelTitle} open={activityOpen} onClick={onToggleActivity} />
 				)
