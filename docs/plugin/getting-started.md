@@ -195,6 +195,8 @@ export default definePlugin({
 bunx vite build      # 产出 dist/（mf-manifest.json + remoteEntry.js + style.css）
 ```
 
+想让别人在 Centfox 里搜到你的插件，见 [publishing.md](./publishing.md)。
+
 发布需要一个 **`.centfoxpkg` 插件包**。它使用 ZIP 容器，根目录放 `plugin.json`，其下 `dist/`。两种方式：
 
 - **自动**：`centfoxPluginFederation({ ..., package: true })`，`vite build` 后自动产出 `release/<id>-<version>.centfoxpkg`（打包 `plugin.json` + `dist/` + 清单声明的 `styles` / `agent.promptPaths` / `agent.skillPaths`；存在 `ability.json` 时也打包它和 `presentation/`）。
@@ -229,7 +231,7 @@ GitHub 能力市场有两种分发合同：schema v1/v2 从 `source.path` 目录
 
 通过桌面 App **设置 → 插件**（或独立插件页）安装：
 
-- **本地插件包**：双击 `.centfoxpkg`（兼容 `.vettapkg`）、拖进 Centfox 窗口，或在能力页「导入插件包」里选择；都会先列出权限供用户确认，再安装。旧 `.zip` 插件包仍可导入，但新发布应使用专用扩展名。
+- **本地插件包**：双击 `.centfoxpkg`（兼容 `.centfoxpkg`）、拖进 Centfox 窗口，或在能力页「导入插件包」里选择；都会先列出权限供用户确认，再安装。旧 `.zip` 插件包仍可导入，但新发布应使用专用扩展名。
 - **远程 URL**：填写 zip 下载地址（`installFromUrl`）。
 
 安装后用户插件落在：

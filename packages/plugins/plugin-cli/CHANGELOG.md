@@ -4,6 +4,11 @@ All notable changes to `@centfox-org/plugin-cli` are documented in this file.
 
 ## Unreleased
 
+### Added
+
+- `init` adds a GitHub workflow that builds the plugin and attaches its `.centfoxpkg` to a release when a version tag is pushed. Together with the `centfox-plugin` repository topic, that is all it takes to be listed in Centfox. Inside an existing repository nothing is added; the manual has the file, which also covers several plugins in one repository.
+
+
 ### Changed
 
 - The `AGENTS.md` brief that `init` writes no longer points plugin authors at contributing agents and teams, which Centfox has removed; its revision moves to 4, so `docs` reports older briefs as stale.
