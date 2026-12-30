@@ -1,3 +1,6 @@
+=======
+import { execFileSync } from "node:child_process";
+>>>>>>> e3d8b86247 (feat(plugins): 对齐插件 SDK、内置插件与桌面操控能力)
 import { existsSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -51,6 +54,7 @@ function fixtureCommand(): PluginCommandApi {
 			if (options?.cwd !== undefined && !existsSync(options.cwd)) {
 				spawnFailures.push(args.join(" "));
 				throw new Error("Command failed to start: git (ENOENT)");
+<<<<<<< HEAD
 			}
 			// 同一个仓库可能以两种分隔符写法到达：会话给的 `C:\\repo` 与 git 自己回的
 			// `C:/repo`。它们指向同一个目录，不能因此判为「逃出临时仓库」。

@@ -62,7 +62,13 @@ export default definePlugin({
 				},
 			});
 			ctx.ui.registerGlobalSlot({ id: "run-approval", component: RunApprovalDialog });
-			registerContentCreationTools(ctx, runtime.agent, runtime.runApprovals, runtime.localAssets);
+			registerContentCreationTools(
+				ctx,
+				runtime.agent,
+				runtime.runApprovals,
+				runtime.localAssets,
+				() => runtime.readSelectedNodeIds(),
+			);
 			return cleanup;
 		} catch (error) {
 			cleanup();

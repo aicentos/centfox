@@ -13,6 +13,7 @@ import type { PluginConversationApi } from "./conversation.js";
 import type { PluginDesktopControlApi } from "./desktop-control.js";
 import type { Disposable } from "./disposable.js";
 import type { PluginFileExplorerApi } from "./file-explorer.js";
+import type { PluginDownloadsApi } from "./downloads.js";
 import type { PluginFsApi } from "./fs.js";
 import type { PluginGatewayApi } from "./gateway.js";
 import type { PluginI18nApi } from "./i18n.js";
@@ -27,6 +28,7 @@ import type { PluginProjectsApi, PluginSpacesApi } from "./projects.js";
 import type { PluginScheduleApi } from "./schedule.js";
 import type { PluginSecretsApi } from "./secrets.js";
 import type { PluginServiceApi } from "./service-provider.js";
+import type { PluginSpeechApi } from "./speech.js";
 import type { PluginStorageApi } from "./storage.js";
 import type { PluginUiApi } from "./ui.js";
 
@@ -89,6 +91,10 @@ export interface PluginContext {
 	browser: PluginBrowserApi;
 	/** 宿主桌面操控能力（`desktop-control.*` 权限）。 */
 	desktopControl: PluginDesktopControlApi;
+	/** 宿主流式语音输入（`speech.input` 权限）。 */
+	speech: PluginSpeechApi;
+	/** 宿主下载管理器（`downloads.manage` 权限）。 */
+	downloads: PluginDownloadsApi;
 	network: PluginNetworkApi;
 	/**
 	 * Centfox 服务端网关调用。**仅内置 official 插件可用**，

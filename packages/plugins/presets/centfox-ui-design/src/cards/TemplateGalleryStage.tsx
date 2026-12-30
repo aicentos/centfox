@@ -16,6 +16,15 @@ interface TemplateGalleryStageProps {
 	busy?: boolean;
 	/** 右列附加动作（画布入口的「还原备份」）。 */
 	headerActions?: ReactNode;
+=======
+	/**
+	 * 叠在舞台之上的内容（画布入口的二次确认框）。
+	 * 必须渲染在 Dialog 内容内部：Radix 模态弹窗只给自己的内容节点放行指针事件，
+	 * portal 到 body 的同级浮层会继承 block-interactivity 的 pointer-events:none，
+	 * 按钮可见却点不动；点在浮层上还会被当成「点击外部」先把整个舞台关掉。
+	 */
+	overlay?: ReactNode;
+>>>>>>> e3d8b86247 (feat(plugins): 对齐插件 SDK、内置插件与桌面操控能力):packages/plugins/presets/centfox-ui-design/src/cards/TemplateGalleryStage.tsx
 }
 
 /**
@@ -28,6 +37,7 @@ export function TemplateGalleryStage({
 	appliedId,
 	busy,
 	headerActions,
+<<<<<<< HEAD:packages/plugins/presets/centfox-ui-design/src/cards/TemplateGalleryStage.tsx
 }: TemplateGalleryStageProps) {
 	const { t } = useTranslation();
 	const systems = useDesignSystems();
@@ -36,6 +46,7 @@ export function TemplateGalleryStage({
 	const applied = appliedId ? designSystemById(appliedId) : undefined;
 	// 和画廊风格墙同一套预算：静止只铺封面，悬停停留够久的那一张才挂 demo iframe。
 	const { demoId, handlersFor } = useDemoDwell();
+
 
 	return (
 		// portal 只逃出了 DOM，React 事件仍沿组件树冒泡：画布入口的祖先是画布根，它在

@@ -14,6 +14,8 @@ import { LocalUtteranceCapture, transcribeLocally } from "./local-stt";
 import { readFarsightPrefs, subscribeFarsightPrefs, writeFarsightPrefs } from "./preferences";
 import { getFarsightRuntime } from "./runtime";
 import { getHostSpeechInput, type HostSpeechInputEvent, type HostSpeechInputStatus } from "./speech";
+import { stripConsumedPrefix, takeFinishedClauses } from "./transcript-clauses";
+import { appendLevel, levelsForDisplay } from "./voice-levels";
 import type { FarsightMode, FarsightPrefs } from "./model";
 
 const POSITION_KEY = "centfox.farsight.orb-position";
@@ -23,7 +25,9 @@ const DRAG_CLICK_GUARD_MS = 60;
 const FALLBACK_CAPSULE_SIZE = { width: 280, height: 56 };
 
 function usePrefs(): FarsightPrefs {
-	return useSyncExternalStore(subscribeFarsightPrefs, readFarsightPrefs, readFarsightPrefs);
+	const [prefs, setPrefs] = useState<FarsightPrefs>(readFarsightPrefs);
+	useEffect(() => subscribeFarsightPrefs(setPrefs), []);
+	return prefs;
 }
 
 function useActivityStatus(): {
@@ -106,6 +110,11 @@ export function FarsightCapsule(): JSX.Element | null {
 	positionRef.current = position;
 	const dragMovedRef = useRef(false);
 	const duplexRef = useRef<AmphionLiveHandle | null>(null);
+	const delegateQueueRef = useRef<DelegateQueue | null>(null);
+	const localCaptureRef = useRef<LocalUtteranceCapture | null>(null);
+	const pendingTranscriptRef = useRef("");
+	const consumedPartialRef = useRef("");
+	const incrementalChainRef = useRef<Promise<void>>(Promise.resolve());
 	const [duplexOn, setDuplexOn] = useState(false);
 		if (prefs.sttEngine === "local") {
 			try {

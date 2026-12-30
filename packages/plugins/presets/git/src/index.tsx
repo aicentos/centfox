@@ -10,21 +10,6 @@ import {
 	invalidateGitTabProbe,
 	onRefreshSignal,
 	publishGitTabProbe,
-	setAiApi,
-	setFsApi,
-	setGitCommand,
-	setConversationApi,
-	setOfficialApi,
-	setPanelOpener,
-	setPanelResizer,
-	setStorageApi,
-	setUiApi,
-	setI18nApi,
-} from "./git/runtime";
-import { parseStatus } from "./git/parseStatus";
-import { resolveRepoAnchor, statusPorcelain } from "./git/run";
-import { FileStatusBadges } from "./git/statusBadges";
-import { createStatusRefresher, type StatusRefresher } from "./git/statusRefresher";
 import { registerTurnLedger } from "./git/turnLedger";
 import { handleConversationEvent, handleSessionRunning, hydrateTurnReviews } from "./git/turnReview";
 import { CHANGES_TAB_ID, probeGitTab } from "./git/tab-visibility";
@@ -91,6 +76,65 @@ const GitSettingsView = lazySurface(async () => ({
 	default: (await import("./components/GitSettingsView")).GitSettingsView,
 }));
 
+/**
+ * 面板与设置页按需懒加载：避免启动时把 `@pierre/diffs` 及其高亮引擎随入口 chunk
+ * 一并求值进主渲染进程，仅在用户实际打开 Git 面板或设置页时加载。
+ */
+function lazySurface<P extends object>(load: () => Promise<{ default: ComponentType<P> }>): (props: P) => JSX.Element {
+	const Lazy = lazy(load);
+	return function LazyGitSurface(props: P) {
+		return (
+			<Suspense fallback={null}>
+				<Lazy {...props} />
+			</Suspense>
+		);
+	};
+}
+
+const GitPanel = lazySurface(async () => ({ default: (await import("./components/GitPanel")).GitPanel }));
+const GitSettingsView = lazySurface(async () => ({
+	default: (await import("./components/GitSettingsView")).GitSettingsView,
+}));
+
+/**
+ * 文件树右侧的一字状态标记（M/A/D/R/U）。宿主已有的插件装饰管线就能画：这里只维护
+ * 「工作区根 → 仓库相对状态」的内存索引，行渲染时查表，不跑命令。
+ */
+function startStatusBadges(ctx: PluginContext): StatusBadgeRuntime | null {
+	// 清单升级过但权限还没授予时，别让这一块把整个 Git 面板一起带下去。
+	if (!ctx.permissions.has("ui.file-explorer.decorations") || !ctx.permissions.has("workspace.read")) return null;
+
+	const badges = new FileStatusBadges();
+	const refresher: StatusRefresher = createStatusRefresher({
+		listRoots: () => ctx.fileExplorer.getWorkspaceRoots(),
+		resolveRepo: resolveRepoAnchor,
+		readStatus: async (root) => parseStatus(await statusPorcelain(root)),
+		applySlices: (slices) => badges.replace(slices),
+	});
+	ctx.fileExplorer.registerDecorationProvider(badges.provider());
+	// 保存、还原、重命名都会改工作区；面板里的暂存/提交/丢弃不改文件但会改索引，
+	// 所以除了文件事件，还要跟面板自己的刷新信号。
+	const fileWatcher = ctx.fileExplorer.onDidChangeFiles(() => refresher.schedule());
+	const refreshSignal = onRefreshSignal(() => refresher.schedule());
+	void refresher.refresh();
+	return {
+		// 工作区根换了之后要按新根重算，文件树不会为此发事件。
+		schedule: () => refresher.schedule(),
+		dispose: () => {
+			fileWatcher.dispose();
+			refreshSignal();
+			refresher.dispose();
+		},
+	};
+}
+
+interface StatusBadgeRuntime {
+	schedule(): void;
+	dispose(): void;
+}
+
+let statusBadges: StatusBadgeRuntime | null = null;
+
 export default definePlugin({
 	activate(ctx) {
 		// Stash the command API for panels (zero-prop activity-tab components read it
@@ -111,9 +155,32 @@ export default definePlugin({
 		setConversationApi(ctx.conversation);
 		// 上次进程里留存的评审先回读：重启后卡片还能找回上一轮的改动与留言。
 		void hydrateTurnReviews();
+		statusBadges = startStatusBadges(ctx);
 		// 本轮审阅只认领本会话工具改的文件：同目录里别的 Agent、编辑器写的改动只读展示。
 		registerTurnLedger(ctx.agent);
 
+		// Let panels resize their host activity panel (narrow click → max, close → narrow).
+		// 面板内部改宽度走 setActivityPanelWidth：openActivityTab 语义是「打开某个标签卡」，
+		// 在已经身处该标签卡里时用它拉宽，等于每次点文件都重新打开一次自己。
+		setPanelResizer((width) => ctx.ui.setActivityPanelWidth(width));
+		// 会话里的 turn 卡要的是「把 Git 面板拿到眼前」，不是改宽度：不覆盖用户拖出来的
+		// 宽度，也不会把聊天区挤没。
+		setPanelOpener(() => ctx.ui.openActivityTab(CHANGES_TAB_ID));
+
+		// Refresh the panel after each agent turn (it may have edited files), and
+		// feed turn start/end to the turn review, which snapshots the worktree at both ends.
+		// 标签卡本身的显隐不再由这里驱动：它跟着面板工作空间走（见 useGitTabMeta），
+		// 新会话页与项目详情页没有会话事件也能判断。turn 结束时仓库状态可能变了
+		// （agent 可能刚跑过 git init），作废探测缓存让标签卡重新判定一次。
+		ctx.conversation.on((event) => {
+			void handleConversationEvent(event);
+			if (event.type === "turn-end") {
+				invalidateGitTabProbe();
+				emitRefreshSignal();
+			} else if (event.type === "conversation-changed") {
+				statusBadges?.schedule();
+			}
+		});
 		// 会话事件只有屏幕上那一个会话的。后台跑完、或跑到一半被切走的会话，靠宿主对所有
 		// 会话的运行态广播收尾，切回去才看得到它自己的本轮审阅。旧宿主的广播不带目录，
 		// handleSessionRunning 会跳过，退回只审阅当前会话。订阅不上（宿主拒绝）同样退回，不拖垮激活。
@@ -215,6 +282,10 @@ export default definePlugin({
 	deactivate() {
 		stopRunningFeed?.();
 		stopRunningFeed = null;
+		statusBadges?.dispose();
+		statusBadges = null;
+	},
+	deactivate() {
 		statusBadges?.dispose();
 		statusBadges = null;
 	},

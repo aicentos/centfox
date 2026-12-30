@@ -15,7 +15,10 @@ const mocks = vi.hoisted(() => ({
 	endToolCall: vi.fn(async () => {}),
 	TOOL_SNAPSHOT_BUDGET_MS: 9_000,
 }));
-vi.mock("../src/git/turnReview", () => mocks);
+vi.mock("../src/git/turnReview", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("../src/git/turnReview")>();
+	return { ...actual, ...mocks };
+});
 
 import plugin from "../src/index";
 import { getConversationApi } from "../src/git/runtime";
@@ -41,7 +44,7 @@ function createHostContext(): { ctx: PluginContext; emit: (event: unknown) => vo
 			}),
 		},
 		fs: {},
-		official: {},
+		official: { sessions: { onRunningChanged: () => disposable } },
 		storage: { get: async () => null, set: async () => {}, delete: async () => {} },
 		ai: {},
 		agent: { registerHook: () => disposable },
@@ -56,6 +59,7 @@ function createHostContext(): { ctx: PluginContext; emit: (event: unknown) => vo
 			notify: () => {},
 		},
 		conversation,
+		agent: { registerHook: () => disposable },
 		fileExplorer: {
 			getWorkspaceRoots: () => [],
 			onDidChangeFiles: () => disposable,

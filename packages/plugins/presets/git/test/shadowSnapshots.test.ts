@@ -19,7 +19,6 @@ import {
 	handleConversationEvent,
 	hydrateTurnReviews,
 	resetTurnReviews,
-	settleTurnReviews,
 } from "../src/git/turnReview";
 import { snapshotFileDiff } from "../src/git/turnSnapshot";
 import { awaitCommandsIdle, gitAsync, gitOk } from "./git-run";
@@ -37,6 +36,7 @@ const write = (path: string, content: string | Buffer): void => {
 	writeFileSync(join(root, path), content);
 };
 const read = (path: string): string => readFileSync(join(root, path), "utf8");
+const reviewOf = (id = "s1") => getTurnReview({ id, cwd: root });
 
 function shadowDir(): string {
 	return join(home, ".centfox", "turn-snapshots", shadowRepoName(root));
@@ -94,7 +94,6 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-	await settleTurnReviews();
 	resetTurnReviews();
 	rmSync(root, { recursive: true, force: true, maxRetries: 60, retryDelay: 100 });
 	rmSync(home, { recursive: true, force: true });

@@ -41,6 +41,8 @@ export const PLUGIN_PERMISSIONS = [
 	"desktop-control.observe",
 	"desktop-control.interact",
 	"desktop-control.frontmost",
+	"speech.input",
+	"downloads.manage",
 	"agent.systemPrompt.read",
 	"agent.systemPrompt.write",
 	"agent.systemPrompt.fullControl",

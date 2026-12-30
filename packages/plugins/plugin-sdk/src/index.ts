@@ -67,6 +67,10 @@ export type {
 } from "./file-explorer.js";
 export type { PluginFileIconAssociations, PluginFileIconTheme } from "./file-explorer.js";
 
+// Projects and spaces
+export type { PluginProject, PluginProjectListOptions, PluginProjectsApi } from "./projects.js";
+export type { PluginSpace, PluginSpacesApi } from "./projects.js";
+
 // Conversation
 export type {
 	ConversationState,
@@ -143,6 +147,7 @@ export type {
 	PluginTurnCardContribution,
 	PluginNotification,
 	PluginNotifyOptions,
+	PluginNotification,
 	PluginHeaderActionContribution,
 	PluginHeaderActionMenuItem,
 	PluginHeaderActionPopoverProps,
@@ -299,6 +304,10 @@ export type {
 export type {
 	PluginFsEntry,
 	PluginFsFileRef,
+	PluginFsGrant,
+	PluginFsGrantAccess,
+	PluginFsPickDirectoryOptions,
+	PluginFsPickFileOptions,
 	PluginFsListFilesRecursiveOptions,
 	PluginFsBinaryReadResult,
 	PluginFsStatResult,
@@ -373,6 +382,9 @@ export type {
 	PluginDesktopElementSnapshotInput,
 	PluginDesktopLaunchAppInput,
 	PluginDesktopLaunchAppResult,
+	PluginDesktopOverlayAnnotation,
+	PluginDesktopOverlayBox,
+	PluginDesktopOverlayInput,
 	PluginDesktopPermissionKind,
 	PluginDesktopPermissionRequestInput,
 	PluginDesktopPermissionRequestResult,
@@ -381,6 +393,20 @@ export type {
 	PluginDesktopScreenSnapshotInput,
 	PluginDesktopTarget,
 } from "./desktop-control.js";
+export type {
+	PluginSpeechApi,
+	PluginSpeechErrorCode,
+	PluginSpeechEvent,
+	PluginSpeechPhase,
+	PluginSpeechStatus,
+} from "./speech.js";
+export type {
+	PluginDownloadEvent,
+	PluginDownloadItem,
+	PluginDownloadsApi,
+	PluginDownloadStartParams,
+	PluginDownloadStatus,
+} from "./downloads.js";
 export type {
 	PluginCaptureApi,
 	PluginOffscreenCaptureOptions,
@@ -473,6 +499,7 @@ export type {
 	PluginPutBlobFromFileInput,
 	PluginStorageApi,
 	PluginStorageChange,
+	PluginStorageChangeEvent,
 	PluginStorageCommitOptions,
 	PluginStorageChangeEvent,
 	PluginStorageCommitResult,

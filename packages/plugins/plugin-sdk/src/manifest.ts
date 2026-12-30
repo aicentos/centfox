@@ -7,6 +7,7 @@ import {
 	PluginCliProviderManifestSchema,
 	PluginOAuthProviderManifestSchema,
 	PluginServiceProviderManifestSchema,
+	PluginOAuthProviderManifestSchema,
 	PluginIdSchema,
 	PluginManifestSchema,
 	PluginMcpServerConfigSchema,
@@ -44,6 +45,7 @@ export {
 	PluginServiceArtifactSchema,
 	PluginServicePlatformSchema,
 	PluginServiceProviderManifestSchema,
+	PluginOAuthProviderManifestSchema,
 	PluginIdSchema,
 	PluginManifestSchema,
 	PluginMcpHttpServerConfigSchema,
@@ -397,6 +399,7 @@ function normalizeCliProviders(providers: PluginCliProviderManifest[] | undefine
 				args: provider.install.args ? [...provider.install.args] : undefined,
 				timeoutMs: provider.install.timeoutMs,
 			},
+			...(provider.optional ? { optional: true } : {}),
 		};
 	});
 }

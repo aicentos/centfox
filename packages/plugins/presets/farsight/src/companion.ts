@@ -7,18 +7,24 @@ import type {
 import type { FarsightActivityStore } from "./activity-store";
 import {
 	assessCommandRisk,
+	commandGeometry,
 	commandToAction,
 	MUTATING_VERBS,
 	type FarsightCommand,
 } from "./commands";
 import { type DexterPointerInput, type DexterPointerResult, resolvePointerWithDexter } from "./dexter-client";
 import { matchInstantCommand } from "./instant-commands";
-import type { FarsightExecutionRecord, FarsightMode, OperationStep } from "./model";
+import type { FarsightExecutionRecord, FarsightMode, FarsightPrefs, OperationStep } from "./model";
 import { planWithAgent } from "./planner";
-import { readFarsightPrefs } from "./preferences";
+import { readFarsightPrefs, writeFarsightPrefs } from "./preferences";
 import { matchQuickRule } from "./quick-rules";
+import { buildRecoveryPrompt, canAutoRecover, classifyStepFailure } from "./recovery";
 import type { FarsightRepository } from "./repository";
-import { planWithLocalVision, type VisionPlanInput } from "./vision-planner";
+import {
+	planWithLocalVision,
+	type PlannerHistoryMessage,
+	type VisionPlanInput,
+} from "./vision-planner";
 
 export interface FarsightCompanionDeps {
 	desktopControl: PluginDesktopControlApi;
@@ -34,6 +40,11 @@ export interface FarsightCompanionDeps {
 	visionPlanner?: (input: VisionPlanInput) => Promise<FarsightCommand[] | null>;
 	/** 本地 Dexter 像素指针实现，测试可注入。 */
 	pointerResolver?: (input: DexterPointerInput) => Promise<DexterPointerResult | null>;
+	/** 宿主活动会话控制：紧急停止与把失败步骤交给 Agent。 */
+	conversation?: {
+		abort(): Promise<void>;
+		sendPrompt(text: string): Promise<{ status: string; error?: { message?: string } }>;
+	};
 }
 
 interface PendingConfirm {
@@ -45,6 +56,7 @@ interface PendingConfirm {
 interface ActiveRun {
 	goal: string;
 	mode: FarsightMode;
+	target: DesktopTarget;
 	round: number;
 	startedAt: number;
 	steps: OperationStep[];
@@ -124,8 +136,7 @@ interface ActiveRun {
 			run.agentReply = this.zh ? "看屏规划失败：本地模型不可用或未配置。" : "Planner failed: local model unavailable.";
 			return this.finalize();
 		}
-		this.deps.store.pushEvent({ type: "command", via: "planner", text: planned.map((cmd) => cmd.raw).join(" · ") || "(无指令)" });
-		await this.runCommands(planned, "planner");
+		if (outcome === "pending") return null;
 		return this.finalize();
 	}
 
@@ -286,19 +297,36 @@ interface ActiveRun {
 		if (!run) return;
 		const zh = this.zh;
 
+		if (command.verb === "next") {
+			run.needsNextRound = true;
+			return;
+		}
 		if (command.verb === "say") {
 			run.agentReply = command.text;
+			if (command.text && run.mode === "guide" && run.target === "own-window") {
+				this.deps.store.setAnswer(command.text);
+			}
 			if (command.text) this.deps.speak?.(command.text);
+			if (run.target === "frontmost") this.syncFrontmostOverlay(run);
 			return;
 		}
 		if (command.verb === "done" || command.verb === "answer") {
 			if (command.text) run.agentReply = command.text;
+			if (command.text && command.verb === "answer" && run.target === "own-window") {
+				this.deps.store.setAnswer(command.text);
+			}
+			if (run.target === "frontmost") this.syncFrontmostOverlay(run);
 			return;
 		}
-		if (command.verb === "clear") return;
+		if (command.verb === "clear") {
+			this.deps.store.clearAnnotations();
+			this.clearFrontmostOverlay();
+			return;
+		}
 
 		const stepId = this.nextStepId();
 		const action = commandToAction(command);
+		const geometry = commandGeometry(command, run.elements);
 		const step: OperationStep = {
 			id: stepId,
 			text: command.label ?? command.raw,
@@ -306,6 +334,7 @@ interface ActiveRun {
 			status: "pending",
 			kind: command.verb === "open_os" ? "launchApp" : command.verb === "el_click" ? (command.doubleClick ? "double" : "click") : command.verb === "el_type" ? "type" : command.verb,
 			round: run.round,
+			...(geometry ? geometry : {}),
 		};
 		run.steps.push(step);
 		this.deps.store.updateExecution({ steps: [...run.steps] });
@@ -314,6 +343,9 @@ interface ActiveRun {
 			step.status = "done";
 			step.note = zh ? "引导标注" : "guide overlay";
 			this.deps.store.updateExecution({ steps: [...run.steps] });
+			// 自有窗口在 DOM 标注层显示；跨应用模式写入原生浮层，不往 Centfox 窗口内错位绘制。
+			if (run.target === "own-window") this.deps.store.upsertAnnotation(step);
+			else this.syncFrontmostOverlay(run);
 			return;
 		}
 
@@ -324,12 +356,29 @@ interface ActiveRun {
 			step.note = assessed.riskReason ?? (zh ? "预演模式需确认" : "dry-run confirmation required");
 			run.pending.set(stepId, { step, command: assessed, action });
 			this.deps.store.updateExecution({ steps: [...run.steps] });
+			if (run.target === "frontmost") this.syncFrontmostOverlay(run);
 			return;
 		}
 		await this.executeStep(step, assessed, action);
 	}
 
-	private async executeStep(step: OperationStep, command: FarsightCommand, action: DesktopAction | null): Promise<void> {
+	private async refreshOwnWindowSnapshot(run: ActiveRun): Promise<boolean> {
+		try {
+			const snapshot = await this.deps.desktopControl.elementSnapshot({ target: run.target });
+			run.snapshotRevision = snapshot.revision;
+			run.elements = new Map(snapshot.elements.map((element) => [element.n, element]));
+			return true;
+		} catch {
+			return false;
+		}
+	}
+
+	private async executeStep(
+		step: OperationStep,
+		command: FarsightCommand,
+		action: DesktopAction | null,
+		attempt = 0,
+	): Promise<void> {
 		const run = this.run;
 		if (!run) return;
 		const zh = this.zh;
@@ -337,16 +386,61 @@ interface ActiveRun {
 		step.id = stepId;
 		step.status = "running";
 		this.deps.store.updateExecution({ steps: [...run.steps] });
+		if (run.target === "frontmost") this.syncFrontmostOverlay(run);
 
 		let effectiveAction = action;
 		try {
+			if (command.verb === "agent_stop") {
+				const conversation = this.deps.conversation;
+				if (!conversation) throw new Error(zh ? "未接入宿主会话" : "host conversation unavailable");
+				await conversation.abort();
+				run.failedActions.delete(stepId);
+				step.status = "done";
+				step.note = zh ? "已中止" : "aborted";
+				run.agentReply = zh ? "已中止当前 Agent。" : "Stopped the current agent.";
+				this.deps.store.updateExecution({ steps: [...run.steps] });
+				return;
+			}
+			if (command.verb === "agent_restart") {
+				const prompt = (command.text ?? "").trim();
+				if (!prompt) throw new Error(zh ? "没有可发送的内容" : "empty prompt");
+				const conversation = this.deps.conversation;
+				if (!conversation) throw new Error(zh ? "未接入宿主会话" : "host conversation unavailable");
+				await conversation.abort();
+				const outcome = await conversation.sendPrompt(prompt);
+				if (outcome?.status === "failed") {
+					throw new Error(outcome.error?.message ?? (zh ? "发送失败" : "send failed"));
+				}
+				run.failedActions.delete(stepId);
+				step.status = "done";
+				step.note = zh ? "已打断并重发" : "stopped and resent";
+				run.agentReply = zh ? "已中止旧任务并重发新要求。" : "Stopped the old task and resent the new request.";
+				this.deps.store.updateExecution({ steps: [...run.steps] });
+				return;
+			}
+			if (command.verb === "agent_send") {
+				const prompt = (command.text ?? "").trim();
+				if (!prompt) throw new Error(zh ? "没有可发送的内容" : "empty prompt");
+				const conversation = this.deps.conversation;
+				if (!conversation) throw new Error(zh ? "未接入宿主会话" : "host conversation unavailable");
+				const outcome = await conversation.sendPrompt(prompt);
+				if (outcome?.status === "failed") {
+					throw new Error(outcome.error?.message ?? (zh ? "发送失败" : "send failed"));
+				}
+				run.failedActions.delete(stepId);
+				step.status = "done";
+				step.note = outcome?.status === "queued" ? (zh ? "已排队" : "queued") : zh ? "已发送" : "sent";
+				run.agentReply = zh ? "已发给 Agent 开始执行。" : "Sent to the agent.";
+				this.deps.store.updateExecution({ steps: [...run.steps] });
+				return;
+			}
 			if (command.verb === "pointer" && command.target) {
 				const pointerResolver = this.deps.pointerResolver ?? resolvePointerWithDexter;
 				const hint =
 					command.x !== undefined && command.y !== undefined ? { x: command.x, y: command.y } : undefined;
 				let resolved: DexterPointerResult | null = null;
 				try {
-					const shot = await this.deps.desktopControl.screenSnapshot({ target: "own-window" });
+					const shot = await this.deps.desktopControl.screenSnapshot({ target: run.target });
 					run.snapshotRevision = shot.revision;
 					resolved = await pointerResolver({
 						screenshotDataUrl: shot.dataUrl,
@@ -388,6 +482,17 @@ interface ActiveRun {
 			}
 			if (command.verb === "el_click" || command.verb === "el_type") {
 				if (command.elementId !== undefined && !run.elements.has(command.elementId)) {
+					if (attempt === 0 && (await this.refreshOwnWindowSnapshot(run))) {
+						const refreshed = commandToAction(command);
+						if (command.elementId !== undefined && run.elements.has(command.elementId) && refreshed) {
+							this.deps.store.pushEvent({
+								type: "service",
+								text: zh ? `元素 #${command.elementId} 未找到，已刷新元素表并重试` : `Element #${command.elementId} missing; refreshed the element tree and retried`,
+							});
+							await this.executeStep(step, command, refreshed, 1);
+							return;
+						}
+					}
 					step.status = "failed";
 					step.note = zh ? "无目标" : "no target";
 					run.failedActions.set(stepId, { command, action });
@@ -399,13 +504,13 @@ interface ActiveRun {
 				await new Promise((resolve) => setTimeout(resolve, Math.min(resolvedAction.milliseconds ?? 0, 4000)));
 			} else {
 				await this.deps.desktopControl.act({
-					target: "own-window",
+					target: run.target,
 					action: resolvedAction,
 					...(run.snapshotRevision !== undefined ? { snapshotRevision: run.snapshotRevision } : {}),
 				});
 				// 动作后重新快照复核，刷新 revision 供下一步引用。
 				try {
-					const verification = await this.deps.desktopControl.elementSnapshot({ target: "own-window" });
+					const verification = await this.deps.desktopControl.elementSnapshot({ target: run.target });
 					run.snapshotRevision = verification.revision;
 					run.elements = new Map(verification.elements.map((element) => [element.n, element]));
 					step.note = zh ? "已复核" : "verified";
@@ -416,9 +521,29 @@ interface ActiveRun {
 			run.failedActions.delete(stepId);
 			step.status = "done";
 		} catch (error) {
+			const message = errorMessage(error);
+			const kind = classifyStepFailure(message);
+			if (attempt === 0 && canAutoRecover(kind) && (await this.refreshOwnWindowSnapshot(run))) {
+				this.deps.store.pushEvent({
+					type: "service",
+					text: zh
+						? `步骤「${step.text}」失败（${message}），已刷新快照并自动重试`
+						: `Step "${step.text}" failed (${message}); refreshed the snapshot and retried`,
+				});
+				await this.executeStep(step, command, action, 1);
+				return;
+			}
 			step.status = "failed";
-			step.note = errorMessage(error);
+			step.note = message;
 			run.failedActions.set(stepId, { command, action });
+			// 权限被拒或屏幕共享结束：自动降级到快捷直控，避免反复撞权限。
+			if (kind === "permission" && readFarsightPrefs().screenControl) {
+				writeFarsightPrefs({ screenControl: false });
+				this.deps.store.pushEvent({
+					type: "service",
+					text: this.zh ? "屏幕操控权限被拒，已切换快捷直控" : "Screen control permission denied; switched to quick direct control",
+				});
+			}
 		}
 		this.deps.store.updateExecution({ steps: [...run.steps] });
 	}
@@ -441,8 +566,20 @@ interface ActiveRun {
 			pending.step.status = "done";
 			pending.step.note = this.zh ? "已跳过" : "skipped";
 			this.deps.store.updateExecution({ steps: [...run.steps] });
+			if (run.target === "frontmost") this.syncFrontmostOverlay(run);
 		}
 		await this.drainQueue();
+		if (
+			run.pending.size === 0 &&
+			run.queue.length === 0 &&
+			run.needsNextRound &&
+			run.mode !== "guide" &&
+			run.round < MAX_PLAN_ROUNDS
+		) {
+			run.round += 1;
+			const outcome = await this.runPlannerRounds(run, readFarsightPrefs());
+			if (outcome === "pending") return null;
+		}
 		if (run.queue.length === 0 && run.pending.size === 0) return this.finalize();
 		return null;
 	}
@@ -478,19 +615,66 @@ interface ActiveRun {
 			agentReply: run.agentReply ?? (run.steps.length === 0 ? stopReasonText(run.mode, this.locale) : undefined),
 		};
 		await this.deps.repository.save(record).catch(() => undefined);
-		this.deps.store.clearActive();
+		run.needsNextRound = false;
+		if (run.target === "frontmost") {
+			if (run.mode === "guide") {
+				this.syncFrontmostOverlay({ ...run, ...(record.agentReply ? { agentReply: record.agentReply } : {}) });
+			} else {
+				this.clearFrontmostOverlay();
+			}
+		}
 		if (failed > 0) {
 			const text = this.zh ? `有 ${failed} 步执行失败` : `${failed} step(s) failed`;
 			this.deps.store.pushEvent({ type: "service", text });
+			// 保留失败运行，活动面板可直接重试失败步骤或交给 Agent 修复。
+		} else {
+			this.deps.store.clearActive();
+			this.run = null;
 		}
-		if (record.agentReply && readFarsightPrefs().ttsOn) this.deps.speak?.(record.agentReply);
-		this.run = null;
+		if (record.agentReply) {
+			this.rememberHistory({ role: "assistant", text: record.agentReply });
+			if (run.mode === "guide" && run.target === "own-window") {
+				this.deps.store.setAnswer(record.agentReply);
+			}
+			if (readFarsightPrefs().ttsOn) this.deps.speak?.(record.agentReply);
+		}
 		return record;
+	}
+
+	/** 自愈：把失败步骤的上下文发回宿主活动会话，由 Agent 检查窗口并修复。 */
+	async recoverWithAgent(stepId: string): Promise<void> {
+		const run = this.run;
+		const conversation = this.deps.conversation;
+		if (!run || !conversation) return;
+		const step = run.steps.find((candidate) => candidate.id === stepId);
+		if (!step) return;
+		const prompt = buildRecoveryPrompt({
+			goal: run.goal,
+			stepText: step.text,
+			note: step.note ?? "",
+			locale: this.locale,
+		});
+		try {
+			const outcome = await conversation.sendPrompt(prompt);
+			if (outcome?.status === "failed") {
+				throw new Error(outcome.error?.message ?? (this.zh ? "发送失败" : "send failed"));
+			}
+			step.note = this.zh ? "已交给 Agent 处理" : "handed to the agent";
+			this.deps.store.pushEvent({
+				type: "service",
+				text: this.zh ? `已将失败步骤「${step.text}」交给 Agent 处理` : `Handed failed step "${step.text}" to the agent`,
+			});
+		} catch (error) {
+			step.note = errorMessage(error);
+		}
+		this.deps.store.updateExecution({ steps: [...run.steps] });
 	}
 
 	/** 取消当前执行（关闭弹窗/用户显式取消）。 */
 	cancel(): void {
 		this.run = null;
 		this.deps.store.clearActive();
+		this.deps.store.clearAnnotations();
+		this.clearFrontmostOverlay();
 	}
 }

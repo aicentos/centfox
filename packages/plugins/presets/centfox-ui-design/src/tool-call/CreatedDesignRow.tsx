@@ -16,7 +16,7 @@ export function CreatedDesignRow({ toolCall }: PluginToolCallSlotProps): JSX.Ele
 	const { cwd } = useActiveConversation();
 	const { state, name, product, size, centfoxDesignPath, error } = createdDesignOf(toolCall);
 
-	const label = state === "created" ? t("tool.astd_create") : t(`toolCall.create.${state}`);
+	const label = state === "created" ? t("tool.centfox_design_create") : t(`toolCall.create.${state}`);
 	const detail = [
 		name,
 		error ?? (product ? t(`toolCall.create.product.${product}`) : null),

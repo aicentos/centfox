@@ -1,16 +1,8 @@
-/** 复用宿主流式语音输入（ADR-0070）的 preload API；插件只订阅识别事件，不拥有麦克风。 */
+/** 复用宿主提供的流式语音输入；插件只驱动与订阅识别结果，不直接访问麦克风。 */
+import type { PluginSpeechApi, PluginSpeechEvent, PluginSpeechStatus } from "@centfox-org/plugin-sdk";
 
-export interface HostSpeechInputStatus {
-	supported: boolean;
-	phase: "unsupported" | "unavailable" | "ready" | "loading" | "listening" | "stopping" | "error";
-	modelId: string;
-}
-
-export type HostSpeechInputEvent =
-	| { type: "status"; status: HostSpeechInputStatus }
-	| { type: "partial"; sessionId: string; text: string }
-	| { type: "final"; sessionId: string; text: string }
-	| { type: "error"; sessionId?: string; code: string };
+export type HostSpeechInputStatus = PluginSpeechStatus;
+export type HostSpeechInputEvent = PluginSpeechEvent;
 
 export interface HostSpeechInputApi {
 	getStatus(): Promise<HostSpeechInputStatus>;
