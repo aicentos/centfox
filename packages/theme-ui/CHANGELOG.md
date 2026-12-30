@@ -4,15 +4,12 @@ All notable changes to `@centfox-org/theme-ui` are documented in this file.
 
 ## [Unreleased]
 
-<<<<<<< HEAD
 - 桌宠大小滑块在外部值变化（如滚轮缩放）时清掉拖动草稿，滑块与真实值保持一致。
 - 「运行中」的转圈统一为八辐逐格转动的 `.centfox-live-spin`（环形用 `.centfox-live-orbit`），CSS 只给静止外观，由宿主挂步进动画；移除 `@keyframes context-ring-spin`。自行宿主的应用需要像呼吸点一样为这两个类挂动画，否则转圈保持静止。
-=======
+- 新增 `BackgroundTasksSplitView` 与 `PortsSplitView`：后台任务、端口映射在宽屏下的左右布局。`BackgroundTasksTabPanelView` 新增可选的 `selectedItemKey`，并导出 `backgroundWorkItemKey`。原有视图外观不变。
 - 活动面板拖到最宽后先停住，继续拉可以触发宿主的动作：`ActivityPanelRoot` 新增可选的 `onPullPastMax`，`ActivityPanelResizeHandle` 新增可选的 `pullHint`。`ResizeHandle` 的 `onResize` 可以返回 `false` 提前结束拖拽。不传时行为不变。
 
-## [0.9.1] — 2026-12-30
 
->>>>>>> 197c44bbbc (feat(activity-panel): 活动面板拖到最宽后继续拉，直接进入独立模式)
 - `ComposerActionRowView` 的弹层改用与 `Tooltip` 同一套外观的点击气泡，尖角指向按钮，与顶栏动作一致；属性不变。
 
 
