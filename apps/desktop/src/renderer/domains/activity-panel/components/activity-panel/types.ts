@@ -47,6 +47,12 @@ export interface ActivityPanelModel {
 	panelRef: RefObject<HTMLDivElement | null>;
 	restorableTabs: HiddenTabEntry[];
 	showTabPicker: boolean;
+	standalone: {
+		readonly available: boolean;
+		readonly enabled: boolean;
+		readonly keys: ReadonlySet<ActivityTabKey>;
+		readonly active: ActivityTabKey | null;
+	};
 	tabItems: TabBarItem<ActivityTabKey>[];
 	width: number;
 }
@@ -55,6 +61,8 @@ export interface ActivityPanelActions {
 	onAttachPluginTab: (key: string) => void;
 	onClose: () => void;
 	onEnterStandalone: (key: ActivityTabKey) => void;
+	/** 批量关闭：单次状态更新完成，不可关闭的页签会被跳过。 */
+	onCloseTabs: (keys: readonly ActivityTabKey[]) => void;
 	onFloatingResize: (key: ActivityTabKey, delta: ActivityTabPoint) => void;
 	onFloatingResizeEnd: (key: ActivityTabKey) => void;
 	onFloatingTabDragEnd: (event: TabBarDragEvent<ActivityTabKey>) => boolean | undefined;

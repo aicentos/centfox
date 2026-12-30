@@ -2,6 +2,10 @@ import { withPluginTabVisibility } from "@domains/plugins/runtime/attached-tabs"
 import type { TabBarItem } from "@shared/components/ui/tab-bar";
 import { useNarrowScreen, useWindowWidth } from "@shared/hooks/useNarrowScreen";
 import { type ActivityTabKey, useProjectProfile } from "@shared/lib/project-profile";
+=======
+import { withTabVisibility } from "@shared/lib/tab-visibility";
+import { enterStandaloneModeAtom } from "@shared/store/activity-standalone-actions";
+>>>>>>> 926cad7e25 (feat(activity): 对齐独立模式、活动面板与宽布局)
 import {
 	ACTIVITY_PANEL_MIN_CHAT_AREA,
 	ACTIVITY_PANEL_MIN_WIDTH,
@@ -76,6 +80,7 @@ export function useActivityPanelModel({
 	const [overflowKeys, setOverflowKeys] = useState<ActivityTabKey[]>([]);
 	const [tabByProject, setTabByProject] = useAtom(activityPanelTabByProjectAtom);
 	const windowWidth = useWindowWidth();
+<<<<<<< HEAD
 	const sidebarWidth = useAtomValue(sidebarWidthAtom);
 	const maxWidth = activityPanelMaxWidth(windowWidth);
 	const [sidebarCollapsed, setSidebarCollapsed] = useAtom(sidebarCollapsedAtom);
@@ -377,8 +382,13 @@ export function useActivityPanelModel({
 		[onTabChange, floating.actions.onDockedTabDragStart],
 	);
 
+	const residentActiveTab = standalone.enabled && standalone.active ? standalone.active : activeTab;
+	const residentKeys = useMemo(
+		() => new Set<ActivityTabKey>([...floatingKeys, ...standalone.keys]),
+		[floatingKeys, standalone.keys],
+	);
 	const mountedTabs = useActivityTabResidency({
-		activeTab,
+		activeTab: residentActiveTab,
 		candidates: resolved.candidates,
 		floatingKeys: residentKeys,
 		scopeKey: workspaceId,
@@ -490,10 +500,14 @@ export function useActivityPanelModel({
 	const showTabPicker =
 		!knowledgeHistory && (restorableTabs.length > 0 || overflowTabs.length > 0 || availablePluginTabs.length > 0);
 
+	const onEnterStandalone = useSetAtom(enterStandaloneModeAtom);
 	const actions = useMemo<ActivityPanelActions>(
 		() => ({
 			onAttachPluginTab,
 			onClose,
+=======
+			onCloseTabs,
+>>>>>>> 926cad7e25 (feat(activity): 对齐独立模式、活动面板与宽布局)
 			onEnterStandalone,
 			onFloatingResize: floating.actions.onFloatingResize,
 			onFloatingResizeEnd: floating.actions.onFloatingResizeEnd,
@@ -550,6 +564,7 @@ export function useActivityPanelModel({
 			bottomSheet: narrow && isOpen,
 			cwd,
 			workspaceId,
+<<<<<<< HEAD
 			dockPreviewBounds: narrow ? null : floating.model.dockPreviewBounds,
 			floatingTabs,
 			isOpen,

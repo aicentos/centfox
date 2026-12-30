@@ -30,6 +30,7 @@ import type { SendInteractionContext } from "../input-bar/types";
 import { useActiveSessionRuntimeIds } from "@shared/workspace/active-session-runtime";
 import { createActivityWorkspace } from "@shared/workspace/activity-workspace";
 import type { StartNewSessionGoal } from "../../services/goal-mode-entry";
+import { SponsorWelcomeToast } from "@shared/sponsors/SponsorWelcomeToast";
 
 
 /** 命令区展开时输入栏下移的距离：面板向上生长，下方留白同步收掉。 */

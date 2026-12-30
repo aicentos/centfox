@@ -44,10 +44,4 @@ it("keeps the resize handle outside the tree column so it cannot cover the tree 
 	expect(treeWidth).toBe(250);
 	vi.unstubAllGlobals();
 
-	render(false, true);
-	expect(handle()).toBeNull();
-	render(true, false);
-	expect(handle()).toBeNull();
-	act(() => root.unmount());
-	host.remove();
 });

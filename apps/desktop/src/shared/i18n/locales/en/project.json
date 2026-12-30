@@ -298,6 +298,19 @@
 		"checkFailed": "Update check failed, click to retry",
 		"center": "{{count}} updates available. Open the Update Center"
 	},
+	"standalone": {
+		"tabList": "Session tabs",
+		"session": "Chat",
+		"newSession": "New session",
+		"add": "Add tab",
+		"close": "Close tab",
+		"sessionRunning": "Running",
+		"sessionWaiting": "Waiting for you",
+		"menu": "Session layout menu",
+		"exit": "Back to split view",
+		"closeAll": "Close all panel tabs",
+		"enter": "Open in standalone mode"
+	},
 	"tabPicker": {
 		"moreTabs": "More tabs",
 		"hiddenPanels": "Hidden panels",

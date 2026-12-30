@@ -16,6 +16,8 @@ interface NewSessionSendOptions {
 	/** 本页草稿的 key（带空间隔离），建会话后由真实 session path 认领。 */
 	readonly draftKey?: string;
 	readonly executionMode: SessionExecutionMode;
+	/** 新会话页的独立模式布局标识。 */
+	readonly newSessionDraftKey?: string;
 	/**
 	 * 发送前必须先跑完的一步，返回真正的目标 cwd（新会话页用它把待创建的项目落盘）。
 	 * 返回 null 表示放弃本次发送——重复发送闸门会随之释放，输入内容留在原地。
@@ -150,6 +152,7 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 				let startPromise: ReturnType<StartNewSessionGoal> | undefined;
 				await openSession(targetCwd, undefined, executionMode, {
 					interactionId,
+					...(newSessionDraftKey ? { newSessionDraftKey } : {}),
 					...(modelKey ? { initialGoalModelKey: modelKey } : {}),
 					...(prepareWorktree ? { prepareWorktree: (onProgress) => prepareWorktree(targetCwd, onProgress) } : {}),
 					...(withoutSwarm ? { withoutSwarm } : {}),

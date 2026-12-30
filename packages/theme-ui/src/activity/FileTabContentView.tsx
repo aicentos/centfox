@@ -31,7 +31,7 @@ export interface FileTabContentViewProps {
 }
 
 /**
- * File tab split layout: tree + optional preview. Host injects FilesPanel / FilePreviewView.
+ * File tab split layout: tree + optional preview card (separated by whitespace, no divider). Host injects FilesPanel / FilePreviewView.
  */
 export function FileTabContentView({
 	showTree,

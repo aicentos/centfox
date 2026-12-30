@@ -1,29 +1,5 @@
 // @vitest-environment jsdom
 
-import {
-	activityPanelOpenAtom,
-	pageHeaderLeftSlotAtom,
-	pageHeaderRightSlotAtom,
-	pageHeaderTitleHiddenAtom,
-} from "@shared/store/atoms";
-import {
-	standaloneActivityActiveAtom,
-	standaloneActivityByScopeAtom,
-	standaloneActivityHostAtom,
-	standaloneModeAtom,
-} from "@shared/store/standalone-activity-atoms";
-import { act, cleanup, render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { createStore, Provider, useAtomValue } from "jotai";
-import { type ReactNode, useMemo, useState } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-
-vi.mock("react-i18next", () => {
-	const t = (key: string) => key;
-	return { useTranslation: () => ({ t }) };
-});
-vi.mock("../hooks/useChatViewModel", () => {
-	const result = {
 		actions: { finishExport: vi.fn(), openExport: vi.fn(), togglePanel: vi.fn() },
 		model: {
 			cwd: "/work",
@@ -82,6 +58,14 @@ vi.mock("./chat-view/DefaultChatView", () => ({
 }));
 vi.mock("../session-conversation/SessionConversation", () => ({ SessionConversation: () => null }));
 vi.mock("./input-bar/DefaultInputBarConnector", () => ({ DefaultInputBarConnector: () => null }));
+=======
+vi.mock("@shared/app-shell/page-header", () => ({ usePageHeaderImmersive: () => undefined }));
+vi.mock("@shared/workspace/active-session-runtime", () => ({ useActiveSessionRuntimeIds: () => [] }));
+vi.mock("../hooks/useBoundAgentParticipants", () => ({ useBoundAgentParticipants: () => [] }));
+vi.mock("@domains/message/hooks/useNotificationHeaderAction", () => ({
+	useNotificationHeaderAction: () => undefined,
+}));
+>>>>>>> 926cad7e25 (feat(activity): 对齐独立模式、活动面板与宽布局)
 
 import { ChatView } from "./ChatView";
 
@@ -102,6 +86,7 @@ function setup() {
 		tabs: [{ key: "file", label: "Files" }],
 		offBar: [],
 	});
+<<<<<<< HEAD
 	store.set(standaloneActivityByScopeAtom, new Map([["session-a", { enabled: true, keys: ["file" as const], active: "file" as const }]]));
 	const noop = vi.fn(async () => undefined);
 	render(

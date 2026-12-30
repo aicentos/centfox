@@ -19,6 +19,10 @@ async function launch() {
 			offBar: [],
 		});
 	return {
+=======
+		store,
+		atoms,
+>>>>>>> 926cad7e25 (feat(activity): 对齐独立模式、活动面板与宽布局)
 		openSession,
 		enter: (key: "file" | "browser") => store.set(enterStandaloneModeAtom, key),
 		exit: () => store.set(exitStandaloneModeAtom),
@@ -59,11 +63,35 @@ describe("standalone layout across restarts", () => {
 			"[]",
 			JSON.stringify({ schemaVersion: 1, scopes: [null, { scope: "a", enabled: true }] }),
 		]) {
+<<<<<<< HEAD
 			localStorage.setItem("centfox-standalone-activity", stored);
 			const app = await launch();
 			app.openSession("a");
 			expect(app.view().enabled).toBe(false);
 		}
+	});
+
+	it("reorders and closes all tabs while staying in standalone mode", async () => {
+		const app = await launch();
+		app.openSession("a");
+		app.enter("file");
+		app.enter("browser");
+		app.store.set(app.atoms.reorderStandaloneActivityTabsAtom, ["browser", "file"]);
+		expect(app.view()).toEqual({ enabled: true, tabs: ["browser", "file"], active: "browser" });
+
+		app.store.set(app.atoms.closeAllStandaloneActivityTabsAtom);
+		expect(app.view()).toEqual({ enabled: true, tabs: [], active: null });
+	});
+
+	it("closing the active tab falls back to its left neighbour or the conversation", async () => {
+		const app = await launch();
+		app.openSession("a");
+		app.enter("file");
+		app.enter("browser");
+		app.store.set(app.atoms.closeStandaloneActivityTabAtom, "browser");
+		expect(app.view()).toEqual({ enabled: true, tabs: ["file"], active: "file" });
+		app.store.set(app.atoms.closeStandaloneActivityTabAtom, "file");
+		expect(app.view()).toEqual({ enabled: true, tabs: [], active: null });
 	});
 });
 

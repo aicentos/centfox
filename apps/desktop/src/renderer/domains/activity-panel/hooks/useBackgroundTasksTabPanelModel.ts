@@ -1,3 +1,7 @@
+=======
+import type { BackgroundTaskStageViewLabels, BackgroundWorkViewItem } from "@centfox-org/theme-ui/activity";
+import { isBackgroundWorkActive } from "@centfox-org/theme-ui/activity/BackgroundTasksTabPanelView";
+>>>>>>> 926cad7e25 (feat(activity): 对齐独立模式、活动面板与宽布局)
 import type { DesktopMcpTask } from "@preload/api";
 import { subagentErrorPresentation, subagentObjective, subagentUsageLabel } from "@shared/lib/subagent-presentation";
 import {
@@ -193,6 +197,7 @@ export interface BackgroundTasksTabPanelModel {
 }
 
 export function useBackgroundTasksTabPanelModel({
+<<<<<<< HEAD
 	detail,
 }: {
 	readonly detail: BackgroundTaskDetailPlacement;

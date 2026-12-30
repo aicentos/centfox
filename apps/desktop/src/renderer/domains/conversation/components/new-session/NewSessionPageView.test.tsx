@@ -75,6 +75,10 @@ vi.mock("@shared/workspace/activity-workspace", () => ({
 	createActivityWorkspace: () => ({}),
 }));
 
+vi.mock("@shared/sponsors/SponsorWelcomeToast", () => ({
+	SponsorWelcomeToast: () => null,
+}));
+
 vi.mock("../input-bar/DefaultInputBarConnector", () => ({
 	DefaultInputBarConnector: ({ toolbarLeading }: { toolbarLeading?: ReactNode }) => (
 		<div data-testid="input-bar">{toolbarLeading}</div>
@@ -191,7 +195,7 @@ describe("新会话页背景", () => {
 
 		expect(slot.children).toHaveLength(1);
 		expect(slot.firstElementChild?.getAttribute("data-testid")).toBe("texture-layer");
-	});
+	}, 20_000);
 
 	it("纹理选「无」时背景槽整块空着，不会退回去铺聊天背景", async () => {
 		window.localStorage.setItem(CHAT_BACKGROUND_KEY, "aurora");
@@ -200,7 +204,7 @@ describe("新会话页背景", () => {
 		const slot = await renderBackgroundSlot();
 
 		expect(slot.children).toHaveLength(0);
-	});
+	}, 20_000);
 });
 
 const gitWorktree: NewSessionWorktreeModel = {

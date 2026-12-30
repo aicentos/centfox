@@ -216,6 +216,7 @@ export function useNewSessionPageModel(): NewSessionPageModel {
 		spaceId,
 		draftKey,
 		executionMode,
+		newSessionDraftKey: draftKey,
 		prepareCwd,
 		prepareWorktree: worktree.prepare,
 		withoutSwarm: swarm.off,

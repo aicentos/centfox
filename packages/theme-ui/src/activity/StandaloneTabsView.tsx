@@ -136,36 +136,12 @@ function AddTabMenu({
  * 把「全部标签完整显示要多宽」写到根元素上，顶栏据此提前收起右侧按钮（见 header-crowding）。
  * 标签条会滚动、项目名会收起，看实际占用的宽度永远都「放得下」。
  */
-function useHeaderDemand({
-	rootRef,
-	sessionRef,
-	crumbRef,
-	stripRef,
-}: Record<"rootRef" | "sessionRef" | "crumbRef" | "stripRef", RefObject<HTMLDivElement | null>>): void {
-	const measure = (): void => {
-		const root = rootRef.current;
-		const session = sessionRef.current;
-		const crumb = crumbRef.current;
-		const strip = stripRef.current;
-		if (!root || !session || !crumb || !strip) return;
-		// 项目名收起时脱离文档流但仍能量到宽度。
 		const hiddenCrumb = crumb.dataset.compact ? crumb.offsetWidth : 0;
 		const hiddenTabs = strip.scrollWidth - strip.clientWidth;
 		const visible = Array.from(root.children).reduce((sum, child) => sum + (child as HTMLElement).offsetWidth, 0);
 		root.dataset.headerDemand = String(visible + hiddenCrumb + hiddenTabs);
 	};
 	// 每次渲染后都量：标签增减、改名、收起项目名都会改变它。
-	useLayoutEffect(measure);
-	// biome-ignore lint/correctness/useExhaustiveDependencies: 只读 ref，挂载时订阅一次
-	useLayoutEffect(() => {
-		if (typeof ResizeObserver === "undefined") return;
-		const observer = new ResizeObserver(measure);
-		for (const ref of [sessionRef, crumbRef, stripRef]) if (ref.current) observer.observe(ref.current);
-		return () => observer.disconnect();
-	}, []);
-}
-
-/** 独立模式的顶栏标签：第一个是会话（固定，不能关闭、不参与滚动和排序），后面是活动面板的标签卡，末尾是添加。 */
 export function StandaloneTabsView({
 	sessionTitle,
 	sessionCrumb,
@@ -183,13 +159,6 @@ export function StandaloneTabsView({
 	const reorder = useTabStripReorder({ keys: tabs.map((tab) => tab.key), stripRef, onReorder });
 	const { drag } = reorder;
 	// 空间一紧张右侧先收进「更多」；收完还放不下，第一个标签只留「对话」，再不够就横向滚动。
-	const crowded = useHeaderCrowded();
-	const rootRef = useRef<HTMLDivElement>(null);
-	const sessionRef = useRef<HTMLDivElement>(null);
-	const crumbRef = useRef<HTMLDivElement>(null);
-	useHeaderDemand({ rootRef, sessionRef, crumbRef, stripRef });
-	const statusLabel =
-		sessionStatus === "waiting" ? labels.waiting : sessionStatus === "running" ? labels.running : undefined;
 	return (
 		<div ref={rootRef} className="group/standalone-tabs no-drag flex min-w-0 items-center gap-1">
 			<ButtonGroup variant="ghost" role="tablist" aria-label={labels.tabList} className="min-w-0 p-0">

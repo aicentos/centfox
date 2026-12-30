@@ -16,7 +16,7 @@ import { DownloadButtonPreview } from "./DownloadButtonPreview";
 import { MotionSelect, SettingHeading, SettingRow, SettingSection } from "@centfox-org/theme-ui/settings";
 
 import { type UiFontFamily, fontStack } from "@shared/theme/ui-font";
-import type { AppIconId } from "@/shared/app-icon";
+import type { AppIconChoice } from "@/shared/app-icon";
 import { useSettingsPageHeader } from "./useSettingsPageHeader";
 import type {
 	AppearanceAppIconGroup,
@@ -404,7 +404,7 @@ function AppIconPicker({
 	onSelect,
 }: {
 	groups: AppearanceAppIconGroup[];
-	onSelect: (id: AppIconId) => void;
+	onSelect: (id: AppIconChoice) => void;
 }): JSX.Element | null {
 	const [open, setOpen] = useState(false);
 	const activeGroup = groups.find((group) => group.options.some((option) => option.active)) ?? groups[0];
@@ -442,11 +442,14 @@ function AppIconPicker({
 				/>
 				{/* 五列下每组都正好两行，切换分组时 popover 高度不变。 */}
 				<div className="grid grid-cols-5 gap-x-3 gap-y-3">
-					{shownGroup?.options.map((option) => (
+					{shownGroup?.options.map((option) => {
+						const name = option.pluginName ? `${option.label} · ${option.pluginName}` : option.label;
+						return (
 						<button
 							key={option.id}
 							type="button"
-							title={option.label}
+							title={name}
+							aria-label={name}
 							onClick={() => {
 								onSelect(option.id);
 								setOpen(false);
@@ -477,7 +480,8 @@ function AppIconPicker({
 								{option.label}
 							</span>
 						</button>
-					))}
+						);
+					})}
 				</div>
 			</PopoverContent>
 		</Popover>

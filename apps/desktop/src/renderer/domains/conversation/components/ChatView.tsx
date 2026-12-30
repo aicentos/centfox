@@ -15,6 +15,9 @@ import {
 } from "@shared/store/standalone-activity-atoms";
 import { StandaloneMenu } from "@domains/activity-panel/components/StandaloneMenu";
 import { StandaloneTabs } from "@domains/activity-panel/components/StandaloneTabs";
+=======
+import { SessionHeaderCrumb } from "./SessionHeaderCrumb";
+>>>>>>> 926cad7e25 (feat(activity): 对齐独立模式、活动面板与宽布局)
 import { useActiveSessionRuntimeIds } from "@shared/workspace/active-session-runtime";
 import { createActivityWorkspace } from "@shared/workspace/activity-workspace";
 import type { WorkSurfaceScope } from "@shared/workspace/work-surface";
@@ -65,7 +68,19 @@ export function ChatView(props: ChatViewProps): JSX.Element {
 	const pin = useWindowPinAction();
 	const terminal = useOpenTerminal(model.workSurface);
 	const bottomPanel = useBottomPanelToggle(model.workSurface);
+	const standaloneMode = useAtomValue(standaloneModeAtom);
+	const sessionCovered = useAtomValue(standaloneActivityActiveAtom) !== null;
+	const selectStandaloneTab = useSetAtom(selectStandaloneActivityTabAtom);
+	const openTerminal = useCallback(() => {
+		selectStandaloneTab(null);
+		terminal.open();
+	}, [selectStandaloneTab, terminal.open]);
+	const toggleBottomPanel = useCallback(() => {
+		selectStandaloneTab(null);
+		if (!sessionCovered || !bottomPanel.open) bottomPanel.toggle();
+	}, [bottomPanel, selectStandaloneTab, sessionCovered]);
 	const setHeaderRightSlot = useSetAtom(pageHeaderRightSlotAtom);
+	const setHeaderTitleHidden = useSetAtom(pageHeaderTitleHiddenAtom);
 	const setHeaderLeftActions = useSetAtom(pageHeaderLeftActionsAtom);
 	const setHeaderImmersive = useSetAtom(pageHeaderImmersiveAtom);
 	const setHeaderLeftSlot = useSetAtom(pageHeaderLeftSlotAtom);
@@ -134,6 +149,7 @@ export function ChatView(props: ChatViewProps): JSX.Element {
 			},
 			{
 				key: "builtin:bottom-panel",
+<<<<<<< HEAD
 				title: bottomPanel.open && !sessionCovered ? t("chatView.bottomPanelButton.open") : t("chatView.bottomPanelButton.closed"),
 				active: bottomPanel.open && !sessionCovered,
 				icon: <span className="icon-[solar--window-frame-linear]" />,
