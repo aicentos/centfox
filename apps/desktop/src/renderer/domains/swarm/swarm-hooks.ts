@@ -1,7 +1,7 @@
 import type { SwarmPanelMode, SwarmViewModel } from "@centfox-org/theme-ui/swarm";
 import type { ActivityTabKey } from "@shared/lib/project-profile";
 import { shareStructure } from "@shared/lib/share-structure";
-import { activityPanelOpenAtom, activityPanelTabByProjectAtom } from "@shared/store/atoms";
+import { activityPanelOpenAtom, openActivityTabAtom } from "@shared/store/atoms";
 import { isSwarmLive, type SwarmSessionState, swarmViewAtom } from "@shared/store/swarm-atoms";
 import { atom, useAtomValue, useSetAtom, useStore } from "jotai";
 import { atomWithStorage } from "jotai/utils";
@@ -161,11 +161,9 @@ export function useOpenSwarmRecord(sessionId: string, cwd: string | null | undef
 /** Opens the activity panel on the swarm tab of this project. */
 export function useOpenSwarmPanel(cwd: string | null | undefined): () => void {
 	const setPanelOpen = useSetAtom(activityPanelOpenAtom);
-	const setTabByProject = useSetAtom(activityPanelTabByProjectAtom);
+	const openActivityTab = useSetAtom(openActivityTabAtom);
 	return useCallback(() => {
-		if (cwd) {
-			setTabByProject((previous) => new Map(previous).set(cwd, SWARM_ACTIVITY_TAB));
-		}
-		setPanelOpen(true);
-	}, [cwd, setPanelOpen, setTabByProject]);
+		if (cwd) openActivityTab({ workspaceId: cwd, key: SWARM_ACTIVITY_TAB });
+		else setPanelOpen(true);
+	}, [cwd, openActivityTab, setPanelOpen]);
 }

@@ -10,6 +10,7 @@ import {
 	activityPanelWidthTabAtom,
 	setActivityTabTransientWidthAtom,
 } from "./activity-atoms";
+import { openActivityTabAtom } from "./activity-tab-actions-atoms";
 import { requestFileExplorerRevealAtom } from "./file-atoms";
 
 export type FilePreviewKind = "image" | "file";
@@ -130,8 +131,7 @@ export const openInlineFilePreviewAtom = atom(null, (get, set, value: FilePrevie
  * 额外的 reveal 请求交给文件树自己消费——树可能还没挂载，也可能正开着别的目录。
  */
 export const openFileInActivityWorkspaceAtom = atom(null, (_get, set, input: { workspaceId: string; path: string }) => {
-	set(activityPanelOpenAtom, true);
-	set(activityPanelTabByProjectAtom, (prev) => new Map(prev).set(input.workspaceId, "file"));
+	set(openActivityTabAtom, { workspaceId: input.workspaceId, key: FILE_TAB_KEY });
 	set(openInlineFilePreviewAtom, { name: pathBasename(input.path), path: input.path });
 	set(requestFileExplorerRevealAtom, input.path);
 });

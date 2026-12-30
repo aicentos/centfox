@@ -1,11 +1,10 @@
 import type { ActivityTabKey } from "@shared/lib/project-profile";
 import {
-	activityPanelOpenAtom,
-	activityPanelTabByProjectAtom,
 	backgroundTasksBySessionAtom,
 	getBackgroundTasksForSession,
 	getSubagentsForSession,
 	isSubagentActive,
+	openActivityTabAtom,
 	useSubagentsBySession,
 } from "@shared/store/atoms";
 import { useAtomValue, useSetAtom } from "jotai";
@@ -27,8 +26,7 @@ export function useBackgroundTasksBadgeModel(
 	const { t } = useTranslation("chat");
 	const tasksMap = useAtomValue(backgroundTasksBySessionAtom);
 	const subagentsMap = useSubagentsBySession(runtimeIds);
-	const setPanelOpen = useSetAtom(activityPanelOpenAtom);
-	const setTabByProject = useSetAtom(activityPanelTabByProjectAtom);
+	const openActivityTab = useSetAtom(openActivityTabAtom);
 
 	const tasks = useMemo(
 		() => runtimeIds.flatMap((runtimeId) => getBackgroundTasksForSession(tasksMap, runtimeId)),
@@ -47,15 +45,8 @@ export function useBackgroundTasksBadgeModel(
 	}, [tasks, subagents, runningCommands]);
 
 	const onClick = useCallback(() => {
-		if (activityWorkspaceId) {
-			setTabByProject((prev) => {
-				const map = new Map(prev);
-				map.set(activityWorkspaceId, "background-tasks" as ActivityTabKey);
-				return map;
-			});
-		}
-		setPanelOpen(true);
-	}, [activityWorkspaceId, setPanelOpen, setTabByProject]);
+		openActivityTab({ workspaceId: activityWorkspaceId, key: "background-tasks" as ActivityTabKey });
+	}, [activityWorkspaceId, openActivityTab]);
 
 	return {
 		runningCount: running === 0 ? null : running,
