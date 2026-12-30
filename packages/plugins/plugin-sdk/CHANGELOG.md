@@ -4,13 +4,18 @@ All notable changes to `@centfox-org/plugin-sdk` are documented in this file.
 
 ## [Unreleased]
 
-- 清单新增 `appIcons`，`themes[].pairing` 新增 `bubble` 与 `appIcon`，需要 Plugin API `^2.25.0`：插件可以携带应用图标，主题可以指定气泡颜色和图标，用户选中主题时一起换上。此前用户自选过气泡颜色的话，换上新主题后颜色对不上，只能手动再改；图标则完全带不进来。气泡颜色可写内置预设名或 `{ background, foreground? }`；图标是满铺的正方形 PNG，轮廓由宿主裁切。`@centfox-org/plugin-sdk/manifest` 同时导出 `assertPluginAppIconImage`。旧宿主会拒绝未知字段，用到它们的插件必须写 `^2.25.0`。
-- `ctx.ui.registerToolCallSlot` 新增可选的 `foldable`，需要 Plugin API `^2.24.0`：工具调用留在折叠的工作过程里，插件的视图就是其中那一行，没有再展开的一层，适合过程记录而不是交付物。这类工具不会多出 `md_intro` 参数，codemode 脚本仍可调用；手机端按普通工具行显示。缺省行为不变，旧宿主忽略这个选项。
+## [0.3.32]
+
+- `useActivityTab()` 新增 `layout`，需要 Plugin API `^2.26.0`：活动面板标签卡可以知道自己此刻是停靠在对话右侧（`docked`）、在独立模式里占满页面（`standalone`），还是被拖成了浮窗（`floating`），切换时组件原地重渲染、状态保留。桌面端新增独立模式后，同一个面板既可能是右侧窄栏也可能是整页，此前插件只能靠量宽度去猜。旧宿主上这个字段是 `undefined`，按 `docked` 处理即可。
+
+## [0.3.31] — 2026-12-30
+
 - 手册新增 `publishing.md`：不用提 PR，把仓库打上 `centfox-plugin` topic 并在 Release 附上 `.centfoxpkg`，插件就会出现在 Centfox 的「社区」里；包含一个仓库多个插件的发版方式与没被收录时的排查。
 
 ## [0.3.30] — 2026-12-29
 
-- 新增 `ctx.desktopControl` 与权限 `desktop-control.observe` / `desktop-control.interact` / `desktop-control.frontmost`，需要 Plugin API `^2.23.0`：插件可以读取 Centfox 自有窗口的交互元素树与截屏并在其中点击、输入、按键、滚动与拖拽，不需要系统隐私权限；操作最前应用、打开外部应用与查询/申请辅助功能和屏幕录制权限需要单独的 `frontmost` 权限。此前插件想做语音或屏幕伴侣只能靠截图猜坐标，也没有受权限约束的桌面动作入口。旧宿主不认识这三个权限，声明它们的插件必须写 `^2.23.0`。
+- 清单新增 `appIcons`，`themes[].pairing` 新增 `bubble` 与 `appIcon`，需要 Plugin API `^2.25.0`：插件可以携带应用图标，主题可以指定气泡颜色和图标，用户选中主题时一起换上。此前用户自选过气泡颜色的话，换上新主题后颜色对不上，只能手动再改；图标则完全带不进来。气泡颜色可写内置预设名或 `{ background, foreground? }`；图标是满铺的正方形 PNG，轮廓由宿主裁切。`@centfox-org/plugin-sdk/manifest` 同时导出 `assertPluginAppIconImage`。旧宿主会拒绝未知字段，用到它们的插件必须写 `^2.25.0`。
+- `ctx.ui.registerToolCallSlot` 新增可选的 `foldable`，需要 Plugin API `^2.24.0`：工具调用留在折叠的工作过程里，插件的视图就是其中那一行，没有再展开的一层，适合过程记录而不是交付物。这类工具不会多出 `md_intro` 参数，codemode 脚本仍可调用；手机端按普通工具行显示。缺省行为不变，旧宿主忽略这个选项。
 
 ## [0.3.29] — 2026-12-28
 
@@ -37,46 +42,115 @@ All notable changes to `@centfox-org/plugin-sdk` are documented in this file.
 
 - 文档：`@centfox-org/theme-ui/plugin-ui` 的 `MotionSelect` 选项可写 `group`，同组选项排在同一标题下，选项多时面板内滚动。此前来自多个来源的选项只能把来源拼进每一行文案。组件随宿主发布，旧宿主忽略 `group`、照常平铺；SDK 自身接口没有变化。
 - 官方插件 `ctx.official.skills` 新增蜂巢技能的 `readSwarm` / `createSwarm` / `updateSwarm` / `deleteSwarm`，`list` 的结果新增 `swarm: { color }` 标记（docs/swarm/swarm-skills.md）。蜂巢技能只能由用户用 `/` 显式调用，宿主写入时强制 `disable-model-invocation: true` 与合法颜色，同名已存在时新建失败，内置技能只读。仅官方插件可用，旧宿主没有这几个方法，`pluginApiVersion` 不变。
-
-## [0.3.27] — 2026-12-21
-
+- `PluginAgentToolRegistration` 新增可选的 `presentsUi`：工具会向用户展示界面（例如结果里带 `cards`）时声明，宿主不会把它放进 codemode 脚本的可调用集合。带 tool-call slot 的工具由宿主自动识别，无需声明；旧宿主忽略该字段。
 - 移除清单 `agent.teams` 与 `PluginAgentTeamManifest` / `PluginAgentTeamMemberManifest`、`BUILTIN_PLUGIN_AGENT_ROLES` 等导出：Agent Team 已由蜂群取代（ADR-0184），宿主不再铺插件团队。存量清单照常通过校验，`teams` 被整体丢弃，团队任务书与成员任务书不再登记为打包资源；原先的团队流水线请改写成技能随插件发布（`agent.skillPaths`）。智能体的 `roles` 仍能写，但宿主不再读它。`PluginNewSessionContextActivation.teams` 与 `PluginNewSessionTarget.kind: "team"` 同时移除，只写了 `teams` 的上下文区会被宿主跳过。
-- 移除清单 `agent.agents` 与 `PluginAgentProfileManifest`、`PluginAgentProfileManifestSchema`、`PluginAgentRoleSchema` 导出：智能体档案已从 Centfox 删除（ADR-0233），角色由技能和蜂群的协调者现场决定，宿主不再铺插件智能体。存量清单照常通过校验，`agents` 被整体丢弃，其中的头像与人设文件不再登记为打包资源；人设请改写成技能随插件发布（`agent.skillPaths`）。`PluginNewSessionContextActivation.agents`、`PluginNewSessionContext.target` 与 `PluginNewSessionTarget` 同时移除，只按 `agents` 激活的上下文区会被宿主跳过。
+- 移除清单 `agent.agents` 与 `PluginAgentProfileManifest`、`PluginAgentProfileManifestSchema`、`PluginAgentRoleSchema` 导出：智能体档案已从 Centfox 删除（ADR-0186），角色由技能和蜂群的协调者现场决定，宿主不再铺插件智能体。存量清单照常通过校验，`agents` 被整体丢弃，其中的头像与人设文件不再登记为打包资源；人设请改写成技能随插件发布（`agent.skillPaths`）。`PluginNewSessionContextActivation.agents`、`PluginNewSessionContext.target` 与 `PluginNewSessionTarget` 同时移除，只按 `agents` 激活的上下文区会被宿主跳过。
 
 ## [0.3.26] — 2026-12-16
 
 - 官方插件 `ctx.official.scheduler` 的任务新增可选运行条件 `precheck`（`command` 与可选的 `timeoutSeconds`，缺省 30 秒）：到点后在项目目录先执行命令，退出码 0 才调用模型，其他退出码跳过本次且不创建会话；`updateTask` 传 `null` 清除，历史记录新增 `precheckOutput`。这是增量字段，旧宿主会忽略；依赖它的官方插件应要求支持该字段的桌面端版本，`pluginApiVersion` 不变。
-- 新增共享文件预览浮动工具栏组件 `PluginPreviewToolbar` / `PluginPreviewToolbarButton` / `PluginPreviewToolbarSeparator` / `PluginPreviewToolbarLabel`：居中毛玻璃胶囊（`position: "top" | "bottom"`，默认贴底）、宿主主题变量驱动明暗自适应、按钮 `active` 主色选中底。此前 office/media 各自复制一份底部胶囊、data/svg 用顶部栏按钮、官方 model3d-viewer 又是顶部胶囊，四套外观漂移；现在预装四插件统一套用本组件，model3d-viewer 的顶部样式即其视觉来源。样式全部内联，不依赖插件 Tailwind 扫描范围或额外 CSS/权限。旧宿主没有该导出，用了它的插件在旧宿主上会整个加载失败，需要新版 Desktop；无清单字段变化，不需要提高 `pluginApiVersion` 下限。用法见 `docs/plugin/styling-and-pitfalls.md#文件预览浮动工具栏pluginpreviewtoolbar`。
-- 官方插件 `official.sessions.onRunningChanged` 的事件新增 `cwd` 与 `reason`：会话的工作目录，以及这一轮是正常结束、被中断还是出错。只对用户在桌面端打开过的交互会话提供 `cwd`；旧宿主两者都不提供，仅官方插件可用，`pluginApiVersion` 不变。
 
-- `ctx.ui.registerComposerButton()` 的贡献新增 `busy()` 与 `subscribeState(listener)`：忙态时宿主把按钮换成转圈、置为 `disabled` 并打上 `aria-busy`，因此悬停/聚焦都收不到事件，说明卡不可能在一次点击之后又出现。此前只能用 `canShowCard()` 拦「开卡」这一步，按钮仍是可悬停的普通按钮，动作已开始执行时卡还会被重新打开。不提供 `subscribeState` 时宿主只读一次 `busy()`（静态忙态），旧宿主忽略这两个字段、行为不变，不需要为它提高 `pluginApiVersion` 下限。
+## [0.3.25] — 2026-12-16
 
-- 新增 `ctx.ui.registerComposerButton()`
+- 官方插件 `official.sessions.onRunningChanged` 的事件新增 `cwd` 与 `reason`：会话的工作目录，以及这一轮是正常结束、被中断还是出错。此前事件只有会话路径和 id，插件要处理后台会话的回合（例如给每个会话各自留一份本轮改动审阅），还得另外反查这个会话在哪个目录，而路径反推不出目录。只对用户在桌面端打开过的交互会话提供 `cwd`；旧宿主两者都不提供，仅官方插件可用，`pluginApiVersion` 不变。
+- `PluginAppActionRegistration` 的 `title` 与 `summary` 可以写成 `%key%`，宿主按当前界面语言查插件的语言包，切换语言不用重新注册。这两项会出现在授权弹窗和搜索结果里，此前只能写死一种语言。需要宿主 0.6.53 及以上，更早的宿主原样显示 `%key%`；字面量写法不受影响。
 
+## [0.3.24] — 2026-12-14
+
+- 清单新增 `themes`，需要 Plugin API `^2.20.0`：一个插件可以携带多个配色主题，用户在外观设置里挑选。此前插件只能切换宿主内置的主题，带不进新的颜色。主题是 JSON 数据，宿主不运行插件代码就能读取，所以只带主题的插件可以省略 `entry` 与 `moduleFederation`（两者必须同时写或同时省略）。`@centfox-org/plugin-sdk/manifest` 同时导出 `parsePluginThemeFile`、`PluginThemeFileSchema` 与可用字段清单。类型上 `PluginManifest` 的 `entry`、`moduleFederation` 变为可选，直接读取它们的构建脚本需要先判断。
+- 清单新增 `backgrounds` 与 `ornaments`，同样需要 Plugin API `^2.20.0`：插件可以随包携带背景图、平铺纹理和新会话页的装饰件，用户在外观设置里为新会话页、对话页分别挑选。都是包内静态图片，可按明暗各给一张，不需要代码和权限；只带外观的插件同样可以省略 `entry`。
+- `PluginModelProviderConfig` 新增 `contextManagement: "external"`，需要 Plugin API `^2.19.0`：声明请求链路上的网关（例如本地压缩代理）自己把对话控制在上下文窗口内，宿主对这个 Provider 的模型不再自动压缩，也不再临时截短旧的工具结果。模型报告上下文溢出时仍会压缩，手动压缩不受影响。此前只能靠 `PreCompact` Hook 拦截，而那时宿主已经付出了一次摘要请求。缺省仍由宿主管理上下文。旧宿主会清除这个字段，依赖它的插件必须把 `pluginApiVersion` 写成 `^2.19.0`。
+- 新增 `ctx.models.listGatewayProviders()` 与 `ctx.models.setProviderGateway()`，需要 Plugin API `^2.19.0` 与新权限 `models.gateway`：插件可以把自己声明的本地服务（`providers.services`）挂到用户已在 Centfox 配好的服务商前面，例如本地压缩代理。此前插件只能另建自己名下的服务商，用户得换模型才能用上，而且拿不到原服务商的密钥。密钥仍由宿主注入请求，插件读不到；首次开启时宿主弹窗请用户确认。只有服务就绪时请求才经过网关，服务没起来就直连，`contextManagement` 也只在经过网关时生效。只支持用 API Key 的服务商，OAuth 与登录 Centfox 账号得到的模型不在其列。
+
+- `registerHook` 新增 `required`（仅 `PreToolUse`），需要 Plugin API `^2.18.0`：设为 true 后，检查抛错、超时、返回非法结果或联系不上时，宿主阻止这次工具调用，并在工具结果里写明是哪个检查、为什么没完成。此前 Hook 一律 fail-open，拿它做合规或安全检查的插件一旦自己出故障，工具反而照常执行。缺省仍是 fail-open。旧宿主会忽略这个字段、照常放行，依赖它的插件必须把 `pluginApiVersion` 写成 `^2.18.0`。
+- `registerSystemPromptProvider` 新增 `refresh: "user-input"`，需要 Plugin API `^2.18.0`：用户在任务运行中追加的要求被处理后，宿主重新求值并用新结果替换旧的。此前 Provider 每个 Turn 只求值一次，提示词跟着用户要求走的插件会让模型同时看到新要求和过期的提示。缺省仍是每个 Turn 一次，因为提示词一变，整段对话的提示缓存就要重建一次；没有变化时请返回完全相同的文本。
+
+## [0.3.23] — 2026-12-10
+
+- 离屏截图新增 `exactPixelRatio`：为 true 时按 `pixelRatio` 原样出图，低于显示器缩放也照办。此前 `pixelRatio` 只升不降，只要缩略图的画布也得拿到显示器分辨率的整张位图，宿主在浏览器 UI 线程上同步编码它（2880×1800 的 JPEG 约 27ms），截图一多就拖慢所有窗口的输入。页面缩放最低 0.25（Chromium 的下限），实际倍率看结果的 `scaleFactor`。旧宿主忽略这个字段、照常按显示器缩放出图，不需要为它提高 `pluginApiVersion` 下限。
+- 0.3.22 的类型声明构建不完整：manifest 结构里的 `defaultVisibility` 与 `surfaces` 退化成了 `any`，插件清单这两项失去类型检查；运行时代码不受影响。0.3.22 已标记为废弃，请直接升级到 0.3.23。
+
+## [0.3.22] — 2026-12-09 [DEPRECATED]
+
+- `command.run` 的选项新增 `stdoutEncoding: "base64"`，需要 Plugin API `^2.17.0`：`stdout` 按原始字节的 base64 返回。此前输出一律按 UTF-8 解码，`git cat-file blob` 取出的 docx、图片这类二进制内容会被损坏，插件拿不到文件某个版本的原样字节。缺省仍是 UTF-8，旧宿主忽略这个选项。
+- `tailwind-theme.css` 登记 `--color-panel`，插件可用 `bg-panel` 取活动面板的底色。
+
+## [0.3.21] — 2026-12-07
+
+- 依赖改为 `@centfox-org/capability-sdk` `^0.2.0`，与宿主同一份能力目录。插件 SDK 用到的类型没有变化。
+
+- 官方插件新增 `ctx.official.plugins.hostApiVersion()`：返回正在运行的 Centfox 支持的 Plugin API 版本，`centfox-plugin-cli docs` 借此告诉 Agent 哪些手册里标了 `Plugin API ^x.y.z` 的接口在用户这台机器上还不能用。此前手册总是随 npm 最新版，而用户的 Centfox 可能更旧，Agent 无从知道。仅官方插件可用，不涉及清单字段，`pluginApiVersion` 不变。
+
+- 输入框按钮提示卡里不带 `icon` 的 `tooltipLinks` 入口改为文字链接，接在说明末尾（没有说明时在标题下一行），不再挤在标题右边当文字按钮。带图标的入口不变。
+
+- 输入框按钮的声明新增 `tooltipDescription`，需要 Plugin API `^2.16.0`：提示卡里标题下面的一句说明（最长 80 字）。只有图标的按钮光看标题往往猜不出点了会怎样，此前提示卡只能放一行标题。旧宿主忽略这个字段，不需要为它提高 `pluginApiVersion` 下限。
+
+- 新增输入框按钮 `ctx.ui.registerComposerAction()`，需要 Plugin API `^2.15.0` 与新权限 `ui.slot.composer-action`：在输入框模型选择器左侧放图标按钮，声明方式与顶栏动作相同（`useAction` hook，`onClick` / `menuItems` / `popover` 三选一），另有 `busy` 让宿主显示转圈并拦下点击。此前插件只能在输入框下方放开关型的 input action，做不了「对正在写的这段话做点什么」这种一次性动作。按钮放不下时宿主会从右往左收进这一行最右边的收纳，插件不要假定自己一定露在输入框上。
+- 输入框按钮的声明新增 `tooltipLinks`：鼠标停在按钮上时宿主弹出写着 `title` 的提示卡，这些入口（最多 3 个，`{ id, label, icon?, onSelect }`）和标题排在同一行、在它右边，有图标时只显示图标，用来放「设置」这类与按钮相关、又不值得单占一格的去处。按钮收进收纳时不显示。
+- 新增 `ctx.conversation.getMessages({ limit })`，需要 Plugin API `^2.16.0` 与 `agent.session.read`：一次性读出当前活动会话最近的消息，与 `useConversationMessages()` 同源。此前在点击回调这类拿不到 hook 的地方，只能从订阅之后的 `message-added` 事件自己攒，订阅之前的历史拿不到；为此在常驻组件里挂 hook 又会让它随流式输出不停重渲。旧宿主上方法不存在，用前判断。
+- 新权限 `conversation.draft.write`：输入框按钮通过 `context.draft.replace(text)` 整体替换草稿，用户按撤销能回到替换前。读草稿沿用 `conversation.draft.read`（`context.draft.read()`），未授予时读到空串、写入被忽略。上下文只给 `hasDraft` 而不推送逐键变化，要全文时在点击回调里读。
+
+## [0.3.20] — 2026-12-03
+
+- 官方插件新增 `ctx.official.storageUsage`（`scan` / `getLastScan` / `clean`）：读取 Centfox 数据目录的占用构成，并清理扫描列出的条目。清理只接受扫描给出的条目 id，不接受路径，避免调用方扩大宿主的删除范围。仅可信官方插件可用，第三方插件不受影响。
+
+- 文档：手册补 `@centfox-org/theme-ui/plugin-ui` 的 `StageDialogContent`（全屏舞台浮层）。插件此前只有带卡片的 `Dialog`，想展示海报、大图只能自己拼全屏遮罩。组件随宿主发布，需要 Desktop 0.6.39+；类型需要 `@centfox-org/theme-ui` `^0.2.1`。旧宿主没有这个导出，插件会加载失败。
+
+## [0.3.19] — 2026-12-01
+
+- `openActivityTab` 与 `setActivityPanelWidth` 新增 `sessionId`，需要 Plugin API `^2.14.0`：工具 handler 传入 `session.id` 后，请求来自后台会话时宿主只把标签卡上到那个会话的标签栏，不再在用户正在看的会话里打开面板、切走标签卡、拉宽；用户之后切到那个会话也不自动展开，由用户从标签栏打开（需要引导时用 turn 卡）。此前同时跑几个会话时，后台会话的工具会抢走前台的活动面板。不传 `sessionId` 的调用（用户点击触发的打开）行为不变；旧宿主忽略这个字段、照常立即打开，不需要为它提高 `pluginApiVersion` 下限。
+- 活动面板宽度改为跟着选中的标签卡走，需要 Plugin API `^2.14.0`：`registerActivityTab` 新增 `defaultWidth`（画布、预览这类宽内容卡声明 `"max"`），`openActivityTab` 的 `width` 同样作为这张卡的默认宽度；用户在某张卡上拖出的宽度只记在那张卡上并以用户为准，没声明宽度的卡共用普通卡宽度（默认 360）。`setActivityPanelWidth` 变为本插件正在显示的卡的临时宽度，切走即失效、不落盘。此前任何一张卡要的「拉满」都会写进全局宽度，新会话打开待办也是拉满。**行为变化**：在挂载时调用 `setActivityPanelWidth("max")` 的插件应改为声明 `defaultWidth`，否则每次激活都会冲掉用户在这张卡上拖出的宽度。
+- 插件看到的对话消息新增 `toolNames`，需要 Plugin API `^2.14.0`：助手消息里调用过的工具名（去重），打开历史会话同样有，插件可据此判断「这个会话做过某类事」，不必另存状态。旧宿主不提供这个字段。
+- 新增 `ui.isSessionInView(sessionId)`，需要 Plugin API `^2.14.0`：查询某个会话此刻是否在用户眼前（普通会话即正在显示的那一个，团队会话含全部成员），供工具决定副作用该不该落到用户眼前的界面上。方法是可选的，旧宿主上不存在，调用前先判断。
 - 离屏截图新增 `pixelRatio`：期望的设备像素比（只升不降，上限 4）。此前离屏窗口只能按显示器缩放出图，要更锐的交付图（放大合成的渲染图）只能退回 html-to-image 这类 DOM 克隆方案，既会出现克隆重排导致的多余换行，又依赖插件渲染进程不被节流——应用退到后台就截不动。宿主用窗口与页面缩放同时放大实现，页面布局与不传时一致，实际倍率看结果的 `scaleFactor`。旧宿主忽略这个字段、照常按显示器缩放出图，不需要为它提高 `pluginApiVersion` 下限。
+
+## [0.3.18] — 2026-11-27
 
 - 顶栏动作新增 `labelRole: "readout"`，需要 Plugin API `^2.13.0`：把 `label` 标成读数（tok/s、费用这类随时间变化的状态值）后，顶栏超过 4 格时文字仍显示，被 `promoteWhenActive` 露出时也显示，并用等宽数字渲染。此前顶栏一过 4 格所有文字一起收起，读数只剩图标，按钮就失去了意义。收纳和页头挤窄时仍只剩图标，读数照旧要写进 `title`。旧宿主忽略这个字段，不需要为它提高 `pluginApiVersion` 下限。
 
-- `openActivityTab` 与 `setActivityPanelWidth` 新增 `sessionId`，需要 Plugin API `^2.14.0`：工具 handler 传入 `session.id` 后，请求来自后台会话时宿主只把标签卡上到那个会话的标签栏，不在用户正在看的会话里打开面板、切走标签卡、拉宽。不传 `sessionId` 的调用（用户点击触发的打开）行为不变；旧宿主忽略这个字段、照常立即打开。
+## [0.3.17] — 2026-11-27
 
-- 新增 `ui.isSessionInView(sessionId)`，需要 Plugin API `^2.14.0`：查询某个会话此刻是否在用户眼前（普通会话即正在显示的那一个，团队会话含全部成员），供工具决定副作用该不该落到用户眼前的界面上。方法是可选的，旧宿主上不存在，调用前先判断。
+- 文档：手册补 `@centfox-org/theme-ui/plugin-ui` 的 `SegmentedControl`（分段控件）与 `@centfox-org/ui` `ButtonGroup` 的 `variant`（`glass` / `flat` / `ghost`）。组件随宿主发布，分别需要 Desktop 0.6.21+ 与 0.6.23+；插件工程要把 `@centfox-org/theme-ui` 升到 `^0.2.0`、`@centfox-org/ui` 升到 `^0.1.2` 才拿得到类型。theme-ui 0.2.0 同时删掉了成就相关组件（宿主自 0.6.20 起已不提供），升级前请确认插件没有在用。
 
 - 新增生成指标，需要 Plugin API `^2.12.0`：`useGenerationMetrics()` hook，以及 `ctx.conversation.getGenerationMetrics()` / `onGenerationMetrics()`。快照给出当前活动会话的阶段（等待首字 / 思考 / 正文 / 工具参数 / 两次调用之间）、本次模型调用与本轮的首字延迟、输出 token、tok/s 和 provider 报回的用量。此前插件只能从 `message-updated` 的正文增量数字符、自己打时间戳：思考和工具参数的生成期间收不到任何事件，量到的是跨进程派发的节奏，字符换算 token 在中英文之间能差好几倍，不同插件各算各的。现在时间戳取自运行时、token 取自 provider，生成中的估算值带 `estimated: true`，结束后换成真实值，口径写在 `docs/plugin/conversation-and-agent.md#生成指标`。
   - 实时读数用 `recentTokensPerSecond`（最近 2 秒）：首字以来的平均速度生成越久越迟钝，模型停顿时也只会慢慢下降，做不了实时表。生成中宿主即使没有新事件也按 250ms 心跳重算，停顿时近期速度会降到 0；快照带 `sampledAt` 与 `lastTokenAt`，用同一时钟算停顿时长。
   - 新权限 `agent.session.metrics`：只读速度与用量，看不到对话内容，安装时给用户的提示也是这个意思；已声明 `agent.session.read` 的插件不必再加。
   - 用 `useGenerationMetrics` 的插件要声明 `^2.12.0`：插件运行时 import 的是宿主的 SDK 模块，旧宿主没有这个导出，插件会整个加载失败。要兼容旧宿主只能用命令式方法，并先判断它是否存在。团队会话和没有活动会话时为 `supported: false`。
 
-- 顶栏动作可自定义声明：`useAction` 的返回值多了 `label`（图标右侧的文字）、`tone`（角标的语义色）、`disabledReason`（禁用原因）与 `promoteWhenActive`（选中时即使被收纳也露出来）；`menuItems` 支持 `checkbox` / `radio` / `label` / `loading` / `empty` / `submenu` 六种类型，`popover` 可给 `size` 与 `host: "dialog"`，贡献本身可声明 `surfaces` 与 `pin: "prefer"`。需要 Plugin API `^2.11.0`。
+## [0.3.14] – [0.3.16] — 2026-11-19 至 2026-11-20（发布时未逐版拆分）
 
-## [0.3.13] — 2026-11-15
+- 顶栏动作从「只有图标 + 红色角标」扩成能表达状态的入口，需要 Plugin API `^2.11.0`：
+  - `label`：图标右侧的文字（≤ 24 字），给分支名、落后数这类「状态本身就是文字」的动作用；只在顶栏上、不超过 4 格且页头不拥挤时显示，收纳与窄屏自动退回纯图标。
+  - `tone`：角标与图标的语义色（`info` / `success` / `warning` / `danger`），避免所有数字都是红色。
+  - `disabledReason`：禁用原因，禁用时取代 `title`，用户才知道为什么点不了。
+  - `promoteWhenActive`：选中时即使被收纳也在活动面板开关旁露出。
+  - 菜单项 `kind`：`checkbox` / `radio`（带勾选、点击后菜单不关）、`label`（分组标题）、`loading` / `empty`（自动禁用的占位行）、`submenu`（只支持一层）；`disabledReason`、`checked` 一并可用。
+  - `popover` 可以写成 `{ component, size?: "sm" | "md" | "lg", host?: "popover" | "dialog", title? }`，宽度可选、复杂内容可升级为宿主对话框。
+  - `surfaces`：声明出现在会话页和新会话页（默认只有会话页）；`useAction(context)` 会收到 `{ surface, cwd }`。
+  - `pin: "prefer"`：用户没调整过布局时优先占顶栏一格（仍受 7 格上限与用户调整约束）。新会话页的默认顶栏只有「置顶」，两页的布局分别保存。
+  - 旧宿主没有这些字段与入参，插件若只用到 2.9.0 的字段可继续写 `^2.9.0`。
 
-- 新增 `ModelPicker` 组件：宿主渲染的模型选择器，与会话输入栏右下角、知识库设置等处是同一个组件、同一份模型清单（含登录后的云端目录、收藏、推理档位与主题定制）。插件只传受控的 `value` / `onChange`，可选 `reasoning`、`emptyOption`、`defaultModelKey`、`autoSelectDefault`、`variant`、`menuClassName`（选择器放在层级更高的浮层里时抬高菜单）。不需要权限，也不需要 `hostThemeUi`；此前插件只能自己调 `official.models.list()` / `ctx.ai.listModels()` 再拼 `ModelSelectorView` 或原生 `<select>`，字段不全且不会随宿主目录更新。需要 Desktop 0.5.94+，`PluginHostBridge` 相应新增 `ModelPicker`。
+- 文档：手册补三个宿主组件——`Stepper`（数字步进器，`@centfox-org/ui`）、`ColorSwatchPicker` / `ColorPickerPanel`（色点选择器与取色面板，支持吸屏取色与 hex / `rgb()` / `hsl()` 输入，`@centfox-org/ui`）与 `CentfoxKbd`（快捷键键帽，`@centfox-org/theme-ui/plugin-ui`），并写明 `SettingHeading` 必须传 `section`（只传 `title` 会在渲染期抛错）。组件随宿主发布，需要 Desktop 0.6.13+；插件工程要把 `@centfox-org/ui` 升到 `0.1.1`、`@centfox-org/theme-ui` 升到 `0.1.2` 才拿得到新类型。SDK 自身接口与清单字段没有变化，`pluginApiVersion` 不变。
+
+- 活动面板标签卡新增 `useMeta({ cwd })`：插件按当前面板的工作空间决定这一帧的 label / icon / badge 与显隐，返回 `null` 表示本帧不进入候选，返回 `{ pinned: true }` 表示**固定上栏且不可移除**（忽略上栏记录与 `initiallyVisible`）。此前显隐只能靠 `setActivityTabVisible`，而它需要一份会话上下文：新会话页与项目详情页没有会话，靠 `conversation.on` 判定的面板（如 Git）在这些页面上要么不出现、要么只能按上一个会话残留的记录猜。现在宿主在每个挂载的面板上调用 `useMeta`，并把它当作 hook 使用（渲染期需纯计算，异步探测放 `useEffect`）。省略该字段行为不变。需要 Plugin API `^2.10.0`。
+
+## [0.3.13] — 2026-11-13
+
+- `ctx.command` 新增 `appIcon(appName)`（macOS）：返回已安装应用的图标（PNG data URL），没装返回 `null`，用于在菜单里展示应用自己的图标并灰掉没装的应用。需要 `agent.command.run`，只在标准应用目录里查找，应用名不能带路径分隔符。旧宿主没有该方法，调用前请判断是否存在。
 
 - 新增会话页顶栏贡献点 `ctx.ui.registerHeaderAction({ id, order?, useAction })` 与权限 `ui.slot.header-action`，要求 Plugin API `^2.9.0`。它是**声明式**的：`useAction` 是一个 hook，返回 `{ title, icon, badge?, active?, disabled?, onClick | menuItems | popover }`（或 `null` 表示不适用），由宿主把它渲染成顶栏统一按钮组里的一格，插件不能自定义样式，按钮上也没有文字（名称走悬浮提示）。顶栏最多显示 7 格（内置与插件共用），其余进入「收纳」；用户可在收纳托盘里拖动调整哪些上栏、顺序如何，布局按 `${插件 id}:${贡献 id}` 记在本机，新装插件的动作只会占空位、不会挤走已有布局。新增类型 `PluginHeaderActionState` / `PluginHeaderActionMenuItem` / `PluginHeaderActionPopoverProps`；`menuItems` ≤ 20 项、`title` ≤ 40 字等限制见 `docs/plugin/ui-slots.md`。旧宿主没有该方法，调用会得到 `undefined`，需要兼容旧宿主的插件请把 `pluginApiVersion` 写成 `^2.9.0`。
 
-- 新增 `ctx.shell`：`listExternalApplications(targetPath)` 返回本机可打开该目录的应用（含分类与自己的图标 data URL），`openPathWithApplication(targetPath, appId, kind)` 与 `openPathWithDefaultApplication(targetPath)` 负责启动。权限 `shell.open-external-app`，要求 Plugin API `^2.10.0`。平台差异（macOS 的应用目录与 `open`、Windows 的注册表与 exe 启动、Linux 的 `.desktop`）全部由宿主处理，插件不必再自己拼 `open -a` 这类命令，也不会因为平台不同而只能支持其中一种。旧宿主没有 `ctx.shell`，使用前请把 `pluginApiVersion` 写成 `^2.10.0`。
+- 文档：补全宿主 UI 组件速查。`@centfox-org/ui` 新增 `ButtonGroup` / `ButtonGroupItem`（玻璃胶囊按钮组，支持图标、文字、角标与选中态，`shape` 可选胶囊或方形），`Button` 的 `field` 变体（设置页同款操作按钮）；`@centfox-org/theme-ui/plugin-ui` 新增 `MotionSelect`（设置页下拉）与 `SettingSection` / `SettingRow` / `SettingHeading`（设置分组卡片与设置项行）。这些组件随宿主发布，需要 Desktop 0.5.79+，旧宿主上缺少对应导出，请在文档里的最低版本之上使用；SDK 自身接口没有变化。
 
-- 活动面板的宽度联动与侧边栏解耦：`setActivityPanelWidth("max")` 与 `openActivityTab(id, { width: "max" })` 不再自动收起宿主侧边栏，而是从可用宽度中扣除常驻侧栏占的那一栏。合同类型不变；依赖「拉满后侧栏消失」的插件需要自己收起侧栏，或接受更窄的面板。
+## [0.3.12] — 2026-11-12
+
+- 新增 `ModelPicker` 组件：宿主渲染的模型选择器，与会话输入栏右下角、知识库设置等处是同一个组件、同一份模型清单（含登录后的云端目录、收藏、推理档位与主题定制）。插件只传受控的 `value` / `onChange`，可选 `reasoning`、`emptyOption`、`defaultModelKey`、`autoSelectDefault`、`variant`、`menuClassName`（选择器放在层级更高的浮层里时抬高菜单）。不需要权限，也不需要 `hostThemeUi`；此前插件只能自己调 `official.models.list()` / `ctx.ai.listModels()` 再拼 `ModelSelectorView` 或原生 `<select>`，字段不全且不会随宿主目录更新。需要 Desktop 0.5.76+，`PluginHostBridge` 相应新增 `ModelPicker`。
+
+## [0.3.11] — 2026-11-11
+
+- `official.mcp` 的 `type` 新增 `"sse"`（旧式 HTTP+SSE 传输），列表、详情与 `upsert` 数据都可用，用于只提供 SSE 端点的服务器；能用 Streamable HTTP（`"http"`）时仍应首选它。仅官方插件可用，插件清单里的 MCP 声明不受影响，`pluginApiVersion` 不变。
+
+- `official.mcp` 的各个方法新增可选的 `target`（`{ scope?: "global" | "project"; cwd? }`）：`scope: "project"` 配合项目根 `cwd` 读写 `<cwd>/.centfox/mcp.json`，省略时仍只操作全局，既有调用不受影响。列表与详情新增 `scope`、`readOnly`（来自项目根 `.mcp.json`、Centfox 不会改写的条目）。此前 Agent 只能把 MCP 装进全局，没法按「只在这个仓库里用」安装。该 API 仅官方插件可用，不涉及清单字段，`pluginApiVersion` 不变。
 
 - `PluginModelDefinition.input` 可声明 `text` / `image`。Desktop 模型写入合同同步保留该字段，修复网关已声明图像输入但模型注册后仍退回纯文本的问题；省略时仍采用宿主默认，旧宿主可能清除该字段。
 
@@ -85,6 +159,8 @@ All notable changes to `@centfox-org/plugin-sdk` are documented in this file.
 - `ctx.fs.listFilesRecursive(rootPath, options?)` 新增可选的 `names`（只返回这些文件名）与 `ignoredDirectories`（在宿主默认之外再跳过的目录），本地与 `ssh://` 远程项目都在遍历时就筛好。此前只能列出全部文件再自己筛，而结果有 10,000 条上限：在 monorepo 里找所有 `package.json` 时，无关源码会先把上限占满，排在后面的项目直接漏掉。要求 Plugin API `^2.8.0`；旧宿主忽略 `options` 并返回全部文件，需要兼容旧宿主的插件应自行再筛一次。
 
 - **破坏性**：`official.scheduler` 的任务结构随桌面端自动化重做一起更换。`createTask` / `updateTask` 不再接受 `cron`、`isOnce`、`cwd`、`modelKey`、`executionMode`、`skill`，改为 `schedule`（不重复/间隔/每小时/每天/每周/每月/自定义 cron）、`runTarget`（每次新建会话或同一个会话，并指定所属项目）、可选的 `model`（含思考强度）与 `notification`（webhook 通知）；`updateTask` 里 `model` / `notification` 传 `null` 表示清除；`runTarget.projectCwd` 可省略，省略即落在默认「对话」里。技能改为写在任务正文里的 `@skill:` 行内引用。旧结构的调用会被宿主的输入校验拒绝，不会被误读成别的配置。
+
+- 新增会话底部面板贡献点 `ctx.ui.registerBottomPanel()` 与配套权限 `ui.slot.bottom-panel`，要求 Plugin API `^2.7.0`。它与活动面板标签卡的分工是：活动面板在右侧、一个贡献一个实例，适合看某个东西的当前状态；底部面板横跨会话页下沿、可分屏、**同一个贡献可以开多个实例**，适合终端、日志跟随这类长驻工作面。实例的名字、图标、状态点与关闭前裁决都走命令式的 `useBottomPanel()`——多实例下「每帧返回 meta 的 hook」拿不到实例身份，会让改名在两份事实源之间打架。
 
 - 文件浏览器装饰新增语义 `color`、`faded`、`strikethrough`、父目录 `propagate` 与 `onDidChangeDecorations` 精确失效事件；新增用户可选的 `registerIconTheme`，支持精确文件名、复合扩展名、文件夹展开态及浅色/深色/高对比覆盖。旧 `icon` / `badge` / `tooltip` provider 保持兼容。使用新合同的插件应声明 Plugin API `^2.7.0`。
 

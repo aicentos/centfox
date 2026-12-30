@@ -46,14 +46,13 @@ The manifest structure has exactly one implementation: the TypeBox schema export
       required: true,
     },
     pluginApiVersion: {
-      description: "Compatible Plugin API range, currently ^2.0.0.",
+      description: "Compatible Plugin API range. Declare the tier your plugin actually uses, for example ^2.0.0 or ^2.15.0. See the version table below.",
       type: "string",
       required: true,
     },
     entry: {
-      description: "Module Federation manifest path, usually dist/mf-manifest.json.",
+      description: "Module Federation manifest path, usually dist/mf-manifest.json. Required for plugins with code; an appearance-only plugin omits it together with moduleFederation.",
       type: "string",
-      required: true,
     },
     "moduleFederation.remoteName": {
       description: "Module Federation remote name; must match the name in the Vite config.",
@@ -64,6 +63,18 @@ The manifest structure has exactly one implementation: the TypeBox schema export
       description: "Exposed entry; must match the expose in the Vite config. Defaults to ./plugin.",
       type: "string",
       required: true,
+    },
+    backgrounds: {
+      description: "Wallpapers and textures for the new-session and chat pages, each { id, label, image, fit, … }. Needs Plugin API ^2.20.0.",
+      type: "object[]",
+    },
+    ornaments: {
+      description: "Still images on the new-session composer, each { id, label, image, … }. Needs Plugin API ^2.20.0.",
+      type: "object[]",
+    },
+    themes: {
+      description: "Color themes the plugin carries, each { id, label, path }. Needs Plugin API ^2.20.0.",
+      type: "object[]",
     },
     styles: {
       description: "Stylesheets to inject, relative to the plugin root.",
@@ -118,7 +129,7 @@ The manifest structure has exactly one implementation: the TypeBox schema export
 
 ## Plugin API versions
 
-The desktop host currently implements Plugin API `2.25.0` (since Centfox 0.1.24; 0.1.22–0.1.23 implement `2.22.0`, 0.1.16–0.1.21 implement `2.21.0`, 0.1.7–0.1.15 implement `2.20.0`). Set `pluginApiVersion` to the tier your plugin actually uses: manifest validation fails closed on unknown fields, so an older host rejects a whole manifest that uses newer fields. With the version declared, the older host reports a clear "version not supported" error instead of silently dropping a contribution. Plugins that only use the basics can declare `^2.0.0`.
+The desktop host currently implements Plugin API `2.26.0`. Set `pluginApiVersion` to the tier your plugin actually uses: manifest validation fails closed on unknown fields, so an older host rejects a whole manifest that uses newer fields. With the version declared, the older host reports a clear "version not supported" error instead of silently dropping a contribution. Plugins that only use the basics can declare `^2.0.0`.
 
 | Version | Adds |
 | --- | --- |
@@ -143,9 +154,10 @@ The desktop host currently implements Plugin API `2.25.0` (since Centfox 0.1.24;
 | `2.20.0` | `themes`, `backgrounds`, and `ornaments` in the manifest: bundled color themes, backdrops, and ornaments; appearance-only plugins may omit `entry` |
 | `2.21.0` | Reviewing a reply before it is shown and saved (`AssistantMessagePreCommit` on `registerHook`) |
 | `2.22.0` | `themes[].pairing` in the manifest: the backgrounds and ornament a theme brings along |
-| `2.23.0` | Projects and spaces, background schedules, the abilities catalog, OAuth accounts (`providers.oauth` in the manifest), folder and file pickers, storage change events, optional CLIs (`providers.cli[].optional`), workspace view params, updatable toasts and system notifications, redirect, size and encoding options for network requests, and desktop control (`ctx.desktopControl` with the `desktop-control.*` permissions) |
+| `2.23.0` | Projects and spaces, background schedules, the abilities catalog, OAuth accounts (`providers.oauth` in the manifest), folder and file pickers, storage change events, optional CLIs (`providers.cli[].optional`), workspace view params, updatable toasts and system notifications, and redirect, size and encoding options for network requests |
 | `2.24.0` | Plugin views that stay as one row inside the folded work log (`foldable` on `registerToolCallSlot`) |
 | `2.25.0` | `appIcons` in the manifest: bundled app icons; `themes[].pairing` can also set the bubble color and app icon |
+| `2.26.0` | An activity tab can tell whether it is in the split layout, standalone mode, or a floating window (`layout` from `useActivityTab()`) |
 
 ## Skill presentation
 
@@ -210,7 +222,7 @@ On update the host keeps permissions that were already granted and are still dec
 
 <Accordions type="single">
   <Accordion title="Interface and file explorer">
-    `ui.slot.global`, `ui.slot.workspace-view`, `ui.slot.file-preview`, `ui.slot.activity-tab`, `ui.slot.bottom-panel`, `ui.slot.input-action`, `ui.slot.new-session-context`, `ui.slot.message`, `ui.slot.tool-call`, `ui.slot.turn-card`, `ui.slot.ability-detail`, `ui.shortcuts.register`, `ui.file-explorer.decorations`, `ui.file-explorer.context-menu`, `ui.file-explorer.toolbar`, `workspace.read`, `conversation.draft.read`, `shell.openExternal`
+    `ui.slot.global`, `ui.slot.workspace-view`, `ui.slot.file-preview`, `ui.slot.activity-tab`, `ui.slot.bottom-panel`, `ui.slot.input-action`, `ui.slot.new-session-context`, `ui.slot.header-action`, `ui.slot.composer-action`, `ui.slot.message`, `ui.slot.tool-call`, `ui.slot.turn-card`, `ui.slot.ability-detail`, `ui.shortcuts.register`, `ui.file-explorer.decorations`, `ui.file-explorer.context-menu`, `ui.file-explorer.toolbar`, `workspace.read`, `conversation.draft.read`, `conversation.draft.write`, `shell.openExternal`
   </Accordion>
   <Accordion title="Conversation and commands">
     `agent.session.read`, `agent.session.metrics` (read-only generation speed and usage), `agent.session.write`, `agent.command.run`, `agent.command.spawn`, `terminal.run`, `capture.offscreen`
@@ -220,9 +232,6 @@ On update the host keeps permissions that were already granted and are still dec
   </Accordion>
   <Accordion title="Browser">
     `browser.open`, `browser.read`, `browser.interact`, `browser.profile.persist`, `browser.attach`, `browser.runtime.manage`. `browser.interact` must be declared together with `browser.read`, and `browser.open` only opens the built-in browser panel without reading or driving the page.
-  </Accordion>
-  <Accordion title="Desktop control">
-    `desktop-control.observe`, `desktop-control.interact`, `desktop-control.frontmost`. The first two cover element snapshots/screenshots and actions inside Centfox's own window without any system privacy permission; `desktop-control.frontmost` is required to operate the frontmost app, launch external apps, and query or request Accessibility and Screen Recording permission.
   </Accordion>
   <Accordion title="Models, media, and OCR">
     `ai.models.list`, `ai.complete`, `models.manage`, `media.generate`, `media.provider.register`, `ai.ocr.recognize`, `ai.ocr.provider.register`

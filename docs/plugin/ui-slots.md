@@ -48,7 +48,7 @@ try {
 
 ### 系统通知
 
-后台任务的结果，用户切走以后看不到应用内提示。加上 `system: true`，Vetta 不在前台时另发一条系统通知（权限 `notifications.system`，Plugin API `^2.23.0`）：
+后台任务的结果，用户切走以后看不到应用内提示。加上 `system: true`，Centfox 不在前台时另发一条系统通知（权限 `notifications.system`，Plugin API `^2.23.0`）：
 
 ```ts
 ctx.ui.notify({
@@ -59,7 +59,7 @@ ctx.ui.notify({
 });
 ```
 
-- 应用内提示总会显示；用户正看着 Vetta 时不发系统通知
+- 应用内提示总会显示；用户正看着 Centfox 时不发系统通知
 - 受用户的通知总开关控制，每个插件 10 分钟内最多 5 条，同一插件只保留最新一条。只通知用户需要处理的事，正常完成不必打扰
 - `openView` 让系统通知和应用内提示的「查看」按钮打开你的整页视图；`params` 用法见 `ctx.ui.openWorkspaceView`。带 `error` 时按钮仍是「复制堆栈」
 - 用 `update` 更新进度时不会再发系统通知，除非这次更新里也写了 `system: true`
@@ -118,63 +118,6 @@ export default definePlugin({
 | 可预期的空态（无数据） | **不要**当错误 notify，用组件内 empty UI |
 
 禁止：只 `catch (() => setError("失败"))` 且不传 `error`——用户与 agent 都无法拿到堆栈。
-
-### 统一预览框架（能力声明 / 优先级 / Agent 上下文）
-
-所有入口（对话附件、Agent 产物、文件管理器、活动面板）共用同一分发：宿主按扩展名+MIME 识别文件，
-候选排序为「用户默认打开方式 > MIME 精确匹配 > `priority`（越大越优先，官方预装为 10）> 注册顺序」。
-新增格式只需注册插件，无须改宿主。本地文件本地处理，不上传第三方。
-
-```tsx
-ctx.ui.registerFilePreview({
-  id: "my-format",
-  extensions: ["xyz"],
-  mimeTypes: ["application/x-xyz"],       // 可选，支持 type/* 通配
-  priority: 0,
-  capabilities: { fullscreen: true, download: true, copy: true, externalOpen: true, zoom: true, selectionContext: true },
-  toolbarActions: [{ id: "export", label: "导出", onInvoke: (file) => {} }],
-  loadComponent: () => import("./XyzPreview"), // 重型依赖懒加载，与 component 二选一
-  // thumbnailComponent: XyzThumbnail,        // 可选缩略图
-});
-
-function XyzPreview({ file, host }: PluginFilePreviewProps) {
-  // file.watch(cb) 订阅磁盘变更自动刷新；保留阅读位置由组件自行恢复 scrollTop
-  // 选中内容发送给 Agent（按格式能力，调用前 feature-detect）：
-  // host?.sendToAgent?.({ kind: "selection", text: selectedText })
-  // kind 还可为 file / table-region / image-region / time-range
-}
-```
-
-工具栏由宿主按 `capabilities` 统一渲染；单个预览插件崩溃被隔离，不影响应用。
-
-**核心预装四插件**：媒体查看器（`media-viewer`，图片/音视频）、Office 查看器
-（`office-viewer`，PDF/DOCX/PPTX/电子表格）、SVG Viewer（`svg-viewer`）、Data Viewer
-（`data-viewer`，CSV/TSV/HTML/Markdown/Mermaid/压缩包/EPUB/Notebook）随客户端发布，
-都经统一注册表接入（`priority: 10`、`loadComponent` 懒加载）。
-
-**缓存 / 分段 / 缩略图 / 打开方式 / 选区**：`file.readText/readBytes(options)` 支持
-`{signal, maxBytes, offset, limit}` 分段/限额/取消读，宿主带 LRU 内容缓存（文件变更失效）；
-贡献可声明 `thumbnail` 回调或 `thumbnailComponent`（配 `capabilities.thumbnail`，都没有时宿主
-生成器兜底图片/PDF 首页/视频截帧并缓存）与 `viewState: true`，宿主提供
-`host.createThumbnail/saveViewState/restoreViewState`，自动刷新保留滚动/页码/缩放/播放进度；
-候选渲染器多于一个时用户可「打开方式」切换并设为扩展名默认（持久化，排序最优先）；
-多段选区分次 `sendToAgent` 时宿主累积合并而非覆盖。新增格式只需插件注册，无须改宿主。
-
-**动态推荐与官方可选插件源（centfox-plugins）**：本地没有已装渲染器时，任意带扩展名或
-MIME 的未知格式都会动态查询（无扩展名、目录与已知文本名不查）：官方可选插件源按声明
-精确匹配优先，能力市场关键词匹配次之，同 id 去重；匹配到真实插件才出「安装并打开」
-（安装、启用并打开当前文件），无匹配诚实提示暂不支持，绝不引导安装不存在的插件。
-可选官方插件在独立仓库 [aicentos/centfox-plugins](https://github.com/aicentos/centfox-plugins)
-开发与独立发版，客户端内置该源：catalog 经 jsDelivr（主）/ raw.githubusercontent.com（备）
-双源加 GitHub API 第三渠道拉取并本地缓存（打开「能力来源」对话框先展示缓存、后台刷新，
-网络不可用时降级显示上次缓存）；包下载依次尝试 jsDelivr → raw → GitHub API → GitHub
-Release，安装前强制校验 catalog 中的 SHA-256 并核对插件 id/版本。条目须声明 `permissions`
-（含 `ui.slot.file-preview`）与 `capabilities.extensions/mimeTypes` 才会被推荐；catalog 中无
-校验和或无 https 下载源的条目会被丢弃。已装可选插件在「能力来源」对话框可**检查更新**
-（绕过 CDN 缓存强制刷新）、看更新角标（单插件「新版」角标 + 区块更新总数）、一键更新
-单个或**全部更新**、回滚到 `versions[]` 中任一历史版本；官方源可整体停用。
-首个官方可选插件是 model3d-viewer（0.1.2，GLB/GLTF/OBJ/STL/FBX/PLY 三维模型预览）。
-
 
 ## 全局浮层 registerGlobalSlot
 
@@ -345,19 +288,6 @@ const sub = ctx.ui.onSidebarStateChanged((next) => redraw(next.visible));
 回调按值去重，拖窗口不会把它打成回调风暴——只有三元组真的变了才通知。无需权限：
 这是纯布局信息，不含任何用户数据。
 
-- `width`：侧边栏占位时的实际宽度（随用户拖动变化），不占位时为 0。插件内部的二级侧栏要与宿主侧栏等宽时读它；
-  宽度变化同样会触发 `onSidebarStateChanged`
-
-需要主动收起或展开侧边栏（例如整页工作区自带导航、进入时把宿主侧栏让出来）时，申请
-`ui.sidebar.control` 权限后调用：
-
-```ts
-ctx.ui.setSidebarCollapsed?.(true);   // 收起；false 为展开
-```
-
-效果与用户点收起 / 展开按钮相同，用户之后仍可自行切换。离开视图时如需恢复，自己记住进入前的
-`getSidebarState().collapsed`。旧宿主没有这个方法，用 `?.` 调用即可降级。
-
 **纯视觉自适应优先用 CSS**：宿主把同一份状态挂在整帧根节点上，插件不必订阅、不必
 重渲染：
 
@@ -392,7 +322,7 @@ ctx.ui.setSidebarCollapsed?.(true);   // 收起；false 为展开
 按**文件扩展名**贡献预览组件，渲染在活动面板的文件预览区。
 
 - 权限：`ui.slot.file-preview`（缺权限 **warn+noop**）
-- **统一注册表分发**：所有入口（对话附件、Agent 产物、文件管理器、活动面板）共用同一注册表，宿主按扩展名+MIME 识别，候选排序为「用户默认打开方式 > MIME 精确匹配 > `priority`（越大越优先，官方预装为 10，内置兜底渲染器在 0 以下）> 注册顺序」。候选多于一个时用户可在「打开方式」里切换并设为扩展名默认。详见上文「统一预览框架」。
+- **优先级=仅补空白**：内置已支持的扩展名（image / audio / pdf / docx / markdown / json / 常见文本）插件**抢不到**；只有内置不认、本会掉进文本兜底的扩展名才查插件注册表，**首个匹配胜**。
 - 组件收到 `file` prop —— 宿主**不**预读、不替你猜编码。
 - **布局边界（面板内）**：预览组件必须把 UI 限制在预览壳内。禁止 `fixed` / 视口级定位、禁止超高 `z-index` 抢宿主 chrome、禁止 `createPortal` 到 `document.body`。面板内浮层用根节点 `relative` + 子节点 `absolute`。全局浮层走 [`registerGlobalSlot`](#全局浮层-registerglobalslot)；错误/提示走 [`notify`](#全局通知-notify)。宿主会对 file-preview 壳做 fixed containing block + overflow 裁剪作为兜底——**仍须按规范写**。细则与正反例见 [styling-and-pitfalls.md → 面板类 slot 布局边界](./styling-and-pitfalls.md#面板类-slot-布局边界禁止-viewport-级浮层)。
 
@@ -403,8 +333,8 @@ interface PluginPreviewFile {
   extension: string;       // 小写、不含点
   mime: string;
   size: number;            // 字节；未知时可能为 0——不要假定很小
-  readText(options?: PluginPreviewReadOptions): Promise<string>;   // {signal, maxBytes, offset, limit} 分段/限额/取消
-  readBytes(options?: PluginPreviewReadOptions): Promise<ArrayBuffer>;
+  readText(): Promise<string>;
+  readBytes(): Promise<ArrayBuffer>;
   getUrl(options?: { mediaKind?: "audio" | "video" }): string; // Range 流式 URL
   /** 磁盘变更时回调（防抖）；无真实 path 时为 no-op。返回 Disposable。 */
   watch(listener: () => void): Disposable;
@@ -417,7 +347,7 @@ interface PluginPreviewFile {
 ctx.ui.registerFilePreview({ extensions: ["svg"], component: SvgPreview });
 ```
 
-完整示例见核心预装四插件 `packages/plugins/presets/media-viewer`、`office-viewer`、`svg-viewer`、`data-viewer`。
+完整示例见 `packages/plugins/presets/svg-viewer`、`media-viewer`、`office-viewer`。
 
 ### 内容访问：三种 API 怎么选
 
@@ -478,7 +408,7 @@ pdfjs.getDocument({ url: file.getUrl() });
 - **`order` 决定默认排位**（越小越靠前，缺省 100 即排在全部内置之后）。内置取值可作标尺：文件 0、批量 10、浏览器 15、计划 18、待办 20、后台任务 30。宿主把下限钳到 10，「文件」永远第一；用户拖出来的顺序优先于它
 - 权限：`ui.slot.activity-tab`（注册 **warn+noop**；`openActivityTab` / `setActivityTabVisible` **抛错**）
 - **`scope_use` fail-closed**（必写，否则任何场景不显示）
-- **默认注册即上栏**（`initiallyVisible` 缺省 `true`）。声明 `initiallyVisible: false` 表示「出现条件我自己管」：注册只入池，之后用 `setActivityTabVisible` 静默上栏/下栏（如 git 只在仓库目录上栏、工作台跟随输入栏 toggle），或用 `openActivityTab` 上栏并抢焦点打开（如图像生成完成后跳到历史）
+- **默认注册即上栏**（`initiallyVisible` 缺省 `true`）。声明 `initiallyVisible: false` 表示「出现条件我自己管」：注册只入池，之后用 `setActivityTabVisible` 静默上栏/下栏（如 git 只在仓库目录上栏、模式面板跟随输入栏 toggle），或用 `openActivityTab` 上栏并抢焦点打开（如图像生成完成后跳到历史）
 - 显隐记录按 **会话 cwd** 持久化（ADR-0026）：插件表过态就听插件的，没表过态才看 `initiallyVisible`。用户随时可用减号手动隐藏
 - 插件禁用时 tab 隐藏，重新启用可回来
 - **默认按访问驻留**：首次激活后进入宿主的 warm LRU，切换时保留组件状态与 DOM；每个面板最多保留 2 个非活动 warm tab，超出的旧 tab 在浏览器空闲阶段淘汰。`retention: "active-only"` 可关闭驻留，`retention: "pinned"` 表示只要贡献可用就不参与淘汰。当前活动和浮动 tab 始终驻留。
@@ -495,6 +425,17 @@ interface PluginActivityTabContribution {
   retention?: "active-only" | "warm" | "pinned"; // 缺省 warm
   /** @deprecated true=pinned，false=active-only */
   keepAliveWhenAvailable?: boolean;
+  /** 按当前面板工作空间决定这一帧；null = 本帧不进入候选（见下「useMeta」） */
+  useMeta?: (scope: { cwd: string | null }) => PluginActivityTabMeta | null;
+}
+
+interface PluginActivityTabMeta {
+  label?: string;
+  icon?: ReactNode;
+  badge?: number;
+  /** true = 固定上栏且不可移除，忽略上栏记录与 initiallyVisible */
+  pinned?: boolean;
+}
 }
 ```
 
@@ -514,22 +455,75 @@ ctx.ui.registerActivityTab({
 import { useActivityTab } from "@centfox-org/plugin-sdk";
 
 function StatsPanel() {
-  const { cwd, active } = useActivityTab();
+  const { cwd, active, layout } = useActivityTab();
   // warm/pinned 会保留组件；昂贵的轮询或动画应在 active=false 时主动暂停。
   // ...
 }
 ```
 
+`layout` 说明这张标签卡此刻摆在哪里，变化时组件原地重渲染，不会重新挂载：
+
+| `layout` | 含义 |
+| --- | --- |
+| `"docked"` | 分栏：停靠在对话右侧的活动面板里，通常较窄 |
+| `"standalone"` | 会话页处于独立模式：没有右侧面板，标签卡与「对话」在顶栏并列，内容占满页面 |
+| `"floating"` | 被用户拖成了浮窗 |
+
+- 用它决定**这种布局该有什么**，例如独立模式下多显示一列文件树、收起「打开大图」按钮。只是排版要适应宽窄时，用容器查询或 `ResizeObserver` 量自己的容器：停靠面板可以被拖得很宽，独立模式也可能在小窗口里。
+- 它与 `active` 相互独立：独立模式下没被选中的标签卡，`layout` 仍是 `"standalone"`，`active` 为 `false`。
+- 切换布局时宿主会把面板的 DOM 搬到另一个容器。React 状态保留，但其中的 `iframe` 会重新加载，需要保留的内容请自己存。
+- 需要 Plugin API `^2.26.0`。更旧的宿主上是 `undefined`，想兼容旧版本就写 `layout ?? "docked"`。
+
+### useMeta（按工作空间决定这一帧）
+
+```ts
+useMeta?: (scope: { cwd: string | null }) => { label?; icon?; badge?; pinned?: boolean } | null;
+```
+
+注册时声明 `useMeta`，标签卡的显隐就不再靠「用户上栏记录 + `setActivityTabVisible`」，而是**每帧按当前面板的工作空间重新算**：
+
+- 返回 `null`：本帧不进入候选——不上栏，也不在「+」可添加池里。适合「这块目录根本不是这个工具能处理的」的情况。
+- 返回 `{ pinned: true }`：**固定上栏且不可移除**。忽略上栏/下栏记录与 `initiallyVisible`，用户不能再用减号把它挤出去。「只要工作空间里有这个东西就必须看得到」的面板用这个（如项目根存在 `.git` 的 Git 面板）。
+- 返回 `{}` / 只带 label：行为回到注册时声明——`initiallyVisible` 与用户可移除的上栏记录决定去留。
+
+它是一个 **React hook**，宿主在**每个挂载的活动面板**上调用它：会话页、新会话页、项目详情页都能拿到各自的工作空间 cwd（新会话页是所选项目根，项目详情页是项目根）。这比只靠 `ctx.conversation.on("conversation-changed")` 可靠：后者在没有会话的页面上永远不会触发，插件也拿不到那些页面的 cwd。
+
+约束：
+
+- 渲染期必须是纯计算。探测一类的异步工作放进 `useEffect`，结果写回自己的缓存 store，并用 `useSyncExternalStore`（或等价订阅）让宿主重算。
+- 首帧还没有结论时返回 `null`，不要先按错误的判断占位。
+- 缓存要能被作废：仓库状态是变的（`git init`、agent 自己跑的命令）。宿主不会替插件重算——自行在 `turn-end` 与自己的写操作后作废缓存，否则标签卡会一直沿用旧结论。
+- 抛错等同于返回 `null`，只影响这一项。
+
+```tsx
+// git：仓库目录里固定在栏上，其它目录退回「+」池（初始化仓库仍从那里进）。
+ctx.ui.registerActivityTab({
+  id: "changes",
+  label: "%tab.label%",
+  component: GitPanel,
+  scope_use: ["project", "batch", "automation"],
+  initiallyVisible: false,
+  useMeta: ({ cwd }) => {
+    if (!cwd) return null;
+    const probe = useCachedGitProbe(cwd); // 自己的缓存 + effect 里的异步探测
+    if (probe === null) return null;      // 还没结论
+    return { pinned: probe !== "not-repo" };
+  },
+});
+```
+
 ### openActivityTab
 
 ```ts
-ctx.ui.openActivityTab(tabId, options?: { width?: number | "max"; cwd?: string });
+ctx.ui.openActivityTab(tabId, options?: { width?: number | "max"; cwd?: string; sessionId?: string });
 ```
 
 编程方式 attach（如需）并激活本插件某个 tab；`width: "max"` 尽量拉满（宿主仍 clamp）。载荷经插件自己的内存状态传递。缺省作用于宿主当前显示的会话；tool handler 与后台任务应传入触发会话的 `cwd`，避免异步执行期间用户切换前台后串写到别的项目。
 
+tool handler 还应传 `sessionId: session.id`（Plugin API `^2.14.0`）。用户可能同时开着好几个会话，面板开合与宽度却是全局一份：请求来自用户正在看的会话时照常打开；来自后台会话时宿主只把 tab 上到那个会话的标签栏，不在用户眼前打开面板、切走标签卡或改宽度；用户之后切到那个会话也不会自动展开——切换会话从不替用户打开面板，需要引导时用 turn 卡放一个入口。用户在前台点按钮、菜单触发的打开不传 `sessionId`，总是立即打开。`setActivityPanelWidth(width, { sessionId })` 来自后台会话时直接忽略。
+
 ```ts
-ctx.ui.openActivityTab("preview", { width: "max", cwd: session.cwd });
+ctx.ui.openActivityTab("preview", { width: "max", cwd: session.cwd, sessionId: session.id });
 ```
 
 工具的其它副作用要不要落到用户眼前，用 `ctx.ui.isSessionInView?.(session.id)` 判断（即正在显示的那个会话；旧宿主没有这个方法）。
@@ -544,10 +538,16 @@ ctx.ui.openActivityTab("preview", { width: "max", cwd: session.cwd });
 ctx.ui.setActivityTabVisible(tabId, visible: boolean, options?: { cwd?: string });
 ```
 
-只把 tab 放进/移出目标会话的标签栏，**不激活、不展开面板**——「它现在该不该在栏里」，而不是「用户此刻要看它」。`cwd` 的缺省与显式目标语义同 `openActivityTab`。这是插件表达自己出现条件的地方：
+只把 tab 放进/移出目标会话的标签栏，**不激活、不展开面板**——「它现在该不该在栏里」，而不是「用户此刻要看它」。`cwd` 的缺省与显式目标语义同 `openActivityTab`。它是插件按自己的运行状态主动改变上栏记录的地方（条件取决于工作空间本身时用 `useMeta`）：
 
 ```ts
-// git：只在 git 工作区里上栏。conversation.on 订阅后会立刻回放一次
+// 硬隔离的工作台：只在用户开启了某个功能时才上栏。
+// 注：「看目录里有没有 .git」这类依赖工作空间的条件不要写在这里，用 useMeta——
+// 新会话页、项目详情页没有会话事件，上面的 conversation.on 在那些页面上不会触发。
+ctx.conversation.on((event) => {
+  if (event.type !== "conversation-changed") return;
+  ctx.ui.setActivityTabVisible("history", latestTurnHasGeneratedImages);
+});
 // conversation-changed，所以不用等下次切会话。
 ctx.conversation.on((event) => {
   if (event.type !== "conversation-changed") return;
@@ -558,7 +558,7 @@ ctx.conversation.on((event) => {
   );
 });
 
-// 插件工作台：跟随输入栏 toggle（硬隔离只负责关掉时藏起来，不会帮你上栏）。
+// 示例：面板跟随输入栏 toggle（硬隔离只负责关掉时藏起来，不会帮你上栏）。
 ctx.ui.registerInputAction({
   id: "mode",
   hardIsolation: true,
@@ -568,6 +568,8 @@ ctx.ui.registerInputAction({
 ```
 
 上栏记录按 cwd 持久化，所以**只需在条件变化时调用**；用户之后用减号手动隐藏的结果不会被重复调用覆盖。当前没有活动会话时是 no-op（无处记录），插件应在会话就绪后重新判定。异步判定要注意丢弃过期结果：写入落在**调用时**的活动会话上，探测期间切走了就别再写。
+
+它只能影响**有会话在场的**面板：写入前宿主把会话 cwd 翻成当前挂载的工作空间键，新会话页/项目详情页没有会话可寻址。这类页面上的显隐用 `useMeta`。
 
 ## 会话底部面板 registerBottomPanel
 
@@ -665,46 +667,7 @@ function ScriptsPanel() {
 
 以下情况 `openTerminal` 抛错：缺 `terminal.run`；`cwd` 越出面板 `cwd`（或本地、远程混用、不是同一台主机）；命令为空、跨行或含控制字符；当前是本地会话而这台机器上没有终端支持。
 
-## 输入栏按钮 registerComposerButton
-
-在输入栏**模型选择器左侧**加一枚图标按钮。它是**动作**，不是开关：点一下执行 `onClick`，不参与工作集，也不会进 prompt decoration。悬停或键盘聚焦时弹一行提示卡，写清这个按钮做什么。
-
-- 权限：`ui.slot.input-action`（与输入动作共用：两者都是输入区的一枚入口，不必为同一块区域讨两次授权；缺权限**抛错**）
-- **`scope_use` fail-closed**：未声明/空数组 = 任何会话都不显示
-- `hardIsolation` 插件未激活时它的按钮不出现（与活动面板标签卡同一口径）
-- 点击时拿到**当下的**会话坐标：`{ sessionPath, cwd }`
-- `canShowCard()` 可选：宿主在**要开卡的那一刻**问一次，返回 `false` 就不弹。动作已开始执行、按钮图标已换成进度（转圈之类）时返回 `false`，别让一张答非所问的卡压在输入框上。只问不订阅，插件不必为此重渲染宿主。
-
-```ts
-interface PluginComposerButtonContribution {
-  id: string;
-  label: string;
-  description?: string;          // 提示卡里那一行说明；不写就不出卡
-  icon?: ReactNode;              // 省略时用插件自己的图标
-  disabled?: boolean;            // 变灰但仍可悬停读说明
-  scope_use?: readonly ConversationScenario[];
-  onClick(context: { sessionPath: string | null; cwd: string | null }): void;
-  onOpenSettings?(): void;       // 提示卡右上角的「设置」入口
-  canShowCard?(): boolean;       // 此刻允不允许弹卡；缺省允许
-}
-```
-
-```tsx
-ctx.ui.registerComposerButton({
-  id: "polish",
-  label: "%composer.polish.label%",
-  description: "%composer.polish.description%",
-  icon: <IconWand />,
-  scope_use: ["conversation", "project"],
-  onClick: ({ sessionPath }) => openPolishStage(sessionPath),
-  onOpenSettings: () => openPolishSettings(),
-});
-```
-
-和输入动作怎么选：需要「开/关一个模式、影响下一轮发送」用 `registerInputAction`；需要「点一下做一件事」用 `registerComposerButton`。
-
 ## 输入栏动作 registerInputAction
-
 
 在 AI 输入栏下方加一个**开关型动作按钮**（toggle）。激活时，宿主在每次发送前调用 `decoratePrompt()`，把元数据和插件隐藏指令合并进外发 prompt。
 
@@ -760,7 +723,7 @@ ctx.ui.registerInputAction({
 - Toggle **默认关**时，该插件的 **tools / skills / MCP / systemPrompt 贡献**不进入 agent；**Activity Tab 也隐藏**。
 - Toggle 打开后恢复贡献（宿主 `setContributionMode` + `reconfigureAgentPlugins`）。
 - 可与清单 `contributionMode.hardIsolation` 联用（冷启动即 gate，见 [manifest](./manifest.md#contributionmode)）。
-- **用户自建插件默认不要开**；模式型系统插件（如插件工作台）使用。
+- **用户自建插件默认不要开**；仅模式型系统插件使用。
 
 `requiresActiveTool`：badge 跟随工具 `scope_use`，避免工具被场景屏蔽时仍显示无效开关。
 
@@ -808,7 +771,7 @@ ctx.ui.registerNewSessionContext({
 
 - 各字段取**并集**：任意一条命中即激活。
 - **至少要声明一条**：全空等于「任何新会话都上屏」，那不是上下文区该有的行为，宿主直接抛错。
-- `agents`、`teams` 已随智能体档案与团队一起移除（ADR-0233、ADR-0231）：存量插件只写了它们时，宿主跳过这块上下文区而不抛错。
+- `agents`、`teams` 已随智能体档案与团队一起移除（ADR-0186、ADR-0184）：存量插件只写了它们时，宿主跳过这块上下文区而不抛错。
 - 上屏顺序按插件 id 与注册顺序稳定排序。
 
 ### 渲染上下文
@@ -840,11 +803,12 @@ interface PluginNewSessionContext {
 
 ## 会话页顶栏动作 registerHeaderAction
 
-在会话页顶栏右侧的**宿主统一按钮组**里加一格，例如「用外部应用打开」。
+在页面顶栏右侧的**宿主统一按钮组**里加一格，例如「用外部应用打开」，或把分支 / 待提交数这类状态摊在顶栏上。
 
 - 权限：`ui.slot.header-action`（缺权限 = warn + noop）
-- 需要 Plugin API `^2.9.0`
-- 当前只出现在会话页顶栏
+- 需要 Plugin API `^2.9.0`；`label` / `tone` / `disabledReason` / `promoteWhenActive`、菜单项类型、
+  气泡尺寸与 `dialog` 容器、`surfaces`、`pin` 需要 `^2.11.0`；`labelRole` 需要 `^2.13.0`
+- 出现在会话页与新会话页（由 `surfaces` 决定）
 
 ### 它是声明式的：你只决定「是什么」，不决定「长什么样」
 
@@ -852,17 +816,34 @@ interface PluginNewSessionContext {
 
 | 字段 | 说明 |
 | --- | --- |
-| `title`（必填） | 悬浮提示与无障碍名称。**按钮上没有文字**，用户靠图标 + 这条提示认出它；最长 40 字，超出截断 |
+| `title`（必填） | 悬浮提示与无障碍名称。**默认按钮上没有文字**，用户靠图标 + 这条提示认出它；最长 40 字，超出截断 |
 | `icon`（必填） | 图标节点。宿主放进 16px 固定方框、忽略指针事件，建议用 iconify：`<span className="icon-[solar--folder-linear]" />` |
+| `label` | 图标右侧的文字（最长 24 字）。给「状态本身就是文字」的动作用，比如分支名、落后几个提交。只在顶栏上、且顶栏不超过 4 格、页头不拥挤时显示；被收纳或挤窄时自动退回纯图标 |
+| `labelRole` | `"caption"`（默认）/ `"readout"`。标成 `readout` 表示文字就是随时间变化的状态值（tok/s、费用、上下文占用），顶栏超过 4 格时仍显示，被 `promoteWhenActive` 露出时也显示；收纳与挤窄时照样只剩图标。**只给读数用**，把命令名称标成读数会挤占顶栏，用户会把你收起来 |
 | `badge` | 数字（≥ 1，超过 99 显示 `99+`）或 `true`（红点）；其它值被忽略 |
+| `tone` | `neutral`（默认）/ `info` / `success` / `warning` / `danger`，作用于角标与图标颜色。**别把所有数字都染成红色**：红色留给真正需要人处理的状态（冲突、失败） |
 | `active` / `disabled` | 选中态 / 禁用态 |
+| `disabledReason` | 禁用原因。禁用时取代 `title` 显示，用户才知道为什么点不了 |
+| `promoteWhenActive` | 选中时即使被收纳，也在活动面板开关左侧露出来（适合「正在录制」这类必须可见的状态） |
 | `onClick` / `menuItems` / `popover` | **三选一**的点击行为，见下 |
 
 三种点击行为按 `menuItems` > `popover` > `onClick` 取第一个存在的；一个都没有，这个动作不显示并在控制台打一条 warn。
 
-- `menuItems`：下拉菜单，最多 20 项，`{ id, label, icon?, onSelect, disabled?, destructive?, separatorBefore? }`，`id` 在菜单内唯一，非法项被丢弃；
-- `popover`：一个 React 组件（props `{ close }`），**这是唯一允许自定义内容的地方**。气泡的背景、圆角、投影由宿主固定，宽高随内容自适应（最大约 32rem，超出滚动）；
+- `menuItems`：下拉菜单，最多 20 项，`{ id, kind?, label, icon?, onSelect?, children?, checked?, disabled?, disabledReason?, destructive?, separatorBefore? }`，`id` 在菜单内唯一，非法项被丢弃；
+- `popover`：一个 React 组件（props `{ close }`），或 `{ component, size?: "sm" | "md" | "lg", host?: "popover" | "dialog", title? }`。**这是唯一允许自定义内容的地方**。气泡的背景、圆角、投影由宿主固定；`size` 决定宽度档位（约 16 / 24 / 32rem），`host: "dialog"` 换成宿主居中对话框（内容有输入框、长列表时更合适）；
 - `onClick`：点击直接执行。
+
+#### 菜单项类型：让「列表就是状态」
+
+`kind` 省略即普通命令项。给列表、开关、加载中这些场景用，比把状态写进文案更清楚：
+
+| `kind` | 行为 |
+| --- | --- |
+| `item` | 普通命令项，必须给 `onSelect` |
+| `checkbox` / `radio` | 带勾选标记（`checked`），点击后**菜单不关**（勾选变化就是反馈）；必须给 `onSelect` |
+| `label` | 分组标题，不可点 |
+| `loading` / `empty` | 占位行，自动禁用（「正在加载」「没有本地分支」） |
+| `submenu` | 展开 `children`；**只支持一层**，第二层会被丢弃 |
 
 ### 注册：`useAction` 是一个 hook
 
@@ -870,18 +851,19 @@ interface PluginNewSessionContext {
 interface PluginHeaderActionContribution {
   id: string;        // 本插件内唯一，≤ 64 字符；用户布局按 `${pluginId}:${id}` 记忆，别随意改名
   order?: number;    // 只决定「用户没调整过时」的初始位置，小的靠左
-  useAction: () => PluginHeaderActionState | null; // 返回 null = 此刻不适用，不显示、不占名额
+  surfaces?: readonly ("conversation" | "new-session")[]; // 默认 ["conversation"]
+  pin?: "normal" | "prefer"; // prefer = 用户没调整过时优先占顶栏一格；仍是用户可改的默认值
+  useAction: (context: { surface; cwd }) => PluginHeaderActionState | null; // null = 此刻不适用
 }
 ```
 
-宿主在会话页顶栏挂载期间一直调用 `useAction`，所以里面可以用任意 hook（`useActiveConversation()`、`useTranslation()`、你自己的 store），数据变化就自然重新声明：
+宿主在页面顶栏挂载期间一直调用 `useAction`，所以里面可以用任意 hook（`useTranslation()`、你自己的 store），数据变化就自然重新声明。入参 `context` 给出当前页面（`surface`）与工作目录（`cwd`，没有项目时为 `null`）：
 
 ```tsx
-import { useActiveConversation, useTranslation } from "@centfox-org/plugin-sdk";
+import { useTranslation } from "@centfox-org/plugin-sdk";
 
-function useOpenInApp() {
+function useOpenInApp({ cwd }: { cwd: string | null }) {
   const { t } = useTranslation();
-  const { cwd } = useActiveConversation();
   if (!cwd) return null; // 没有项目目录：不显示
   return {
     title: t("action.title"),
@@ -897,23 +879,42 @@ function useOpenInApp() {
 ctx.ui.registerHeaderAction({ id: "open-in-app", order: 100, useAction: useOpenInApp });
 ```
 
-带气泡的例子：
+把状态摊在按钮上的例子（分支名 + 待提交数 + 角标语义色，点开是快捷操作）：
 
 ```tsx
-function useHistory() {
-  const unread = useUnreadCount();
+function useStatus({ cwd }) {
+  const status = useMyRepoStatus(cwd); // 你自己的 store，渲染期只读缓存
+  if (!cwd || !status) return null;
   return {
-    title: "历史",
-    icon: <span className="icon-[solar--history-linear]" />,
-    badge: unread,
-    popover: ({ close }: { close: () => void }) => <HistoryList onPick={close} />,
+    title: `${status.branch} · ${status.files} 个未提交变更`,
+    label: status.branch ?? "分离 HEAD",
+    icon: <span className="icon-[mdi--source-branch]" />,
+    badge: status.conflict > 0 ? status.conflict : status.files || undefined,
+    tone: status.conflict > 0 ? "danger" : status.behind > 0 ? "info" : undefined,
+    popover: { component: QuickActions, size: "md", title: "Git" },
   };
 }
 ```
 
-`useAction` 的约束（违反时只会让**你这一项**消失，不会影响别的动作）：
+### 工程限制一览
 
-- 渲染期必须是纯计算：不要在里面发请求、起定时器，这类副作用放 `useEffect`；
+| 项 | 限制 |
+| --- | --- |
+| 贡献 id | 本插件内唯一，≤ 64 字符，重复注册抛错 |
+| `title` / `label` | 必填 40 字 / 可选 24 字，超出截断 |
+| `icon` | 必填，16px 固定方框，忽略指针事件 |
+| `menuItems` | ≤ 20 项，id 不重复，`label` ≤ 40 字，子菜单只一层 |
+| `badge` | 数字 ≥ 1 或 `true` |
+| 点击行为 | `menuItems` / `popover` / `onClick` 三选一 |
+| 样式 | 不可自定义（仅 `popover` 组件内部自由） |
+| 顶栏名额 | 7 格，内置与插件共用 |
+| 出现位置 | 会话页与新会话页；两页的布局分别保存 |
+
+### `useAction` 的约束
+
+违反时只会让**你这一项**消失，不会影响别的动作：
+
+- 渲染期必须是纯计算：不要在里面发请求、起定时器，这类副作用放 `useEffect`（状态读取请走「缓存 + 订阅」，别每次渲染都跑 `git status`）；
 - 抛错由宿主错误边界吞掉，该项消失并在控制台记录；
 - 每次渲染可以返回新对象，宿主不依赖引用相等，也不要求你 `useMemo`；
 - `onClick` / `onSelect` 抛错或返回的 Promise 被拒绝，宿主只记日志；
@@ -923,17 +924,17 @@ function useHistory() {
 
 - 顶栏最多显示 **7 格**（不含最右侧固定的「活动面板」开关），**内置与插件共用**这 7 个名额；
 - 超出的、以及用户主动收起的动作进入**收纳**：鼠标悬浮在按钮组上时，组下方出现一条小白条，点开是收纳托盘。托盘里只有图标，点一下直接使用；
-- 打开托盘即进入编辑状态：按钮组里没被占用的席位显示为虚线方框；把托盘里的图标拖进按钮组就上栏，把按钮组里的按钮拖进托盘就收纳，组内也能拖动换序。这份布局按 `${pluginId}:${id}` 记在本机；
-- **默认布局**：用户从没调整过时，顶栏只显示「终端」、「底部面板」、「导出」，按这个顺序，**其余动作（包括你的插件）默认都在收纳里**，需要用户自己拖到顶栏。所以不要指望用户一装上就在顶栏看到你的按钮；
+- 打开托盘即进入编辑状态：按钮组里没被占用的席位显示为虚线方框；把托盘里的图标拖进按钮组就上栏，把按钮组里的按钮拖进托盘就收纳，组内也能拖动换序。这份布局按 `${pluginId}:${id}` 记在本机、且按页面分开存；
+- **默认布局**：会话页在用户从没调整过时只显示「终端」「底部面板」「导出」；新会话页只有「置顶」。**其余动作（包括你的插件）默认都在收纳里**，需要用户自己拖到顶栏。`pin: "prefer"` 是唯一的例外：它让「状态就该看得见」的动作在默认布局里占一格，但仍受 7 格上限与用户后来的调整约束；
 - 用户调整过之后以他存下来的布局为准。此后新装插件的动作：顶栏还有空位就按 `order` 排进去，没有空位进收纳，**不会挤走用户已有的布局**；
 - 被收纳的动作带角标时，宿主会把小白条变红，角标不会被藏起来；
 - 被收纳的菜单 / 气泡动作点击后在托盘旁弹出，内容与在顶栏时一致。
 
 所以：不要依赖自己在顶栏上的位置，不要依赖相邻的是谁，也不要在文案里写「左边的按钮」。
 
-**状态读数（tok/s、费用、上下文占用这类）**：`label` 只在顶栏不拥挤时显示，被收纳或挤窄时只剩图标。所以读数要同时写进 `title`（悬浮提示里也看得到），需要细节的放进 `popover`；想默认就被看见再加 `pin: "prefer"`。生成速度的数据源见 [生成指标](./conversation-and-agent.md#生成指标)。
+**状态读数（tok/s、费用、上下文占用这类）**：给 `label` 配上 `labelRole: "readout"`，顶栏超过 4 格时读数也不会收起（宿主用等宽数字渲染，数字变化时按钮不抖）。读数没有个数限制，顶栏真放不下时整排收进「更多」，由用户自己决定收起哪些。被收纳或挤窄时仍只剩图标，所以读数要同时写进 `title`（悬浮提示和「更多」菜单里看得到），需要细节的放进 `popover`；想默认就被看见再加 `pin: "prefer"`。旧宿主（低于 2.13.0）忽略 `labelRole`，读数按普通文字处理。生成速度的数据源见 [生成指标](./conversation-and-agent.md#生成指标)。
 
-### 工程上的限制一览
+官方示例：`packages/plugins/presets/open-in-app`（最小动作）与 `packages/plugins/presets/git`（状态 + 快捷操作气泡）。
 
 ## 输入框按钮 registerComposerAction
 
@@ -977,15 +978,42 @@ ctx.ui.registerComposerAction({
 
 | 字段 | 说明 |
 | --- | --- |
-| 贡献 id | 本插件内唯一，≤ 64 字符，重复注册抛错 |
-| `title` | 必填，≤ 40 字 |
-| `icon` | 必填，16px 固定方框，忽略指针事件 |
-| `menuItems` | ≤ 20 项，id 不重复，`label` ≤ 40 字 |
-| `badge` | 数字 ≥ 1 或 `true` |
-| 点击行为 | `menuItems` / `popover` / `onClick` 三选一 |
-| 样式 | 不可自定义（仅 `popover` 组件内部自由） |
-| 顶栏名额 | 7 格，内置与插件共用 |
-| 出现位置 | 仅会话页 |
+| `surface` | `"conversation"` 或 `"new-session"` |
+| `cwd` | 当前工作目录，没有项目时为 `null` |
+| `hasDraft` | 输入框有没有内容。只在空与非空之间切换时变化，hook 不会每敲一个字重跑一次 |
+| `draft.read()` | 此刻的草稿全文，在点击回调里调用；引用的文件、技能以文本形式出现 |
+| `draft.replace(text)` | 整体替换草稿并把焦点还给输入框；用户按撤销能回到替换前 |
+
+`busy: true` 时宿主把图标换成转圈并拦下点击。等模型、等网络这类事情要设它，否则用户会以为没点上而连点。
+
+图标按 14px 显示，与右侧模型选择器的图标同高，比顶栏按钮小一号；`icon` 里不必再写尺寸。
+
+鼠标停在按钮上时宿主弹出写着 `title` 的提示卡（代替原生悬浮提示，鼠标可以移进去）。`tooltipLinks` 里的入口最多 3 个，每项 `{ id, label, icon?, onSelect }`，名称最长 24 字；点了提示卡先收起再调 `onSelect`。入口有两种摆法：给了 `icon` 的排在标题右边、只显示图标，`label` 作悬浮提示与读屏名称；不给 `icon` 的是主题色加粗的文字链接，接在 `tooltipDescription` 末尾（没有说明时在标题下一行），名称要写成能单独读懂的动作，例如「配置优化提示词」而不是「设置」。用来放「设置」这类和按钮有关、又不值得单占一格的去处：
+
+```tsx
+tooltipLinks: [
+  {
+    id: "settings",
+    label: t("polish.settings"),
+    icon: <span className="icon-[solar--settings-linear]" />,
+    onSelect: () => ctx.ui.openWorkspaceView("settings"),
+  },
+],
+```
+
+`tooltipDescription`（Plugin API `^2.16.0`）是提示卡里标题下面的一句说明，最长 80 字，讲清按钮做什么；只有图标的按钮光看标题往往猜不出点了会怎样。旧宿主忽略它，不需要为它提高 `pluginApiVersion` 下限。
+
+按钮禁用时收不到悬停，退回原生提示（先写 `disabledReason`）；按钮收进收纳时不显示提示卡。
+
+### 宿主怎么摆放
+
+- 所有插件的按钮排成一行，按 `order` 从左到右，紧挨模型选择器；`useAction` 返回 `null` 的不占位；
+- 输入框变窄时这一行先让位：放不下的按钮**从右往左**收进这一行最右边的「收纳」按钮，点开是一个列表；收纳里的菜单动作展开二级菜单，气泡动作的内容在二级浮层里内联展开（宽度随内容，最宽约 32rem）；
+- 被收纳的按钮带角标时，收纳按钮也带一个点。
+
+所以不要假定自己一定露在输入框上，也不要在文案里写「左边的按钮」。需要全屏展示结果（多个候选让用户挑一个）时，在 [全局浮层](#全局浮层-registerglobalslot) 里放 `StageDialogContent`，由按钮的回调打开它，见 [styling-and-pitfalls](./styling-and-pitfalls.md#全屏舞台浮层-stagedialogcontent)。
+
+官方示例：`packages/plugins/presets/prompt-optimizer`（优化提示词：直接改写、挑方向、多版本挑选）。
 
 ## 工具行内渲染 registerToolCallSlot
 
