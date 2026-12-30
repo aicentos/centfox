@@ -133,7 +133,7 @@ function installedMenuNodes({
 			onSelect: () => actions.makeSwarmSkill(item),
 		});
 	}
-	nodes.push({
+	if (item.type !== "plugin" || !item.blocked) nodes.push({
 		kind: "item",
 		id: "toggle",
 		label: t(item.enabled ? "actions.disable" : "actions.enable"),

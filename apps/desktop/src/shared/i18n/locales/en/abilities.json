@@ -24,12 +24,11 @@
 	"group": {
 		"connectors": "Connections",
 		"other": "Other",
+		"community": "Community",
 		"centfoxBuiltin": "Built into Centfox",
 		"personalSkills": "My skills",
 		"personalTools": "My MCP servers and plugins",
 		"universalSkills": "Universal skills",
-		"uncategorized": "Uncategorized",
-		"centfoxBuiltin": "Built into Centfox",
 		"swarmSkills": "Swarm skills"
 	},
 	"search": {
@@ -42,6 +41,7 @@
 		"provenanceOption": {
 			"all": "All",
 			"market": "Marketplace",
+			"community": "Community",
 			"builtin": "Built-in"
 		},
 		"reset": "Clear filters"
@@ -53,11 +53,28 @@
 		"updateAvailable": "Update available",
 		"openSource": "Open source",
 		"sameName": "{{count}} with same name",
-		"builtin": "Built-in"
+		"builtin": "Built-in",
+		"blocked": "Blocked"
 	},
 	"card": {
-		"noDescription": "No description",
-		"downloads": "{{value}} downloads"
+		"noDescription": "No description"
+	},
+	"community": {
+		"trust": {
+			"official": "Official",
+			"verified": "Verified",
+			"unreviewed": "Unreviewed"
+		},
+		"trustHint": {
+			"official": "Built and maintained by the Centfox team",
+			"verified": "Centfox knows this author, but has not reviewed every version",
+			"unreviewed": "Published by its author; Centfox has not reviewed it"
+		},
+		"notice": {
+			"unreviewed": "GitHub user {{author}} published this plugin on their own, and Centfox has not reviewed it. Once enabled, its code runs directly in the app, and permissions cannot stop malicious code. Look at its repository first, and enable only plugins you trust.",
+			"verified": "This plugin is published by GitHub user {{author}}. Centfox knows this author, but has not reviewed every version. Once enabled, its code runs directly in the app; permissions are not a security sandbox."
+		},
+		"blocked": "Centfox has blocked the version you installed and turned it off. Remove it, or update once the author publishes a new version."
 	},
 	"operation": {
 		"processing": "Working…",
@@ -104,9 +121,9 @@
 		"trigger": "Add ability",
 		"title": "Choose how to add",
 		"importSkill": "Import skill archive",
-		"importSkillHint": "Install from a local .centfoxpkg skill package (or zip, tar.gz, tgz); package contents are checksum-verified",
+		"importSkillHint": "Install from a local zip, tar.gz or tgz archive",
 		"importPlugin": "Import plugin package",
-		"importPluginHint": "Install from a local .centfoxpkg / .astraviapkg (legacy .zip with plugin.json also works)",
+		"importPluginHint": "Install from a local .centfoxpkg (legacy .zip is supported; must contain plugin.json)",
 		"addMcp": "Add MCP manually",
 		"addMcpHint": "Configure a stdio or HTTP MCP server by hand",
 		"createSwarmSkill": "New swarm skill",
@@ -157,7 +174,7 @@
 		"installSourceConflict": "The same ability identifier is installed from another source and will not be overwritten. Check the source on the details page.",
 		"membersUnavailable": "These members are unavailable and were not installed: {{names}}",
 		"partial": "Some abilities could not be loaded: {{error}}",
-		"openMarketplaceSyncFailed": "Community plugin marketplace sync failed; the last usable snapshot was kept",
+		"openMarketplaceSyncFailed": "Open abilities could not be synced; the last usable snapshot was kept",
 		"shareFailed": "Could not export {{name}}: {{error}}"
 	},
 	"message": {
@@ -502,13 +519,13 @@
 			"uiFileExplorerDecorations": "Lets the plugin add icons, badges, or status hints to the file explorer.",
 			"uiFileExplorerContextMenu": "Lets the plugin add actions to file and folder context menus.",
 			"uiFileExplorerToolbar": "Lets the plugin add actions to the file explorer toolbar.",
-			"uiSidebarControl": "Lets the plugin collapse or expand the left sidebar.",
 			"workspaceRead": "Views metadata for open workspaces, folders, and file lists without directly reading file contents.",
 			"projectsRead": "Sees every project you added (name, folder path, archived or not) and your workspaces. It does not read files inside them.",
 			"abilitiesRead": "Sees the skills, MCP servers, plugins and bundles on the Abilities page (name, description, source, installed or not). It cannot install or change them.",
 			"connectionsManage": "Opens the browser so you can sign in to third-party services, then accesses the data you agree to on your behalf. Tokens are stored encrypted on this computer, and you can disconnect on the plugin page.",
 			"scheduleRegister": "Runs plugin tasks in the background at set times while Centfox is running, even with its window closed. You can turn each one off on the plugin page.",
-			"notificationsSystem": "Lets the plugin send system notifications while Centfox is in the background. They are rate limited and follow your notification setting.",			"agentSessionRead": "Reads messages, state, and related context from the current Agent session.",
+			"notificationsSystem": "Lets the plugin send system notifications while Centfox is in the background. They are rate limited and follow your notification setting.",
+			"agentSessionRead": "Reads messages, state, and related context from the current Agent session.",
 			"agentSessionMetrics": "Reads generation speed, time to first token, and token usage for the current session. Cannot see conversation content.",
 			"agentSessionWrite": "Changes current Agent session state or content and may affect later conversation behavior.",
 			"agentCommandRun": "Runs Agent commands declared and requested by the plugin through the host.",
@@ -521,9 +538,6 @@
 			"browserProfilePersist": "Keeps an isolated browser profile and its sign-in state for later sessions owned by this plugin.",
 			"browserAttach": "Connects to an already open browser and may access its tabs and sign-in state.",
 			"browserRuntimeManage": "Installs or repairs the host-managed browser automation runtime.",
-			"desktopControlObserve": "Reads the interactive element tree and screenshots of Centfox's own window.",
-			"desktopControlInteract": "Clicks, types, presses keys, scrolls, and drags inside Centfox's own window.",
-			"desktopControlFrontmost": "Reads and operates the frontmost app and queries or requests Accessibility and Screen Recording permission.",
 			"agentSystemPromptRead": "Reads the system prompt that defines the Agent's baseline behavior.",
 			"agentSystemPromptWrite": "Adds or changes plugin-managed content in the Agent system prompt.",
 			"agentSystemPromptFullControl": "Replaces or reorganizes the full system prompt and can substantially change Agent behavior.",
@@ -543,6 +557,7 @@
 			"aiModelsList": "Views the AI models you configured and made available to plugins.",
 			"aiComplete": "Sends plugin-composed input to a configured AI model and receives generated output.",
 			"modelsManage": "Creates, updates, or removes the model provider owned by this plugin's namespace.",
+			"modelsGateway": "Sends conversations and the API key for a provider you configured through a service the plugin runs on this computer before they reach the provider. Centfox asks you separately the first time for each provider.",
 			"fsRead": "Reads the contents of files selected by the plugin through the host file API.",
 			"fsWrite": "Creates, overwrites, moves, or deletes files selected by the plugin through the host file API.",
 			"networkFetch": "Sends requests to network addresses selected by the plugin, possibly including data the plugin accessed.",
@@ -558,11 +573,9 @@
 			"settingsWrite": "Changes app settings the host exposes to plugins and may alter app behavior.",
 			"shellOpenExternal": "Opens a plugin-selected external link in the system browser or default app.",
 			"uiSlotNewSessionContext": "Lets the plugin show a block beneath the new-session input, only when you mention one of its abilities.",
-			"conversationDraftRead": "Lets the plugin read what you have typed but not yet sent. Provided only while that plugin's context block is on screen.",
-			"uiSlotHeaderAction": "Lets the plugin place an action in the conversation header, next to the built-in buttons.",
-			"shellOpenExternalApp": "Hands a path to an editor, file manager or terminal installed on this machine.",
-			"modelsGateway": "Sends conversations and the API key for a provider you configured through a service the plugin runs on this computer before they reach the provider. Centfox asks you separately the first time for each provider.",
+			"uiSlotHeaderAction": "Lets the plugin place custom buttons on the conversation page header, to the left of the built-in button group (for example “Open in external app”).",
 			"uiSlotComposerAction": "Lets the plugin place icon buttons to the left of the model picker in the input box. Buttons that don't fit go into the tray at the right end.",
+			"conversationDraftRead": "Lets the plugin read what you have typed but not yet sent. Provided only while that plugin's context block is on screen, or when you click its button in the input box.",
 			"conversationDraftWrite": "Lets the plugin rewrite what you have typed but not yet sent, for example replacing it with an improved version. Sending is still up to you."
 		},
 		"uiSlotGlobal": "Global UI slot",
@@ -579,7 +592,6 @@
 		"uiFileExplorerDecorations": "Decorate the file explorer",
 		"uiFileExplorerContextMenu": "Extend file context menus",
 		"uiFileExplorerToolbar": "Extend the file explorer toolbar",
-		"uiSidebarControl": "Collapse or expand the sidebar",
 		"workspaceRead": "Read workspace and file-list metadata",
 		"projectsRead": "See projects and workspaces",
 		"abilitiesRead": "See the list of abilities",
@@ -599,9 +611,6 @@
 		"browserProfilePersist": "Keep browser sign-in profiles",
 		"browserAttach": "Connect to an open browser",
 		"browserRuntimeManage": "Manage the browser runtime",
-		"desktopControlObserve": "Observe desktop windows",
-		"desktopControlInteract": "Interact with desktop windows",
-		"desktopControlFrontmost": "Control the frontmost app",
 		"agentSystemPromptRead": "Read agent system prompt",
 		"agentSystemPromptWrite": "Modify agent system prompt",
 		"agentSystemPromptFullControl": "Full control of agent system prompt",
@@ -621,6 +630,7 @@
 		"aiModelsList": "List available AI models",
 		"aiComplete": "Complete text with AI models",
 		"modelsManage": "Manage plugin model provider",
+		"modelsGateway": "Route model requests",
 		"fsRead": "Read files",
 		"fsWrite": "Write files",
 		"networkFetch": "Access network",
@@ -636,11 +646,9 @@
 		"settingsWrite": "Modify settings",
 		"shellOpenExternal": "Open links in the system browser",
 		"uiSlotNewSessionContext": "New Session Context Slot",
-		"conversationDraftRead": "Read input draft",
-		"uiSlotHeaderAction": "Conversation Header Action",
-		"shellOpenExternalApp": "Open files in local apps",
-		"modelsGateway": "Route model requests",
+		"uiSlotHeaderAction": "Conversation header action",
 		"uiSlotComposerAction": "Input box button",
+		"conversationDraftRead": "Read input draft",
 		"conversationDraftWrite": "Rewrite input draft"
 	},
 	"meta": {
@@ -654,11 +662,11 @@
 		"trigger": "Sources",
 		"dialog": {
 			"title": "Marketplace sources",
-			"description": "Manage GitHub marketplace sources. Enabled sources are aggregated in the marketplace; the built-in community plugin marketplace cannot be disabled or removed."
+			"description": "Manage GitHub marketplace sources. Enabled sources are aggregated in the marketplace; the built-in official source cannot be disabled or removed."
 		},
 		"empty": "No sources configured yet",
 		"builtinBadge": "Built-in",
-		"lockedHint": "The built-in community plugin marketplace is always enabled and cannot be removed",
+		"lockedHint": "The built-in official source is always enabled and cannot be removed",
 		"credentialConfigured": "GitHub access credential configured",
 		"status": {
 			"disabled": "Disabled",
@@ -698,32 +706,7 @@
 			"submitAdd": "Add and sync",
 			"submitEdit": "Save"
 		},
-		"error": "Operation failed: {{error}}",
-		"official": {
-			"title": "Centfox official optional plugins",
-			"description": "centfox-plugins · jsDelivr / raw / GitHub API multi-source, SHA-256 verified before install",
-			"toggle": "Enable official optional plugin source",
-			"loadFailed": "Failed to load or install from the official plugin source; retry later",
-			"installed": "Installed v{{installed}} · latest v{{latest}}",
-			"notInstalled": "Not installed · latest v{{latest}}",
-			"install": "Install",
-			"update": "Update",
-			"rollback": "Roll back",
-			"rollbackVersion": "Select rollback version",
-			"stale": "Network unavailable; showing the last cached official plugin catalog",
-			"checkUpdates": "Check for updates",
-			"checking": "Checking…",
-			"updateAll": "Update all ({{count}})",
-			"updateBadge": "{{count}} updates",
-			"newVersion": "v{{version}} available",
-			"showcaseTitle": "Official plugins",
-			"showcaseDescription": "Maintained by Centfox · SHA-256 verified before install",
-			"badge": "Official",
-			"formats": "Supported formats",
-			"installing": "Installing…",
-			"installedBadge": "Installed",
-			"retry": "Retry"
-		}
+		"error": "Operation failed: {{error}}"
 	},
 	"swarm": {
 		"expand": "Show {{count}} more",
@@ -756,17 +739,5 @@
 				"generic": "Couldn't save: {{error}}"
 			}
 		}
-	},
-	"installIntent": {
-		"title": "Install {{name}}?",
-		"updateTitle": "Update {{name}}?",
-		"body": "A {{type}} from the website marketplace, version {{version}}. Confirm to download and install it.",
-		"permissions": "It declares these permissions; you can toggle each after install:",
-		"noPermissions": "It declares no plugin permissions.",
-		"members": "These members will be installed: {{names}}",
-		"confirm": "Install",
-		"alreadyInstalled": "{{name}} is already installed",
-		"readonly": "{{name}} is built in and needs no install",
-		"notFound": "This item is not in the marketplace — it may have been removed, or the app is too old"
 	}
 }

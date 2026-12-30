@@ -1,10 +1,10 @@
-# GitHub 社区插件市场格式
+# GitHub 开源能力市场格式
 
 Desktop 从 GitHub 下载配置 ref 的归档，并在本地读取 `.centfox/marketplace.json`。GitHub 不承担搜索、筛选或分页；这些操作全部基于客户端已校验的本地快照完成。
 
 ## 推荐发布模式：静态分发分支
 
-市场源码与可安装分发分开：新仓库通常由 main 保存能力源码；上游社区市场为避免影响仍读取
+市场源码与可安装分发分开：新仓库通常由 main 保存能力源码；已有官方市场为避免影响仍读取
 schema v2 的旧版 Desktop，使用独立的 marketplace-source 保存 `.centfox/marketplace.source.json`，并冻结 main 作为兼容来源；
 普通源码 PR 审核通过后，CI 构建未发布的插件版本并上传不可变 `.centfoxpkg`，
 再生成 gh-pages 上的 `.centfox/marketplace.json`、展示资源和非插件安装文件。
@@ -21,15 +21,28 @@ Desktop 的市场来源 ref 配置为 gh-pages，无需另建注册服务或启�
 
 ## 客户端来源管理
 
-Centfox 使用 GitHub 社区插件市场，支持配置多个来源。
-发行方可以通过 `CENTFOX_OPEN_MARKETPLACE_REPOSITORY` 替换其仓库；
-未配置时使用 Centfox 官方维护的 `aicentos/centfox-official-marketplace`。分支由 `CENTFOX_OPEN_MARKETPLACE_REF` 指定；社区仓库省略时使用
+云市场与 GitHub 来源独立启用：开源版只不包含云服务，仍可配置多个 GitHub 仓库；云版可同时浏览两类来源。
+内置官方 GitHub 来源与云市场独立存在。发行方可以通过 `CENTFOX_OPEN_MARKETPLACE_REPOSITORY` 替换其仓库；
+未配置时使用 OpenCentfox 官方仓库。分支由 `CENTFOX_OPEN_MARKETPLACE_REF` 指定；官方仓库省略时使用
 `gh-pages`，自定义仓库省略时保留 `main` 兼容行为。归档 URL 可单独配置，否则从仓库与分支推导。
 
 在「能力 → 市场来源」可添加多个仓库，分别设置启用、自动更新和分支，并单独刷新。
-内置来源始终启用，可设置自动更新，但不能在界面修改坐标或删除；自定义来源支持编辑和删除。
+内置来源不能在界面修改坐标或删除，可以设置自动更新；官方来源始终启用，社区来源可以停用；自定义来源支持编辑和删除。
 关闭自动更新后浏览只读缓存，手动刷新仍会拉取远程内容。同步失败会标记对应来源，有可用缓存则继续展示。
 关闭或删除来源只影响目录发现，不卸载已经安装的能力。跨来源同名条目不合并身份，物理安装冲突仍需显式处理。
+
+### 社区来源
+
+官方发行另外内置 `centfox-community` 来源，读取 `aicentos/centfox-community` 的 `plugins-index` 分支。
+它自动收录带 `centfox-plugin` topic 的公开仓库，条目未经审核；作者如何发布见
+[插件手册](plugin/publishing.md)，取舍见 [ADR-0248](adr/0248-community-plugins-are-indexed-not-reviewed.md)。
+设置了 `CENTFOX_OPEN_MARKETPLACE_REPOSITORY` 的 fork 发行版不注册它。
+
+它的清单在 schema v3 之上多用两个字段，客户端只认这个来源给出的值：
+
+- 条目的 `trust`：`official` 或 `verified`，省略即未审核。只影响显示和排序。
+- 顶层的 `blocked`：`{ slug, versions?, reason? }[]`，`versions` 省略表示所有版本，`reason` 是语言到文案的映射。
+  从该来源安装的对应版本会被停用，且不能启用。
 
 ### 私有 GitHub 仓库
 
@@ -162,6 +175,7 @@ node tools/open-centfox/scripts/release/check-plugin-marketplace-publication.mjs
 上述示例假定市场 CI 已将一个固定版本的 `open-centfox` 检出到 `tools/open-centfox/`；
 同时运行与该版本配套的 `centfox-plugin-cli sync --check`。它核实每个最低 App 版本的
 稳定 GitHub Release 或显式固定的首次联调 commit、对应宿主的 Plugin API 和 ZIP 摘要。
+同仓库公开 Release 的摘要取自 GitHub 附件元数据，避免 CI 抬高下载次数；元数据不可用时才下载核对。
 候选配置只在稳定 Release 返回 404 时生效，不能绕过不完整的正式发布。已发布的插件版本不得
 覆盖制品或改变摘要；建议对承载插件 ZIP 的 GitHub 仓库启用 Immutable releases。
 回滚应把目录指针退回此前的版本记录。
@@ -496,6 +510,6 @@ bun scripts/quality/run-vitest.mjs --run apps/desktop/src/main/abilities/open-ma
 
 客户端始终注册内置 GitHub 来源，发行方可以用环境变量替换其坐标：
 
-- `CENTFOX_OPEN_MARKETPLACE_REPOSITORY`：GitHub 仓库 URL；未设置时使用 社区插件市场仓库。
-- `CENTFOX_OPEN_MARKETPLACE_REF`：分支或 ref；社区仓库默认 `gh-pages`，发行方 fork 默认 `main`。
+- `CENTFOX_OPEN_MARKETPLACE_REPOSITORY`：GitHub 仓库 URL；未设置时使用 Centfox 官方市场仓库。
+- `CENTFOX_OPEN_MARKETPLACE_REF`：分支或 ref；官方仓库默认 `gh-pages`，发行方 fork 默认 `main`。
 - `CENTFOX_OPEN_MARKETPLACE_ARCHIVE_URL`：可选归档地址；未设置时根据仓库与 ref 推导。

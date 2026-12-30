@@ -24,12 +24,11 @@
 	"group": {
 		"connectors": "连接",
 		"other": "其他",
+		"community": "社区",
 		"centfoxBuiltin": "Centfox 内置",
 		"personalSkills": "我的技能",
 		"personalTools": "我的 MCP 与插件",
 		"universalSkills": "通用技能",
-		"uncategorized": "未分类",
-		"centfoxBuiltin": "Centfox 内置",
 		"swarmSkills": "蜂巢技能"
 	},
 	"search": {
@@ -42,6 +41,7 @@
 		"provenanceOption": {
 			"all": "全部",
 			"market": "市场",
+			"community": "社区",
 			"builtin": "内置"
 		},
 		"reset": "清除筛选"
@@ -53,11 +53,28 @@
 		"updateAvailable": "可更新",
 		"openSource": "开源",
 		"sameName": "{{count}} 个同名",
-		"builtin": "内建"
+		"builtin": "内建",
+		"blocked": "已封禁"
 	},
 	"card": {
-		"noDescription": "暂无能力说明",
-		"downloads": "下载 {{value}} 次"
+		"noDescription": "暂无能力说明"
+	},
+	"community": {
+		"trust": {
+			"official": "官方",
+			"verified": "认可",
+			"unreviewed": "未审核"
+		},
+		"trustHint": {
+			"official": "由 Centfox 团队开发和维护",
+			"verified": "Centfox 认识这位作者，但不代表每个版本都经过审核",
+			"unreviewed": "由作者自行发布，Centfox 没有审核过"
+		},
+		"notice": {
+			"unreviewed": "这个插件由 GitHub 用户 {{author}} 自行发布，Centfox 没有审核过。启用后，它的代码会直接在应用里运行，权限设置不能阻止恶意代码；请先查看它的仓库，只启用你信任的插件。",
+			"verified": "这个插件由 GitHub 用户 {{author}} 发布。Centfox 认识这位作者，但没有审核每个版本。启用后，它的代码会直接在应用里运行，权限不是安全沙箱。"
+		},
+		"blocked": "Centfox 已封禁你安装的这个版本，并把它停用了。建议移除，或等作者发布新版本后更新。"
 	},
 	"operation": {
 		"processing": "正在处理…",
@@ -104,9 +121,9 @@
 		"trigger": "添加能力",
 		"title": "选择添加方式",
 		"importSkill": "导入技能压缩包",
-		"importSkillHint": "从本地 .centfoxpkg 技能包（或 zip、tar.gz、tgz）安装，包内校验防篡改",
+		"importSkillHint": "从本地 zip、tar.gz 或 tgz 压缩包安装",
 		"importPlugin": "导入插件包",
-		"importPluginHint": "从本地 .centfoxpkg / .astraviapkg 安装（兼容旧 .zip，需包含 plugin.json）",
+		"importPluginHint": "从本地 .centfoxpkg 安装（兼容旧 .zip，需包含 plugin.json）",
 		"addMcp": "手动添加 MCP",
 		"addMcpHint": "手动配置 stdio 或 HTTP MCP 服务",
 		"createSwarmSkill": "新建蜂巢技能",
@@ -157,7 +174,7 @@
 		"installSourceConflict": "同一能力标识已由其它来源安装，不会自动覆盖。请在详情页确认来源。",
 		"membersUnavailable": "以下成员暂不可用，未能安装：{{names}}",
 		"partial": "部分能力暂时无法加载：{{error}}",
-		"openMarketplaceSyncFailed": "社区插件市场同步失败，已保留上次可用内容",
+		"openMarketplaceSyncFailed": "开源能力同步失败，已保留上次可用内容",
 		"shareFailed": "导出 {{name}} 失败：{{error}}"
 	},
 	"message": {
@@ -502,13 +519,13 @@
 			"uiFileExplorerDecorations": "允许插件为文件列表添加图标、徽标或状态提示。",
 			"uiFileExplorerContextMenu": "允许插件在文件或文件夹的右键菜单中增加操作。",
 			"uiFileExplorerToolbar": "允许插件在文件列表工具栏中增加操作入口。",
-			"uiSidebarControl": "允许插件收起或展开左侧侧边栏。",
 			"workspaceRead": "查看已打开工作区、目录和文件列表等元数据，不直接读取文件正文。",
 			"projectsRead": "查看你添加的所有项目（名称、文件夹路径、是否归档）与工作空间，不读取项目里的文件。",
 			"abilitiesRead": "查看能力页里的技能、MCP、插件与套装（名称、介绍、来源、是否已安装），不能安装或修改。",
 			"connectionsManage": "打开浏览器让你登录第三方服务，并代表你访问你同意的数据。令牌加密保存在本机，可以在插件详情页断开。",
 			"scheduleRegister": "在 Centfox 运行期间按设定的时间在后台执行插件任务，关掉窗口也会继续；可以在插件详情页单独关闭。",
-			"notificationsSystem": "Centfox 不在前台时，插件可以发送系统通知；次数有限制，也受通知总开关控制。",			"agentSessionRead": "读取当前 Agent 会话中的消息、状态和相关上下文。",
+			"notificationsSystem": "Centfox 不在前台时，插件可以发送系统通知；次数有限制，也受通知总开关控制。",
+			"agentSessionRead": "读取当前 Agent 会话中的消息、状态和相关上下文。",
 			"agentSessionMetrics": "读取当前会话的生成速度、首字延迟和 token 用量，看不到对话内容。",
 			"agentSessionWrite": "修改当前 Agent 会话的状态或内容，可能改变后续对话行为。",
 			"agentCommandRun": "通过宿主执行插件声明并发起的 Agent 命令。",
@@ -521,9 +538,6 @@
 			"browserProfilePersist": "保存独立浏览器档案及登录状态，供该插件后续会话继续使用。",
 			"browserAttach": "连接到已打开的浏览器，可能访问其中现有标签页和登录状态。",
 			"browserRuntimeManage": "安装或修复宿主管理的浏览器自动化运行时。",
-			"desktopControlObserve": "读取 Centfox 自有窗口的交互元素树与窗口截图。",
-			"desktopControlInteract": "在 Centfox 自有窗口内点击、输入、按键、滚动与拖拽。",
-			"desktopControlFrontmost": "读取并操作最前应用，并查询或申请辅助功能与屏幕录制权限。",
 			"agentSystemPromptRead": "读取决定 Agent 基础行为的系统提示词内容。",
 			"agentSystemPromptWrite": "向 Agent 系统提示词添加或修改插件负责的内容。",
 			"agentSystemPromptFullControl": "替换或重新组织完整系统提示词，可显著改变 Agent 行为。",
@@ -543,6 +557,7 @@
 			"aiModelsList": "查看你已配置并可供插件使用的 AI 模型列表。",
 			"aiComplete": "向已配置的 AI 模型发送插件组织的输入并获取生成结果。",
 			"modelsManage": "创建、更新或移除该插件自己命名空间下的模型服务商配置。",
+			"modelsGateway": "让发往你已配置服务商的对话和 API Key 先经过插件在本机运行的服务，再到达服务商。每个服务商第一次开启时会单独询问你。",
 			"fsRead": "读取插件通过宿主文件接口指定的文件内容。",
 			"fsWrite": "创建、覆盖、移动或删除插件通过宿主文件接口指定的文件。",
 			"networkFetch": "向插件指定的网络地址发送请求，请求中可能包含插件已访问的数据。",
@@ -557,12 +572,10 @@
 			"settingsRead": "读取宿主向插件开放的应用设置。",
 			"settingsWrite": "修改宿主向插件开放的应用设置，可能改变应用行为。",
 			"shellOpenExternal": "使用系统默认浏览器或应用打开插件指定的外部链接。",
-			"conversationDraftRead": "允许插件读取你在输入框里尚未发送的内容。仅在该插件的上下文区处于展示状态时提供。",
-			"shellOpenExternalApp": "把某个路径交给本机的编辑器、文件管理器或终端打开。",
-			"modelsGateway": "让发往你已配置服务商的对话和 API Key 先经过插件在本机运行的服务，再到达服务商。每个服务商第一次开启时会单独询问你。",
 			"uiSlotNewSessionContext": "允许插件在新会话页输入框下方展示一块内容，仅当用户在输入框里提到它的能力时出现。",
 			"uiSlotHeaderAction": "允许插件在会话页顶栏右侧、内置按钮组左边放置自定义按钮，例如「用外部应用打开」。",
 			"uiSlotComposerAction": "允许插件在输入框模型选择器左侧放置图标按钮，放不下时收进最右侧的收纳。",
+			"conversationDraftRead": "允许插件读取你在输入框里尚未发送的内容。仅在该插件的上下文区处于展示状态、或你点了它在输入框上的按钮时提供。",
 			"conversationDraftWrite": "允许插件改写输入框里尚未发送的内容，例如把草稿换成优化后的版本。发不发送仍由你决定。"
 		},
 		"uiSlotGlobal": "全局 UI Slot",
@@ -579,7 +592,6 @@
 		"uiFileExplorerDecorations": "装饰文件列表",
 		"uiFileExplorerContextMenu": "扩展文件右键菜单",
 		"uiFileExplorerToolbar": "扩展文件列表工具栏",
-		"uiSidebarControl": "控制侧边栏收起与展开",
 		"workspaceRead": "读取工作区与文件列表元数据",
 		"projectsRead": "查看项目与工作空间列表",
 		"abilitiesRead": "查看能力列表",
@@ -599,9 +611,6 @@
 		"browserProfilePersist": "保存浏览器登录档案",
 		"browserAttach": "连接已打开的浏览器",
 		"browserRuntimeManage": "管理浏览器运行时",
-		"desktopControlObserve": "观察桌面窗口",
-		"desktopControlInteract": "操作桌面窗口",
-		"desktopControlFrontmost": "控制最前应用",
 		"agentSystemPromptRead": "读取 Agent 系统提示词",
 		"agentSystemPromptWrite": "修改 Agent 系统提示词",
 		"agentSystemPromptFullControl": "完全控制 Agent 系统提示词",
@@ -621,6 +630,7 @@
 		"aiModelsList": "查看可用 AI 模型",
 		"aiComplete": "调用 AI 模型完成文本",
 		"modelsManage": "管理插件模型服务商",
+		"modelsGateway": "转接模型请求",
 		"fsRead": "读取文件",
 		"fsWrite": "写入文件",
 		"networkFetch": "访问网络",
@@ -636,11 +646,9 @@
 		"settingsWrite": "修改设置",
 		"shellOpenExternal": "用系统浏览器打开链接",
 		"uiSlotNewSessionContext": "新会话上下文区",
-		"conversationDraftRead": "读取输入框草稿",
-		"uiSlotHeaderAction": "会话顶栏动作",
-		"shellOpenExternalApp": "用本机应用打开文件",
-		"modelsGateway": "转接模型请求",
+		"uiSlotHeaderAction": "会话页顶栏动作",
 		"uiSlotComposerAction": "输入框按钮",
+		"conversationDraftRead": "读取输入框草稿",
 		"conversationDraftWrite": "改写输入框草稿"
 	},
 	"meta": {
@@ -654,11 +662,11 @@
 		"trigger": "来源",
 		"dialog": {
 			"title": "能力来源",
-			"description": "管理 GitHub 能力市场来源。启用的来源会在能力市场中聚合展示，内置社区插件市场不可停用或删除。"
+			"description": "管理 GitHub 能力市场来源。启用的来源会在能力市场中聚合展示，内置官方来源不可停用或删除。"
 		},
 		"empty": "还没有配置任何来源",
 		"builtinBadge": "内置",
-		"lockedHint": "内置社区插件市场始终启用，不可停用或删除",
+		"lockedHint": "内置官方来源始终启用，不可停用或删除",
 		"credentialConfigured": "已配置 GitHub 访问凭据",
 		"status": {
 			"disabled": "已停用",
@@ -698,32 +706,7 @@
 			"submitAdd": "添加并同步",
 			"submitEdit": "保存"
 		},
-		"error": "操作失败：{{error}}",
-		"official": {
-			"title": "Centfox 官方可选插件源",
-			"description": "centfox-plugins · jsDelivr / raw / GitHub API 多源，安装前校验 SHA-256",
-			"toggle": "启用官方可选插件源",
-			"loadFailed": "官方插件源加载或安装失败，请稍后重试",
-			"installed": "已装 v{{installed}} · 最新 v{{latest}}",
-			"notInstalled": "未安装 · 最新 v{{latest}}",
-			"install": "安装",
-			"update": "更新",
-			"rollback": "回滚",
-			"rollbackVersion": "选择回滚版本",
-			"stale": "网络不可用，正在显示上次缓存的官方插件目录",
-			"checkUpdates": "检查更新",
-			"checking": "检查中…",
-			"updateAll": "全部更新 ({{count}})",
-			"updateBadge": "{{count}} 个更新",
-			"newVersion": "新版 v{{version}}",
-			"showcaseTitle": "官方插件",
-			"showcaseDescription": "Centfox 官方维护 · 安装前校验 SHA-256",
-			"badge": "官方",
-			"formats": "支持格式",
-			"installing": "安装中…",
-			"installedBadge": "已安装",
-			"retry": "重试"
-		}
+		"error": "操作失败：{{error}}"
 	},
 	"swarm": {
 		"expand": "展开其余 {{count}} 个",
@@ -756,17 +739,5 @@
 				"generic": "保存失败：{{error}}"
 			}
 		}
-	},
-	"installIntent": {
-		"title": "安装 {{name}}？",
-		"updateTitle": "更新 {{name}}？",
-		"body": "来自官网能力市场的{{type}}，版本 {{version}}。确认后开始下载并安装。",
-		"permissions": "它声明了以下权限，装完后可在权限配置里逐项开关：",
-		"noPermissions": "它没有声明插件权限。",
-		"members": "将安装这些成员：{{names}}",
-		"confirm": "确认安装",
-		"alreadyInstalled": "{{name}} 已安装，无需重复安装",
-		"readonly": "{{name}} 是内置能力，无需安装",
-		"notFound": "能力市场里找不到这个条目，可能已下架或客户端版本太旧"
 	}
 }

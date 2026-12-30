@@ -7,9 +7,10 @@ import { useTranslation } from "react-i18next";
 import { CapabilitiesTour } from "@shared/tour";
 import { resolveCategoryLabel } from "../lib/ability-presentation";
 import {
-	ABILITY_CATEGORY_CENTFOX_BUILTIN,
 	ABILITY_CATEGORY_CONNECTORS,
 	ABILITY_CATEGORY_OTHER,
+	ABILITY_CATEGORY_CENTFOX_BUILTIN,
+	ABILITY_GROUP_COMMUNITY,
 	ABILITY_GROUP_PERSONAL_SKILLS,
 	ABILITY_GROUP_PERSONAL_TOOLS,
 	ABILITY_GROUP_SWARM_SKILLS,
@@ -21,13 +22,12 @@ import {
 	type AbilityScope,
 } from "../types";
 import { AbilitiesBanner } from "./AbilitiesBanner";
-import { AbilityCard, type AbilityCardActions } from "./AbilityCard";
+import { AbilityCard } from "./AbilityCard";
 import { AbilityFilterMenu, countActiveAbilityFilters } from "./AbilityFilterMenu";
 import { AbilityMcpDialogs } from "./AbilityMcpDialogs";
 import { AbilityUpdatesStage } from "./AbilityUpdatesStage";
 import { AddAbilityMenu } from "./AddAbilityMenu";
 import { MarketplaceSourcesDialog } from "./MarketplaceSourcesDialog";
-import { OfficialPluginsShowcase } from "./OfficialPluginsShowcase";
 import { SwarmSkillCard } from "./swarm/SwarmSkillCard";
 import { SwarmSkillStage, type SwarmSkillStageTarget } from "./swarm/SwarmSkillStage";
 
@@ -35,10 +35,6 @@ const easeOut = [0.22, 1, 0.36, 1] as const;
 
 /** 能力页不带项目目录列举技能，通用技能只会来自这一处。 */
 const UNIVERSAL_SKILLS_DIRECTORY = "~/.agents/skills";
-
-export interface AbilitiesPageViewProps {
-	model: AbilitiesModel;
-}
 
 /** 蜂巢技能组折叠时露出的行数。 */
 const SWARM_GROUP_ROWS = 2;
@@ -62,9 +58,15 @@ function isUserSwarmSkill(item: AbilityItem): boolean {
 	return item.type === "skill" && item.swarm !== undefined && !item.isBuiltin;
 }
 
-export function AbilitiesPageView({ model }: AbilitiesPageViewProps): JSX.Element {
-
+export function AbilitiesPageView({ model }: { model: AbilitiesModel }): JSX.Element {
 	const { t, i18n } = useTranslation("abilities");
+	// 卡片 memo 只看 item；model 每次渲染都是新对象，这里给卡片一个稳定代理，调用时转给最新 model。
+	const modelRef = useRef(model);
+	modelRef.current = model;
+	const cardModel = useMemo(
+		() => new Proxy({} as AbilitiesModel, { get: (_target, key) => modelRef.current[key as keyof AbilitiesModel] }),
+		[],
+	);
 	const skillFileInputRef = useRef<HTMLInputElement>(null);
 	const pluginFileInputRef = useRef<HTMLInputElement>(null);
 	const [sourcesDialogOpen, setSourcesDialogOpen] = useState(false);
@@ -100,44 +102,21 @@ export function AbilitiesPageView({ model }: AbilitiesPageViewProps): JSX.Elemen
 				return t("group.personalTools");
 			case ABILITY_GROUP_UNIVERSAL_SKILLS:
 				return t("group.universalSkills");
+			case ABILITY_GROUP_COMMUNITY:
+				return t("group.community");
 			case ABILITY_GROUP_SWARM_SKILLS:
 				return t("group.swarmSkills");
 			default:
 				return resolveCategoryLabel(group.category, group.categoryI18n, i18n.language);
 		}
 	};
-	// 卡片是长列表的行组件：只有把回调引用固定下来，`memo` 才能在搜索/操作状态下跳过没变的行。
-	const cardActions = useMemo<AbilityCardActions>(
-		() => ({
-			install: model.install,
-			uninstall: model.uninstall,
-			toggle: model.toggle,
-			reloadPlugin: model.reloadPlugin,
-			setup: model.setup,
-			configure: model.configure,
-			edit: model.edit,
-			revokeAuthorization: model.revokeAuthorization,
-			makeSwarmSkill: model.makeSwarmSkill,
-		}),
-		[
-			model.install,
-			model.uninstall,
-			model.toggle,
-			model.reloadPlugin,
-			model.setup,
-			model.configure,
-			model.edit,
-			model.revokeAuthorization,
-			model.makeSwarmSkill,
-		],
-	);
 
 	return (
 		<div className="relative flex h-full w-full flex-1 flex-col overflow-hidden">
 			<input
 				ref={skillFileInputRef}
 				type="file"
-				accept=".centfoxpkg,.zip,.tar.gz,.tgz,application/zip,application/gzip,application/x-gzip"
+				accept=".zip,.tar.gz,.tgz,application/zip,application/gzip,application/x-gzip"
 				className="hidden"
 				onChange={(event) => {
 					const file = event.target.files?.[0];
@@ -148,7 +127,7 @@ export function AbilitiesPageView({ model }: AbilitiesPageViewProps): JSX.Elemen
 			<input
 				ref={pluginFileInputRef}
 				type="file"
-				accept=".centfoxpkg,.astraviapkg,.vettapkg,application/vnd.centfox.plugin+zip,.zip,application/zip"
+				accept=".centfoxpkg,application/vnd.centfox.plugin+zip,.zip,application/zip"
 				className="hidden"
 				onChange={(event) => {
 					const file = event.target.files?.[0];
@@ -226,8 +205,6 @@ export function AbilitiesPageView({ model }: AbilitiesPageViewProps): JSX.Elemen
 				</div>
 				<div className="px-8 pt-5">
 					<div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
-						{/* 官方插件专区置顶：仅发现页未搜索/未筛选时展示，避免干扰结果列表。 */}
-						{isPublic && !model.searchQuery && !filtered && <OfficialPluginsShowcase />}
 						{isPublic && <AbilitiesBanner icons={model.bannerIcons} />}
 
 						<div data-tour="capabilities-search-add" className="flex flex-wrap items-center justify-between gap-3">
@@ -343,7 +320,7 @@ export function AbilitiesPageView({ model }: AbilitiesPageViewProps): JSX.Elemen
 															}
 														/>
 													) : (
-														<AbilityCard key={item.id} item={item} actions={cardActions} />
+														<AbilityCard key={item.id} item={item} model={cardModel} />
 													),
 												)}
 											</div>
