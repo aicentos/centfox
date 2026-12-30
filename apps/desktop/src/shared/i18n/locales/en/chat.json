@@ -392,6 +392,7 @@
 		"hideTree": "Hide file tree",
 		"previous": "Previous (←)",
 		"next": "Next (→)",
+		"locate": "Locate in file tree",
 		"downloadShort": "Download",
 		"refresh": "Refresh",
 		"close": "Close",
