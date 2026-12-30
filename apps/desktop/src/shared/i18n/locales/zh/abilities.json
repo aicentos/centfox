@@ -61,12 +61,10 @@
 	},
 	"community": {
 		"trust": {
-			"official": "官方",
 			"verified": "认可",
 			"unreviewed": "未审核"
 		},
 		"trustHint": {
-			"official": "由 Centfox 团队开发和维护",
 			"verified": "Centfox 认识这位作者，但不代表每个版本都经过审核",
 			"unreviewed": "由作者自行发布，Centfox 没有审核过"
 		},
