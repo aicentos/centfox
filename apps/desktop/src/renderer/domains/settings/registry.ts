@@ -317,6 +317,12 @@ export const SETTINGS_SECTIONS = [
 	{ tab: "appearance", id: "appearance-cursor", title: "鼠标指针", titleKey: "section_appearance-cursor" },
 	{
 		tab: "appearance",
+		id: "appearance-session-layout",
+		title: "默认会话布局",
+		titleKey: "section_appearance-session-layout",
+	},
+	{
+		tab: "appearance",
 		id: "appearance-chat-background",
 		title: "聊天背景",
 		titleKey: "section_appearance-chat-background",
