@@ -326,6 +326,8 @@ public struct RemoteDeviceStatus: Equatable, Sendable {
 	/// Whether `session.swarm` honours `detail` and the desktop answers the `swarm.*` requests (ADR-0191).
 	/// Older desktops drop the link on them, so nothing sends them unless it is set.
 	public var swarmDetail: Bool = false
+	/// Whether the desktop answers `project.create` (ADR-0227). Older desktops drop the link on it, so nothing sends it unless it is set.
+	public var projectCreate: Bool = false
 }
 
 /// Why frames or taps might not reach the phone.
@@ -560,6 +562,7 @@ public enum RemoteAPI {
 			pluginViews: value["pluginViews"]?.boolValue == true,
 			swarm: value["swarm"]?.boolValue == true,
 			swarmDetail: value["swarmDetail"]?.boolValue == true
+			projectCreate: value["projectCreate"]?.boolValue == true
 		)
 	}
 
@@ -627,6 +630,17 @@ public enum RemoteAPI {
 				icon: RemoteSpaceIcon(kind: icon?["kind"]?.stringValue ?? "solar", value: icon?["value"]?.stringValue ?? "")
 			)
 		}
+		(value?["projects"]?.arrayValue ?? []).compactMap(readProjectSummary)
+	}
+
+	public static func readProjectSummary(_ entry: JSONValue?) -> RemoteProjectSummary? {
+		guard let entry, entry.isObject, let cwd = nonEmpty(entry["cwd"]?.stringValue) else { return nil }
+		return RemoteProjectSummary(
+			cwd: cwd,
+			name: entry["name"]?.stringValue ?? cwd,
+			kind: entry["kind"]?.stringValue == "conversation" ? "conversation" : "project",
+			sessionCount: entry["sessionCount"]?.numberValue ?? 0
+		)
 	}
 
 	/// Largest attachment one `session.upload` may carry, before base64: one
