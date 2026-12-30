@@ -627,7 +627,7 @@ textarea:disabled,
 }
 
 /* 常驻在窗口边上的按钮组（侧边栏底部的工作空间切换与设置入口、页头右上角的操作栏）在非 mac 上画成幽灵：
-   窗口墙面是不透明平涂，常驻的胶囊底贴在上面像一块贴片（openvetta/open-vetta#88）。组件传 glass 并打 data-chrome-group 标记，
+   窗口墙面是不透明平涂，常驻的胶囊底贴在上面像一块贴片（aicentos/centfox#88）。组件传 glass 并打 data-chrome-group 标记，
    这里去掉容器底和分隔线，只留悬停 / 选中项的底色，与 ButtonGroup 的 ghost 一致。
    放在样式里而不是按平台传 variant，平台外观只在这一处决定。
    设置子页贴在页头右上角的操作（如「从 ssh config 导入 / 添加主机」）由 useSettingsPageHeader 包上 data-settings-header-action，同样画成幽灵。 */
@@ -1718,7 +1718,7 @@ a {
 
 :root[data-user-bubble-color]:not([data-user-bubble-color="default"])
 	[data-message-visual="outgoingbubble"] .markdown-body
-	code.bg-muted:not(:where([data-md-table-frame] *, [data-md-code-frame] *)) {
+	code[data-md-inline-code]:not(:where([data-md-table-frame] *, [data-md-code-frame] *)) {
 	background-color: color-mix(in srgb, var(--user-bubble-fg) 12%, var(--user-bubble-bg));
 }
 

@@ -55,28 +55,30 @@ export function CodeBlockCopy({ children }: { children: ReactNode }) {
 }
 
 /**
- * 代码块外壳：与表格同一套「外框 + 内面板」结构。
- *
- * 外框铺一层淡前景色并留 3px 内边距，内面板回到页面底色、自己收同心圆角；语言标记
- * 不再画底色与分隔线，直接坐在外框上 —— 与表头一致：靠颜色深浅分层，而不是靠线。
+ * 代码块外壳，与 `MarkdownTable` 共用一套「外框 + 内面板」设计：
+ * 外框铺一层淡淡的前景色并留 3px 内边距，底部内面板回到 `background` 并自己收圆角。
+ * 外框色必须由 `--background` 推出，不能用固定的 `--muted`：内容放进别的底色（如文件预览卡片）时会撞色。
+ * 语言标记不画底色、不画分隔线，直接坐在外框上（圆角取外框的 12px），
+ * 与表格表头一致：表头与表体靠颜色深浅分层，而不是靠分割线。
  */
 export function CodeBlockFrame({ className, ...props }: ComponentPropsWithoutRef<"div">) {
 	return (
 		<div
 			{...props}
-			className={[
-				"my-3 rounded-xl border border-border/60 bg-[color-mix(in_srgb,var(--foreground)_8%,var(--background))] p-[3px] dark:bg-muted",
+			data-md-code-frame=""
+			className={cn(
+				"my-3 rounded-xl border border-border/60 bg-[color-mix(in_srgb,var(--foreground)_8%,var(--background))] p-[3px]",
 				className,
-			]
-				.filter(Boolean)
-				.join(" ")}
+			)}
 		/>
 	);
 }
 
-/** 内面板：对应表格的正文面板，圆角与外框同心（12px 减 3px 内边距）。 */
+/** 内面板：对应表格的 tbody 面板，圆角与外框同心（外框 12px 减去 3px 内边距）。 */
 export function CodeBlockBody({ className, ...props }: ComponentPropsWithoutRef<"div">) {
-	return <div {...props} className={["overflow-hidden rounded-[9px] bg-background", className].filter(Boolean).join(" ")} />;
+	return (
+		<div {...props} className={cn("overflow-hidden rounded-[9px] bg-background", className)} />
+	);
 }
 
 export function CodeBlockLanguage() {
@@ -84,6 +86,10 @@ export function CodeBlockLanguage() {
 	return lang ? (
 		<div className="px-4 py-2.5 text-[12px] font-medium text-muted-foreground/80">{lang}</div>
 	) : null;
+}
+
+function cn(...parts: Array<string | false | null | undefined>): string {
+	return parts.filter(Boolean).join(" ");
 }
 
 export function CodeBlockContent() {
