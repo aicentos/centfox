@@ -560,6 +560,19 @@ export {
 	PluginPreviewToolbarLabel,
 	PluginPreviewToolbarSeparator,
 } from "./preview-toolbar.js";
+// Host-rendered conversation, placed anywhere in plugin UI
+	ConversationComposerProps,
+	ConversationMessagesProps,
+	ConversationProps,
+	ConversationStatus,
+	ConversationTarget,
+} from "./conversation-view.js";
+	__ConversationStatusContext,
+	Conversation,
+	ConversationComposer,
+	ConversationMessages,
+	useConversationStatus,
+} from "./conversation-view.js";
 
 // Host-rendered model picker (same component as the chat input bar)
 export type { PluginModelPickerProps, PluginModelPickerReasoning } from "./model-picker.js";

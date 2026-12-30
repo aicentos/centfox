@@ -14,6 +14,8 @@ export const PLUGIN_PERMISSIONS = [
 	"ui.slot.header-action",
 	"ui.shortcuts.register",
 	"conversation.draft.read",
+	"conversation.draft.write",
+	"conversation.embed",
 	"ui.file-explorer.decorations",
 	"ui.file-explorer.context-menu",
 	"ui.file-explorer.toolbar",

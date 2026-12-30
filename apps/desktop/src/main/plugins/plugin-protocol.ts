@@ -136,6 +136,11 @@ export const PluginPreviewToolbarLabel = sdk.PluginPreviewToolbarLabel;
 export const PluginPreviewToolbarSeparator = sdk.PluginPreviewToolbarSeparator;
 export const usePluginShortcutScope = sdk.usePluginShortcutScope;
 export const ModelPicker = sdk.ModelPicker;
+export const Conversation = sdk.Conversation;
+export const ConversationMessages = sdk.ConversationMessages;
+export const ConversationComposer = sdk.ConversationComposer;
+export const useConversationStatus = sdk.useConversationStatus;
+export const __ConversationStatusContext = sdk.__ConversationStatusContext;
 `);
 	}
 	if (moduleName === "theme-ui-plugin") {
