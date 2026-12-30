@@ -14,6 +14,7 @@
 
 | 如果你想… | 实际在交 | 放哪里 | 体量 |
 |---|---|---|---|
+| 发布自己的插件 | 不用交到这里，留在你自己的仓库 | [开发并发布 Centfox 插件](https://github.com/opencentfox/centfox-community/blob/main/plugins/DEVELOPING.zh-CN.md) | 不用提 PR |
 | 给桌面加一个插件 | 插件包 | [`packages/plugins/`](packages/plugins/) · 手册 [`docs/plugin/`](docs/plugin/) · 公开指南 [centfox.aicentos.com/docs/plugins](https://centfox.aicentos.com/docs/plugins/getting-started/) | 一个包 + `plugin.json` |
 | 沉淀一种可复用的工作方式 | Skill | [`packages/skill-presets/`](packages/skill-presets/) 或 GitHub 市场源，见 [`docs/open-marketplace.md`](docs/open-marketplace.md) | 一个带 `SKILL.md` 的目录 |
 | 换一套外观 | 主题 | [`packages/themes/`](packages/themes/) · [`docs/theme/`](docs/theme/) · [主题指南](https://centfox.aicentos.com/docs/themes/getting-started/) | 一个主题包 |

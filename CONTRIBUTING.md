@@ -14,6 +14,7 @@ Questions, half-formed ideas, and “is this still maintained?” belong in [Git
 
 | If you want to… | You are adding | Where it lives | Size |
 |---|---|---|---|
+| Publish your own plugin | nothing here: it stays in your repository | [Make and publish a Centfox plugin](https://github.com/aicentos/centfox-community/blob/main/plugins/DEVELOPING.md) | no PR |
 | Add a desktop plugin | a plugin package | [`packages/plugins/`](packages/plugins/) · handbook in [`docs/plugin/`](docs/plugin/) · public guide at [centfox.aicentos.com/docs/plugins](https://centfox.aicentos.com/docs/plugins/getting-started/) | one package + `plugin.json` |
 | Add a reusable way of working | a skill | [`packages/skill-presets/`](packages/skill-presets/) or a GitHub marketplace source — see [`docs/open-marketplace.md`](docs/open-marketplace.md) | one folder with `SKILL.md` |
 | Change how the app looks | a theme | [`packages/themes/`](packages/themes/) · [`docs/theme/`](docs/theme/) · [theme guide](https://centfox.aicentos.com/docs/themes/getting-started/) | one theme package |
