@@ -1,5 +1,5 @@
-import { ButtonGroup, ButtonGroupItem } from "@centfox-org/ui";
-import type { FormEvent, JSX, ReactNode, Ref } from "react";
+import { Button, ButtonGroup, ButtonGroupItem, cn } from "@centfox-org/ui";
+import type { FormEvent, JSX, Ref, ReactNode } from "react";
 
 export interface BrowserPanelLabels {
 	noSession: string;
@@ -39,6 +39,7 @@ export interface BrowserPanelViewProps {
 	onOpenExternal: () => void;
 	onRetry: () => void;
 }
+
 function toolbarIcon(icon: string): JSX.Element {
 	return <span className={`${icon} text-[14px]`} />;
 }
@@ -79,8 +80,6 @@ export function BrowserPanelView({
 
 	return (
 		<div className="flex min-h-0 flex-1 flex-col">
-			{/* 工具栏：后退/前进/刷新合一枚胶囊按钮组，「在浏览器中打开」单独一枚，
-			    地址栏是同款胶囊输入框；三者之间留出间距，不再是一排小方块。 */}
 			<div className="flex shrink-0 items-center gap-10 border-b border-border/60 px-3 py-1.5">
 				<ButtonGroup blur={false} className="shrink-0">
 					<ButtonGroupItem
@@ -114,6 +113,7 @@ export function BrowserPanelView({
 					)}
 				</ButtonGroup>
 				<form onSubmit={onAddressSubmit} className="min-w-0 flex-1">
+					{/* 地址栏按按钮组的胶囊皮自绘：同款填充色与全圆角，focus 不描边，与左右两组留出间距。 */}
 					<input
 						type="text"
 						value={address}
@@ -152,11 +152,13 @@ export function BrowserPanelView({
 					src="about:blank"
 					partition={partition}
 					allowpopups={true}
-					className="h-full w-full"
+					// 空状态是透明的，空白页自己的底色不能透出来。用透明度而不是 display：
+					// 隐藏掉的 webview 不会触发 dom-ready，之后就打不开网址。
+					className={cn("h-full w-full", !hasPage && "opacity-0")}
 				/>
 				{children}
 				{!hasPage && (
-					<div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-muted p-6 text-center">
+					<div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center">
 						<span className="icon-[mdi--web] h-8 w-8 text-muted-foreground/30" />
 						<span className="text-[12px] text-muted-foreground/60">{labels.empty}</span>
 					</div>
@@ -171,13 +173,9 @@ export function BrowserPanelView({
 					<div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-muted p-6 text-center">
 						<span className="icon-[mdi--alert-circle-outline] h-8 w-8 text-muted-foreground/40" />
 						<span className="text-[12px] text-muted-foreground/70">{labels.failed}</span>
-						<button
-							type="button"
-							onClick={onRetry}
-							className="rounded-md border border-border bg-background px-3 py-1 text-[12px] text-foreground transition-colors hover:bg-muted-foreground/10"
-						>
+						<Button variant="outline" size="sm" onClick={onRetry}>
 							{labels.retry}
-						</button>
+						</Button>
 					</div>
 				)}
 			</div>
