@@ -1,12 +1,12 @@
-import type { ConversationScenario } from "@centfox-org/plugin-sdk";
 import type { TabBarDragEvent, TabBarItem } from "@shared/components/ui/tab-bar";
 import type { ActivityTabKey } from "@shared/lib/project-profile";
 import type { FloatingActivityTabPlacement } from "@shared/store/atoms";
 import type { ActivityWorkspace } from "@shared/workspace/activity-workspace";
+import type { ConversationScenario } from "@centfox-org/plugin-sdk";
 import type { RefObject } from "react";
 import type { ResolvedActivityTab } from "../../registry/types";
 import type { ActivityTabBounds, ActivityTabPoint } from "../../services/floating-activity-tab";
-import type { TabPickerEntry } from "../PluginTabPicker";
+import type { HiddenTabEntry } from "../PluginTabPicker";
 
 export interface ActivityPanelProps {
 	workspace: ActivityWorkspace;
@@ -15,12 +15,17 @@ export interface ActivityPanelProps {
 	/** Host-selected static abilities. Omitted means every built-in contribution. */
 	enabledBuiltinTabs?: readonly string[];
 	pluginScenario?: ConversationScenario;
+	/**
+	 * 会话标识。给出时标签卡可以放大成顶栏的独立标签，状态按它记忆；
+	 * 不给（项目详情、新会话等没有会话标签的页面）则不提供独立模式。
+	 */
+	standaloneScope?: string | null;
 }
 
 export interface ActivityPanelModel {
 	activeTab: ActivityTabKey;
-	/** 未上栏但可添加的面板（插件未 attach / 内置未添加），供「+」菜单挂入。 */
-	availableTabs: TabPickerEntry[];
+	/** 已注册且未 attach 的插件 tab，供「+」菜单从可添加池挂入。 */
+	availablePluginTabs: HiddenTabEntry[];
 	bottomSheet: boolean;
 	cwd: string | null;
 	workspaceId: string;
@@ -32,22 +37,23 @@ export interface ActivityPanelModel {
 	maxWidth: number;
 	mainTabListRef: RefObject<HTMLDivElement | null>;
 	minWidth: number;
-	/** 当前需挂载的 tab：激活项、浮动项及显式 keepAlive 项。 */
+	/** 独立模式：可用时才有入口；tabs 是占满主内容区的标签卡，active 为 null 时会话在前台。 */
+	standalone: { available: boolean; keys: ReadonlySet<ActivityTabKey>; active: ActivityTabKey | null };
+	/** 当前需挂载的 tab：激活项、浮动项、独立项及显式 keepAlive 项。 */
 	mountedTabs: ResolvedActivityTab[];
 	narrowSheet: boolean;
-	overflowTabs: TabPickerEntry[];
+	overflowTabs: HiddenTabEntry[];
 	panelRef: RefObject<HTMLDivElement | null>;
-	restorableTabs: TabPickerEntry[];
+	restorableTabs: HiddenTabEntry[];
 	showTabPicker: boolean;
 	tabItems: TabBarItem<ActivityTabKey>[];
 	width: number;
 }
 
 export interface ActivityPanelActions {
-	onAttachTab: (key: string) => void;
+	onAttachPluginTab: (key: string) => void;
 	onClose: () => void;
-	/** 批量关闭：单次状态更新完成，不可关闭的页签会被跳过。 */
-	onCloseTabs: (keys: readonly ActivityTabKey[]) => void;
+	onEnterStandalone: (key: ActivityTabKey) => void;
 	onFloatingResize: (key: ActivityTabKey, delta: ActivityTabPoint) => void;
 	onFloatingResizeEnd: (key: ActivityTabKey) => void;
 	onFloatingTabDragEnd: (event: TabBarDragEvent<ActivityTabKey>) => boolean | undefined;
@@ -60,7 +66,7 @@ export interface ActivityPanelActions {
 	onResizeStart: () => void;
 	onResize: (width: number) => void;
 	onResizeEnd: (width: number) => void;
-	/** 双击分隔条：把面板宽度恢复成默认值。 */
+	/** 双击分隔条：当前标签卡回到默认宽度。 */
 	onResizeReset: () => void;
 	onRestoreTab: (key: string) => void;
 	onTabChange: (key: ActivityTabKey) => void;

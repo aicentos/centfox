@@ -17,9 +17,9 @@ function frame({ children }: ActivityPanelFrameProps): ReturnType<typeof createE
 
 function actions(): ActivityPanelActions {
 	return {
-		onAttachTab: vi.fn(),
+		onAttachPluginTab: vi.fn(),
 		onClose: vi.fn(),
-		onCloseTabs: vi.fn(),
+		onEnterStandalone: vi.fn(),
 		onFloatingResize: vi.fn(),
 		onFloatingResizeEnd: vi.fn(),
 		onFloatingTabDragEnd: vi.fn(),
@@ -99,14 +99,14 @@ describe("ActivityTabSurface", () => {
 			label: "A",
 			icon: createElement("span", { "data-custom-tab-icon": "" }),
 			removable: false,
-			pinned: false,
 			source: "builtin",
 			definition,
 		};
 		const surfaceActions = actions();
 		const shared = {
 			actions: surfaceActions,
-			dockedOutlet,
+			outlet: dockedOutlet,
+			isCovered: false,
 			Frame: frame,
 			removeLabel: "Hide tab",
 			tab,
@@ -117,7 +117,7 @@ describe("ActivityTabSurface", () => {
 				createElement(ActivityTabSurface, {
 					...shared,
 					floating: null,
-					isActiveDocked: true,
+					isSelected: true,
 				}),
 			);
 		});
@@ -133,7 +133,7 @@ describe("ActivityTabSurface", () => {
 				createElement(ActivityTabSurface, {
 					...shared,
 					floating: { key: "file", x: 100, y: 80, width: 360, height: 420, zIndex: 1 },
-					isActiveDocked: false,
+					isSelected: false,
 				}),
 			);
 		});
@@ -150,7 +150,7 @@ describe("ActivityTabSurface", () => {
 				createElement(ActivityTabSurface, {
 					...shared,
 					floating: null,
-					isActiveDocked: true,
+					isSelected: true,
 				}),
 			);
 		});
@@ -183,13 +183,13 @@ describe("ActivityTabSurface", () => {
 			id: definition.id,
 			label: "Studio",
 			removable: true,
-			pinned: false,
 			source: "plugin",
 			definition,
 		};
 		const shared = {
 			actions: actions(),
-			dockedOutlet,
+			outlet: dockedOutlet,
+			isCovered: false,
 			Frame: frame,
 			floating: null,
 			removeLabel: "Hide tab",
@@ -197,13 +197,13 @@ describe("ActivityTabSurface", () => {
 		};
 
 		act(() => {
-			root.render(createElement(ActivityTabSurface, { ...shared, isActiveDocked: true }));
+			root.render(createElement(ActivityTabSurface, { ...shared, isSelected: true }));
 		});
 		const content = dockedOutlet.querySelector("[data-active]");
 		expect(content?.getAttribute("data-active")).toBe("true");
 
 		act(() => {
-			root.render(createElement(ActivityTabSurface, { ...shared, isActiveDocked: false }));
+			root.render(createElement(ActivityTabSurface, { ...shared, isSelected: false }));
 		});
 		expect(dockedOutlet.querySelector("[data-active]")).toBe(content);
 		expect(content?.getAttribute("data-active")).toBe("false");

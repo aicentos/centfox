@@ -1,21 +1,31 @@
 import { useAtomValue, useSetAtom } from "jotai";
-import { memo, useCallback, useLayoutEffect, useMemo } from "react";
+import { memo, useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { usePageHeaderImmersive } from "@shared/app-shell/page-header";
-import { pageHeaderLeftActionsAtom, pageHeaderLeftSlotAtom, pageHeaderRightSlotAtom } from "@shared/store/atoms";
+import {
+	pageHeaderImmersiveAtom,
+	pageHeaderLeftActionsAtom,
+	pageHeaderLeftSlotAtom,
+	activityPanelOpenAtom,
+	pageHeaderRightSlotAtom,
+	pageHeaderTitleHiddenAtom,
+} from "@shared/store/atoms";
+import {
+	hasStandaloneActivityAtom,
+	selectStandaloneActivityTabAtom,
+	standaloneActivityActiveAtom,
+} from "@shared/store/standalone-activity-atoms";
+import { StandaloneTabs } from "@domains/activity-panel/components/StandaloneTabs";
 import { useActiveSessionRuntimeIds } from "@shared/workspace/active-session-runtime";
-import { createConversationActivityWorkspace } from "@shared/workspace/activity-workspace";
+import { createActivityWorkspace } from "@shared/workspace/activity-workspace";
 import type { WorkSurfaceScope } from "@shared/workspace/work-surface";
 import { useChatViewModel } from "../hooks/useChatViewModel";
 import { useWindowPinAction } from "../hooks/useWindowPinAction";
-import { useNotificationHeaderAction } from "@domains/message/hooks/useNotificationHeaderAction";
 import { useBottomPanelToggle } from "@domains/bottom-panel/hooks/useBottomPanelToggle";
 import { useOpenTerminal } from "@domains/bottom-panel/hooks/useOpenTerminal";
 import { ChatHeaderActions } from "@centfox-org/theme-ui/chat";
-import type { HeaderActionBarItem } from "@centfox-org/theme-ui/chat";
 import { ConversationHeaderActions } from "@domains/header-actions/ConversationHeaderActions";
+import type { HeaderActionBarItem } from "@centfox-org/theme-ui/chat";
 import { BackgroundTasksBadge } from "./BackgroundTasksBadge";
-import { runningShellCommandsAtom } from "../services/running-shell-commands-atom";
 import { SandboxGrantsBadge } from "./SandboxGrantsBadge";
 import { SessionHeaderCrumb } from "./SessionHeaderCrumb";
 import { ChatHeaderNewSessionButton } from "./chat-view/ChatHeaderNewSessionButton";
@@ -51,16 +61,42 @@ export function ChatView(props: ChatViewProps): JSX.Element {
 	const { t } = useTranslation("chat");
 	const { actions, model } = useChatViewModel();
 	const runtimeIds = useActiveSessionRuntimeIds();
-	const runningCommands = useAtomValue(runningShellCommandsAtom);
 	const pin = useWindowPinAction();
-	const notifications = useNotificationHeaderAction();
 	const terminal = useOpenTerminal(model.workSurface);
 	const bottomPanel = useBottomPanelToggle(model.workSurface);
 	const setHeaderRightSlot = useSetAtom(pageHeaderRightSlotAtom);
 	const setHeaderLeftActions = useSetAtom(pageHeaderLeftActionsAtom);
+	const setHeaderImmersive = useSetAtom(pageHeaderImmersiveAtom);
 	const setHeaderLeftSlot = useSetAtom(pageHeaderLeftSlotAtom);
+	const setHeaderTitleHidden = useSetAtom(pageHeaderTitleHiddenAtom);
+	const hasStandaloneTabs = useAtomValue(hasStandaloneActivityAtom);
+	const sessionCovered = useAtomValue(standaloneActivityActiveAtom) !== null;
+	const selectStandaloneTab = useSetAtom(selectStandaloneActivityTabAtom);
+	const setPanelOpen = useSetAtom(activityPanelOpenAtom);
+	// 终端、底部面板、活动面板都在会话那一页：独立标签盖着时先切回会话，按钮才有看得见的效果。
+	const openTerminal = useCallback(() => {
+		selectStandaloneTab(null);
+		terminal.open();
+	}, [selectStandaloneTab, terminal.open]);
+	const toggleBottomPanel = useCallback(() => {
+		selectStandaloneTab(null);
+		if (!sessionCovered || !bottomPanel.open) bottomPanel.toggle();
+	}, [bottomPanel, selectStandaloneTab, sessionCovered]);
+	const togglePanel = useCallback(() => {
+		if (!sessionCovered) {
+			actions.togglePanel();
+			return;
+		}
+		selectStandaloneTab(null);
+		setPanelOpen(true);
+	}, [actions.togglePanel, selectStandaloneTab, sessionCovered, setPanelOpen]);
 	const workspace = useMemo(
-		() => createConversationActivityWorkspace(model.cwd, model.sessionId, runtimeIds),
+		() =>
+			createActivityWorkspace(
+				model.cwd ?? model.sessionId ?? "conversation:unbound",
+				model.cwd,
+				runtimeIds,
+			),
 		[model.cwd, model.sessionId, runtimeIds],
 	);
 	// 内置动作与插件动作同属一个按钮组（顶栏最多 7 格，可收纳、可拖动）；这里只给数据，渲染与布局在宿主按钮组里。
@@ -73,7 +109,9 @@ export function ChatView(props: ChatViewProps): JSX.Element {
 				icon: (
 					<span
 						className={
-							model.exporting ? "icon-[mdi--loading] animate-spin" : "icon-[solar--square-share-line-linear]"
+							model.header.exporting
+								? "icon-[mdi--loading] animate-spin"
+								: "icon-[solar--square-share-line-linear]"
 						}
 					/>
 				),
@@ -97,54 +135,48 @@ export function ChatView(props: ChatViewProps): JSX.Element {
 					: terminal.focused
 						? t("chatView.terminalButton.focused")
 						: t("chatView.terminalButton.open"),
-				active: terminal.focused,
+				active: terminal.focused && !sessionCovered,
 				disabled: !terminal.available,
 				icon: <span className="icon-[solar--programming-linear]" />,
-				behavior: { type: "click", onClick: terminal.open },
+				behavior: { type: "click", onClick: openTerminal },
 			},
 			{
 				key: "builtin:bottom-panel",
-				title: bottomPanel.open
-					? t("chatView.bottomPanelButton.open")
-					: t("chatView.bottomPanelButton.closed"),
-				active: bottomPanel.open,
+				title: bottomPanel.open && !sessionCovered ? t("chatView.bottomPanelButton.open") : t("chatView.bottomPanelButton.closed"),
+				active: bottomPanel.open && !sessionCovered,
 				icon: <span className="icon-[solar--window-frame-linear]" />,
-				behavior: { type: "click", onClick: bottomPanel.toggle },
+				behavior: { type: "click", onClick: toggleBottomPanel },
 			},
-			notifications,
 		],
-		[actions.openExport, bottomPanel, model.exporting, model.header, notifications, pin, t, terminal],
+		[actions.openExport, bottomPanel, model.header, openTerminal, pin, sessionCovered, t, terminal, toggleBottomPanel],
 	);
 	const headerActions = useMemo(
 		() => (
 			<>
-				<BackgroundTasksBadge
-					runtimeIds={runtimeIds}
-					activityWorkspaceId={workspace.id}
-					runningCommands={runningCommands}
-				/>
+				<BackgroundTasksBadge runtimeIds={runtimeIds} activityWorkspaceId={workspace.id} />
 				<SandboxGrantsBadge runtimeIds={runtimeIds} />
 				<ConversationHeaderActions
 					builtins={builtinHeaderActions}
 					cwd={model.cwd ?? null}
 					pinned={
 						<ChatHeaderActions.Panel
-							title={model.header.panelTitle}
-							open={model.header.panelOpen}
-							onClick={actions.togglePanel}
+							title={sessionCovered ? t("chatView.panelButton.closed") : model.header.panelTitle}
+							open={model.header.panelOpen && !sessionCovered}
+							onClick={togglePanel}
 						/>
 					}
 				/>
 			</>
 		),
 		[
-			actions.togglePanel,
 			builtinHeaderActions,
 			model.cwd,
 			model.header.panelOpen,
 			model.header.panelTitle,
 			runtimeIds,
-			runningCommands,
+			sessionCovered,
+			t,
+			togglePanel,
 			workspace.id,
 		],
 	);
@@ -152,26 +184,37 @@ export function ChatView(props: ChatViewProps): JSX.Element {
 		void props.onAbort();
 	}, [props.onAbort]);
 
-	// 页头槽位也走 layout effect：进入/离开聊天页时顶栏按钮与沉浸式布局要和首帧同步，
-	// 否则会先按普通页头画一帧再跳到浮层布局。
-	useLayoutEffect(() => {
+	useEffect(() => {
 		setHeaderRightSlot(headerActions);
 		return () => setHeaderRightSlot(null);
 	}, [headerActions, setHeaderRightSlot]);
 
-	// 沉浸式顶栏：消息流滚到顶栏下面，顶部留白与滚动渐隐由 MessageFeedLayoutVirtualizer 负责。
-	usePageHeaderImmersive();
+	// 沉浸式顶栏：消息流滚到顶栏下面。渐隐在 Virtualizer 上，顶部留白在列表 Header 里（见 MessageFeedLayoutTopInset）。
+	useEffect(() => {
+		setHeaderImmersive(true);
+		return () => setHeaderImmersive(false);
+	}, [setHeaderImmersive]);
 
 	// 标题前挂「项目 / 分支 /」：顶栏右侧已经挤满按钮，会话在哪个项目、哪个 worktree 跟标题放一起读。
 	const crumbCwd = model.cwd ?? null;
-	useLayoutEffect(() => {
-		setHeaderLeftSlot(<SessionHeaderCrumb cwd={crumbCwd} />);
+	const sessionTitle = model.exportTitle;
+	useEffect(() => {
+		setHeaderLeftSlot(
+			<>
+				<SessionHeaderCrumb cwd={crumbCwd} />
+				<StandaloneTabs sessionTitle={sessionTitle} />
+			</>,
+		);
 		return () => setHeaderLeftSlot(null);
-	}, [crumbCwd, setHeaderLeftSlot]);
+	}, [crumbCwd, sessionTitle, setHeaderLeftSlot]);
 
+	// 有独立标签时，会话标题由顶栏里的会话标签承担。
+	useEffect(() => {
+		setHeaderTitleHidden(hasStandaloneTabs);
+		return () => setHeaderTitleHidden(false);
+	}, [hasStandaloneTabs, setHeaderTitleHidden]);
 
-	// 新会话与「展开侧边栏」并进同一颗胶囊：侧边栏不可见时两者总是同时出现。
-	useLayoutEffect(() => {
+	useEffect(() => {
 		setHeaderLeftActions(<ChatHeaderNewSessionButton />);
 		return () => setHeaderLeftActions(null);
 	}, [setHeaderLeftActions]);
@@ -180,6 +223,7 @@ export function ChatView(props: ChatViewProps): JSX.Element {
 		<DefaultChatView
 			workspace={workspace}
 			workSurface={model.workSurface}
+			standaloneScope={model.sessionId || null}
 			rootClassName={model.rootClassName}
 			exportState={model.exporting ? { title: model.exportTitle, onFinished: actions.finishExport } : undefined}
 		>
