@@ -4,6 +4,10 @@ All notable changes to `@centfox-org/ui` are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- `./glass-button` 导出 `glassButtonSurfaceClass`：给没法直接用 `GlassButton` 的控件画成同一块材质。
+
 ### Fixed
 
 - `Slider` 拖动改为 window 级指针监听并统一清理：指针移出滑块或捕获失败时拖动不再中断。
