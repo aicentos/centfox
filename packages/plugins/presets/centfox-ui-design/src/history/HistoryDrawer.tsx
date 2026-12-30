@@ -8,7 +8,7 @@ import { useTranslation } from "@centfox-org/plugin-sdk";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "../canvas/ConfirmDialog";
 import { getPluginCtx } from "../plugin-context";
-import type { DesignSession } from "../centfox-design/design-session";
+import type { DesignSession } from "../vetd/design-session";
 import { type HistoryCommit, listHistory } from "./history-client";
 import { onHistoryChanged } from "./history-events";
 import { restoreDesign } from "./restore";
@@ -51,10 +51,12 @@ interface HistoryDrawerProps {
 	onRestored(): void;
 	/** 查看模式的横幅压在画布顶部，面板要给它让位。 */
 	offsetTop: number;
+	/** 离画布右边缘多远；工具栏竖排在右侧时要让到它左边。 */
+	right?: number;
 	onClose(): void;
 }
 
-export function HistoryDrawer({ session, peekSha, onPeek, onRestored, offsetTop, onClose }: HistoryDrawerProps) {
+export function HistoryDrawer({ session, peekSha, onPeek, onRestored, offsetTop, right = 12, onClose }: HistoryDrawerProps) {
 	const { t } = useTranslation();
 	const relativeTime = useRelativeTime();
 	const [entries, setEntries] = useState<HistoryCommit[] | null>(null);
@@ -114,7 +116,7 @@ export function HistoryDrawer({ session, peekSha, onPeek, onRestored, offsetTop,
 	return (
 		<div
 			className="centfox-design-note centfox-design-note-surface centfox-design-note-drawer-enter pointer-events-auto absolute z-40 flex flex-col overflow-hidden rounded-xl border border-border/60 bg-popover shadow-xl ring-1 ring-black/5"
-			style={{ top: 52 + offsetTop, right: 12, width: PANEL_WIDTH, maxHeight: "min(70%, 560px)" }}
+			style={{ top: 52 + offsetTop, right, width: PANEL_WIDTH, maxHeight: "min(70%, 560px)" }}
 			// 截断指针事件：画布根上的 onPointerDown 会 setPointerCapture 到容器，把后续
 			// 事件全部重定向走，落在这里的按钮就永远收不到 click。同 ControlBar。
 			onPointerDown={(event) => event.stopPropagation()}
