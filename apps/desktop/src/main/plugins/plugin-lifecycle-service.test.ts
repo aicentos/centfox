@@ -40,6 +40,7 @@ function createHarness(plugin = installedPlugin()) {
 		installFromArchive: async () => current,
 		installFromUrl: async () => current,
 		installFromPath: async () => current,
+		allowFinalStorage: vi.fn(() => events.push("allow-final-storage")),
 		uninstall: vi.fn(() => events.push("uninstall")),
 		setEnabled: vi.fn((_id: string, enabled: boolean) => {
 			events.push(`set-enabled:${enabled}`);
@@ -149,6 +150,7 @@ describe("PluginLifecycleService", () => {
 			"stop-cli-providers",
 			"stop-services",
 			"destroy-offscreen",
+			"allow-final-storage",
 			"set-enabled:false",
 			"clear-actions",
 			"refresh-runtime",
@@ -167,6 +169,7 @@ describe("PluginLifecycleService", () => {
 			"stop-cli-providers",
 			"stop-services",
 			"destroy-offscreen",
+			"allow-final-storage",
 			"uninstall",
 			"remove-provider-gateways",
 			"clear-actions",
