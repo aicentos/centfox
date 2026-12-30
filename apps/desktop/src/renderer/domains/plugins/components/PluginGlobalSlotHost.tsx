@@ -310,6 +310,7 @@ export function PluginGlobalSlotHost(): JSX.Element | null {
 				retention: tab.retention,
 				keepAliveWhenAvailable: tab.keepAliveWhenAvailable,
 				useMeta: tab.useMeta,
+				conversationDock: tab.conversationDock,
 			})),
 		);
 		if (tabs.length > 0 || !hostLoading) setActivityTabs(tabs);
