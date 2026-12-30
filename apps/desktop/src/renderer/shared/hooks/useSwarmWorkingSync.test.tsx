@@ -1,20 +1,5 @@
 // @vitest-environment jsdom
 import { activeSessionAtom, isConversationBusyAtom } from "@shared/store/chat-atoms";
-import { busySessionPathsAtom, runningSessionPathsAtom } from "@shared/store/running-sessions-atoms";
-import { act, cleanup, renderHook } from "@testing-library/react";
-import { createStore, Provider } from "jotai";
-import type { ReactNode } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { useSwarmWorkingSync } from "./useSwarmWorkingSync";
-
-afterEach(() => {
-	cleanup();
-	vi.unstubAllGlobals();
-});
-
-function setup(snapshot: Promise<string[]>) {
-	let push: (paths: string[]) => void = () => undefined;
-	vi.stubGlobal("centfox", {
 		session: {
 			listSwarmWorking: () => snapshot,
 			onSwarmWorkingChanged: (handler: typeof push) => {
