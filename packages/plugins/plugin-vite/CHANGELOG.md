@@ -4,6 +4,10 @@ All notable changes to `@centfox-org/plugin-vite` are documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Plugin styles stop at `[data-centfox-host-surface]`: a conversation embedded with `<Conversation>` keeps the look it has in the chat page instead of picking up the plugin's utility classes. Rebuild the plugin to get it.
+
 ### Added
 
 - `validate` and `pack` include the images declared under `appIcons` and reject one that is not a square PNG between 512 and 2048 pixels. Such an icon would otherwise only show up as a blurry or stretched Dock icon on the user's machine. Requires `@centfox-org/plugin-sdk >=0.3.30`.
