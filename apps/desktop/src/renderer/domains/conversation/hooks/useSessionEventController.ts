@@ -1,6 +1,7 @@
 import type { SessionEvent } from "@centfox/runtime-core";
 import { activeSessionStreamingAtom, retryProgressAtom } from "@shared/store/atoms";
-import { useSetAtom } from "jotai";
+import type { SessionEvent } from "@centfox/runtime-core";
+import { useSetAtom, useStore } from "jotai";
 import { type MutableRefObject, useCallback, useEffect, useRef } from "react";
 import type { HistoryCursor } from "@/shared/history-delta";
 import { fullHistoryToChat, getChatStreamOwner } from "../services/chat-service";
@@ -49,6 +50,7 @@ function provesModelReconnected(event: SessionEvent): boolean {
  * lifecycle facts to streaming state, history sync and prompt prediction.
  */
 export function useSessionEventController({ activeSessionRef }: SessionEventControllerOptions): SessionEventController {
+	const store = useStore();
 	const setActiveSessionStreaming = useSetAtom(activeSessionStreamingAtom);
 	const setRetryProgress = useSetAtom(retryProgressAtom);
 	const { bumpSuggestionToken, predictNextPrompts } = usePromptPrediction(activeSessionRef);
@@ -68,14 +70,17 @@ export function useSessionEventController({ activeSessionRef }: SessionEventCont
 		cursor: HistoryCursor | null;
 	}
 
-	const writeFeed = useCallback((action: ConversationFeedAction & { readonly runtimeId: string }) => {
-		const held = heldWritesRef.current;
-		if (held?.runtimeId === action.runtimeId) {
-			held.actions.push(action);
-			return;
-		}
-		dispatchConversationFeed(action);
-	}, []);
+	const writeFeed = useCallback(
+		(action: ConversationFeedAction & { readonly runtimeId: string }) => {
+			const held = heldWritesRef.current;
+			if (held?.runtimeId === action.runtimeId) {
+				held.actions.push(action);
+				return;
+			}
+			dispatchConversationFeed(action, store);
+		},
+		[store],
+	);
 
 	const flushFeedEvents = useCallback(() => {
 		if (flushTimerRef.current !== null) {
@@ -131,9 +136,9 @@ export function useSessionEventController({ activeSessionRef }: SessionEventCont
 			flushFeedEvents();
 			const held = heldWritesRef.current;
 			heldWritesRef.current = null;
-			for (const action of held.actions) dispatchConversationFeed(action);
+			for (const action of held.actions) dispatchConversationFeed(action, store);
 		},
-		[flushFeedEvents],
+		[flushFeedEvents, store],
 	);
 
 	/** Durable history supplies entry ids, branches and timing that live events do not carry. */

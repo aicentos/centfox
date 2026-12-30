@@ -53,7 +53,9 @@ import {
 	selectedModelAtom,
 	showToast,
 } from "@shared/store/atoms";
-import { getDefaultStore, useAtom, useAtomValue, useSetAtom } from "jotai";
+import type { PromptAttachmentRef, PromptRequest } from "@centfox/runtime-core";
+import type { PluginPromptContext } from "@centfox-org/plugin-sdk";
+import { useAtom, useAtomValue, useSetAtom, useStore } from "jotai";
 import { useCallback, useRef } from "react";
 import { buildBrowserCaptureContext } from "../../../../shared/browser-capture";
 import { buildMessageNotesContext, messageNotesToMarkdown } from "../../../../shared/message-notes";
@@ -88,6 +90,7 @@ function modelKeyToParts(key: string | null | undefined): { provider: string; id
 }
 
 export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageSenderOptions): SessionMessageSender {
+	const store = useStore();
 	const activeSession = useAtomValue(activeSessionAtom);
 	const [attachedImages, setAttachedImages] = useAtom(attachedImagesAtom);
 	const [mentionedFiles, setMentionedFiles] = useAtom(mentionedFilesAtom);
@@ -124,21 +127,20 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 			// 但 pluginSendMessageRef 仍可能被测试或其它挂载点改写；该实例的 ref 记的是
 			// 「它自己最后打开的会话」，与用户当前激活会话可能相差很久：插件派活曾因此
 			// 落进另一个 workspace 的陈年会话。
-			const store = getDefaultStore();
 			const transitionPending =
 				store.get(pendingSessionOpenAtom) !== null || store.get(pendingSessionCreationAtom) !== null;
 			let session = store.get(activeSessionAtom);
 			if (transitionPending && !stagedInput) {
 				const deferredInteractionId = interactionId ?? `pending-send-${Date.now()}`;
-				stagedInput = stagePendingSessionSend(overrideText, deferredInteractionId) ?? undefined;
+				stagedInput = stagePendingSessionSend(overrideText, deferredInteractionId, store) ?? undefined;
 				if (!stagedInput) return;
 				const stagedMessageId = stagedInput.optimisticMessage.id;
-				session = await getSessionRuntimeWhenReady();
+				session = await getSessionRuntimeWhenReady(store);
 				const acceptedInput = takeStagedPendingSessionSend(stagedMessageId);
 				if (!acceptedInput) return;
 				stagedInput = acceptedInput;
 				if (!session) {
-					restoreStagedPendingSessionSend(stagedInput);
+					restoreStagedPendingSessionSend(stagedInput, undefined, store);
 					return;
 				}
 			}
@@ -203,7 +205,7 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 			if (previousPreparation && stagedInput) {
 				await previousPreparation;
 				if (store.get(activeSessionAtom)?.runtimeId !== session.runtimeId) {
-					restoreStagedPendingSessionSend(stagedInput);
+					restoreStagedPendingSessionSend(stagedInput, undefined, store);
 					return;
 				}
 			}
@@ -226,14 +228,14 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 							options?.stagedInputOrigin === "new-session" &&
 							store.get(activeSessionAtom)?.runtimeId === session.runtimeId
 						) {
-							restoreStagedNewSessionSend(stagedInput);
+							restoreStagedNewSessionSend(stagedInput, undefined, store);
 							if (store.get(pendingSessionSendAtom)?.messageId === stagedInput.optimisticMessage.id) {
 								store.set(pendingSessionSendAtom, null);
 							}
 							setActiveSessionStreaming(false);
 							setRetryProgress(null);
 						} else {
-							restoreStagedPendingSessionSend(stagedInput);
+							restoreStagedPendingSessionSend(stagedInput, undefined, store);
 						}
 					}
 					return;
@@ -268,6 +270,10 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 			if (captureSendKey) {
 				// 读图与附图落盘期间用户又改了输入：别把新内容当成这条截图消息发出去。
 				// 必须先于清理草稿判定，否则用户新加的图片会被下面的 setAttachedImages([]) 抹掉。
+				if (store.get(activeSessionAtom)?.runtimeId !== session.runtimeId) {
+					if (stagedInput) restoreStagedPendingSessionSend(stagedInput, undefined, store);
+					return;
+				}
 				if (
 					!stagedInput &&
 					(store.get(inputValueAtom) !== inputValue ||
@@ -282,110 +288,9 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 					return;
 				}
 			}
-			const attachmentsByPath = new Map<string, PromptAttachmentRef>();
-			if (!hasOverride) {
-				for (const attachment of deriveAttachments(preparedInput.segments)) {
-					attachmentsByPath.set(toTokenPath(attachment.path), attachment);
-				}
-				for (const file of mentionedFiles) {
-					const key = toTokenPath(file.path);
-					if (attachmentsByPath.has(key)) continue;
-					attachmentsByPath.set(key, {
-						kind: file.isDirectory ? "directory" : isUserImageFile(file.path) ? "image" : "file",
-						path: file.path,
-					});
-				}
-				if (appshot?.imagePath) {
-					attachmentsByPath.set(toTokenPath(appshot.imagePath), { kind: "image", path: appshot.imagePath });
-				}
-				if (appshot?.textPath) {
-					attachmentsByPath.set(toTokenPath(appshot.textPath), { kind: "file", path: appshot.textPath });
-				}
-				for (const path of imagePaths) {
-					attachmentsByPath.set(toTokenPath(path), { kind: "image", path });
-				}
-			}
-			for (const capture of hasOverride ? [] : browserCaptures)
-				attachmentsByPath.set(toTokenPath(capture.imagePath), { kind: "image", path: capture.imagePath });
-			const attachments = [...attachmentsByPath.values()];
-			const text = hasOverride ? rawText : preparedInput.text;
-			if (stagedInput) {
-				// The staged bubble is already on screen; it gains the final attachment references.
-				dispatchConversationFeed({
-					type: "user.updated",
-					runtimeId: session.runtimeId,
-					id: stagedInput.optimisticMessage.id,
-					patch: { attachments, ...(imagePaths.length > 0 ? { images: undefined } : {}) },
-				});
-			}
-			recordInputContextUsed({
-				files: hasOverride ? [] : mentionedFiles,
-				images: hasOverride ? [] : persistedImages,
-			});
-			// 行内 skill 是软引用，不进 promptRef，但调用次数仍要计入 app-monitor
-			// （命令面板按使用频次排序依赖这份统计）。每个被引用的 skill 记一次。
-			if (!hasOverride) {
-				for (const name of deriveSkillNames(preparedInput.segments)) {
-					recordInputContextUsed({ promptRef: { kind: "skill", name } });
-				}
-			}
-			if (!hasOverride) {
-				// 普通发送清理当前草稿；提前上屏的新会话首条只补记历史。
-				perfSendMark("clear-draft-start", interactionId);
-				if (stagedInput) {
-					// 用户可能已在 Runtime 创建期间输入下一条消息。首条只补记历史，
-					// 不得清掉当前编辑器中后来产生的新草稿与附件。
-					pushSessionInputHistory(getDefaultStore().get(activeInputDraftKeyAtom), rawText);
-				} else {
-					recordSentInputAndClearDraft(rawText);
-					setAttachedImages([]);
-					setMentionedFiles([]);
-				}
-				perfSendMark("clear-draft-end", interactionId);
-			}
-			// 最后一条用户消息重编辑：提交时先中止当前生成，再删除旧消息及其回复子树；
-			// 随后的正常 prompt 从原 parent 继续，因此不会创建会话内分支。
-			// 先校验编辑态是否仍指向当前会话的最后一条用户消息：切会话或消息被替换 / 删除后
-			// 残留的 entryId 会让这次发送误删上一轮问答，甚至因替换失败而把新消息吞掉。
-			const rawPendingEdit = store.get(pendingMessageEditAtom);
-			const pendingEdit = resolvePendingMessageEdit(store.get(chatMessagesAtom), rawPendingEdit);
-			if (rawPendingEdit && !pendingEdit) store.set(pendingMessageEditAtom, null);
-			if (pendingEdit) {
-				if (store.get(isStreamingAtom)) {
-					await new Promise<void>((resolve) => {
-						let settled = false;
-						let unsubscribe: () => void = () => {};
-						const finish = (): void => {
-							if (settled) return;
-							settled = true;
-							unsubscribe();
-							clearTimeout(timer);
-							resolve();
-						};
-						const timer = setTimeout(finish, 8000);
-						unsubscribe = window.centfox.session.onRunningChanged((p) => {
-							if (p.sessionId === session.runtimeId && p.running === false) finish();
-						});
-						if (!store.get(isStreamingAtom)) {
-							finish();
-							return;
-						}
-						void window.centfox.session.abort(session.runtimeId).catch((err) => {
-							console.error("[useSessionManager.sendMessage] abort before edit failed:", err);
-						});
-					});
-				}
-				try {
-					if (pendingEdit.mode === "branch") {
-						// 更早的一条：从它之前长出一条新分支，原消息及其之后的内容留在旧分支上。
-						await window.centfox.session.navigateForEdit(session.runtimeId, pendingEdit.entryId);
-					} else {
-						// 中止刚结束时 runtime 偶发还在收尾，替换会撞上一次瞬时拒绝；
-						// 这类失败对用户毫无信息量，重试即可，不必让他看到一条「连接失败」。
-						await replaceLastUserMessageWithRetry(session.runtimeId, pendingEdit.entryId);
-					}
+					await rewindForMessageEdit(window.centfox.session, session.runtimeId, pendingEdit);
 					const history = await window.centfox.session.getFullHistory(session.runtimeId);
-					dispatchConversationFeed({ type: "feed.replaced", items: fullHistoryToChat(history) });
+					dispatchConversationFeed({ type: "feed.replaced", items: fullHistoryToChat(history) }, store);
 					store.set(pendingMessageEditAtom, null);
 				} catch (err) {
 					const message = err instanceof Error ? err.message : String(err);
@@ -411,7 +316,7 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 			// streaming 期间发送 = 排队等下一轮：跳过「用户气泡 / 清产物列表 / 乐观侧边栏 /
 			// 清 todo」这些开启新一轮才该有的副作用，仅在下方组装好 promptReq 快照后入队。
 			// （输入框已在上方清空，符合「入队后清空输入框」语义。）
-			const streaming = pendingEdit ? false : getDefaultStore().get(isStreamingAtom);
+			const streaming = pendingEdit ? false : store.get(isStreamingAtom);
 			const createUserSnapshot = (id: string): ConversationUserMessageViewModel => {
 				if (stagedInput) {
 					return {
@@ -464,7 +369,10 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 							await window.centfox.session.replaceLastUserMessage(session.runtimeId, rollback.entryId);
 							const fromId = messages[rollback.truncateFrom]?.id;
 							if (fromId) {
-								dispatchConversationFeed({ type: "items.truncated", runtimeId: session.runtimeId, fromId });
+								dispatchConversationFeed(
+									{ type: "items.truncated", runtimeId: session.runtimeId, fromId },
+									store,
+								);
 							}
 						} catch (err) {
 							// 回退失败就按普通追加发送；宁可重复也不丢消息。
@@ -474,7 +382,7 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 				}
 				const userMsg = createUserSnapshot(nextId("user"));
 				perfSendMark("optimistic-append", interactionId);
-				dispatchConversationFeed({ type: "user.sent", runtimeId: session.runtimeId, message: userMsg });
+				dispatchConversationFeed({ type: "user.sent", runtimeId: session.runtimeId, message: userMsg }, store);
 				optimisticUserMsgId = userMsg.id;
 			}
 
@@ -516,7 +424,7 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 					showToast({ variant: "error", message });
 					releaseCapturePreparation();
 					if (stagedInput) {
-						restoreStagedPendingSessionSend(stagedInput);
+						restoreStagedPendingSessionSend(stagedInput, undefined, store);
 					} else {
 						if (store.get(inputValueAtom).length === 0 && store.get(browserCapturesAtom).length === 0) {
 							store.set(inputSegmentsAtom, inputSegments.slice());
@@ -526,14 +434,17 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 							store.set(appshotAttachmentAtom, appshot);
 							store.set(browserCapturesAtom, browserCaptures);
 							store.set(messageNotesAtom, draftNotes);
-							persistCurrentSessionInputDraft();
+							persistCurrentSessionInputDraft(store);
 						}
 						if (optimisticUserMsgId) {
-							dispatchConversationFeed({
-								type: "user.failed",
-								runtimeId: session.runtimeId,
-								id: optimisticUserMsgId,
-							});
+							dispatchConversationFeed(
+								{
+									type: "user.failed",
+									runtimeId: session.runtimeId,
+									id: optimisticUserMsgId,
+								},
+								store,
+							);
 						}
 					}
 					return { status: "failed", error: { message } };
@@ -552,28 +463,37 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 					// The resumed Turn appends this text under its own message id; the bubble
 					// is shown again from that durable message instead of being matched by text.
 					if (optimisticUserMsgId) {
-						dispatchConversationFeed({
-							type: "user.discarded",
-							runtimeId: session.runtimeId,
-							id: optimisticUserMsgId,
-						});
+						dispatchConversationFeed(
+							{
+								type: "user.discarded",
+								runtimeId: session.runtimeId,
+								id: optimisticUserMsgId,
+							},
+							store,
+						);
 					}
 				} catch (err) {
 					const message = err instanceof Error ? err.message : String(err);
 					console.error("[useSessionManager.sendMessage] resumeTaskWithText rejected:", err);
 					if (optimisticUserMsgId) {
-						dispatchConversationFeed({
-							type: "user.failed",
-							runtimeId: session.runtimeId,
-							id: optimisticUserMsgId,
-						});
+						dispatchConversationFeed(
+							{
+								type: "user.failed",
+								runtimeId: session.runtimeId,
+								id: optimisticUserMsgId,
+							},
+							store,
+						);
 					}
-					dispatchConversationFeed({
-						type: "error.appended",
-						runtimeId: session.runtimeId,
-						message,
-						timestamp: Date.now(),
-					});
+					dispatchConversationFeed(
+						{
+							type: "error.appended",
+							runtimeId: session.runtimeId,
+							message,
+							timestamp: Date.now(),
+						},
+						store,
+					);
 				}
 				await loadSessions(session.cwd);
 				return;
@@ -586,7 +506,7 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 			// 新会话页上选的计划模式要赶在第一条消息之前落到 Runtime；落不上就不发，
 			// 不能把「先出计划」静默降级成直接执行。
 			try {
-				await applyDraftPlanMode(session.runtimeId);
+				await applyDraftPlanMode(session.runtimeId, store);
 			} catch (err) {
 				console.error("[useSessionManager.sendMessage] applyDraftPlanMode failed:", err);
 				dispatchConversationFeed({
@@ -615,30 +535,37 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 			// 排队消息发出前输入框已清空；失败时撤下排队快照，并把正文、附件和截图交回
 			// 现有恢复路径：输入框为空就直接还原，否则进入可找回列表，不覆盖新草稿。
 			const recoverQueuedSend = (id: string): void => {
-				restoreStagedPendingSessionSend({
-					draftKey: stagedInput?.draftKey ?? sendDraftKey,
-					rawText: inputValue,
-					inputSegments: inputSegments.slice(),
-					hasOverride,
-					attachedImages,
-					mentionedFiles,
-					appshot,
-					browserCaptures,
-					messageNotes: draftNotes,
-					selectedModel,
-					modelSupportsImages,
-					optimisticMessage: createUserSnapshot(id),
-				});
+				restoreStagedPendingSessionSend(
+					{
+						draftKey: stagedInput?.draftKey ?? sendDraftKey,
+						rawText: inputValue,
+						inputSegments: inputSegments.slice(),
+						hasOverride,
+						attachedImages,
+						mentionedFiles,
+						appshot,
+						browserCaptures,
+						messageNotes: draftNotes,
+						selectedModel,
+						modelSupportsImages,
+						optimisticMessage: createUserSnapshot(id),
+					},
+					undefined,
+					store,
+				);
 			};
 			if (streaming) {
 				// Queued messages stay out of the timeline until the Kernel appends them,
 				// but their editor-only metadata must survive that wait under the same ID.
 				hiddenOptimisticMessageId = promptMessageId;
-				dispatchConversationFeed({
-					type: "user.queued",
-					runtimeId: session.runtimeId,
-					message: createUserSnapshot(hiddenOptimisticMessageId),
-				});
+				dispatchConversationFeed(
+					{
+						type: "user.queued",
+						runtimeId: session.runtimeId,
+						message: createUserSnapshot(hiddenOptimisticMessageId),
+					},
+					store,
+				);
 			}
 			if (attachments.length > 0 || pendingEdit) {
 				promptReq.attachments = attachments;
@@ -656,7 +583,7 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 			if (selectedModel) {
 				promptReq.modelKey = selectedModel;
 				// Per-model reasoning level rides alongside modelKey (see reasoning-level design).
-				const level = getDefaultStore().get(reasoningByModelAtom)[selectedModel];
+				const level = store.get(reasoningByModelAtom)[selectedModel];
 				if (level) promptReq.reasoning = level;
 			}
 			// Caller-supplied metadata first (e.g. settings AI assist model-only instruction).
@@ -665,13 +592,12 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 			}
 			// Merge metadata and hidden instructions contributed by active plugin
 			// input actions.
-			const pluginStore = getDefaultStore();
 			const usedInputActions: Parameters<typeof recordInputActionsUsed>[0] = [];
 			const pluginInstructions: string[] = [];
 			const pluginPromptContexts: Array<PluginPromptContext & { pluginId: string }> = [];
-			const activeActionIds = pluginStore.get(activeInputActionIdsAtom);
+			const activeActionIds = store.get(activeInputActionIdsAtom);
 			if (activeActionIds.size > 0) {
-				for (const action of pluginStore.get(pluginInputActionsAtom)) {
+				for (const action of store.get(pluginInputActionsAtom)) {
 					if (!activeActionIds.has(action.actionId)) continue;
 					const decoration = action.decoratePrompt?.();
 					if (decoration?.metadata) {
@@ -691,7 +617,7 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 			}
 			// 原生「知识检索」开关（硬隔离）：开启后本轮携带 knowledgeMode——
 			// input-pipeline 暴露 kb-read 工具并注入仅模型可见的「优先查询知识库」提示。
-			if (pluginStore.get(knowledgeRetrievalActiveAtom)) {
+			if (store.get(knowledgeRetrievalActiveAtom)) {
 				promptReq.metadata = { ...promptReq.metadata, knowledgeMode: true };
 				usedInputActions.push({
 					actionId: BUILTIN_KNOWLEDGE_RETRIEVAL_ACTION_ID,
@@ -709,7 +635,7 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 					? null
 					: stagedInput !== undefined
 						? (stagedInput.promptAttachment ?? null)
-						: pluginStore.get(promptAttachmentAtom);
+						: store.get(promptAttachmentAtom);
 			if (promptAttachment) {
 				if (promptAttachment.metadata) {
 					promptReq.metadata = { ...promptReq.metadata, ...promptAttachment.metadata };
@@ -726,7 +652,7 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 					});
 				}
 				if (stagedInput === undefined && promptAttachment.lifecycle !== "sticky") {
-					pluginStore.set(promptAttachmentAtom, null);
+					store.set(promptAttachmentAtom, null);
 				}
 			}
 			if (pluginInstructions.length > 0) {
@@ -743,8 +669,8 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 			let sendResult: SendMessageResult | undefined;
 			try {
 				if (stagedInput) {
-					getDefaultStore().set(pendingSessionSendAtom, null);
-					dispatchConversationFeed({ type: "turn.pending", startedAt: Date.now() });
+					store.set(pendingSessionSendAtom, null);
+					dispatchConversationFeed({ type: "turn.pending", startedAt: Date.now() }, store);
 					setActiveSessionStreaming(true);
 				} else {
 					// prompt IPC 直到整轮结束才返回；admission（远程项目的资源刷新等）期间
@@ -769,11 +695,14 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 					if (optimisticUserMsgId) {
 						// 以为空闲实则已在跑：消息已入 kernel 队列，撤掉抢先的乐观气泡，
 						// 待 Kernel 追加同一 id 的消息时重新上屏，保证顺序与模型可见一致。
-						dispatchConversationFeed({
-							type: "user.deferred",
-							runtimeId: session.runtimeId,
-							id: optimisticUserMsgId,
-						});
+						dispatchConversationFeed(
+							{
+								type: "user.deferred",
+								runtimeId: session.runtimeId,
+								id: optimisticUserMsgId,
+							},
+							store,
+						);
 					}
 					sendResult = { status: "queued", queueItemId: outcome.queueItemId };
 				} else if (outcome?.status === "failed") {
@@ -788,25 +717,31 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 						});
 					}
 					if (optimisticUserMsgId && !outcome.turnId) {
-						dispatchConversationFeed({
-							type: "user.failed",
-							runtimeId: session.runtimeId,
-							id: optimisticUserMsgId,
-						});
+						dispatchConversationFeed(
+							{
+								type: "user.failed",
+								runtimeId: session.runtimeId,
+								id: optimisticUserMsgId,
+							},
+							store,
+						);
 					}
 					// A terminal failure is a normal prompt receipt, not a rejected IPC call.
 					// Render it here as the authoritative fallback when the event stream is
 					// delayed or lost. The feed merges the later error event by turnId.
 					const message =
 						outcome.error?.message?.trim() || i18n.t("chat:messageList.errorBlock.kinds.unknown.title");
-					dispatchConversationFeed({
-						type: "error.appended",
-						runtimeId: session.runtimeId,
-						message,
-						timestamp: Date.now(),
-						...(outcome.turnId ? { turnId: outcome.turnId } : {}),
-						details: toChatErrorDetails(outcome.error),
-					});
+					dispatchConversationFeed(
+						{
+							type: "error.appended",
+							runtimeId: session.runtimeId,
+							message,
+							timestamp: Date.now(),
+							...(outcome.turnId ? { turnId: outcome.turnId } : {}),
+							details: toChatErrorDetails(outcome.error),
+						},
+						store,
+					);
 					setActiveSessionStreaming(false);
 					setRetryProgress(null);
 					sendResult = { status: "failed", error: { message } };
@@ -826,7 +761,15 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 				}
 				// The rejected send never reached the Runtime; it must not come back as unconfirmed.
 				if (optimisticUserMsgId) {
-					dispatchConversationFeed({ type: "user.failed", runtimeId: session.runtimeId, id: optimisticUserMsgId });
+					dispatchConversationFeed(
+						{
+							type: "user.failed",
+							runtimeId: session.runtimeId,
+							id: optimisticUserMsgId,
+						},
+						store,
+					);
+				releaseCapturePreparation();
 				}
 				// RuntimeHost.prompt 现在会先把 prompt 期同步抛错（"No model
 				// selected" / "No API key found" / "Agent is already processing"
@@ -839,12 +782,15 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 				const message = err instanceof Error ? err.message : String(err);
 				console.error("[useSessionManager.sendMessage] prompt rejected:", err);
 				// The feed shows a failure reported by both this rejection and its error event once.
-				dispatchConversationFeed({
-					type: "error.appended",
-					runtimeId: session.runtimeId,
-					message,
-					timestamp: Date.now(),
-				});
+				dispatchConversationFeed(
+					{
+						type: "error.appended",
+						runtimeId: session.runtimeId,
+						message,
+						timestamp: Date.now(),
+					},
+					store,
+				);
 				// 被拒绝的 prompt 没有开启 turn，也就不会有 agent_end 来收尾。本次发送开启的
 				// 流式态（新会话暂存发送会抢先置为 true）必须在这里退出，否则界面一直“处理中”，
 				// 停止按钮对着一个并不存在的 turn 调 abort，永远停不下来。
@@ -865,6 +811,7 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 			// 输入文本调用时读 store，其余输入相关值读 ref，不再入依赖，保证
 			// sendMessage 身份在打字时稳定，避免下游
 			// Virtuoso footer 重挂载（footer 内的插件 turn 卡会因此闪烁/重查）。
+			store,
 			setAttachedImages,
 			setMentionedFiles,
 			loadSessions,
@@ -883,15 +830,18 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 
 	// 立即发送某条排队消息。Kernel 原子执行 take → cancel → start；Renderer
 	// 只等待带 Turn/message 身份的事实事件，不在本地猜测消费或中断时机。
-	const sendQueuedNow = useCallback(async (runtimeId: string, id: string) => {
-		try {
-			await window.centfox.session.sendQueuedMessageNow(runtimeId, id);
-		} catch (err) {
-			const message = err instanceof Error ? err.message : String(err);
-			console.error("[useSessionManager.sendQueuedNow] failed:", err);
-			dispatchConversationFeed({ type: "error.appended", runtimeId, message, timestamp: Date.now() });
-		}
-	}, []);
+	const sendQueuedNow = useCallback(
+		async (runtimeId: string, id: string) => {
+			try {
+				await window.centfox.session.sendQueuedMessageNow(runtimeId, id);
+			} catch (err) {
+				const message = err instanceof Error ? err.message : String(err);
+				console.error("[useSessionManager.sendQueuedNow] failed:", err);
+				dispatchConversationFeed({ type: "error.appended", runtimeId, message, timestamp: Date.now() }, store);
+			}
+		},
+		[store],
+	);
 
 	return { sendMessage, abortMessage, sendQueuedNow };
 }
