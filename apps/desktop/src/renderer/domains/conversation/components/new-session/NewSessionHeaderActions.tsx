@@ -6,6 +6,8 @@ import { useNotificationHeaderAction } from "@domains/message/hooks/useNotificat
 interface NewSessionHeaderActionsProps {
 	activityOpen: boolean;
 	onToggleActivity: () => void;
+	/** 独立模式没有右侧面板，面板开关换成退出独立模式。 */
+	standalone: { title: string; onExit: () => void } | null;
 	onTogglePin: () => void;
 	panelTitle: string;
 	pinTitle: string;
@@ -23,6 +25,7 @@ interface NewSessionHeaderActionsProps {
 export function NewSessionHeaderActions({
 	activityOpen,
 	onToggleActivity,
+	standalone,
 	onTogglePin,
 	panelTitle,
 	pinTitle,
@@ -47,7 +50,13 @@ export function NewSessionHeaderActions({
 			builtins={builtins}
 			cwd={cwd}
 			surface="new-session"
-			pinned={<ChatHeaderActions.Panel title={panelTitle} open={activityOpen} onClick={onToggleActivity} />}
+			pinned={
+				standalone ? (
+					<ChatHeaderActions.ExitStandalone title={standalone.title} onClick={standalone.onExit} />
+				) : (
+					<ChatHeaderActions.Panel title={panelTitle} open={activityOpen} onClick={onToggleActivity} />
+				)
+			}
 		/>
 	);
 }

@@ -6,6 +6,8 @@
  * 选项行只留模式、项目与智能体，分支不再和它们竞争宽度。
  */
 import { render, screen } from "@testing-library/react";
+import { createStore, Provider } from "jotai";
+import { standaloneActivityByScopeAtom, standaloneActivityHostAtom } from "@shared/store/standalone-activity-atoms";
 import { createElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NewSessionContextBlockModel } from "./useNewSessionContextBlock";
@@ -114,12 +116,14 @@ const TEXTURE_KEY = "centfox-new-session-texture";
 const CHAT_BACKGROUND_KEY = "centfox-chat-background";
 
 /** atom 的初值在模块加载时就读走了 localStorage，所以每次都要先写值再重新 import。 */
-async function renderPage(worktree?: NewSessionWorktreeModel) {
+async function renderPage(worktree?: NewSessionWorktreeModel, store = createStore()) {
 	vi.resetModules();
 	const { NewSessionPageView } = await import("./NewSessionPageView");
 	return render(
+		<Provider store={store}>
 		<NewSessionPageView
 			activityPanelCwd={null}
+			activityPanelScenario="conversation"
 			avatarAutoplay={false}
 			commandPanelExpanded={false}
 			commandPanelShift={false}
@@ -140,7 +144,8 @@ async function renderPage(worktree?: NewSessionWorktreeModel) {
 			contextBlock={{ contexts: [], renderContext: () => null } as unknown as NewSessionContextBlockModel}
 			subtitle="hello"
 			worktree={worktree}
-		/>,
+		/>
+		</Provider>,
 	);
 }
 
@@ -214,5 +219,19 @@ describe("NewSessionPageView 分支选择器位置", () => {
 		await renderPage({ ...gitWorktree, projectCwd: null });
 
 		expect(screen.queryByTestId("worktree-selector")).toBeNull();
+	});
+});
+
+describe("NewSessionPageView 独立模式", () => {
+	it("切到别的标签时本页只是藏起来，输入框仍挂载", () => {
+		const store = createStore();
+		const scope = "new:/repo";
+		store.set(standaloneActivityHostAtom, { scope, workspaceId: "/repo", tabs: [{ key: "file", label: "File" }], offBar: [] });
+		store.set(standaloneActivityByScopeAtom, new Map([[scope, { enabled: true, keys: ["file" as const], active: "file" as const }]]));
+		renderPage(gitWorktree, store);
+
+		const column = screen.getByTestId("input-bar").closest("[data-new-session-column]");
+		expect(column?.classList.contains("invisible")).toBe(true);
+		expect(column?.hasAttribute("inert")).toBe(true);
 	});
 });

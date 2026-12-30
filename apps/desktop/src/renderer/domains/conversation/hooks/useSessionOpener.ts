@@ -71,6 +71,7 @@ import {
 	nextConversationHistoryRevision,
 	resetConversationFeed,
 } from "../services/conversation-feed-store";
+import { handOverNewSessionLayout } from "../services/new-session-layout";
 import { applySessionHydrationStateAtom } from "../services/session-hydration-state";
 import { presentSessionPreview } from "../services/session-preview-presenter";
 import { reclaimableSupersededSessionPath } from "../services/superseded-session-reclaim";
@@ -227,7 +228,11 @@ export function useSessionOpener(): SessionOpenerController {
 			setPendingSessionCreation(null);
 			setPendingSessionOpen(null);
 			if (navigateBeforeCreate) {
-				setPendingSessionCreation({ cwd, interactionId: interactionId ?? "" });
+				setPendingSessionCreation({
+					cwd,
+					interactionId: interactionId ?? "",
+					...(options?.newSessionDraftKey ? { newSessionDraftKey: options.newSessionDraftKey } : {}),
+				});
 			} else if (stageExistingSessionOpen) {
 				setPendingSessionOpen({ cwd, sessionPath, interactionId: interactionId ?? "" });
 				// Draft ownership follows the user's click immediately. Runtime readiness
@@ -417,7 +422,10 @@ export function useSessionOpener(): SessionOpenerController {
 					if (!navigateBeforeCreate) return;
 					setPendingSessionCreation((current) =>
 						current && current.interactionId === interactionId
-							? { ...current, statusLabel: label ?? undefined }
+							? {
+									...current,
+									...(label ? { statusLabel: label } : {}),
+								}
 							: current,
 					);
 				});
@@ -623,6 +631,11 @@ export function useSessionOpener(): SessionOpenerController {
 			// 后续 attach / getState 属于 runtime 就绪，用户已能看到 ChatView。
 			// 已有会话仍保留 pendingSessionOpen 直到历史预览提交，避免空白闪烁。
 			if (navigateBeforeCreate) clearOwnPendingTransition();
+			// 布局先转过去再露出会话标识，页面不会先闪一下默认布局。
+			const newSessionDraftKey = isExistingSessionOpen ? undefined : options?.newSessionDraftKey;
+			if (newSessionDraftKey) {
+				handOverNewSessionLayout(newSessionDraftKey, { path: canonicalSessionPath, cwd: effectiveCwd });
+			}
 			// Existing-session UI already follows pendingSessionOpen and the history read from its file.
 			// Keep Runtime identity out of presentation state until getState can commit the
 			// complete session snapshot once. New sessions still need the early identity to
@@ -654,6 +667,12 @@ export function useSessionOpener(): SessionOpenerController {
 				});
 			}
 			const cachedKey = resolvedSessionPath;
+			if (!canonicalSessionPath) {
+				assignNewConversation(cachedKey);
+				if (newSessionDraftKey) {
+					handOverNewSessionLayout(newSessionDraftKey, { path: cachedKey, cwd: effectiveCwd });
+				}
+			}
 			let subscribed = false;
 			// History and the running Turn's replay arrive as one snapshot. The
 			// Turn is rebuilt from its events alone, so the snapshot has no gap or overlap.
