@@ -50,6 +50,8 @@ export interface CollapsePanelProps {
 	instantClose?: boolean;
 	/** 内层内容容器的额外类名。 */
 	contentClassName?: string;
+	/** 收起时不播动画，当次渲染就让出高度：很长的面板逐帧变矮，每帧都要重排整棵子树。 */
+	instantClose?: boolean;
 }
 
 export function CollapsePanel({
@@ -60,6 +62,7 @@ export function CollapsePanel({
 	hidden = false,
 	instantClose = false,
 	contentClassName,
+	instantClose = false,
 }: CollapsePanelProps): JSX.Element | null {
 	const motion = useStreamingMotion();
 	// 首帧就是 open（导出态、forceExpanded）时直接落到展开态，不播入场动画，

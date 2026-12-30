@@ -24,6 +24,7 @@ const RUNTIME_EXPORTS = [
 	"fmtMultiplier",
 	"getProviderIcon",
 	"MotionSelect",
+	"useFileIconThemeId",
 	"SettingHeading",
 	"SettingRow",
 	"SettingSection",

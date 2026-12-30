@@ -2,6 +2,7 @@ import { useEffect, useState, type JSX } from "react";
 import { highlightCodeToHtml } from "../shared/shiki-highlighter";
 import { ReadonlyCodeView } from "../file-preview/ReadonlyCodeView";
 import { getTextEditorLanguageId } from "../file-preview/text-editor-language";
+import { highlightCodeToHtml } from "../shared/shiki-highlighter";
 
 /**
  * Shiki tokenizes the whole source on the renderer thread (about 1.4 ms per KB) and the

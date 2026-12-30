@@ -39,6 +39,8 @@ export interface SessionRowViewProps {
 	scheduled: boolean;
 	/** 会话正等着用户处理；优先于 running/scheduled，左侧换成停转的琥珀色问号。 */
 	waiting?: boolean;
+	/** 会话身上的标签色；存在且非空时行首用标签色点代替图标。 */
+	tagColors?: readonly string[];
 	/** 自动化会话组组头：本组运行次数。存在时整行点击即展开/收起，不提供更多菜单。 */
 	groupCount?: number;
 	groupExpanded?: boolean;
@@ -57,6 +59,7 @@ export const SessionRowView = memo(function SessionRowView({
 	trailingAvatarUrls,
 	sessionPath,
 	titleExtra,
+	tagColors,
 	forked,
 	moreLabel,
 	onOpenContextMenu,

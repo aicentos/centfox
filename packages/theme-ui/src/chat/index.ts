@@ -52,6 +52,8 @@ export type {
 	AtPanelViewProps,
 } from "./AtPanelView";
 export { AtPanelView } from "./AtPanelView";
+export type { AnsiSpan, AnsiStyle } from "./ansi";
+export { AnsiText, parseAnsi } from "./ansi";
 export type { BackgroundTasksBadgeViewProps } from "./BackgroundTasksBadgeView";
 export { BackgroundTasksBadgeView } from "./BackgroundTasksBadgeView";
 export type {
@@ -374,6 +376,7 @@ export {
 	ProgressGroupRowText,
 	ProgressGroupRowTrigger,
 	ProgressGroupStatus,
+	ProgressGroupStickyHeader,
 	ProgressGroupTitle,
 	ProgressGroupTrigger,
 } from "./ProgressGroupView";

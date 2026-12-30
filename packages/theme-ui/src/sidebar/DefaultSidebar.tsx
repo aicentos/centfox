@@ -8,6 +8,8 @@ import type { SidebarNavMorePanelLabels } from "./SidebarNavMorePanel";
 import { SidebarPanel } from "./SidebarPanel";
 
 export interface DefaultSidebarProps {
+	/** 底部按钮浮在列表上方（macOS 玻璃），列表从按钮后面滚过。 */
+	bottomBarOverlay?: boolean;
 	bottomBar: ReactNode;
 	/**
 	 * 底部栏浮在列表上方，列表从按钮后面滚过，玻璃才有内容可透。按钮之间的空隙不拦点击。

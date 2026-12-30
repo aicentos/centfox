@@ -90,28 +90,6 @@ export function ResizeHandle({ side, onResizeStart, onResize, onResizeEnd, onRes
 			let unpin: (() => void) | null = null;
 			let settleTimer: number | undefined;
 			let finished = false;
-			const releasePins = () => {
-				window.clearTimeout(settleTimer);
-				unpin?.();
-				unpin = null;
-			};
-
-			const flushResize = () => {
-				animationFrame = null;
-				if (pendingDelta === 0) return;
-				const delta = pendingDelta;
-				pendingDelta = 0;
-				if (pinsContent) {
-					if (!unpin) {
-						unpin = pinResizeContent();
-						if (unpin) document.documentElement.setAttribute(RESIZING_ATTRIBUTE, RESIZING_PINNED);
-					}
-					if (unpin) {
-						window.clearTimeout(settleTimer);
-						settleTimer = window.setTimeout(releasePins, PIN_SETTLE_MS);
-					}
-				}
-				if (onResize(delta) === false) finish();
 			};
 
 			// Full-screen overlay during drag: independent WebContents (e.g. <webview>)

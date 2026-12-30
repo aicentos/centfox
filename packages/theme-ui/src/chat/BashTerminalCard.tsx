@@ -1,4 +1,5 @@
 import { Slot } from "radix-ui";
+import { AnsiText } from "./ansi";
 import {
 	createContext,
 	forwardRef,

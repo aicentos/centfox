@@ -67,9 +67,7 @@ export function QuickScrollOverlay({
 				showTop: enabled && scrollElement.scrollTop > EDGE_THRESHOLD,
 			};
 			setVisibility((current) =>
-				current.showBottom === next.showBottom && current.showTop === next.showTop
-					? current
-					: next,
+				current.showBottom === next.showBottom && current.showTop === next.showTop ? current : next,
 			);
 		};
 
