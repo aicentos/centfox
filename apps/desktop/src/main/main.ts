@@ -1237,7 +1237,7 @@ setQuitCleanup(async () => {
 		import("./remote-control/desktop-remote-access-instance.js"),
 		import("./remote-control/desktop-remote-desktop-host.js"),
 		import("./knowledge/poller.js"),
-		import("./uiohook-gestures.js"),
+		import("./quickpanel-trigger.js"),
 		import("./plugins/plugin-dev-watch.js"),
 		import("./plugins/command-spawner.js"),
 	]);

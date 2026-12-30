@@ -10,7 +10,7 @@
 // 类型检查和单元测试都看不见这个 bug（它发生在打包变换里），所以在源码层禁掉该写法：
 // 同目录产物请用 dirname(fileURLToPath(import.meta.url)) 拼接，或显式加 /* @vite-ignore */。
 
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -45,6 +45,19 @@ describe("main bundle asset-URL guard", () => {
 			}
 		}
 		expect(offenders).toEqual([]);
+	});
+
+	// 回归：上游把 quickpanel-trigger 改名 uiohook-gestures 的提交未移植，
+	// 但按需加载改造已引用新名，build:main 在打包期才报 Could not resolve，
+	// 单元测试与类型检查都看不见。main.ts 的相对动态 import 必须指向真实文件。
+	it("main.ts 的相对动态 import 全部指向存在的源码文件", () => {
+		const source = readFileSync(join(MAIN_DIR, "main.ts"), "utf8");
+		const missing: string[] = [];
+		for (const match of source.matchAll(/import\("(\.\/[^"]+)\.js"\)/g)) {
+			const base = join(MAIN_DIR, match[1]);
+			if (!existsSync(`${base}.ts`) && !existsSync(`${base}.tsx`)) missing.push(match[1]);
+		}
+		expect(missing).toEqual([]);
 	});
 
 	it("uiohook 宿主入口按同目录路径拼接解析，不经过 new URL 资源引用", () => {
