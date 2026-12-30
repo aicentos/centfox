@@ -60,6 +60,7 @@ it("keeps an installed plugin package icon visible while the marketplace is offl
 		configurable: true,
 		value: {
 			abilities: {
+				checkGitHubUpdates: async () => ({}),
 				getLedger: async () => ({}),
 				listLocalPresentations: async () => ({ "plugin:feishu": { icon: packageIcon } }),
 				getOpenMcpSetupStatus: async () => ({}),
@@ -107,6 +108,7 @@ it("keeps bundle-only members out of discovery and its banner while preserving d
 	let installed: Record<string, InstalledSkill> = {};
 	Object.defineProperty(window, "centfox", { configurable: true, value: {
 		abilities: {
+			checkGitHubUpdates: async () => ({}),
 			getLedger: async () => ({}), listLocalPresentations: async () => ({}), getOpenMcpSetupStatus: async () => ({}),
 			listOpenMarketplaces: async () => structuredClone(catalog), refreshOpenMarketplaces: async () => structuredClone(catalog),
 			onOpenMarketplacesUpdated: () => () => undefined,
@@ -194,6 +196,7 @@ it("follows the application language broadcast for cached GitHub names, descript
 				onLanguageChanged: (listener: typeof languageChanged) => { languageChanged = listener; return () => undefined; },
 			},
 			abilities: {
+				checkGitHubUpdates: async () => ({}),
 				getLedger: async () => ({}), listLocalPresentations: async () => ({}), getOpenMcpSetupStatus: async () => ({}), listOpenMarketplaces,
 				refreshOpenMarketplaces,
 				onOpenMarketplacesUpdated: () => () => undefined,
@@ -266,6 +269,7 @@ it("seeds the search keyword from an external deep link and lets the page take o
 	const catalog: OpenMarketplaceCatalog = { sources: [source], snapshots: [snapshot], abilities: snapshot.abilities, failedSourceIds: [] };
 	Object.defineProperty(window, "centfox", { configurable: true, value: {
 		abilities: {
+			checkGitHubUpdates: async () => ({}),
 			getLedger: async () => ({}), listLocalPresentations: async () => ({}), getOpenMcpSetupStatus: async () => ({}),
 			listOpenMarketplaces: async () => structuredClone(catalog), refreshOpenMarketplaces: async () => structuredClone(catalog),
 			onOpenMarketplacesUpdated: () => () => undefined,
@@ -317,6 +321,7 @@ it("renders abilities in a flat grid by default when ENABLE_ABILITY_CATEGORIES i
 	const catalog: OpenMarketplaceCatalog = { sources: [source], snapshots: [snapshot], abilities: snapshot.abilities, failedSourceIds: [] };
 	Object.defineProperty(window, "centfox", { configurable: true, value: {
 		abilities: {
+			checkGitHubUpdates: async () => ({}),
 			getLedger: async () => ({}), listLocalPresentations: async () => ({}), getOpenMcpSetupStatus: async () => ({}),
 			listOpenMarketplaces: async () => structuredClone(catalog), refreshOpenMarketplaces: async () => structuredClone(catalog),
 			onOpenMarketplacesUpdated: () => () => undefined,
@@ -341,6 +346,7 @@ it("separates own skills, own MCP servers and universal skills in the personal t
 	const emptyCatalog: OpenMarketplaceCatalog = { sources: [], snapshots: [], abilities: [], failedSourceIds: [] };
 	Object.defineProperty(window, "centfox", { configurable: true, value: {
 		abilities: {
+			checkGitHubUpdates: async () => ({}),
 			getLedger: async () => ({}), listLocalPresentations: async () => ({}), getOpenMcpSetupStatus: async () => ({}),
 			listOpenMarketplaces: async () => emptyCatalog, refreshOpenMarketplaces: async () => emptyCatalog,
 			onOpenMarketplacesUpdated: () => () => undefined,
@@ -403,6 +409,7 @@ it("filters the list by type and source through the filter menu and clears it fr
 	const catalog: OpenMarketplaceCatalog = { sources: [source], snapshots: [snapshot], abilities: snapshot.abilities, failedSourceIds: [] };
 	Object.defineProperty(window, "centfox", { configurable: true, value: {
 		abilities: {
+			checkGitHubUpdates: async () => ({}),
 			getLedger: async () => ({}), listLocalPresentations: async () => ({}), getOpenMcpSetupStatus: async () => ({}),
 			listOpenMarketplaces: async () => structuredClone(catalog), refreshOpenMarketplaces: async () => structuredClone(catalog),
 			onOpenMarketplacesUpdated: () => () => undefined,

@@ -4,7 +4,7 @@
  */
 import type { McpServerConfigData, OpenMarketplaceMcpRuntimeProgress, PluginPermission } from "@preload/api";
 import { i18n } from "@shared/i18n";
-import { abilityToMarketMcpServer, downloadAbility, type MarketAbility } from "@shared/lib/api";
+import type { MarketAbility } from "@shared/lib/api";
 import { ipcErrorMessage } from "@shared/lib/ipc-error";
 import { requestPluginPackageInstallAtom } from "@shared/store/plugin-package-install-atoms";
 import { showToast } from "@shared/store/toast-atoms";
@@ -76,7 +76,7 @@ export interface AbilityActions {
 	uninstallMembers: (members: AbilityItem[]) => void;
 	importSkillArchive: (file: File) => void;
 	importPluginArchive: (file: File) => void;
-	/** 把已装插件导出成 `.vettapkg`；`name` 是界面上显示的名字。 */
+	/** 把已装插件导出成 `.centfoxpkg`；`name` 是界面上显示的名字。 */
 	sharePlugin: (item: PluginAbility, name: string) => Promise<void>;
 	importing: boolean;
 	/** 刚装好、待提示配置权限的插件 slug；用完由 dismissPermissionPrompt 清空。 */
@@ -214,14 +214,12 @@ export function useAbilityActions({
 				setOperation?.("installing");
 				return "installed";
 			}
-			const buffer = await downloadAbility(item.type, item.slug);
-			await window.centfox.skills.installFromMarket(item.slug, buffer, item.type, {
-				alias: item.title,
-				marketDescription: item.description,
-				version: item.version,
-				sha256: item.sha256,
-			});
-			return "installed";
+			if (item.repositoryOrigin) {
+				await window.centfox.abilities.updateFromGitHub("skill", item.slug);
+				return "installed";
+			}
+			// 其它来源没有可安装的产物。
+			return "skipped";
 		},
 		[],
 	);
@@ -275,13 +273,12 @@ export function useAbilityActions({
 				await finishPluginInstall(item);
 				return "installed";
 			}
-			const buffer = await downloadAbility("plugin", item.slug);
-			await window.centfox.plugins.installFromArchive(buffer, {
-				source: "remote",
-				expectedSha256: item.sha256,
-			});
-			await finishPluginInstall(item);
-			return "installed";
+			if (item.repositoryOrigin) {
+				await window.centfox.abilities.updateFromGitHub("plugin", item.slug);
+				await finishPluginInstall(item);
+				return "installed";
+			}
+			return "skipped";
 		},
 		[finishPluginInstall],
 	);
@@ -306,18 +303,16 @@ export function useAbilityActions({
 				return "installed";
 			}
 			const market = item.market as (MarketAbility & { configVersion?: number }) | undefined;
-			const installOptions = market
-				? {
-						abilityVersion: market.version,
-						...(item.origin ? { origin: item.origin } : {}),
-						...(market.configVersion ? { configVersion: market.configVersion } : {}),
-						catalogId: item.id,
-						slug: item.slug,
-						runtimeName: item.serverName,
-					}
-				: undefined;
+			const installOptions = {
+				abilityVersion: market?.version,
+				...(item.origin ? { origin: item.origin } : {}),
+				...(market?.configVersion ? { configVersion: market.configVersion } : {}),
+				catalogId: item.id,
+				slug: item.slug,
+				runtimeName: item.serverName,
+			};
 			let preparedServer: McpServerConfigData | undefined;
-			if (market && item.origin?.kind === "github-marketplace") {
+			if (item.origin?.kind === "github-marketplace") {
 				const unsubscribe =
 					window.centfox.abilities.onMcpRuntimeProgress?.((progress: OpenMarketplaceMcpRuntimeProgress) => {
 						if (progress.sourceId !== item.origin?.sourceId || progress.slug !== item.slug) return;
@@ -339,12 +334,15 @@ export function useAbilityActions({
 				return result;
 			}
 			if (market) {
-				const server = abilityToMarketMcpServer(market);
 				await mcp.onAddRemoteServer(
 					{
-						...server,
+						id: item.slug,
 						name: item.serverName,
-						...(preparedServer ? { config: preparedServer } : {}),
+						display_name: item.title,
+						description: item.description,
+						icon: item.icon || undefined,
+						config: (preparedServer ??
+							(market.config.mcp as unknown as McpServerConfigData)) as McpServerConfigData,
 					},
 					installOptions,
 				);
@@ -423,8 +421,9 @@ export function useAbilityActions({
 		async (item: AbilityItem): Promise<AbilityBatchOutcome> => {
 			let outcome: AbilityBatchOutcome = { status: "updated" };
 			await run(item.id, "updating", async (setOperation) => {
-				if (item.type === "plugin" && item.origin?.kind === "github-marketplace") {
-					await window.centfox.abilities.installOpenAbility("plugin", item.slug, item.origin.sourceId);
+				if (item.type === "plugin" && (item.origin?.kind === "github-marketplace" || item.repositoryOrigin)) {
+					if (item.repositoryOrigin) await window.centfox.abilities.updateFromGitHub("plugin", item.slug);
+					else await window.centfox.abilities.installOpenAbility("plugin", item.slug, item.origin?.sourceId);
 					const setup = await readPluginUpdateSetup(item);
 					// 只减不增的变更不需要用户点头：已有授权会自动收窄到新版本声明的范围。
 					if (setup && (setup.permissionChanges?.added.length || setup.commandChanges?.added.length)) {

@@ -1,10 +1,10 @@
-import type { PluginPermission } from "@centfox-org/plugin-sdk";
+import type { GitHubInspection, GitHubUpdates } from "./github-install.js";
 import type { McpServerConfigData } from "./mcp.js";
 
 /**
  * 能力安装台账（`~/.centfox/abilities.json`）：desktop 侧「装了哪些能力、什么版本」的单一索引。
  * 它只是索引不是安装位置——产物仍分别落在 skills/ plugins/、agent/mcp.json，
- * 声明受管运行时的 MCP 另有版本化运行目录。
+ * 声明受管运行时的 MCP 另有版本化运行目录（ADR-0049、ADR-0092）。
  * bundle 不进台账：其状态全部由成员派生。
  */
 export type AbilityLedgerType = "skill" | "plugin" | "mcp";
@@ -20,7 +20,25 @@ export interface GitHubMarketplaceOrigin {
 	ref?: string;
 }
 
-export type AbilityInstallOrigin = { kind: "server" } | GitHubMarketplaceOrigin;
+/** 用户自己给出 GitHub 地址安装的，不属于任何市场。 */
+export interface GitHubRepositoryOrigin {
+	kind: "github-repository";
+	/** `owner/repo` */
+	repository: string;
+	/** 仓库改名后仍然不变；访问次数受限时取不到。 */
+	repositoryId?: number;
+	/** 从 Release 的安装包装的；此时没有下面三项。 */
+	releaseTag?: string;
+	/** 用户指定的分支、标签或提交；缺省跟随默认分支。 */
+	ref?: string;
+	/** 相对仓库根。 */
+	directory?: string;
+	commit?: string;
+	/** 安装内容的指纹，用于判断有没有变化。 */
+	fingerprint: string;
+}
+
+export type AbilityInstallOrigin = { kind: "server" } | GitHubMarketplaceOrigin | GitHubRepositoryOrigin;
 
 export interface AbilityLedgerEntry {
 	/** 已安装到本地的版本；与市场版本比对即得「是否可更新」。 */
@@ -50,6 +68,14 @@ export interface MarketplaceBlockEntry extends AbilityBlock {
 	slug: string;
 	/** 缺省表示所有版本。 */
 	versions?: string[];
+}
+
+/** 整个仓库被封禁：其中的插件不论标识，都不能安装或启用。 */
+export interface MarketplaceBlockedRepository extends AbilityBlock {
+	/** GitHub 的仓库数字 ID。 */
+	id: number;
+	/** `owner/repo` */
+	repository: string;
 }
 
 /** 社区索引给条目的标记，只用于展示，不对应任何宿主权限。没有标记即未经审核。 */
@@ -236,6 +262,7 @@ export interface OpenMarketplaceSnapshot {
 	/** 仅 `app-outdated`：市场清单要求的最低桌面端版本。 */
 	requiredAppVersion?: string;
 	blocked?: MarketplaceBlockEntry[];
+	blockedRepositories?: MarketplaceBlockedRepository[];
 }
 
 export interface MarketplaceSource {
@@ -283,46 +310,6 @@ export interface OpenMarketplaceCatalog {
 	snapshots: OpenMarketplaceSourceSnapshot[];
 	abilities: OpenMarketplaceAbility[];
 	failedSourceIds: string[];
-}
-
-/** 官方可选插件源（centfox-plugins）catalog 条目；多源下载（jsDelivr/raw/GitHub API/Release），sha256 必校验。 */
-export interface OfficialPluginVersion {
-	version: string;
-	tag: string;
-	status: string;
-	releasedAt: string | null;
-	releaseUrl: string;
-	download: { jsdelivr?: string; raw?: string; githubApi?: string; release?: string };
-	sha256: string;
-	size: number;
-}
-
-export interface OfficialPluginEntry {
-	id: string;
-	name: { zh: string; en: string };
-	description: { zh: string; en: string };
-	category: string;
-	version: string;
-	pluginApiVersion: string;
-	permissions: PluginPermission[];
-	capabilities: { extensions: string[]; mimeTypes: string[]; features: string[] };
-	icon?: string;
-	source?: string;
-	changelog?: string;
-	latest: OfficialPluginVersion;
-	versions: OfficialPluginVersion[];
-	/** 本地台账中的已装版本；未装为 null。 */
-	installedVersion: string | null;
-	updateAvailable: boolean;
-}
-
-export interface OfficialPluginCatalog {
-	name: string;
-	updatedAt: string | null;
-	/** 本次实际命中的 catalog 地址（jsDelivr 主 / raw 备 / GitHub API 兜底）；用缓存时为缓存来源。 */
-	fetchedFrom: string | null;
-	stale: boolean;
-	plugins: OfficialPluginEntry[];
 }
 
 export type OpenMarketplaceMcpRuntimeProgressPhase =
@@ -381,8 +368,15 @@ export interface DesktopAbilitiesApi {
 	getOpenMcpSetupStatus(): Promise<Record<string, boolean>>;
 	/** 删除受管 MCP 的版本化运行文件；data/cache 目录按设计保留。 */
 	removeOpenMcpRuntime(slug: string, sourceId?: string): Promise<void>;
-	/** 官方可选插件源 catalog（三渠道拉取 + 缓存降级），含已装版本与更新状态。 */
-	listOfficialPlugins(force?: boolean, cachedOnly?: boolean): Promise<OfficialPluginCatalog>;
-	/** 从官方源下载 .centfoxpkg（多源容灾）、校验 sha256 后安装；version 缺省 latest，可传历史版本回滚。 */
-	installOfficialPlugin(id: string, version?: string): Promise<{ id: string; version: string }>;
+	/** 检测一个公开 GitHub 仓库里能装什么；`id` 由调用方生成，用于取消和后续安装。 */
+	inspectGitHub(id: string, address: string): Promise<GitHubInspection>;
+	/** 仓库内容的下载进度；GitHub 不给总大小，只有已下载的字节数。 */
+	onGitHubInspectionProgress(handler: (progress: { id: string; receivedBytes: number }) => void): () => void;
+	/** 取消检测或丢弃结果，暂存的安装包一并删除。 */
+	disposeGitHubInspection(id: string): Promise<void>;
+	/** 安装检测结果中的一项；插件装好后保持未启用，由 `plugins.applySetup` 授权。 */
+	installFromGitHub(id: string, key: string): Promise<{ name: string; version: string }>;
+	/** 从 GitHub 安装的能力有哪些可更新；非强制时按间隔节流。 */
+	checkGitHubUpdates(force?: boolean): Promise<GitHubUpdates>;
+	updateFromGitHub(type: "plugin" | "skill", name: string): Promise<void>;
 }

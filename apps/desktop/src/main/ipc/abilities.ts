@@ -7,7 +7,7 @@ import type {
 	UpdateMarketplaceSourceInput,
 } from "../../preload/api-types/abilities.js";
 import { readAbilityLedger, recordAbilityInstall } from "../abilities/ability-ledger.js";
-import { getOfficialPluginSourceService } from "../abilities/official-plugin-source/official-plugin-source-service.js";
+import { getGitHubInstallService } from "../abilities/github-install/github-install-production.js";
 import { DEFAULT_MARKETPLACE_SOURCE_ID } from "../abilities/open-marketplace/official-marketplace-source.js";
 import { getOpenMarketplaceManager } from "../abilities/open-marketplace/open-marketplace-manager.js";
 import { listLocalAbilityPresentations } from "../abilities/presentation/local-ability-presentations.js";
@@ -120,7 +120,7 @@ export function registerAbilitiesIpc(): () => void {
 			if (!win.isDestroyed()) win.webContents.send("centfox:abilities:open-marketplaces-updated");
 		}
 	});
-	// 一次性下发全量台账；读取时顺带剔除漂移条目。
+	// 一次性下发全量台账；读取时顺带剔除漂移条目（ADR-0049）。
 	ipcMain.handle("centfox:abilities:get-ledger", () => readAbilityLedger());
 	ipcMain.handle("centfox:abilities:list-local-presentations", () => listLocalAbilityPresentations());
 	ipcMain.handle("centfox:abilities:list-open-marketplace", async () => {
@@ -166,20 +166,35 @@ export function registerAbilitiesIpc(): () => void {
 		};
 		return openMarketplace.prepareMcp(requireString(slug, "slug"), resolvedSourceId, progress);
 	});
-	ipcMain.handle("centfox:abilities:list-official-plugins", (_event, force: unknown, cachedOnly: unknown) =>
-		getOfficialPluginSourceService().list(force === true, cachedOnly === true),
-	);
-	ipcMain.handle("centfox:abilities:install-official-plugin", (_event, id: unknown, version: unknown) =>
-		getOfficialPluginSourceService().install(
-			requireString(id, "id"),
-			version === undefined ? undefined : requireString(version, "version"),
-		),
-	);
 	ipcMain.handle("centfox:abilities:get-open-mcp-setup-status", () => openMarketplace.mcpSetupStatus());
 	ipcMain.handle("centfox:abilities:remove-open-mcp-runtime", (_event, slug: unknown, sourceId: unknown) => {
 		const resolvedSourceId =
 			sourceId === undefined ? DEFAULT_MARKETPLACE_SOURCE_ID : requireString(sourceId, "sourceId");
 		return openMarketplace.removeMcpRuntime(requireString(slug, "slug"), resolvedSourceId);
+	});
+
+	const github = getGitHubInstallService(app.getVersion());
+	ipcMain.handle("centfox:abilities:inspect-github", (event, id: unknown, address: unknown) => {
+		const inspectionId = requireString(id, "id");
+		let reportedAt = 0;
+		return github.inspect(inspectionId, requireString(address, "address"), (receivedBytes) => {
+			if (Date.now() - reportedAt < 250 || event.sender.isDestroyed()) return;
+			reportedAt = Date.now();
+			event.sender.send("centfox:abilities:github-inspection-progress", { id: inspectionId, receivedBytes });
+		});
+	});
+	ipcMain.handle("centfox:abilities:dispose-github-inspection", (_event, id: unknown) =>
+		github.dispose(requireString(id, "id")),
+	);
+	ipcMain.handle("centfox:abilities:install-from-github", (_event, id: unknown, key: unknown) =>
+		github.install(requireString(id, "id"), requireString(key, "key")),
+	);
+	ipcMain.handle("centfox:abilities:check-github-updates", (_event, force: unknown) =>
+		github.checkUpdates(force === true),
+	);
+	ipcMain.handle("centfox:abilities:update-from-github", async (_event, type: unknown, name: unknown) => {
+		if (type !== "plugin" && type !== "skill") throw new Error("updateFromGitHub requires a plugin or skill");
+		await github.installUpdate(type, requireString(name, "name"));
 	});
 
 	// 市场 MCP 装完后补记台账：mcp.json 由渲染层整份覆写，主进程无从得知市场版本。
@@ -246,5 +261,10 @@ export function registerAbilitiesIpc(): () => void {
 		ipcMain.removeHandler("centfox:abilities:install-open-ability");
 		ipcMain.removeHandler("centfox:abilities:prepare-open-mcp-ability");
 		ipcMain.removeHandler("centfox:abilities:remove-open-mcp-runtime");
+		ipcMain.removeHandler("centfox:abilities:inspect-github");
+		ipcMain.removeHandler("centfox:abilities:dispose-github-inspection");
+		ipcMain.removeHandler("centfox:abilities:install-from-github");
+		ipcMain.removeHandler("centfox:abilities:check-github-updates");
+		ipcMain.removeHandler("centfox:abilities:update-from-github");
 	};
 }
