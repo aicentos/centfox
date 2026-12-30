@@ -19,11 +19,6 @@ import { useSessionManager } from "../domains/conversation/hooks/useSessionManag
 import { useNotificationInit } from "../domains/message/hooks/useNotificationInit";
 import { pluginWorkspaceRoute } from "../domains/plugins/runtime/plugin-hosted-route-capability";
 import { useProjectActions } from "../domains/project/hooks/useProjects";
-import {
-	decodeRouteValue,
-	rememberSpaceLocation,
-	useSpaceNavigation,
-} from "../domains/project/hooks/useSpaceNavigation";
 import { newSessionTarget } from "../shared/app-shell/new-session-route";
 import { playNotificationSound } from "../shared/audio/notification-sound-player";
 import { useAgentTeamRetirementNotice } from "../shared/hooks/useAgentTeamRetirementNotice";
