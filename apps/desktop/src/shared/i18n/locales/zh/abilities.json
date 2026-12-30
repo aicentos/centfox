@@ -213,7 +213,8 @@
 		"membersUnavailable": "以下成员暂不可用，未能安装：{{names}}",
 		"partial": "部分能力暂时无法加载：{{error}}",
 		"openMarketplaceSyncFailed": "开源能力同步失败，已保留上次可用内容",
-		"shareFailed": "导出 {{name}} 失败：{{error}}"
+		"shareFailed": "导出 {{name}} 失败：{{error}}",
+		"updateUnavailable": "这个扩展的来源没有可安装的新版本"
 	},
 	"message": {
 		"installed": "已安装 {{name}}",
@@ -383,7 +384,6 @@
 			"reading": "正在读取插件包",
 			"readingHint": "读取完成后会列出它需要的权限。",
 			"failedTitle": "无法安装这个插件",
-<<<<<<< HEAD
 			"failedHint": "文件可能已损坏，或不是有效的 Centfox 插件包。",
 			"blockedSystem": "它与 Centfox 内置插件的标识相同，不能覆盖内置插件。",
 			"blockedApi": "它需要的插件接口版本与当前 Centfox 不兼容，请更新 Centfox 或向作者索取适配的版本。",
@@ -611,13 +611,6 @@
 			"browserProfilePersist": "保存独立浏览器档案及登录状态，供该插件后续会话继续使用。",
 			"browserAttach": "连接到已打开的浏览器，可能访问其中现有标签页和登录状态。",
 			"browserRuntimeManage": "安装或修复宿主管理的浏览器自动化运行时。",
-=======
-			"desktopControlObserve": "读取 Centfox 自有窗口的交互元素树与窗口截图。",
-			"desktopControlInteract": "在 Centfox 自有窗口内点击、输入、按键、滚动与拖拽。",
-			"desktopControlFrontmost": "读取并操作最前应用，并查询或申请辅助功能与屏幕录制权限。",
-			"speechInput": "通过宿主调用麦克风进行流式语音识别并接收识别结果。",
-			"downloadsManage": "通过宿主下载管理器下载文件、管理下载任务并定位到保存目录。",
->>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 			"agentSystemPromptRead": "读取决定 Agent 基础行为的系统提示词内容。",
 			"agentSystemPromptWrite": "向 Agent 系统提示词添加或修改插件负责的内容。",
 			"agentSystemPromptFullControl": "替换或重新组织完整系统提示词，可显著改变 Agent 行为。",
@@ -655,7 +648,6 @@
 			"uiSlotNewSessionContext": "允许插件在新会话页输入框下方展示一块内容，仅当用户在输入框里提到它的能力时出现。",
 			"uiSlotHeaderAction": "允许插件在会话页顶栏右侧、内置按钮组左边放置自定义按钮，例如「用外部应用打开」。",
 			"uiSlotComposerAction": "允许插件在输入框模型选择器左侧放置图标按钮，放不下时收进最右侧的收纳。",
-<<<<<<< HEAD
 			"conversationDraftRead": "允许插件读取你在输入框里尚未发送的内容。仅在该插件的上下文区处于展示状态、或你点了它在输入框上的按钮时提供。",
 			"conversationDraftWrite": "允许插件改写输入框里尚未发送的内容，例如把草稿换成优化后的版本。发不发送仍由你决定。",
 			"conversationEmbed": "允许插件在自己的界面里显示你的对话和输入框。插件能看到显示在其中的内容，发送仍由你操作。"
@@ -693,13 +685,6 @@
 		"browserProfilePersist": "保存浏览器登录档案",
 		"browserAttach": "连接已打开的浏览器",
 		"browserRuntimeManage": "管理浏览器运行时",
-=======
-		"desktopControlObserve": "观察桌面窗口",
-		"desktopControlInteract": "操作桌面窗口",
-		"desktopControlFrontmost": "控制最前应用",
-		"speechInput": "使用流式语音输入",
-		"downloadsManage": "管理宿主下载任务",
->>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 		"agentSystemPromptRead": "读取 Agent 系统提示词",
 		"agentSystemPromptWrite": "修改 Agent 系统提示词",
 		"agentSystemPromptFullControl": "完全控制 Agent 系统提示词",
@@ -737,7 +722,6 @@
 		"uiSlotNewSessionContext": "新会话上下文区",
 		"uiSlotHeaderAction": "会话页顶栏动作",
 		"uiSlotComposerAction": "输入框按钮",
-<<<<<<< HEAD
 		"conversationDraftRead": "读取输入框草稿",
 		"conversationDraftWrite": "改写输入框草稿",
 		"conversationEmbed": "在插件界面里显示对话"
@@ -799,6 +783,7 @@
 		},
 		"error": "操作失败：{{error}}"
 	},
+<<<<<<< HEAD
 	"swarm": {
 		"expand": "展开其余 {{count}} 个",
 		"collapse": "收起",

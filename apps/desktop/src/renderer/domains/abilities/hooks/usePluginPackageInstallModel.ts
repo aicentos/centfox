@@ -50,20 +50,6 @@ export interface PluginPackageSource {
 	const close = useCallback(() => finish(path), [finish, path]);
 
 >>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
-	const preview = state.status === "ready" ? state.preview : undefined;
-	const resolvedName = preview ? resolveText(preview, preview.name) : "";
-	// 语言包里查不到时会得到裸 key，不如显示插件标识。
-	const displayName = preview && preview.name === `%${resolvedName}%` ? preview.id : resolvedName;
-
-	const install = async (): Promise<void> => {
-		if (state.status !== "ready" || submitting) return;
-		const { draft, preview: confirmed } = state;
-		setSubmitting(true);
-		setError(null);
-		try {
-<<<<<<< HEAD
-			await installPackage(confirmed);
-			await window.centfox.plugins.applySetup(confirmed.id, draft);
 			showToast({
 				variant: "success",
 				message: i18n.t(

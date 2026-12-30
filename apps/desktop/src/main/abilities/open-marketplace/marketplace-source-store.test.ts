@@ -364,4 +364,16 @@ describe("MarketplaceSourceStore", () => {
 		store.update("official", { autoUpdate: false });
 		expect(JSON.parse(await readFile(filePath, "utf-8"))).toMatchObject({ sources: [{ enabled: true }] });
 	});
+
+	it.each([
+		[undefined, true],
+		["", true],
+		[OFFICIAL_MARKETPLACE_REPOSITORY, true],
+		["maomaochong-ai/centfox-official-marketplace", true],
+		["example/community-market", false],
+		["not a repository", false],
+	])("treats a build configured with %s as official: %s", (repository, official) => {
+		vi.stubEnv("CENTFOX_OPEN_MARKETPLACE_REPOSITORY", repository);
+		expect(isOfficialDistribution()).toBe(official);
+	});
 });

@@ -34,6 +34,62 @@ export interface PluginSetupStageViewProps {
 	copy: { title: string; description: string; confirm: string; submitting: string };
 	/** Replaces the general trust notice when more is known about the source. */
 	trustNotice?: string;
+	busy: boolean;
+	submitting: boolean;
+	error?: string | null;
+	onConfirm: () => void;
+	/** Cancel button, close button, Esc and backdrop. */
+	onCancel: () => void;
+}
+
+function toggle<T extends string>(values: readonly T[], value: T, on: boolean): T[] {
+	return on ? [...values, value] : values.filter((current) => current !== value);
+}
+
+function SetupIdentity({ icon, title, version, details }: PluginSetupIdentity): JSX.Element {
+	return (
+		<header className="flex items-center gap-3 px-1.5 pb-4">
+			<AbilityIcon icon={icon} type="plugin" className="h-11 w-11 rounded-xl" iconClassName="h-5 w-5" />
+			<div className="min-w-0 flex-1">
+				<div className="truncate text-[15px] font-semibold text-foreground" title={title}>
+					{title}
+				</div>
+				<div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-[11px] text-muted-foreground">
+					{version ? <span className="font-mono tabular-nums">v{version}</span> : null}
+					{details.map((detail, index) => (
+						<span key={detail} className="flex min-w-0 items-center gap-x-1.5">
+							{version || index > 0 ? (
+								<span aria-hidden className="text-muted-foreground/40">
+									·
+								</span>
+							) : null}
+							<span className="truncate" title={detail}>
+								{detail}
+							</span>
+						</span>
+					))}
+				</div>
+			</div>
+		</header>
+	);
+}
+
+/**
+ * 插件的启用 + 授权舞台：左侧逐项勾选草稿，右侧说明与确认。装完后的配置与安装前的授权共用它，
+ * 草稿何时落盘由调用方决定。
+ */
+export function PluginSetupStageView({
+	identity,
+	permissions,
+	commands,
+	addedPermissions = [],
+	addedCommands = [],
+	removedPermissions = [],
+	removedCommands = [],
+	draft,
+	onDraftChange,
+	copy,
+	trustNotice,
 	busy,
 	submitting,
 	error,

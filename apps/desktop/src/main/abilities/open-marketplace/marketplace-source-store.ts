@@ -131,6 +131,17 @@ function parseSource(value: unknown): MarketplaceSource | null {
 	}
 }
 
+/** 发行方没有换掉官方市场来源；显式配置成官方仓库也算（官方构建就是这样配的）。 */
+export function isOfficialDistribution(): boolean {
+	const configured = process.env.CENTFOX_OPEN_MARKETPLACE_REPOSITORY?.trim();
+	if (!configured) return true;
+	try {
+		return normalizeGitHubRepository(configured) === OFFICIAL_MARKETPLACE_REPOSITORY;
+	} catch {
+		return false;
+	}
+}
+
 function createDefaultSources(now: Date): MarketplaceSource[] {
 	const configuredRepository = process.env.CENTFOX_OPEN_MARKETPLACE_REPOSITORY?.trim();
 	// 默认使用社区插件市场，发行方可配置其他仓库。

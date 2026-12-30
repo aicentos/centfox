@@ -114,6 +114,25 @@ export function canSharePlugin(item: AbilityItem): item is PluginAbility {
 	return item.type === "plugin" && isAbilityListedInPersonal(item);
 }
 
+/** 别人发布的社区插件。官方自己的插件也可能由社区索引分发，对用户来说与官方市场的没有区别。 */
+export function isCommunityAbility(item: AbilityItem): boolean {
+	if (item.catalogSource.kind !== "github" || !item.catalogSource.community) return false;
+	return item.type !== "plugin" || item.communityTrust !== "official";
+}
+
+function isVerified(item: AbilityItem): boolean {
+	return item.type === "plugin" && item.communityTrust === "verified";
+}
+
+function isPublicScope(scope: AbilityScope): boolean {
+	return scope === "discover" || (scope as string) === "public";
+}
+
+function provenanceOf(item: AbilityItem): Exclude<AbilityProvenanceFilter, "all"> {
+	if (item.isBuiltin) return "builtin";
+	return isCommunityAbility(item) ? "community" : "market";
+}
+
 /** 按分区、关键词与各筛选维度过滤并排序，不分页。 */
 export function filterAbilityCatalog(items: AbilityItem[], filter: AbilityCatalogFilter): AbilityItem[] {
 	const keyword = filter.keyword?.trim().toLowerCase() ?? "";
