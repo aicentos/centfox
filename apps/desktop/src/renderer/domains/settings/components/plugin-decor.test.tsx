@@ -372,4 +372,82 @@ describe("主题搭配", () => {
 			expect(setting("Frost")).toBe("Frost");
 		});
 	});
+
+	describe("气泡颜色与应用图标", () => {
+		const FROST = "decor/frost";
+		const bubble = () => document.documentElement.style;
+		const iconPack = (pairing: object, overrides: Partial<InstalledPlugin> = {}) =>
+			decorPack({
+				appIcons: [{ id: "frost", label: "Frost", image: "centfox-plugin://decor/frost.png", path: "frost.png" }],
+				themes: [
+					{ id: "winter", label: "Winter", ...colors, pairing },
+					{ id: "slate", label: "Slate", ...colors },
+				],
+				...overrides,
+			});
+		const usePack = (pairing: object) => {
+			listPlugins = async () => [iconPack(pairing)];
+		};
+
+		it("选中主题时一起换上，离开主题后换回用户自己的颜色和图标", async () => {
+			localStorage.setItem("centfox-user-bubble-appearance", JSON.stringify({ shape: "chat", color: "green" }));
+			storedAppIcon = "monogram-a";
+			usePack({ bubble: { background: "#0B3D91", foreground: "#F0F8FF" }, appIcon: "frost" });
+			await launch();
+
+			await chooseTheme(PAIRED);
+			expect(bubble().getPropertyValue("--user-bubble-bg")).toBe("#0b3d91");
+			expect(bubble().getPropertyValue("--user-bubble-fg")).toBe("#f0f8ff");
+			expect(document.documentElement.dataset.userBubbleShape).toBe("chat");
+			expect(storedAppIcon).toBe(FROST);
+			expect(setting("Frost")).toBe("Frost");
+
+			await chooseTheme(PLAIN);
+			expect(document.documentElement.dataset.userBubbleColor).toBe("green");
+			expect(storedAppIcon).toBe("monogram-a");
+		});
+
+		it("只写背景色时文字自动取看得清的颜色，写预设名时用预设", async () => {
+			usePack({ bubble: { background: "#ffffff" } });
+			await launch();
+			await chooseTheme(PAIRED);
+			expect(bubble().getPropertyValue("--user-bubble-fg")).toBe("#1d1d1f");
+
+			await changePlugins([iconPack({ bubble: "blue" })]);
+			await userEvent.click(screen.getByRole("button", { name: RESTORE }));
+			expect(document.documentElement.dataset.userBubbleColor).toBe("blue");
+		});
+
+		it("单独换过的图标不被主题收回；重启后仍记得，恢复搭配再换回来", async () => {
+			storedAppIcon = "monogram-m";
+			usePack({ bubble: "purple", appIcon: "frost" });
+			const session = await launch();
+			await chooseTheme(PAIRED);
+			await userEvent.click(screen.getByRole("button", { name: "Frost" }));
+			await userEvent.click(await screen.findByRole("button", { name: "appIconGroup_classic" }));
+			await userEvent.click(await screen.findByRole("button", { name: "appIcon_monogram-m" }));
+			session.unmount();
+
+			await launch();
+			await userEvent.click(screen.getByRole("button", { name: RESTORE }));
+			expect(storedAppIcon).toBe(FROST);
+			await chooseTheme(PLAIN);
+			expect(storedAppIcon).toBe("monogram-m");
+		});
+
+		it("插件图标能单独选；停用插件时显示默认图标，重新启用后恢复", async () => {
+			usePack({ bubble: "purple" });
+			await launch();
+			await userEvent.click(screen.getByRole("button", { name: "appIcon_monogram-m" }));
+			const pluginsTab = await screen.findByRole("button", { name: "appIconGroup_plugins" });
+			await userEvent.click(pluginsTab);
+			await userEvent.click(await screen.findByRole("button", { name: "Frost · Decor Pack" }));
+			expect(storedAppIcon).toBe(FROST);
+
+			await changePlugins([iconPack({ bubble: "purple" }, { enabled: false })]);
+			expect(screen.getByRole("button", { name: "appIcon_monogram-m" })).toBeTruthy();
+			await changePlugins([iconPack({ bubble: "purple" })]);
+			expect(setting("Frost")).toBe("Frost");
+		});
+	});
 });

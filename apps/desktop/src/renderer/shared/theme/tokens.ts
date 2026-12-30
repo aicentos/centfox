@@ -26,7 +26,7 @@ export interface TokenSet extends ThemeColorTokens {
 	shadow2xl: string;
 }
 
-/** 主题搭配的背景与装饰件；没写的项不受主题影响。 */
+/** 主题搭配的外观；没写的项不受主题影响。 */
 export interface ThemePairing {
 	/** 新会话页的纹理。 */
 	readonly newSession?: PluginDecorId;

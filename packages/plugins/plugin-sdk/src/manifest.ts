@@ -263,6 +263,7 @@ function normalizeAppIcons(appIcons: PluginManifestInput["appIcons"]): PluginApp
 	}));
 }
 
+/** A plugin either ships code (`entry` + `moduleFederation`) or is a pure appearance pack that ships neither. */
 /** A pairing that points nowhere would silently fall back to the host defaults, so it is rejected up front. */
 function assertThemePairings(
 	themes: PluginThemeManifest[] | undefined,

@@ -161,6 +161,10 @@ beforeEach(() => {
 	windows.length = 0;
 	icons.id = "coding";
 	env.packaged = false;
+	config.current = {};
+	userDefaults.clear();
+	catalog.plugins = [];
+	cache.root = "";
 	setIcon.mockClear();
 	setAppDetails.mockClear();
 	dockSetIcon.mockClear();
@@ -384,6 +388,113 @@ describe("通知区域（任务栏抽屉）也跟着选中的图标", () => {
 			expect(setIcon).toHaveBeenCalled();
 			unsubscribe();
 		});
+	});
+});
+
+describe("插件随包的应用图标", () => {
+	const ID = "winter-pack/frost";
+	let root: string;
+	const iconFile = () => userDefaults.get("DockTileIconFile") as string | undefined;
+	const plugin = (overrides: Record<string, unknown> = {}) => ({
+		id: "winter-pack",
+		enabled: true,
+		version: "1.0.0",
+		rootPath: root,
+		appIcons: [{ id: "frost", label: "Frost", path: "frost.png" }],
+		...overrides,
+	});
+
+	beforeEach(() => {
+		root = mkdtempSync(join(tmpdir(), "centfox-app-icon-"));
+		cache.root = join(root, "cache");
+		writeFileSync(join(root, "frost.png"), "frost");
+		catalog.plugins = [plugin()];
+	});
+
+	it("选中后 Dock 换上裁好的图，退出后 Dock 插件也能按路径找到它", async () => {
+		icons.id = "monogram-m";
+		await withPlatform("darwin", async () => {
+			env.packaged = true;
+			const originalResources = process.resourcesPath;
+			Object.defineProperty(process, "resourcesPath", { value: "/app/resources", configurable: true });
+			try {
+				const service = await load();
+				service.applyAppIcon();
+				await service.setAppIconId(ID);
+
+				expect(config.current.appIconId).toBe(ID);
+				expect(existsSync(iconFile() ?? "")).toBe(true);
+				expect(dockSetIcon.mock.lastCall?.[0]).toMatchObject({ path: iconFile() });
+				expect(userDefaults.has("DockTileIcon")).toBe(false);
+			} finally {
+				Object.defineProperty(process, "resourcesPath", { value: originalResources, configurable: true });
+			}
+		});
+	});
+
+	it("重启后不等插件列表就能直接套用", async () => {
+		icons.id = "monogram-m";
+		await withPlatform("darwin", async () => {
+			env.packaged = true;
+			const originalResources = process.resourcesPath;
+			Object.defineProperty(process, "resourcesPath", { value: "/app/resources", configurable: true });
+			try {
+				await (await load()).setAppIconId(ID);
+				const file = iconFile();
+				catalog.plugins = [];
+				dockSetIcon.mockClear();
+
+				icons.id = "monogram-m";
+				config.current = { appIconId: ID };
+				(await load()).applyAppIcon();
+				expect(dockSetIcon.mock.lastCall?.[0]).toMatchObject({ path: file });
+			} finally {
+				Object.defineProperty(process, "resourcesPath", { value: originalResources, configurable: true });
+			}
+		});
+	});
+
+	it("停用插件后回到默认图标但记住选择，重新启用就恢复", async () => {
+		icons.id = "monogram-m";
+		await withPlatform("darwin", async () => {
+			env.packaged = true;
+			const originalResources = process.resourcesPath;
+			Object.defineProperty(process, "resourcesPath", { value: "/app/resources", configurable: true });
+			try {
+				const service = await load();
+				await service.setAppIconId(ID);
+
+				catalog.plugins = [plugin({ enabled: false })];
+				expect(await service.refreshPluginAppIcon()).toBe(true);
+				expect(userDefaults.size).toBe(0);
+				expect(service.getAppIconId()).toBe(ID);
+
+				catalog.plugins = [plugin()];
+				expect(await service.refreshPluginAppIcon()).toBe(true);
+				expect(iconFile()).toBeTruthy();
+			} finally {
+				Object.defineProperty(process, "resourcesPath", { value: originalResources, configurable: true });
+			}
+		});
+	});
+
+	it("插件没变就不重做图标，更新后才换新图；Windows 用的文件名不含路径分隔符", async () => {
+		icons.id = "monogram-m";
+		await withPlatform("win32", async () => {
+			const service = await load();
+			await service.setAppIconId(ID);
+			expect(service.getAppIconFileKey()).toMatch(/^winter-pack@frost@\d+$/);
+			expect(await service.refreshPluginAppIcon()).toBe(false);
+
+			catalog.plugins = [plugin({ version: "1.1.0" })];
+			expect(await service.refreshPluginAppIcon()).toBe(true);
+		});
+	});
+
+	it.each(["../../etc/passwd", "winter-pack/../x", "a/b/c"])("拒绝会拼出其他路径的 id：%s", async (id) => {
+		icons.id = "monogram-m";
+		const service = await load();
+		expect(await service.setAppIconId(id)).toBe("monogram-m");
 	});
 });
 

@@ -375,6 +375,7 @@ export const PluginThemeBubbleSchema = Type.Union([
 	),
 ]);
 
+/** A color theme shipped by the plugin; the colors live in the referenced JSON file (see `theme.ts`). */
 /**
  * Appearance that belongs with a theme. Backgrounds, ornament and app icon are ids declared by the same plugin.
  * Selecting the theme applies them; a slot that is left out keeps the user's choice.

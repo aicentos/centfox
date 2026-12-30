@@ -153,7 +153,7 @@ export interface AppearanceSettingsModel {
 		/** 全局字体：界面、消息正文、代码与终端一起换。 */
 		setFont: (family: UiFontFamily) => void;
 		/** 应用图标：主进程立即换 Dock / 窗口图标并落盘。 */
-		setAppIcon: (id: AppIconId) => void;
+		setAppIcon: (id: AppIconChoice) => void;
 		/** 界面大小：只接受档位表里的值，主进程负责套用到主窗口。 */
 		setUiZoom: (factor: number) => void;
 		resetUiZoom: () => void;

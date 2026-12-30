@@ -19,6 +19,14 @@ import { useSessionManager } from "../domains/conversation/hooks/useSessionManag
 import { useNotificationInit } from "../domains/message/hooks/useNotificationInit";
 import { pluginWorkspaceRoute } from "../domains/plugins/runtime/plugin-hosted-route-capability";
 import { useProjectActions } from "../domains/project/hooks/useProjects";
+=======
+import { useRevealOpenedLocation } from "../domains/project/hooks/useRevealOpenedLocation";
+import {
+	decodeRouteValue,
+	rememberSpaceLocation,
+	useSpaceNavigation,
+} from "../domains/project/hooks/useSpaceNavigation";
+>>>>>>> 8d3a6486e9 (feat(appearance): 对齐主题搭配、会话排序与文件/Git 体验)
 import { newSessionTarget } from "../shared/app-shell/new-session-route";
 import { playNotificationSound } from "../shared/audio/notification-sound-player";
 import { useAgentTeamRetirementNotice } from "../shared/hooks/useAgentTeamRetirementNotice";
@@ -84,6 +92,10 @@ export function useRootLayoutModel(): RootLayoutModel {
 	const [lastActiveSession, setLastActiveSession] = useAtom(lastActiveSessionAtom);
 	const matchesForGuard = useMatches();
 	const currentPath = matchesForGuard[matchesForGuard.length - 1]?.pathname ?? "/";
+	// 项目页的目录在路由参数里，新会话页的在 search 里（`/new-session/$cwd` 会重定向过去）。
+	const routeMatch = matchesForGuard[matchesForGuard.length - 1];
+	const routeTarget = { ...routeMatch?.search, ...routeMatch?.params } as { cwd?: string };
+	const routeCwd = routeTarget.cwd ? decodeRouteValue(routeTarget.cwd) : "";
 	const activeSessionForLocation = activeSession;
 
 	// 记住每个工作空间最后停在哪儿（会话 / 项目 / 团队会话），切回去时才有的可恢复。
@@ -103,6 +115,7 @@ export function useRootLayoutModel(): RootLayoutModel {
 		}
 	}, [currentPath, defaultConversationCwd, activeSessionForLocation]);
 
+<<<<<<< HEAD
 	// 工作空间的事实源在主进程的 ~/.centfox；本地 localStorage 只作首帧缓存与降级兼容。
 	useEffect(
 		() =>
@@ -126,6 +139,7 @@ export function useRootLayoutModel(): RootLayoutModel {
 	const sidebarWidth = useAtomValue(sidebarWidthAtom);
 	const hasUnsavedFileChanges = useAtomValue(fileEditorHasUnsavedChangesAtom);
 	const [sessionRestoreState, setSessionRestoreState] = useState<SessionRestoreState>("pending");
+	useRevealOpenedLocation({ currentPath, routeCwd, restoring: sessionRestoreState === "restoring" });
 	const sessionRestoreAttemptedRef = useRef(false);
 	const toggleSidebar = useCallback(() => {
 		setSidebarCollapsed((v) => !v);

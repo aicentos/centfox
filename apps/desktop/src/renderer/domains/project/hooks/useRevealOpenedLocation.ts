@@ -3,11 +3,15 @@ import {
 	batchProjectsAtom,
 	conversationFilterTagId,
 	conversationTagsAtom,
+=======
+	type DefaultConversationFilter,
+>>>>>>> 8d3a6486e9 (feat(appearance): 对齐主题搭配、会话排序与文件/Git 体验)
 	defaultConversationCwdAtom,
 	defaultConversationFilterAtom,
 	defaultImConversationCwdAtom,
 	expandedBatchProjectsAtom,
 	pendingSessionOpenAtom,
+<<<<<<< HEAD
 	sidebarIdleSessionsOpenAtom,
 	sidebarProjectsOpenAtom,
 	sidebarSessionViewAtom,
