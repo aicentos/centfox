@@ -22,6 +22,16 @@ export interface RendererSuspendGuardState {
 	readonly isEditingMessage: boolean;
 }
 
+interface AppLifecycleSuspensionBridge {
+	setRendererSuspensionBlocked?: (blocked: boolean) => void;
+	reportRendererIpcReady?: () => void;
+}
+
+/** 主进程生命周期桥接：重载期间新增的方法在类型里按可选处理，避免渲染端先于 preload 落位时崩。 */
+function appLifecycleBridge(): AppLifecycleSuspensionBridge | undefined {
+	return window.centfox?.appLifecycle;
+}
+
 /** 隐藏窗口闲置后要回收 renderer；任何只存在渲染进程里的用户工作都必须先拦下。 */
 export function shouldBlockRendererSuspension(state: RendererSuspendGuardState): boolean {
 	return (

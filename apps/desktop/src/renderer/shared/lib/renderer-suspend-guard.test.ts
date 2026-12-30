@@ -56,4 +56,18 @@ describe("installRendererSuspendGuard", () => {
 		cleanup();
 		expect(reports).toEqual([false, true, false, false]);
 	});
+
+	it("does not throw when the host lifecycle bridge is unavailable", async () => {
+		delete (window as unknown as { centfox?: unknown }).centfox;
+		const { getDefaultStore } = await import("jotai");
+		const { inputValueAtom } = await import("@shared/store/chat-atoms");
+		const store = getDefaultStore();
+
+		const cleanup = installRendererSuspendGuard();
+		expect(() => {
+			store.set(inputValueAtom, "draft");
+			store.set(inputValueAtom, "");
+			cleanup();
+		}).not.toThrow();
+	});
 });

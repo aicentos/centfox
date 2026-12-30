@@ -24,8 +24,6 @@ function StepBody({
 	step: SetupWizardStepId;
 }): JSX.Element {
 	switch (step) {
-		case "permissions":
-			return <PermissionsStep />;
 		case "languageAppearance":
 			return <LanguageAppearanceStep />;
 		case "login":

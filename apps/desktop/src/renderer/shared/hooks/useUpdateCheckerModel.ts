@@ -61,6 +61,7 @@ export function useUpdateCheckerModel(): UpdateCheckerViewProps {
 						setBusy(true);
 						void window.centfox.updater.check().finally(() => setBusy(false));
 					},
+			onRestart: state.externallyManaged ? undefined : () => void window.centfox.updater.install(),
 			onViewCurrent: () => openCurrentNotes(true),
 			onPrimary: () => {
 				if (state.phase === "available") {

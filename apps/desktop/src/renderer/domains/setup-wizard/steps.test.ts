@@ -23,7 +23,6 @@ describe("getSetupWizardSteps", () => {
 	it("完全体构建包含登录步", () => {
 		expect(getSetupWizardSteps()).toEqual([
 			"languageAppearance",
-			"permissions",
 			"executionMode",
 			"sessionGrouping",
 			"login",
@@ -36,7 +35,6 @@ describe("getSetupWizardSteps", () => {
 	it("已登录用户跳过登录步", () => {
 		expect(getSetupWizardSteps({ isLoggedIn: true })).toEqual([
 			"languageAppearance",
-			"permissions",
 			"executionMode",
 			"sessionGrouping",
 			"aicentos",
@@ -49,7 +47,6 @@ describe("getSetupWizardSteps", () => {
 		flags.cloud = false;
 		expect(getSetupWizardSteps()).toEqual([
 			"languageAppearance",
-			"permissions",
 			"executionMode",
 			"sessionGrouping",
 			"aicentos",
@@ -58,7 +55,7 @@ describe("getSetupWizardSteps", () => {
 		]);
 	});
 
-	it("非 macOS 跳过权限步；lite 下同样不含登录步", () => {
+	it("非 macOS 与 macOS 使用同一引导步骤，不包含权限步", () => {
 		flags.mac = false;
 		expect(getSetupWizardSteps()).toEqual([
 			"languageAppearance",

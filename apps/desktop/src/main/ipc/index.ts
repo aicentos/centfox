@@ -47,6 +47,7 @@ import { registerSettingsIpc } from "./settings.js";
 import { registerSkillsIpc } from "./skills.js";
 import { registerSpacesIpc } from "./spaces.js";
 import { registerSpeechInputIpc } from "./speech-input.js";
+import { registerSponsorsIpc } from "./sponsors.js";
 import { registerSshIpc } from "./ssh.js";
 import { registerStorageIpc } from "./storage.js";
 import { registerTerminalIpc } from "./terminal.js";
@@ -68,6 +69,7 @@ interface IpcTeardown {
 	warmSessionRuntime: () => void;
 	reclaimIdleSessions: () => Promise<void>;
 	teardownSettings: () => void;
+	teardownSponsors: () => void;
 	teardownUpdater: () => void;
 	teardownSkills: () => void;
 	teardownSpaces: () => void;
@@ -138,6 +140,7 @@ export function registerAllIpc(
 		warmSessionRuntime: sessionIpc.warmRuntime,
 		reclaimIdleSessions: sessionIpc.reclaimIdleSessions,
 		teardownSettings: registerSettingsIpc(),
+		teardownSponsors: registerSponsorsIpc(),
 		teardownUpdater: registerUpdaterIpc(),
 		teardownSkills: registerSkillsIpc(),
 		teardownSpaces: registerSpacesIpc(),
@@ -196,6 +199,7 @@ export function teardownAllIpc(teardown: IpcTeardown): void {
 	teardown.teardownAppMonitor();
 	teardown.teardownSession();
 	teardown.teardownSettings();
+	teardown.teardownSponsors();
 	teardown.teardownUpdater();
 	teardown.teardownSkills();
 	teardown.teardownSpaces();

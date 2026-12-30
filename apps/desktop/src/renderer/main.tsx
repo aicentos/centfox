@@ -1,5 +1,6 @@
 import { AppBootLoadingView } from "@centfox-org/theme-ui/app-boot";
 import { createRoot } from "react-dom/client";
+import { waitForAppReady } from "./shared/lib/app-ready";
 import { preloadStartupPage } from "./root-layout/preload-startup-page";
 import { resetStartupLocationOnLaunch } from "./root-layout/startup-location";
 import { waitForCommittedPaint } from "./shared/lib/committed-paint";
@@ -68,7 +69,12 @@ const root = createRoot(rootElement, {
 	// 没有任何错误边界接住的异常会走这里；不挂它，整棵子树崩掉时拿不到组件栈。
 	onUncaughtError: captureReactError,
 });
-const appReadyPromise = window.centfox.appLifecycle.whenReady();
+// 主进程在窗口创建后还要装配 IPC 与启动服务；任何一步异常或系统授权弹窗阻塞时，
+// 渲染层也不能永远停在启动骨架。超时或等待失败后继续挂载界面，由各 IPC 自行重试/报错。
+const appReadyWithFallback = waitForAppReady(window.centfox.appLifecycle.whenReady(), {
+	onTimeout: () => console.warn("[startup] app lifecycle ready timed out; mounting renderer anyway"),
+	onError: (error) => console.warn("[startup] app lifecycle ready failed; mounting renderer anyway", error),
+});
 
 root.render(<AppBootLoadingView />);
 
@@ -100,7 +106,7 @@ if (import.meta.env.DEV) {
 	void bootPaintedPromise.then(scheduleDevStartupPrefetch);
 }
 
-void Promise.all([appReadyPromise, bootPaintedPromise, renderAppPromise])
+void Promise.all([appReadyWithFallback, bootPaintedPromise, renderAppPromise])
 	.then(([, , { renderApp }]) => {
 		renderApp(root);
 	})

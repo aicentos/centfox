@@ -1,8 +1,6 @@
-import { isMac } from "@shared/lib/platform";
 import { isCloudBuildEnabled } from "@/shared/feature-flags";
 
 export type SetupWizardStepId =
-	| "permissions"
 	| "languageAppearance"
 	| "login"
 	| "aicentos"
@@ -26,7 +24,6 @@ export function getSetupWizardSteps(options?: GetSetupWizardStepsOptions): reado
 	const base: readonly SetupWizardStepId[] = isMac
 		? [
 				"languageAppearance",
-				"permissions",
 				"executionMode",
 				"sessionGrouping",
 				"login",
