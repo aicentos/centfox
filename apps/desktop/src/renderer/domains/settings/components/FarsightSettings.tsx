@@ -1,4 +1,7 @@
-import { SettingRow, SettingSection } from "@centfox-org/theme-ui/settings";
+import { Button, Switch } from "@centfox-org/ui";
+import { MotionSelect, SettingRow, SettingSection, SettingsPageShellView } from "@centfox-org/theme-ui/settings";
+import { useNavigate } from "@tanstack/react-router";
+import type { SpeechInputStatus } from "@preload/api";
 import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useState } from "react";
 import { SETTINGS_SECTION } from "../registry";
@@ -77,6 +80,7 @@ function writePrefs(patch: Partial<FarsightPrefs>): void {
 }
 
 interface PermissionState {
+	microphone: "granted" | "denied" | "unknown";
 	accessibility: "granted" | "denied" | "unknown";
 	screenRecording: "granted" | "denied" | "unknown";
 }
@@ -176,24 +180,26 @@ function Switch({ checked, onChange, label }: { checked: boolean; onChange: (nex
 
 export function FarsightSettings(): JSX.Element {
 	const { t } = useTranslation("settings");
-	const tx = t as unknown as (key: string) => string;
-	const [prefs, setPrefs] = useState<FarsightPrefs>(readPrefs);
-	const [permissions, setPermissions] = useState<PermissionState>({
-		accessibility: "unknown",
-		screenRecording: "unknown",
-	});
-	const [modelStates, setModelStates] = useState<Record<string, string>>(readModelStates);
-	const [health, setHealth] = useState<Record<string, boolean>>({});
+	const [ollamaModels, setOllamaModels] = useState<string[]>([]);
+	const [mirrorMode, setMirrorMode] = useState<FarsightMirrorMode>(readFarsightMirrorMode);
+	const [busyModel, setBusyModel] = useState<string | null>(null);
 
 	const refreshPermissions = useCallback(async () => {
 		try {
 			const snapshot = await window.centfox.permissions.checkAll();
 			setPermissions({
+				microphone: snapshot.microphone ?? "unknown",
 				accessibility: snapshot.accessibility,
 				screenRecording: snapshot.screenRecording,
 			});
 		} catch {
-			setPermissions({ accessibility: "unknown", screenRecording: "unknown" });
+			setPermissions({ microphone: "unknown", accessibility: "unknown", screenRecording: "unknown" });
+		}
+		try {
+			const speech = window.centfox.speechInput;
+			if (speech) setSpeechStatus(await speech.getStatus());
+		} catch {
+			// 语音输入在当前平台未编入时保持未知。
 		}
 	}, []);
 
@@ -224,102 +230,75 @@ export function FarsightSettings(): JSX.Element {
 	}, []);
 
 	useEffect(() => {
-		void refreshPermissions();
-		const onFocus = (): void => void refreshPermissions();
+		let inFlight = false;
+		const refresh = (): void => {
+			if (inFlight) return;
+			inFlight = true;
+			void refreshPermissions().finally(() => {
+				inFlight = false;
+			});
+		};
+		refresh();
+		const onFocus = (): void => refresh();
+		const onVisibility = (): void => {
+			if (document.visibilityState === "visible") refresh();
+		};
 		window.addEventListener("focus", onFocus);
-		const onPrefs = (event: Event): void => {
-			const detail = (event as CustomEvent<FarsightPrefs>).detail;
-			setPrefs(detail ?? readPrefs());
-		};
-		window.addEventListener(PREFS_EVENT, onPrefs);
-		return () => {
-			window.removeEventListener("focus", onFocus);
-			window.removeEventListener(PREFS_EVENT, onPrefs);
-		};
-	}, [refreshPermissions]);
-
-	const update = (patch: Partial<FarsightPrefs>): void => {
-		writePrefs(patch);
-		setPrefs(readPrefs());
-	};
-
-	const downloadModel = async (model: ModelEntry): Promise<void> => {
-		if (!model.downloadUrl) return;
-		setModelStates((prev) => {
-			const next = { ...prev, [model.id]: "downloading" };
-			writeModelStates(next);
-			return next;
-		});
-		try {
-			const item = await window.centfox.downloads.start({
-				url: model.downloadUrl,
-				filename: model.filename,
-			});
-			const dispose = window.centfox.downloads.onEvent((event) => {
-				if (event.item?.id !== item.id) return;
-				if (event.type === "removed") {
-					dispose();
-					return;
-				}
-				if (event.item.status === "completed" || event.item.status === "failed" || event.item.status === "canceled") {
-					const status = event.item.status === "completed" ? "downloaded" : event.item.status;
-					setModelStates((prev) => {
-						const next = { ...prev, [model.id]: status };
-						writeModelStates(next);
-						return next;
-					});
-					if (event.item.status === "completed") dispose();
-				}
-			});
-		} catch {
-			setModelStates((prev) => {
-				const next = { ...prev, [model.id]: "failed" };
-				writeModelStates(next);
-				return next;
-			});
+	const permissionTone = (status: PermissionState["accessibility"]): string =>
+		status === "granted" ? "text-emerald-400" : "text-amber-400";
+	const speechLabel = (): string => {
+		if (!speechStatus) return t("farsight.permission.speechUnknown");
+		switch (speechStatus.phase) {
+			case "ready":
+				return t("farsight.permission.speechReady");
+			case "loading":
+			case "listening":
+			case "stopping":
+				return t("farsight.permission.speechLoading");
+			case "unsupported":
+				return t("farsight.permission.speechUnsupported");
+			case "unavailable":
+				return t("farsight.permission.speechUnavailable");
+			default:
+				return t("farsight.permission.speechError", { code: speechStatus.errorCode ?? "unknown" });
 		}
 	};
-
-	const permLabel = (status: PermissionState["accessibility"]): string =>
-		status === "granted" ? t("farsight.permission.granted") : t("farsight.permission.required");
+	const speechTone = (): string => {
+		if (!speechStatus) return "text-muted-foreground";
+		if (speechStatus.phase === "ready" || speechStatus.phase === "listening") return "text-emerald-400";
+		if (speechStatus.phase === "loading" || speechStatus.phase === "stopping") return "text-amber-400";
+		return "text-amber-400";
+	};
+	const modelStateTone = (state: string): string => {
+		if (state === "downloaded") return "text-emerald-400";
+		if (state === "failed") return "text-destructive";
+		return "text-muted-foreground";
+	};
 
 	return (
 		<div className="mx-auto w-full max-w-3xl px-4 py-2">
 			<SettingSection section={SETTINGS_SECTION["farsight-permissions"]}>
 				<SettingRow title={t("farsight.permission.mic")} description={t("farsight.permission.micHint")}>
-					<span className="text-[12px] text-muted-foreground">{t("farsight.permission.micManaged")}</span>
-				</SettingRow>
-				<SettingRow title={t("farsight.permission.accessibility")} description={t("farsight.permission.accessibilityHint")}>
 					<div className="flex items-center gap-2">
-						<span className={`text-[12px] ${permissions.accessibility === "granted" ? "text-emerald-500" : "text-amber-500"}`}>
-							{permLabel(permissions.accessibility)}
+						<span className={`text-[12px] ${permissionTone(permissions.microphone)}`}>
+							{permLabel(permissions.microphone)}
 						</span>
-						{permissions.accessibility !== "granted" && (
-							<button
+						{permissions.microphone !== "granted" && (
+							<Button
 								type="button"
-								onClick={() => void window.centfox.permissions.openPane("accessibility")}
-								className="h-7 rounded-full bg-foreground/[0.07] px-3 text-[12px] font-medium hover:bg-foreground/[0.1]"
+								variant="field"
+								size="sm"
+								onClick={() => void window.centfox.permissions.openPane("microphone")}
 							>
-								{t("farsight.permission.open")}
-							</button>
+								{t("farsight.permission.openMicrophone")}
+							</Button>
 						)}
 					</div>
 				</SettingRow>
-				<SettingRow title={t("farsight.permission.screen")} description={t("farsight.permission.screenHint")}>
-					<div className="flex items-center gap-2">
-						<span className={`text-[12px] ${permissions.screenRecording === "granted" ? "text-emerald-500" : "text-amber-500"}`}>
-							{permLabel(permissions.screenRecording)}
-						</span>
-						{permissions.screenRecording !== "granted" && (
-							<button
-								type="button"
-								onClick={() => void window.centfox.permissions.openPane("screen-recording")}
-								className="h-7 rounded-full bg-foreground/[0.07] px-3 text-[12px] font-medium hover:bg-foreground/[0.1]"
-							>
-								{t("farsight.permission.open")}
-							</button>
-						)}
-					</div>
+import { Button, Switch } from "@centfox-org/ui";
+import { MotionSelect, SettingRow, SettingSection, SettingsPageShellView } from "@centfox-org/theme-ui/settings";
+import { useNavigate } from "@tanstack/react-router";
+import type { SpeechInputStatus } from "@preload/api";
 				</SettingRow>
 			</SettingSection>
 

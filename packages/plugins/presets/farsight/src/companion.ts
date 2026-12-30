@@ -58,151 +58,60 @@ interface ActiveRun {
 	failedActions: Map<string, { command: FarsightCommand; action: DesktopAction | null }>;
 	/** 已确认/已跳过后是否还有在途流程。 */
 	active: boolean;
-}
-
-const MAX_COMMANDS = 12;
-
-function errorMessage(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
-}
-
-function stopReasonText(mode: FarsightMode, locale: string): string {
-	const zh = !locale || locale.toLowerCase().startsWith("zh");
-	if (mode === "guide") return zh ? "已给出引导标注。" : "Guide annotations ready.";
-	return zh ? "已执行。" : "Done.";
-}
-
-/**
- * 千里眼执行编排：即时指令 → 快速规则 → 本地规划器，动作经 ctx.desktopControl 执行，
- * 每一步做安全门评估与执行后复核，结果落执行记录并推到活动流。
- */
-export class FarsightCompanion {
-	private run: ActiveRun | null = null;
-	private stepCounter = 0;
-
-	constructor(private readonly deps: FarsightCompanionDeps) {}
-
-	private get locale(): string {
-		return this.deps.locale();
-	}
-
-	private get zh(): boolean {
-		return !this.locale || this.locale.toLowerCase().startsWith("zh");
-	}
-
-	isBusy(): boolean {
-		return this.run?.active === true;
-	}
-
-	/** 读取当前系统权限快照（麦克风 / 辅助功能 / 屏幕录制），供概览状态卡展示。 */
-	async getPermissionStatus(): Promise<{
-		microphone: boolean;
-		accessibility: boolean;
-		screenRecording: boolean;
-		supported: boolean;
-	} | null> {
-		try {
-			return await this.deps.desktopControl.permissionStatus();
-		} catch {
-			return null;
-		}
-	}
-
-	/** 接收一条转写文本（来自流式 ASR / 本地精修 / 全双工任一档）。 */
-	async handleTranscript(
-		text: string,
-		source: "stream" | "local" | "duplex" = "stream",
-	): Promise<FarsightExecutionRecord | null> {
-		const goal = text.trim();
-		if (!goal) return null;
-		this.deps.store.pushEvent({ type: "transcript", source, text: goal });
-
-		const prefs = readFarsightPrefs();
-		const run: ActiveRun = {
-			goal,
-			mode: prefs.mode,
-			round: 1,
-			startedAt: this.deps.now?.() ?? Date.now(),
-			steps: [],
-			commands: [],
-			pending: new Map(),
-			queue: [],
-			elements: new Map(),
-			failedActions: new Map(),
-			active: true,
-		};
-		this.run = run;
-		this.deps.store.beginExecution({ goal, mode: run.mode, target: "own-window", steps: [] });
-
-		// 1. 即时指令（零模型）
-		const instant = matchInstantCommand(goal, run.mode, this.locale);
-		if (instant) {
-			this.deps.store.pushEvent({ type: "command", via: "instant", text: instant.reply });
-			run.agentReply = instant.reply;
-			await this.runCommands(instant.commands, "instant");
-			return this.finalize();
-		}
-
-		// 2. 读取自有窗口元素表（免权限，快速规则与规划器都需要）
-		let elements: DesktopElement[] = [];
-		try {
-			const snapshot = await this.deps.desktopControl.elementSnapshot({ target: "own-window" });
-			elements = [...snapshot.elements];
-			run.snapshotRevision = snapshot.revision;
-			for (const element of elements) run.elements.set(element.n, element);
-		} catch {
-			// 元素表读取失败时继续走规划器；动作执行会各自报告失败。
-		}
-
-		// 3. 快速规则（正则）
-		const quick = matchQuickRule(goal, elements, this.locale);
-		if (quick) {
-			this.deps.store.pushEvent({ type: "command", via: "quick", text: quick.reply });
-			run.agentReply = quick.reply;
-			if (quick.openUrl) this.deps.openExternal(quick.openUrl);
-			await this.runCommands(quick.commands, "quick");
-			return this.finalize();
-		}
-
-		// 4. 本地规划器（Agent 模型）；屏幕操控关闭时降级为快捷直控
-		if (!prefs.screenControl) {
-			this.deps.store.pushEvent({ type: "service", text: this.zh ? "屏幕操控已关闭，未调用看屏规划器" : "Screen control is off; planner skipped" });
-			run.agentReply = this.zh ? "屏幕操控已关闭，请打开「操控屏幕」后再试。" : "Screen control is off.";
-			return this.finalize();
-		}
-		const visionPlanner = this.deps.visionPlanner ?? planWithLocalVision;
-		let planned: FarsightCommand[] | null = null;
-		if (prefs.visionModel) {
-			try {
-				const shot = await this.deps.desktopControl.screenSnapshot({ target: "own-window" });
-				run.snapshotRevision = shot.revision;
-				planned = await visionPlanner({
-					screenshotDataUrl: shot.dataUrl,
-					elements,
-					goal,
-					mode: run.mode,
-					locale: this.locale,
-					visionModel: prefs.visionModel,
+		const outcome = await this.runPlannerRounds(run, prefs);
+		if (outcome === "unavailable" && run.steps.length === 0) {
+			if (run.planError) {
+				run.steps.push({
+					id: this.nextStepId(),
+					text: this.zh ? "看屏权限检查" : "Screen capture permission check",
+					target: run.target,
+					status: "failed",
+					kind: "observe",
+					note: run.planError,
+					round: run.round,
 				});
-			} catch {
-				planned = null;
+				run.agentReply = run.planError;
+				this.deps.store.updateExecution({ steps: [...run.steps] });
+				return this.finalize();
 			}
-			if (!planned) {
-				this.deps.store.pushEvent({
-					type: "service",
-					text: this.zh ? "本地看屏模型不可用，回退 Agent 规划" : "Local vision model unavailable; falling back to the agent planner",
-				});
+			// 本地看屏规划不可用（未配置模型 / 服务未启动 / 输出无法解析）时，
+			// 把用户原话交给宿主 Agent 继续干活，而不是静默返回「已执行」。
+			const conversation = this.deps.conversation;
+			if (conversation) {
+				try {
+					const sent = await conversation.sendPrompt(run.goal);
+					if (sent?.status === "failed") {
+						throw new Error(sent.error?.message ?? (this.zh ? "发送失败" : "send failed"));
+					}
+					const note = this.zh ? "已交给宿主 Agent 执行" : "Handed to host agent";
+					this.deps.store.pushEvent({
+						type: "service",
+						text: this.zh
+							? "本地看屏模型不可用，已把指令交给宿主 Agent 执行"
+							: "Local vision planner unavailable; handed the instruction to the host agent",
+					});
+					run.steps.push({
+						id: this.nextStepId(),
+						text: this.zh ? "交给 Agent 执行" : "Hand to agent",
+						target: "-",
+						status: "done",
+						kind: "agent",
+						note: sent?.status === "queued" ? (this.zh ? "已排队" : "queued") : note,
+						round: run.round,
+					});
+					run.agentReply = this.zh
+						? "本地看屏模型暂不可用，已把指令交给宿主 Agent 继续执行。"
+						: "The local vision planner is unavailable; the instruction was handed to the host agent.";
+					this.deps.store.updateExecution({ steps: [...run.steps] });
+					return this.finalize();
+				} catch (error) {
+					const message = errorMessage(error);
+					this.deps.store.pushEvent({
+						type: "service",
+						text: this.zh ? `交给宿主 Agent 失败：${message}` : `Handing to the host agent failed: ${message}`,
+					});
+				}
 			}
-		}
-		if (!planned) {
-			planned = await planWithAgent(this.deps.ai, {
-				goal,
-				mode: run.mode,
-				elements,
-				locale: this.locale,
-			});
-		}
-		if (!planned) {
 			this.deps.store.pushEvent({ type: "service", text: this.zh ? "本地规划模型不可用" : "Local planner model unavailable" });
 			run.steps.push({
 				text: this.zh ? "调用本地规划模型" : "Call local planner model",
@@ -218,6 +127,135 @@ export class FarsightCompanion {
 		this.deps.store.pushEvent({ type: "command", via: "planner", text: planned.map((cmd) => cmd.raw).join(" · ") || "(无指令)" });
 		await this.runCommands(planned, "planner");
 		return this.finalize();
+	}
+
+	/** 单轮规划：重新读取元素表与截图，依次尝试本地看屏模型和 Agent 规划。 */
+	private async planRound(
+		run: ActiveRun,
+		prefs: FarsightPrefs,
+		onStreamed?: (command: FarsightCommand) => void,
+	): Promise<{ commands: FarsightCommand[]; streamed: number } | null> {
+		const zh = this.zh;
+		let elements: DesktopElement[] = [];
+		try {
+			const snapshot = await this.deps.desktopControl.elementSnapshot({ target: run.target });
+			elements = [...snapshot.elements];
+			run.snapshotRevision = snapshot.revision;
+			run.elements = new Map(elements.map((element) => [element.n, element]));
+		} catch {
+			// 元素表读取失败时继续走规划器；动作执行会各自报告失败。
+		}
+		const history = this.history.slice(-2);
+		const previousSteps = run.steps.map((step) => step.text);
+		const visionPlanner = this.deps.visionPlanner ?? planWithLocalVision;
+		let planned: FarsightCommand[] | null = null;
+		let streamed = 0;
+		if (prefs.visionModel) {
+			let screenshot: { revision: number; dataUrl: string } | null = null;
+			try {
+				screenshot = await this.deps.desktopControl.screenSnapshot({ target: run.target });
+			} catch (error) {
+				const message = errorMessage(error);
+				if (run.target === "frontmost" && classifyStepFailure(message) === "permission") {
+					const needsScreen = /screen|屏幕|录制/i.test(message);
+					run.planError = needsScreen
+						? zh
+							? "读取前台应用画面需要屏幕录制权限，请先在系统设置中授权后重试"
+							: "Capturing the frontmost app needs Screen Recording permission; grant it in system settings and retry"
+						: zh
+							? "读取前台应用需要辅助功能权限，请先在系统设置中授权后重试"
+							: "Reading the frontmost app needs Accessibility permission; grant it in system settings and retry";
+					this.deps.store.pushEvent({ type: "service", text: run.planError });
+					return null;
+				}
+			}
+			if (screenshot) {
+				run.snapshotRevision = screenshot.revision;
+				const streamHook = onStreamed
+					? (command: FarsightCommand): void => {
+							streamed += 1;
+							onStreamed(command);
+						}
+					: undefined;
+				try {
+					planned = await visionPlanner({
+						screenshotDataUrl: screenshot.dataUrl,
+						elements,
+						goal: run.goal,
+						mode: run.mode,
+						locale: this.locale,
+						visionModel: prefs.visionModel,
+						history,
+						round: run.round,
+						previousSteps,
+						...(streamHook ? { onCommand: streamHook } : {}),
+					});
+				} catch {
+					planned = null;
+				}
+			}
+			if (!planned && streamed > 0) return { commands: [], streamed };
+			if (!planned) {
+				this.deps.store.pushEvent({
+					type: "service",
+					text: zh ? "本地看屏模型不可用，回退 Agent 规划" : "Local vision model unavailable; falling back to the agent planner",
+				});
+			}
+		}
+		if (!planned) {
+			planned = await planWithAgent(this.deps.ai, {
+				goal: run.goal,
+				mode: run.mode,
+				elements,
+				locale: this.locale,
+				history,
+				round: run.round,
+				previousSteps,
+			});
+		}
+		if (!planned) return null;
+		return { commands: planned, streamed };
+	}
+
+	/**
+	 * 多轮规划闭环：规划器在跨页动作后输出 `next` 时重新截图并进入下一轮（最多 4 轮），
+	 * 输出 `done` 或不带 `next` 时收尾；遇到待确认步骤暂停，确认后继续。
+	 */
+	private async runPlannerRounds(
+		run: ActiveRun,
+		prefs: FarsightPrefs,
+	): Promise<"ok" | "unavailable" | "pending"> {
+		let plannedAny = false;
+		while (run.round <= MAX_PLAN_ROUNDS) {
+			this.deps.store.updateExecution({ round: run.round });
+			run.needsNextRound = false;
+			// 流式规划：每解析出一行指令就入队并串行执行，不必等整轮输出结束。
+			let queuedInRound = 0;
+			let streamChain: Promise<void> = Promise.resolve();
+			const handleStreamed = (command: FarsightCommand): void => {
+				if (queuedInRound >= MAX_COMMANDS) return;
+				queuedInRound += 1;
+				run.commands.push(command);
+				run.queue.push(command);
+				streamChain = streamChain.then(() => this.drainQueue()).catch(() => undefined);
+			};
+			const plan = await this.planRound(run, prefs, handleStreamed);
+			await streamChain;
+			if (!plan) return plannedAny ? "ok" : "unavailable";
+			plannedAny = true;
+			this.deps.store.pushEvent({
+				type: "command",
+				via: "planner",
+				text: plan.commands.map((cmd) => cmd.raw).join(" · ") || "(无指令)",
+			});
+			const remaining = plan.commands.slice(plan.streamed);
+			if (remaining.length > 0) await this.runCommands(remaining, "planner");
+			if (run.pending.size > 0) return "pending";
+			const wantsNext = run.needsNextRound && run.mode !== "guide" && run.round < MAX_PLAN_ROUNDS;
+			if (!wantsNext) break;
+			run.round += 1;
+		}
+		return "ok";
 	}
 
 	private async runCommands(commands: FarsightCommand[], _via: string): Promise<void> {

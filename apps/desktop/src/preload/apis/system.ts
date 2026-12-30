@@ -35,6 +35,7 @@ export function createSystemApi(
 	| "clipboard"
 	| "window"
 	| "auth"
+	| "sponsors"
 	| "updater"
 	| "tray"
 	| "debug"
@@ -338,6 +339,10 @@ export function createSystemApi(
 			onOAuthRejected: (handler) => onIpcVoidEvent(ipc, "centfox:auth:oauth-rejected", handler),
 			onUnauthorized: (handler) => onIpcVoidEvent(ipc, "centfox:auth:unauthorized", handler),
 			onTokenRefreshed: (handler) => onIpcEvent(ipc, "centfox:auth:token-refreshed", handler),
+		},
+		sponsors: {
+			list: () => ipc.invoke("centfox:sponsors:list"),
+			onChanged: (handler) => onIpcVoidEvent(ipc, "centfox:sponsors:changed", handler),
 		},
 		updater: {
 			check: () => ipc.invoke("centfox:updater:check"),
