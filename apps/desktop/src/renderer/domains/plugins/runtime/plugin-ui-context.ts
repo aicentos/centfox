@@ -51,6 +51,11 @@ import {
 import { getDefaultStore } from "jotai";
 import QRCode from "qrcode";
 import type { ComponentType } from "react";
+import { resolveConversationDock } from "./plugin-conversation-dock";
+
+/** 顶栏动作能声明的页面；其余页面即使声明了也不会渲染。 */
+const HEADER_ACTION_SURFACES = new Set<PluginHeaderActionSurface>(["conversation", "new-session"]);
+
 import { explicitTabVisibility, withPluginTabVisibility } from "./attached-tabs";
 import { assertActivityTabSessionId, classifyActivityTabRequest } from "./plugin-activity-tab-focus";
 import type { PluginAgentApiRegistration } from "./plugin-agent-context";
@@ -420,7 +425,7 @@ export function createPluginUiApi({
 			initiallyVisible: contribution.initiallyVisible,
 			retention: contribution.retention,
 			keepAliveWhenAvailable: contribution.keepAliveWhenAvailable,
-			conversationDock: contribution.conversationDock === true,
+			conversationDock: resolveConversationDock(contribution.conversationDock),
 			useMeta: contribution.useMeta,
 		};
 		activityTabs.push(normalized);

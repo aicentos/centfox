@@ -5,6 +5,7 @@ import type {
 	PluginBottomPanelContribution,
 	PluginCardRendererContribution,
 	PluginComposerButtonContext,
+	PluginConversationDockOptions,
 	PluginFileExplorerContextMenuContribution,
 	PluginFileExplorerDecorationProvider,
 	PluginFileExplorerEntry,
@@ -156,8 +157,8 @@ export interface RegisteredActivityTab {
 	/** 未激活时仍保留组件实例，适用于内嵌浏览器、编辑器等有状态运行时。 */
 	keepAliveWhenAvailable?: PluginActivityTabContribution["keepAliveWhenAvailable"];
 	/** 按当前工作面自报这一帧的 meta（名字 / 图标 / 角标 / 是否固定上栏）。 */
-	/** 独立模式下会话输入框浮在这张卡上。 */
-	conversationDock?: PluginActivityTabContribution["conversationDock"];
+	/** 独立模式下会话浮在这张卡上；没声明的为 undefined。 */
+	conversationDock?: PluginConversationDockOptions;
 	/** 按面板工作空间自报这一帧的 meta；缺省 = 静态 label/icon，按上栏记录显隐。 */
 	useMeta?: PluginActivityTabContribution["useMeta"];
 }

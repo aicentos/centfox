@@ -117,6 +117,7 @@ export type {
 	PluginPreviewThumbnailResult,
 	PluginPreviewThumbnailProvider,
 	PluginActivityTabContribution,
+	PluginConversationDockOptions,
 	PluginActivityTabMeta,
 	PluginActivityTabMetaResult,
 	PluginActivityTabScope,
