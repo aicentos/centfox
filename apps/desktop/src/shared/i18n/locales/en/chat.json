@@ -529,6 +529,14 @@
 	"chatExport": {
 		"defaultSessionName": "Centfox Session"
 	},
+	"chatDock": {
+		"title": "Chat",
+		"replying": "Replying",
+		"expand": "Show conversation",
+		"collapse": "Hide conversation",
+		"minimize": "Minimize",
+		"restore": "Show input"
+	},
 	"chatView": {
 		"headerActions": {
 			"customize": "Customize header",
