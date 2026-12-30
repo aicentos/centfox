@@ -1,4 +1,6 @@
 import type { CodingAgentPlanReviewRequest } from "@centfox/coding-agent/function-extensions";
+import { useRevealOpenedLocation } from "@domains/project/hooks/useRevealOpenedLocation";
+import { decodeRouteValue, rememberSpaceLocation, useSpaceNavigation } from "@domains/project/hooks/useSpaceNavigation";
 import type {
 	DesktopMcpElicitationRequest,
 	DesktopMcpTask,
@@ -119,6 +121,10 @@ export function useRootLayoutModel(): RootLayoutModel {
 			),
 		[],
 	);
+	// 项目页的目录在路由参数里，新会话页的在 search 里（`/new-session/$cwd` 会重定向过去）。
+	const routeMatch = matchesForGuard[matchesForGuard.length - 1];
+	const routeTarget = { ...routeMatch?.search, ...routeMatch?.params } as { cwd?: string };
+	const routeCwd = routeTarget.cwd ? decodeRouteValue(routeTarget.cwd) : "";
 	const [sidebarCollapsed, setSidebarCollapsed] = useAtom(sidebarCollapsedAtom);
 	// 左栏占位宽度与侧边栏面板读同一个 atom（拖拽改宽时逐帧同步），见 SidebarDock。
 	const sidebarWidth = useAtomValue(sidebarWidthAtom);
@@ -194,6 +200,7 @@ export function useRootLayoutModel(): RootLayoutModel {
 			rememberSpaceLocation(store, { kind: "project", cwd: decodeRouteValue(currentPath.slice(9)) });
 		}
 	}, [activeCwd, activePath, currentPath, defaultConversationCwd]);
+	useRevealOpenedLocation({ currentPath, routeCwd, restoring: sessionRestoreState === "restoring" });
 
 	useEffect(() => {
 		if (!hasUnsavedFileChanges) return;
