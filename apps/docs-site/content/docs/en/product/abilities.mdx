@@ -68,18 +68,25 @@ Select **Add capability** to choose one of these sources:
 
 | Method | Description |
 | --- | --- |
+| Install from GitHub | The address of a public repository, a folder in it, or a release |
 | Import skill archive | Local `zip`, `tar.gz`, or `tgz` |
-| Import plugin archive | Local ZIP with `plugin.json` at its root |
+| Import plugin package | A local `.centfoxpkg` (`.vettapkg` also accepted); a legacy zip containing `plugin.json` also works |
 | Add external repository | GitHub `owner/repo` containing `.centfox/marketplace.json`; it syncs immediately |
-| Add MCP manually | Configure a STDIO or HTTP MCP server |
+| Add MCP manually | Configure a STDIO, HTTP, or SSE MCP server; see [MCP connectors](/product/mcp/) |
 
 Import only trusted sources. If an external repository fails to sync, the app may retain its last usable content and show an error.
+
+### Install from GitHub
+
+Paste an address and select **Look inside**. Centfox lists the plugins and skills it finds, and you choose what to install. It only reads files and never runs code from the repository, and each plugin asks you to review its permissions first. The repository needs no special label, and you can paste the address of a single folder. When the repository has new content, the Abilities page offers an update.
+
+If a plugin only has source code, select **Build with Centfox** to have the agent check the source and build a package in a conversation. Private repositories are not supported yet. These plugins are not reviewed, so only install those you trust.
 
 ## Install and share plugin packages
 
 When someone sends you a `.centfoxpkg` (`.vettapkg` is also accepted), double-click it, drag it into the Centfox window, or use **Import plugin package** above. Centfox lists the permissions and commands the plugin asks for, and installs it only after you review them and select **Install**; canceling installs nothing. If the same plugin is already installed, Centfox shows which version will be replaced and keeps your existing choices.
 
-To send one of your own plugins, right-click it in the Personal list, select **Share**, and save the `.vettapkg` file. The file contains only the plugin itself, not your secrets, plugin data, or permission settings. For marketplace plugins, ask the other person to install from the marketplace instead.
+To send one of your own plugins, right-click it in the Personal list, select **Share**, and save the `.centfoxpkg` file. The file contains only the plugin itself, not your secrets, plugin data, or permission settings. For marketplace plugins, ask the other person to install from the marketplace instead.
 
 ## Marketplace sources
 The official Centfox plugin marketplace (`aicentos/centfox-official-marketplace`) ships with the app as a built-in source: it is always enabled and cannot be disabled or removed. Sources you add yourself can be disabled or removed at any time.
