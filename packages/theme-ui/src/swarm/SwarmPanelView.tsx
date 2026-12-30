@@ -125,7 +125,7 @@ export function SwarmPanelView({
 	const pinned = PINNED[columns];
 	const modes = MODES.filter((key) => !pinned.includes(key) && (key !== "landings" || landings));
 	// The remembered view may be one this swarm does not have yet, or one that is pinned.
-	const shown = modes.includes(mode) ? mode : modes[0]!;
+	const shown = modes.includes(mode) ? mode : (modes[0] ?? "overview");
 	const summary = swarmSummaryLine(model, labels);
 	const toggle = model.ended
 		? null

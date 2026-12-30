@@ -1,6 +1,12 @@
 import { Dialog } from "radix-ui";
 import { cn } from "@centfox-org/ui/utils";
-import { type ComponentProps, type PointerEvent, type ReactNode, type SyntheticEvent, useRef } from "react";
+import {
+	type ComponentProps,
+	type PointerEvent,
+	type ReactNode,
+	type SyntheticEvent,
+	useRef,
+} from "react";
 
 type ContentProps = ComponentProps<typeof Dialog.Content>;
 
@@ -37,6 +43,12 @@ export interface StageDialogContentProps {
 	/**
 	 * 无障碍标题与说明。必须由舞台自己渲染：插件 bundle 里的 Dialog.Title 是另一份 radix 实例，
 	 * Context 不通，插在舞台里会抛错。调用方只给字符串，只影响读屏。
+	/**
+	 * 无障碍标题与说明。
+	 *
+	 * 必须由舞台自己渲染：插件从自己 bundle 里拿到的 `Dialog.Title` 是另一份 radix 实例，
+	 * Context 不通，插在舞台里会直接抛 `DialogTitle must be used within Dialog`，整块槽位被
+	 * 错误边界吞掉（表现就是「点了没反应」）。调用方只给字符串，标题与说明只影响读屏。
 	 */
 	title?: string;
 	description?: string;
@@ -74,6 +86,7 @@ export function StageDialogContent({
 	children,
 	headerActions,
 	closeLabel,
+	dismissOnBackdrop = true,
 	title,
 	description,
 	dismissOnBackdrop = true,
@@ -97,6 +110,9 @@ export function StageDialogContent({
 			<Dialog.Content
 				data-slot="dialog-stage"
 				ref={contentRef}
+				// 另一层模态浮层（下拉、选择框等）后挂载时，Radix 会把本层的 Content 置为
+				// pointer-events: none，整张舞台看得见却点不动；舞台铺满窗口，指针事件始终归它。
+				style={{ pointerEvents: "auto" }}
 				onOpenAutoFocus={(event) => {
 					// 调用方要求「不抢焦点」时直接放弃自动聚焦，也不回填 contentRef：
 					// 从悬停卡片里弹舞台时，一旦把焦点搬进舞台，触发器的 blur 会当场把卡关掉。
@@ -123,14 +139,14 @@ export function StageDialogContent({
 							type="button"
 							tabIndex={-1}
 							aria-hidden="true"
-							className="fixed inset-0 cursor-default"
+							className="fixed inset-0 z-0 cursor-default"
 						/>
 					</Dialog.Close>
 				) : null}
 				{/* 读屏需要的标题/说明：视觉上不占位，语义上必须有。 */}
 				{title ? <Dialog.Title className="sr-only">{title}</Dialog.Title> : null}
 				{description ? <Dialog.Description className="sr-only">{description}</Dialog.Description> : null}
-				<div className="pointer-events-none relative flex min-h-full items-center justify-center px-8 py-10">
+				<div className="pointer-events-none relative z-10 flex min-h-full items-center justify-center px-8 py-10">
 					<div
 						className={cn(
 							"flex max-w-full flex-wrap justify-center gap-x-10 gap-y-6",
@@ -163,9 +179,8 @@ export function StageDialogContent({
 					</div>
 				</div>
 				{/* 48px from the top: clears the Windows caption buttons in the same corner. */}
-				{toolbar.length > 0 || headerActions || closeLabel ? (
-					<div className="fixed top-12 right-6 z-10 flex items-center gap-2">
-						{toolbar}
+				{headerActions || closeLabel ? (
+					<div className="fixed top-12 right-6 z-20 flex items-center gap-2">
 						{headerActions}
 						{closeLabel ? (
 							<Dialog.Close asChild>
