@@ -51,6 +51,17 @@ describe("MCP 工具输入经 Coding Agent 校验", () => {
 		expect(validated).toEqual({ query: "abc", limit: null, title: null });
 	});
 
+	it("可选参数传 0 与空字符串不会被强转成 null", () => {
+		const validated = validateToolArguments(tool(), {
+			type: "toolCall",
+			id: "call-2b",
+			name: "mcp_memory_bm_search",
+			arguments: { query: "abc", limit: 0, title: "" },
+		});
+
+		expect(validated).toEqual({ query: "abc", limit: 0, title: "" });
+	});
+
 	it("长度约束在本地就拦下，并指出是哪个参数", () => {
 		expect(() =>
 			validateToolArguments(tool(), {
