@@ -44,6 +44,7 @@ import type {
 	PluginAbility,
 	SkillAbility,
 } from "../types";
+import { getBuiltinPluginCategories } from "./builtin-plugin-categories";
 import { isReadonlyLocalSkillSource } from "./local-skill-source-policy";
 import {
 	buildMarketAbilityId,
@@ -589,7 +590,7 @@ export function buildPluginAbilities(
 			icon: installedPlugin?.iconUrl ?? entry?.icon ?? undefined,
 			category: entry?.category ?? "",
 			categoryI18n: entry?.category_i18n,
-			categories: entry && getCatalogCategories(entry),
+			categories: isSystem ? getBuiltinPluginCategories(slug) : entry && getCatalogCategories(entry),
 			tags: entry?.tags ?? [],
 			author: installedPlugin?.author ?? entry?.author ?? "",
 			license: entry?.license ?? "",

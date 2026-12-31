@@ -118,8 +118,6 @@ it("keeps bundle-only members out of discovery and its banner while preserving d
 	} });
 	initI18n();
 	await i18n.changeLanguage("en");
-	const { result } = renderHook(() => useAbilitiesModel());
-	await waitFor(() => expect(result.current.refreshing).toBe(false));
 	const guideId = "github:bundle-source:skill:guide";
 	const bundleId = "github:bundle-source:bundle:research";
 	expect(result.current.items.filter((item) => item.fromMarket).map((item) => item.id)).toEqual([bundleId]);
@@ -143,7 +141,6 @@ it("keeps bundle-only members out of discovery and its banner while preserving d
 	await act(async () => { await i18n.changeLanguage("zh"); });
 	await waitFor(() => expect(result.current.findById(guideId)?.title).toBe("检索指南"));
 	expect(resolveAbilityDetailContent(result.current.findById(guideId)?.market?.detail, "zh").content).toBe("中文指南");
-	await waitFor(() => expect(result.current.refreshing).toBe(false));
 	installed = { guide: { name: "guide", version: "1.0.0", installedAt: "2026-08-30", enabled: false, source: "market", type: "skill" } };
 	// Supply the stable source identity of an already installed member, as recorded before unlisting.
 	window.centfox.abilities.getLedger = async () => ({ "skill:guide": { type: "skill", version: "1.0.0", configVersion: 1, installedAt: "2026-08-30", origin: base.origin, catalogId: guideId, slug: "guide" } });
@@ -207,8 +204,6 @@ it("follows the application language broadcast for cached GitHub names, descript
 		},
 	});
 	initI18n();
-	const { result } = renderHook(() => useAbilitiesModel());
-	await waitFor(() => expect(result.current.refreshing).toBe(false));
 	const itemId = "github:official:mcp:xiaohongshu-mcp";
 	expect(result.current.findById(itemId)).toMatchObject({ title: "Xiaohongshu MCP", description: "Search social content" });
 	const categoryIds = result.current.groups.map((group) => group.category);
@@ -228,7 +223,6 @@ it("follows the application language broadcast for cached GitHub names, descript
 	expect(resolveAbilityDetailContent(item?.detail ?? item?.market?.detail, i18n.language)).toMatchObject({
 		name: "小红书 MCP", description: "搜索小红书内容", blocks: [{ type: "hero", title: "中文详情" }],
 	});
-	await waitFor(() => expect(result.current.refreshing).toBe(false));
 
 	act(() => languageChanged({ preference: "en", language: "en" }));
 	await waitFor(() => expect(result.current.items).toHaveLength(0));
@@ -236,10 +230,8 @@ it("follows the application language broadcast for cached GitHub names, descript
 	expect(result.current.items).toMatchObject([{ id: itemId, title: "Xiaohongshu MCP", description: "Search social content" }]);
 	item = result.current.findById(itemId);
 	expect(resolveAbilityDetailContent(item?.detail ?? item?.market?.detail, i18n.language).blocks).toEqual([{ type: "hero", title: "English detail" }]);
-	await waitFor(() => expect(result.current.refreshing).toBe(false));
 	act(() => languageChanged({ preference: "system", language: "zh" }));
 	await waitFor(() => expect(result.current.findById(itemId)?.title).toBe("小红书 MCP"));
-	await waitFor(() => expect(result.current.refreshing).toBe(false));
 	expect(refreshOpenMarketplaces).not.toHaveBeenCalled();
 	act(() => result.current.setSearchQuery(""));
 	expect(result.current.groups.map((group) => group.category)).toEqual(categoryIds);
@@ -282,7 +274,6 @@ it("seeds the search keyword from an external deep link and lets the page take o
 	await i18n.changeLanguage("en");
 
 	const { result } = renderHook(() => useAbilitiesModel({ initialSearchQuery: "Notion" }));
-	await waitFor(() => expect(result.current.refreshing).toBe(false));
 	expect(result.current.searchQuery).toBe("Notion");
 	await waitFor(() => expect(result.current.items.map((item) => item.title)).toEqual(["Notion"]));
 
@@ -331,14 +322,40 @@ it("renders abilities in a flat grid by default when ENABLE_ABILITY_CATEGORIES i
 		mcp: { get: async () => ({ mcpServers: {} }) },
 	} });
 	initI18n();
-	const { result } = renderHook(() => useAbilitiesModel());
-	await waitFor(() => expect(result.current.refreshing).toBe(false));
-	const view = render(<AbilitiesPageView model={result.current} />);
-	expect(screen.queryByRole("heading", { name: "CategoryA" })).toBeNull();
-	expect(screen.queryByRole("heading", { name: "CategoryB" })).toBeNull();
-	// 卡片标题是 h3；banner 也会展示同一件能力（用 p），所以按标题层级断言，避免与 banner 撞名。
+	await i18n.changeLanguage("en");
+	const user = userEvent.setup();
+	const Page = (): JSX.Element => <AbilitiesPageView model={useAbilitiesModel()} />;
+	const view = render(<Page />);
+	const headings = () => screen.queryAllByRole("heading", { level: 2 }).map((heading) => heading.textContent);
+	await waitFor(() => expect(headings()).toEqual(expect.arrayContaining(["Documents", "Other"])));
+	expect(headings()).not.toContain("Browser");
+	expect(headings().indexOf("Documents")).toBeLessThan(headings().indexOf("Other"));
+	const section = screen.getByRole("heading", { level: 2, name: "Documents" }).closest("section");
+	expect(section?.textContent).toContain("Skill A");
+	expect(section?.textContent).not.toContain("Skill C");
+
+	// 分类标签：只有一项的分类也能单独看；搜索不会让标签消失，切到「个人」再回来仍是原来那个。
+	const cards = () => screen.queryAllByRole("heading", { level: 3 }).map((heading) => heading.textContent);
+	const tabs = () => screen.queryAllByRole("tab").map((tab) => tab.textContent);
+	expect(tabs()).toEqual(["All", "Documents", "Browser"]);
+	expect(screen.getByRole("tab", { name: "All" }).getAttribute("aria-selected")).toBe("true");
+	await user.click(screen.getByRole("tab", { name: "Browser" }));
+	expect(cards()).toEqual(["Skill C"]);
+	await user.click(screen.getByRole("button", { name: "Personal" }));
+	expect(tabs()).toEqual([]);
+	await user.click(screen.getByRole("button", { name: "Public" }));
+	expect(screen.getByRole("tab", { name: "Browser" }).getAttribute("aria-selected")).toBe("true");
+	screen.getByRole("tab", { name: "Browser" }).focus();
+	await user.keyboard("{ArrowRight}");
+	expect(document.activeElement).toBe(screen.getByRole("tab", { name: "All" }));
+	expect(cards()).toHaveLength(3);
+
+	await user.type(screen.getByPlaceholderText("Search abilities"), "Skill A");
+	await waitFor(() => expect(screen.queryByRole("heading", { level: 3, name: "Skill B" })).toBeNull());
 	expect(screen.getByRole("heading", { level: 3, name: "Skill A" })).toBeTruthy();
-	expect(screen.getByRole("heading", { level: 3, name: "Skill B" })).toBeTruthy();
+	expect(headings()).not.toContain("Documents");
+	expect(headings()).not.toContain("Other");
+	expect(tabs()).toEqual(["All", "Documents", "Browser"]);
 	view.unmount();
 });
 
@@ -422,11 +439,8 @@ it("filters the list by type and source through the filter menu and clears it fr
 	await i18n.changeLanguage("en");
 	const user = userEvent.setup();
 
-	const { result } = renderHook(() => useAbilitiesModel());
-	await waitFor(() => expect(result.current.refreshing).toBe(false));
 	await waitFor(() => expect(result.current.typeCounts).toMatchObject({ skill: 2, mcp: 1, plugin: 0 }));
 
-	const view = render(<AbilitiesPageView model={result.current} />);
 	await user.click(screen.getByRole("button", { name: "Filter" }));
 	expect(screen.getByRole("menuitemcheckbox", { name: /Plugin/ }).hasAttribute("data-disabled")).toBe(true);
 	await user.click(screen.getByRole("menuitemcheckbox", { name: /MCP/ }));
@@ -436,15 +450,13 @@ it("filters the list by type and source through the filter menu and clears it fr
 	// 勾选后菜单不收起，可以接着选来源。
 	view.rerender(<AbilitiesPageView model={result.current} />);
 	expect(screen.getByRole("menuitemcheckbox", { name: /MCP/ }).getAttribute("aria-checked")).toBe("true");
-	await user.click(screen.getByRole("menuitemcheckbox", { name: /General/ }));
-	view.rerender(<AbilitiesPageView model={result.current} />);
 	await user.click(screen.getByRole("menuitemradio", { name: "Marketplace" }));
-	expect(result.current.filter).toEqual({ types: ["mcp"], categories: ["General"], provenance: "market" });
+	expect(result.current.filter).toEqual({ types: ["mcp"], provenance: "market" });
 	await user.keyboard("{Escape}");
 
 	act(() => result.current.setFilter({ types: ["mcp"], provenance: "market" }));
 	act(() => result.current.setScope("mine"));
-	expect(result.current.filter).toEqual({ types: ["mcp"], categories: [], provenance: "all" });
+	expect(result.current.filter).toEqual({ types: ["mcp"], provenance: "all" });
 
 	act(() => result.current.setScope("discover"));
 	act(() => result.current.setSearchQuery("Skill"));
@@ -504,7 +516,6 @@ it("lists the built-in video generation plugin on the abilities page", async () 
 	});
 	initI18n();
 
-	const { result } = renderHook(() => useAbilitiesModel());
 	await waitFor(() => expect(result.current.loading).toBe(false));
 
 	const item = result.current.items.find((candidate) => candidate.slug === "video-gen");
