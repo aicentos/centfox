@@ -29,8 +29,8 @@ export function ProjectGroupView<T extends { key: string }>({
 	};
 
 	return (
-		<div className="project-group-contain mb-1">
-			<ProjectRowView {...projectRow} onInteract={handleProjectInteract} rowRef={projectRowRef} />
+		<div className="project-group-contain mb-px">
+			<ProjectRowView {...projectRow} loading={sessions.loading} onInteract={handleProjectInteract} rowRef={projectRowRef} />
 			<ProjectSessionsView {...sessions} empty={emptySessions} />
 		</div>
 	);

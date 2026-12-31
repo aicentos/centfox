@@ -18,7 +18,7 @@ import {
 } from "../../../../services/session-history-prefetch";
 
 /** 两行布局的行高，只用作虚拟列表的初始估计，实际高度由列表自己测。 */
-const STATUS_ROW_HEIGHT = 50;
+const STATUS_ROW_HEIGHT = 46;
 
 /**
  * 每行一个 memo 组件，per-row 回调在这里用 useCallback 固定住。
