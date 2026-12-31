@@ -1,5 +1,5 @@
 import { cn } from "@centfox-org/ui/utils";
-import { INPUT_FILL_CLASS } from "@centfox-org/ui";
+import { SELECT_TRIGGER_CLASS } from "@centfox-org/ui";
 import { MotionSelect, settingRowDividerClass } from "@centfox-org/theme-ui/settings";
 import type { ReactNode } from "react";
 
