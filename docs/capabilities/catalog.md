@@ -22,6 +22,7 @@
 | `cap.foundation.centfox.desktop-control.act` | foundation | command | 1 |
 | `cap.foundation.centfox.desktop-control.launch-app` | foundation | command | 1 |
 | `cap.foundation.centfox.desktop-control.permission-status` | foundation | query | 1 |
+| `cap.foundation.centfox.desktop-control.overlay` | foundation | command | 1 |
 | `cap.foundation.centfox.desktop-control.permission-request` | foundation | command | 1 |
 | `cap.foundation.centfox.fs.read-directory` | foundation | query | 1 |
 | `cap.foundation.centfox.fs.read-file` | foundation | query | 1 |
