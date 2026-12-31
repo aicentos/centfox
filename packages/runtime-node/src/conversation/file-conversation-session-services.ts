@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, type Hash, randomUUID } from "node:crypto";
 import { closeSync, type Dirent, openSync, readSync, statSync } from "node:fs";
 import { type FileHandle, open, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -93,6 +93,8 @@ interface CachedSessionHistory {
 		readonly appliedRecords: number;
 		/** 上一次增量投影；文件变长时复用未变条目对象（调用方按引用找变化）。 */
 		readonly historyProjection: ConversationHistoryProjection;
+		readonly prefixDigest: string;
+		readonly prefixHash: Hash;
 	};
 }
 
@@ -104,6 +106,8 @@ interface ProjectedSessionFile {
 	readonly accumulator: ConversationFileParseAccumulator;
 	readonly appliedRecords: number;
 	readonly historyProjection: ConversationHistoryProjection;
+	readonly prefixDigest: string;
+	readonly prefixHash: Hash;
 }
 /** 列表摘要所需的最小投影视图：会话身份、文档（标题与父子关系）与历史（首尾消息）。 */
 interface CachedProjectionView {
@@ -180,6 +184,7 @@ function extendCachedHistory(
 	const projection = cached.projection;
 	// 没有文档投影（解析 worker 缓存的历史）时无法接着增量。
 	if (!projection) return undefined;
+	if (!prefixMatchesSync(path, Number(cached.size), projection.prefixDigest)) return undefined;
 	const appendedBytes = Number(stats.size - cached.size);
 	const buffer = Buffer.alloc(appendedBytes);
 	let bytesRead: number;
@@ -212,6 +217,9 @@ function extendCachedHistory(
 	const added = accumulator.records.slice(projection.appliedRecords);
 	const document = applyConversationRecords(projection.sessionId, projection.document, added);
 	const historyProjection = projectConversationHistory(document, projection.historyProjection);
+	const prefixHash = projection.prefixHash.copy();
+	prefixHash.update(complete);
+	const prefixDigest = prefixHash.copy().digest("hex");
 	const extended: CachedSessionHistory = {
 		history: historyProjection.history,
 		// 只并入了一部分新增字节时，让下次的身份比较必然不等，从新的偏移继续读。
@@ -224,10 +232,36 @@ function extendCachedHistory(
 			accumulator,
 			appliedRecords: accumulator.records.length,
 			historyProjection,
+			prefixDigest,
+			prefixHash,
 		},
 	};
 	writeCachedHistory(path, extended);
 	return extended;
+}
+
+const PREFIX_HASH_CHUNK_BYTES = 1024 * 1024;
+
+function prefixMatchesSync(path: string, length: number, expectedDigest: string): boolean {
+	if (!Number.isSafeInteger(length) || length < 0) return false;
+	let descriptor: number | undefined;
+	try {
+		descriptor = openSync(path, "r");
+		const hash = createHash("sha256");
+		const buffer = Buffer.allocUnsafe(Math.min(PREFIX_HASH_CHUNK_BYTES, Math.max(1, length)));
+		let position = 0;
+		while (position < length) {
+			const bytesRead = readSync(descriptor, buffer, 0, Math.min(buffer.length, length - position), position);
+			if (bytesRead <= 0) return false;
+			hash.update(buffer.subarray(0, bytesRead));
+			position += bytesRead;
+		}
+		return hash.digest("hex") === expectedDigest;
+	} catch {
+		return false;
+	} finally {
+		if (descriptor !== undefined) closeSync(descriptor);
+	}
 }
 
 interface HistoryCacheLimits {
@@ -285,6 +319,8 @@ function cacheProjectedFile(
 				accumulator: projected.accumulator,
 				appliedRecords: projected.appliedRecords,
 				historyProjection: projected.historyProjection,
+				prefixDigest: projected.prefixDigest,
+				prefixHash: projected.prefixHash,
 			},
 		},
 		limits,
@@ -748,6 +784,8 @@ function projectFile(sessionPath: string, text: string): ProjectedSessionFile {
 	const file = conversationFileFromAccumulator(accumulator, header.sessionId);
 	const document = documentFromFile(header.sessionId, file);
 	const historyProjection = projectConversationHistory(document);
+	const prefixHash = createHash("sha256").update(text, "utf8");
+	const prefixDigest = prefixHash.copy().digest("hex");
 	return {
 		history: historyProjection.history,
 		sessionId: header.sessionId,
@@ -755,6 +793,8 @@ function projectFile(sessionPath: string, text: string): ProjectedSessionFile {
 		accumulator,
 		appliedRecords: accumulator.records.length,
 		historyProjection,
+		prefixDigest,
+		prefixHash,
 	};
 }
 
