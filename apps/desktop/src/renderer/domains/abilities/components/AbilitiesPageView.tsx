@@ -9,11 +9,99 @@ import { CapabilitiesTour } from "@shared/tour";
 import { prefillGitHubBuildChat } from "../lib/github-build-request";
 import { useAtomValue } from "jotai";
 import { resolveCategoryLabel } from "../lib/ability-presentation";
-import { prefillGitHubBuildChat } from "../lib/github-build-request";
 import {
 	ABILITY_CATEGORY_CONNECTORS,
 	ABILITY_CATEGORY_OTHER,
 	ABILITY_CATEGORY_CENTFOX_BUILTIN,
+	ABILITY_GROUP_COMMUNITY,
+	ABILITY_GROUP_PERSONAL_SKILLS,
+	ABILITY_GROUP_PERSONAL_TOOLS,
+	ABILITY_GROUP_SWARM_SKILLS,
+	ABILITY_GROUP_UNIVERSAL_SKILLS,
+	EMPTY_ABILITY_FILTER,
+	type AbilitiesModel,
+	type AbilityGroup,
+	type AbilityItem,
+	type AbilityScope,
+} from "../types";
+import { AbilitiesBanner } from "./AbilitiesBanner";
+import { AbilityCard } from "./AbilityCard";
+import { AbilityFilterMenu, countActiveAbilityFilters } from "./AbilityFilterMenu";
+import { AbilityMcpDialogs } from "./AbilityMcpDialogs";
+import { AbilityUpdatesStage } from "./AbilityUpdatesStage";
+import { AddAbilityMenu } from "./AddAbilityMenu";
+import { GitHubInstallStage } from "./GitHubInstallStage";
+import { MarketplaceSourcesDialog } from "./MarketplaceSourcesDialog";
+import { SwarmSkillCard } from "./swarm/SwarmSkillCard";
+import { SwarmSkillStage, type SwarmSkillStageTarget } from "./swarm/SwarmSkillStage";
+
+const easeOut = [0.22, 1, 0.36, 1] as const;
+
+/** 能力页不带项目目录列举技能，通用技能只会来自这一处。 */
+const UNIVERSAL_SKILLS_DIRECTORY = "~/.agents/skills";
+
+/** 蜂巢技能组折叠时露出的行数。 */
+const SWARM_GROUP_ROWS = 2;
+/** 卡片网格的两列断点，与下面网格的 `min-[800px]:grid-cols-2` 一致。 */
+const ABILITY_GRID_TWO_COLUMNS = "(min-width: 800px)";
+
+function useAbilityGridColumns(): number {
+	const [twoColumns, setTwoColumns] = useState(() => window.matchMedia?.(ABILITY_GRID_TWO_COLUMNS).matches ?? false);
+	useEffect(() => {
+		const query = window.matchMedia?.(ABILITY_GRID_TWO_COLUMNS);
+		if (!query) return;
+		const update = (): void => setTwoColumns(query.matches);
+		update();
+		query.addEventListener("change", update);
+		return () => query.removeEventListener("change", update);
+	}, []);
+	return twoColumns ? 2 : 1;
+}
+
+function isUserSwarmSkill(item: AbilityItem): boolean {
+	return item.type === "skill" && item.swarm !== undefined && !item.isBuiltin;
+}
+
+export function AbilitiesPageView({ model }: { model: AbilitiesModel }): JSX.Element {
+	const { t, i18n } = useTranslation("abilities");
+	// 卡片 memo 只看 item；model 每次渲染都是新对象，这里给卡片一个稳定代理，调用时转给最新 model。
+	const modelRef = useRef(model);
+	modelRef.current = model;
+	const cardModel = useMemo(
+		() => new Proxy({} as AbilitiesModel, { get: (_target, key) => modelRef.current[key as keyof AbilitiesModel] }),
+		[],
+	);
+	const skillFileInputRef = useRef<HTMLInputElement>(null);
+	const pluginFileInputRef = useRef<HTMLInputElement>(null);
+	const [sourcesDialogOpen, setSourcesDialogOpen] = useState(false);
+	const [gitHubStageOpen, setGitHubStageOpen] = useState(false);
+	const conversationCwd = useAtomValue(defaultConversationCwdAtom);
+	const [swarmStage, setSwarmStage] = useState<SwarmSkillStageTarget | null>(null);
+	const [swarmExpanded, setSwarmExpanded] = useState(false);
+	// 蜂巢技能组只露两行，其余折叠；列数跟着卡片网格的断点走。
+	const swarmVisibleCount = SWARM_GROUP_ROWS * useAbilityGridColumns();
+	const navigate = useNavigate();
+	const createSwarmSkill = (): void =>
+		setSwarmStage({
+			kind: "create",
+			// 新技能默认换一只颜色，和已有的工蜂区分开。
+			draft: { name: "", description: "", color: model.allItems.filter(isUserSwarmSkill).length % 16, body: "" },
+		});
+	const isPublic = model.scope === "discover" || (model.scope as string) === "public";
+	const filtered = countActiveAbilityFilters(model.filter) > 0;
+	// 「公开」只剩一组时（搜索命中很少）标题不提供任何区分，直接列卡片；「个人」的标题说明来路，始终显示。
+	// 蜂巢技能组即使是唯一一组也要标题：它是一个独立栏目，不是搜索命中的一堆卡片。
+	const showGroupHeadings =
+		!isPublic || model.groups.length > 1 || model.groups[0]?.category === ABILITY_GROUP_SWARM_SKILLS;
+	const groupLabel = (group: AbilityGroup): string => {
+		// 客户端合成的分组没有译名块，展示名走 i18n；其余分类用目录自带的译名。
+		switch (group.category) {
+			case ABILITY_CATEGORY_CONNECTORS:
+				return t("group.connectors");
+			case ABILITY_CATEGORY_OTHER:
+				return t("group.other");
+			case ABILITY_CATEGORY_CENTFOX_BUILTIN:
+				return t("group.centfoxBuiltin");
 			case ABILITY_GROUP_PERSONAL_SKILLS:
 				return t("group.personalSkills");
 			case ABILITY_GROUP_PERSONAL_TOOLS:
@@ -28,31 +116,6 @@ import {
 				return resolveCategoryLabel(group.category, group.categoryI18n, i18n.language);
 		}
 	};
-	// 卡片是长列表的行组件：只有把回调引用固定下来，`memo` 才能在搜索/操作状态下跳过没变的行。
-	const cardActions = useMemo<AbilityCardActions>(
-		() => ({
-			install: model.install,
-			uninstall: model.uninstall,
-			toggle: model.toggle,
-			reloadPlugin: model.reloadPlugin,
-			setup: model.setup,
-			configure: model.configure,
-			edit: model.edit,
-			revokeAuthorization: model.revokeAuthorization,
-			sharePlugin: model.sharePlugin,
-		}),
-		[
-			model.install,
-			model.uninstall,
-			model.toggle,
-			model.reloadPlugin,
-			model.setup,
-			model.configure,
-			model.edit,
-			model.revokeAuthorization,
-			model.sharePlugin,
-		],
-	);
 
 	return (
 		<div className="relative flex h-full w-full flex-1 flex-col overflow-hidden">
@@ -321,14 +384,6 @@ import {
 						prefillGitHubBuildChat(conversationCwd, request);
 						void navigate({ to: "/new-session/$cwd", params: { cwd: encodeURIComponent(conversationCwd) } });
 					}}
-				/>
-			) : null}
-			{swarmStage && (
-				<SwarmSkillStage
-					target={swarmStage}
-					onCopy={(draft) => setSwarmStage({ kind: "create", draft })}
-					onChanged={model.refresh}
-					onClose={() => setSwarmStage(null)}
 				/>
 			) : null}
 			{sourcesDialogOpen && (

@@ -10,6 +10,7 @@ import {
 	invalidateGitTabProbe,
 	onRefreshSignal,
 	publishGitTabProbe,
+} from "./git/runtime";
 import { registerTurnLedger } from "./git/turnLedger";
 import { handleConversationEvent, handleSessionRunning, hydrateTurnReviews } from "./git/turnReview";
 import { CHANGES_TAB_ID, probeGitTab } from "./git/tab-visibility";

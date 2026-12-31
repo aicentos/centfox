@@ -1,6 +1,12 @@
 import type { ActivityTabKey } from "@shared/lib/project-profile";
 import { atom, type Getter, type Setter } from "jotai";
-import { standaloneActivityViewAtom } from "./standalone-activity-atoms";
+import {
+	addStandaloneTab,
+	standaloneActivityHostAtom,
+	standaloneActivityViewAtom,
+	standaloneModeAtom,
+	updateStandaloneActivityAtom,
+} from "./standalone-activity-atoms";
 
 export const activityPanelOpenAtom = atom<boolean>(false);
 export const activityPanelResizingAtom = atom<boolean>(false);

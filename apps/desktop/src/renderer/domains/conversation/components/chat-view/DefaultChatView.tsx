@@ -113,6 +113,51 @@ export function DefaultChatView({
 	const { background } = useChatBackground();
 	const covered = useAtomValue(standaloneActivityActiveAtom) !== null;
 	const docked = useAtomValue(chatDockModeAtom) !== null;
+	const Backdrop = background.kind === "builtin" ? CHAT_BACKGROUND_COMPONENTS[background.id] : null;
+
+	return (
+		<PerfSendProfiler id="ChatView(total)">
+			<div className={cn("relative flex h-full min-w-0 flex-1 flex-col bg-background", rootClassName)}>
+				{exportState ? (
+					messages ? (
+						<ChatExportHost
+							messages={messages}
+							title={exportState.title}
+							participants={exportState.participants}
+							onFinished={exportState.onFinished}
+						/>
+					) : (
+						<StoreChatExportHost
+							title={exportState.title}
+							participants={exportState.participants}
+							onFinished={exportState.onFinished}
+						/>
+					)
+				) : null}
+				{/* 墙纸在最底层，内容整行 `relative` 盖在它上面——纹路只是背景，不参与命中与布局。 */}
+				{Backdrop ? <Backdrop /> : null}
+				{background.kind === "plugin" ? <PluginBackgroundLayer background={background.item} fade="chat" /> : null}
+				{/*
+				 * 沉浸式顶栏（main[data-header-overlay]）浮在整个内容区上：整行先让出顶栏高度，
+				 * 活动面板才不会被顶栏压住；消息列再用负 margin 抵回去，让消息流的渐隐能铺到顶栏下面。
+				 */}
+				<div className="relative flex min-h-0 flex-1 gap-2 overflow-visible [[data-header-overlay=true]_&]:pt-11">
+					{/*
+					 * 用 clip + clip-margin 代替 overflow-hidden：活动面板收起时底部面板要铺到
+					 * 窗口边缘，右边得越过这一行的 gap-2 再加 AppFrame 的 p-2（共 16px），
+					 * 而消息流本身仍然需要被裁住。
+					 */}
+					{/*
+					 * 独立模式切到别的标签时，会话只是看不见：保持尺寸与挂载，流式输出、滚动位置和草稿都不受影响。
+					 * 标签要了对话（docked）时，这一列浮到标签内容（z-10）上面、自己不接鼠标，只有 ChatDock
+					 * 露出的输入框和消息卡片接。
+					 */}
+					<div
+						data-chat-column=""
+						inert={covered && !docked}
+						className={cn(
+							"relative isolate flex min-h-0 min-w-0 flex-1 flex-col overflow-clip [overflow-clip-margin:16px] [[data-header-overlay=true]_&]:-mt-11",
+							covered && (docked ? "pointer-events-none z-20" : "invisible"),
 						)}
 					>
 						{/*

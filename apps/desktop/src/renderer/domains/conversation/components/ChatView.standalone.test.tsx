@@ -1,5 +1,29 @@
 // @vitest-environment jsdom
 
+import {
+	activityPanelOpenAtom,
+	pageHeaderLeftSlotAtom,
+	pageHeaderRightSlotAtom,
+	pageHeaderTitleHiddenAtom,
+} from "@shared/store/atoms";
+import {
+	standaloneActivityActiveAtom,
+	standaloneActivityByScopeAtom,
+	standaloneActivityHostAtom,
+	standaloneModeAtom,
+} from "@shared/store/standalone-activity-atoms";
+import { act, cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createStore, Provider, useAtomValue } from "jotai";
+import { type ReactNode, useMemo, useState } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("react-i18next", () => {
+	const t = (key: string) => key;
+	return { useTranslation: () => ({ t }) };
+});
+vi.mock("../hooks/useChatViewModel", () => {
+	const result = {
 		actions: { finishExport: vi.fn(), openExport: vi.fn(), togglePanel: vi.fn() },
 		model: {
 			cwd: "/work",
@@ -58,12 +82,6 @@ vi.mock("./chat-view/DefaultChatView", () => ({
 }));
 vi.mock("../session-conversation/SessionConversation", () => ({ SessionConversation: () => null }));
 vi.mock("./input-bar/DefaultInputBarConnector", () => ({ DefaultInputBarConnector: () => null }));
-vi.mock("@shared/app-shell/page-header", () => ({ usePageHeaderImmersive: () => undefined }));
-vi.mock("@shared/workspace/active-session-runtime", () => ({ useActiveSessionRuntimeIds: () => [] }));
-vi.mock("../hooks/useBoundAgentParticipants", () => ({ useBoundAgentParticipants: () => [] }));
-vi.mock("@domains/message/hooks/useNotificationHeaderAction", () => ({
-	useNotificationHeaderAction: () => undefined,
-}));
 
 import { ChatView } from "./ChatView";
 
@@ -102,11 +120,10 @@ const pressed = (name: string) => screen.getByRole("button", { name }).getAttrib
 describe("ChatView header in standalone mode", () => {
 	it("moves the project crumb into the chat tab and restores the plain title in the split layout", () => {
 		const { store } = setup();
-		const sessionTab = screen.getByRole("tab", { name: "standalone.session" });
-		expect(sessionTab.title).toBe("My session");
-		// 会话标签里的面包屑用 inTab，不再可点击跳去项目页。
-		expect(sessionTab.parentElement?.textContent).toContain("crumb in tab");
-		expect(screen.getAllByRole("tab")).toHaveLength(2);
+		const tab = screen.getByRole("tab", { name: "standalone.session" });
+		expect(tab.title).toBe("My session");
+		expect(tab.parentElement?.textContent).toBe("crumb in tabstandalone.session");
+		expect(screen.queryByText("crumb")).toBeNull();
 		expect(store.get(pageHeaderTitleHiddenAtom)).toBe(true);
 
 		act(() => store.set(standaloneActivityByScopeAtom, new Map()));

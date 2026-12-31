@@ -7,7 +7,6 @@
  */
 import { render, screen } from "@testing-library/react";
 import { createStore, Provider } from "jotai";
-import { standaloneActivityByScopeAtom, standaloneActivityHostAtom } from "@shared/store/standalone-activity-atoms";
 import { createElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NewSessionContextBlockModel } from "./useNewSessionContextBlock";
@@ -26,12 +25,16 @@ vi.mock("@centfox-org/theme-ui/chat/NewSessionPageLayoutView", () => ({
 		inputBar?: ReactNode;
 		dropZone?: (children: ReactNode) => ReactNode;
 	}) => (
-		<div>
+		<>
 			<div data-testid="background-slot">{background}</div>
-			{hero}
-			{inputBar}
-			{dropZone?.(<div data-testid="layout-children" />)}
-		</div>
+			{dropZone?.(
+				<>
+					{hero}
+					{inputBar}
+					<div data-testid="layout-children" />
+				</>,
+			)}
+		</>
 	),
 }));
 
@@ -119,8 +122,13 @@ const TEXTURE_KEY = "centfox-new-session-texture";
 const CHAT_BACKGROUND_KEY = "centfox-chat-background";
 
 /** atom 的初值在模块加载时就读走了 localStorage，所以每次都要先写值再重新 import。 */
-async function renderPage(worktree?: NewSessionWorktreeModel, store = createStore()) {
+async function renderPage(
+	worktree?: NewSessionWorktreeModel,
+	store = createStore(),
+	setup?: (atoms: typeof import("@shared/store/standalone-activity-atoms")) => void,
+) {
 	vi.resetModules();
+	if (setup) setup(await import("@shared/store/standalone-activity-atoms"));
 	const { NewSessionPageView } = await import("./NewSessionPageView");
 	return render(
 		<Provider store={store}>
@@ -239,12 +247,13 @@ describe("NewSessionPageView 分支选择器位置", () => {
 });
 
 describe("NewSessionPageView 独立模式", () => {
-	it("切到别的标签时本页只是藏起来，输入框仍挂载", () => {
+	it("切到别的标签时本页只是藏起来，输入框仍挂载", async () => {
 		const store = createStore();
 		const scope = "new:/repo";
-		store.set(standaloneActivityHostAtom, { scope, workspaceId: "/repo", tabs: [{ key: "file", label: "File" }], offBar: [] });
-		store.set(standaloneActivityByScopeAtom, new Map([[scope, { enabled: true, keys: ["file" as const], active: "file" as const }]]));
-		renderPage(gitWorktree, store);
+		await renderPage(gitWorktree, store, ({ standaloneActivityHostAtom, standaloneActivityByScopeAtom }) => {
+			store.set(standaloneActivityHostAtom, { scope, workspaceId: "/repo", tabs: [{ key: "file", label: "File" }], offBar: [] });
+			store.set(standaloneActivityByScopeAtom, new Map([[scope, { enabled: true, keys: ["file" as const], active: "file" as const }]]));
+		});
 
 		const column = screen.getByTestId("input-bar").closest("[data-new-session-column]");
 		expect(column?.classList.contains("invisible")).toBe(true);

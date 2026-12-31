@@ -62,7 +62,6 @@ export function CollapsePanel({
 	hidden = false,
 	instantClose = false,
 	contentClassName,
-	instantClose = false,
 }: CollapsePanelProps): JSX.Element | null {
 	const motion = useStreamingMotion();
 	// 首帧就是 open（导出态、forceExpanded）时直接落到展开态，不播入场动画，

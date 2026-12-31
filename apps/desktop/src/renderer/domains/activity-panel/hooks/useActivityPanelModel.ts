@@ -119,13 +119,13 @@ export function useActivityPanelModel({
 	);
 	const availablePluginTabs = useMemo(
 		() =>
-			resolved.availablePlugins.map((item) => ({
+			resolved.available.map((item) => ({
 				key: item.id,
 				label: item.label,
 				icon: item.icon,
 				subtitle: item.pluginName,
 			})),
-		[resolved.availablePlugins],
+		[resolved.available],
 	);
 
 	const standalone = useStandaloneActivityTabs({
@@ -336,7 +336,7 @@ export function useActivityPanelModel({
 				})),
 				candidates: resolved.candidates.map((tab) => tab.id),
 				onBar: resolved.onBar.map((tab) => tab.id),
-				availablePlugins: resolved.availablePlugins.map((tab) => tab.id),
+				availablePlugins: resolved.available.map((tab) => tab.id),
 				docked: dockedTabItems.map((tab) => tab.key),
 			})}`,
 		);
@@ -349,7 +349,7 @@ export function useActivityPanelModel({
 		hiddenKeys,
 		isOpen,
 		metaById,
-		resolved.availablePlugins,
+		resolved.available,
 		resolved.candidates,
 		resolved.onBar,
 		tabByProject,

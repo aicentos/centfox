@@ -301,10 +301,11 @@ export function insertTextAtTrigger(text: string, store: JotaiStore = getDefault
  * `$getSelection()` 始终是 RangeSelection：没有选区时回退到草稿末尾，有上一次语音片段时
  * 无论当前光标在哪里都先恢复并替换该片段，避免文本被静默丢弃或重复追加。
  */
-export function replaceSpeechText(text: string): void {
+export function replaceSpeechText(text: string, store: JotaiStore = getDefaultStore()): void {
 	if (!text) return;
-	current?.update(() => {
-		const previous = speechRange;
+	const slot = slots.get(store);
+	slot?.editor.update(() => {
+		const previous = slot.speechRange;
 		const previousNode = previous ? $getNodeByKey(previous.key) : null;
 		const canReplacePrevious =
 			previous !== null &&
@@ -317,7 +318,7 @@ export function replaceSpeechText(text: string): void {
 			range.setTextNodeRange(previousNode, previous.start, previousNode, previous.end);
 			$setSelection(range);
 		} else {
-			speechRange = null;
+			slot.speechRange = null;
 			if (!$isRangeSelection($getSelection())) {
 				const root = $getRoot();
 				if (root.getFirstChild() === null) root.append($createParagraphNode());

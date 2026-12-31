@@ -42,6 +42,7 @@ const PREF_KEYS = {
 	sttEngine: "centfox.farsight.stt-engine",
 	ttsOn: "centfox.farsight.tts",
 	screenControl: "centfox.farsight.screen-control",
+	controlTarget: "centfox.farsight.control-target",
 	duplex: "centfox.farsight.duplex",
 	collapsed: "centfox.farsight.collapsed",
 	hidden: "centfox.farsight.hidden",
@@ -107,6 +108,37 @@ interface PermissionState {
 const MODELS = FARSIGHT_MODELS;
 
 const MODEL_STATE_KEY = "centfox.farsight.model-downloads";
+const MODEL_ITEM_KEY = "centfox.farsight.model-download-items";
+
+function readDownloadIds(): Record<string, string[]> {
+	try {
+		const raw = window.localStorage.getItem(MODEL_ITEM_KEY);
+		if (!raw) return {};
+		const parsed = JSON.parse(raw) as Record<string, string | string[]>;
+		const result: Record<string, string[]> = {};
+		for (const [key, value] of Object.entries(parsed)) {
+			result[key] = Array.isArray(value) ? value : [value];
+		}
+		return result;
+	} catch {
+		return {};
+	}
+}
+
+function writeDownloadIds(ids: Record<string, string[]>): void {
+	try {
+		window.localStorage.setItem(MODEL_ITEM_KEY, JSON.stringify(ids));
+	} catch {
+		// ignore
+	}
+}
+
+function sameRecord<T>(left: Record<string, T>, right: Record<string, T>): boolean {
+	const leftKeys = Object.keys(left);
+	const rightKeys = Object.keys(right);
+	if (leftKeys.length !== rightKeys.length) return false;
+	return leftKeys.every((key) => JSON.stringify(left[key]) === JSON.stringify(right[key]));
+}
 
 function readModelStates(): Record<string, string> {
 	try {
@@ -127,6 +159,23 @@ function writeModelStates(states: Record<string, string>): void {
 
 export function FarsightSettings(): JSX.Element {
 	const { t } = useTranslation("settings");
+	const navigate = useNavigate();
+	// 模型角色、档位与下载状态是动态拼接的键，运行时在 settings 命名空间内查找。
+	const tx = t as unknown as (key: string) => string;
+	useSettingsPageHeader({ title: t("tabFarsight"), description: t("farsight.description") });
+	const [prefs, setPrefs] = useState<FarsightPrefs>(readPrefs);
+	const [permissions, setPermissions] = useState<PermissionState>({
+		microphone: "unknown",
+		accessibility: "unknown",
+		screenRecording: "unknown",
+	});
+	const [speechStatus, setSpeechStatus] = useState<SpeechInputStatus | null>(null);
+	const [modelStates, setModelStates] = useState<Record<string, string>>(readModelStates);
+	const [downloadIds, setDownloadIds] = useState<Record<string, string[]>>(readDownloadIds);
+	const [progress, setProgress] = useState<Record<string, { received: number; total: number }>>({});
+	const [speeds, setSpeeds] = useState<Record<string, number>>({});
+	const speedSamplesRef = useRef<Record<string, DownloadSpeedSample>>({});
+	const [health, setHealth] = useState<Record<string, boolean>>({});
 	const [ollamaModels, setOllamaModels] = useState<string[]>([]);
 	const [mirrorMode, setMirrorMode] = useState<FarsightMirrorMode>(readFarsightMirrorMode);
 	const [busyModel, setBusyModel] = useState<string | null>(null);
@@ -239,6 +288,165 @@ export function FarsightSettings(): JSX.Element {
 			if (document.visibilityState === "visible") refresh();
 		};
 		window.addEventListener("focus", onFocus);
+		document.addEventListener("visibilitychange", onVisibility);
+		const permissionTimer = window.setInterval(() => {
+			if (document.visibilityState === "visible") refresh();
+		}, 1500);
+		const onPrefs = (event: Event): void => {
+			const detail = (event as CustomEvent<FarsightPrefs>).detail;
+			setPrefs(detail ?? readPrefs());
+		};
+		window.addEventListener(PREFS_EVENT, onPrefs);
+		return () => {
+			window.clearInterval(permissionTimer);
+			window.removeEventListener("focus", onFocus);
+			document.removeEventListener("visibilitychange", onVisibility);
+			window.removeEventListener(PREFS_EVENT, onPrefs);
+		};
+	}, [refreshPermissions]);
+
+	const update = (patch: Partial<FarsightPrefs>): void => {
+		writePrefs(patch);
+		setPrefs(readPrefs());
+	};
+
+	const setModelState = (modelId: string, status: string): void => {
+		setModelStates((prev) => {
+			if (prev[modelId] === status) return prev;
+			const next = { ...prev, [modelId]: status };
+			writeModelStates(next);
+			return next;
+		});
+	};
+
+	const downloadsFor = (modelId: string): string[] => downloadIds[modelId] ?? [];
+
+	const forEachDownload = async (modelId: string, action: (id: string) => Promise<void>): Promise<void> => {
+		for (const id of downloadsFor(modelId)) {
+			try {
+				await action(id);
+			} catch {
+				// 单个下载记录操作失败不影响其余文件；下一拍对账会修正状态。
+			}
+		}
+	};
+
+	const reconcileFromHost = useCallback(async () => {
+		try {
+			const items = await window.centfox.downloads.list();
+			const reconciled = reconcileFarsightDownloads(MODELS, readModelStates(), readDownloadIds(), items);
+			setModelStates((prev) => {
+				if (sameRecord(prev, reconciled.states)) return prev;
+				writeModelStates(reconciled.states);
+				return reconciled.states;
+			});
+			setDownloadIds((prev) => {
+				if (sameRecord(prev, reconciled.ids)) return prev;
+				writeDownloadIds(reconciled.ids);
+				return reconciled.ids;
+			});
+			setProgress((prev) => (sameRecord(prev, reconciled.progress) ? prev : reconciled.progress));
+			const now = Date.now();
+			const nextSpeeds: Record<string, number> = {};
+			for (const [modelId, modelProgress] of Object.entries(reconciled.progress)) {
+				const bps = computeDownloadSpeed(speedSamplesRef.current[modelId], modelProgress.received, now);
+				if (bps > 0) nextSpeeds[modelId] = bps;
+				speedSamplesRef.current[modelId] = { at: now, bytes: modelProgress.received };
+			}
+			setSpeeds((prev) => (sameRecord(prev, nextSpeeds) ? prev : nextSpeeds));
+		} catch {
+			// 下载管理器暂时不可用时忽略，下一拍再试。
+		}
+	}, []);
+
+	// 始终以宿主下载管理器的真实条目对账，清理被删除的记录并恢复丢失的 ID。
+	useEffect(() => {
+		void reconcileFromHost();
+		const timer = window.setInterval(() => void reconcileFromHost(), 1500);
+		const onFocus = (): void => void reconcileFromHost();
+		window.addEventListener("focus", onFocus);
+		return () => {
+			window.clearInterval(timer);
+			window.removeEventListener("focus", onFocus);
+		};
+	}, [reconcileFromHost]);
+
+	const downloadModel = async (model: (typeof MODELS)[number]): Promise<void> => {
+		if (model.bundled || busyModel) return;
+		setBusyModel(model.id);
+		try {
+			// 清理旧记录但保留 .part 断点文件，下一次 start 会从断点继续。
+			await forEachDownload(model.id, (id) => window.centfox.downloads.remove(id, false));
+			const mirror = await resolveMirror(mirrorMode);
+			const files = await resolveModelFiles(model, mirror);
+			const baseDir = await window.centfox.downloads.getDefaultDir();
+			const saveDir = modelDownloadDir(baseDir, model.id);
+			const ids: string[] = [];
+			try {
+				for (const file of files) {
+					const item = await window.centfox.downloads.start({
+						url: file.url,
+						filename: file.filename,
+						relativePath: file.path,
+						overwrite: true,
+						saveDir,
+					});
+					ids.push(item.id);
+				}
+			} catch (error) {
+				for (const id of ids) await window.centfox.downloads.cancel(id).catch(() => undefined);
+				throw error;
+			}
+			setDownloadIds((prev) => {
+				const next = { ...prev, [model.id]: ids };
+				writeDownloadIds(next);
+				return next;
+			});
+			setModelState(model.id, "downloading");
+			void reconcileFromHost();
+		} catch {
+			setModelState(model.id, "failed");
+		} finally {
+			setBusyModel(null);
+		}
+	};
+
+	const pauseModel = async (modelId: string): Promise<void> => {
+		await forEachDownload(modelId, (id) => window.centfox.downloads.pause(id));
+		setModelState(modelId, "paused");
+		void reconcileFromHost();
+	};
+
+	const resumeModel = async (modelId: string): Promise<void> => {
+		await forEachDownload(modelId, (id) => window.centfox.downloads.resume(id));
+		setModelState(modelId, "downloading");
+		void reconcileFromHost();
+	};
+
+	const cancelModel = async (modelId: string): Promise<void> => {
+		await forEachDownload(modelId, (id) => window.centfox.downloads.cancel(id));
+		setModelState(modelId, "canceled");
+		void reconcileFromHost();
+	};
+
+	const revealModel = (modelId: string): void => {
+		const first = downloadsFor(modelId)[0];
+		if (first) void window.centfox.downloads.showInFolder(first);
+	};
+
+	const removeModel = async (modelId: string): Promise<void> => {
+		await forEachDownload(modelId, (id) => window.centfox.downloads.remove(id, true));
+		setModelState(modelId, "idle");
+		setDownloadIds((prev) => {
+			const next = { ...prev };
+			delete next[modelId];
+			writeDownloadIds(next);
+			return next;
+		});
+	};
+
+	const permLabel = (status: PermissionState["accessibility"]): string =>
+		status === "granted" ? t("farsight.permission.granted") : t("farsight.permission.required");
 	const permissionTone = (status: PermissionState["accessibility"]): string =>
 		status === "granted" ? "text-emerald-400" : "text-amber-400";
 	const speechLabel = (): string => {
@@ -293,10 +501,27 @@ export function FarsightSettings(): JSX.Element {
 						)}
 					</div>
 				</SettingRow>
-import { Button, Switch } from "@centfox-org/ui";
-import { MotionSelect, SettingRow, SettingSection, SettingsPageShellView } from "@centfox-org/theme-ui/settings";
-import { useNavigate } from "@tanstack/react-router";
-import type { SpeechInputStatus } from "@preload/api";
+				<SettingRow
+					title={t("farsight.permission.speech")}
+					description={t("farsight.permission.speechHint")}
+				>
+					<span className={`text-[12px] ${speechTone()}`}>{speechLabel()}</span>
+				</SettingRow>
+				<SettingRow
+					title={t("farsight.permission.crossApp")}
+					description={t("farsight.permission.crossAppHint")}
+					border={false}
+				>
+					<Button
+						type="button"
+						variant="field"
+						size="sm"
+						onClick={() =>
+							void navigate({ to: "/settings/$tab", params: { tab: "permissions" }, search: {} })
+						}
+					>
+						{t("farsight.permission.openPermissions")}
+					</Button>
 				</SettingRow>
 			</SettingSection>
 

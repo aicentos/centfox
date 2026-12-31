@@ -82,19 +82,6 @@ export function ChatView(props: ChatViewProps): JSX.Element {
 	const setHeaderLeftActions = useSetAtom(pageHeaderLeftActionsAtom);
 	const setHeaderImmersive = useSetAtom(pageHeaderImmersiveAtom);
 	const setHeaderLeftSlot = useSetAtom(pageHeaderLeftSlotAtom);
-	const setHeaderTitleHidden = useSetAtom(pageHeaderTitleHiddenAtom);
-	const standaloneMode = useAtomValue(standaloneModeAtom);
-	const sessionCovered = useAtomValue(standaloneActivityActiveAtom) !== null;
-	const selectStandaloneTab = useSetAtom(selectStandaloneActivityTabAtom);
-	// 终端、底部面板在会话标签里：停在别的标签时先切回会话，按钮才有看得见的效果。
-	const openTerminal = useCallback(() => {
-		selectStandaloneTab(null);
-		terminal.open();
-	}, [selectStandaloneTab, terminal.open]);
-	const toggleBottomPanel = useCallback(() => {
-		selectStandaloneTab(null);
-		if (!sessionCovered || !bottomPanel.open) bottomPanel.toggle();
-	}, [bottomPanel, selectStandaloneTab, sessionCovered]);
 	const workspace = useMemo(
 		() =>
 			createActivityWorkspace(

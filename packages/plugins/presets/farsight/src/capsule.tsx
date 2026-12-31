@@ -1,5 +1,5 @@
 import { useTranslation } from "@centfox-org/plugin-sdk";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { JSX } from "react";
 import { clampCapsulePosition, parseCapsulePosition, type CapsulePoint } from "./capsule-position";
 import {
@@ -116,6 +116,271 @@ export function FarsightCapsule(): JSX.Element | null {
 	const consumedPartialRef = useRef("");
 	const incrementalChainRef = useRef<Promise<void>>(Promise.resolve());
 	const [duplexOn, setDuplexOn] = useState(false);
+	const [localRecording, setLocalRecording] = useState(false);
+	const [localBusy, setLocalBusy] = useState(false);
+	const [levels, setLevels] = useState<number[]>([]);
+
+	const pushServiceEvent = useCallback((text: string) => {
+		getFarsightRuntime()?.store.pushEvent({ type: "service", text });
+	}, []);
+
+	const currentCapsuleSize = useCallback((): { width: number; height: number } => {
+		const root = rootRef.current;
+		if (!root) return FALLBACK_CAPSULE_SIZE;
+		const rect = root.getBoundingClientRect();
+		return {
+			width: rect.width > 0 ? rect.width : FALLBACK_CAPSULE_SIZE.width,
+			height: rect.height > 0 ? rect.height : FALLBACK_CAPSULE_SIZE.height,
+		};
+	}, []);
+
+	const clampIntoViewport = useCallback(
+		(point: CapsulePoint): CapsulePoint => {
+			const size = currentCapsuleSize();
+			const viewport = {
+				width: window.innerWidth || document.documentElement.clientWidth || size.width,
+				height: window.innerHeight || document.documentElement.clientHeight || size.height,
+			};
+			return clampCapsulePosition(point, size, viewport);
+		},
+		[currentCapsuleSize],
+	);
+
+	// 恢复的旧坐标、窗口缩放或形态切换（圆球 ↔ 胶囊）后都重新夹进视口，避免消失到屏幕外。
+	useEffect(() => {
+		const normalise = (): void => {
+			const current = positionRef.current;
+			if (!current) return;
+			const clamped = clampIntoViewport(current);
+			if (clamped.x === current.x && clamped.y === current.y) return;
+			positionRef.current = clamped;
+			setPosition(clamped);
+			writePosition(clamped);
+		};
+		normalise();
+		window.addEventListener("resize", normalise);
+		return () => window.removeEventListener("resize", normalise);
+	}, [clampIntoViewport, prefs.collapsed, prefs.hidden, drawerOpen]);
+
+	const beginDrag = useCallback(
+		(event: React.PointerEvent): void => {
+			if (typeof event.button === "number" && event.button !== 0) return;
+			const target = event.target as HTMLElement | null;
+			if (target?.closest("[data-farsight-no-drag]")) return;
+			const root = rootRef.current;
+			if (!root) return;
+			const rect = root.getBoundingClientRect();
+			const startX = event.clientX;
+			const startY = event.clientY;
+			const origin: CapsulePoint = { x: rect.left, y: rect.top };
+			dragMovedRef.current = false;
+
+			const onMove = (moveEvent: PointerEvent): void => {
+				const dx = moveEvent.clientX - startX;
+				const dy = moveEvent.clientY - startY;
+				if (!dragMovedRef.current && Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
+				dragMovedRef.current = true;
+				const next = clampIntoViewport({ x: origin.x + dx, y: origin.y + dy });
+				positionRef.current = next;
+				setPosition(next);
+			};
+			const onUp = (): void => {
+				window.removeEventListener("pointermove", onMove);
+				window.removeEventListener("pointerup", onUp);
+				window.removeEventListener("pointercancel", onUp);
+				if (!dragMovedRef.current) return;
+				writePosition(positionRef.current);
+				window.setTimeout(() => {
+					dragMovedRef.current = false;
+				}, DRAG_CLICK_GUARD_MS);
+			};
+			window.addEventListener("pointermove", onMove);
+			window.addEventListener("pointerup", onUp);
+			window.addEventListener("pointercancel", onUp);
+		},
+		[clampIntoViewport],
+	);
+
+	const wasDragging = useCallback((): boolean => dragMovedRef.current, []);
+
+	const resetPosition = useCallback((): void => {
+		positionRef.current = null;
+		setPosition(null);
+		writePosition(null);
+	}, []);
+
+	const getDelegateQueue = useCallback((): DelegateQueue => {
+		if (!delegateQueueRef.current) {
+			delegateQueueRef.current = createDelegateQueue(async (text) => {
+				await getFarsightRuntime()?.companion.handleTranscript(text, "duplex");
+			});
+		}
+		return delegateQueueRef.current;
+	}, []);
+
+	const reportSpeechError = useCallback(
+		(error: unknown) => {
+			pushServiceEvent(t("capsule.speechUnavailable", { reason: speechErrorMessage(error) }));
+		},
+		[pushServiceEvent, t],
+	);
+
+	/** 结束本地整句录音：编码 WAV → SenseVoice/Whisper 转写；服务不可用时回退宿主流式识别。 */
+	const finishLocalCapture = useCallback(async () => {
+		const capture = localCaptureRef.current;
+		if (!capture) return;
+		localCaptureRef.current = null;
+		setLocalRecording(false);
+		setLevels([]);
+		const wav = await capture.stop().catch(() => null);
+		if (!wav) return;
+		setLocalBusy(true);
+		const result = await transcribeLocally(wav).catch(() => null);
+		setLocalBusy(false);
+		if (result) {
+			if (result.text) {
+				window.dispatchEvent(new CustomEvent("centfox:farsight-partial", { detail: result.text }));
+				await getFarsightRuntime()?.companion.handleTranscript(result.text, "local");
+			}
+			return;
+		}
+		getFarsightRuntime()?.store.pushEvent({ type: "service", text: t("capsule.localFallback") });
+		const speech = getHostSpeechInput();
+		if (!speech) return;
+		try {
+			const started = await speech.start();
+			setSessionId(started.sessionId);
+		} catch (error) {
+			setSessionId(null);
+			reportSpeechError(error);
+		}
+	}, [reportSpeechError, t]);
+
+	useEffect(() => {
+		const speech = getHostSpeechInput();
+		if (!speech) return;
+		void speech.getStatus().then(setSpeechStatus).catch(() => undefined);
+		const onEvent = (event: HostSpeechInputEvent): void => {
+			if (event.type === "status") {
+				setSpeechStatus(event.status);
+				if (event.status.phase !== "listening") setSessionId(null);
+				if (event.status.phase === "error" || event.status.phase === "unavailable") {
+					getFarsightRuntime()?.store.pushEvent({
+						type: "service",
+						text: translateRef.current("capsule.speechUnavailable", {
+							reason: event.status.errorCode ?? event.status.phase,
+						}),
+					});
+				}
+				return;
+			}
+			if (event.type === "partial") {
+				window.dispatchEvent(new CustomEvent("centfox:farsight-partial", { detail: event.text }));
+				// 流式识别边说边执行：已以标点收尾的子句立即提交，剩余部分等最终转写。
+				const prefs = readFarsightPrefs();
+				if (prefs.sttEngine === "stream" && prefs.mode === "drive") {
+					const { clauses, consumed } = takeFinishedClauses(event.text, consumedPartialRef.current);
+					if (clauses.length > 0) {
+						consumedPartialRef.current = consumed;
+						for (const clause of clauses) {
+							incrementalChainRef.current = incrementalChainRef.current
+								.then(async () => {
+									await runtime?.companion.handleTranscript(clause, "stream");
+								})
+								.catch(() => undefined);
+						}
+					}
+				}
+				return;
+			}
+			if (event.type === "final") {
+				const consumed = consumedPartialRef.current;
+				consumedPartialRef.current = "";
+				const finalText = consumed ? stripConsumedPrefix(event.text, consumed) : event.text;
+				if (!finalText.trim()) return;
+				const merged = mergeTranscript(pendingTranscriptRef.current, finalText);
+				void (async () => {
+					const complete = await decideTurnComplete(merged);
+					if (!complete) {
+						pendingTranscriptRef.current = merged;
+						window.dispatchEvent(new CustomEvent("centfox:farsight-partial", { detail: merged }));
+						return;
+					}
+					pendingTranscriptRef.current = "";
+					// 与提前执行的子句串行，避免同一轮指令并发执行。
+					incrementalChainRef.current = incrementalChainRef.current
+						.then(async () => {
+							await runtime?.companion.handleTranscript(merged, "stream");
+						})
+						.catch(() => undefined);
+				})();
+			}
+		};
+		const dispose = speech.onEvent(onEvent);
+		return () => {
+			dispose();
+			duplexRef.current?.stop();
+			duplexRef.current = null;
+			localCaptureRef.current?.cancel();
+			localCaptureRef.current = null;
+			delegateQueueRef.current?.clear();
+		};
+	}, [runtime]);
+
+	const toggleMic = useCallback(async () => {
+		if (localCaptureRef.current) {
+			await finishLocalCapture();
+			return;
+		}
+		const speech = getHostSpeechInput();
+		if (duplexRef.current) {
+			duplexRef.current.stop();
+			duplexRef.current = null;
+			delegateQueueRef.current?.clear();
+			setDuplexOn(false);
+			setLevels([]);
+			return;
+		}
+		if (sessionId) {
+			await speech?.stop(sessionId).catch(() => undefined);
+			pendingTranscriptRef.current = "";
+			consumedPartialRef.current = "";
+			setSessionId(null);
+			return;
+		}
+		const prefs = readFarsightPrefs();
+		if (prefs.duplex) {
+			try {
+				const handle = await startAmphionLiveSession({
+					wsUrl: AMPHION_LIVE_WS_URL,
+					locale: navigator.language || "zh-CN",
+					sceneInstructions: t("capsule.duplexScene"),
+					onReady: () => setDuplexOn(true),
+					onLevels: (next) =>
+						setLevels((prev) => next.reduce((acc, value) => appendLevel(acc, (value / 20) * 100), prev)),
+					onReplyText: (text, isFinal) => {
+						window.dispatchEvent(new CustomEvent("centfox:farsight-partial", { detail: text }));
+						if (isFinal && readFarsightPrefs().ttsOn) getFarsightRuntime()?.speak?.(text);
+					},
+					onDelegate: (text) => getDelegateQueue().enqueue(text),
+					onYield: () => undefined,
+					onFallback: () => {
+						duplexRef.current = null;
+						delegateQueueRef.current?.clear();
+						setDuplexOn(false);
+						setLevels([]);
+						getFarsightRuntime()?.store.pushEvent({ type: "service", text: t("capsule.duplexFallback") });
+					},
+				});
+				duplexRef.current = handle;
+				setDuplexOn(true);
+				return;
+			} catch {
+				duplexRef.current = null;
+				setDuplexOn(false);
+				getFarsightRuntime()?.store.pushEvent({ type: "service", text: t("capsule.duplexFallback") });
+			}
+		}
 		if (prefs.sttEngine === "local") {
 			try {
 				setLevels([]);

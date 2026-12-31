@@ -1591,7 +1591,7 @@ export const ContentNodeCard = memo(function ContentNodeCard({ id, data, draggin
 								</button>
 							) : null}
 						</div>
-					) : null}
+					</div>
 				</div>
 			) : null}
 			{definition.inputs.length > 0 ? (

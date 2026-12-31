@@ -89,7 +89,6 @@ export function StageDialogContent({
 	dismissOnBackdrop = true,
 	title,
 	description,
-	dismissOnBackdrop = true,
 	captionAlign = "start",
 	toolbar = [],
 	onOpenAutoFocus,

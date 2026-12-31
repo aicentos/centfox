@@ -112,8 +112,6 @@ export const ActivityTabSurface = memo(function ActivityTabSurface({
 		);
 	}
 
-	const outlet = standalone ? standalone.outlet : dockedOutlet;
-	const visible = standalone ? standalone.isActive : isActiveDocked;
 	return (
 		<>
 			{contentPortal}
