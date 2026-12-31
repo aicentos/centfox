@@ -75,10 +75,6 @@ vi.mock("@shared/workspace/activity-workspace", () => ({
 	createActivityWorkspace: () => ({}),
 }));
 
-vi.mock("@shared/sponsors/SponsorWelcomeToast", () => ({
-	SponsorWelcomeToast: () => null,
-}));
-
 vi.mock("../input-bar/DefaultInputBarConnector", () => ({
 	DefaultInputBarConnector: ({ toolbarLeading }: { toolbarLeading?: ReactNode }) => (
 		<div data-testid="input-bar">{toolbarLeading}</div>

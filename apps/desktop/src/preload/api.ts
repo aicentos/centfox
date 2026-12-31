@@ -38,7 +38,6 @@ import type { DesktopSessionArchivesApi } from "./api-types/session-archives.js"
 import type { DesktopSessionPinsApi } from "./api-types/session-pins.js";
 import type { DesktopSkillsApi } from "./api-types/skills.js";
 import type { DesktopSpeechInputApi } from "./api-types/speech-input.js";
-import type { DesktopSponsorsApi } from "./api-types/sponsors.js";
 import type { DesktopSshApi } from "./api-types/ssh.js";
 import type { DesktopStorageApi } from "./api-types/storage.js";
 import type {
@@ -93,7 +92,6 @@ export type * from "./api-types/session.js";
 export type * from "./api-types/shared.js";
 export type * from "./api-types/skills.js";
 export type * from "./api-types/speech-input.js";
-export type * from "./api-types/sponsors.js";
 export type * from "./api-types/ssh.js";
 export type * from "./api-types/storage.js";
 export type * from "./api-types/system.js";
@@ -142,7 +140,6 @@ export interface DesktopApi {
 	clipboard: DesktopClipboardApi;
 	window: DesktopWindowApi;
 	auth: DesktopAuthApi;
-	sponsors: DesktopSponsorsApi;
 	updater: DesktopUpdaterApi;
 	tray: DesktopTrayApi;
 	scheduler: DesktopSchedulerApi;
