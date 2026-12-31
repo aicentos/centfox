@@ -13,6 +13,7 @@ const FULL_STEPS = Object.freeze([
 	["conflict-markers", "scripts/quality/check-conflict-markers.mjs"],
 	["css-syntax", "scripts/quality/check-css-syntax.mjs"],
 	["source-syntax", "scripts/quality/check-source-syntax.mjs"],
+	["renderer-reachable-imports", "scripts/quality/check-renderer-reachable-imports.mjs"],
 	["adr-numbering", "scripts/quality/check-adr-numbering.mjs"],
 	["package-boundaries", "scripts/quality/check-package-boundaries.mjs"],
 	["coding-agent-architecture", "scripts/quality/check-coding-agent-architecture.mjs"],
@@ -102,6 +103,9 @@ export function createQuickGuardPlan(inputFiles) {
 		])
 	) {
 		add("coding-agent-architecture");
+	}
+	if (matchesAny(files, [/^packages\/coding-agent\//u, /^apps\/desktop\/src\/renderer\//u])) {
+		add("renderer-reachable-imports");
 	}
 	if (matchesAny(files, [/^packages\/capability-sdk\//u])) add("capability-catalog");
 	if (matchesAny(files, [/^packages\/coding-agent\/(?:src|resources|scripts)\//u])) {

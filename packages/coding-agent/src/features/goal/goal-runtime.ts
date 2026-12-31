@@ -1,9 +1,8 @@
 import type { Message } from "@centfox/ai";
-import {
-	type ConversationDocument,
-	ConversationDocumentBranchEntryTracker,
-	type RuntimeDocumentParticipantContext,
-} from "@centfox/runtime-core";
+import type { ConversationDocument, RuntimeDocumentParticipantContext } from "@centfox/runtime-core";
+// 值导入必须走 conversation 子路径：主入口 barrel 会把整个 runtime-core（含 ai
+// provider 动态导入的 Node SDK）拉进 renderer，浏览器构建直接失败。
+import { ConversationDocumentBranchEntryTracker } from "@centfox/runtime-core/conversation";
 import type { StoredSessionEvent } from "@centfox/runtime-core/kernel";
 import type {
 	CodingAgentGoalSnapshot,
