@@ -1,5 +1,6 @@
 import type { DiffLineAnnotation, SelectedLineRange } from "@pierre/diffs";
 import { useTranslation } from "@centfox-org/plugin-sdk";
+import { ScrollArea } from "@centfox-org/theme-ui/plugin-ui";
 import { Button } from "@centfox-org/ui";
 import type { KeyboardEvent, ReactNode } from "react";
 import { useCallback, useMemo, useState } from "react";
@@ -233,7 +234,7 @@ export function TurnReviewView({
 						</>
 					}
 				/>
-				<div className="min-h-0 flex-1 overflow-y-auto pb-1">
+				<ScrollArea edges="none" revealOnHover className="min-h-0 flex-1 pb-1">
 					{renderRows(own)}
 					{review.unverified && <p className="m-0 px-3 py-1.5 text-[11px] text-muted-foreground">{t("turnCard.unverified")}</p>}
 					{others.length > 0 && (
@@ -244,9 +245,9 @@ export function TurnReviewView({
 							{renderRows(foreign)}
 						</>
 					)}
-				</div>
-				{wide && <SplitHandle onDrag={onSplitDrag} />}
+				</ScrollArea>
 			</div>
+			{wide && <SplitHandle onDrag={onSplitDrag} />}
 
 			{wide && (
 				<div className="flex min-w-0 flex-1 flex-col">
