@@ -7,6 +7,7 @@ All notable changes to `@centfox-org/theme-ui` are documented in this file.
 - 桌宠大小滑块在外部值变化（如滚轮缩放）时清掉拖动草稿，滑块与真实值保持一致。
 - 「运行中」的转圈统一为八辐逐格转动的 `.centfox-live-spin`（环形用 `.centfox-live-orbit`），CSS 只给静止外观，由宿主挂步进动画；移除 `@keyframes context-ring-spin`。自行宿主的应用需要像呼吸点一样为这两个类挂动画，否则转圈保持静止。
 - 文件编辑器与只读源码视图改用与文件树相同的滚动条：指针移进来才显示，靠近时变粗。`ScrollArea`、`ScrollFade` 的 `edges` 新增 `"none"`，不加渐隐遮罩。
+- `ProjectDetailPageView` 新增可选的 `remote`：远程项目在标题下显示主机名、连接目标与连接状态，路径改为纯文本。不传时不变。
 - 文件编辑器与只读源码视图改用与文件树相同的滚动条：指针移进来才显示，靠近时变粗。`ScrollArea`、`ScrollFade` 的 `edges` 新增 `"none"`，不加渐隐遮罩；`ScrollArea` 新增 `revealOnHover`，指针移进来才显示滚动条。
 - 蜂群面板的概览与留言板改用 `ScrollArea`：指针移进来才显示滚动条，靠近时变粗。
 - `./plugin-ui` 新增 `ScrollArea` 与 `attachScrollbarPresence`，插件面板可以用与宿主相同的滚动条。运行时随 Desktop 0.6.83 起提供。
