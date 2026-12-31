@@ -4,7 +4,14 @@ import {
 	type ContextCompositionReport,
 	RuntimeContextUsageTracker,
 } from "@centfox/runtime-core";
-import type { ConversationDocument, ConversationDocumentEntry } from "@centfox/runtime-core/conversation";
+import {
+	type ConversationDocument,
+	type ConversationDocumentEntry,
+	conversationDocumentAppendedBranchEntries,
+	conversationDocumentModelMessage,
+	selectConversationDocumentEntries,
+	selectConversationDocumentModelMessages,
+} from "@centfox/runtime-core/conversation";
 import {
 	ConsecutiveFailureCircuitBreaker,
 	type ContextCompactionRecord,
@@ -36,6 +43,7 @@ import {
 	type CompactionSettings,
 	compact,
 	DEFAULT_COMPACTION_SETTINGS,
+	estimateContextTokens,
 	getCompactThreshold,
 	prepareCompaction,
 } from "../index.js";
@@ -43,7 +51,11 @@ import { CodingAgentAutomaticCompactionStrategy } from "./automatic-compaction-s
 import { CodingAgentCompactionCommitLifecycle } from "./compaction-commit-lifecycle.js";
 import { CompactionPrefireCache } from "./compaction-prefire-cache.js";
 import { CodingAgentContextSummaryStrategy } from "./context-summary-strategy.js";
-import { toCompactionSessionEntries, type toCompactionSessionEntry } from "./conversation-compaction-projection.js";
+import {
+	isRuntimeMessage,
+	toCompactionSessionEntries,
+	toCompactionSessionEntry,
+} from "./conversation-compaction-projection.js";
 import { CodingAgentImageRequestFailureRecovery } from "./image-request-failure-recovery.js";
 import { CodingAgentManualCompactionStrategy } from "./manual-compaction-strategy.js";
 import { projectModelCallContext } from "./model-call-context-projection.js";
@@ -74,6 +86,14 @@ export class DefaultCodingAgentContextRuntime
 	private readonly contextSummary: CodingAgentContextSummaryStrategy;
 	private readonly commitLifecycle: CodingAgentCompactionCommitLifecycle;
 	private autoCompactionEnabledOverride: boolean | undefined;
+	private modelProjectionCache:
+		| {
+				readonly document: ConversationDocument;
+				readonly messages: readonly Message[];
+				readonly estimatedTokens: number;
+		  }
+		| undefined;
+	private eligibilityProjection: CompactionEligibilityProjection | undefined;
 	private fallbackEligibilityCache:
 		| {
 				readonly projection: CompactionEligibilityProjection;
@@ -331,6 +351,86 @@ export class DefaultCodingAgentContextRuntime
 		});
 		this.usage.recordEstimatedTokens(projected.estimatedTokens);
 		return projected.messages;
+	}
+
+	private estimateDocumentTokens(document: ConversationDocument): number {
+		const cached = this.modelProjectionCache;
+		if (cached && cached.document === document) return cached.estimatedTokens;
+		let messages: readonly Message[] | undefined;
+		if (cached) {
+			const appended = conversationDocumentAppendedBranchEntries(
+				document,
+				cached.document.entries,
+				cached.document.activeLeafId,
+			);
+			if (appended && !appended.some((entry) => entry.type === "compaction")) {
+				const extra: Message[] = [];
+				for (const entry of appended) {
+					const message = conversationDocumentModelMessage(entry);
+					if (message) extra.push(message);
+				}
+				if (extra.length === 0) {
+					this.modelProjectionCache = {
+						document,
+						messages: cached.messages,
+						estimatedTokens: cached.estimatedTokens,
+					};
+					return cached.estimatedTokens;
+				}
+				messages = [...cached.messages, ...extra];
+			}
+		}
+		if (!messages) messages = selectConversationDocumentModelMessages(document);
+		const estimatedTokens = estimateContextTokens(messages.filter(isRuntimeMessage)).tokens;
+		this.modelProjectionCache = { document, messages, estimatedTokens };
+		return estimatedTokens;
+	}
+
+	private resolveEligibilityProjection(document: ConversationDocument): CompactionEligibilityProjection {
+		const previous = this.eligibilityProjection;
+		if (previous && previous.entries === document.entries && previous.activeLeafId === document.activeLeafId) {
+			return previous;
+		}
+		if (previous) {
+			const appended = conversationDocumentAppendedBranchEntries(document, previous.entries, previous.activeLeafId);
+			if (appended) {
+				let hasHistory = previous.hasHistory;
+				let lastType = previous.lastType;
+				let allIdsTruthy = previous.allIdsTruthy;
+				for (const entry of appended) {
+					const converted = toCompactionSessionEntry(entry);
+					if (!converted) continue;
+					if (converted.type === "message" || converted.type === "custom_message") hasHistory = true;
+					lastType = converted.type;
+					if (!converted.id) allIdsTruthy = false;
+				}
+				return this.storeEligibilityProjection(document, { hasHistory, lastType, allIdsTruthy });
+			}
+		}
+		let hasHistory = false;
+		let lastType: CompactionSessionEntryType | undefined;
+		let allIdsTruthy = true;
+		for (const entry of selectConversationDocumentEntries(document)) {
+			const converted = toCompactionSessionEntry(entry);
+			if (!converted) continue;
+			if (converted.type === "message" || converted.type === "custom_message") hasHistory = true;
+			lastType = converted.type;
+			if (!converted.id) allIdsTruthy = false;
+		}
+		return this.storeEligibilityProjection(document, { hasHistory, lastType, allIdsTruthy });
+	}
+
+	private storeEligibilityProjection(
+		document: ConversationDocument,
+		state: Omit<CompactionEligibilityProjection, "entries" | "activeLeafId">,
+	): CompactionEligibilityProjection {
+		const projection: CompactionEligibilityProjection = {
+			entries: document.entries,
+			activeLeafId: document.activeLeafId,
+			...state,
+		};
+		this.eligibilityProjection = projection;
+		return projection;
 	}
 
 	private readSettings(): CompactionSettings {

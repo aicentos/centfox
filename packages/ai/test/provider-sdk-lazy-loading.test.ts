@@ -50,11 +50,10 @@ describe("provider SDK lazy loading", () => {
 		expect(await loadOpenAISdk()).toBe(loadedOpenAI);
 		expect(getLoadedAnthropicSdk()).toBeUndefined();
 
-		const { client, isOAuthToken } = await createAnthropicClient(anthropicModel, "key", false);
+		const client = await createAnthropicClient(anthropicModel, "key", false);
 		const loadedAnthropic = getLoadedAnthropicSdk();
 		if (!loadedAnthropic) throw new Error("expected the Anthropic SDK to be loaded");
 		expect(client).toBeInstanceOf(loadedAnthropic.default);
-		expect(isOAuthToken).toBe(false);
 		expect(getLoadedOpenAISdk()).toBe(loadedOpenAI);
 	});
 

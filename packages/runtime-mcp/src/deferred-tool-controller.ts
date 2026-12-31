@@ -184,7 +184,7 @@ export class McpDeferredToolController {
 			alreadyActive,
 			hidden: [],
 			unknown: [],
-			totalDeferred: selected.length,
+			totalDeferred: this.selectedTools().length,
 		};
 	}
 

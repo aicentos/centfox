@@ -67,10 +67,6 @@ export type {
 } from "./file-explorer.js";
 export type { PluginFileIconAssociations, PluginFileIconTheme } from "./file-explorer.js";
 
-// Projects and spaces
-export type { PluginProject, PluginProjectListOptions, PluginProjectsApi } from "./projects.js";
-export type { PluginSpace, PluginSpacesApi } from "./projects.js";
-
 // Conversation
 export type {
 	ConversationState,
@@ -147,7 +143,6 @@ export type {
 	PluginTurnCardContribution,
 	PluginNotification,
 	PluginNotifyOptions,
-	PluginNotification,
 	PluginHeaderActionContribution,
 	PluginHeaderActionMenuItem,
 	PluginHeaderActionPopoverProps,
@@ -313,10 +308,6 @@ export type {
 	PluginFsStatResult,
 	PluginFsReadResult,
 	PluginFsApi,
-	PluginFsGrant,
-	PluginFsGrantAccess,
-	PluginFsPickDirectoryOptions,
-	PluginFsPickFileOptions,
 } from "./fs.js";
 export type {
 	PluginCommandRunOptions,
@@ -501,7 +492,6 @@ export type {
 	PluginStorageChange,
 	PluginStorageChangeEvent,
 	PluginStorageCommitOptions,
-	PluginStorageChangeEvent,
 	PluginStorageCommitResult,
 	PluginStorageEncoding,
 	PluginStorageSnapshot,
@@ -588,12 +578,14 @@ export {
 	PluginPreviewToolbarSeparator,
 } from "./preview-toolbar.js";
 // Host-rendered conversation, placed anywhere in plugin UI
+export type {
 	ConversationComposerProps,
 	ConversationMessagesProps,
 	ConversationProps,
 	ConversationStatus,
 	ConversationTarget,
 } from "./conversation-view.js";
+export {
 	__ConversationStatusContext,
 	Conversation,
 	ConversationComposer,

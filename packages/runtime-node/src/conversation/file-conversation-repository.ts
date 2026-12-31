@@ -72,6 +72,7 @@ import { nodeErrorCode } from "./node-error-code.js";
  * 解析后的对象与投影通常是原始字节的数倍，4 MB 源文件已对应可观的堆占用。
  */
 const MAX_CACHED_CONVERSATION_BYTES = 16 * 1024 * 1024;
+const MAX_CACHED_CONVERSATION_ENTRIES = 12;
 /**
  * 单次同步解析的字节上限。长会话可达数十 MB，一次读完并 JSON.parse 全部行会把
  * 主进程事件循环按住数秒（diagnostics 里的 main loop blocked）。按块读取、每块

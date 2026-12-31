@@ -1,3 +1,4 @@
+export { ConversationDocumentBranchEntryTracker } from "./document-branch-entry-tracker.js";
 export {
 	applyConversationDocumentCommand,
 	type ConversationDocumentCommand,

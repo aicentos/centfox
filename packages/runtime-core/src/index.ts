@@ -45,6 +45,7 @@ export {
 	type ConversationAgentMessageRecord,
 	type ConversationAuthorReference,
 	type ConversationDocument,
+	ConversationDocumentBranchEntryTracker,
 	type ConversationDocumentEntry,
 	type ConversationMessageRecord,
 	type ConversationMessageStreamEvent,

@@ -632,12 +632,12 @@ describe("会话历史投影缓存", () => {
 
 		const reader = new FileConversationRuntimeSessionFileHistoryReader();
 		clearSessionHistoryCache();
-		const first = reader.read(path);
-		const cached = reader.read(path);
+		const first = await reader.read(path);
+		const cached = await reader.read(path);
 		expect(cached.history[0]).toBe(first.history[0]);
 
 		reader.clear();
-		const afterClear = reader.read(path);
+		const afterClear = await reader.read(path);
 		expect(afterClear.history[0]).not.toBe(first.history[0]);
 		expect(afterClear.history).toEqual(first.history);
 	});
@@ -707,7 +707,7 @@ describe("会话历史投影缓存", () => {
 
 		const reader = new FileConversationRuntimeSessionFileHistoryReader();
 		clearSessionHistoryCache();
-		expect(JSON.stringify(reader.read(sessionPath).history)).toContain("old text");
+		expect(JSON.stringify((await reader.read(sessionPath)).history)).toContain("old text");
 
 		const appended = new FileConversationRepository({ rootDir });
 		const { version } = await appended.load(sessionId);
@@ -717,7 +717,7 @@ describe("会话历史投影缓存", () => {
 		// 与追加后的文件等长、但前缀里已经改了一个词：只看 inode 与大小会误走增量。
 		await writeFile(sessionPath, grown.replace("old text", "new text"), "utf8");
 
-		const serialized = JSON.stringify(reader.read(sessionPath).history);
+		const serialized = JSON.stringify((await reader.read(sessionPath)).history);
 		expect(serialized).toContain("new text");
 		expect(serialized).not.toContain("old text");
 		expect(serialized).toContain("追加一问");
@@ -735,7 +735,7 @@ describe("会话历史投影缓存", () => {
 
 		const reader = new FileConversationRuntimeSessionFileHistoryReader();
 		clearSessionHistoryCache();
-		expect(JSON.stringify(reader.read(sessionPath).history)).toContain("第一问");
+		expect(JSON.stringify((await reader.read(sessionPath)).history)).toContain("第一问");
 
 		for (const [message, timestamp] of [
 			["第二问", 200],
@@ -745,12 +745,12 @@ describe("会话历史投影缓存", () => {
 			const { version } = await writer.load(sessionId);
 			await writer.append(sessionId, version, [userMessage(sessionId, message, timestamp)]);
 			await writer.close();
-			expect(JSON.stringify(reader.read(sessionPath).history)).toContain(message);
+			expect(JSON.stringify((await reader.read(sessionPath)).history)).toContain(message);
 		}
 
-		const warm = reader.read(sessionPath).history;
+		const warm = (await reader.read(sessionPath)).history;
 		clearSessionHistoryCache();
-		const cold = reader.read(sessionPath).history;
+		const cold = (await reader.read(sessionPath)).history;
 		expect(warm).toEqual(cold);
 	});
 });

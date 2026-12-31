@@ -1,4 +1,7 @@
-import type { ConversationDocument, RuntimeDocumentParticipantContext } from "@centfox/runtime-core";
+import {
+	ConversationDocumentBranchEntryTracker,
+	type ConversationDocument, RuntimeDocumentParticipantContext,
+} from "@centfox/runtime-core";
 import type { StoredSessionEvent } from "@centfox/runtime-core/kernel";
 import type {
 	CodingAgentTodoRuntime as CodingAgentTodoRuntimePort,
