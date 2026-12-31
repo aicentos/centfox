@@ -11,6 +11,29 @@ import {
 import { hasReachedTabDragDistance, moveTabKey } from "../shared/tab-drag";
 
 /** 拖到离边缘这么近时，标签条跟着滚动。 */
+const EDGE_SCROLL_ZONE = 24;
+const EDGE_SCROLL_STEP = 8;
+
+/** 标签条放不下时横向滚动：记录两端是否还有内容（画渐隐），并保证当前标签露出来。 */
+export function useTabStripScroll(activeKey: string | null, tabCount: number) {
+	const stripRef = useRef<HTMLDivElement>(null);
+	const [overflow, setOverflow] = useState({ start: false, end: false });
+
+	const measure = useCallback(() => {
+		const strip = stripRef.current;
+		if (!strip) return;
+		const start = strip.scrollLeft > 1;
+		const end = strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1;
+		setOverflow((current) => (current.start === start && current.end === end ? current : { start, end }));
+	}, []);
+
+	const revealActive = useCallback(() => {
+		const strip = stripRef.current;
+		const tab = strip?.querySelector<HTMLElement>("[data-active]");
+		if (!strip || !tab) return;
+		const box = strip.getBoundingClientRect();
+		const target = tab.getBoundingClientRect();
+		// 多让出一段渐隐的宽度，露出来的标签不会半边是淡的。
 		if (target.left < box.left + EDGE_SCROLL_ZONE) strip.scrollLeft -= box.left + EDGE_SCROLL_ZONE - target.left;
 		else if (target.right > box.right - EDGE_SCROLL_ZONE) {
 			strip.scrollLeft += target.right - box.right + EDGE_SCROLL_ZONE;
@@ -89,6 +112,22 @@ export interface TabStripDrag {
  * Esc 或窗口失焦时滑回原位。标签元素用 `data-tabkey` 标记。
  *
  * 拖的过程中 DOM 顺序不变，全靠 transform；跟手的位移直接写到元素上，不逐帧重渲。
+ */
+export function useTabStripReorder({
+	keys,
+	stripRef,
+	onReorder,
+}: {
+	readonly keys: readonly string[];
+	readonly stripRef: RefObject<HTMLDivElement | null>;
+	readonly onReorder: (keys: string[]) => void;
+}) {
+	const [drag, setDrag] = useState<TabStripDrag | null>(null);
+	const latest = useRef({ keys, onReorder });
+	latest.current = { keys, onReorder };
+	/** 放弃正在进行的拖拽，立即复原。 */
+	const abortRef = useRef<(() => void) | null>(null);
+	/** 归位动画还没走完时，立即完成它。 */
 	const settleRef = useRef<(() => void) | null>(null);
 	const suppressClickRef = useRef(false);
 
@@ -136,6 +175,50 @@ export interface TabStripDrag {
 				setDrag({ key, from, to, shift: dragged.width + TAB_GAP });
 			};
 			/** 停在边缘不动也要继续滚。 */
+			const edgeScroll = (): void => {
+				frame = null;
+				const strip = stripRef.current;
+				if (!strip || from < 0) return;
+				const box = strip.getBoundingClientRect();
+				const before = strip.scrollLeft;
+				if (pointerX < box.left + EDGE_SCROLL_ZONE) strip.scrollLeft -= EDGE_SCROLL_STEP;
+				else if (pointerX > box.right - EDGE_SCROLL_ZONE) strip.scrollLeft += EDGE_SCROLL_STEP;
+				if (strip.scrollLeft === before) return;
+				follow();
+				frame = requestAnimationFrame(edgeScroll);
+			};
+			const onMove = (e: PointerEvent): void => {
+				if (e.pointerId !== pointerId) return;
+				pointerX = e.clientX;
+				if (from < 0) {
+					if (!hasReachedTabDragDistance(e.clientX - startX, e.clientY - startY)) return;
+					const strip = stripRef.current;
+					if (!strip || !begin(strip)) return;
+					setDrag({ key, from, to, shift: (slots[from]?.width ?? 0) + TAB_GAP });
+				}
+				follow();
+				frame ??= requestAnimationFrame(edgeScroll);
+			};
+			const detach = (): void => {
+				window.removeEventListener("pointermove", onMove);
+				window.removeEventListener("pointerup", onUp);
+				window.removeEventListener("pointercancel", onCancel);
+				window.removeEventListener("blur", onCancel);
+				window.removeEventListener("keydown", onEscape, true);
+				if (frame !== null) cancelAnimationFrame(frame);
+				frame = null;
+			};
+			const reset = (): void => {
+				abortRef.current = null;
+				settleRef.current = null;
+				const element = slots[from]?.element;
+				if (element) {
+					element.style.transform = "";
+					element.style.transition = "";
+				}
+				setDrag(null);
+			};
+			/** 滑进目标格，走完再提交；提交与清掉位移在同一帧，看不到跳动。 */
 			const release = (target: number): void => {
 				detach();
 				const dragged = slots[from];

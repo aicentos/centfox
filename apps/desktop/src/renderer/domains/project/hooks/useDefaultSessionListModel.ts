@@ -61,6 +61,55 @@ export interface SessionStatusSection {
 	visibleSessions: DefaultSessionListItemView[];
 }
 
+export interface DefaultSessionListItemView extends AutomationGroupRowFields {
+	key: string;
+	path: string;
+	label: string;
+	active: boolean;
+	renaming: boolean;
+	running: boolean;
+	/** 会话正在等用户处理；优先于 running 显示等待图标。 */
+	waiting?: boolean;
+	scheduled: boolean;
+	pinned: boolean;
+	iconClassName?: string;
+	titleExtra?: string;
+	/** 平铺视图里显示在行尾的所属项目名；按项目分组时为空。 */
+	projectLabel?: string;
+	tagColors?: readonly string[];
+	/** 所属项目在 SSH 远程主机上。 */
+	projectRemote?: boolean;
+	session: SidebarConversationInfo;
+}
+
+interface UseDefaultSessionListModelArgs {
+	activeSessionPath: string;
+	cwd: string;
+	filter: SidebarSessionListScope;
+	onNewSession?: () => void;
+	onRenameSession: (cwd: string, sessionPath: string, name: string) => void;
+	onSelectSession: (cwd: string, session: SidebarConversationInfo) => void;
+	/** 平铺视图里每行会话真正所属的项目；不在表里的行用 `cwd`。 */
+	projectOrigins?: ReadonlyMap<string, SidebarConversationOrigin>;
+	sessions: SidebarConversationInfo[];
+}
+
+export function useDefaultSessionListModel({
+	activeSessionPath,
+	cwd,
+	filter,
+	onNewSession,
+	onRenameSession,
+	onSelectSession,
+	projectOrigins,
+	sessions,
+}: UseDefaultSessionListModelArgs) {
+	const { t } = useTranslation("project");
+	const setContextMenu = useSetAtom(sessionContextMenuAtom);
+	const viewCacheRef = useRef(new Map<string, DefaultSessionListItemView>());
+	const [renamingSessionPath, setRenamingSessionPath] = useAtom(renamingSessionPathAtom);
+	const runningSessionPaths = useAtomValue(busySessionPathsAtom);
+	const _pendingInteractionPaths = useAtomValue(pendingInteractionPathsAtom);
 	const pinnedSessionPaths = useAtomValue(pinnedSessionPathsAtom);
 	const scheduledSessionPaths = useAtomValue(scheduledSessionPathsAtom);
 	const waitingSessionPaths = useAtomValue(waitingSessionPathsAtom);

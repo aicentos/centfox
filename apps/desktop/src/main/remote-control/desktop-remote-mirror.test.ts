@@ -103,18 +103,6 @@ class FakeRuntime implements RemoteMirrorRuntime {
 		this.runningHandlers.add(handler);
 		return () => this.runningHandlers.delete(handler);
 	}
-	readonly disposedHandlers = new Set<(sessionId: string) => void>();
-	readonly disposed = new Set<string>();
-	onSessionDisposed(handler: (sessionId: string) => void): () => void {
-		this.disposedHandlers.add(handler);
-		return () => this.disposedHandlers.delete(handler);
-	}
-	/** Closes a session the way the desktop's idle reclaim does: subscriptions end without an event. */
-	dispose(sessionId: string): void {
-		this.disposed.add(sessionId);
-		this.handlers.delete(sessionId);
-		for (const handler of this.disposedHandlers) handler(sessionId);
-	}
 	setRunning(path: string, sessionId: string, running: boolean): void {
 		if (running) this.running.add(path);
 		else this.running.delete(path);
@@ -266,7 +254,6 @@ function harness(
 		};
 	};
 	const createdProjects: Array<{ cwd: string; name: string }> = [];
-	const assignedProjects: Array<{ path: string; spaceId: string }> = [];
 	const skillScopes: Array<string | undefined> = [];
 	const fileCalls: Array<{ method: string; cwd: string; payload: unknown }> = [];
 	const mirror = new DesktopRemoteMirror({
@@ -364,6 +351,11 @@ function harness(
 							if (options.failAssign) throw new Error("disk full");
 							assigned.push({ path, spaceId });
 							const current = spaceData ?? initialSpaces;
+							spaceData = { ...current, conversations: { ...current.conversations, [path]: spaceId } };
+						},
+						assignProject: async (path: string, spaceId: string) => {
+							if (options.failAssign) throw new Error("disk full");
+							const current = spaceData ?? initialSpaces;
 							spaceData = { ...current, projects: { ...current.projects, [path]: spaceId } };
 						},
 						onChanged: (listener: () => void) => {
@@ -385,11 +377,40 @@ function harness(
 				}
 			: {}),
 		...(options.pluginViews ? { pluginViews: options.pluginViews } : {}),
+		coalesceMs: 5,
+		swarmCoalesceMs: 5,
+		listRefreshMs: 5,
+	});
+	const request = (method: RemoteRequest["method"], payload?: unknown, sessionId?: string, deviceId?: string) =>
+		mirror.handleRequest({ type: "request", requestId: "r", method, payload, sessionId }, deviceId);
+	const changeCatalog = () => {
+		for (const listener of catalogListeners) listener();
+	};
+	return {
+		runtime,
+		broker,
+		emitted,
+		emittedTo,
+		prompts,
+		uploads,
+		mirror,
+		request,
+		names,
+		deleted,
+		pins,
+		archives,
+		changeArchives: () => {
+			for (const listener of archiveListeners) listener();
+		},
+		changeCatalog,
+		changeWorktrees: () => {
+			for (const listener of worktreeListeners) listener();
+		},
+		assigned,
 		changeSpaces: (next: SharedSpaceData) => {
 			spaceData = next;
 			for (const listener of spaceListeners) listener();
 		},
-		assignedProjects,
 		skillScopes,
 		fileCalls,
 	};

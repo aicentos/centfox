@@ -59,7 +59,6 @@ export interface ProjectGroupSessionView extends AutomationGroupRowFields {
 	iconClassName?: string;
 	tagColors?: readonly string[];
 	titleExtra?: string;
-	tagColors?: readonly string[];
 	session: SidebarConversationInfo;
 }
 
@@ -100,6 +99,121 @@ export function useProjectGroupModel({
 	const revealedActiveSessionRef = useRef<string | null>(null);
 	const runningSessionPaths = useAtomValue(busySessionPathsAtom);
 	const _pendingInteractionPaths = useAtomValue(pendingInteractionPathsAtom);
+	const pinnedSessionPaths = useAtomValue(pinnedSessionPathsAtom);
+	const scheduledSessionPaths = useAtomValue(scheduledSessionPathsAtom);
+	const waitingSessionPaths = useAtomValue(waitingSessionPathsAtom);
+	const sessionSort = useAtomValue(sidebarSessionSortAtom);
+	// 按回复时间排序时，运行中或等用户处理的会话提前；按创建时间排时不参与。
+	const activePaths = useMemo(
+		() => new Set([...runningSessionPaths, ...waitingSessionPaths]),
+		[runningSessionPaths, waitingSessionPaths],
+	);
+	const scheduledBasenames = useMemo(() => {
+		const basenames = new Set<string>();
+		for (const path of scheduledSessionPaths) basenames.add(path.slice(path.lastIndexOf("/") + 1));
+		return basenames;
+	}, [scheduledSessionPaths]);
+	const projectHasRunning = useMemo(
+		() => sessions.some((session) => runningSessionPaths.has(session.path)),
+		[sessions, runningSessionPaths],
+	);
+	// 同一自动化「每次新建会话」产生的会话折叠成一行，排序与「显示更多」都按折叠后的行数算。
+	const automationLinks = useAtomValue(automationSessionLinksAtom);
+	const collapsed = useMemo(
+		() => collapseAutomationSessions(sessions, automationLinks, pinnedSessionPaths),
+		[automationLinks, pinnedSessionPaths, sessions],
+	);
+	const tags = useAtomValue(conversationTagsAtom);
+	const tagColorById = useMemo(() => new Map(tags.tags.map((tag) => [tag.id, tag.color])), [tags.tags]);
+	const filteringByTag = conversationFilterTagId(useAtomValue(defaultConversationFilterAtom)) !== null;
+	const [expandedTaskIds, setExpandedTaskIds] = useState<ReadonlySet<string>>(() => new Set<string>());
+	const ordering = useMemo(
+		() =>
+			buildSidebarSessionOrdering(
+				collapsed.sessions,
+				pinnedSessionPaths,
+				DEFAULT_VISIBLE_SESSIONS,
+				showAllSessions,
+				{
+					sort: sessionSort,
+					activePaths,
+				},
+			),
+		[collapsed.sessions, pinnedSessionPaths, showAllSessions, sessionSort, activePaths],
+	);
+
+	useEffect(() => {
+		if (!isExpanded) setShowAllSessions(false);
+	}, [isExpanded]);
+
+	const activeConversationKey = activeSessionPath ? `conversation:${activeSessionPath}` : "";
+	// 换了排序方式，正在看的会话位置随之改变，需要按新顺序再判断一次是否要展开；
+	// 同一排序下的普通刷新（运行状态变化等）不再重复展开，尊重用户手动收起。
+	const revealDecisionKey = activeConversationKey ? `${sessionSort}|${activeConversationKey}` : "";
+	useEffect(() => {
+		if (!revealDecisionKey) {
+			revealedActiveSessionRef.current = null;
+			return;
+		}
+		if (revealedActiveSessionRef.current === revealDecisionKey) return;
+		// 正在看的会话藏在会话组里时展开该组，并以组的位置判断是否要「显示更多」。
+		const groupTaskId = automationGroupContaining(collapsed.groupsByHeadPath, activeSessionPath);
+		const groupHeadPath = groupTaskId
+			? [...collapsed.groupsByHeadPath].find(([, group]) => group.taskId === groupTaskId)?.[0]
+			: undefined;
+		const activeIndex = ordering.all.findIndex((session) =>
+			groupHeadPath ? session.path === groupHeadPath : sidebarConversationKey(session) === activeConversationKey,
+		);
+		if (activeIndex < 0) return;
+		revealedActiveSessionRef.current = revealDecisionKey;
+		if (groupTaskId) setExpandedTaskIds((prev) => (prev.has(groupTaskId) ? prev : new Set(prev).add(groupTaskId)));
+		const collapsedOrdering = buildSidebarSessionOrdering(
+			collapsed.sessions,
+			pinnedSessionPaths,
+			DEFAULT_VISIBLE_SESSIONS,
+			false,
+			{ sort: sessionSort, activePaths },
+		);
+		if (activeIndex >= collapsedOrdering.visible.length) setShowAllSessions(true);
+	}, [
+		activeConversationKey,
+		revealDecisionKey,
+		activeSessionPath,
+		collapsed,
+		ordering.all,
+		pinnedSessionPaths,
+		sessionSort,
+		activePaths,
+	]);
+
+	const displayName = project.name ?? pathBasename(project.cwd);
+	const projectType = project.type;
+	const projectBadge = getProjectBadge(project, projectType, t);
+	const isRemoteProject = isSshProjectUri(project.cwd);
+
+	const sessionViews: ProjectGroupSessionView[] = useMemo(() => {
+		const toView = (session: SidebarConversationInfo): ProjectGroupSessionView => {
+			const identity = sidebarConversationIdentity(session, {
+				conversationLabel: sessionDisplayLabel(session),
+			});
+			const isSessionActive = isSidebarConversationActive(session, activeSessionPath);
+			const isRunning = runningSessionPaths.has(session.path);
+			const isSchedule =
+				scheduledSessionPaths.has(session.path) ||
+				scheduledBasenames.has(session.path.slice(session.path.lastIndexOf("/") + 1));
+			return {
+				key: identity.key,
+				path: session.path,
+				label: identity.label,
+				active: isSessionActive,
+				pinned: pinnedSessionPaths.has(session.path),
+				renaming: renamingSessionPath === session.path,
+				running: isRunning,
+				waiting: waitingSessionPaths.has(session.path),
+				scheduled: isSchedule,
+				iconClassName: isWorktreeSession(session, project.cwd) ? WORKTREE_SESSION_ICON : undefined,
+				// 筛选中每行都是同一个标签，不再重复画色点。
+				tagColors: filteringByTag ? undefined : sessionTagColors(tags, tagColorById, session.path),
 				session,
 			};
 		};
@@ -114,7 +228,6 @@ export function useProjectGroupModel({
 	}, [
 		activeSessionPath,
 		collapsed.groupsByHeadPath,
-		conversationTags,
 		expandedTaskIds,
 		renamingSessionPath,
 		runningSessionPaths,
@@ -122,8 +235,6 @@ export function useProjectGroupModel({
 		pinnedSessionPaths,
 		scheduledBasenames,
 		scheduledSessionPaths,
-		t,
-		tagColorById,
 		ordering.visible,
 		project.cwd,
 		filteringByTag,

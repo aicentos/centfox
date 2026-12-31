@@ -88,7 +88,7 @@ describe("MCP deferred tool contract", () => {
 		expect(instruction).toContain("tool_search");
 	});
 
-	// 会话知道、只是被插件门禁暂时关掉的工具照常加载，并如实说明「暂未开放」；
+	// 上游口径：会话知道、只是被插件门禁暂时关掉的工具照常加载，并如实说明「暂未开放」；
 	// 报「不存在」会让模型误以为工具没了，白白多走一步甚至改道。
 	it("loads a name a plugin keeps switched off and says so instead of calling it missing", async () => {
 		const search = vi.fn(() => ({
@@ -128,8 +128,7 @@ describe("MCP deferred tool contract", () => {
 
 	it("keeps the tool_search schema, clamping and model-visible result", async () => {
 		const search = vi.fn(() => ({
-			activated: [],
-			candidates: [{ name: "mcp_docs_lookup", description: "Search pages" }],
+			activated: [{ name: "mcp_docs_lookup", description: "Search pages" }],
 			alreadyActive: ["mcp_docs_read"],
 			hidden: [],
 			unknown: [],
@@ -161,15 +160,14 @@ describe("MCP deferred tool contract", () => {
 				{
 					type: "text",
 					text:
-						'Matching MCP tools, not loaded yet. Load only the ones this task needs with select: ["name"]:\n' +
+						"Activated 1 MCP tool(s) — callable from now on:\n" +
 						"- mcp_docs_lookup: Search pages\n" +
 						"Already active: mcp_docs_read",
 				},
 			],
 			details: {
 				query: "docs",
-				activated: [],
-				candidates: [{ name: "mcp_docs_lookup", description: "Search pages" }],
+				activated: [{ name: "mcp_docs_lookup", description: "Search pages" }],
 				alreadyActive: ["mcp_docs_read"],
 				hidden: [],
 				unknown: [],
@@ -206,6 +204,11 @@ describe("MCP deferred tool contract", () => {
 			signal: new AbortController().signal,
 		});
 		// Keyword queries only list candidates; loading takes an exact-name select.
+		expect(controller.isToolVisible("mcp_docs_lookup")).toBe(false);
+		await search.execute({
+			sessionId: "session",
+			turnId: "turn",
+			toolCallId: "call-select",
 			input: { select: ["mcp_docs_lookup"] },
 			signal: new AbortController().signal,
 		});
@@ -246,6 +249,11 @@ describe("MCP deferred tool contract", () => {
 			signal: new AbortController().signal,
 		});
 		// Keyword queries only list candidates; loading takes an exact-name select.
+		expect(visibility("mcp_docs_lookup")).toBe(false);
+		await search.execute({
+			sessionId: "session",
+			turnId: "turn",
+			toolCallId: "call-select",
 			input: { select: ["mcp_docs_lookup"] },
 			signal: new AbortController().signal,
 		});

@@ -40,3 +40,8 @@
  *   `Conversation` 一组组件与 `conversation.embed`：把任意会话放进插件自己的界面；
  *   `createSession` 的 `activate: false`：只新建会话，不切走当前会话。
  * - 2.27.0：`useActivityTab()` 的 `setConversationDockVisible`：标签卡临时隐藏自己声明的悬浮对话。
+ *
+ * 清单校验对未知字段 fail-closed。作者把 `pluginApiVersion` 写成用到的那一档，
+ * 旧宿主才能给出明确的版本错误。
+ */
+export const PLUGIN_API_VERSION = "2.27.0";

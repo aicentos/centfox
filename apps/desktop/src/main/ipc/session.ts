@@ -48,9 +48,6 @@ import { SESSION_SEARCH_CHANNELS } from "../../shared/session-search.js";
 import { DEFAULT_AGENT_MODE, isAgentMode, MODE_PROMPTS } from "../agent-modes/index.js";
 import { hasSessionBackgroundWork } from "../agent-runtime/session-background-work.js";
 import { stopSessionBackgroundWork } from "../agent-runtime/stop-session-work.js";
-import { desktopSwarmActivity } from "../agent-swarm/swarm-activity.js";
-import { swarmSessionService } from "../agent-swarm/swarm-session-service-instance.js";
-import { agentTeamSessionService } from "../agent-teams/team-session-service.js";
 import { stopMonitoringRuntimeSession } from "../app-monitor/app-monitor-service.js";
 import { withUserExecutionMode } from "../config/desktop-config-store.js";
 import { clearFinishedWork } from "../conversations/clear-finished-work";
@@ -486,23 +483,11 @@ export function registerSessionIpc(webContents: WebContents): SessionIpcHandle {
 
 	let pluginToolBusy = false;
 	const runningSessionPaths = new Set<string>();
-	let swarmWorkingSessionPaths = new Set<string>();
 	const syncBackgroundThrottling = (): void => {
 		if (webContents.isDestroyed()) return;
 		// 会话进行中即使窗口退到后台也保持渲染：侧栏转圈不能冻住，回合结束时状态也要及时落地。
-		webContents.setBackgroundThrottling(
-			!(pluginToolBusy || runningSessionPaths.size > 0 || swarmWorkingSessionPaths.size > 0),
-		);
+		webContents.setBackgroundThrottling(!(pluginToolBusy || runningSessionPaths.size > 0));
 	};
-
-	const resolveSwarmWorkingPaths = (runtime: RuntimeHost | null | undefined): string[] => {
-		if (!runtime) return [];
-		return desktopSwarmActivity.workingCoordinatorSessionIds().flatMap((sessionId) => {
-			const path = runtime.getSessionPath(sessionId);
-			return path ? [path] : [];
-		});
-	};
-	const swarmWorkingPaths = (): string[] => resolveSwarmWorkingPaths(runtimeInstance ?? peekSharedRuntime());
 
 	const broadcastRunningChanged = (payload: {
 		sessionPath: string;
@@ -532,7 +517,6 @@ export function registerSessionIpc(webContents: WebContents): SessionIpcHandle {
 			runtimeInstance = getSharedRuntime();
 			if (!disposed) {
 				for (const path of runtimeInstance.getRunningSessionPaths()) runningSessionPaths.add(path);
-				swarmWorkingSessionPaths = new Set(resolveSwarmWorkingPaths(runtimeInstance));
 				syncBackgroundThrottling();
 				unsubscribeRunning = runtimeInstance.onRunningChanged((sessionPath, running, sessionId, reason) => {
 					const cwd = sessionId ? sessionCwdMap.get(sessionId) : undefined;
@@ -1598,7 +1582,7 @@ export function registerSessionIpc(webContents: WebContents): SessionIpcHandle {
 	 */
 	ipcMain.handle(CHANNELS.LIST_RUNNING_CWDS, async () => {
 		tagLoopPhase("ipc:list-running-cwds");
-		const paths = busySessionPaths(getRuntime());
+		const paths = getRuntime().getRunningSessionPaths();
 		const cwds = await Promise.all(paths.map((path) => readSessionCwdFromHeader(path).catch(() => undefined)));
 		return [...new Set(cwds.filter((cwd): cwd is string => typeof cwd === "string" && cwd.length > 0))];
 	});
@@ -1682,20 +1666,6 @@ export function registerSessionIpc(webContents: WebContents): SessionIpcHandle {
 					await rm(full, { recursive: true, force: true });
 				}),
 		);
-	});
-
-	const unsubscribeTeamRunning = agentTeamSessionService.onRunningChanged((sessionPath, running, sessionId) =>
-		broadcastRunningChanged({ sessionPath, running, sessionId }),
-	);
-	swarmWorkingSessionPaths = new Set(swarmWorkingPaths());
-	syncBackgroundThrottling();
-	const unsubscribeSwarmActivity = desktopSwarmActivity.onChanged(() => {
-		if (disposed) return;
-		const paths = swarmWorkingPaths();
-		swarmWorkingSessionPaths = new Set(paths);
-		syncBackgroundThrottling();
-		broadcastToAllWindows(CHANNELS.SWARM_WORKING_CHANGED, paths);
-		scheduleIdleInteractiveSessionReconcile();
 	});
 
 	ipcMain.handle(CHANNELS.QUESTION_LIST_PENDING, () => questionBroker.listPendingQuestions());
@@ -2126,6 +2096,96 @@ export function registerSessionIpc(webContents: WebContents): SessionIpcHandle {
 	// One viewer per subscription id so the renderer can open/close many concurrent
 	// viewers (e.g. several workflow transcripts) without leaking watchers.
 
+	ipcMain.handle(CHANNELS.VIEWER_OPEN, async (_event, path: unknown) => {
+		assertNonEmptyString(path, "path");
+		const abs = resolve(path);
+		// 打开已有会话时这份历史决定首屏，读盘不能占着主线程：几 MB 的 jsonl 同步读
+		// 会把所有窗口的 IPC 一起卡住。宿主没给异步入口时退回同步实现。
+		const readAsync = getRuntime().readSessionHistoryFromFileAsync;
+		return readAsync ? await readAsync.call(getRuntime(), abs) : getRuntime().readSessionHistoryFromFile(abs);
+	});
+
+	/**
+	 * 首屏快速预览：只读文件尾部若干字节，逐行解析成历史条目。
+	 *
+	 * 打开一个已有会话时，首屏完全取决于「读全文 + 解析 + 投影」；实测 4.7 MB 会话要
+	 * 1140 ms，而只读尾部 256 KB 是 11 ms（同一份文件，105×）。渲染层拿到这份片段先
+	 * 出画面，随后照常走 VIEWER_OPEN 换成完整历史。
+	 */
+	ipcMain.handle(CHANNELS.VIEWER_OPEN_TAIL, async (_event, path: unknown, tailBytes: unknown) => {
+		assertNonEmptyString(path, "path");
+		const abs = resolve(path);
+		const budget = typeof tailBytes === "number" && tailBytes > 0 ? tailBytes : SESSION_PREVIEW_TAIL_BYTES;
+		// 首屏快速预览的同步读盘：打开会话时这一步决定首屏，读大文件会占主线程。
+		loopLagProbe.tag("viewer-open-tail-read");
+		return readSessionHistoryTail(abs, budget);
+	});
+
+	/**
+	 * 悬停预取只写主进程缓存。
+	 *
+	 * 原先渲染层直接调 VIEWER_OPEN 做预取：主进程把整份历史投影出来以后，还要通过
+	 * structured clone 把这几十 MB 对象图送进渲染进程，然后调用方直接把它丢掉。
+	 * 悬停几个大会话就是反复整份解析 + 两次内存峰值 + GC 抖动。这里只读不传，返回空。
+	 */
+	const VIEWER_PREFETCH_MAX_BYTES = 16_000_000;
+	let viewerPrefetchInFlight: string | undefined;
+	ipcMain.handle(CHANNELS.VIEWER_PREFETCH, async (_event, path: unknown) => {
+		assertNonEmptyString(path, "path");
+		const abs = resolve(path);
+		// 一次只跑一份：快速扫过侧栏时不让多份大会话同时解析抢主线程/工作线程。
+		if (viewerPrefetchInFlight !== undefined) return;
+		try {
+			const info = await stat(abs);
+			// 超大会话预取代价高、对象图也大，留给用户真正点击时按需加载。
+			if (info.size >= VIEWER_PREFETCH_MAX_BYTES) return;
+		} catch {
+			return;
+		}
+		viewerPrefetchInFlight = abs;
+		try {
+			loopLagProbe.tag("viewer-prefetch");
+			const readAsync = getRuntime().readSessionHistoryFromFileAsync;
+			await (readAsync ? readAsync.call(getRuntime(), abs) : getRuntime().readSessionHistoryFromFile(abs));
+		} finally {
+			viewerPrefetchInFlight = undefined;
+		}
+	});
+
+	ipcMain.handle(CHANNELS.VIEWER_SUBSCRIBE, async (_event, path: unknown) => {
+		assertNonEmptyString(path, "path");
+		viewerSeq += 1;
+		const subscriptionId = `viewer-${viewerSeq}`;
+		const viewer = await openSessionHistoryViewer(resolve(path), {
+			debounceMs: VIEWER_DEBOUNCE_MS,
+			read: (sessionPath) => getRuntime().readSessionHistoryFromFile(sessionPath),
+			watch: (sessionPath, onChange) => watch(sessionPath, { persistent: false }, onChange),
+			send: (patch) => {
+				if (!webContents.isDestroyed()) webContents.send(CHANNELS.VIEWER_EVENT, subscriptionId, patch);
+			},
+		});
+		viewerSubs.set(subscriptionId, viewer);
+		return { subscriptionId, initial: viewer.initial };
+	});
+
+	ipcMain.handle(CHANNELS.VIEWER_UNSUBSCRIBE, (_event, subscriptionId: unknown) => {
+		if (typeof subscriptionId !== "string") return;
+		viewerSubs.get(subscriptionId)?.close();
+		viewerSubs.delete(subscriptionId);
+	});
+
+	return {
+		warmRuntime: () => {
+			if (disposed || webContents.isDestroyed()) return;
+			getRuntime();
+		},
+		reclaimIdleSessions: async () => {
+			await reconcileInteractiveSessions(0);
+		},
+		teardown: () => {
+			disposed = true;
+			clearIdleTtlTimer();
+			teardownSwarmIpc();
 			unsubscribeConversationListChanged();
 			webContents.removeListener("did-start-navigation", onDidStartNavigation);
 			webContents.removeListener("render-process-gone", onRenderGone);

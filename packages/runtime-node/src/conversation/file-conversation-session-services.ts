@@ -1,4 +1,4 @@
-import { createHash, type Hash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { closeSync, type Dirent, openSync, readSync, statSync } from "node:fs";
 import { type FileHandle, open, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -73,7 +73,7 @@ const HISTORY_CACHE_LIMIT = 12;
  * 一份 3–4 MB 的会话投影成对象图后约 10–20 MB，预算按「已缓存会话的文件字节」计，
  * 这样小会话能多留几份、大会话只留一两份。
  */
-const HISTORY_CACHE_BYTE_BUDGET = 16 * 1024 * 1024;
+const HISTORY_CACHE_BYTE_BUDGET = 40 * 1024 * 1024;
 let historyCacheBytes = 0;
 interface CachedSessionHistory {
 	readonly history: readonly HistoryEntry[];
@@ -93,22 +93,17 @@ interface CachedSessionHistory {
 		readonly appliedRecords: number;
 		/** 上一次增量投影；文件变长时复用未变条目对象（调用方按引用找变化）。 */
 		readonly historyProjection: ConversationHistoryProjection;
-		/** 已并入缓存的完整文件前缀摘要；文件变长但前缀被改写时不能继续增量。 */
-		readonly prefixDigest: string;
-		readonly prefixHash: Hash;
 	};
 }
 
 /** 整份解析的结果；缓存需要它的全部组成部分，不只是历史。 */
 interface ProjectedSessionFile {
 	readonly history: HistoryEntry[];
-	readonly historyProjection: ConversationHistoryProjection;
 	readonly sessionId: string;
 	readonly document: ConversationDocument;
 	readonly accumulator: ConversationFileParseAccumulator;
 	readonly appliedRecords: number;
-	readonly prefixDigest: string;
-	readonly prefixHash: Hash;
+	readonly historyProjection: ConversationHistoryProjection;
 }
 /** 列表摘要所需的最小投影视图：会话身份、文档（标题与父子关系）与历史（首尾消息）。 */
 interface CachedProjectionView {
@@ -185,8 +180,6 @@ function extendCachedHistory(
 	const projection = cached.projection;
 	// 没有文档投影（解析 worker 缓存的历史）时无法接着增量。
 	if (!projection) return undefined;
-	// 同 inode 且变长不足以证明是追加：整份覆盖写入也可能保留 inode 并让文件更大。
-	if (!prefixMatchesSync(path, Number(cached.size), projection.prefixDigest)) return undefined;
 	const appendedBytes = Number(stats.size - cached.size);
 	const buffer = Buffer.alloc(appendedBytes);
 	let bytesRead: number;
@@ -219,9 +212,6 @@ function extendCachedHistory(
 	const added = accumulator.records.slice(projection.appliedRecords);
 	const document = applyConversationRecords(projection.sessionId, projection.document, added);
 	const historyProjection = projectConversationHistory(document, projection.historyProjection);
-	const prefixHash = projection.prefixHash.copy();
-	prefixHash.update(complete);
-	const prefixDigest = prefixHash.copy().digest("hex");
 	const extended: CachedSessionHistory = {
 		history: historyProjection.history,
 		// 只并入了一部分新增字节时，让下次的身份比较必然不等，从新的偏移继续读。
@@ -234,37 +224,10 @@ function extendCachedHistory(
 			accumulator,
 			appliedRecords: accumulator.records.length,
 			historyProjection,
-			prefixDigest,
-			prefixHash,
 		},
 	};
 	writeCachedHistory(path, extended);
 	return extended;
-}
-
-const PREFIX_HASH_CHUNK_BYTES = 1024 * 1024;
-
-/** 校验缓存覆盖的文件前缀是否仍与解析时一致。 */
-function prefixMatchesSync(path: string, length: number, expectedDigest: string): boolean {
-	if (!Number.isSafeInteger(length) || length < 0) return false;
-	let descriptor: number | undefined;
-	try {
-		descriptor = openSync(path, "r");
-		const hash = createHash("sha256");
-		const buffer = Buffer.allocUnsafe(Math.min(PREFIX_HASH_CHUNK_BYTES, Math.max(1, length)));
-		let position = 0;
-		while (position < length) {
-			const bytesRead = readSync(descriptor, buffer, 0, Math.min(buffer.length, length - position), position);
-			if (bytesRead <= 0) return false;
-			hash.update(buffer.subarray(0, bytesRead));
-			position += bytesRead;
-		}
-		return hash.digest("hex") === expectedDigest;
-	} catch {
-		return false;
-	} finally {
-		if (descriptor !== undefined) closeSync(descriptor);
-	}
 }
 
 interface HistoryCacheLimits {
@@ -322,8 +285,6 @@ function cacheProjectedFile(
 				accumulator: projected.accumulator,
 				appliedRecords: projected.appliedRecords,
 				historyProjection: projected.historyProjection,
-				prefixDigest: projected.prefixDigest,
-				prefixHash: projected.prefixHash,
 			},
 		},
 		limits,
@@ -574,6 +535,17 @@ export class FileConversationRuntimeSessionFileHistoryReader implements RuntimeS
 		this.maxBytes = options.maxBytes ?? HISTORY_CACHE_BYTE_BUDGET;
 	}
 
+	/** 清空已缓存的解析文档与历史投影，供闲时内存回收调用。 */
+	clear(): void {
+		clearSessionHistoryCache();
+	}
+
+	private cacheLimits(): HistoryCacheLimits {
+		return { entries: this.cacheEntries, bytes: this.maxBytes };
+	}
+
+	async canRead(sessionPath: string): Promise<boolean> {
+		if (historyCache.has(sessionPath)) return true;
 		try {
 			const header = await readConversationHeader(sessionPath);
 			return header !== undefined && isCanonicalConversationPath(sessionPath, header.sessionId);
@@ -776,7 +748,6 @@ function projectFile(sessionPath: string, text: string): ProjectedSessionFile {
 	const file = conversationFileFromAccumulator(accumulator, header.sessionId);
 	const document = documentFromFile(header.sessionId, file);
 	const historyProjection = projectConversationHistory(document);
-	const prefixHash = createHash("sha256").update(text);
 	return {
 		history: historyProjection.history,
 		sessionId: header.sessionId,
@@ -784,8 +755,6 @@ function projectFile(sessionPath: string, text: string): ProjectedSessionFile {
 		accumulator,
 		appliedRecords: accumulator.records.length,
 		historyProjection,
-		prefixDigest: prefixHash.copy().digest("hex"),
-		prefixHash,
 	};
 }
 

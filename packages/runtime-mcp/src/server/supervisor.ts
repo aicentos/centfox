@@ -41,9 +41,7 @@ interface ManagedMcpServer {
 	lazyClient?: LazyMcpClient;
 	idleTimer?: ReturnType<typeof setTimeout>;
 	/** 正在进行的惰性启动；并发调用合并到同一个 promise。 */
-	startPromise?: Promise<McpClientHandle | undefined>;
-	/** 只为列出工具而启动、从未被调用过的 stdio server 的空闲回收定时器。 */
-	idleTimer?: ReturnType<typeof setTimeout>;
+	startPromise?: Promise<void>;
 	retired: boolean;
 	closePromise?: Promise<void>;
 	readonly unusedWaiters: Array<() => void>;
@@ -398,21 +396,6 @@ export class McpServerSupervisor {
 		return true;
 	}
 
-	/** 惰性句柄或空闲回收后重启时，把进程拉起来并交回真实句柄。 */
-	private async connectLazyServer(server: ManagedMcpServer): Promise<McpClientHandle> {
-		const client = await this.ensureStarted(server);
-		// 起不来时 `server.client` 仍然是代理自己。把它当成已连上的实例返回，
-		// 代理会在自己的 resolve 里再走一遍 connect，形成无限重试外加重启进程。
-		if (!client) {
-			throw new Error(
-				server.error
-					? `MCP server ${server.name} failed to start: ${server.error}`
-					: `MCP server ${server.name} is not connected`,
-			);
-		}
-		return client;
-	}
-
 	/** 把 idle 的 server 真正起来；并发调用合并成一次启动。 */
 	private ensureStarted(server: ManagedMcpServer): Promise<void> {
 		// lease 可能已经把 idle 推到 starting 并留下了在途启动：后来者必须等
@@ -430,9 +413,9 @@ export class McpServerSupervisor {
 	 * 真实启动一次，并把结果合并回同一个 generation：模型的工具句柄绑在 `server` 的惰性代理上，
 	 * 换成 `startServer` 自己那份对象会让已经发出去的句柄指向旧的一份。
 	 */
-	private async startLazily(server: ManagedMcpServer): Promise<McpClientHandle | undefined> {
+	private async startLazily(server: ManagedMcpServer): Promise<void> {
 		server.status = "starting";
-		const started = await this.startServer(server.name, server.config, false, false);
+		const started = await this.startServer(server.name, server.config, false);
 		const target = this.servers.get(server.name) ?? server;
 		target.tools = started.tools;
 		target.resources = started.resources;
@@ -462,12 +445,7 @@ export class McpServerSupervisor {
 		});
 	}
 
-	private async startServer(
-		name: string,
-		config: McpServerConfig,
-		publish = true,
-		wrapForIdle = true,
-	): Promise<ManagedMcpServer> {
+	private async startServer(name: string, config: McpServerConfig, publish = true): Promise<ManagedMcpServer> {
 		this.log(`Initializing server: ${name}`);
 		const startedAt = Date.now();
 		let handshakeMs = 0;
@@ -537,7 +515,6 @@ export class McpServerSupervisor {
 			this.log(
 				`MCP server startup timing name=${name} handshakeMs=${handshakeMs} toolsMs=${toolsMs} resourcesMs=${resourcesMs} totalMs=${Date.now() - startedAt}`,
 			);
-			this.scheduleServerIdleShutdown(server);
 		} catch (error) {
 			const failedClient = server.client;
 			if (failedClient) {
@@ -548,7 +525,6 @@ export class McpServerSupervisor {
 				}
 				server.client = undefined;
 			}
-			server.lazyClient = undefined;
 			if (this.authRequiredErrorMatcher(error)) {
 				server.status = "needs_auth";
 				server.error = getErrorMessage(error);
@@ -652,6 +628,49 @@ export class McpServerSupervisor {
 		});
 	}
 
+	private clearServerIdleTimer(server: ManagedMcpServer): void {
+		if (server.idleTimer !== undefined) {
+			clearTimeout(server.idleTimer);
+			server.idleTimer = undefined;
+		}
+	}
+
+	private scheduleServerIdleShutdown(server: ManagedMcpServer): void {
+		this.clearServerIdleTimer(server);
+		if (
+			this.stdioIdleTimeoutMs <= 0 ||
+			server.retired ||
+			server.status !== "ready" ||
+			!server.lazyClient ||
+			server.activeLeases > 0 ||
+			!isStdioServerConfig(server.config)
+		) {
+			return;
+		}
+		server.idleTimer = setTimeout(() => {
+			server.idleTimer = undefined;
+			void this.suspendStdioServer(server);
+		}, this.stdioIdleTimeoutMs);
+		(server.idleTimer as { unref?: () => void }).unref?.();
+	}
+
+	private async suspendStdioServer(server: ManagedMcpServer): Promise<boolean> {
+		this.clearServerIdleTimer(server);
+		if (
+			server.retired ||
+			server.status !== "ready" ||
+			!server.lazyClient ||
+			server.activeLeases > 0 ||
+			!isStdioServerConfig(server.config)
+		) {
+			return false;
+		}
+		const suspended = await server.lazyClient.suspend();
+		if (!suspended) return false;
+		if (!server.retired && server.status === "ready" && !server.lazyClient.isAttached()) {
+			server.status = "idle";
+			server.pid = undefined;
+			server.client = server.lazyClient;
 			this.log(`Server ${server.name} suspended to idle`);
 		}
 		return true;

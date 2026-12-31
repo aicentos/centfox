@@ -136,6 +136,35 @@ export function useSessionStateEvents({ activeSessionRef, syncDurableHistory }: 
 			const swarmPosts = readCodingAgentSwarmPostsObservation(event);
 			if (swarmPosts) {
 				publishSwarm(runtimeId, { kind: "posts", posts: swarmPosts });
+				return;
+			}
+			const planModeState = readCodingAgentPlanModeObservation(event);
+			if (planModeState) {
+				setPlanModeStates((previous) => ({ ...previous, [runtimeId]: planModeState }));
+				return;
+			}
+			const goalState = readCodingAgentGoalObservation(event);
+			if (goalState !== undefined) {
+				setGoalStates((previous) => {
+					const next = { ...previous };
+					if (goalState) next[runtimeId] = goalState;
+					else delete next[runtimeId];
+					return next;
+				});
+				return;
+			}
+			const todoItems = readCodingAgentTodoObservation(event);
+			if (todoItems) setTodoItems((previous) => withSessionEntry(previous, runtimeId, todoItems));
+		},
+		[
+			publishSubagents,
+			publishSwarm,
+			setBackgroundTasks,
+			setGoalStates,
+			setIsReloadingMcp,
+			setPlanModeStates,
+			setTodoItems,
+		],
 	);
 
 	return useCallback(

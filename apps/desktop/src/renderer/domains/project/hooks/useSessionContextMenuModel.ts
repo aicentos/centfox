@@ -16,6 +16,16 @@ import {
 	defaultConversationCwdAtom,
 	defaultImConversationCwdAtom,
 	inlineFilePreviewAtom,
+	manageSessionsProjectAtom,
+	pinnedSessionPathsAtom,
+	projectsAtom,
+	renamingSessionPathAtom,
+	sessionDisplayLabel,
+	sessionsMapAtom,
+	setSessionArchivedAtom,
+	setSessionPinnedAtom,
+} from "@shared/store/atoms";
+import { sidebarSessionGroupingAtom } from "@shared/store/sidebar-session-view-atoms";
 import { showToast } from "@shared/store/toast-atoms";
 import { useNavigate } from "@tanstack/react-router";
 import { useAtomValue, useSetAtom } from "jotai";
@@ -54,6 +64,177 @@ export function useSessionContextMenuModel(
 	const setActiveSession = useSetAtom(activeSessionAtom);
 	const setInlineFilePreview = useSetAtom(inlineFilePreviewAtom);
 	const grouping = useAtomValue(sidebarSessionGroupingAtom);
+	const archived = archivedSessionPaths.has(session.path);
+	const pinned = pinnedSessionPaths.has(session.path);
+	// 只有能续写的普通会话才能作为自动化的绑定会话；团队会话由团队编排，不接受外部投递。
+	const canCreateAutomation = allowMutations && session.access?.resume !== false;
+
+	const handleRename = useCallback(() => {
+		setRenamingSessionPath(session.path);
+		onClose();
+	}, [onClose, session.path, setRenamingSessionPath]);
+
+	const handleOpenInFolder = useCallback(() => {
+		void window.centfox.shell.showInFolder(session.cwd);
+		onClose();
+	}, [onClose, session.cwd]);
+
+	const handleDelete = useCallback(() => {
+		onDelete(session);
+	}, [onDelete, session]);
+	const handleTogglePin = useCallback(() => {
+		setSessionPinned({ path: session.path, pinned: !pinned });
+		onClose();
+	}, [onClose, pinned, session.path, setSessionPinned]);
+	const handleToggleArchive = useCallback(() => {
+		const title = sessionDisplayLabel(session);
+		setSessionArchived({ path: session.path, archived: !archived, title });
+		onClose();
+	}, [archived, onClose, session, setSessionArchived]);
+
+	const automationItem = useMemo<ContextMenuNode | undefined>(() => {
+		if (!canCreateAutomation) return undefined;
+		return {
+			kind: "item",
+			id: "create-automation",
+			label: t("contextMenu.createAutomation"),
+			iconClassName: "icon-[solar--clock-circle-linear]",
+			onSelect: () => {
+				requestAutomation({
+					name: sessionDisplayLabel(session),
+					runMode: "same-session",
+					projectCwd: conversationBucketCwd(session.cwd, defaultCwd),
+					sessionPath: session.path,
+				});
+				void navigate({ to: "/automation" });
+				onClose();
+			},
+		};
+	}, [canCreateAutomation, defaultCwd, navigate, onClose, requestAutomation, session, t]);
+
+	const tagItems = useMemo<readonly ContextMenuNode[] | undefined>(() => {
+		if (!canTag) return undefined;
+		const assigned = new Set(conversationTagIds(tags, session.path));
+		const items: ContextMenuNode[] = [
+			{
+				kind: "item",
+				id: "tag-new",
+				label: t("contextMenu.tags.new"),
+				iconClassName: "icon-[solar--add-circle-linear]",
+				onSelect: () => {
+					openTagEditor({ mode: "create", sessionPath: session.path });
+					onClose();
+				},
+			},
+		];
+		// 一个标签都没有时不画分割线与「管理标签…」——没东西可管。
+		if (tags.tags.length > 0) {
+			items.push({ kind: "separator", id: "tag-sep" });
+			for (const tag of tags.tags) {
+				const checked = assigned.has(tag.id);
+				items.push({
+					kind: "item",
+					id: `tag-${tag.id}`,
+					label: tag.name,
+					dotColor: tag.color,
+					checked,
+					onSelect: () => {
+						void window.centfox.conversationTags.assign({
+							sessionPath: session.path,
+							tagId: tag.id,
+							assigned: !checked,
+						});
+						onClose();
+					},
+				});
+			}
+			items.push({ kind: "separator", id: "tag-manage-sep" });
+			items.push({
+				kind: "item",
+				id: "tag-manage",
+				label: t("contextMenu.tags.manage"),
+				iconClassName: "icon-[solar--settings-linear]",
+				onSelect: () => {
+					openTagEditor({ mode: "manage" });
+					onClose();
+				},
+			});
+		}
+		return [
+			{
+				kind: "submenu",
+				id: "tags",
+				label: t("contextMenu.tags.label"),
+				iconClassName: "icon-[solar--tag-linear]",
+				items,
+			},
+		];
+	}, [canTag, onClose, openTagEditor, session.path, t, tags]);
+
+	/** 会话列在哪个项目下；不属于项目的对话没有。按列表归属找，在 worktree 里运行的会话也能找到它的项目。 */
+	const project = useMemo(() => {
+		const projectCwd = [...sessionsMap].find(([, sessions]) =>
+			sessions.some((item) => item.path === session.path),
+		)?.[0];
+		const owner = projects.find((item) => item.cwd === projectCwd);
+		return owner?.isDefault ? undefined : owner;
+	}, [projects, session.path, sessionsMap]);
+
+	const kind = classifySession({
+		inClaw: imCwd !== "" && isSubPath(session.cwd, imCwd),
+		// 批量任务的会话不在 sessionsMap 里，要另外认。
+		inBatch: batchProjects.some((batch) => batch.tasks.some((task) => task.sessionPath === session.path)),
+		createdByAutomation: automationLinks.get(session.path)?.mode === "new-session",
+		inProject: project !== undefined,
+	});
+
+	const handleCopySessionId = useCallback(() => {
+		onClose();
+		const id = formatSessionId(kind, session);
+		void navigator.clipboard.writeText(id).then(
+			() => showToast({ variant: "success", message: t("contextMenu.sessionIdCopied", { id }) }),
+			() => showToast({ variant: "error", message: t("contextMenu.copySessionIdFailed") }),
+		);
+	}, [kind, onClose, session, t]);
+
+	const manageItem = useMemo<ContextMenuNode | undefined>(() => {
+		if (!project) return undefined;
+		return {
+			kind: "item",
+			id: "manage-project-sessions",
+			label: t("contextMenu.manageProjectSessions"),
+			iconClassName: "icon-[solar--checklist-minimalistic-linear]",
+			onSelect: () => {
+				onClose();
+				setManageSessionsProject(project);
+			},
+		};
+	}, [onClose, project, setManageSessionsProject, t]);
+
+	// 按状态分组时侧栏没有项目行，只能从会话进项目详情；按项目分组时点项目行就行，不重复提供。
+	const projectDetailItem = useMemo<ContextMenuNode | undefined>(() => {
+		if (!project || grouping !== "status") return undefined;
+		return {
+			kind: "item",
+			id: "project-detail",
+			label: t("contextMenu.projectDetail"),
+			iconClassName: "icon-[tabler--folder]",
+			onSelect: () => {
+				onClose();
+				void (async () => {
+					// 与侧边栏点项目一致：进详情页后不再有当前会话。
+					setInlineFilePreview(null);
+					await navigate({ to: "/project/$cwd", params: { cwd: encodeURIComponent(project.cwd) } });
+					setActiveSession(null);
+				})();
+			},
+		};
+	}, [grouping, navigate, onClose, project, setActiveSession, setInlineFilePreview, t]);
+
+	// 本机项目下的普通会话可以在项目目录与 worktree 之间搬（#165）：运行目录就是项目目录的，搬到新 worktree；
+	// 列在项目下、却在别处运行的（worktree 里），搬回项目目录。
+	const handoffItem = useMemo<ContextMenuNode | undefined>(() => {
+		if (!allowMutations || !project || isSshProjectUri(project.cwd)) return undefined;
 		const projectCwd = project.cwd;
 		const target = { path: session.path, cwd: session.cwd };
 		return session.cwd === projectCwd

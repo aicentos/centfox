@@ -9,6 +9,17 @@ import {
 } from "@shared/store/chat-atoms";
 import { fileEditorHasUnsavedChangesAtom } from "@shared/store/file-atoms";
 import { messageNoteEditorAtom, messageNotesAtom } from "@shared/store/message-note-atoms";
+import { sessionInputDraftMapAtom } from "@shared/store/session-input-draft";
+import { isSessionInputDraftEmpty } from "@shared/store/session-input-draft-logic";
+import { getDefaultStore } from "jotai";
+
+export interface RendererSuspendGuardState {
+	readonly hasUnsavedFileChanges: boolean;
+	readonly hasInputText: boolean;
+	readonly hasInputAttachments: boolean;
+	readonly hasStoredDrafts: boolean;
+	readonly hasPendingSessionTransition: boolean;
+	readonly isEditingMessage: boolean;
 }
 
 /** 隐藏窗口闲置后要回收 renderer；任何只存在渲染进程里的用户工作都必须先拦下。 */
@@ -41,6 +52,23 @@ export function installRendererSuspendGuard(): () => void {
 		browserCapturesAtom,
 		messageNotesAtom,
 		messageNoteEditorAtom,
+		sessionInputDraftMapAtom,
+		pendingMessageEditAtom,
+		pendingSessionCreationAtom,
+		pendingSessionOpenAtom,
+	] as const;
+	let reported: boolean | undefined;
+	const sync = (): void => {
+		const drafts = store.get(sessionInputDraftMapAtom);
+		const blocked = shouldBlockRendererSuspension({
+			hasUnsavedFileChanges: store.get(fileEditorHasUnsavedChangesAtom),
+			hasInputText: store.get(inputValueAtom).trim().length > 0,
+			hasInputAttachments:
+				store.get(attachedImagesAtom).length > 0 ||
+				store.get(appshotAttachmentAtom) !== null ||
+				store.get(browserCapturesAtom).length > 0 ||
+				store.get(messageNotesAtom).length > 0 ||
+				store.get(messageNoteEditorAtom) !== null,
 			hasStoredDrafts: Object.values(drafts).some((draft) => !isSessionInputDraftEmpty(draft)),
 			hasPendingSessionTransition:
 				store.get(pendingSessionCreationAtom) !== null || store.get(pendingSessionOpenAtom) !== null,
@@ -59,9 +87,4 @@ export function installRendererSuspendGuard(): () => void {
 	activeCleanup = cleanup;
 	sync();
 	return cleanup;
-}
-
-/** 渲染端挂好主进程事件监听后再通知主进程，避免重载期间的审批、通知跳转事件丢失。 */
-export function reportRendererIpcReady(): void {
-	appLifecycleBridge()?.reportRendererIpcReady?.();
 }

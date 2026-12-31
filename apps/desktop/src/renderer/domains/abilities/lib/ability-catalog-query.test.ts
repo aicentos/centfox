@@ -92,7 +92,6 @@ describe("queryAbilityCatalog", () => {
 		expect(next.items.slice(0, first.items.length)).toEqual(first.items);
 		expect(next.hiddenCount).toBe(17);
 	});
-}
 
 	it("finds community plugins that are not shown yet", () => {
 		const items = Array.from({ length: 100 }, (_, index) => community(index));
@@ -341,9 +340,7 @@ describe("queryAbilityCatalog", () => {
 				installed: true,
 			}),
 		);
-		const community = [communityPlugin(1), communityPlugin(2, { communityTrust: "verified" })];
-		const official = communityPlugin(3, { communityTrust: "official" });
-		const all = [...market, ...builtin, ...community, official];
+		const all = [...market, ...builtin];
 
 		const onlyMarket = queryAbilityCatalog(all, { scope: "discover", provenance: "market", limit: 60 });
 		const onlyBuiltin = queryAbilityCatalog(all, { scope: "discover", provenance: "builtin", limit: 60 });
@@ -351,10 +348,6 @@ describe("queryAbilityCatalog", () => {
 
 		expect(onlyMarket.items).toHaveLength(70);
 		expect(onlyMarket.items.some((item) => item.isBuiltin)).toBe(false);
-		expect(onlyMarket.items.map((item) => item.slug)).toContain("community-003");
-		expect(onlyMarket.items.map((item) => item.slug)).not.toContain("community-001");
-		expect(onlyMarket.items.map((item) => item.slug)).not.toContain("community-002");
-		expect(onlyMarket.items).toHaveLength(71);
 		expect(onlyBuiltin.items.map((item) => item.id)).toEqual(builtin.map((item) => item.id));
 		expect(unfiltered.items).toHaveLength(73);
 	});

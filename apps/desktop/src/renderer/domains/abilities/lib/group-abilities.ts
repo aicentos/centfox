@@ -10,6 +10,42 @@ import {
 	ABILITY_CATEGORY_CONNECTORS,
 	ABILITY_CATEGORY_OTHER,
 	ABILITY_CATEGORY_CENTFOX_BUILTIN,
+	ABILITY_GROUP_COMMUNITY,
+	ABILITY_GROUP_PERSONAL_SKILLS,
+	ABILITY_GROUP_PERSONAL_TOOLS,
+	ABILITY_GROUP_SWARM_SKILLS,
+	ABILITY_GROUP_UNIVERSAL_SKILLS,
+	type AbilityGroup,
+	type AbilityItem,
+} from "../types";
+import { isCommunityAbility, isSwarmSkill, isUniversalSkill } from "./ability-catalog-query";
+
+/** 少于这个数量的分类不单独成组。 */
+const MIN_CATEGORY_SIZE = 2;
+
+/** 蜂巢技能组：排在最前，内置在前；没有蜂巢技能时为空。 */
+function swarmSkillGroup(items: AbilityItem[]): AbilityGroup[] {
+	const swarm = items.filter(isSwarmSkill).sort((a, b) => Number(b.isBuiltin) - Number(a.isBuiltin));
+	return swarm.length > 0 ? [{ category: ABILITY_GROUP_SWARM_SKILLS, items: swarm }] : [];
+}
+
+/** `hiddenCount` 是社区里还没显示的数量，见 `queryAbilityCatalog`。 */
+export function groupAbilities(allItems: AbilityItem[], hiddenCount = 0): AbilityGroup[] {
+	const items = allItems.filter((item) => !isSwarmSkill(item));
+	const categorySizes = new Map<string, number>();
+	// 不同来源可能只提供部分语言：逐语言补齐，冲突时保留先到的非空译名。
+	const i18nByCategory = new Map<string, Record<string, string>>();
+	for (const item of items) {
+		if (item.isBuiltin || isCommunityAbility(item) || !item.category) continue;
+		categorySizes.set(item.category, (categorySizes.get(item.category) ?? 0) + 1);
+		if (item.categoryI18n) {
+			const labels = Object.fromEntries(Object.entries(item.categoryI18n).filter(([, label]) => label.trim()));
+			i18nByCategory.set(item.category, { ...labels, ...i18nByCategory.get(item.category) });
+		}
+	}
+
+	const groupKey = (item: AbilityItem): string => {
+		if (item.isBuiltin) return ABILITY_CATEGORY_CENTFOX_BUILTIN;
 		if (isCommunityAbility(item)) return ABILITY_GROUP_COMMUNITY;
 		if (item.category === ABILITY_CATEGORY_CONNECTORS) return ABILITY_CATEGORY_CONNECTORS;
 		return (categorySizes.get(item.category) ?? 0) >= MIN_CATEGORY_SIZE ? item.category : ABILITY_CATEGORY_OTHER;
