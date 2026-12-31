@@ -122,6 +122,18 @@ export const openInlineFilePreviewAtom = atom(null, (get, set, value: FilePrevie
 	set(inlineFilePreviewAtom, value);
 });
 
+/** 内嵌预览旁的目录树是否收起；预览关闭后由文件卡复位。 */
+export const inlineFilePreviewTreeCollapsedAtom = atom(false);
+
+/**
+ * 从对话里呼出文件预览：用户要看的是这个文件，目录树默认收起。
+ * 预览已经开着时不动目录树，保留用户当下的展开 / 收起选择。
+ */
+export const openInlineFilePreviewFromChatAtom = atom(null, (get, set, value: FilePreviewItem) => {
+	if (get(inlineFilePreviewContextAtom) === null) set(inlineFilePreviewTreeCollapsedAtom, true);
+	set(openInlineFilePreviewAtom, value);
+});
+
 /**
  * 在活动面板的文件 tab 打开某个文件，并让树跟着定位到它。
  *
@@ -130,7 +142,7 @@ export const openInlineFilePreviewAtom = atom(null, (get, set, value: FilePrevie
  */
 export const openFileInActivityWorkspaceAtom = atom(null, (_get, set, input: { workspaceId: string; path: string }) => {
 	set(openActivityTabAtom, { workspaceId: input.workspaceId, key: FILE_TAB_KEY });
-	set(openInlineFilePreviewAtom, { name: pathBasename(input.path), path: input.path });
+	set(openInlineFilePreviewFromChatAtom, { name: pathBasename(input.path), path: input.path });
 	set(requestFileExplorerRevealAtom, input.path);
 });
 

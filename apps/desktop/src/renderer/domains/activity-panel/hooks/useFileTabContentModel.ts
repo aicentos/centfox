@@ -9,6 +9,7 @@ import {
 	forgetInlineFilePreviewAtom,
 	inlineFilePreviewAtom,
 	inlineFilePreviewContextReadonlyAtom,
+	inlineFilePreviewTreeCollapsedAtom,
 	rememberInlineFilePreviewAtom,
 	restoreInlineFilePreviewAtom,
 } from "@shared/store/atoms";
@@ -91,10 +92,11 @@ export function useFileTabContentModel(cwd: string | null): FileTabContentModel 
 	}, []);
 
 	const previewPath = showPreview ? (previewCtx?.items[previewCtx.index]?.path ?? null) : null;
-	const [treeCollapsed, setTreeCollapsed] = useState(false);
 	const toggleTree = useCallback(() => setTreeCollapsed((collapsed) => !collapsed), []);
 	const locateSequenceRef = useRef(0);
 	const [locateRequest, setLocateRequest] = useState<FileExplorerRevealRequest | null>(null);
+	const [treeCollapsed, setTreeCollapsed] = useAtom(inlineFilePreviewTreeCollapsedAtom);
+	const toggleTree = useCallback(() => setTreeCollapsed((collapsed) => !collapsed), [setTreeCollapsed]);
 	const locate = useCallback(
 		(item: FilePreviewItem) => {
 			const path = item.path;
@@ -103,11 +105,13 @@ export function useFileTabContentModel(cwd: string | null): FileTabContentModel 
 			if (treeCollapsed) setTreeCollapsed(false);
 			setLocateRequest({ path, id: ++locateSequenceRef.current });
 		},
-		[treeCollapsed],
+		[treeCollapsed, setTreeCollapsed],
 	);
+	// 只看预览是否关闭，不看宽度：从对话呼出时面板可能晚一拍才撑开，不能把刚收起的目录树又展开。
+	const previewClosed = previewCtx === null;
 	useEffect(() => {
-		if (!showPreview) setTreeCollapsed(false);
-	}, [showPreview]);
+		if (previewClosed) setTreeCollapsed(false);
+	}, [previewClosed, setTreeCollapsed]);
 
 	// 切换 cwd（工作区 / 项目）时：记住上一个 cwd 的预览，恢复当前 cwd 的预览。
 	// 首次挂载 / 标签切回同一 cwd 也要尝试恢复记忆；restore 遇到已有预览会保持不动，

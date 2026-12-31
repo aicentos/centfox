@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
 
-import { inlineFilePreviewAtom, openInlineFilePreviewAtom, setActivityPanelWidthTabAtom } from "@shared/store/atoms";
+import {
+	inlineFilePreviewAtom,
+	openInlineFilePreviewAtom,
+	openInlineFilePreviewFromChatAtom,
+	setActivityPanelWidthTabAtom,
+} from "@shared/store/atoms";
 import { act, cleanup, render, renderHook } from "@testing-library/react";
 import { createStore, Provider } from "jotai";
 import type { PropsWithChildren } from "react";
@@ -198,4 +203,33 @@ it("离开文件标签（全部卸载）后再切回同一工作区，恢复该�
 
 	second.unmount();
 	await act(async () => {});
+});
+
+it("hides the tree when a file is opened from the chat, and restores it once the preview closes", () => {
+	const { store, result } = setup();
+	act(() => store.set(openInlineFilePreviewFromChatAtom, { name: "a.md", path: "/a.md" }));
+	expect(result.current.showPreview).toBe(true);
+	expect(result.current.showTree).toBe(false);
+
+	// 用户展开目录树后，再从对话点别的文件不会又收起。
+	act(() => result.current.toggleTree());
+	act(() => store.set(openInlineFilePreviewFromChatAtom, { name: "b.md", path: "/b.md" }));
+	expect(result.current.showTree).toBe(true);
+
+	act(() => result.current.toggleTree());
+	act(() => result.current.closePreview());
+	expect(result.current.showTree).toBe(true);
+	act(() => store.set(openInlineFilePreviewAtom, { name: "a.md", path: "/a.md" }));
+	expect(result.current.showTree).toBe(true);
+});
+
+it("keeps the tree hidden when the chat opens a file before the file tab mounts and widens", () => {
+	const store = createStore();
+	store.set(openInlineFilePreviewFromChatAtom, { name: "a.md", path: "/a.md" });
+	const { result } = renderHook(useFileTabContentModel, {
+		wrapper: ({ children }: PropsWithChildren) => <Provider store={store}>{children}</Provider>,
+	});
+	act(() => store.set(setActivityPanelWidthTabAtom, "file"));
+	expect(result.current.showPreview).toBe(true);
+	expect(result.current.showTree).toBe(false);
 });
