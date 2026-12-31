@@ -278,6 +278,7 @@ export function useFileTree(cwdOverride?: string | null) {
 				console.error("Move failed, refreshing:", err);
 				// Rollback by reloading both directories
 				await Promise.all([loadDir(srcParent), loadDir(destDir)]);
+				throw err;
 			}
 		},
 		[setCache, setExpandedDirs, loadDir],
