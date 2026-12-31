@@ -617,6 +617,36 @@ export function fullHistoryToChat(entries: readonly HistoryEntry[]): ChatConvers
 	return fold.view();
 }
 
+/** 长历史映射的分片大小：每映射这么多条让出一次主线程。 */
+const FULL_HISTORY_MAP_CHUNK = 400;
+
+function yieldToRenderer(): Promise<void> {
+	return new Promise((resolve) => {
+		if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+			window.requestAnimationFrame(() => resolve());
+			return;
+		}
+		setTimeout(resolve, 0);
+	});
+}
+
+/**
+ * 分片把完整历史映射成消息。
+ *
+ * 上万条历史同步映射是一次几百毫秒到秒级的主线程长任务，期间点击、输入与滚动都会卡住。
+ * 这里每映射一段就让出一次事件循环，让界面继续响应；结果与同步版逐条一致。
+ */
+export async function fullHistoryToChatAsync(entries: readonly HistoryEntry[]): Promise<ChatConversationItem[]> {
+	if (entries.length <= FULL_HISTORY_MAP_CHUNK) return fullHistoryToChat(entries);
+	const fold = createHistoryChatFold();
+	for (let index = 0; index < entries.length; index += 1) {
+		const entry = entries[index];
+		if (entry) fold.push(entry);
+		if ((index + 1) % FULL_HISTORY_MAP_CHUNK === 0) await yieldToRenderer();
+	}
+	return fold.view();
+}
+
 /**
  * {@link fullHistoryToChat} 的逐条版本：按顺序推入条目，随时取当前的对话视图，取完还能接着推。
  * 视图里的条目就是折叠内部的对象，之后推入的条目会原地改写其中的回复（工具结果回填、计时补写）；

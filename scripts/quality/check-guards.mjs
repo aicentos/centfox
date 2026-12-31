@@ -11,6 +11,7 @@ const FULL_STEPS = Object.freeze([
 	["private-keys", "scripts/quality/check-private-keys.mjs"],
 	["vendor-identity", "scripts/quality/check-vendor-identity.mjs"],
 	["conflict-markers", "scripts/quality/check-conflict-markers.mjs"],
+	["css-syntax", "scripts/quality/check-css-syntax.mjs"],
 	["adr-numbering", "scripts/quality/check-adr-numbering.mjs"],
 	["package-boundaries", "scripts/quality/check-package-boundaries.mjs"],
 	["coding-agent-architecture", "scripts/quality/check-coding-agent-architecture.mjs"],
@@ -159,6 +160,10 @@ export function createQuickGuardPlan(inputFiles) {
 	}
 	if (matchesAny(files, [/^packages\/theme-ui\//u, /^apps\/desktop\/src\/renderer\//u])) {
 		add("theme-ui-subpath-exports");
+	}
+	const cssFiles = files.filter((file) => file.endsWith(".css"));
+	if (cssFiles.length > 0) {
+		steps.push(...selectedSteps("css-syntax", "scripts/quality/check-css-syntax.mjs", cssFiles));
 	}
 	return steps;
 }

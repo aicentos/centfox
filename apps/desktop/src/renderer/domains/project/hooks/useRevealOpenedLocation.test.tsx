@@ -8,8 +8,8 @@ import {
 	expandedBatchProjectsAtom,
 	expandedProjectsAtom,
 	pendingSessionOpenAtom,
-	sidebarProjectsOpenAtom,
 } from "@shared/store/atoms";
+import { sidebarProjectsOpenAtom } from "@shared/store/sidebar-disclosure-atoms";
 import {
 	setSectionVisible,
 	sidebarConversationsOpenAtom,

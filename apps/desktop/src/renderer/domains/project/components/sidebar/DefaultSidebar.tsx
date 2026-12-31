@@ -57,7 +57,6 @@ export function DefaultSidebar({ classNames, model, onOpenSession }: DefaultSide
 					/>
 				) : null
 			}
-			bottomBarOverlay={SIDEBAR_BOTTOM_BAR_OVERLAY}
 			bottomBar={<SidebarBottomBar classNames={{ settings: classNames?.bottomBarSettings }} />}
 		/>
 	);

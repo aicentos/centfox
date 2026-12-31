@@ -8,10 +8,8 @@ import {
 	defaultImConversationCwdAtom,
 	expandedBatchProjectsAtom,
 	pendingSessionOpenAtom,
-	sidebarIdleSessionsOpenAtom,
-	sidebarProjectsOpenAtom,
-	sidebarSessionViewAtom,
 } from "@shared/store/atoms";
+import { sidebarProjectsOpenAtom } from "@shared/store/sidebar-disclosure-atoms";
 import {
 	type SidebarSectionId,
 	setSectionVisible,
@@ -21,6 +19,7 @@ import {
 	sidebarSectionLayoutAtom,
 	sidebarStatusSectionLayoutAtom,
 } from "@shared/store/sidebar-sections";
+import { sidebarIdleSessionsOpenAtom, sidebarSessionGroupingAtom } from "@shared/store/sidebar-session-view-atoms";
 import type { SpaceItem } from "@shared/store/spaces";
 import { type getDefaultStore, useAtomValue, useStore } from "jotai";
 import { useEffect, useRef } from "react";
@@ -32,7 +31,7 @@ type Store = ReturnType<typeof getDefaultStore>;
 
 /** 把分段从「过滤」里放出来。按状态分组时项目和对话合成一个列表，只有 Claw 还是单独一段。 */
 function showSection(store: Store, section: SidebarSectionId): void {
-	const byStatus = store.get(sidebarSessionViewAtom).grouping === "status";
+	const byStatus = store.get(sidebarSessionGroupingAtom) === "status";
 	if (byStatus && section === "projects") return;
 	const layoutAtom = byStatus && section === "claw" ? sidebarStatusSectionLayoutAtom : sidebarSectionLayoutAtom;
 	const layout = store.get(layoutAtom);

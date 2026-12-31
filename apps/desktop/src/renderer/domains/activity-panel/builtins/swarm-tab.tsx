@@ -1,8 +1,6 @@
 import { useSwarmTabState } from "@domains/swarm/swarm-hooks";
 import { lazy } from "react";
 import { useTranslation } from "react-i18next";
-import { swarmBusyWorkerCount } from "../../agent-swarm/swarm-view-model-mapping";
-import { useSwarmActivity } from "../hooks/useSwarmActivity";
 import { useActivityRuntimeIds } from "../registry/context";
 import type { ActivityTabDefinition } from "../registry/types";
 

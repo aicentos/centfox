@@ -10,7 +10,6 @@ import { DefaultModelStep } from "./steps/DefaultModelStep";
 import { FirstMessageStep } from "./steps/FirstMessageStep";
 import { ExecutionModeStep } from "./steps/ExecutionModeStep";
 import { LanguageAppearanceStep } from "./steps/LanguageAppearanceStep";
-import { PermissionsStep } from "./steps/PermissionsStep";
 import { SessionGroupingStep } from "./steps/SessionGroupingStep";
 import { WelcomeStep } from "./steps/WelcomeStep";
 
