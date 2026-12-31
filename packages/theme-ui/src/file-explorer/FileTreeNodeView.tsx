@@ -13,6 +13,9 @@ import type {
 	FileExplorerSelectOptions,
 } from "./types";
 
+/** A press shorter than this that wobbles is a click, not a drag. */
+const DRAG_HOLD_MS = 200;
+>>>>>>> e022e46485 (fix(file-explorer): 点击文件时手抖不再触发拖拽)
 const DECORATION_COLORS = {
 	foreground: "text-foreground",
 	muted: "text-muted-foreground",
@@ -128,6 +131,7 @@ export function FileTreeNodeView({
 	const renameValue = draftValue ?? localRenameValue;
 	const inputRef = useRef<HTMLInputElement>(null);
 	const ime = useImeCompositionGuard();
+	const pressedAtRef = useRef(Number.NEGATIVE_INFINITY);
 	const iconThemeId = useFileIconThemeId();
 	const icon = getFileIcon(entry.name, entry.isDirectory, isExpanded, iconThemeId);
 
@@ -216,10 +220,16 @@ function handleRenameKeyDown(e: React.KeyboardEvent) {
 	}
 
 	function handlePointerDown(): void {
+		pressedAtRef.current = performance.now();
 		onPrefetchNativeDragIcons?.(resolveDragEntries());
 	}
 
 	function handleDragStart(e: React.DragEvent) {
+		if (performance.now() - pressedAtRef.current < DRAG_HOLD_MS) {
+			// Chromium still delivers the click after a cancelled dragstart, so the row opens as usual.
+			e.preventDefault();
+			return;
+		}
 		const paths = resolveDragEntries().map((item) => item.path);
 		// Electron native drag cancels the HTML drag; in-window drops arrive as Files.
 		beginNativeFileDrag(e, paths, onNativeDragStart);
