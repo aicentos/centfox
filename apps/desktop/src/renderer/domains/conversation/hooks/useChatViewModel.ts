@@ -1,5 +1,6 @@
 import { useThemeSurface } from "@centfox-org/theme-sdk/appearance";
 import { RemoteSessionBadgeView } from "@centfox-org/theme-ui/chat";
+import { useRemoteSessionHost } from "@shared/hooks/useRemoteSessionHost";
 import {
 	activeSessionAtom,
 	activeSessionCwdAtom,
@@ -33,7 +34,6 @@ import { createElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef
 import { useTranslation } from "react-i18next";
 import type { ChatViewModelResult } from "../components/chat-view/types";
 import { countRunningShellCommands } from "../services/running-shell-commands";
-import { useRemoteSessionHost } from "./useRemoteSessionHost";
 
 /**
  * ChatView 只需要当前会话的 path / cwd。订阅 activeSession 整个对象会让流式期间
