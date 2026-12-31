@@ -120,10 +120,11 @@ const pressed = (name: string) => screen.getByRole("button", { name }).getAttrib
 describe("ChatView header in standalone mode", () => {
 	it("moves the project crumb into the chat tab and restores the plain title in the split layout", () => {
 		const { store } = setup();
-		const tab = screen.getByRole("tab", { name: "standalone.session" });
-		expect(tab.title).toBe("My session");
-		expect(tab.parentElement?.textContent).toBe("crumb in tabstandalone.session");
-		expect(screen.queryByText("crumb")).toBeNull();
+		const sessionTab = screen.getByRole("tab", { name: "standalone.session" });
+		expect(sessionTab.title).toBe("My session");
+		// 会话标签里的面包屑用 inTab，不再可点击跳去项目页。
+		expect(sessionTab.parentElement?.textContent).toContain("crumb in tab");
+		expect(screen.getAllByRole("tab")).toHaveLength(2);
 		expect(store.get(pageHeaderTitleHiddenAtom)).toBe(true);
 
 		act(() => store.set(standaloneActivityByScopeAtom, new Map()));

@@ -19,15 +19,18 @@ vi.mock("@centfox-org/theme-ui/chat/NewSessionPageLayoutView", () => ({
 		background,
 		hero,
 		inputBar,
+		dropZone,
 	}: {
 		background?: ReactNode;
 		hero?: ReactNode;
 		inputBar?: ReactNode;
+		dropZone?: (children: ReactNode) => ReactNode;
 	}) => (
 		<div>
 			<div data-testid="background-slot">{background}</div>
 			{hero}
 			{inputBar}
+			{dropZone?.(<div data-testid="layout-children" />)}
 		</div>
 	),
 }));
@@ -158,6 +161,19 @@ async function renderBackgroundSlot() {
 
 beforeEach(() => {
 	window.localStorage.clear();
+});
+
+describe("新会话页独立模式布局", () => {
+	it("沉浸式顶栏下为独立模式舞台留出层级，主列内容不被页头遮挡", async () => {
+		await renderPage();
+		const column = document.querySelector<HTMLElement>("[data-new-session-column]");
+		expect(column).not.toBeNull();
+		expect(column?.className).toContain("[[data-header-overlay=true]_&]:-mt-11");
+		expect(column?.className).toContain("[[data-header-overlay=true]_&]:pt-11");
+		const row = column?.parentElement;
+		expect(row?.className).toContain("[[data-header-overlay=true]_&]:pt-11");
+		expect(column?.querySelector('[data-testid="layout-children"]')).not.toBeNull();
+	}, 20_000);
 });
 
 afterEach(() => {
