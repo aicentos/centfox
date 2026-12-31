@@ -166,6 +166,23 @@
         }
       }
     },
+    "activity.stopped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopped"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已停止"
+          }
+        }
+      }
+    },
     "activity.waiting": {
       "extractionState": "manual",
       "localizations": {
@@ -4699,6 +4716,23 @@
         }
       }
     },
+    "settings.version": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Astravia Version"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Astravia 版本"
+          }
+        }
+      }
+    },
     "settings.viaLan": {
       "extractionState": "manual",
       "localizations": {
@@ -5011,13 +5045,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Main workspace"
+            "value": "Main"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "主工作空间"
+            "value": "主空间"
           }
         }
       }

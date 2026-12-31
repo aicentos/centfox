@@ -378,14 +378,18 @@ private struct PixelSnowLayer: View {
 		}
 	}
 
-	/// The same flakes every time: the site's Park-Miller generator and seed.
+	/// The same flakes every time: the site's Park-Miller generator and seed. Kept between
+	/// body updates so keyboard and light changes do not regenerate them.
+	private static var cachedFlakes: (size: CGSize, flakes: [Flake])?
+
 	private static func flakes(in size: CGSize) -> [Flake] {
+		if let cachedFlakes, cachedFlakes.size == size { return cachedFlakes.flakes }
 		var seed = 7
 		func random() -> Double {
 			seed = (seed * 16807) % 2_147_483_647
 			return Double(seed) / 2_147_483_647
 		}
-		return (0 ..< min(60, Int(size.width * size.height / 5000))).map { _ in
+		let flakes = (0 ..< min(60, Int(size.width * size.height / 5000))).map { _ in
 			Flake(
 				x: random() * size.width,
 				y: random() * size.height,
@@ -395,5 +399,7 @@ private struct PixelSnowLayer: View {
 				alpha: 0.5 + 0.5 * random()
 			)
 		}
+		cachedFlakes = (size, flakes)
+		return flakes
 	}
 }

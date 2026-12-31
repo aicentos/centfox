@@ -5,7 +5,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * New Session's sky in openvetta.com's pixel-art style: a few flat colours taken from the
+ * New Session's sky in centfox.com's pixel-art style: a few flat colours taken from the
  * site's snowfield painting, day and night, shaded into each other by a 4×4 Bayer matrix and
  * thinning out into the page the same way at the bottom while its cells fade, so it never
  * ends on a line. One pixel per painted cell.
@@ -29,25 +29,35 @@ object WelcomeSky {
     fun pixels(columns: Int, rows: Int, dark: Boolean, solid: Double): IntArray {
         if (columns <= 0 || rows <= 0) return IntArray(0)
         val palette = if (dark) night else day
-        return IntArray(columns * rows) { at ->
-            val row = at / columns
-            val column = at % columns
-            val x = (column + 0.5) / columns
-            val y = (row + 0.5) / rows
-            val threshold = (bayer[row % 4 * 4 + column % 4] + 0.5) / 16
+        // Everything that depends only on the column is worked out once, not per pixel:
+        // the two sines and the glow's horizontal offset are the bulk of the drawing.
+        val drift = DoubleArray(columns) {
+            val x = (it + 0.5) / columns
             // The edge drifts up and down across the width; level rows would read as stripes.
-            val drift = 0.05 * sin(x * 7.5 + 0.6) + 0.03 * sin(x * 17 + 2)
-            val gone = ((y + drift * y - solid) / (0.96 - solid)).coerceIn(0.0, 1.0)
-            // Cells leave in the matrix's order, each over half of the way: on or off at once,
-            // the first gaps and the last cells would both draw a line.
-            val left = (gone * 2 - (1 - threshold)).coerceIn(0.0, 1.0)
-            val alpha = ((1 - left * left * (3 - 2 * left)) * 255).roundToInt()
-            // The horizon glows from the right, as over the site's hill.
-            val glow = (1 - hypot((x - 1) / 0.75, (y - 0.7) / 0.5)).coerceAtLeast(0.0)
-            val level = (y + glow * 0.3).coerceAtMost(1.0) * palette.lastIndex
-            val step = level.toInt()
-            val color = palette[(if (level - step > threshold) step + 1 else step).coerceAtMost(palette.lastIndex)]
-            (alpha shl 24) or color
+            0.05 * sin(x * 7.5 + 0.6) + 0.03 * sin(x * 17 + 2)
         }
+        val glowX = DoubleArray(columns) { (((it + 0.5) / columns) - 1) / 0.75 }
+        val out = IntArray(columns * rows)
+        for (row in 0 until rows) {
+            val y = (row + 0.5) / rows
+            val glowY = (y - 0.7) / 0.5
+            val matrixRow = (row % 4) * 4
+            val base = row * columns
+            for (column in 0 until columns) {
+                val threshold = (bayer[matrixRow + column % 4] + 0.5) / 16
+                val gone = ((y + drift[column] * y - solid) / (0.96 - solid)).coerceIn(0.0, 1.0)
+                // Cells leave in the matrix's order, each over half of the way: on or off at once,
+                // the first gaps and the last cells would both draw a line.
+                val left = (gone * 2 - (1 - threshold)).coerceIn(0.0, 1.0)
+                val alpha = ((1 - left * left * (3 - 2 * left)) * 255).roundToInt()
+                // The horizon glows from the right, as over the site's hill.
+                val glow = (1 - hypot(glowX[column], glowY)).coerceAtLeast(0.0)
+                val level = (y + glow * 0.3).coerceAtMost(1.0) * palette.lastIndex
+                val step = level.toInt()
+                val color = palette[(if (level - step > threshold) step + 1 else step).coerceAtMost(palette.lastIndex)]
+                out[base + column] = (alpha shl 24) or color
+            }
+        }
+        return out
     }
 }

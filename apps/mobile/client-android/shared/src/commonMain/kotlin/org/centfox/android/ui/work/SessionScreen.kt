@@ -114,6 +114,9 @@ fun SessionScreen(
         }
     val viewTools = pluginViews?.views?.toolNames.orEmpty()
     val blocks = remember(transcript.items, active, viewTools) { ChatTurns.build(transcript.items, waiting = active, viewTools = viewTools) }
+    // The session's swarm rides at the end of the conversation, as on the iPhone, so it
+    // scrolls with the chat instead of holding a fixed strip under the title.
+    val swarmRoster = state.swarm(id)?.let { view -> remember(view) { SwarmRoster(view) } }
     var filesOpen by remember { mutableStateOf(false) }
     // A desktop file being previewed, as the link or listing named it.
     var previewing by rememberSaveable { mutableStateOf<String?>(null) }
@@ -239,6 +242,12 @@ fun SessionScreen(
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 64.dp),
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                             )
+                        }
+                    }
+                    // The session's swarm, read-only; Stop is the session's abort, everything else is decided on the computer.
+                    if (swarmRoster != null) {
+                        item(key = "swarm") {
+                            SwarmCard(swarmRoster, onStop = { actions.stop(id) }, modifier = Modifier.padding(vertical = 4.dp))
                         }
                     }
                 }

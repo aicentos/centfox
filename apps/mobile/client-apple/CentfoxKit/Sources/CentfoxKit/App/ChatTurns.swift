@@ -366,6 +366,17 @@ public enum ChatScroll {
 		return ((distance + pull * elapsed) * decay, (velocity + rate * pull * elapsed) * decay)
 	}
 
+	/// Fixes where the opened history ends, keeping a fixed row stable for as long as it is there:
+	/// nil while there are no rows yet, an empty id when the chat opened with no history, or the
+	/// last history row's id. An empty or vanished end is fixed again, so a chat that opened on its
+	/// first exchange moves that history into the lazy stack once it grows.
+	public static func settledHistoryEnd(in rows: [ChatDisplayRow], previous: String?, live: Bool) -> String? {
+		guard !rows.isEmpty else { return previous }
+		if let previous, !previous.isEmpty, rows.contains(where: { $0.id == previous }) { return previous }
+		let start = recentStart(in: rows, historyEnd: nil, live: live)
+		return start > 0 ? rows[start - 1].id : ""
+	}
+
 	/// Where the rows that came after the opened history start: past the row `historyEnd`, or at the
 	/// first row when that is empty. A reply being written always belongs to them, with its message.
 	public static func recentStart(in rows: [ChatDisplayRow], historyEnd: String?, live: Bool) -> Int {

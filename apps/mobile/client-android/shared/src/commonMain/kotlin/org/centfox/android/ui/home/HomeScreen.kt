@@ -162,6 +162,7 @@ fun HomeScreen(
         remember(state.sessions, state.projects, state.conversationCwd, query, searching) {
             if (!searching) emptyList() else ProjectDigest.all(state.sessions, state.projects, state.conversationCwd).filter { HomeSearch.matches(it, query) }
         }
+    val waitingCount = remember(state.sessions) { state.count(SessionStatusGroup.Waiting) }
     val glow = MaterialTheme.workColors.glow
 
     fun endSearch() {
@@ -246,7 +247,7 @@ fun HomeScreen(
                         PinnedHeader(listState, key = "filters") { modifier ->
                         FilterBar(
                             filter = filter,
-                            waitingCount = state.count(SessionStatusGroup.Waiting),
+                            waitingCount = waitingCount,
                             onChange = onFilterChange,
                             onPickProject = { pickingProject = true },
                             modifier = modifier,

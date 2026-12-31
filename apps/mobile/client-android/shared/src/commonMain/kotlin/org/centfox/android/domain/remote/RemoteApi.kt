@@ -251,6 +251,11 @@ data class RemoteDeviceStatus(
     val pluginViews: Boolean = false,
     /** Whether the desktop answers `session.swarm` and pushes the session's swarm afterwards. */
     val swarm: Boolean = false,
+    /**
+     * Whether `session.swarm` honours `detail` and the desktop answers the `swarm.*` requests
+     * (ADR-0191). Older desktops drop the link on them, so nothing sends them unless it is set.
+     */
+    val swarmDetail: Boolean = false,
 )
 
 /**
@@ -506,6 +511,7 @@ object RemoteApi {
             fileRead = obj.bool("fileRead") == true,
             pluginViews = obj.bool("pluginViews") == true,
             swarm = obj.bool("swarm") == true,
+            swarmDetail = obj.bool("swarmDetail") == true,
         )
     }
 

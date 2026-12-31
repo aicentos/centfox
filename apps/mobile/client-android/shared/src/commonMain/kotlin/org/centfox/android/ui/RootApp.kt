@@ -207,8 +207,9 @@ fun RootApp(
         onShareHandled()
     }
 
-    // The chat in the slot was deleted, here or on the desktop.
-    val sessionIds = workState.sessions.map { it.id }
+    // The chat in the slot was deleted, here or on the desktop. Kept while the list is unchanged:
+    // streaming replies update the mirror state many times a second.
+    val sessionIds = remember(workState.sessions) { workState.sessions.map { it.id } }
     var knownIds by remember { mutableStateOf(sessionIds) }
     LaunchedEffect(sessionIds) {
         val slotted = (state.slot as? Slot.Session)?.let { workState.resolve(it.sessionId) }

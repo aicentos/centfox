@@ -33,7 +33,7 @@ public struct ProjectDigest: Identifiable, Equatable, Sendable {
 				cwd: cwd,
 				name: sessions[0].projectName,
 				sessionCount: sessions.count,
-				updatedAt: sessions.map(\.updatedAt).max() ?? 0,
+				updatedAt: sessions.max { $0.updatedAt < $1.updatedAt }?.updatedAt ?? 0,
 				spaceId: projectSpaces[cwd] ?? sessions[0].spaceId
 			)
 		}

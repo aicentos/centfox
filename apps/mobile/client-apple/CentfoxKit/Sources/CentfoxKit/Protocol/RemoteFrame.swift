@@ -73,7 +73,7 @@ public struct RemoteSealed: Equatable, Sendable {
 
 public enum RemoteRequestMethod: String, Sendable, CaseIterable {
 	case projectList = "project.list"
-	/// Makes a project on the desktop (ADR-0227); only sent to a desktop that declares `projectCreate`.
+	/// Makes a project on the desktop (ADR-0195); only sent to a desktop that declares `projectCreate`.
 	case projectCreate = "project.create"
 	case sessionList = "session.list"
 	case sessionCreate = "session.create"
@@ -128,7 +128,7 @@ public enum RemoteErrorCode: String, Sendable {
 	case requestTimeout = "request_timeout"
 	case transportClosed = "transport_closed"
 	case internalError = "internal_error"
-	/// The file lies outside what the phone may read.
+	/// The file lies outside what the phone may read (ADR-0139).
 	case forbidden
 	/// The file is larger than a phone may preview.
 	case tooLarge = "too_large"
@@ -165,7 +165,7 @@ public enum RemoteEventName: String, Sendable, CaseIterable {
 	case sessionInput = "session.input"
 	case sessionResync = "session.resync"
 	case diagnosticsUpdated = "diagnostics.updated"
-	/// Sent only to a phone subscribed to the screen.
+	/// Sent only to a phone subscribed to the screen (ADR-0140).
 	case screenStatus = "screen.status"
 	/// The desktop's pointer shape, for a phone that draws the pointer itself.
 	case screenCursor = "screen.cursor"

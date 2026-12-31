@@ -33,7 +33,7 @@
     <string name="chat_attach_skills">技能</string>
     <string name="chat_attach_skills_hint">引用电脑上的技能或场景</string>
     <string name="space_all_sessions">此工作空间的全部会话</string>
-    <string name="space_main">主工作空间</string>
+    <string name="space_main">主空间</string>
     <string name="skills_title">技能</string>
     <string name="skills_search">搜索技能</string>
     <string name="skills_loading">正在读取技能…</string>
@@ -233,7 +233,10 @@
     <string name="remote_control_not_allowed">这部手机还不能操作电脑桌面。请在电脑上的 Centfox「设置 → 远程连接」里，点这部手机旁边的电脑图标，直到右下角变成绿色对勾。</string>
     <string name="remote_control_offline">电脑在线时，这里会显示它的屏幕。</string>
     <string name="remote_screen_permission_denied">电脑还没允许 Centfox 录制屏幕。请在 Mac 的「系统设置 → 隐私与安全性 → 屏幕录制」里打开 Centfox，然后重启 Centfox。</string>
+    <string name="remote_screen_unavailable">电脑没能共享屏幕，请关闭本页后重新打开。</string>
+    <string name="remote_screen_update_desktop">请把电脑上的 Centfox 更新到最新版本，才能在手机上查看它的屏幕。</string>
     <string name="remote_input_permission_denied">只能看、不能操作：请在 Mac 的「系统设置 → 隐私与安全性 → 辅助功能」里允许 Centfox，手机上的点按和键盘才会生效。</string>
+    <string name="remote_input_unsupported">只能看、不能操作：这台电脑不支持远程操作。</string>
     <string name="remote_keyboard">键盘</string>
     <string name="remote_keyboard_hint">可输入英文字母、数字和空格</string>
     <string name="remote_rotate">旋转屏幕</string>

@@ -20,7 +20,9 @@ struct HomeView: View {
 	private var searching: Bool { searchActive || !query.isEmpty }
 
 	private var rows: [RemoteSessionSummary] {
-		filter.apply(model.sessions, conversationCwd: model.conversationCwd).filter { HomeSearch.matches($0, query) }
+		// Narrow before sorting: typing and filtering never sort sessions that are not shown.
+		let matched = model.sessions.filter { filter.matches($0, conversationCwd: model.conversationCwd) && HomeSearch.matches($0, query) }
+		return SessionFilter.ordered(matched)
 	}
 
 	var body: some View {

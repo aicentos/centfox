@@ -231,6 +231,23 @@ private func page(_ posts: [JSONValue], first: Int?, last: Int?, more: Bool = fa
 		#expect(panel.board.callouts.map(\.seq) == [5])
 	}
 
+	@Test func stopsAskingWhenAPageDoesNotMoveTheBoardForward() async throws {
+		let script = Desktop()
+		var pages = 0
+		script.answers[.swarmBoard] = { _ in
+			pages += 1
+			// A malformed page that keeps answering the same range must not spin forever.
+			if pages > 5 { return page([], first: nil, last: nil) }
+			return page([message(1)], first: 1, last: 1)
+		}
+		let (model, desktop) = try await open(script)
+		defer { withExtendedLifetime(desktop) {} }
+		let panel = SwarmPanelModel(app: model, sessionId: "s1")
+		await panel.syncBoard()
+		#expect(pages == 2, "one page opens the board, one follow-up does not advance it, and then it stops")
+		#expect(panel.board.posts.map(\.seq) == [1])
+	}
+
 	@Test func saysSoWhenTheBoardDoesNotComeThroughAndTriesAgain() async throws {
 		let script = Desktop()
 		script.answers[.swarmBoard] = { _ in nil }

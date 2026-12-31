@@ -115,7 +115,7 @@ private fun SwarmSheet(roster: SwarmRoster, onDismiss: () -> Unit) {
                     Text(notice.resolve(), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
                 }
             }
-            items(roster.active, key = { it.colorIndex }) { MemberRow(it, now, dark, surface, ink) }
+            items(roster.active, key = { it.name }) { MemberRow(it, now, dark, surface, ink) }
             if (roster.retired.isNotEmpty()) {
                 item(key = "retired") {
                     Text(
@@ -125,7 +125,7 @@ private fun SwarmSheet(roster: SwarmRoster, onDismiss: () -> Unit) {
                         modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 4.dp),
                     )
                 }
-                items(roster.retired, key = { it.colorIndex }) { MemberRow(it, now, dark, surface, ink) }
+                items(roster.retired, key = { it.name }) { MemberRow(it, now, dark, surface, ink) }
             }
         }
     }

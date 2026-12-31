@@ -88,7 +88,10 @@ public final class SwarmPanelModel {
 			if board.loaded {
 				// Nothing past what is here, whatever the count said.
 				guard page.last != nil else { return }
+				let before = board.last
 				board.addNewer(page, in: shown ?? view)
+				// A page that leaves the board where it was cannot close the gap: ask no more.
+				guard board.last > before else { return }
 			} else {
 				board.open(page)
 			}

@@ -74,7 +74,7 @@ struct UserBubble: View {
 
 /// The iMessage bubble: a rounded body with a tail hooking down just inside the trailing edge.
 /// The tail hangs `tail` points below the body, which the content pads for.
-/// Nonisolated because SwiftUI lays shapes out off the main actor.
+/// Nonisolated because SwiftUI lays shapes out off the main actor. 
 nonisolated struct MessageBubbleShape: Shape {
 	static let tail: CGFloat = 7.5
 
@@ -541,6 +541,8 @@ extension EnvironmentValues {
 final class RevealClock {
 	@ObservationIgnored private(set) var started = false
 	@ObservationIgnored private var reveal: StreamReveal?
+	/// The `idle` value a pending main-actor update will set, so each flip schedules one task.
+	@ObservationIgnored private var pendingIdle: Bool?
 	var idle = false
 
 	func behind(_ target: Int) -> Bool {
@@ -554,7 +556,13 @@ final class RevealClock {
 		next.advance(to: time, target: target)
 		reveal = next
 		let settled = !next.animating(toward: target)
-		if settled != idle { Task { @MainActor in self.idle = settled } }
+		if settled != idle, pendingIdle != settled {
+			pendingIdle = settled
+			Task { @MainActor in
+				self.idle = settled
+				if self.pendingIdle == settled { self.pendingIdle = nil }
+			}
+		}
 		return next
 	}
 }

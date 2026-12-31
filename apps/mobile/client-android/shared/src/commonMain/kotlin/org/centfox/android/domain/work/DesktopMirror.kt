@@ -57,6 +57,7 @@ import org.centfox.android.domain.pluginviews.PluginViewSource
 import org.centfox.android.domain.pluginviews.PluginViews
 import org.centfox.android.domain.pluginviews.RemoteToolCall
 import org.centfox.android.domain.remote.TranscriptAction
+import org.centfox.android.domain.remote.TranscriptItem
 import org.centfox.android.domain.remote.TranscriptReducer
 import org.centfox.android.domain.remote.TranscriptState
 import org.centfox.android.domain.remote.connection.NoopRemoteLogger
@@ -303,6 +304,9 @@ class DesktopMirror(
 
     /** The desktop answers `screen.subscribe`, from its last `device.status`. */
     private var desktopScreen = false
+
+    /** The screen subscription in flight; a newer open/close or reconnect supersedes it. */
+    private var screenSync: Job? = null
     private var newSessionModelsLoad: Deferred<Unit>? = null
     private var recentSync: Job? = null
 
@@ -340,32 +344,40 @@ class DesktopMirror(
     fun setScreenOpen(open: Boolean) {
         if (screenOpen == open) return
         screenOpen = open
+        if (open) link?.tryP2pNow()
         syncScreen()
     }
 
     private fun syncScreen() {
+        // Only the newest subscription may write the screen state; an older, slower answer
+        // would otherwise overwrite a newer open/close or a reconnect's fresh status.
+        screenSync?.cancel()
+        screenSync = null
         val current = link ?: return
         val wanted = screenOpen && active
         if (!wanted) mutate { it.copy(screen = null, screenCursor = null) }
         // An older desktop shares the screen whenever the P2P link is up and knows no such request.
         if (!desktopScreen) return
-        scope.launch {
-            try {
-                // `cursor`: this phone draws the pointer itself and wants its shape.
-                val result =
-                    current.request(
-                        RemoteRequestMethod.ScreenSubscribe,
-                        buildJsonObject {
-                            put("active", wanted)
-                            if (wanted) put("cursor", true)
-                        },
-                    )
-                // A later open or close has its own answer coming.
-                if (wanted == (screenOpen && active)) mutate { it.copy(screen = if (wanted) RemoteApi.readScreenStatus(result) else null) }
-            } catch (error: Throwable) {
-                platform.logger.warn("screen subscription failed", mapOf("active" to wanted, "error" to (error.message ?: "")))
+        screenSync =
+            scope.launch {
+                try {
+                    // `cursor`: this phone draws the pointer itself and wants its shape (ADR-0140).
+                    val result =
+                        current.request(
+                            RemoteRequestMethod.ScreenSubscribe,
+                            buildJsonObject {
+                                put("active", wanted)
+                                if (wanted) put("cursor", true)
+                            },
+                        )
+                    // A later open or close has its own answer coming.
+                    if (wanted == (screenOpen && active)) mutate { it.copy(screen = if (wanted) RemoteApi.readScreenStatus(result) else null) }
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Throwable) {
+                    platform.logger.warn("screen subscription failed", mapOf("active" to wanted, "error" to (error.message ?: "")))
+                }
             }
-        }
     }
 
     fun refreshLink() {
@@ -1135,12 +1147,14 @@ class DesktopMirror(
         val trimmed = text.trim()
         if (trimmed.isEmpty()) return null
         val localId = "local-session-${Random.nextLong().toULong().toString(36)}"
+        val localAt = platform.now()
         // Assigned rather than dispatched: a local id has nothing to cache.
         var transcript = reducer.reduce(TranscriptState.Empty, TranscriptAction.History(emptyList(), RemoteSessionState(RemoteSessionStatus.Running)))
-        transcript = reducer.reduce(transcript, TranscriptAction.LocalUser(trimmed, platform.now(), attachments.map { it.toTranscript() }))
+        transcript = reducer.reduce(transcript, TranscriptAction.LocalUser(trimmed, localAt, attachments.map { it.toTranscript() }))
         mutate { it.copy(transcripts = it.transcripts + (localId to transcript), startingSessions = it.startingSessions + localId) }
         rememberModel(ModelChoice(modelKey, thinkingLevel))
         scope.launch {
+            var handedTo: String? = null
             try {
                 val target = createSession(place)
                 // Hand the chat over before anything is sent, so the desktop's events land in it.
@@ -1151,12 +1165,22 @@ class DesktopMirror(
                         startedSessions = state.startedSessions + (localId to target),
                     )
                 }
+                handedTo = target
                 configure(target, modelKey, thinkingLevel)
                 deliver(target, trimmed, attachments, echo = false)
                 freshSessions += target
             } catch (error: Throwable) {
                 if (error is CancellationException) throw error
-                mutate { it.copy(transcripts = it.transcripts - localId) }
+                val target = handedTo
+                mutate { state ->
+                    state.copy(
+                        transcripts = state.transcripts - localId,
+                        // A prompt that never reached the desktop leaves no local bubble or
+                        // running state behind in the chat it was handed to.
+                        startedSessions = if (target == null) state.startedSessions else state.startedSessions - localId,
+                    )
+                }
+                if (target != null) withdrawLocalUser(target, trimmed, localAt)
                 reportError(error)
                 onFailure()
             } finally {
@@ -1164,6 +1188,16 @@ class DesktopMirror(
             }
         }
         return localId
+    }
+
+    /** Takes back a prompt this phone showed optimistically when the desktop never accepted it. */
+    private fun withdrawLocalUser(sessionId: String, text: String, at: Long) {
+        val transcript = _state.value.transcript(sessionId)
+        val shown =
+            transcript.items.any {
+                it is TranscriptItem.User && it.id.startsWith("local-user") && it.text == text && it.at == at
+            }
+        if (shown) dispatch(sessionId, TranscriptAction.WithdrawLocalUser(text, at, RemoteSessionState(RemoteSessionStatus.Idle)))
     }
 
     private suspend fun createSession(place: ProjectScope.Target): String {

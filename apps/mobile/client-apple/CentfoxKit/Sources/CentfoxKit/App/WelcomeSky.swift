@@ -1,6 +1,6 @@
 import Foundation
 
-/// New Session's sky in openvetta.com's pixel-art style: a few flat colours taken from the
+/// New Session's sky in centfox.dev's pixel-art style: a few flat colours taken from the
 /// site's snowfield painting, day and night, shaded into each other by a 4×4 Bayer matrix and
 /// thinning out into the page the same way at the bottom while its cells fade, so it never ends
 /// on a line. One pixel per painted cell.
@@ -22,13 +22,21 @@ public enum WelcomeSky {
 		guard columns > 0, rows > 0 else { return [] }
 		let palette = dark ? night : day
 		var bytes = [UInt8](repeating: 0, count: columns * rows * 4)
+		// Everything that depends only on the column is figured once, not once per painted cell.
+		var xs = [Double](repeating: 0, count: columns)
+		var drifts = [Double](repeating: 0, count: columns)
+		for column in 0 ..< columns {
+			let x = (Double(column) + 0.5) / Double(columns)
+			xs[column] = x
+			// The edge drifts up and down across the width; level rows would read as stripes.
+			drifts[column] = 0.05 * sin(x * 7.5 + 0.6) + 0.03 * sin(x * 17 + 2)
+		}
 		for row in 0 ..< rows {
 			let y = (Double(row) + 0.5) / Double(rows)
 			for column in 0 ..< columns {
 				let order = bayer[(row % 4) * 4 + column % 4]
-				let x = (Double(column) + 0.5) / Double(columns)
-				// The edge drifts up and down across the width; level rows would read as stripes.
-				let drift = 0.05 * sin(x * 7.5 + 0.6) + 0.03 * sin(x * 17 + 2)
+				let x = xs[column]
+				let drift = drifts[column]
 				let gone = min(1, max(0, (y + drift * y - solid) / (0.96 - solid)))
 				// Cells leave in the matrix's order, each over half of the way: on or off at once,
 				// the first gaps and the last cells would both draw a line.

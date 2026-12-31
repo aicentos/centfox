@@ -71,6 +71,8 @@ public final class AppModel {
 	static let projectsKeyPrefix = "centfox.projects."
 	static let spacesKeyPrefix = "centfox.spaces."
 	static let modelsKeyPrefix = "centfox.models."
+	/// Which version of each recent chat the phone holds, see `syncRecent`.
+	static let syncedKeyPrefix = "centfox.synced."
 	static let lastModelKeyPrefix = "centfox.lastModel."
 	static let favoriteModelsKey = "centfox.favoriteModels"
 
@@ -108,13 +110,13 @@ public final class AppModel {
 	public private(set) var startingSessions: Set<String> = []
 	/// Chats whose last attempt at an older page failed; the chat offers to try again.
 	public private(set) var olderFailed: Set<String> = []
-	/// Chats whose last load failed; the chat offers to try again.
+	/// Chats that could not be loaded after several tries; the chat offers to try again.
 	public private(set) var loadFailed: Set<String> = []
 	public private(set) var preferences: Preferences = .defaults
 	public private(set) var pairing: PairingPhase = .idle
 	public var lastError: String?
 	/// What the desktop said about its screen while the remote desktop page is open; nil
-	/// otherwise.
+	/// otherwise (ADR-0140).
 	public private(set) var screen: RemoteScreenStatus?
 	/// The desktop's pointer shape while the remote desktop is open; nil until it says, or
 	/// from a desktop that cannot (the phone then draws a plain arrow).
@@ -136,14 +138,13 @@ public final class AppModel {
 	@ObservationIgnored private var unsubscribe: [() -> Void] = []
 	@ObservationIgnored private var transcriptBoxes: [String: TranscriptBox] = [:]
 	@ObservationIgnored private var transcriptSave: [String: Task<Void, Never>] = [:]
-	@ObservationIgnored private var transcriptBoxes: [String: TranscriptBox] = [:]
 	@ObservationIgnored private var active = true
 	/// The remote desktop page is open; the desktop captures only while it is and the app is in front.
 	@ObservationIgnored private var screenOpen = false
 	@ObservationIgnored private var newSessionModelsLoad: Task<Void, Never>?
 	/// Sessions `startSession` just sent their first prompt to; see `openSession`.
 	@ObservationIgnored private var freshSessions: Set<String> = []
-	/// Chats whose latest load has not settled yet; the list reloads them when the link is back.
+	/// Sessions whose last load did not go through; the chat on screen loads again once the link is back.
 	@ObservationIgnored private var unsettled: Set<String> = []
 	@ObservationIgnored private var followers: [UUID: (sessionId: String, signal: AsyncStream<Void>.Continuation)] = [:]
 	@ObservationIgnored private var openingSessions = 0
@@ -167,8 +168,6 @@ public final class AppModel {
 	public var online: Bool { link.isUsable }
 
 	public var workspaces: Workspaces { Workspaces(spaces) }
-	/// The desktop declares `projectCreate` and the link is up: the only time New Project is offered.
-	public var canCreateProjects: Bool { link.isUsable && link.desktop?.projectCreate == true }
 
 	public var conversationCwd: String? { projects.first(where: \.isConversation)?.cwd }
 
@@ -295,7 +294,7 @@ public final class AppModel {
 	// MARK: Pairing
 
 	/// Pairs with what a QR code or link holds: a whole pairing link, or just a connection
-	/// code and password, which is then looked up on the relay.
+	/// code and password (ADR-0138), which is then looked up on the relay.
 	public func pairWithCode(_ text: String) async -> Bool {
 		if let qr = InviteCode.parseQR(text) {
 			return await pairWithInvite(code: qr.code, password: qr.password, relayBaseUrl: qr.relayBaseUrl)
@@ -306,7 +305,7 @@ public final class AppModel {
 	}
 
 	/// Pairs with the desktop whose invite waits on the relay under a connection code
-	/// from there it is the same as scanning its QR code. `relayBaseUrl` is
+	/// (ADR-0136); from there it is the same as scanning its QR code. `relayBaseUrl` is
 	/// what was typed for a desktop on its own relay, nil for the default one.
 	public func pairWithInvite(code: String, password: String, relayBaseUrl: String? = nil) async -> Bool {
 		let flow = startFlow()
@@ -366,6 +365,13 @@ public final class AppModel {
 		resetAllTranscripts()
 		fileCache.removeAll()
 		pluginViews = .empty
+		swarms = [:]
+		swarmWatched = []
+		freshSessions = []
+		startedSessions = [:]
+		awaitingOutput.removeAll()
+		screen = nil
+		screenCursor = nil
 		let assets = pluginAssets
 		Task { await assets.removeAll() }
 		link = .offline
@@ -421,9 +427,6 @@ public final class AppModel {
 		swarms = [:]
 		swarmWatched = []
 		freshSessions = []
-		unsettled = []
-		loadFailed = []
-		olderFailed = []
 		fileCache.removeAll()
 		resetPluginViews(for: key)
 		link = .offline
@@ -448,7 +451,7 @@ public final class AppModel {
 		let manager = ChannelManager(options: options)
 		self.manager = manager
 		unsubscribe.append(manager.subscribe { [weak self] next in
-				guard let self else { return }
+			guard let self else { return }
 			let wasOnline = self.link.isUsable
 			let couldShowViews = self.canShowPluginViews
 			let couldWatchSwarms = self.canWatchSwarms
@@ -492,11 +495,12 @@ public final class AppModel {
 		manager = nil
 		remoteDesktopTarget = nil
 		screen = nil
+		screenCursor = nil
 	}
 
 	// MARK: Remote desktop
 
-	/// The remote desktop page opened or closed: the desktop starts or stops capturing.
+	/// The remote desktop page opened or closed: the desktop starts or stops capturing (ADR-0140).
 	public func setScreenOpen(_ open: Bool) {
 		guard screenOpen != open else { return }
 		screenOpen = open
@@ -687,6 +691,7 @@ public final class AppModel {
 			checkMissedEnds()
 			await refreshProjects()
 		} catch {
+			// The list is fetched again as soon as the link is back.
 			if !(error is LinkOfflineError), !Self.isLinkFailure(error) { reportError(error) }
 		}
 	}
@@ -698,22 +703,27 @@ public final class AppModel {
 			guard !list.isEmpty else { return }
 			projects = list
 			spaces = RemoteAPI.readSpaces(result)
-			if let key = desktopKey, let data = try? JSONEncoder().encode(list), let text = String(data: data, encoding: .utf8) {
-				platform.settings.set(Self.projectsKeyPrefix + key, text)
+			if let key = desktopKey {
+				saveProjects(key)
 				if let data = try? JSONEncoder().encode(spaces), let text = String(data: data, encoding: .utf8) {
 					platform.settings.set(Self.spacesKeyPrefix + key, text)
 				}
-			if let key = desktopKey { saveProjects(key) }
+			}
 		} catch {
+			// The list is fetched again as soon as the link is back.
 			if !(error is LinkOfflineError), !Self.isLinkFailure(error) { reportError(error) }
 		}
 	}
 
-	/// Makes a project called `name` in the desktop's default workspace directory.
+	/// The desktop declares `projectCreate` and the link is up: the only time New Project is offered.
+	public var canCreateProjects: Bool { link.isUsable && link.desktop?.projectCreate == true }
+
+	/// Makes a project called `name` in the desktop's workspace directory, filed under `spaceId`.
 	/// It is in `projects` once this returns, so a session can start in it at once.
-	public func createProject(_ name: String) async -> ProjectCreation {
+	public func createProject(_ name: String, spaceId: String = RemoteSpace.mainId) async -> ProjectCreation {
 		guard canCreateProjects, let manager, let key = desktopKey else { return .failed }
-		let payload: [String: JSONValue] = ["name": .string(name.trimmingCharacters(in: .whitespacesAndNewlines))]
+		var payload: [String: JSONValue] = ["name": .string(name.trimmingCharacters(in: .whitespacesAndNewlines))]
+		if spaceId != RemoteSpace.mainId { payload["spaceId"] = .string(spaceId) }
 		do {
 			let result = try await manager.request(.projectCreate, payload: .object(payload))
 			switch result?["status"]?.stringValue {
@@ -749,9 +759,6 @@ public final class AppModel {
 		return (try? JSONDecoder().decode([RemoteSpace].self, from: Data(text.utf8))) ?? []
 	}
 
-	/// Fetches the session's history, except right after `startSession`: the desktop
-	/// accepts a prompt before its agent records it, so history taken then lacks the
-	/// prompt and would wipe it off the chat. The chat already has everything then.
 	/// Loads the session's chat, trying again when the connection fails it. Right after
 	/// `startSession` the history is left alone: the desktop accepts a prompt before its agent
 	/// records it, so history taken then would wipe the prompt off the chat.
@@ -889,6 +896,8 @@ public final class AppModel {
 	@discardableResult
 	private func openOnDesktop(_ sessionId: String) async throws -> RemoteSessionState {
 		let opened = try await requireManager().request(.sessionOpen, sessionId: sessionId)
+		swarmWatched.insert(sessionId)
+		Task { await refreshSwarm(sessionId) }
 		return RemoteAPI.readSessionState(opened?["state"])
 	}
 
@@ -1173,8 +1182,10 @@ public final class AppModel {
 		rememberModel(ModelChoice(modelKey: modelKey, thinkingLevel: thinkingLevel))
 		Task {
 			defer { startingSessions.remove(localId) }
+			var created: String?
 			do {
 				let target = try await createSession(target.normalized(workspaces))
+				created = target
 				// Hand the chat over before anything is sent, so the desktop's events land in it.
 				let handedOver = _transcripts[localId] ?? .empty
 				removeTranscript(localId)
@@ -1185,6 +1196,15 @@ public final class AppModel {
 				freshSessions.insert(target)
 			} catch {
 				removeTranscript(localId)
+				if let target = created {
+					// Drop the handed-over copy unless the desktop already wrote to it.
+					let localOnly = transcript(target).items.allSatisfy { item in
+						if case let .user(id, _, _, _) = item { return id.hasPrefix("local-user") }
+						return false
+					}
+					if localOnly { removeTranscript(target) }
+					startedSessions[localId] = nil
+				}
 				reportError(error)
 				onFailure()
 			}
@@ -1224,6 +1244,8 @@ public final class AppModel {
 			uploadIds.append(.string(uploadId))
 		}
 		let now = WallClock.nowMs()
+		let before = transcript(target).sessionState
+		let summary = session(target)
 		if echo {
 			dispatch(target, .localUser(text: text, at: now, attachments: attachments.map { TranscriptAttachment(kind: $0.kind, name: $0.name) }))
 		}
@@ -1237,7 +1259,18 @@ public final class AppModel {
 		}
 		var payload: [String: JSONValue] = ["text": .string(text)]
 		if !uploadIds.isEmpty { payload["attachments"] = .array(uploadIds) }
-		_ = try await manager.request(.sessionPrompt, payload: .object(payload), sessionId: target)
+		do {
+			_ = try await manager.request(.sessionPrompt, payload: .object(payload), sessionId: target)
+		} catch {
+			// The prompt never went out: take back the bubble and running state shown for it.
+			if echo {
+				dispatch(target, .withdrawLocalUser(text: text, at: now, state: before))
+			} else {
+				dispatch(target, .state(before))
+			}
+			if let summary { patchSession(target) { $0 = summary } }
+			throw error
+		}
 	}
 
 	@discardableResult
@@ -1268,7 +1301,11 @@ public final class AppModel {
 	}
 
 	public func resync(_ sessionId: String) async {
-		dispatch(sessionId, .resync)
+		// Asked for by hand because the chat looks wrong, so nothing of it is kept.
+		var reset = TranscriptState.empty
+		reset.sessionState = transcript(sessionId).sessionState
+		reset.stale = true
+		setTranscript(sessionId, reset)
 		await openSession(sessionId)
 		await refreshSessions()
 	}
@@ -1333,7 +1370,7 @@ public final class AppModel {
 		if let key = desktopKey { platform.cache.saveSessions(key, sessions) }
 	}
 
-	// MARK: Files
+	// MARK: Files (ADR-0139)
 
 	/// Lists a folder of the session's working directory; `path` is "" for the directory itself
 	/// or a path the desktop gave earlier.

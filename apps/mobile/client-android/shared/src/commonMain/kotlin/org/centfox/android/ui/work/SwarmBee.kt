@@ -42,6 +42,7 @@ fun PixelBeeView(
     val geometry = PixelBee.worker
     val bee = rgb(if (look.retired) PixelBee.retiredColor else PixelBee.workerColor(colorIndex))
     val showBadge = size >= PixelBee.BADGE_MIN_SIZE_DP.dp
+    val badgeSpans = remember(look.badge, showBadge) { if (showBadge) look.badge?.let { PixelBee.glyphSpans(it) }.orEmpty() else emptyList() }
     Canvas(modifier.size(size).graphicsLayer(alpha = look.alpha)) {
         val unit = this.size.width / 20f
         if (dark) {
@@ -63,7 +64,7 @@ fun PixelBeeView(
                     BeeGlyph.Blocked -> ink.blocked
                     BeeGlyph.Idle, BeeGlyph.Paused -> ink.muted
                 }
-            PixelBee.glyphSpans(glyph).forEach { s ->
+            badgeSpans.forEach { s ->
                 drawRect(glyphColor, Offset(left + (s.x + 1) * cell, top + (s.y + 1) * cell), Size(s.width * cell, s.height * cell))
             }
         }

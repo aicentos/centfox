@@ -84,6 +84,27 @@ import Testing
 		#expect(sent[ChatScroll.recentStart(in: sent, historyEnd: "gone", live: true)].id == "u2", "a chat opened mid-reply")
 	}
 
+	@Test func historyEndIsFixedOnlyOnceRowsExistAndRefixedWhenItWasEmpty() {
+		// Nothing rendered yet: nothing to fix.
+		#expect(ChatScroll.settledHistoryEnd(in: [], previous: nil, live: true) == nil)
+		// A chat opened on its first live exchange (the user message is the first row) keeps it
+		// all recent for now; that is what made long chats lose LazyVStack.
+		let firstTurn: [ChatDisplayRow] = [
+			.user(id: "u1", text: "一", attachments: []),
+			.head(id: "a1", startedAt: nil, streaming: true, empty: false, ends: false),
+			.liveText(id: "a1-text", text: "好", ends: true),
+		]
+		#expect(ChatScroll.settledHistoryEnd(in: firstTurn, previous: nil, live: true) == "")
+		// Once a newer exchange arrives, the first turn becomes history instead of staying recent.
+		let grown = firstTurn + [.user(id: "u2", text: "二", attachments: [])]
+		let fixed = ChatScroll.settledHistoryEnd(in: grown, previous: "", live: true)
+		#expect(fixed == "a1-text")
+		#expect(ChatScroll.recentStart(in: grown, historyEnd: fixed, live: true) == 3)
+		// A fixed end stays put while its row is there, and is recomputed if that row is gone.
+		#expect(ChatScroll.settledHistoryEnd(in: grown, previous: fixed, live: false) == fixed)
+		#expect(ChatScroll.settledHistoryEnd(in: firstTurn, previous: "gone", live: false) == "a1-text")
+	}
+
 	@Test func fillersAddUpToTheHeight() {
 		#expect(ChatScroll.fillers(height: 0, rowHeight: 60).isEmpty)
 		#expect(ChatScroll.fillers(height: 40, rowHeight: 60) == [40])

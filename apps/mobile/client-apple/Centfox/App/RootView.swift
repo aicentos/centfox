@@ -243,7 +243,7 @@ struct RootView: View {
 				notifier.requestedSession = sessionId
 				return
 			}
-			// Case-blind: a code-only QR code is upper case.
+			// Case-blind: a code-only QR code is upper case (ADR-0138).
 			guard url.scheme?.lowercased() == PairingURI.scheme, url.host?.lowercased() == PairingURI.host else { return }
 			Task {
 				if await model.pairWithCode(url.absoluteString) {

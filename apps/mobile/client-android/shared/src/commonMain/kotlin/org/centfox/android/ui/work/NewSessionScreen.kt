@@ -89,7 +89,7 @@ import kotlin.math.min
 /**
  * The root slot with no session in it (the iPhone's `NewSessionView`): a blank page for
  * starting one in a conversation or a project. Two large centred lines greet near the top
- * over openvetta.com's pixel sky. Until the desktop answers, the link pill stands where the composer
+ * over centfox.com's pixel sky. Until the desktop answers, the link pill stands where the composer
  * goes. Sending opens the chat at once; the desktop creates the session behind it.
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -116,10 +116,13 @@ fun NewSessionScreen(
     val place = state.workspaces.startTarget(target)
     val projectCwd = (place as? ProjectScope.Project)?.cwd
     // Starts on what was used last on this desktop; empty keeps the desktop's default model and level.
-    val initial = restored?.modelChoice ?: state.lastModelChoice.available(state.newSessionModels)
+    val initial =
+        remember(restored, state.lastModelChoice, state.newSessionModels) {
+            restored?.modelChoice ?: state.lastModelChoice.available(state.newSessionModels)
+        }
     var modelKey by rememberSaveable { mutableStateOf(initial.modelKey) }
     var thinkingLevel by rememberSaveable { mutableStateOf(initial.thinkingLevel) }
-    val choice = ModelChoice(modelKey, thinkingLevel)
+    val choice = remember(modelKey, thinkingLevel) { ModelChoice(modelKey, thinkingLevel) }
     // A remembered model the desktop has since dropped falls back to its default.
     LaunchedEffect(state.newSessionModels) {
         val kept = ModelChoice(modelKey, thinkingLevel).available(state.newSessionModels)
@@ -202,7 +205,8 @@ private fun Greeting() {
 private fun ModelMenu(state: MirrorState, choice: ModelChoice, onChoose: (ModelChoice) -> Unit) {
     val options = state.newSessionModels
     var picking by remember { mutableStateOf(false) }
-    val name = options.firstOrNull { it.key == choice.modelKey }?.name ?: stringResource(Res.string.new_session_default_model)
+    val picked = remember(options, choice.modelKey) { options.firstOrNull { it.key == choice.modelKey }?.name }
+    val name = picked ?: stringResource(Res.string.new_session_default_model)
     val text = choice.thinkingLevel?.let { "$name · ${levelLabel(it)}" } ?: name
     val label = stringResource(Res.string.chat_model)
     // A kept list can still be browsed offline; the sheet waits for one that is on its way.
@@ -234,16 +238,18 @@ private fun LocationChip(
     val mainName = stringResource(Res.string.space_main)
     val workspaces = state.workspaces
     val name =
-        when (place) {
-            is ProjectScope.Project -> {
-                val cwd = place.cwd
-                state.projects.firstOrNull { it.cwd == cwd }?.name
-                    ?: state.sessions.firstOrNull { it.projectCwd == cwd }?.projectName
-                    ?: cwd.trimEnd('/', '\\').substringAfterLast('/').substringAfterLast('\\')
+        remember(place, state.projects, state.sessions, workspaces, mainName, conversation) {
+            when (place) {
+                is ProjectScope.Project -> {
+                    val cwd = place.cwd
+                    state.projects.firstOrNull { it.cwd == cwd }?.name
+                        ?: state.sessions.firstOrNull { it.projectCwd == cwd }?.projectName
+                        ?: cwd.trimEnd('/', '\\').substringAfterLast('/').substringAfterLast('\\')
+                }
+                // With custom workspaces the chip says which one the conversation lands in.
+                is ProjectScope.Conversations ->
+                    if (workspaces.hasCustom) "${workspaces.space(place.spaceId)?.name ?: mainName} · $conversation" else conversation
             }
-            // With custom workspaces the chip says which one the conversation lands in.
-            is ProjectScope.Conversations ->
-                if (workspaces.hasCustom) "${workspaces.space(place.spaceId)?.name ?: mainName} · $conversation" else conversation
         }
     val label = stringResource(Res.string.new_session_location)
     GlassSurface(
@@ -272,7 +278,7 @@ private fun LocationChip(
 }
 
 /**
- * openvetta.com's sky ([WelcomeSky]) over the page: held whole behind the greeting, then
+ * centfox.com's sky ([WelcomeSky]) over the page: held whole behind the greeting, then
  * fading out so the composer sits on the plain page. It appears once as the page opens,
  * after the first frames have settled so the animation is not spent while the app is still
  * busy starting, and then holds still.

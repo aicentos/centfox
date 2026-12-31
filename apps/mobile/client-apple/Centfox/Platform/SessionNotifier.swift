@@ -71,7 +71,7 @@ final class SessionNotifier: NSObject, SessionSignals {
 extension SessionNotifier: UNUserNotificationCenterDelegate {
 	// Neither method may inherit the main actor: iOS does not promise to call them on it. Their
 	// completion handlers must run on the main thread though, or UIKit aborts the app when it
-	// updates its snapshot (openvetta/open-vetta#208). The async forms call them from a background
+	// updates its snapshot (maomaochong-ai/open-centfox#208). The async forms call them from a background
 	// thread, so these take the handlers and hop to main themselves.
 	nonisolated func userNotificationCenter(
 		_ center: UNUserNotificationCenter,

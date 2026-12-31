@@ -1,7 +1,7 @@
 import SwiftUI
 import CentfoxKit
 
-/// Settings as a sheet on wide iPad windows, matching `TaskBoardSheet`.
+/// Settings as a sheet on wide iPad windows.
 struct SettingsSheet: View {
 	@Environment(Router.self) private var router
 
@@ -68,6 +68,11 @@ struct SettingsView: View {
 				} footer: {
 					Text(L10n.Settings.unpairHint)
 				}
+			}
+
+			Section {
+				LabeledContent(L10n.Settings.version, value: AppVersion.label(info: Bundle.main.infoDictionary))
+					.accessibilityIdentifier("settings.version")
 			}
 		}
 		.navigationTitle(L10n.Settings.title)

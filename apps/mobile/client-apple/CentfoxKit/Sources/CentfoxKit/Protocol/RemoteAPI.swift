@@ -306,14 +306,14 @@ public struct RemoteDeviceStatus: Equatable, Sendable {
 	public var lanEndpoints: [String]
 	public var relayEnabled: Bool
 	public var runningSessionCount: Double
-	/// Whether the desktop answers `file.*` requests. Older desktops leave it
+	/// Whether the desktop answers `file.*` requests (ADR-0139). Older desktops leave it
 	/// out and drop the link on those methods, so nothing may send them unless it is set.
 	public var fileRead: Bool = false
 	/// Whether this phone may view and operate the desktop's screen; nil from desktops
 	/// that let every phone view.
 	public var desktopControl: Bool? = nil
 	/// Whether the desktop answers `screen.subscribe` and captures only while a phone
-	/// subscribes. The phone opens no P2P link to a desktop without it: that
+	/// subscribes (ADR-0140). The phone opens no P2P link to a desktop without it: that
 	/// desktop would stream its screen for as long as the link is up.
 	public var screen: Bool = false
 	/// The relay currently announced by the desktop; absent on older versions.
@@ -326,11 +326,11 @@ public struct RemoteDeviceStatus: Equatable, Sendable {
 	/// Whether `session.swarm` honours `detail` and the desktop answers the `swarm.*` requests (ADR-0191).
 	/// Older desktops drop the link on them, so nothing sends them unless it is set.
 	public var swarmDetail: Bool = false
-	/// Whether the desktop answers `project.create` (ADR-0227). Older desktops drop the link on it, so nothing sends it unless it is set.
+	/// Whether the desktop answers `project.create` (ADR-0195). Older desktops drop the link on it, so nothing sends it unless it is set.
 	public var projectCreate: Bool = false
 }
 
-/// Why frames or taps might not reach the phone.
+/// Why frames or taps might not reach the phone (ADR-0140).
 public enum RemoteScreenState: String, Equatable, Sendable {
 	case stopped
 	case streaming
@@ -453,6 +453,8 @@ public enum RemoteAPI {
 				multiSelect: item["multiSelect"]?.boolValue == true
 			)
 		}
+		// The panel always shows a question; a request with none cannot be shown or answered.
+		guard !questions.isEmpty else { return nil }
 		return RemoteQuestionRequest(requestId: requestId, questions: questions)
 	}
 
@@ -561,7 +563,7 @@ public enum RemoteAPI {
 			relayBaseUrl: PairingURI.normalizeRelayBaseUrl(value["relayBaseUrl"]?.stringValue),
 			pluginViews: value["pluginViews"]?.boolValue == true,
 			swarm: value["swarm"]?.boolValue == true,
-			swarmDetail: value["swarmDetail"]?.boolValue == true
+			swarmDetail: value["swarmDetail"]?.boolValue == true,
 			projectCreate: value["projectCreate"]?.boolValue == true
 		)
 	}
@@ -639,8 +641,24 @@ public enum RemoteAPI {
 			cwd: cwd,
 			name: entry["name"]?.stringValue ?? cwd,
 			kind: entry["kind"]?.stringValue == "conversation" ? "conversation" : "project",
-			sessionCount: entry["sessionCount"]?.numberValue ?? 0
+			sessionCount: entry["sessionCount"]?.numberValue ?? 0,
+			spaceId: nonEmpty(entry["spaceId"]?.stringValue) ?? RemoteSpace.mainId
 		)
+	}
+
+	/// The desktop's custom workspaces in its order; none from a desktop that predates them.
+	/// The main workspace is never listed, and a repeated id keeps its first entry.
+	public static func readSpaces(_ value: JSONValue?) -> [RemoteSpace] {
+		var seen: Set<String> = [RemoteSpace.mainId]
+		return (value?["spaces"]?.arrayValue ?? []).compactMap { entry -> RemoteSpace? in
+			guard entry.isObject, let id = nonEmpty(entry["id"]?.stringValue), seen.insert(id).inserted else { return nil }
+			let icon = entry["icon"]
+			return RemoteSpace(
+				id: id,
+				name: nonEmpty(entry["name"]?.stringValue) ?? id,
+				icon: RemoteSpaceIcon(kind: icon?["kind"]?.stringValue ?? "solar", value: icon?["value"]?.stringValue ?? "")
+			)
+		}
 	}
 
 	/// Largest attachment one `session.upload` may carry, before base64: one

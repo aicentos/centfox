@@ -78,8 +78,14 @@ object PixelBee {
     /** The worker bee; the coordinator is not drawn on the phone. */
     val worker: BeeGeometry by lazy { build("worker") }
 
-    fun glyphSpans(glyph: BeeGlyph): List<PixelSpan> =
-        data.glyphs.getValue(glyph.key).flatMapIndexed { y, row -> row.mapIndexedNotNull { x, cell -> if (cell == '#') PixelSpan(x, y, 1, 1) else null } }
+    /** Glyph pixels are fixed per glyph; built once and reused on every draw of every bee. */
+    private val glyphCache: Map<BeeGlyph, List<PixelSpan>> by lazy {
+        BeeGlyph.entries.associateWith { glyph ->
+            data.glyphs.getValue(glyph.key).flatMapIndexed { y, row -> row.mapIndexedNotNull { x, cell -> if (cell == '#') PixelSpan(x, y, 1, 1) else null } }
+        }
+    }
+
+    fun glyphSpans(glyph: BeeGlyph): List<PixelSpan> = glyphCache.getValue(glyph)
 
     fun look(state: SwarmMemberState): BeeLook {
         val frame = if (state == SwarmMemberState.Idle || state == SwarmMemberState.Paused) BeeFrame.WingDown else BeeFrame.WingUp

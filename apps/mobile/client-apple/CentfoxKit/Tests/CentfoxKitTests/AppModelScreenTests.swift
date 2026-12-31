@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import CentfoxKit
 
-/// The remote desktop page against a scripted desktop.
+/// The remote desktop page against a scripted desktop (ADR-0140).
 @Suite(.serialized) struct AppModelScreenTests {
 	final class InterruptedSecrets: KeyValueStore {
 		private let values = MemoryKeyValueStore()

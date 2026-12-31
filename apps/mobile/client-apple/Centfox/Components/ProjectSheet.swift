@@ -5,8 +5,8 @@ import CentfoxKit
 /// every project, most recently active first, with a search once there are many. New Session
 /// picks where to start; Home's filter adds a first row for every session. With custom
 /// workspaces on the desktop, a switcher above the rows picks whose conversations and
-/// projects they list; without any the sheet is just the rows.
-/// The plus makes a new project on the desktop and picks it.
+/// projects they list; without any the sheet is just the rows. The plus makes a new project on
+/// the desktop, in the workspace shown, and picks it.
 struct ProjectSheet: View {
 	var selection: ProjectScope
 	/// Adds "All Sessions" above the conversations (Home's filter).
@@ -93,7 +93,7 @@ struct ProjectSheet: View {
 			.alert(L10n.NewProject.title, isPresented: $naming) {
 				TextField(L10n.NewProject.name, text: $newName)
 				Button(L10n.Common.cancel, role: .cancel) {}
-				Button(L10n.NewProject.create) { Task { await create() } }
+				Button(L10n.NewProject.create) { Task { await create(in: current) } }
 					.disabled(newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 			} message: {
 				Text(L10n.NewProject.message)
@@ -115,11 +115,11 @@ struct ProjectSheet: View {
 		}
 	}
 
-	private func create() async {
+	private func create(in spaceId: String) async {
 		guard !creating else { return }
 		creating = true
 		defer { creating = false }
-		switch await model.createProject(newName) {
+		switch await model.createProject(newName, spaceId: spaceId) {
 		case let .created(project):
 			onPick(.project(project.cwd))
 			dismiss()
@@ -139,7 +139,8 @@ struct ProjectSheet: View {
 	}
 
 	private func count(_ scope: ProjectScope) -> Int {
-		SessionFilter(scope: scope).apply(model.sessions, conversationCwd: model.conversationCwd).count
+		let filter = SessionFilter(scope: scope)
+		return model.sessions.count { filter.matches($0, conversationCwd: model.conversationCwd) }
 	}
 
 	/// One chip per workspace, the main one first. Tapping only changes the rows below.

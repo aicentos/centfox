@@ -3,7 +3,7 @@ import CentfoxKit
 @preconcurrency import WebRTC
 
 /// The encrypted remote-control protocol over the session's `centfox-control-v2` data
-/// channel: one frame per text message. Closing it ends the whole WebRTC
+/// channel (ADR-0135): one frame per text message. Closing it ends the whole WebRTC
 /// session, screen included.
 final class P2PControlTransport: RemoteTransport {
 	/// The desktop's own limit for one control message.

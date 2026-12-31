@@ -115,9 +115,43 @@ struct SessionView: View {
 		// does under the title, instead of running into it.
 		.safeAreaBar(edge: .bottom) {
 			VStack(spacing: 0) {
-				.frame(maxWidth: CGFloat(AdaptiveLayout.contentMaxWidth))
-				.frame(maxWidth: .infinity)
+				if !rows.isEmpty, model.loadFailed.contains(id) {
+					LoadFailedBar { model.retryLoading(id) }
+				}
+				// While the agent waits on an answer, the question takes the composer's place.
+				Group {
+					if let request = transcript.pendingQuestion {
+						QuestionPanel(
+							request: request,
+							onSubmit: { answers in Task { await model.respond(id, requestId: request.requestId, answers: answers) } },
+							onCancel: { Task { await model.respond(id, requestId: request.requestId, answers: [], cancelled: true) } }
+						)
+						.id(request.requestId)
+					} else {
+						ChatInputBar(
+							composer: composer,
+							placeholder: L10n.Chat.composerPlaceholder,
+							skillScope: model.session(id)?.projectCwd,
+							sendDisabled: !model.online || starting,
+							busy: active,
+							onStop: { if !starting { Task { await model.abort(id) } } },
+							onSend: { sent in
+								dismissKeyboard()
+								scrollToBottomPending = true
+								Task {
+									// Keep what was typed so a failed send is not lost.
+									if await model.sendPrompt(id, sent.promptText, attachments: sent.attachments) == nil {
+										composer.restoreIfEmpty(sent)
+										scrollToBottomPending = false
+									}
+								}
+							}
+						)
+					}
+				}
 			}
+			.frame(maxWidth: CGFloat(AdaptiveLayout.contentMaxWidth))
+			.frame(maxWidth: .infinity)
 		}
 		.animation(.snappy, value: transcript.pendingQuestion?.requestId)
 		// The feed moves on even with reading off, so turning it on does not read out a backlog.
@@ -210,7 +244,6 @@ struct SessionView: View {
 		if model.loadFailed.contains(id) { return L10n.Chat.loadFailed }
 		return model.online ? L10n.Chat.loadingHistory : L10n.Chat.waitingForLink
 	}
-
 
 	/// Computes the surviving top anchor row before prepending an older page so a turn
 	/// split across the page boundary keeps the viewport anchored in place.
@@ -417,6 +450,7 @@ private struct ChatTranscriptView: View {
 		// chat where they were, and a chat laid out lower would lose its safe areas on the way.
 		.modifier(SlideEffect(y: entrance).ignoredByLayout())
 		.opacity(justStarted && !entered ? 0 : 1)
+		.task(id: "\(oldestItemId) \(needsBackfill) \(olderFailed)") { if needsBackfill, !olderFailed { loadOlder() } }
 		// Floats just above the composer, which the safe area already keeps clear.
 		.overlay(alignment: .bottom) {
 			ZStack {
@@ -446,6 +480,9 @@ private struct ChatTranscriptView: View {
 			guard !userScrolled else { return }
 			follower.follow(animated: false)
 		}
+		// A chat opened on its first live exchange has no history end yet; once the turn ends,
+		// that exchange can go into the lazy stack instead of staying in the overlay.
+		.onChange(of: live) { _, _ in markHistoryEnd() }
 		// A refetched history takes in the recent rows.
 		.onChange(of: recent == rows.count) { _, none in
 			if none { sentTop = nil }
@@ -463,13 +500,6 @@ private struct ChatTranscriptView: View {
 		.onChange(of: lastSent) { _, _ in
 			// The desktop's copy of a sent message, or one sent from the desktop, takes over its place.
 			guard scrollToBottomPending || (sentTop != nil && follower.following) else { return }
-		// The first few messages are in before the rest of the first page; fill it in on its own.
-		.task(id: "\(oldestItemId) \(needsBackfill) \(olderFailed)") {
-			if needsBackfill, !olderFailed { loadOlder() }
-		}
-		// After sending a message, scroll smoothly to the bottom once the new row lands.
-		.onChange(of: rows.last?.id) { _, _ in
-			guard scrollToBottomPending else { return }
 			scrollToBottomPending = false
 			raiseSent()
 		}
@@ -477,10 +507,10 @@ private struct ChatTranscriptView: View {
 
 	/// Fixes where the history ends, so rows never move from one side to the other as the chat goes on.
 	private func markHistoryEnd() {
-		if let historyEnd, historyEnd.isEmpty || rows.contains(where: { $0.id == historyEnd }) { return }
-		let start = ChatScroll.recentStart(in: rows, historyEnd: nil, live: live)
-		historyEnd = start > 0 ? rows[start - 1].id : ""
-		if start > 0, follower.rowsHeight > 0 { fillerHeight = min(200, max(30, follower.rowsHeight / CGFloat(rows.count))) }
+		guard let fixed = ChatScroll.settledHistoryEnd(in: rows, previous: historyEnd, live: live), fixed != historyEnd else { return }
+		historyEnd = fixed
+		guard !fixed.isEmpty, follower.rowsHeight > 0 else { return }
+		fillerHeight = min(200, max(30, follower.rowsHeight / CGFloat(max(1, rows.count))))
 	}
 
 	/// Brings the message just sent up to the top.
@@ -525,9 +555,7 @@ private struct ChatTranscriptView: View {
 		guard userScrolled else {
 			// Still on the newest message, where the chat opened: stay there.
 			_ = insertOlder(page, nil)
-			var transaction = Transaction()
-			transaction.disablesAnimations = true
-			withTransaction(transaction) { scrollPosition.scrollTo(edge: .bottom) }
+			follower.follow(animated: false)
 			return
 		}
 		let boundTop = scrollPosition.viewID(type: String.self)

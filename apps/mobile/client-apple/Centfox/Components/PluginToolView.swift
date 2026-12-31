@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import CentfoxKit
 import WebKit
@@ -450,10 +451,12 @@ struct PluginWebView: UIViewRepresentable {
 		}
 
 		func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) {
+			guard (error as NSError).code != NSURLErrorCancelled else { return }
 			fail(error.localizedDescription)
 		}
 
 		func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: any Error) {
+			guard (error as NSError).code != NSURLErrorCancelled else { return }
 			fail(error.localizedDescription)
 		}
 
