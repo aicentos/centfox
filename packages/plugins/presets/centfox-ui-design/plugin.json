@@ -1,7 +1,7 @@
 {
 	"id": "centfox-ui-design",
 	"name": "%plugin.name%",
-	"version": "0.8.12",
+	"version": "0.8.13",
 	"icon": "icon.png",
 	"defaultLocale": "zh",
 	"pluginApiVersion": "^2.11.0",

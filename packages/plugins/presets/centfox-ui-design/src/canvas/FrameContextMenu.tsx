@@ -9,6 +9,7 @@ import {
 import { useEffect, useState } from "react";
 import { frameMenuIcons } from "./FrameMenu";
 import type { CopyRange } from "../materials/copy-frame-image";
+import { frameMenuIcons } from "./FrameMenu";
 
 /** 右键菜单的锚点：frameId + 视口坐标。 */
 export interface FrameMenuAnchor {
@@ -122,7 +123,6 @@ export function FrameContextMenu({
 						{frameMenuIcons.run}
 						<span className="min-w-0 flex-1 truncate">{t("canvas.frame.menu.run")}</span>
 					</DropdownMenuItem>
-					<DropdownMenuSeparator />
 					<DropdownMenuItem onSelect={onRename}>
 						{icons.rename}
 						<span className="min-w-0 flex-1 truncate">{t("canvas.frame.menu.rename")}</span>

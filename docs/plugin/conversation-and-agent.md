@@ -722,6 +722,151 @@ page.url;                // 跟随重定向之后的最终地址
 
 要原始字节就用 `responseType: "base64"`。选项写错会报错，不发请求。旧宿主会忽略这些选项（全部跟随、按 UTF-8 解码），依赖它们的插件必须写 `^2.23.0`。
 
+## 语音输入 ctx.speech
+
+`ctx.speech` 复用宿主的流式语音输入（与输入栏麦克风使用同一套识别器与模型），需要 `speech.input` 权限；缺权限时每个方法都抛 `Plugin permission denied: speech.input`。插件只驱动识别会话并订阅结果，不直接持有麦克风。旧宿主没有这个接口，兼容旧宿主时使用前判空。`pushAudio()` 需要 Plugin API `^2.26.0`，旧宿主没有这个方法，使用它的插件必须声明对应下限，或调用前判空。
+
+```ts
+interface PluginSpeechApi {
+  getStatus(): Promise<PluginSpeechStatus>;
+  start(): Promise<{ sessionId: string }>;
+  pushAudio(sessionId: string, samples: Float32Array): void;
+  stop(sessionId: string): Promise<void>;
+  cancel(sessionId: string): Promise<void>;
+  onEvent(listener: (event: PluginSpeechEvent) => void): Disposable;
+}
+
+interface PluginSpeechStatus {
+  supported: boolean;
+  phase: "unsupported" | "unavailable" | "ready" | "loading" | "listening" | "stopping" | "error";
+  modelId: string;
+  errorCode?: PluginSpeechErrorCode;
+}
+
+type PluginSpeechErrorCode =
+  | "unsupported-platform"
+  | "bundled-model-missing"
+  | "bundled-model-invalid"
+  | "recognizer-start-failed"
+  | "recognizer-failed"
+  | "microphone-denied"
+  | "microphone-silent";
+
+type PluginSpeechEvent =
+  | { type: "status"; status: PluginSpeechStatus }
+  | { type: "partial"; sessionId: string; text: string }
+  | { type: "final"; sessionId: string; text: string }
+  | { type: "error"; sessionId?: string; code: PluginSpeechErrorCode };
+```
+
+```ts
+const sub = ctx.speech.onEvent((event) => {
+  switch (event.type) {
+    case "status": showState(event.status.phase); break; // phase / errorCode
+    case "partial": showTranscript(event.text); break;
+    case "final": submitTranscript(event.text); break;
+    case "error": ctx.ui.notify({ message: `语音识别失败：${event.code}` }); break;
+  }
+});
+
+const status = await ctx.speech.getStatus();
+if (status.phase === "ready") {
+  const { sessionId } = await ctx.speech.start();
+  // 结束并保留尾段：await ctx.speech.stop(sessionId);
+  // 放弃本次转写：await ctx.speech.cancel(sessionId);
+}
+// 组件卸载或 activate 清理时：sub.dispose();
+```
+
+- `getStatus()`：返回宿主识别器的当前状态。`supported` 为 `false` 或 `phase` 是 `unsupported` / `unavailable` 时先按 `errorCode` 提示原因，不要继续开始；只有 `ready` 时才可 `start()`。`loading` / `listening` / `stopping` 是运行中的过渡状态。
+- `start()`：开始一次识别会话并返回 `sessionId`。同一时间只保留一个活动会话，已有会话时返回同一个 `sessionId`。模型未就绪或麦克风授权被拒时 reject；麦克风被拒等运行期失败还会通过状态与错误事件同步原因。
+- `pushAudio(sessionId, samples)`：把插件自行采集的音频块推给当前识别会话，样本为 16 kHz 单声道 PCM `Float32Array`。只在插件需要自己采集麦克风（例如悬浮胶囊或自定义录音入口）并复用宿主识别器时使用；不需要时不要调用，由宿主输入栏自己采集。传入的不是当前会话时忽略；`stop()` / `cancel()` 之后不要再推送。
+- `stop(sessionId)`：结束会话并冲刷尾段转写（有尾段时发出 `final`）；`cancel(sessionId)`：结束并丢弃未完成转写。传入的不是当前会话时为空操作。
+- `onEvent(listener)`：订阅 `status`、`partial`、`final`、`error` 事件；`partial` / `final` 带 `sessionId`，按它忽略不属于当前会话的结果。订阅返回 `Disposable`，组件卸载或 `activate()` 清理时调用 `dispose()`，宿主不会在插件停用时自动释放这个订阅。
+- 常见 `errorCode`：`unsupported-platform`（当前平台/架构不支持）、`bundled-model-missing` / `bundled-model-invalid`（随包模型缺失或校验失败）、`microphone-denied`（系统麦克风权限被拒）、`microphone-silent`（长时间收不到声音）、`recognizer-start-failed` / `recognizer-failed`（识别器启动或运行失败）。
+
+## 下载管理 ctx.downloads
+
+`ctx.downloads` 操作宿主下载管理器（设置页下载任务与本地模型库共用同一份任务列表），需要 `downloads.manage` 权限；缺权限时每个方法都抛 `Plugin permission denied: downloads.manage`。插件只提供下载源与保存目录，传输、断点续传、并发队列、进度与持久化由宿主维护。旧宿主没有这个接口，兼容旧宿主时使用前判空。
+
+```ts
+interface PluginDownloadsApi {
+  start(params: PluginDownloadStartParams): Promise<PluginDownloadItem>;
+  pause(id: string): Promise<void>;
+  resume(id: string): Promise<void>;
+  cancel(id: string): Promise<void>;
+  remove(id: string, deleteFile: boolean): Promise<void>;
+  list(): Promise<PluginDownloadItem[]>;
+  openFile(id: string): Promise<void>;
+  showInFolder(id: string): Promise<void>;
+  getDefaultDir(): Promise<string>;
+  onEvent(listener: (event: PluginDownloadEvent) => void): Disposable;
+}
+
+interface PluginDownloadStartParams {
+  url: string;
+  filename?: string;
+  /** 相对 saveDir 的落盘路径，可保留多文件仓库的子目录结构；拒绝绝对路径与路径穿越。 */
+  relativePath?: string;
+  /** 为 true 时复用同名目标文件并从 .part 断点续传，不再追加 (1) 等后缀。 */
+  overwrite?: boolean;
+  headers?: Record<string, string>;
+  saveDir?: string;
+}
+
+interface PluginDownloadItem {
+  id: string;
+  url: string;
+  filename: string;
+  path: string;
+  totalBytes: number;
+  receivedBytes: number;
+  status: "queued" | "downloading" | "paused" | "completed" | "failed" | "canceled";
+  error?: string;
+  createdAt: number;
+  completedAt?: number;
+  speedBytesPerSec?: number;
+}
+
+interface PluginDownloadEvent {
+  type: "added" | "updated" | "removed";
+  item?: PluginDownloadItem; // added / updated
+  id?: string;               // removed
+}
+```
+
+```ts
+const defaultDir = await ctx.downloads.getDefaultDir();
+const item = await ctx.downloads.start({
+  url: "https://example.com/model.onnx",
+  filename: "model.onnx",
+  saveDir: `${defaultDir}/my-model`,
+});
+
+const owned = new Set([item.id]);
+const sub = ctx.downloads.onEvent((event) => {
+  if (event.type === "removed") {
+    if (event.id) owned.delete(event.id);
+    return;
+  }
+  if (!event.item || !owned.has(event.item.id)) return;
+  updateProgress(event.item); // 事件很密，渲染前先合并；按自己的 id 过滤
+});
+
+await ctx.downloads.pause(item.id);
+await ctx.downloads.resume(item.id);
+await ctx.downloads.cancel(item.id);
+await ctx.downloads.remove(item.id, true);
+// 组件卸载或 activate 清理时：sub.dispose();
+```
+
+- `start(params)`：立即返回状态为 `queued` 的条目快照；`saveDir` 省略时使用 `getDefaultDir()`，`filename` 省略时从 URL 路径推断，未设置 `overwrite` 时重名会自动加 ` (1)` 等后缀。传入 `relativePath` 会保留子目录结构；传入 `overwrite: true` 会复用目标文件并从 `.part` 文件断点续传，适合模型多文件重复下载与失败重试。宿主最多同时下载 2 个任务，其余排队；下载完成前内容写入 `.part`，完成后原子重命名为目标文件。
+- `pause(id)`：暂停排队或下载中的任务（已下载部分保留）；`resume(id)`：继续已暂停或失败的任务，续传从已写入的字节开始；`cancel(id)`：取消任务，状态变为 `canceled`，不删除已下载文件；`remove(id, deleteFile)`：取消并移除任务记录，`deleteFile` 为 `true` 时尽力删除本地文件。
+- `list()`：返回宿主下载管理器的全部任务（按创建时间倒序），不按插件隔离；条目会跨重启持久化，重启时未完成的任务恢复为 `paused`。插件只应操作自己 `start()` 返回的 `id`，并把 id 记录到自己的存储（如 `ctx.storage`）以便重启后对账。
+- `openFile(id)`：用系统默认应用打开已下载文件；`showInFolder(id)`：在文件管理器中定位；文件不存在时为空操作。
+- `getDefaultDir()`：返回系统「下载」目录，取不到时回退到临时目录。
+- `onEvent(listener)`：`added` / `updated` 带完整条目快照，`removed` 带 `id`。事件流来自宿主下载管理器、不按插件过滤，且 `updated` 可能随每个数据块触发得非常密集；回调里按自己的 id 过滤，UI 展示请自行节流或合并。订阅返回 `Disposable`，组件卸载或 `activate()` 清理时调用 `dispose()`，宿主不会在插件停用时自动释放这个订阅。
+
 ## 插件私有存储 API
 
 `ctx.storage` 是按插件 id 隔离的持久化文件命名空间，物理目录位于 `~/.centfox/plugin-data/<plugin-id>/`。

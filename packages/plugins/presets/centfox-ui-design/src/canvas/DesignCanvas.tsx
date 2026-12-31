@@ -752,7 +752,7 @@ export const DesignCanvas = memo(function DesignCanvas({
 			const pos = noteWorldPosition(note, (frameId) => manifestRef.current.frames.find((f) => f.id === frameId));
 			const { width, height } = sizeRef.current;
 			const zoom = viewportRef.current.zoom;
-			// 定位只由面板里的条目发起，那时面板一定开着：按它让出的可见区域（没被面板
+			// 定位只由面板里的条目发起，那时面板一定开着：按它让出的可见区域（面板右边
 			// 盖住的那块）居中，否则「居中」正好把气泡送到面板底下。
 			const visibleWidth = Math.max(width - notesPanelInset(verticalToolbar ? SIDE_PANEL_OFFSET : undefined), width * 0.35);
 			const centerX = verticalToolbar ? visibleWidth / 2 : width - visibleWidth / 2;

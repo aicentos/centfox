@@ -116,6 +116,21 @@ export function InteractionView({ port, session, active, entry = null, trailingS
 	const hasFrames = homeId !== null;
 	// biome-ignore lint/correctness/useExhaustiveDependencies: 只在外观类别变化时重算，路径读 ref
 	const src = useMemo(() => (hasFrames ? `http://127.0.0.1:${port}${pathRef.current}` : null), [hasFrames, port, chromeKind]);
+	/**
+	 * 视图常驻，再次从某帧进来时 iframe 早已加载好，靠客户端路由换过去。首次进入由 src 直接带到；
+	 * iframe 还没回报过地址时先记着，等它就绪再核对，否则消息会发进空窗口丢掉。
+	 */
+	const pendingEntryRef = useRef<InteractionEntry | null>(null);
+	useEffect(() => {
+		pendingEntryRef.current = entry;
+	}, [entry]);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: entry 是触发器，值读 ref
+	useEffect(() => {
+		const pending = pendingEntryRef.current;
+		if (!pending || !nav) return;
+		pendingEntryRef.current = null;
+		if (nav.frameId !== pending.frameId) navigateTo(pathOfFrame(pending.frameId));
+	}, [entry, nav, navigateTo]);
 
 	/**
 	 * 视图常驻，再次从某帧进来时 iframe 早已加载好，靠客户端路由换过去。首次进入由 src 直接带到；
@@ -170,7 +185,7 @@ export function InteractionView({ port, session, active, entry = null, trailingS
 	}, [configure, setRadius, touch, hideCutout, radius, pathKey]);
 
 	const currentFrameId = nav ? nav.frameId : (entry?.frameId ?? homeId);
-	const path = pathRef.current;
+	const path = nav?.path ?? pathRef.current;
 
 	const openExternal = useCallback((): void => {
 		void getPluginCtx()

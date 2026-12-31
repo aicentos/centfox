@@ -631,6 +631,31 @@ export interface PluginConversationDockOptions {
 	readonly bubble?: { readonly background: string; readonly foreground: string };
 }
 
+/**
+ * 浮在标签卡上的对话的位置与外观。只调外框和配色，消息、工具卡片和流式动画始终由宿主绘制，
+ * 与「对话」标签一致。数值超出范围会在注册时报错。
+ */
+export interface PluginConversationDockOptions {
+	/** 水平位置，缺省 `"center"`。 */
+	readonly align?: "left" | "center" | "right";
+	/** 展开后面板的最大宽度（px，320–1600），缺省 800；放不下时自动收窄。 */
+	readonly width?: number;
+	/** 输入框的最大宽度（px，320–1600，含左右各 16 的边距），缺省 512；展开前后不变。 */
+	readonly composerWidth?: number;
+	/** 展开后的高度，占卡片的比例（0.3–1），缺省 0.8。 */
+	readonly height?: number;
+	/** 左右留给自己工具条的宽度（px，0–400），对话只在剩下的范围里摆放。 */
+	readonly inset?: { readonly left?: number; readonly right?: number };
+	/** 用户没动过时的样子：只有输入框（缺省）、展开对话、收成按钮。之后按标签卡记住用户的选择。 */
+	readonly defaultMode?: "composer" | "expanded" | "minimized";
+	/** 展开后上方两角的圆角（px，0–48），缺省 20。 */
+	readonly radius?: number;
+	/** 展开后的底色，CSS 颜色，可用主题变量（如 `var(--card)`）。缺省为应用背景色。 */
+	readonly background?: string;
+	/** 用户气泡的颜色，CSS 颜色。缺省沿用用户在设置里选的。 */
+	readonly bubble?: { readonly background: string; readonly foreground: string };
+}
+
 export interface PluginActivityTabContribution {
 	/**
 	 * 这张卡需要的面板宽度：像素值，或 `"max"`（跟随窗口拉满）。画布、预览这类宽内容卡声明它。

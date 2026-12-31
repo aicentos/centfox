@@ -189,7 +189,6 @@ export default definePlugin({
 			// 画布很吃宽度：这张卡默认拉满。宽度按标签卡记，用户在画布上拖过就以用户为准，
 			// 也不会带到待办这类普通卡上（所以不能在挂载时调 setActivityPanelWidth 强行拉满）。
 			defaultWidth: "max",
-			// 独立模式里画布占满页面，输入框浮在底部：边看边让 agent 改，不用切回对话。
 			// 右侧留给竖排的画布工具栏。
 			conversationDock: { inset: { right: 60 } },
 		});

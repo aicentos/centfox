@@ -1,5 +1,5 @@
 import { useTranslation } from "@centfox-org/plugin-sdk";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@centfox-org/ui";
+import { Tooltip } from "@centfox-org/ui";
 import { memo, type ReactNode, useMemo, useSyncExternalStore } from "react";
 import type { DockDensity } from "./responsive";
 import { NotesVisibilitySwitch } from "./NotesVisibilitySwitch";
@@ -376,9 +376,8 @@ export const ControlBar = memo(function ControlBar({
 					}
 
 					return (
-						<Tooltip key={slot.key}>
-							<TooltipTrigger asChild>
-								<button
+						<Tooltip key={slot.key} content={slot.label} side={tooltipSide}>
+							<button
 								type="button"
 								aria-label={slot.label}
 								aria-pressed={slot.active}
@@ -404,9 +403,7 @@ export const ControlBar = memo(function ControlBar({
 										{slot.badge > 99 ? "99+" : slot.badge}
 									</span>
 								) : null}
-								</button>
-							</TooltipTrigger>
-							<TooltipContent side={tooltipSide}>{slot.label}</TooltipContent>
+							</button>
 						</Tooltip>
 					);
 				})}
