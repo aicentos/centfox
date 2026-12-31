@@ -84,7 +84,7 @@ npx centfox-plugin-cli watch # hot reload; --stop to end
 - After changing permissions or commands, rerun `install:centfox` so the user approves the new permissions; code-only changes are picked up by `watch`.
 - Upgrading over an installed version parks it as pending; apply it with `npx centfox-plugin-cli reload <id>`. Uninstall with `npx centfox-plugin-cli uninstall`.
 - Exit code `3` means the host cannot be reached: ask the user to confirm the Centfox desktop app is running; do not keep retrying.
-- Never hand-edit anything under `~/.vetta/plugins/`; the host maintains it.
+- Never hand-edit anything under `~/.centfox/plugins/`; the host maintains it.
 
 ## 6. Self-check before delivery
 
@@ -112,11 +112,11 @@ The plugin is already installed and usable at this point, so publishing is optio
 2. Prepare the project: `README.md` (shown as the plugin's introduction), `description`, `author` and a real `icon.svg` in place of the placeholder. Look through every file about to be committed for keys, tokens, personal paths and private data. Run `npm run check`, `npm run build`, `npm run pack` and `npm run validate`.
 3. Confirm that `.github/workflows/centfox-plugin-release.yml` exists at the **repository root**. `init` skips it inside an existing repository; copy it from `publishing.md`.
 4. Check `gh auth status`. If `gh` is missing or signed out, do not ask for a token: have the user sign in with `gh auth login`, or create the empty public repository and add the topic on github.com themselves.
-5. Commit (`git init -b main` first if this is not a repository yet), create the public repository and add the `vetta-plugin` topic, without which it is never listed. Name the repository after the plugin id, never after the project folder or display name: GitHub repository names only allow ASCII letters, digits, `-`, `_` and `.`. The display name in `plugin.json` stays as it is, in any language. If that repository name is taken, ask the user for another one:
+5. Commit (`git init -b main` first if this is not a repository yet), create the public repository and add the `centfox-plugin` topic, without which it is never listed. Name the repository after the plugin id, never after the project folder or display name: GitHub repository names only allow ASCII letters, digits, `-`, `_` and `.`. The display name in `plugin.json` stays as it is, in any language. If that repository name is taken, ask the user for another one:
 
    ```bash
    gh repo create <id> --public --source . --push
-   gh repo edit --add-topic vetta-plugin
+   gh repo edit --add-topic centfox-plugin
    ```
 
 6. Push a tag equal to `version` in `plugin.json`: `git tag v0.1.0 && git push origin v0.1.0`. In a repository with several plugins use `<id>-v0.1.0`.

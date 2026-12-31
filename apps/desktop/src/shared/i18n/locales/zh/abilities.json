@@ -174,8 +174,8 @@
 		"sourceAdded": "已添加",
 		"releasesSkipped": "GitHub 暂时限制了访问次数，没能检查 Release 里的安装包，结果可能不全。可以过一会儿再检测。",
 		"notice": "这个插件来自 {{repository}}，Centfox 没有审核过。启用后，它的代码会直接在应用里运行，权限设置不能阻止恶意代码；请先查看它的仓库，只启用你信任的插件。",
-		"buildPrompt": "请帮我构建这个 Centfox 插件：{{name}}\n仓库：{{url}}\n\n先把仓库克隆到临时目录，看一遍源码和构建脚本，告诉我有没有可疑的地方，等我确认后再安装依赖和构建。最后用 `npx vetta-plugin pack` 打包成 .centfoxpkg，把文件路径告诉我，不要直接安装。",
-		"buildPromptDirectory": "请帮我构建这个 Centfox 插件：{{name}}\n仓库：{{url}}\n目录：{{directory}}\n\n先把仓库克隆到临时目录，看一遍这个目录的源码和构建脚本，告诉我有没有可疑的地方，等我确认后再安装依赖和构建。最后用 `npx vetta-plugin pack` 打包成 .centfoxpkg，把文件路径告诉我，不要直接安装。",
+		"buildPrompt": "请帮我构建这个 Centfox 插件：{{name}}\n仓库：{{url}}\n\n先把仓库克隆到临时目录，看一遍源码和构建脚本，告诉我有没有可疑的地方，等我确认后再安装依赖和构建。最后用 `npx centfox-plugin pack` 打包成 .centfoxpkg，把文件路径告诉我，不要直接安装。",
+		"buildPromptDirectory": "请帮我构建这个 Centfox 插件：{{name}}\n仓库：{{url}}\n目录：{{directory}}\n\n先把仓库克隆到临时目录，看一遍这个目录的源码和构建脚本，告诉我有没有可疑的地方，等我确认后再安装依赖和构建。最后用 `npx centfox-plugin pack` 打包成 .centfoxpkg，把文件路径告诉我，不要直接安装。",
 		"error": {
 			"invalid-address": "这不是 GitHub 仓库地址。可以粘贴网页地址，或写成 owner/repo。",
 			"not-found": "没有找到这个仓库、目录或版本。请检查地址；私有仓库暂不支持。",
