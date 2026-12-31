@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { PluginManifest } from "@centfox-org/plugin-sdk/manifest";
-import { readPluginManifestFromArchive, CENTFOX_PLUGIN_PACKAGE_EXTENSION } from "../../plugins/plugin-package.js";
+import { CENTFOX_PLUGIN_PACKAGE_EXTENSION, readPluginManifestFromArchive } from "../../plugins/plugin-package.js";
 import { compareAppVersions } from "../open-marketplace/marketplace-compatibility.js";
 import { type GitHubAddress, refCandidates } from "./github-address.js";
 import {

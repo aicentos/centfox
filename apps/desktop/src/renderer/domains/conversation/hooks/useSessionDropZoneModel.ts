@@ -5,7 +5,6 @@ import { isPluginPackageFile } from "@shared/lib/plugin-package-files";
 import { prepareLocalAttachments } from "@shared/lib/remote-attachments";
 import { isSubPath, pathBasename } from "@shared/lib/utils";
 import { activeSessionAtom, type MentionedFile, mentionedFilesAtom } from "@shared/store/atoms";
-import type { SessionDropZoneViewProps } from "@centfox-org/theme-ui/chat";
 import { useAtomValue, useStore } from "jotai";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";

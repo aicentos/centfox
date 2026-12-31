@@ -24,7 +24,7 @@ import type { UiFontFamily } from "@shared/theme/ui-font";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { APP_ICON_GROUPS, type AppIconChoice, type AppIconGroupId, type AppIconId } from "@/shared/app-icon";
+import { APP_ICON_GROUPS, type AppIconChoice, type AppIconGroupId } from "@/shared/app-icon";
 import { isAppearanceUiThemeEnabled } from "@/shared/feature-flags";
 import type { LanguagePreference } from "@/shared/i18n/config";
 import { UI_ZOOM_DEFAULT, UI_ZOOM_STEPS, uiZoomStepIndex } from "@/shared/ui-zoom";

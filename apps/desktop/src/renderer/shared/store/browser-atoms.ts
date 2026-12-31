@@ -1,10 +1,5 @@
 import { atom } from "jotai";
-import {
-	activityPanelOpenAtom,
-	activityPanelTabByProjectAtom,
-	hiddenActivityTabsAtom,
-	setActivityPanelWidthAtom,
-} from "./activity-atoms";
+import { hiddenActivityTabsAtom, setActivityPanelWidthAtom } from "./activity-atoms";
 import { openActivityTabAtom } from "./activity-tab-actions-atoms";
 import { activeSessionAtom } from "./chat-atoms";
 

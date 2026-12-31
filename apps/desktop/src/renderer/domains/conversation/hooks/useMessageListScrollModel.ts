@@ -45,7 +45,6 @@ export function useMessageListScrollModel({
 	});
 	return useMemo(
 		() => ({
-			toggleInPlace: feed.toggleInPlace,
 			followOutput: feed.followOutput,
 			initialTopMostItemIndex: feed.initialTopMostItemIndex,
 			onAtBottomChange: feed.onAtBottomChange,
@@ -72,7 +71,6 @@ export function useMessageListScrollModel({
 			feed.scrollToItem,
 			feed.showScrollToBottom,
 			activityPanelFocused,
-			feed.toggleInPlace,
 			feed.virtuosoRef,
 		],
 	);

@@ -1,6 +1,5 @@
 import { normalizeWorktreeCleanup } from "../../shared/worktrees-ipc.js";
 import { readDesktopConfig } from "../config/desktop-config-store.js";
-import { getDesktopBusySessionPaths } from "../conversations/desktop-busy-session-paths.js";
 import { getDesktopConversationService } from "../conversations/desktop-conversation-service.js";
 import { listSessionPins } from "../conversations/session-pins-store.js";
 import { getSharedRuntime } from "../runtime.js";

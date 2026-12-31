@@ -21,10 +21,6 @@ const EXECUTABLE_NAME = "Centfox.exe";
 // 别的程序的一律不碰。旧版本从任务栏固定出来的可能叫 Electron.lnk。
 const PINNED_SHORTCUT_NAME = /^(?:centfox|electron).*\.lnk$/i;
 
-// 读取属性类型不规范的快捷方式会触发 Chromium 断言并让主进程直接退出，try/catch 拦不住；
-// 任务栏目录只按名称筛选可能属于本应用的快捷方式。旧版本固定项可能叫 Electron.lnk。
-const PINNED_SHORTCUT_NAME = /^(?:centfox|electron).*\.lnk$/i;
-
 export interface WindowsInstallPaths {
 	execPath: string;
 	localAppData: string;

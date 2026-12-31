@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto";
 import { posix } from "node:path";
-import { listPluginManifestResources, type PluginManifest, parsePluginManifest } from "@centfox-org/plugin-sdk/manifest";
+import {
+	listPluginManifestResources,
+	type PluginManifest,
+	parsePluginManifest,
+} from "@centfox-org/plugin-sdk/manifest";
 import AdmZip from "adm-zip";
 import { parseFrontmatter } from "../../skills/skill-frontmatter.js";
 import { GitHubInstallError } from "./github-client.js";

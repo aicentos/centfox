@@ -19,7 +19,6 @@ function actions(): ActivityPanelActions {
 	return {
 		onAttachPluginTab: vi.fn(),
 		onClose: vi.fn(),
-		onCloseTabs: vi.fn(),
 		onEnterStandalone: vi.fn(),
 		onFloatingResize: vi.fn(),
 		onFloatingResizeEnd: vi.fn(),

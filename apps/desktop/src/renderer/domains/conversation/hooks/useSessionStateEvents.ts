@@ -23,6 +23,7 @@ import {
 	isCompactingAtom,
 	isReloadingMcpAtom,
 	lastTurnUsageAtom,
+	modelImageInputNoticeBySessionAtom,
 	planModeStateBySessionAtom,
 	retryProgressAtom,
 	todoItemsBySessionAtom,
@@ -36,18 +37,6 @@ import {
 } from "@shared/store/message-queue-atoms";
 import { createSwarmPublisher } from "@shared/store/swarm-atoms";
 import { showToast } from "@shared/store/toast-atoms";
-import {
-	isCodingAgentMcpReloadStarted,
-	readCodingAgentBackgroundTasksObservation,
-	readCodingAgentGoalObservation,
-	readCodingAgentMcpReloadFinished,
-	readCodingAgentPlanModeObservation,
-	readCodingAgentSubagentsObservation,
-	readCodingAgentSwarmPostsObservation,
-	readCodingAgentSwarmViewObservation,
-	readCodingAgentTodoObservation,
-} from "@centfox/coding-agent/session-extensions";
-import type { SessionEvent } from "@centfox/runtime-core";
 import { useSetAtom, useStore } from "jotai";
 import { type MutableRefObject, useCallback, useMemo } from "react";
 import { toChatErrorDetails, turnStatsCache } from "../services/chat-service";
@@ -76,6 +65,7 @@ function withSessionEntry<T>(previous: ReadonlyMap<string, T[]>, runtimeId: stri
  */
 export function useSessionStateEvents({ activeSessionRef, syncDurableHistory }: SessionStateEventsOptions) {
 	const setRetryProgress = useSetAtom(retryProgressAtom);
+	const setModelImageInputNotices = useSetAtom(modelImageInputNoticeBySessionAtom);
 	const setLastTurnUsage = useSetAtom(lastTurnUsageAtom);
 	const setContextUsage = useSetAtom(contextUsageAtom);
 	const setCompactionEligibility = useSetAtom(contextCompactionEligibilityAtom);
@@ -95,16 +85,6 @@ export function useSessionStateEvents({ activeSessionRef, syncDurableHistory }: 
 			}),
 		[store],
 	);
-
-	// 断网时 `retry.end` / 轮次终态事件可能根本没发出来（内核在重连中就已放弃发送），
-	// 「正在重新连接，上次请求失败」会一直卡在对话区，网络恢复后也不消失。
-	// 浏览器/Electron 的网络事件是这条链路上唯一可靠的恢复信号，用它把残留提示清掉；
-	// 仍在真实重试的会话会重新收到 `retry.start` 而恢复显示。
-	useEffect(() => {
-		const handleOnline = () => setRetryProgress(null);
-		window.addEventListener("online", handleOnline);
-		return () => window.removeEventListener("online", handleOnline);
-	}, [setRetryProgress]);
 
 	const applyExtensionEvent = useCallback(
 		(runtimeId: string, event: Extract<SessionEvent, { readonly type: "session.extension" }>) => {
@@ -176,15 +156,12 @@ export function useSessionStateEvents({ activeSessionRef, syncDurableHistory }: 
 						percent: event.state.usage.percent,
 						contextTokens: event.state.usage.tokens,
 						contextWindow: event.state.usage.contextWindow,
-						...(event.state.usage.thresholdTokens === undefined
-							? {}
-							: { compactionThresholdTokens: event.state.usage.thresholdTokens }),
 						...(event.state.usage.composition ? { composition: event.state.usage.composition } : {}),
 					});
 					setIsCompacting(event.state.compaction.status === "running");
 					setCompactionEligibility(event.state.compaction.eligibility);
 					return;
-				// Kernel queue snapshot. Its disappearance never means consumption;
+				// Kernel queue snapshot (ADR-0060). Its disappearance never means consumption;
 				// conversation.message.appended alone decides when a queued message joins a Turn.
 				case "queue.changed": {
 					const items: QueuedMessage[] = event.entries.map((entry) => ({
@@ -209,6 +186,12 @@ export function useSessionStateEvents({ activeSessionRef, syncDurableHistory }: 
 				case "retry.end":
 					setRetryProgress(null);
 					return;
+				case "session.notice":
+					setModelImageInputNotices((previous) => ({
+						...previous,
+						[runtimeId]: { provider: event.provider, modelId: event.modelId },
+					}));
+					return;
 				// Emitted per persisted assistant message.
 				case "usage.update": {
 					const startedAt = activeAssistantStartedAt(store.get(conversationFeedAtom).items);
@@ -221,15 +204,12 @@ export function useSessionStateEvents({ activeSessionRef, syncDurableHistory }: 
 					if (sessionPath && event.contextComposition) {
 						writeCachedContextComposition(sessionPath, event.contextComposition);
 					}
-					setContextUsage((previous) => ({
+					setContextUsage({
 						percent: event.contextPercent ?? null,
 						contextTokens: event.contextTokens ?? null,
 						contextWindow: event.contextWindow ?? 0,
 						...(event.contextComposition ? { composition: event.contextComposition } : {}),
-						...(previous?.compactionThresholdTokens === undefined
-							? {}
-							: { compactionThresholdTokens: previous.compactionThresholdTokens }),
-					}));
+					});
 					return;
 				}
 				case "compaction.start":
@@ -241,14 +221,11 @@ export function useSessionStateEvents({ activeSessionRef, syncDurableHistory }: 
 						const sessionPath = activeSessionRef.current?.sessionPath;
 						if (sessionPath) clearCachedContextComposition(sessionPath);
 						if (event.contextWindow !== undefined) {
-							setContextUsage((previous) => ({
+							setContextUsage({
 								percent: event.contextPercent ?? null,
 								contextTokens: event.contextTokens ?? null,
-								contextWindow: event.contextWindow ?? 0,
-								...(previous?.compactionThresholdTokens === undefined
-									? {}
-									: { compactionThresholdTokens: previous.compactionThresholdTokens }),
-							}));
+								contextWindow: event.contextWindow,
+							});
 						}
 						if (
 							event.reason === "manual" &&
@@ -284,6 +261,7 @@ export function useSessionStateEvents({ activeSessionRef, syncDurableHistory }: 
 			setContextUsage,
 			setIsCompacting,
 			setLastTurnUsage,
+			setModelImageInputNotices,
 			setRetryProgress,
 			store,
 			syncDurableHistory,

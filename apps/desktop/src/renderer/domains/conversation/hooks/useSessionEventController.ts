@@ -1,6 +1,5 @@
 import type { SessionEvent } from "@centfox/runtime-core";
 import { activeSessionStreamingAtom, retryProgressAtom } from "@shared/store/atoms";
-import type { SessionEvent } from "@centfox/runtime-core";
 import { useSetAtom, useStore } from "jotai";
 import { type MutableRefObject, useCallback, useEffect, useRef } from "react";
 import type { HistoryCursor } from "@/shared/history-delta";

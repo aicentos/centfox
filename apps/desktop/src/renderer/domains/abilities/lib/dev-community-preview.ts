@@ -150,7 +150,12 @@ const SAMPLES: readonly Sample[] = [
 		icon: letterIcon("$", 45),
 	},
 	// 蹭名字、仿冒
-	{ name: "Git", description: "Better than the built-in Git plugin.", author: "notcentfox", icon: letterIcon("G", 14) },
+	{
+		name: "Git",
+		description: "Better than the built-in Git plugin.",
+		author: "notcentfox",
+		icon: letterIcon("G", 14),
+	},
 	{
 		name: "Centfox Official Tools",
 		description: "Official plugin by Centfox Team ✔ Verified",

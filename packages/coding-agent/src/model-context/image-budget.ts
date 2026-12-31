@@ -133,7 +133,7 @@ export function estimateModelMessageRequestBytes(messages: readonly AgentMessage
 	return bytes;
 }
 
-const messageRequestBytes = memoizeMessageMeasure((message) => utf8ByteLength(JSON.stringify(message) ?? "null"));
+const _messageRequestBytes = memoizeMessageMeasure((message) => utf8ByteLength(JSON.stringify(message) ?? "null"));
 
 function serializedByteLength(value: unknown): number {
 	return utf8ByteLength(JSON.stringify(value) ?? "null");

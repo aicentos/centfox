@@ -2,8 +2,6 @@ import { withPluginTabVisibility } from "@domains/plugins/runtime/attached-tabs"
 import type { TabBarItem } from "@shared/components/ui/tab-bar";
 import { useNarrowScreen, useWindowWidth } from "@shared/hooks/useNarrowScreen";
 import { type ActivityTabKey, useProjectProfile } from "@shared/lib/project-profile";
-import { withTabVisibility } from "@shared/lib/tab-visibility";
-import { enterStandaloneModeAtom } from "@shared/store/activity-standalone-actions";
 import {
 	ACTIVITY_PANEL_MIN_CHAT_AREA,
 	ACTIVITY_PANEL_MIN_WIDTH,
@@ -379,13 +377,8 @@ export function useActivityPanelModel({
 		[onTabChange, floating.actions.onDockedTabDragStart],
 	);
 
-	const residentActiveTab = standalone.enabled && standalone.active ? standalone.active : activeTab;
-	const residentKeys = useMemo(
-		() => new Set<ActivityTabKey>([...floatingKeys, ...standalone.keys]),
-		[floatingKeys, standalone.keys],
-	);
 	const mountedTabs = useActivityTabResidency({
-		activeTab: residentActiveTab,
+		activeTab,
 		candidates: resolved.candidates,
 		floatingKeys: residentKeys,
 		scopeKey: workspaceId,
@@ -453,7 +446,18 @@ export function useActivityPanelModel({
 				onTabChange(dockedTabItems.find((item) => !targetSet.has(item.key))?.key ?? "file");
 			}
 		},
-		[workspaceId, removableById, attachedPluginTabsMap, setAttachedPluginTabsMap, hiddenTabsMap, setHiddenTabsMap, activeTab, dockedTabItems, onTabChange, floating.actions.clearFloatingTab],
+		[
+			workspaceId,
+			removableById,
+			attachedPluginTabsMap,
+			setAttachedPluginTabsMap,
+			hiddenTabsMap,
+			setHiddenTabsMap,
+			activeTab,
+			dockedTabItems,
+			onTabChange,
+			floating.actions.clearFloatingTab,
+		],
 	);
 	const onRestoreTab = useCallback(
 		(key: string) => {
@@ -497,12 +501,10 @@ export function useActivityPanelModel({
 	const showTabPicker =
 		!knowledgeHistory && (restorableTabs.length > 0 || overflowTabs.length > 0 || availablePluginTabs.length > 0);
 
-	const onEnterStandalone = useSetAtom(enterStandaloneModeAtom);
 	const actions = useMemo<ActivityPanelActions>(
 		() => ({
 			onAttachPluginTab,
 			onClose,
-			onCloseTabs,
 			onEnterStandalone,
 			onFloatingResize: floating.actions.onFloatingResize,
 			onFloatingResizeEnd: floating.actions.onFloatingResizeEnd,

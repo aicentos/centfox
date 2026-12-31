@@ -19,12 +19,6 @@ import { useSessionManager } from "../domains/conversation/hooks/useSessionManag
 import { useNotificationInit } from "../domains/message/hooks/useNotificationInit";
 import { pluginWorkspaceRoute } from "../domains/plugins/runtime/plugin-hosted-route-capability";
 import { useProjectActions } from "../domains/project/hooks/useProjects";
-import { useRevealOpenedLocation } from "../domains/project/hooks/useRevealOpenedLocation";
-import {
-	decodeRouteValue,
-	rememberSpaceLocation,
-	useSpaceNavigation,
-} from "../domains/project/hooks/useSpaceNavigation";
 import { newSessionTarget } from "../shared/app-shell/new-session-route";
 import { playNotificationSound } from "../shared/audio/notification-sound-player";
 import { useAgentTeamRetirementNotice } from "../shared/hooks/useAgentTeamRetirementNotice";
@@ -40,7 +34,6 @@ import { useSwarmWorkingSync } from "../shared/hooks/useSwarmWorkingSync";
 import { useUpdaterInit } from "../shared/hooks/useUpdaterInit";
 import { desktopHostedRouteService } from "../shared/hosted-routes/hosted-route-service";
 import { i18n } from "../shared/i18n";
-import { toggleFarsightCapsuleVisibility } from "../shared/lib/farsight-capsule-shortcut";
 import {
 	activeSessionAtom,
 	appshotAttachmentAtom,
@@ -90,10 +83,6 @@ export function useRootLayoutModel(): RootLayoutModel {
 	const [lastActiveSession, setLastActiveSession] = useAtom(lastActiveSessionAtom);
 	const matchesForGuard = useMatches();
 	const currentPath = matchesForGuard[matchesForGuard.length - 1]?.pathname ?? "/";
-	// 项目页的目录在路由参数里，新会话页的在 search 里（`/new-session/$cwd` 会重定向过去）。
-	const routeMatch = matchesForGuard[matchesForGuard.length - 1];
-	const routeTarget = { ...routeMatch?.search, ...routeMatch?.params } as { cwd?: string };
-	const routeCwd = routeTarget.cwd ? decodeRouteValue(routeTarget.cwd) : "";
 	const activeSessionForLocation = activeSession;
 
 	// 记住每个工作空间最后停在哪儿（会话 / 项目 / 团队会话），切回去时才有的可恢复。
@@ -136,7 +125,6 @@ export function useRootLayoutModel(): RootLayoutModel {
 	const sidebarWidth = useAtomValue(sidebarWidthAtom);
 	const hasUnsavedFileChanges = useAtomValue(fileEditorHasUnsavedChangesAtom);
 	const [sessionRestoreState, setSessionRestoreState] = useState<SessionRestoreState>("pending");
-	useRevealOpenedLocation({ currentPath, routeCwd, restoring: sessionRestoreState === "restoring" });
 	const sessionRestoreAttemptedRef = useRef(false);
 	const toggleSidebar = useCallback(() => {
 		setSidebarCollapsed((v) => !v);
@@ -182,8 +170,6 @@ export function useRootLayoutModel(): RootLayoutModel {
 	// 全局 running-sessions 订阅必须挂在始终挂载的 App 上：它是 streaming 状态真值
 	// 来源之一，挂在会被卸载的 Sidebar 上会在卸载期间丢 RUNNING_CHANGED 事件。
 	useRunningSessionsSync();
-	// 蜂后可以空闲但工蜂仍在干活；列表运行标记与空闲回收都依赖这份独立的集合。
-	useSwarmWorkingSync();
 	// 「需要回来看」的会话集合同样在主进程（与 Dock 角标同一份），必须常驻订阅。
 	useSwarmWorkingSync();
 	useAttentionSessionsSync();
@@ -558,10 +544,6 @@ export function useRootLayoutModel(): RootLayoutModel {
 					case "open-command-menu": {
 						// 面板内自己绑了一条 mod+k 关闭；能走到这里说明面板是关着的。
 						setCommandMenuOpen(true);
-						break;
-					}
-					case "toggle-farsight-capsule": {
-						toggleFarsightCapsuleVisibility();
 						break;
 					}
 					case "save-file": {

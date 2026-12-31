@@ -72,7 +72,6 @@ export function createNodeMcpSupervisor(options: NodeMcpSupervisorOptions): Node
 					}),
 		configSource,
 		backgroundStart: options.backgroundStart ?? false,
-		stdioIdleTimeoutMs: options.stdioIdleTimeoutMs,
 		catalogCache:
 			options.catalogCache === false
 				? undefined

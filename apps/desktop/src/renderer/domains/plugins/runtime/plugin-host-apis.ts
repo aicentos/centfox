@@ -193,32 +193,6 @@ export function createFsApi(
 			disposers.push(dispose);
 			return { dispose };
 		},
-		pickDirectory: async (options) => {
-			permissions.require("fs.read");
-			if (options?.access === "write") permissions.require("fs.write");
-			return window.centfox.pluginHost.pickDirectory(capabilitySessionId, options);
-		},
-		pickFile: async (options) => {
-			permissions.require("fs.read");
-			if (options?.access === "write") permissions.require("fs.write");
-			return window.centfox.pluginHost.pickFile(capabilitySessionId, options);
-		},
-		listGrants: async () => {
-			permissions.require("fs.read");
-			return window.centfox.pluginHost.listFileGrants(capabilitySessionId);
-		},
-		releaseGrant: async (grantId) => {
-			permissions.require("fs.read");
-			await window.centfox.pluginHost.releaseFileGrant(capabilitySessionId, grantId);
-		},
-		onDidChangeGrants: (listener) => {
-			permissions.require("fs.read");
-			const dispose = window.centfox.pluginHost.onFileGrantsChanged((event) => {
-				if (event.pluginId === plugin.id) listener();
-			});
-			disposers.push(dispose);
-			return { dispose };
-		},
 		watchDirectory: (dirPath, listener) => {
 			permissions.require("fs.read");
 			const unsubscribe = window.centfox.fs.onDirChanged(listener);

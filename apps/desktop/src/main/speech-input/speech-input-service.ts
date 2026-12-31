@@ -353,23 +353,6 @@ export class SpeechInputService {
 		this.sessionWaiter = null;
 	}
 
-	private clearIdleTimer(): void {
-		if (this.idleTimer !== null) {
-			clearTimeout(this.idleTimer);
-			this.idleTimer = null;
-		}
-	}
-
-	private scheduleIdleShutdown(): void {
-		this.clearIdleTimer();
-		if (this.idleShutdownMs <= 0 || this.activeSessionId || !this.child) return;
-		this.idleTimer = setTimeout(() => {
-			this.idleTimer = null;
-			this.reclaimIdle();
-		}, this.idleShutdownMs);
-		this.idleTimer.unref?.();
-	}
-
 	private rejectWaiters(error: Error): void {
 		this.initializeWaiter?.reject(error);
 		this.sessionWaiter?.reject(error);

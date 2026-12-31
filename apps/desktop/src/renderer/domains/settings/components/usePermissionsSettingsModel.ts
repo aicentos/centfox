@@ -70,7 +70,7 @@ export function usePermissionsSettingsModel(): PermissionsSettingsModel {
 	const [snapshot, setSnapshot] = useState<PermissionsSnapshot | null>(null);
 	const [error, setError] = useState<string | null>(null);
 
-	const refresh = useCallback(async () => {
+	const _refresh = useCallback(async () => {
 		try {
 			setSnapshot(await window.centfox.permissions.checkAll());
 		} catch (err) {

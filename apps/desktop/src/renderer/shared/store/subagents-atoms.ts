@@ -42,10 +42,6 @@ export const SUBAGENT_SESSION_ATOM_CACHE_LIMIT = 256;
 const subagentAtoms = new Map<string, PrimitiveAtom<SubagentTask[]>>();
 const noSessionAtom: Atom<SubagentTask[]> = atom(() => NO_SUBAGENTS);
 
-const NO_SUBAGENTS: SubagentTask[] = [];
-const subagentAtoms = new Map<string, PrimitiveAtom<SubagentTask[]>>();
-const noSessionAtom: Atom<SubagentTask[]> = atom(() => NO_SUBAGENTS);
-
 /**
  * 一个根会话的子代理，由 Coding Agent 扩展快照驱动。每个会话一个 atom：
  * 某个会话的子代理更新只通知订阅了它的组件，其他会话的组件不会重渲染。

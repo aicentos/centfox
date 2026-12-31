@@ -3,7 +3,6 @@ import {
 	batchProjectsAtom,
 	conversationFilterTagId,
 	conversationTagsAtom,
-	type DefaultConversationFilter,
 	defaultConversationCwdAtom,
 	defaultConversationFilterAtom,
 	defaultImConversationCwdAtom,

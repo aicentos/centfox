@@ -51,7 +51,6 @@ function createDesktopCapabilityHost(): DesktopCapabilityHost {
 			if (!plugin || !plugin.enabled) return [];
 			return plugin.permissions.filter((permission) => plugin.grantedPermissions.includes(permission));
 		},
-		resolveFileGrantRoots: (pluginId, access) => getPluginFileGrants().roots(pluginId, access),
 		resolveBrowserAllowedHosts: (pluginId) => {
 			const plugin = getPluginLookup().get(pluginId);
 			return plugin?.enabled === true ? plugin.allowedBrowserHosts : [];

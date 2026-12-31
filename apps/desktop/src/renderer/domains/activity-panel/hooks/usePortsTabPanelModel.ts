@@ -1,9 +1,3 @@
-import type { PortForward } from "@preload/api-types/ssh";
-import {
-	backgroundTasksBySessionAtom,
-	getBackgroundTasksForSession,
-	openUrlInActivityWorkspaceAtom,
-} from "@shared/store/atoms";
 import type { RemoteListeningPort } from "@centfox/ssh-transport";
 import { parseProjectLocation } from "@centfox/ssh-transport/project-uri";
 import type {
@@ -12,6 +6,12 @@ import type {
 	PortsSplitViewLabels,
 	PortsSplitViewProps,
 } from "@centfox-org/theme-ui/activity";
+import type { PortForward } from "@preload/api-types/ssh";
+import {
+	backgroundTasksBySessionAtom,
+	getBackgroundTasksForSession,
+	openUrlInActivityWorkspaceAtom,
+} from "@shared/store/atoms";
 import { useAtomValue, useSetAtom } from "jotai";
 import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

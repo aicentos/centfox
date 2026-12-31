@@ -6,7 +6,6 @@ import type {
 	DesktopElementSnapshotInput,
 	DesktopLaunchAppInput,
 	DesktopLaunchAppResult,
-	DesktopOverlayAnnotation,
 	DesktopOverlayInput,
 	DesktopPermissionKind,
 	DesktopPermissionRequestInput,

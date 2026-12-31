@@ -12,28 +12,6 @@ import { createPluginPermissionApi } from "./plugin-permissions";
 
 const DEFAULT_LIMIT = 100;
 const MAX_LIMIT = 500;
-const NO_BUSY_IDS: ReadonlySet<string> = new Set();
-
-async function loadAbilityItems(): Promise<AbilityItem[]> {
-	const [local, catalog, mcpConfig] = await Promise.all([
-		loadLocalAbilities(),
-		window.centfox.abilities.listOpenMarketplaces(),
-		window.centfox.mcp.get(),
-	]);
-	const language = i18n.language;
-	const registry = getDefaultStore().get(pluginI18nByIdAtom);
-	return assembleAbilityItems({
-		market: mergeAbilityCatalogs([], catalog.snapshots).map((entry) => localizeMarketAbility(entry, language)),
-		// 授权状态与进行中的操作只影响能力页上的按钮，查询结果里不包含。
-		local: { ...local, mcpConfig, oauthAuthByName: {}, busyIds: NO_BUSY_IDS },
-		presentations: local.localPresentations,
-		t: i18n.getFixedT(language, "settings"),
-		trPlugin: (pluginId, raw, entry) => {
-			const catalogs = entry ?? registry[pluginId];
-			return resolvePluginText(raw ?? "", catalogs?.locales ?? {}, language, catalogs?.defaultLocale ?? "zh");
-		},
-	});
-}
 
 function matchedFields(item: AbilityItem, query: string): PluginAbilitySearchField[] {
 	const keyword = query.trim().toLowerCase();

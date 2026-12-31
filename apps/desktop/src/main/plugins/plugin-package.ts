@@ -25,7 +25,6 @@ import type {
 	PluginLocales,
 	PluginManifest,
 } from "../../preload/api-types/plugins.js";
-import { CENTFOX_PLUGIN_PACKAGE_EXTENSION } from "./plugin-package-extension.js";
 import { effectivePluginCommands, effectivePluginPermissions } from "./plugin-permission-policy.js";
 
 interface PluginPackageLogger {

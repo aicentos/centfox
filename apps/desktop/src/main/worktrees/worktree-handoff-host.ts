@@ -1,6 +1,4 @@
 import { emitConversationListChanged } from "../conversations/conversation-list-events.js";
-import { assertOrdinaryConversationPath } from "../conversations/conversation-ownership-guard.js";
-import { getDesktopBusySessionPaths } from "../conversations/desktop-busy-session-paths.js";
 import { readSessionCwdFromHeader } from "../conversations/session-paths.js";
 import { getSharedRuntime } from "../runtime.js";
 import { getBusySessionPaths } from "../swarm/swarm-activity.js";

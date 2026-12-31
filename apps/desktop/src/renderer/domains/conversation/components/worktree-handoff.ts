@@ -1,5 +1,4 @@
 import { useProjectActions } from "@domains/project/hooks/useProjects";
-import { listBusySessionPaths } from "@shared/lib/session-busy-paths";
 import { activeSessionAtom, confirmDialogAtom, openSessionFnRef } from "@shared/store/atoms";
 import { dismissToast, showToast } from "@shared/store/toast-atoms";
 import { useStore } from "jotai";

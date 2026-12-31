@@ -25,17 +25,12 @@ import type {
 	ToolCallUiDetails,
 	ToolImagePreview,
 } from "@shared/store/atoms";
-import { APP_ASSET_PROTOCOL_SCHEME } from "../../../../shared/app-asset-protocol";
-import type { Usage } from "@centfox/ai";
-import type { HistoryEntry, PromptAttachmentRef, PromptResourceRef } from "@centfox/runtime-core";
-import { readMcpAppAttachment, selectMcpMediaCandidates } from "@centfox/runtime-mcp/browser";
-import type { CardDescriptor } from "@centfox-org/plugin-sdk";
 import { atom, getDefaultStore } from "jotai";
 import { BROWSER_CAPTURE_CONTEXT, parseBrowserCaptureContext } from "../../../../shared/browser-capture";
 import { MESSAGE_NOTES_CONTEXT, parseMessageNotesContext } from "../../../../shared/message-notes";
 import { parseCodemodeDetails } from "../../../shared/conversation/codemode-details";
+import { parseToolSearchDetails } from "../../../shared/conversation/tool-search-details";
 import { classifyChatError } from "./classifyChatError";
-import { toCompactionDisplaySummary } from "./compaction-display-summary";
 import { conversationAssistantMessageId } from "./conversation-message-identity";
 
 export function toChatErrorDetails(
@@ -197,32 +192,24 @@ export function extractToolImagePreview(result: unknown, details: unknown): Tool
 	return extractToolImagePreviews(result, details)[0];
 }
 
-function isExternalizedMediaUrl(value: unknown): value is string {
-	return typeof value === "string" && value.startsWith(`${APP_ASSET_PROTOCOL_SCHEME}://media/`);
-}
-
 export function extractToolImagePreviews(result: unknown, details: unknown): ToolImagePreview[] {
 	const resultRecord = asRecord(result);
 	const content = Array.isArray(resultRecord?.content) ? resultRecord.content : Array.isArray(result) ? result : [];
-	const candidates = content.filter(
-		(part): part is { type: "image"; data: string; mimeType: string; url?: string; sizeBytes?: number } => {
-			const record = asRecord(part);
-			return record?.type === "image" && typeof record.data === "string" && typeof record.mimeType === "string";
-		},
+	const images = selectMcpMediaCandidates(
+		content.filter(
+			(part): part is { type: "image"; data: string; mimeType: string; url?: string; sizeBytes?: number } => {
+				const record = asRecord(part);
+				return record?.type === "image" && typeof record.data === "string" && typeof record.mimeType === "string";
+			},
+		),
 	);
-	// Main process externalized large tool images into centfox-asset:// URLs before IPC and cleared
-	// their base64 data. Those are trusted local assets, not untrusted MCP payloads, so keep them
-	// while still running inline base64 candidates through the MCP media admission policy.
-	const externalized = new Set(candidates.filter((image) => image.data === "" && isExternalizedMediaUrl(image.url)));
-	const admitted = new Set(selectMcpMediaCandidates(candidates.filter((image) => !externalized.has(image))));
-	const images = candidates.filter((image) => externalized.has(image) || admitted.has(image));
 
 	const detailsRecord = asRecord(details) ?? asRecord(resultRecord?.details);
 	const imageDetails = asRecord(detailsRecord?.image);
 	return images.map((image) => ({
 		data: image.data,
 		mimeType: image.mimeType,
-		url: isExternalizedMediaUrl(image.url) ? image.url : undefined,
+		url: typeof image.url === "string" ? image.url : undefined,
 		originalPath: typeof imageDetails?.originalPath === "string" ? imageDetails.originalPath : undefined,
 		originalMimeType: typeof imageDetails?.originalMimeType === "string" ? imageDetails.originalMimeType : undefined,
 		originalSizeBytes: asFiniteNumber(imageDetails?.originalSizeBytes),
@@ -272,9 +259,7 @@ export function extractToolUiDetails(result: unknown, details: unknown): ToolCal
 	const askUserQuestion = extractAskUserQuestion(detailsRecord);
 	const knowledge = extractKnowledge(detailsRecord);
 	const planReview = extractPlanReview(detailsRecord);
-	// 检索结果按形状识别：有 activated / alreadyActive / totalDeferred 任一个即当作检索卡。
-	// 原样透传，具体渲染交给检索卡自己解析（旧会话没有这份字段就退回通用结果块）。
-	const toolSearch = extractToolSearchDetails(detailsRecord);
+	const toolSearch = parseToolSearchDetails(detailsRecord);
 	const codemode = parseCodemodeDetails(detailsRecord);
 	if (
 		diff === undefined &&
@@ -296,18 +281,6 @@ export function extractToolUiDetails(result: unknown, details: unknown): ToolCal
 		...(toolSearch !== undefined ? { toolSearch } : {}),
 		...(codemode !== undefined ? { codemode } : {}),
 	};
-}
-
-/**
- * `tool_search` 的 details 原样带过去：检索卡自己解析并做兼容。
- * 这里只判断「看起来像不像一次检索」，避免给每个工具结果都挂一个空对象。
- */
-function extractToolSearchDetails(details: Record<string, unknown>): unknown {
-	const looksLikeSearch =
-		Array.isArray(details.activated) ||
-		Array.isArray(details.alreadyActive) ||
-		typeof details.totalDeferred === "number";
-	return looksLikeSearch ? details : undefined;
 }
 
 /** 从知识库工具的 details 里识别结构（按字段形状判别工具种类）。 */
@@ -462,8 +435,8 @@ function pushHistoryError(
 		const existing = blocks.find((block) => block.type === "error" && block.turnId === turnId);
 		if (existing?.type === "error") {
 			existing.text = errorMessage;
-			if (details?.code) existing.kind = classifyChatError(errorMessage, details.code);
 			if (details) existing.details = { ...existing.details, ...details };
+			existing.kind = classifyChatError(errorMessage, existing.details);
 			return;
 		}
 		// The durable assistant error message is projected before turn.failed and
@@ -473,12 +446,12 @@ function pushHistoryError(
 		const pending = blocks.at(-1);
 		if (pending?.type === "error" && pending.turnId === undefined && pending.text === errorMessage) {
 			pending.turnId = turnId;
-			if (details?.code) pending.kind = classifyChatError(errorMessage, details.code);
 			if (details) pending.details = { ...pending.details, ...details };
+			pending.kind = classifyChatError(errorMessage, pending.details);
 			return;
 		}
 	}
-	const kind = classifyChatError(errorMessage, details?.code);
+	const kind = classifyChatError(errorMessage, details);
 	const last = blocks.at(-1);
 	if (last?.type === "error" && last.kind === kind) {
 		last.repeated = (last.repeated ?? 1) + 1;
@@ -664,8 +637,9 @@ export function createHistoryChatFold(): HistoryChatFold {
 	const pendingCompactions = new Map<string, CompactionBlock[]>();
 
 	/**
-	 * 自动重试把失败的 Turn 当成新 Turn 重跑，每一次失败的尝试都会落盘。紧接在某个 Turn 失败之后
-	 * 出现的那条回复就是它的重试：它接着失败的那条回复继续写，被它取代的失败折成它的重试次数。
+	 * An automatic retry runs a failed Turn again as a new Turn, and every failed attempt
+	 * is persisted. A reply that directly follows a Turn's failure is that Turn's retry: it
+	 * continues the failed reply, and the failures it supersedes become its retry count.
 	 */
 	let failedTurnId: string | undefined;
 	const retriedReplies = new Map<string, { readonly attempts: number; readonly startedAt?: number }>();
@@ -728,7 +702,6 @@ export function createHistoryChatFold(): HistoryChatFold {
 	let pendingPromptRef: PromptResourceRef | undefined;
 	/** Next user message carries structured filesystem attachments. */
 	let pendingAttachments: PromptAttachmentRef[] | undefined;
-	/** Next user message carries browser screenshots captured from the built-in browser. */
 	let pendingCaptures: ReturnType<typeof parseBrowserCaptureContext> = null;
 	let pendingNotes: ReturnType<typeof parseMessageNotesContext> = null;
 
@@ -741,7 +714,7 @@ export function createHistoryChatFold(): HistoryChatFold {
 				type: "compaction",
 				id: entry.entryId ?? `hist-compact-${messages.length}`,
 				status: "success",
-				summary: toCompactionDisplaySummary(entry.summary),
+				summary: entry.summary,
 				tokensBefore: entry.tokensBefore,
 			};
 			const last = messages.at(-1);
@@ -764,11 +737,7 @@ export function createHistoryChatFold(): HistoryChatFold {
 				kind: "event",
 				id: entry.entryId ?? `hist-compact-${messages.length}`,
 				entryId: entry.entryId,
-				event: {
-					kind: "compaction",
-					summary: toCompactionDisplaySummary(entry.summary),
-					tokensBefore: entry.tokensBefore,
-				},
+				event: { kind: "compaction", summary: entry.summary },
 				timestamp: new Date(entry.timestamp).getTime(),
 			});
 			return;
@@ -1043,36 +1012,6 @@ export function createHistoryChatFold(): HistoryChatFold {
 	}
 
 	return { push, view };
-}
-
-/** 长历史映射的分片大小：每映射这么多条让出一次主线程。 */
-const FULL_HISTORY_MAP_CHUNK = 400;
-
-function yieldToRenderer(): Promise<void> {
-	return new Promise((resolve) => {
-		if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
-			window.requestAnimationFrame(() => resolve());
-			return;
-		}
-		setTimeout(resolve, 0);
-	});
-}
-
-/**
- * 分片把完整历史映射成消息。
- *
- * 上万条历史同步映射是一次几百毫秒到秒级的主线程长任务，期间点击、输入与滚动都会卡住。
- * 这里每映射一段就让出一次事件循环，让界面继续响应；结果与同步版逐条一致。
- */
-export async function fullHistoryToChatAsync(entries: readonly HistoryEntry[]): Promise<ChatConversationItem[]> {
-	if (entries.length <= FULL_HISTORY_MAP_CHUNK) return fullHistoryToChat(entries);
-	const fold = createHistoryChatFold();
-	for (let index = 0; index < entries.length; index += 1) {
-		const entry = entries[index];
-		if (entry) fold.push(entry);
-		if ((index + 1) % FULL_HISTORY_MAP_CHUNK === 0) await yieldToRenderer();
-	}
-	return fold.view();
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════

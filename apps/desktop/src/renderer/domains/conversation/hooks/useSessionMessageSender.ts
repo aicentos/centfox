@@ -1,4 +1,4 @@
-import type { PromptAttachmentRef, PromptRequest } from "@centfox/runtime-core";
+import type { PromptRequest } from "@centfox/runtime-core";
 import type { PluginPromptContext } from "@centfox-org/plugin-sdk";
 import { waitForPluginHostFirstReady } from "@domains/plugins/runtime/plugin-events";
 import { useProjectActions } from "@domains/project/hooks/useProjects";
@@ -9,13 +9,9 @@ import {
 	createConversationUserMessage,
 } from "@shared/conversation";
 import { i18n } from "@shared/i18n";
-import {
-	BUILTIN_KNOWLEDGE_RETRIEVAL_ACTION_ID,
-	recordInputActionsUsed,
-	recordInputContextUsed,
-} from "@shared/lib/app-monitor-events";
+import { BUILTIN_KNOWLEDGE_RETRIEVAL_ACTION_ID, recordInputActionsUsed } from "@shared/lib/app-monitor-events";
 import { loadBrowserCaptureImages } from "@shared/lib/browser-capture-input";
-import { deriveAttachments, deriveSkillNames, prepareInputPrompt, toTokenPath } from "@shared/lib/input-tokens";
+import { prepareInputPrompt } from "@shared/lib/input-tokens";
 import { perfSendComplete, perfSendMark } from "@shared/lib/perf-send";
 import {
 	activeInputActionIdsAtom,
@@ -44,22 +40,18 @@ import {
 	pluginInputActionsAtom,
 	promptAttachmentAtom,
 	promptSuggestionsAtom,
-	pushSessionInputHistory,
 	reasoningByModelAtom,
-	recordSentInputAndClearDraft,
 	retryProgressAtom,
 	type SendMessageOptions,
 	type SendMessageResult,
 	selectedModelAtom,
 	showToast,
 } from "@shared/store/atoms";
-import type { PromptAttachmentRef, PromptRequest } from "@centfox/runtime-core";
-import type { PluginPromptContext } from "@centfox-org/plugin-sdk";
 import { useAtom, useAtomValue, useSetAtom, useStore } from "jotai";
 import { useCallback, useRef } from "react";
 import { buildBrowserCaptureContext } from "../../../../shared/browser-capture";
 import { buildMessageNotesContext, messageNotesToMarkdown } from "../../../../shared/message-notes";
-import { fullHistoryToChat, isUserImageFile, nextId, toChatErrorDetails } from "../services/chat-service";
+import { fullHistoryToChat, nextId, toChatErrorDetails } from "../services/chat-service";
 import { claimUnboundConversationFeed, dispatchConversationFeed } from "../services/conversation-feed-store";
 import { planFailedResendRollback } from "../services/failed-resend-rollback";
 import { applyDraftPlanMode } from "../services/plan-mode-draft";
@@ -70,7 +62,6 @@ import {
 	stagePendingSessionSend,
 	takeStagedPendingSessionSend,
 } from "../services/staged-new-session-send";
-import { resolvePendingMessageEdit } from "./pending-message-edit";
 
 interface SessionMessageSenderOptions {
 	bumpSuggestionToken: (runtimeId: string) => void;
@@ -288,6 +279,9 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 					return;
 				}
 			}
+			const pendingEdit = store.get(pendingMessageEditAtom);
+			if (pendingEdit) {
+				try {
 					await rewindForMessageEdit(window.centfox.session, session.runtimeId, pendingEdit);
 					const history = await window.centfox.session.getFullHistory(session.runtimeId);
 					dispatchConversationFeed({ type: "feed.replaced", items: fullHistoryToChat(history) }, store);
@@ -769,7 +763,7 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 						},
 						store,
 					);
-				releaseCapturePreparation();
+					releaseCapturePreparation();
 				}
 				// RuntimeHost.prompt 现在会先把 prompt 期同步抛错（"No model
 				// selected" / "No API key found" / "Agent is already processing"

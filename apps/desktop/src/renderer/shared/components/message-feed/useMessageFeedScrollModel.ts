@@ -5,7 +5,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { flushSync } from "react-dom";
 import type { FollowOutput, IndexLocationWithAlign, StateSnapshot, VirtuosoHandle } from "react-virtuoso";
 import { isWindowResizing, onWindowResizeEnd } from "../../lib/window-resize";
-import { attachScrollbarPresence } from "./scrollbar-presence";
 import { createTailClimb, type TailClimb } from "./tail-climb";
 import { createTailStage, MESSAGE_FEED_LIST_SELECTOR, measureExtent, type TailStage } from "./tail-stage";
 
@@ -37,10 +36,6 @@ const SCROLL_SETTLE_DELAY_MS = 180;
  */
 const WHEEL_QUIET_MS = 140;
 const SCROLL_TO_BOTTOM_VISIBILITY_THRESHOLD_PX = 500;
-/** 展开或收起后守住那一行这么久：盖过 200ms 的高度动画和虚拟列表随后的重测。 */
-const HOLD_ROW_MS = 300;
-/** 收起后离底部不到这么远，就当读者回到了末尾；与 Virtuoso 的 atBottomThreshold 一致。 */
-const AT_BOTTOM_THRESHOLD_PX = 80;
 const INITIAL_TAIL_LOCATION: IndexLocationWithAlign = { index: "LAST", align: "end" };
 
 interface InitialViewportSelection {
@@ -484,8 +479,7 @@ export function useMessageFeedScrollModel<T>({
 
 	const onWheel = useCallback(
 		(event: WheelEvent) => {
-			releaseRow();
-			// 手势窗口用定时器结束
+			// 手势窗口用定时器结束：与 rAF 用自己的时间轴，不依赖两个时钟对齐。
 			wheelGestureRef.current = true;
 			if (wheelQuietTimerRef.current !== null) window.clearTimeout(wheelQuietTimerRef.current);
 			wheelQuietTimerRef.current = window.setTimeout(() => {
@@ -852,7 +846,6 @@ export function useMessageFeedScrollModel<T>({
 	// Markdown 与工具结果的多轮重测；列表渲染窗口保持固定，不在滚动过程中改布局参数。
 	// 流式期间交给上面的滑动跟随：Virtuoso 的 followOutput 会在增长时瞬间贴底，抵消滑动。
 	return {
-		toggleInPlace,
 		followOutput: followOutputEnabled && !gliding ? "auto" : false,
 		initialTopMostItemIndex,
 		onAtBottomChange,

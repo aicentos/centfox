@@ -113,11 +113,6 @@ export class LazyMcpClient implements McpClientHandle {
 		return this.client?.isClientInitialized() ?? false;
 	}
 
-	private async withClient<T>(run: (client: McpClientHandle) => Promise<T>): Promise<T> {
-		this.called = true;
-		return run(await this.resolve());
-	}
-
 	private async resolve(): Promise<McpClientHandle> {
 		if (this.closed) throw new Error(`MCP server connection is closed: ${this.serverName}`);
 		if (this.suspending) await this.suspending;

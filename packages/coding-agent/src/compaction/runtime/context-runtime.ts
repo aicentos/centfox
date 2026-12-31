@@ -4,14 +4,7 @@ import {
 	type ContextCompositionReport,
 	RuntimeContextUsageTracker,
 } from "@centfox/runtime-core";
-import {
-	type ConversationDocument,
-	type ConversationDocumentEntry,
-	conversationDocumentAppendedBranchEntries,
-	conversationDocumentModelMessage,
-	selectConversationDocumentEntries,
-	selectConversationDocumentModelMessages,
-} from "@centfox/runtime-core/conversation";
+import type { ConversationDocument, ConversationDocumentEntry } from "@centfox/runtime-core/conversation";
 import {
 	ConsecutiveFailureCircuitBreaker,
 	type ContextCompactionRecord,
@@ -43,7 +36,6 @@ import {
 	type CompactionSettings,
 	compact,
 	DEFAULT_COMPACTION_SETTINGS,
-	estimateContextTokens,
 	getCompactThreshold,
 	prepareCompaction,
 } from "../index.js";
@@ -51,11 +43,7 @@ import { CodingAgentAutomaticCompactionStrategy } from "./automatic-compaction-s
 import { CodingAgentCompactionCommitLifecycle } from "./compaction-commit-lifecycle.js";
 import { CompactionPrefireCache } from "./compaction-prefire-cache.js";
 import { CodingAgentContextSummaryStrategy } from "./context-summary-strategy.js";
-import {
-	isRuntimeMessage,
-	toCompactionSessionEntries,
-	toCompactionSessionEntry,
-} from "./conversation-compaction-projection.js";
+import { toCompactionSessionEntries, type toCompactionSessionEntry } from "./conversation-compaction-projection.js";
 import { CodingAgentImageRequestFailureRecovery } from "./image-request-failure-recovery.js";
 import { CodingAgentManualCompactionStrategy } from "./manual-compaction-strategy.js";
 import { projectModelCallContext } from "./model-call-context-projection.js";
@@ -86,19 +74,6 @@ export class DefaultCodingAgentContextRuntime
 	private readonly contextSummary: CodingAgentContextSummaryStrategy;
 	private readonly commitLifecycle: CodingAgentCompactionCommitLifecycle;
 	private autoCompactionEnabledOverride: boolean | undefined;
-	private modelProjectionCache:
-		| {
-				readonly document: ConversationDocument;
-				readonly messages: readonly Message[];
-				readonly estimatedTokens: number;
-		  }
-		| undefined;
-	/**
-	 * 压缩资格只由「分支转换后的条目类型/数量/id + activeLeafId + 压缩设置」决定。
-	 * `refreshContextState` 在每个非 assistant 事件后都会问一次；长会话下全量转换 +
-	 * `prepareCompaction` 是 O(历史)，故沿追加分支增量维护摘要，只在异常 id 时回退全量。
-	 */
-	private eligibilityProjection: CompactionEligibilityProjection | undefined;
 	private fallbackEligibilityCache:
 		| {
 				readonly projection: CompactionEligibilityProjection;

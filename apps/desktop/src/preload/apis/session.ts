@@ -242,7 +242,6 @@ export function createSessionApi(ipc: IpcRenderer): Pick<DesktopApi, "session"> 
 			dispose: (sessionId) => ipc.invoke(CHANNELS.DISPOSE, sessionId),
 			listRunning: () => ipc.invoke(CHANNELS.LIST_RUNNING),
 			listSwarmWorking: () => ipc.invoke(CHANNELS.LIST_SWARM_WORKING),
-			onSwarmWorkingChanged: (handler) => onIpcEvent(ipc, CHANNELS.SWARM_WORKING_CHANGED, handler),
 			listRunningCwds: () => ipc.invoke(CHANNELS.LIST_RUNNING_CWDS),
 			onRunningChanged: (handler) => onIpcEvent(ipc, CHANNELS.RUNNING_CHANGED, handler),
 			onSwarmWorkingChanged: (handler) => onIpcEvent(ipc, CHANNELS.SWARM_WORKING_CHANGED, handler),

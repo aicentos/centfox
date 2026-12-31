@@ -95,15 +95,6 @@ export function useAbilityData(): AbilityData {
 			.catch((reason: unknown) => console.warn("GitHub ability update check failed", reason));
 	}, []);
 
-	/** 要访问网络，单独在后台进行；查不到时保留已知的结果。 */
-	const checkGitHubUpdates = useCallback((force: boolean) => {
-		const check = window.centfox.abilities.checkGitHubUpdates;
-		if (typeof check !== "function") return;
-		check(force)
-			.then(setGitHubUpdates)
-			.catch((reason: unknown) => console.warn("GitHub ability update check failed", reason));
-	}, []);
-
 	const load = useCallback(
 		(forceOpenMarketplaceRefresh: boolean) => {
 			const generation = ++loadGenerationRef.current;

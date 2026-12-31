@@ -13,7 +13,6 @@ import type {
 	ConversationDocumentCustomMessageEntry,
 	ConversationDocumentEntry,
 } from "./document.js";
-import { conversationEntriesAppendLineage } from "./document-state.js";
 
 const ASSISTANT_TURN_TIMING_TYPE = "centfox.assistant_turn_timing";
 const PROMPT_RESOURCE_REFERENCE_TYPE = "prompt_resource_reference";

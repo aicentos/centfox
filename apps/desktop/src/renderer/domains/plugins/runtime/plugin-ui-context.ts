@@ -54,7 +54,7 @@ import type { ComponentType } from "react";
 import { resolveConversationDock } from "./plugin-conversation-dock";
 
 /** 顶栏动作能声明的页面；其余页面即使声明了也不会渲染。 */
-const HEADER_ACTION_SURFACES = new Set<PluginHeaderActionSurface>(["conversation", "new-session"]);
+const _HEADER_ACTION_SURFACES = new Set<PluginHeaderActionSurface>(["conversation", "new-session"]);
 
 import { explicitTabVisibility, withPluginTabVisibility } from "./attached-tabs";
 import { assertActivityTabSessionId, classifyActivityTabRequest } from "./plugin-activity-tab-focus";

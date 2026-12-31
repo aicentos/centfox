@@ -66,9 +66,6 @@ export const ABILITY_CATEGORY_CENTFOX_BUILTIN = "__centfox_builtin__";
 /** 分组 key：别人发布、由社区索引收录的插件，不与官方插件的分类混排。 */
 export const ABILITY_GROUP_COMMUNITY = "__community__";
 
-/** 蜂巢技能分组 key：带 `centfox-swarm` 标记的技能单独成组，排在最前。 */
-export const ABILITY_GROUP_SWARM_SKILLS = "__swarm_skills__";
-
 /** 「个人」分区的分组 key，按来路而非市场分类划分；规则见 `groupPersonalAbilities`。 */
 export const ABILITY_GROUP_PERSONAL_SKILLS = "__personal_skills__";
 export const ABILITY_GROUP_PERSONAL_TOOLS = "__personal_tools__";

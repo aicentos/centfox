@@ -102,7 +102,7 @@ describe("orphaned tool calls during message transformation", () => {
 		];
 
 		const result = transformMessages(messages, makeModel());
-		const [orphan] = syntheticToolResults(result);
+		const [_orphan] = syntheticToolResults(result);
 
 		expect(result.map((message) => message.role)).toEqual(["user", "assistant", "toolResult"]);
 		expect(syntheticToolResults(result)).toEqual([

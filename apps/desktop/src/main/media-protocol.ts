@@ -12,9 +12,6 @@ export { MEDIA_PROTOCOL_PRIVILEGE, MEDIA_PROTOCOL_SCHEME } from "./protocol-priv
 import { assertPathReadableForPreview } from "./filesystem/filesystem-service.js";
 import { openRemoteMediaSource } from "./filesystem/remote-filesystem.js";
 import { createEphemeralMediaToken, resolveEphemeralMediaToken } from "./media-token-store.js";
-import { MEDIA_PROTOCOL_SCHEME } from "./protocol-privileges.js";
-
-export { MEDIA_PROTOCOL_PRIVILEGE, MEDIA_PROTOCOL_SCHEME } from "./protocol-privileges.js";
 
 /**
  * 媒体流协议：把校验过的本地媒体路径映射为支持 Range 的流式 URL，
@@ -23,6 +20,56 @@ export { MEDIA_PROTOCOL_PRIVILEGE, MEDIA_PROTOCOL_SCHEME } from "./protocol-priv
  *
  * URL 形态：既有媒体使用 `?path=`；需要跨越不可信插件边界的临时输入使用
  * `?token=`。令牌只在主进程内映射到路径并短时过期，避免把绝对路径暴露给插件。
+ */
+
+/** Creates a short-lived opaque media URL for a host-controlled file. */
+export function createEphemeralMediaUrl(path: string, mimeType: string, ttlMs = 10 * 60_000): string {
+	const token = createEphemeralMediaToken(path, mimeType, ttlMs);
+	return `${MEDIA_PROTOCOL_SCHEME}://local/stream?token=${token}`;
+}
+
+const MEDIA_MIME: Record<string, string> = {
+	mp3: "audio/mpeg",
+	wav: "audio/wav",
+	ogg: "audio/ogg",
+	opus: "audio/ogg",
+	flac: "audio/flac",
+	m4a: "audio/mp4",
+	aac: "audio/aac",
+	webm: "audio/webm",
+	mp4: "video/mp4",
+	m4v: "video/x-m4v",
+	mov: "video/quicktime",
+	ogv: "video/ogg",
+	png: "image/png",
+	jpg: "image/jpeg",
+	jpeg: "image/jpeg",
+	webp: "image/webp",
+	gif: "image/gif",
+	ico: "image/x-icon",
+	pdf: "application/pdf",
+	docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+	xls: "application/vnd.ms-excel",
+	xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+	xlsm: "application/vnd.ms-excel.sheet.macroEnabled.12",
+	xlsb: "application/vnd.ms-excel.sheet.binary.macroEnabled.12",
+	ods: "application/vnd.oasis.opendocument.spreadsheet",
+	ppt: "application/vnd.ms-powerpoint",
+	pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+};
+const MIME_TYPE_PATTERN = /^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*$/i;
+const PLUGIN_DATA_ROOT = resolve(join(getCentfoxHomePath(), "plugin-data"));
+
+function isPluginDataPath(path: string): boolean {
+	const relation = relative(PLUGIN_DATA_ROOT, resolve(path));
+	return relation === "" || (!relation.startsWith("..") && !isAbsolute(relation));
+}
+
+/**
+ * 特权声明须在 app ready 之前随其他自定义 scheme 由 main.ts 合并注册
+ * （registerSchemesAsPrivileged 只能调用一次）。stream 标记是媒体播放的关键；
+ * corsEnabled + 响应上的 ACAO 头让 Web Audio AnalyserNode（频谱可视化）
+ * 能读到真实采样而非零数据。
  */
 
 /** 解析 "bytes=start-end" / "bytes=start-"。多段 Range 不支持，返回 null 走整文件。 */

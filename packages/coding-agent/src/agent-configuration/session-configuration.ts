@@ -4,7 +4,6 @@ import type {
 	RuntimeDocumentParticipant,
 	RuntimeDocumentParticipantContext,
 } from "@centfox/runtime-core";
-import { selectConversationDocumentEntries } from "@centfox/runtime-core";
 import type { RuntimeSnapshotAcquireContext, StoredSessionEvent } from "@centfox/runtime-core/kernel";
 import type { RuntimeObservationPublisher } from "@centfox/runtime-core/observation";
 import { AGENT_CONFIGURATION_OBSERVATION } from "./configuration-observability.js";

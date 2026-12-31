@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+	ABILITY_CATEGORY_CENTFOX_BUILTIN,
 	ABILITY_CATEGORY_CONNECTORS,
 	ABILITY_CATEGORY_OTHER,
-	ABILITY_CATEGORY_CENTFOX_BUILTIN,
 	ABILITY_GROUP_COMMUNITY,
 	type AbilityItem,
 	type SkillAbility,

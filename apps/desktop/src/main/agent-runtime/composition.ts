@@ -113,21 +113,6 @@ let activeObservabilityReclaim: (() => Promise<void>) | undefined;
 const activeMcpSupervisors = new Set<McpServerSupervisor>();
 let applicationMcpPrewarmRequested = false;
 
-/** 闲时/挂起时释放在主进程缓存的只读历史、Trace 内存记录与空闲 stdio MCP 子进程。 */
-export async function reclaimDesktopRuntimeIdleMemory(): Promise<void> {
-	activeFileHistoryReader?.clear();
-	await Promise.allSettled([
-		activeObservabilityReclaim?.().catch((error: unknown) => {
-			log.warn("[agent-runtime] observability memory reclaim failed", error);
-		}),
-		...[...activeMcpSupervisors].map((supervisor) =>
-			supervisor.reclaimIdleStdioServers().catch((error: unknown) => {
-				log.warn("[agent-runtime] idle stdio MCP reclaim failed", error);
-			}),
-		),
-	]);
-}
-
 /**
  * 在首屏内容绘制完成后触发应用级 MCP 预热，避免在冷启动关键路径上同步执行 DPAPI 解密或拉起 MCP 进程。
  * 若在调用前尚未创建共享 runtime，则仅登记意图，待 runtime 首次建立时再启动预热。

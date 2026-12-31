@@ -12,7 +12,6 @@ import {
 	pushSessionInputHistory,
 } from "@shared/store/atoms";
 import { showToast } from "@shared/store/toast-atoms";
-import type { CodingAgentGoalState } from "@centfox/coding-agent/session-extensions";
 import { useAtomValue, useSetAtom, useStore } from "jotai";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

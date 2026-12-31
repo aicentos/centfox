@@ -18,7 +18,15 @@ export interface StandaloneActivityState {
 
 export const EMPTY_STANDALONE_ACTIVITY: StandaloneActivityState = { enabled: false, keys: [], active: null };
 
-const STORAGE_KEY = "centfox-standalone-activity";
+const _STORAGE_KEY = "centfox-standalone-activity";
+export const SESSION_LAYOUTS = ["split", "standalone"] as const;
+export type SessionLayout = (typeof SESSION_LAYOUTS)[number];
+
+export function isSessionLayout(value: unknown): value is SessionLayout {
+	return SESSION_LAYOUTS.some((layout) => layout === value);
+}
+
+const DEFAULT_LAYOUT_STORAGE_KEY = "centfox-default-session-layout";
 
 function loadDefaultSessionLayout(): SessionLayout {
 	try {
@@ -137,7 +145,6 @@ export function addStandaloneTab(
 	key: ActivityTabKey,
 	focus: boolean,
 ): StandaloneActivityState {
-	if (state.keys.includes(key) && (!focus || state.active === key)) return state;
 	return {
 		enabled: state.enabled,
 		keys: state.keys.includes(key) ? state.keys : [...state.keys, key],

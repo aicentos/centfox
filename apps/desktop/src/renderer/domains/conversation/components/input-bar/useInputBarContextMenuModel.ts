@@ -1,6 +1,5 @@
 import type { InputBarContextMenuViewProps } from "@centfox-org/theme-ui/chat";
 import { recordInputImagesAdded } from "@shared/lib/app-monitor-events";
-import type { InputBarContextMenuViewProps } from "@centfox-org/theme-ui/chat";
 import { useStore } from "jotai";
 import type { MouseEvent } from "react";
 import { useCallback, useState } from "react";

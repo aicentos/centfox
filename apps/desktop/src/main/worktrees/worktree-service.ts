@@ -633,26 +633,6 @@ async function projectContentId(
  * file with a three-way merge. Only working-tree files are written: the project
  * directory's branch and index stay as they are.
  */
-/**
- * 与分叉点和 worktree 对比时使用的项目文件内容标识。两边字节不同但 Git 认为是同一份
- * （例如 core.autocrlf 下检出 CRLF、编辑器保存 LF）时，用 Git 自己的 hash-object 判定，
- * 避免把正常修改误判成整份冲突。
- */
-async function projectContentId(
-	project: string,
-	change: { path: string; before: string | null; after: string | null },
-	id: string | null,
-	ids: { base: string | null; worktree: string | null },
-): Promise<string | null> {
-	if (id === null || id === ids.base || id === ids.worktree) return id;
-	const hashed = await git(project, ["hash-object", `--path=${change.path}`, "--", join(project, change.path)]);
-	if (hashed.code !== 0) return id;
-	const blob = hashed.stdout.trim();
-	if (blob === change.before) return ids.base;
-	if (blob === change.after) return ids.worktree;
-	return id;
-}
-
 export async function applyWorktreeToProject(worktreePath: string): Promise<ApplyToProjectResult> {
 	const checkout = await locate(worktreePath);
 	if (!checkout || checkout.toplevel === checkout.main) throw new Error(`Not a worktree: ${worktreePath}`);

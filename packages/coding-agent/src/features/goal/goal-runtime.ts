@@ -1,6 +1,5 @@
 import type { Message } from "@centfox/ai";
 import type { ConversationDocument, RuntimeDocumentParticipantContext } from "@centfox/runtime-core";
-import { selectConversationDocumentEntries } from "@centfox/runtime-core/conversation";
 import type { StoredSessionEvent } from "@centfox/runtime-core/kernel";
 import type {
 	CodingAgentGoalSnapshot,

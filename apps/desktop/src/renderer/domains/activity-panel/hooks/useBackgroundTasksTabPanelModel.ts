@@ -12,8 +12,6 @@ import {
 	type SubagentTask,
 	useSubagentsBySession,
 } from "@shared/store/atoms";
-import type { BackgroundTaskStageViewLabels, BackgroundWorkViewItem } from "@centfox-org/theme-ui/activity";
-import { isBackgroundWorkActive } from "@centfox-org/theme-ui/activity/BackgroundTasksTabPanelView";
 import type { TFunction } from "i18next";
 import { useAtomValue } from "jotai";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";

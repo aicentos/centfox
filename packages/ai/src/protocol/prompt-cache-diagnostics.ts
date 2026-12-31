@@ -218,7 +218,7 @@ function normalizeStableLength(value: number | undefined, promptLength: number):
 	return Math.min(promptLength, Math.max(0, Math.trunc(value)));
 }
 
-const serializeDiagnosticMessage = memoizeByMessage<Message, string>((message) =>
+const _serializeDiagnosticMessage = memoizeByMessage<Message, string>((message) =>
 	stableSerialize(canonicalizeMessage(message)),
 );
 

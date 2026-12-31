@@ -103,7 +103,7 @@ export function createMcpToolSearchRuntimeTool(
 			// 两种用法：按名字加载（select），或按关键词检索。名字给定时以名字为准。
 			const result =
 				input.select && input.select.length > 0 ? load(input.select) : search(input.query ?? "", maxResults);
-			const candidates = result.candidates ?? [];
+			const _candidates = result.candidates ?? [];
 			const lines: string[] = [];
 			if (result.activated.length > 0) {
 				lines.push(`Activated ${result.activated.length} MCP tool(s) — callable from now on:`);

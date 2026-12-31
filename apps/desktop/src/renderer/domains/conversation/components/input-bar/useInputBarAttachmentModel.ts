@@ -5,6 +5,58 @@ import { pathBasename } from "@shared/lib/utils";
 import type { MentionedFile } from "@shared/store/atoms";
 import { browserCapturesAtom, messageNotesAtom } from "@shared/store/atoms";
 import type { FilePreviewContext, FilePreviewItem } from "@shared/store/file-preview-atoms";
+import { useSetAtom, useStore } from "jotai";
+import { useCallback } from "react";
+import { focusInputEditor, insertFileToken, insertImageToken, removeImageToken } from "./editor/inputEditorHandle";
+import { persistBase64Images } from "./editor/persistImages";
+
+async function readFileSize(path: string): Promise<number | undefined> {
+	const stat = await window.centfox.fs.stat(path).catch(() => null);
+	return stat && stat.size > 0 ? stat.size : undefined;
+}
+
+export function useInputBarAttachmentModel({
+	activeRuntimeId,
+	effectiveCwd,
+	hasSession,
+	imageAttachments,
+	setAppshotAttachment,
+	setFilePreview,
+	setInputValue,
+	setMentionedFiles,
+	setPendingMessageEdit,
+	setPromptAttachment,
+}: {
+	activeRuntimeId?: string;
+	effectiveCwd: string;
+	hasSession: boolean;
+	imageAttachments: ReadonlyArray<{ path: string; name: string; url: string }>;
+	setAppshotAttachment: (value: null) => void;
+	setFilePreview: (value: FilePreviewItem | FilePreviewContext | null) => void;
+	setInputValue: (value: string) => void;
+	setMentionedFiles: (value: MentionedFile[]) => void;
+	setPendingMessageEdit: (value: null) => void;
+	setPromptAttachment: (value: null) => void;
+}) {
+	const store = useStore();
+	const setCaptures = useSetAtom(browserCapturesAtom);
+	const setNotes = useSetAtom(messageNotesAtom);
+	const handleSelectImages = useCallback(async () => {
+		if (!hasSession) return;
+		const selected = await window.centfox.dialog.selectImages();
+		const paths = await persistBase64Images(selected, activeRuntimeId ?? null, "image-dialog");
+		for (const path of paths) insertImageToken(path, undefined, store);
+		focusInputEditor(store);
+	}, [activeRuntimeId, hasSession, store]);
+
+	const handleSelectFiles = useCallback(async () => {
+		if (!hasSession) return;
+		const selected = await window.centfox.dialog.selectFiles(effectiveCwd || undefined);
+		const prepared = await prepareLocalAttachments(
+			selected.map((path) => ({ path })),
+			{ cwd: effectiveCwd, sessionId: activeRuntimeId },
+		);
+		const additions: Array<{ path: string; name: string; isDirectory: false; sizeBytes?: number }> = [];
 		for (const { path } of prepared) {
 			if (isImagePath(path)) insertImageToken(path, undefined, store);
 			else insertFileToken(path, false, undefined, store);
