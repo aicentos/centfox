@@ -1,6 +1,7 @@
 import {
+	type ConversationDocument,
 	ConversationDocumentBranchEntryTracker,
-	type ConversationDocument, RuntimeDocumentParticipantContext,
+	type RuntimeDocumentParticipantContext,
 } from "@centfox/runtime-core";
 import type { StoredSessionEvent } from "@centfox/runtime-core/kernel";
 import type { CodingAgentPermissionMode, CodingAgentPlanModeState, CodingAgentPlanStatus } from "./contracts.js";

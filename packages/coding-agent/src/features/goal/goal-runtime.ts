@@ -1,7 +1,8 @@
 import type { Message } from "@centfox/ai";
 import {
+	type ConversationDocument,
 	ConversationDocumentBranchEntryTracker,
-	type ConversationDocument, RuntimeDocumentParticipantContext,
+	type RuntimeDocumentParticipantContext,
 } from "@centfox/runtime-core";
 import type { StoredSessionEvent } from "@centfox/runtime-core/kernel";
 import type {

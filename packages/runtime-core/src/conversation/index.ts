@@ -1,4 +1,3 @@
-export { ConversationDocumentBranchEntryTracker } from "./document-branch-entry-tracker.js";
 export {
 	applyConversationDocumentCommand,
 	type ConversationDocumentCommand,
@@ -45,6 +44,7 @@ export {
 	isConversationDocumentEntryEvent,
 	nativeConversationEntryId,
 } from "./document.js";
+export { ConversationDocumentBranchEntryTracker } from "./document-branch-entry-tracker.js";
 export { diffHistory, type HistoryPatch } from "./history-patch.js";
 export {
 	type ConversationHistoryProjection,
