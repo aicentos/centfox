@@ -1,12 +1,10 @@
 import { usePageHeaderTitleHidden } from "@shared/app-shell/page-header";
-import { pageHeaderLeftSlotAtom } from "@shared/store/atoms";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import type { AbilityScope } from "../types";
 import { useAbilitiesModel } from "../hooks/useAbilitiesModel";
 import { useInstallIntent } from "../hooks/useInstallIntent";
 import { AbilitiesPageView } from "./AbilitiesPageView";
-import { AbilityCategoryTabs } from "./AbilityCategoryTabs";
 import { McpSetupPrompt } from "./McpSetupPrompt";
 import { PluginPermissionPrompt } from "./PluginPermissionPrompt";
 import { AbilityDetailSheet } from "./detail/AbilityDetailSheet";
@@ -35,13 +33,6 @@ export function AbilitiesPage(): JSX.Element {
 		void navigate({ to: "/abilities", search: detail ? { detail } : {}, replace: true });
 	}, [navigate, detail]);
 	useInstallIntent({ model, detailId: detail, install: install === "1", onConsumed: consumeInstallIntent });
-
-	const setHeaderLeftSlot = useSetAtom(pageHeaderLeftSlotAtom);
-	const { categories, category, setCategory } = model;
-	useEffect(() => {
-		setHeaderLeftSlot(<AbilityCategoryTabs categories={categories} value={category} onChange={setCategory} />);
-		return () => setHeaderLeftSlot(null);
-	}, [categories, category, setCategory, setHeaderLeftSlot]);
 
 	const closeDetail = useCallback(() => {
 		void navigate({ to: "/abilities", search: {}, replace: true });
