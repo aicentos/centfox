@@ -34,7 +34,7 @@
 		},
 		"plugin-dev": {
 			"name": "Plugin Dev",
-			"description": "Create, modify and debug Centfox desktop plugins: cold start in an empty directory, read the manual shipped with the SDK, install locally and iterate with hot reload."
+			"description": "Describe an idea and get a plugin installed in Centfox; then keep improving it, export it to share, or publish it to the community."
 		},
 		"swarm": {
 			"name": "Swarm",
