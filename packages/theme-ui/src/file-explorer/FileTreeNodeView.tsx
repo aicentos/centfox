@@ -13,9 +13,8 @@ import type {
 	FileExplorerSelectOptions,
 } from "./types";
 
-/** A press shorter than this that wobbles is a click, not a drag. */
-const DRAG_HOLD_MS = 200;
->>>>>>> e022e46485 (fix(file-explorer): 点击文件时手抖不再触发拖拽)
+/** Pointer travel (px) that turns a press into a drag; Chromium's own ~4px fires on a wobbly click. */
+const DRAG_START_DISTANCE = 10;
 const DECORATION_COLORS = {
 	foreground: "text-foreground",
 	muted: "text-muted-foreground",
@@ -131,7 +130,6 @@ export function FileTreeNodeView({
 	const renameValue = draftValue ?? localRenameValue;
 	const inputRef = useRef<HTMLInputElement>(null);
 	const ime = useImeCompositionGuard();
-	const pressedAtRef = useRef(Number.NEGATIVE_INFINITY);
 	const iconThemeId = useFileIconThemeId();
 	const icon = getFileIcon(entry.name, entry.isDirectory, isExpanded, iconThemeId);
 
@@ -219,20 +217,33 @@ function handleRenameKeyDown(e: React.KeyboardEvent) {
 		return [{ path: entry.path, name: entry.name, isDirectory: entry.isDirectory }];
 	}
 
-	function handlePointerDown(): void {
-		pressedAtRef.current = performance.now();
+	function handlePointerDown(e: React.PointerEvent): void {
 		onPrefetchNativeDragIcons?.(resolveDragEntries());
+		if (isRenaming || e.button !== 0) return;
+		const { clientX, clientY } = e;
+		const paths = resolveDragEntries().map((item) => item.path);
+		const press = new AbortController();
+		const release = (): void => press.abort();
+		// On window: a quick drag leaves the row before it has travelled far enough.
+		window.addEventListener(
+			"pointermove",
+			(move) => {
+				if ((move.buttons & 1) === 0) return release();
+				if (Math.hypot(move.clientX - clientX, move.clientY - clientY) < DRAG_START_DISTANCE) return;
+				release();
+				// Electron native drag; in-window drops arrive as Files.
+				beginNativeFileDrag(move, paths, onNativeDragStart);
+			},
+			{ signal: press.signal },
+		);
+		window.addEventListener("pointerup", release, { signal: press.signal });
+		window.addEventListener("pointercancel", release, { signal: press.signal });
 	}
 
 	function handleDragStart(e: React.DragEvent) {
-		if (performance.now() - pressedAtRef.current < DRAG_HOLD_MS) {
-			// Chromium still delivers the click after a cancelled dragstart, so the row opens as usual.
-			e.preventDefault();
-			return;
-		}
-		const paths = resolveDragEntries().map((item) => item.path);
-		// Electron native drag cancels the HTML drag; in-window drops arrive as Files.
-		beginNativeFileDrag(e, paths, onNativeDragStart);
+		// The drag starts from pointermove instead. Chromium keeps sending pointer events and the click
+		// after a cancelled dragstart, so a wobbly click still opens the row.
+		e.preventDefault();
 	}
 
 	function handleDragOver(e: React.DragEvent) {
