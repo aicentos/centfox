@@ -6,9 +6,7 @@
 	"banner": {
 		"title": "Discover more abilities",
 		"description": "Pick what you want to do — add it and use it straight from chat",
-		"featured": "Recommended",
-		"details": "Details",
-		"goTo": "Go to item {{n}}"
+		"details": "Details"
 	},
 	"loading": "Loading…",
 	"type": {
@@ -131,9 +129,9 @@
 	},
 	"createPlugin": {
 		"title": "Make my plugin",
-		"description": "Describe what you want. No coding needed: Vetta settles the details with you in a new chat, then installs the finished plugin.",
+		"description": "Describe what you want. No coding needed: Centfox settles the details with you in a new chat, then installs the finished plugin.",
 		"idea": "Your idea",
-		"placeholder": "What else would you like Vetta to do?",
+		"placeholder": "What else would you like Centfox to do?",
 		"examplesTitle": "Not sure yet? Start from an example",
 		"examples": {
 			"panel": { "idea": "Keep a to-do list at the side that I can add to and check off", "place": "Side panel" },
@@ -143,9 +141,9 @@
 		},
 		"start": "Start making",
 		"docs": "Read the developer docs",
-		"skillHint": "Only want to teach Vetta a way of working, with no new interface? A skill is simpler.",
+		"skillHint": "Only want to teach Centfox a way of working, with no new interface? A skill is simpler.",
 		"createSkill": "Make a skill instead",
-		"pluginPrompt": "@skill:plugin-dev Make me a Vetta plugin: ",
+		"pluginPrompt": "@skill:plugin-dev Make me a Centfox plugin: ",
 		"skillPrompt": "@skill:create-skill Make me a skill: "
 	},
 	"github": {
