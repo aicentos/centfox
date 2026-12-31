@@ -943,6 +943,8 @@
 		"@lobehub/icons-static-svg": "1.95.0",
 		"@tanstack/react-virtual": "^3.14.26",
 		"codemirror": "^6.0.2",
+		"hast-util-raw": "^9.1.0",
+		"hast-util-sanitize": "^5.0.2",
 		"katex": "^0.18.7",
 		"mdast-util-from-markdown": "^2.0.3",
 		"micromark-util-types": "^2.0.2",

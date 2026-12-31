@@ -4,7 +4,9 @@ import { MarkdownHostProvider } from "../markdown/host";
 import type { MarkdownHost } from "../markdown/host";
 import { MarkdownImage } from "../markdown/MarkdownImage";
 import type { MarkdownImageLayout } from "../markdown/MarkdownImage";
-import { Fragment, memo, useEffect, useMemo, useState, type JSX, type MouseEvent } from "react";
+import { Fragment, createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, JSX, MouseEvent, ReactNode } from "react";
+import { flushSync } from "react-dom";
 import ReactMarkdown from "react-markdown";
 import type { Components, Options as ReactMarkdownOptions } from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -19,9 +21,9 @@ import {
 import { useMarkdownDefinition } from "../markdown/definition";
 import { BuiltinCodeBlock, Formula } from "../markdown/builtin-renderers";
 import { splitMarkdownForProgressiveRender } from "../markdown/progressive-chunks";
-import { createRichRemarkPlugins, richRemarkPlugins } from "../markdown/rich-syntax";
-import rehypeRaw from "rehype-raw";
-import { sanitizeInlineHtml } from "../markdown/raw-html";
+import { documentRemarkPlugins, richRemarkPlugins } from "../markdown/rich-syntax";
+import { DocumentImage, InsideDocumentLink } from "../markdown/DocumentImage";
+import { documentLinkPath, findDocumentAnchor, mayContainHtml, rehypeDocumentHtml } from "../markdown/document-html";
 import { SvgPreview } from "../markdown/SvgPreview";
 import { WebsiteIcon } from "../markdown/WebsiteIcon";
 import { defaultRichContentLabels } from "../markdown/rich-labels";
@@ -34,40 +36,31 @@ export interface MarkdownPreviewViewProps {
 	theme: "light" | "dark";
 	/** Host opens http(s)/mailto/tel links (e.g. via shell.openExternal). */
 	onOpenExternal: (href: string) => void;
+	/** Opens a file the document links to; the path is as written, relative to the document. */
+	onOpenFile?: (path: string) => void;
+	/**
+	 * Lay the content out as a document, the way GitHub shows a README: the safe subset of
+	 * HTML is rendered in place and images flow with the text.
+	 */
+	documentHtml?: boolean;
 	/**
 	 * Host opens a local file referenced by the document (relative links, `file://`, absolute paths).
-	 *
 	 * A preview is a rendered document, not a page: letting a relative `./other.md` reach the
-	 * anchor's default navigation unloads the whole renderer and leaves a blank window. Hosts that
-	 * pass this callback make those links open in place; without it they stay inert.
+	 * anchor's default navigation unloads the whole renderer. When set, file links render as
+	 * in-place buttons (badges stay furniture) instead of anchors routed through `onOpenFile`.
 	 */
 	onOpenLocalFile?: (path: string) => void;
+	/** Alias of `documentHtml` kept for existing callers: render inline HTML instead of dropping it. */
+	allowInlineHtml?: boolean;
+	/** Image sizing outside document mode; `document` lets figures fill the text column. */
+	imageLayout?: MarkdownImageLayout;
 	labels?: MarkdownLabels;
 	className?: string;
-	/**
-	 * Render inline HTML (`<p align="center">`, `<img>`, `<b>`, …) instead of dropping it.
-	 *
-	 * Off by default: text that arrives from a model or a marketplace listing is untrusted
-	 * and stays text-only. A preview of a document on disk opts in, because a README that
-	 * wraps its banner in `<p align="center">` is normal markup the author wrote themselves.
-	 * Everything passed through is filtered by `sanitizeInlineHtml` first.
-	 */
-	allowInlineHtml?: boolean;
-	/**
-	 * How images are sized.
-	 *
-	 * `inline` (default) caps an image at 384 px so one screenshot cannot take over a chat
-	 * message. `document` lets a figure fill the text column, and a row of figures inside one
-	 * paragraph share it; badges and icons keep their natural size. A file preview uses
-	 * `document`, which is why a README banner no longer floats in the middle of the pane.
-	 */
-	imageLayout?: MarkdownImageLayout;
 }
 
 const LINK_CLASS = "text-primary underline decoration-primary/30 hover:decoration-primary";
 /** A link that is just an image keeps its image's own shape: no underline, no colour. */
 const IMAGE_LINK_CLASS = "inline-flex align-middle";
-
 /** Mirrors the chat transcript's local-file badge, so a reference looks the same in both places. */
 const FILE_LINK_CLASS =
 	"inline-flex max-w-full items-center gap-1 rounded-md border border-primary/25 bg-primary/10 px-1.5 py-px align-middle text-[13px] font-medium text-primary no-underline transition-colors hover:bg-primary/20";
@@ -126,6 +119,96 @@ function Frontmatter({ entries }: { entries: FrontmatterEntry[] }): JSX.Element 
 }
 
 const EXTERNAL_LINK_PROTOCOLS = new Set(["http:", "https:", "mailto:", "tel:"]);
+const MARKDOWN_REMARK_PLUGINS = [remarkGfm, ...richRemarkPlugins];
+const DOCUMENT_REMARK_PLUGINS = [remarkGfm, ...documentRemarkPlugins];
+/** Sanitizing prefixes every id once; without this, footnote ids would be prefixed twice. */
+const DOCUMENT_REHYPE_OPTIONS = { clobberPrefix: "" };
+const DEFAULT_LABELS: MarkdownLabels = { copy: "Copy code", copied: "Copied" };
+
+function isExternalLink(href: string): boolean {
+	try {
+		return EXTERNAL_LINK_PROTOCOLS.has(new URL(href).protocol);
+	} catch {
+		return false;
+	}
+}
+
+/** True inside an HTML table without a header row, which READMEs use for page layout. */
+const InsideLayoutTable = createContext(false);
+
+interface AlignedBlockProps {
+	children?: ReactNode;
+	id?: string;
+	/** Obsolete in HTML, but what READMEs use to centre their header. */
+	align?: string;
+}
+
+function alignStyle(align: string | undefined): CSSProperties | undefined {
+	return align === "left" || align === "center" || align === "right" || align === "justify"
+		? { textAlign: align }
+		: undefined;
+}
+
+function hasDescendant(node: HastElement | undefined, tagName: string): boolean {
+	return (node?.children ?? []).some(
+		(child) => child.type === "element" && (child.tagName === tagName || hasDescendant(child, tagName)),
+	);
+}
+
+function TableCell({
+	header = false,
+	children,
+	style,
+	width,
+	vAlign,
+	colSpan,
+	rowSpan,
+}: {
+	header?: boolean;
+	children?: ReactNode;
+	style?: CSSProperties;
+	width?: string | number;
+	vAlign?: string;
+	colSpan?: number;
+	rowSpan?: number;
+}): JSX.Element {
+	const layout = useContext(InsideLayoutTable);
+	if (layout) {
+		const Tag = header ? "th" : "td";
+		return (
+			<Tag
+				width={width}
+				colSpan={colSpan}
+				rowSpan={rowSpan}
+				style={{ ...style, ...(vAlign ? { verticalAlign: vAlign } : {}) }}
+				className="border border-border/60 px-3 py-2 text-foreground"
+			>
+				{children}
+			</Tag>
+		);
+	}
+	const Cell = header ? MarkdownTableHeaderCell : MarkdownTableCell;
+	return (
+		<Cell style={style} colSpan={colSpan} rowSpan={rowSpan}>
+			{children}
+		</Cell>
+	);
+}
+
+/** Picks the `<source>` for the current theme, the only condition READMEs commonly use. */
+function themedPictureSource(node: HastElement | undefined, theme: "light" | "dark"): string | undefined {
+	for (const child of node?.children ?? []) {
+		if (child.type !== "element" || child.tagName !== "source") continue;
+		const { media, srcSet } = child.properties ?? {};
+		if (typeof media !== "string" || !new RegExp(`prefers-color-scheme:\\s*${theme}`, "i").test(media)) continue;
+		const candidate = String(srcSet ?? "").trim().split(/,?\s+/)[0];
+		if (candidate) return chatUrlTransform(candidate, "src");
+	}
+	return undefined;
+}
+
+const PictureSource = createContext<string | undefined>(undefined);
+
 /** The part of a hast node the media-row check reads; react-markdown passes the full `Element`. */
 interface MediaNode {
 	type: string;
@@ -192,69 +275,85 @@ export const MarkdownPreviewView = memo(function MarkdownPreviewView({
 	content,
 	theme,
 	onOpenExternal,
-	labels = DEFAULT_LABELS,
-	host,
+	onOpenFile,
 	onOpenLocalFile,
-	className,
+	documentHtml: documentHtmlProp = false,
 	allowInlineHtml = false,
 	imageLayout = "inline",
+	labels = DEFAULT_LABELS,
+	host,
+	className,
 }: MarkdownPreviewViewProps): JSX.Element {
+	const documentHtml = documentHtmlProp || allowInlineHtml;
 	const definition = useMarkdownDefinition();
 	const parsed = parseFrontmatter(content);
 	const body = parsed?.body ?? content;
 
+	const chunks = useMemo(() => splitMarkdownForProgressiveRender(body), [body]);
+	const { count: mountedChunks, mountAll } = useProgressiveChunkCount(chunks.length);
+	const bodyRef = useRef<HTMLDivElement>(null);
+	const scrollToAnchor = useCallback(
+		(fragment: string) => {
+			const container = bodyRef.current;
+			if (!container) return;
+			let target = findDocumentAnchor(container, fragment);
+			if (!target) {
+				// It may be in a section that has not been rendered yet.
+				flushSync(mountAll);
+				target = findDocumentAnchor(container, fragment);
+			}
+			target?.scrollIntoView({ block: "start" });
+		},
+		[mountAll],
+	);
+
 	const components = useMemo<Components>(() => {
 		const handleLinkClick = (event: MouseEvent<HTMLAnchorElement>, href: string | undefined) => {
-			if (!isExternalLink(href)) return;
+			// Nothing in a document may navigate the application window itself.
 			event.preventDefault();
-			onOpenExternal(href);
+			if (!href) return;
+			if (isExternalLink(href)) {
+				onOpenExternal(href);
+				return;
+			}
+			if (href.startsWith("#")) {
+				scrollToAnchor(href);
+				return;
+			}
+			const path = documentLinkPath(href);
+			if (path) onOpenFile?.(path);
 		};
 
 		return {
-			h1: ({ children, className }) => (
-				<h1 className={cn("mb-3 mt-4 text-[18px] font-bold leading-tight text-foreground", className)}>
+			h1: ({ children, id, align }: AlignedBlockProps) => (
+				<h1 id={id} style={alignStyle(align)} className="mb-3 mt-4 text-[18px] font-bold leading-tight text-foreground">{children}</h1>
+			),
+			h2: ({ children, id, align }: AlignedBlockProps) => (
+				<h2 id={id} style={alignStyle(align)} className="mb-2 mt-3.5 text-[16px] font-bold leading-tight text-foreground">{children}</h2>
+			),
+			h3: ({ children, id, align }: AlignedBlockProps) => (
+				<h3 id={id} style={alignStyle(align)} className="mb-2 mt-3 text-[14px] font-semibold leading-tight text-foreground">{children}</h3>
+			),
+			h4: ({ children, id, align }: AlignedBlockProps) => <h4 id={id} style={alignStyle(align)} className="mb-1.5 mt-2.5 text-[13px] font-semibold text-foreground">{children}</h4>,
+			h5: ({ children, id, align }: AlignedBlockProps) => <h5 id={id} style={alignStyle(align)} className="mb-1.5 mt-2 text-[12px] font-semibold text-foreground">{children}</h5>,
+		h6: ({ children, id, align }: AlignedBlockProps) => <h6 id={id} style={alignStyle(align)} className="mb-1.5 mt-2 text-[12px] font-semibold text-muted-foreground">{children}</h6>,
+		p: ({ children, id, align, node }: AlignedBlockProps & { node?: unknown }) => {
+			const mediaRow = imageLayout === "document" && !documentHtml && isMediaRow(node);
+			return (
+				<p
+					id={id}
+					style={alignStyle(align)}
+					className={cn("my-1.5 text-[13px] leading-[1.6] text-foreground", mediaRow && "flex flex-wrap items-center gap-3")}
+					{...(mediaRow ? { "data-md-media-row": "" } : {})}
+				>
 					{children}
-				</h1>
-			),
-			h2: ({ children, className }) => (
-				<h2 className={cn("mb-2 mt-3.5 text-[16px] font-bold leading-tight text-foreground", className)}>
-					{children}
-				</h2>
-			),
-			h3: ({ children, className }) => (
-				<h3 className={cn("mb-2 mt-3 text-[14px] font-semibold leading-tight text-foreground", className)}>
-					{children}
-				</h3>
-			),
-			h4: ({ children, className }) => (
-				<h4 className={cn("mb-1.5 mt-2.5 text-[13px] font-semibold text-foreground", className)}>{children}</h4>
-			),
-			h5: ({ children, className }) => (
-				<h5 className={cn("mb-1.5 mt-2 text-[12px] font-semibold text-foreground", className)}>{children}</h5>
-			),
-			h6: ({ children, className }) => (
-				<h6 className={cn("mb-1.5 mt-2 text-[12px] font-semibold text-muted-foreground", className)}>{children}</h6>
-			),
-			p: ({ children, className, node }) => {
-				const mediaRow = imageLayout === "document" && isMediaRow(node);
-				return (
-					<p
-						className={cn(
-							"my-1.5 text-[13px] leading-[1.6] text-foreground",
-								mediaRow && "flex flex-wrap items-center gap-3",
-							mediaRow && justifyFor(className),
-							className,
-						)}
-						{...(mediaRow ? { "data-md-media-row": "" } : {})}
-					>
-						{children}
-					</p>
-				);
-			},
-			div: ({ children, className }) => <div className={className}>{children}</div>,
-			figcaption: ({ children, className }) => (
-				<figcaption className={cn("mt-1 text-[12px] text-muted-foreground", className)}>{children}</figcaption>
-			),
+				</p>
+			);
+		},
+		div: ({ children, className }: { children?: ReactNode; className?: string }) => <div className={className}>{children}</div>,
+		figcaption: ({ children, className }: { children?: ReactNode; className?: string }) => (
+			<figcaption className={cn("mt-1 text-[12px] text-muted-foreground", className)}>{children}</figcaption>
+		),
 			ul: ({ children }) => (
 				<ul className="md-bullet-list my-1.5 text-[13px] leading-[1.6] text-foreground">{children}</ul>
 			),
@@ -263,10 +362,32 @@ export const MarkdownPreviewView = memo(function MarkdownPreviewView({
 					{children}
 				</ol>
 			),
-			li: ({ children }) => <li>{children}</li>,
-			img: ({ src, alt, title }) => (
-				<MarkdownImage src={src} alt={alt} title={title} labels={labels} layout={imageLayout} />
+			li: ({ children, id }) => <li id={id}>{children}</li>,
+			img: documentHtml
+				? ({ src, alt, title, width, height }) => (
+						<PictureSource.Consumer>
+							{(themed) => (
+								<DocumentImage src={themed ?? src} alt={alt} title={title} width={width} height={height} labels={labels} />
+							)}
+						</PictureSource.Consumer>
+					)
+				: ({ src, alt, title }) => <MarkdownImage src={src} alt={alt} title={title} labels={labels} layout={imageLayout} />,
+			picture: ({ node, children }) => (
+				<PictureSource.Provider value={themedPictureSource(node as HastElement | undefined, theme)}>
+					{children}
+				</PictureSource.Provider>
 			),
+			source: () => null,
+			center: ({ children }: { children?: ReactNode }) => <div className="text-center">{children}</div>,
+			kbd: ({ children }) => (
+				<kbd className="rounded bg-foreground/[0.08] px-1.5 py-0.5 font-mono text-[11px] text-foreground">{children}</kbd>
+			),
+			details: ({ children, open }) => (
+				<details open={open} className="my-2 text-[13px] leading-[1.6] text-foreground">
+					{children}
+				</details>
+			),
+			summary: ({ children }) => <summary className="cursor-pointer font-medium">{children}</summary>,
 			code: ({ className, children }) => {
 				const raw = String(children);
 				if (className?.includes("math-inline") || className?.includes("math-display")) {
@@ -289,56 +410,56 @@ export const MarkdownPreviewView = memo(function MarkdownPreviewView({
 					{children}
 				</blockquote>
 			),
-			table: ({ children }) => <MarkdownTable fontSizeClass="text-[12px]">{children}</MarkdownTable>,
+			table: ({ node, children }) =>
+				documentHtml && !hasDescendant(node as HastElement | undefined, "thead") ? (
+					<InsideLayoutTable.Provider value={true}>
+						<table className="my-3 w-full border-collapse text-[13px] leading-[1.6]">{children}</table>
+					</InsideLayoutTable.Provider>
+				) : (
+					<InsideLayoutTable.Provider value={false}>
+						<MarkdownTable fontSizeClass="text-[12px]">{children}</MarkdownTable>
+					</InsideLayoutTable.Provider>
+				),
 			thead: ({ children }) => <MarkdownTableHead>{children}</MarkdownTableHead>,
 			tbody: ({ children }) => <MarkdownTableBody>{children}</MarkdownTableBody>,
 			tr: ({ children }) => <MarkdownTableRow>{children}</MarkdownTableRow>,
-			th: ({ children, style }) => <MarkdownTableHeaderCell style={style}>{children}</MarkdownTableHeaderCell>,
-			td: ({ children, style }) => <MarkdownTableCell style={style}>{children}</MarkdownTableCell>,
+			th: ({ node: _node, ...cell }) => <TableCell header {...cell} />,
+			td: ({ node: _node, ...cell }) => <TableCell {...cell} />,
 			hr: () => <hr className="my-3 border-border" />,
-			a: ({ href, children, node }) => {
-				const target = resolveMarkdownLinkTarget(href);
-				// A badge link is furniture on the line, not a sentence: no leading icon, no
-				// underline, and the image inside it stays inline with its siblings.
+			a: ({ node, href, id, children }) => {
 				const imageLink = isImageLink(node);
-				if (target.kind === "file") {
-					return (
-						<button
-							type="button"
-							title={target.path}
-							className={imageLink ? IMAGE_LINK_CLASS : FILE_LINK_CLASS}
-							onClick={() => onOpenLocalFile?.(target.path)}
-						>
-							{children}
-						</button>
-					);
+				if (onOpenLocalFile) {
+					const target = resolveMarkdownLinkTarget(href);
+					if (target.kind === "file") {
+						return (
+							<button
+								type="button"
+								title={target.path}
+								className={imageLink ? IMAGE_LINK_CLASS : FILE_LINK_CLASS}
+								onClick={() => onOpenLocalFile(target.path.replace(/[?#].*$/, ""))}
+							>
+								<InsideDocumentLink.Provider value={true}>{children}</InsideDocumentLink.Provider>
+							</button>
+						);
+					}
 				}
-				if (target.kind === "external") {
-					return (
-						<a
-							href={target.url}
-							className={imageLink ? IMAGE_LINK_CLASS : LINK_CLASS}
-							target="_blank"
-							rel="noopener noreferrer"
-							onClick={(event) => handleLinkClick(event, target.url)}
-						>
-							{!imageLink && /^https?:\/\//i.test(target.url) && (
-								<>
-									<WebsiteIcon href={target.url} />{" "}
-								</>
-							)}
-							{children}
-						</a>
-					);
-				}
-				if (target.kind === "anchor") {
-					return (
-						<a href={target.href} className={imageLink ? IMAGE_LINK_CLASS : LINK_CLASS}>
-							{children}
-						</a>
-					);
-				}
-				return <span>{children}</span>;
+				return (
+				<a
+					id={id}
+					href={href}
+					className={imageLink ? IMAGE_LINK_CLASS : LINK_CLASS}
+					target={href && isExternalLink(href) ? "_blank" : undefined}
+					rel={href && isExternalLink(href) ? "noopener noreferrer" : undefined}
+					onClick={(event) => handleLinkClick(event, href)}
+				>
+					{href && !imageLink && /^https?:\/\//i.test(href) && !(documentHtml && hasDescendant(node as HastElement | undefined, "img")) && (
+						<>
+							<WebsiteIcon href={href} />{" "}
+						</>
+					)}
+					<InsideDocumentLink.Provider value={true}>{children}</InsideDocumentLink.Provider>
+				</a>
+				);
 			},
 			strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
 			em: ({ children }) => <em className="italic">{children}</em>,
@@ -350,35 +471,35 @@ export const MarkdownPreviewView = memo(function MarkdownPreviewView({
 			...definition.components,
 			...definition.elements,
 		};
-	}, [theme, onOpenExternal, onOpenLocalFile, definition, labels, imageLayout]);
+	}, [theme, onOpenExternal, onOpenFile, onOpenLocalFile, scrollToAnchor, documentHtml, definition, labels, imageLayout]);
 
 	const remarkPlugins = useMemo(
 		() => [
-			...(allowInlineHtml ? INLINE_HTML_REMARK_PLUGINS : MARKDOWN_REMARK_PLUGINS),
+			...(documentHtml ? DOCUMENT_REMARK_PLUGINS : MARKDOWN_REMARK_PLUGINS),
 			...(definition.remarkPlugins ?? []),
 		],
-		[allowInlineHtml, definition.remarkPlugins],
+		[definition.remarkPlugins, documentHtml],
 	);
-	const rehypePlugins = useMemo(
+	const htmlRehypePlugins = useMemo<ReactMarkdownOptions["rehypePlugins"]>(
 		() => [
-			...(allowInlineHtml ? [rehypeRaw, sanitizeInlineHtml] : []),
+			[rehypeDocumentHtml, { extensionTags: Object.keys(definition.elements ?? {}) }],
 			...(definition.rehypePlugins ?? []),
 		],
-		[allowInlineHtml, definition.rehypePlugins],
+		[definition.elements, definition.rehypePlugins],
 	);
-	const chunks = useMemo(() => splitMarkdownForProgressiveRender(body), [body]);
-	const mountedChunks = useProgressiveChunkCount(chunks.length);
 	const progressive = chunks.length > 1;
 
 	return (
-		<MarkdownHostProvider host={host}><div className={cn("markdown-body break-words p-4", className)}>
+		<MarkdownHostProvider host={host}><div ref={bodyRef} className={cn("markdown-body break-words p-4", className)}>
 			{parsed && parsed.entries.length > 0 && <Frontmatter entries={parsed.entries} />}
 			{chunks.slice(0, mountedChunks).map((chunk, index) => {
+				const html = documentHtml && mayContainHtml(chunk);
 				const rendered = (
 					<MarkdownChunk
 						markdown={chunk}
 						remarkPlugins={remarkPlugins}
-						rehypePlugins={rehypePlugins}
+						rehypePlugins={html ? htmlRehypePlugins : definition.rehypePlugins}
+						remarkRehypeOptions={html ? DOCUMENT_REHYPE_OPTIONS : undefined}
 						components={components}
 					/>
 				);
@@ -403,11 +524,13 @@ const MarkdownChunk = memo(function MarkdownChunk({
 	markdown,
 	remarkPlugins,
 	rehypePlugins,
+	remarkRehypeOptions,
 	components,
 }: {
 	markdown: string;
 	remarkPlugins: ReactMarkdownOptions["remarkPlugins"];
 	rehypePlugins: ReactMarkdownOptions["rehypePlugins"];
+	remarkRehypeOptions: ReactMarkdownOptions["remarkRehypeOptions"];
 	components: Components;
 }): JSX.Element {
 	return (
@@ -415,6 +538,7 @@ const MarkdownChunk = memo(function MarkdownChunk({
 			urlTransform={chatUrlTransform}
 			remarkPlugins={remarkPlugins}
 			rehypePlugins={rehypePlugins}
+			remarkRehypeOptions={remarkRehypeOptions}
 			components={components}
 		>
 			{markdown}
@@ -427,14 +551,15 @@ const MarkdownChunk = memo(function MarkdownChunk({
  * first sections render at once and the rest are added one per idle period, so the preview
  * appears immediately and input stays responsive while it fills in.
  */
-function useProgressiveChunkCount(total: number): number {
+function useProgressiveChunkCount(total: number): { count: number; mountAll: () => void } {
 	const [count, setCount] = useState(() => Math.min(total, INITIAL_CHUNKS));
 	useEffect(() => {
 		if (count >= total) return;
 		const handle = scheduleIdle(() => setCount((current) => Math.min(total, current + 1)));
 		return () => cancelIdle(handle);
 	}, [count, total]);
-	return Math.min(count, total);
+	const mountAll = useCallback(() => setCount(Number.MAX_SAFE_INTEGER), []);
+	return { count: Math.min(count, total), mountAll };
 }
 
 function scheduleIdle(callback: () => void): number {

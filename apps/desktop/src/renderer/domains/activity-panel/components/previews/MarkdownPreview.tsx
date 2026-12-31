@@ -38,6 +38,7 @@ export const MarkdownPreview = memo(function MarkdownPreview({ content, sourcePa
 			onOpenExternal={model.onOpenExternal}
 			onOpenLocalFile={sourcePath ? onOpenLocalFile : undefined}
 			labels={labels}
+			documentHtml
 			allowInlineHtml
 			imageLayout="document"
 		/>

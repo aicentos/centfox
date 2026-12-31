@@ -1,3 +1,4 @@
+import type { Options } from "react-markdown";
 import remarkMath from "remark-math";
 import { remarkMathAliases } from "./math-syntax";
 
@@ -16,9 +17,12 @@ interface MarkdownNode {
  * `inlineHtml` hands ordinary inline elements to the caller's sanitizer instead of turning
  * them into a source block, which is what a document preview wants: `<p align="center">`
  * around a banner is presentation, not a code sample. Complete documents, `<style>` blocks
- * and SVG keep their preview/code-block treatment either way.
+ * and SVG keep their preview/code-block treatment either way. With `keepFragments`, HTML
+ * that is part of the document (not a whole page) is left for `rehypeDocumentHtml` to
+ * render in place.
  */
-export function remarkRichMarkup(options: { inlineHtml?: boolean } = {}) {
+export function remarkRichMarkup(options: { inlineHtml?: boolean; keepFragments?: boolean } = {}) {
+	const { keepFragments = false } = options;
 	return (tree: MarkdownNode, file: { value: unknown }): void => {
 		const markdown = String(file.value);
 		function visit(parent: MarkdownNode) {
@@ -86,6 +90,7 @@ export function remarkRichMarkup(options: { inlineHtml?: boolean } = {}) {
 						});
 					}
 				} else if (
+					!keepFragments &&
 					parent.type === "root" &&
 					(options.inlineHtml
 						? /^\s*(?:<!doctype\s+html|<(?:html|style)[\s>])/i.test(source)
@@ -107,3 +112,9 @@ export function createRichRemarkPlugins(options: { inlineHtml?: boolean } = {}) 
 }
 
 export const richRemarkPlugins = createRichRemarkPlugins();
+/** The same syntax for documents whose HTML fragments are rendered in place. */
+export const documentRemarkPlugins: NonNullable<Options["remarkPlugins"]> = [
+	remarkMath,
+	remarkMathAliases,
+	[remarkRichMarkup, { keepFragments: true }],
+];
