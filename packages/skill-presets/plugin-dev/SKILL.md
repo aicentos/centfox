@@ -27,7 +27,7 @@ Then settle the first version in **one** short message. Ask only what the reques
 | --- | --- |
 | What it does | Restate it in a sentence or two and cut it to the smallest version worth using. Ask if the request is vague |
 | Where it appears | Suggest one place: a full page with its own sidebar entry, a side panel, a header button, a button by the input box, a card in the chat, a bottom panel, or a tool only the agent uses |
-| Display name and `id` | Propose both. The id is lowercase letters, digits and hyphens, does not start with `centfox-`, and cannot change after publishing |
+| Display name and `id` | Use the name exactly as the user gave it, symbols included, and propose only the id; propose both if there is no name. The id is lowercase letters, digits and hyphens, does not start with `centfox-`, and cannot change after publishing |
 | Access it needs | One plain sentence each, such as "reads files in the current project, to list your to-dos" |
 
 Wait for the user to agree before scaffolding. Then run, in the current directory if it is empty, otherwise in a new subdirectory:
@@ -84,7 +84,7 @@ npx centfox-plugin-cli watch # hot reload; --stop to end
 - After changing permissions or commands, rerun `install:centfox` so the user approves the new permissions; code-only changes are picked up by `watch`.
 - Upgrading over an installed version parks it as pending; apply it with `npx centfox-plugin-cli reload <id>`. Uninstall with `npx centfox-plugin-cli uninstall`.
 - Exit code `3` means the host cannot be reached: ask the user to confirm the Centfox desktop app is running; do not keep retrying.
-- Never hand-edit anything under `~/.centfox/plugins/`; the host maintains it.
+- Never hand-edit anything under `~/.vetta/plugins/`; the host maintains it.
 
 ## 6. Self-check before delivery
 
@@ -112,11 +112,11 @@ The plugin is already installed and usable at this point, so publishing is optio
 2. Prepare the project: `README.md` (shown as the plugin's introduction), `description`, `author` and a real `icon.svg` in place of the placeholder. Look through every file about to be committed for keys, tokens, personal paths and private data. Run `npm run check`, `npm run build`, `npm run pack` and `npm run validate`.
 3. Confirm that `.github/workflows/centfox-plugin-release.yml` exists at the **repository root**. `init` skips it inside an existing repository; copy it from `publishing.md`.
 4. Check `gh auth status`. If `gh` is missing or signed out, do not ask for a token: have the user sign in with `gh auth login`, or create the empty public repository and add the topic on github.com themselves.
-5. Commit (`git init -b main` first if this is not a repository yet), create the public repository and add the `centfox-plugin` topic, without which it is never listed:
+5. Commit (`git init -b main` first if this is not a repository yet), create the public repository and add the `vetta-plugin` topic, without which it is never listed:
 
    ```bash
    gh repo create <repo> --public --source . --push
-   gh repo edit --add-topic centfox-plugin
+   gh repo edit --add-topic vetta-plugin
    ```
 
 6. Push a tag equal to `version` in `plugin.json`: `git tag v0.1.0 && git push origin v0.1.0`. In a repository with several plugins use `<id>-v0.1.0`.

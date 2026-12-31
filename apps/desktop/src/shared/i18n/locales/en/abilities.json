@@ -23,7 +23,7 @@
 		"connectors": "Connections",
 		"other": "Other",
 		"community": "Community",
-		"centfoxBuiltin": "Built into Centfox",
+		"vettaBuiltin": "Built into Centfox",
 		"personalSkills": "My skills",
 		"personalTools": "My MCP servers and plugins",
 		"universalSkills": "Universal skills",
@@ -132,18 +132,21 @@
 		"description": "Describe what you want. No coding needed: Centfox settles the details with you in a new chat, then installs the finished plugin.",
 		"idea": "Your idea",
 		"placeholder": "What else would you like Centfox to do?",
+		"name": "Name",
+		"namePlaceholder": "Give it a name (optional)",
 		"examplesTitle": "Not sure yet? Start from an example",
 		"examples": {
-			"panel": { "idea": "Keep a to-do list at the side that I can add to and check off", "place": "Side panel" },
-			"page": { "idea": "Make a focus timer that records how long I focus each day", "place": "A full page with its own sidebar entry" },
-			"card": { "idea": "Turn data in the chat into charts I can switch between", "place": "A card in the chat" },
-			"preview": { "idea": "Show subtitle files on a timeline when I open them", "place": "File preview" }
+			"panel": { "name": "To-dos", "idea": "Keep a to-do list at the side that I can add to and check off", "place": "Side panel" },
+			"page": { "name": "Focus Timer", "idea": "Make a focus timer that records how long I focus each day", "place": "A full page with its own sidebar entry" },
+			"card": { "name": "Data Charts", "idea": "Turn data in the chat into charts I can switch between", "place": "A card in the chat" },
+			"preview": { "name": "Subtitle Preview", "idea": "Show subtitle files on a timeline when I open them", "place": "File preview" }
 		},
 		"start": "Start making",
 		"docs": "Read the developer docs",
 		"skillHint": "Only want to teach Centfox a way of working, with no new interface? A skill is simpler.",
 		"createSkill": "Make a skill instead",
 		"pluginPrompt": "@skill:plugin-dev Make me a Centfox plugin: ",
+		"namePrompt": "Name: ",
 		"skillPrompt": "@skill:create-skill Make me a skill: "
 	},
 	"github": {
@@ -172,8 +175,8 @@
 		"sourceAdded": "Added",
 		"releasesSkipped": "GitHub is limiting requests for now, so packages in releases could not be checked and some results may be missing. Try again in a while.",
 		"notice": "This plugin comes from {{repository}} and has not been reviewed by Centfox. Once enabled, its code runs directly inside the app and permissions cannot stop malicious code. Look at its repository first and only enable plugins you trust.",
-		"buildPrompt": "Please build this Centfox plugin for me: {{name}}\nRepository: {{url}}\n\nClone the repository into a temporary folder, read the source and build scripts, and tell me about anything suspicious. Wait for my confirmation before installing dependencies and building. Then package it with `npx centfox-plugin pack` and tell me the path of the .centfoxpkg file. Do not install it.",
-		"buildPromptDirectory": "Please build this Centfox plugin for me: {{name}}\nRepository: {{url}}\nFolder: {{directory}}\n\nClone the repository into a temporary folder, read the source and build scripts in that folder, and tell me about anything suspicious. Wait for my confirmation before installing dependencies and building. Then package it with `npx centfox-plugin pack` and tell me the path of the .centfoxpkg file. Do not install it.",
+		"buildPrompt": "Please build this Centfox plugin for me: {{name}}\nRepository: {{url}}\n\nClone the repository into a temporary folder, read the source and build scripts, and tell me about anything suspicious. Wait for my confirmation before installing dependencies and building. Then package it with `npx vetta-plugin pack` and tell me the path of the .centfoxpkg file. Do not install it.",
+		"buildPromptDirectory": "Please build this Centfox plugin for me: {{name}}\nRepository: {{url}}\nFolder: {{directory}}\n\nClone the repository into a temporary folder, read the source and build scripts in that folder, and tell me about anything suspicious. Wait for my confirmation before installing dependencies and building. Then package it with `npx vetta-plugin pack` and tell me the path of the .centfoxpkg file. Do not install it.",
 		"error": {
 			"invalid-address": "This is not a GitHub repository address. Paste the page address or write owner/repo.",
 			"not-found": "This repository, folder or version was not found. Check the address; private repositories are not supported yet.",
@@ -231,8 +234,7 @@
 		"membersUnavailable": "These members are unavailable and were not installed: {{names}}",
 		"partial": "Some abilities could not be loaded: {{error}}",
 		"openMarketplaceSyncFailed": "Open abilities could not be synced; the last usable snapshot was kept",
-		"shareFailed": "Could not export {{name}}: {{error}}",
-		"updateUnavailable": "Its source has no installable new version"
+		"shareFailed": "Could not export {{name}}: {{error}}"
 	},
 	"message": {
 		"installed": "Installed {{name}}",
@@ -357,38 +359,6 @@
 		"contributedSkills": "Skills",
 		"expandList": "Show {{count}} more",
 		"collapseList": "Show less",
-		"connections": {
-			"title": "Connected accounts",
-			"connected": "Connected",
-			"needsReauth": "Sign in again",
-			"disconnect": "Disconnect",
-			"disconnectLabel": "Disconnect {{name}}",
-			"disconnectFailed": "Could not disconnect. Try again."
-		},
-		"schedules": {
-			"title": "Background tasks",
-			"hint": "They run only while Centfox is running, even with the window closed. Nothing runs after you quit.",
-			"running": "Running",
-			"off": "Off",
-			"next": "Next {{time}}",
-			"last": {
-				"success": "Finished {{time}}",
-				"failed": "Failed {{time}}",
-				"cancelled": "Cancelled {{time}}",
-				"interrupted": "Did not finish {{time}}"
-			},
-			"toggle": "Run {{name}} automatically",
-			"updateFailed": "Could not save the setting. Try again."
-		},
-		"fileGrants": {
-			"title": "Folders and files you granted",
-			"read": "Read only",
-			"write": "Read and write",
-			"unavailable": "Not found right now",
-			"revoke": "Revoke",
-			"revokeLabel": "Revoke access to {{name}}",
-			"revokeFailed": "Could not revoke access. Try again."
-		},
 		"package": {
 			"title": "Install plugin",
 			"hint": "Review the permissions and commands to grant. Nothing is installed until you confirm.",

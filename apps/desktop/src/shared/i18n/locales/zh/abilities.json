@@ -23,7 +23,7 @@
 		"connectors": "连接",
 		"other": "其他",
 		"community": "社区",
-		"centfoxBuiltin": "Centfox 内置",
+		"vettaBuiltin": "Centfox 内置",
 		"personalSkills": "我的技能",
 		"personalTools": "我的 MCP 与插件",
 		"universalSkills": "通用技能",
@@ -132,18 +132,21 @@
 		"description": "说说你想要的功能，不用会写代码。Centfox 会在新对话里和你确认细节，做好后直接装进来。",
 		"idea": "你的想法",
 		"placeholder": "你想让 Centfox 多做点什么？",
+		"name": "名称",
+		"namePlaceholder": "给它起个名字（可选）",
 		"examplesTitle": "没想好？从一个例子开始",
 		"examples": {
-			"panel": { "idea": "在侧边放一份待办，能添加和勾选", "place": "侧边面板" },
-			"page": { "idea": "做一个番茄钟，记录我每天专注了多久", "place": "一整页，在侧栏有自己的入口" },
-			"card": { "idea": "把对话里的数据画成可以切换的图表", "place": "对话里的卡片" },
-			"preview": { "idea": "打开字幕文件时，按时间轴显示内容", "place": "文件预览" }
+			"panel": { "name": "待办", "idea": "在侧边放一份待办，能添加和勾选", "place": "侧边面板" },
+			"page": { "name": "番茄钟", "idea": "做一个番茄钟，记录我每天专注了多久", "place": "一整页，在侧栏有自己的入口" },
+			"card": { "name": "数据图表", "idea": "把对话里的数据画成可以切换的图表", "place": "对话里的卡片" },
+			"preview": { "name": "字幕预览", "idea": "打开字幕文件时，按时间轴显示内容", "place": "文件预览" }
 		},
 		"start": "开始制作",
 		"docs": "查看开发文档",
 		"skillHint": "只想教 Centfox 一套做事方法，不需要新界面？做成技能更简单。",
 		"createSkill": "改为制作技能",
 		"pluginPrompt": "@skill:plugin-dev 帮我做一个 Centfox 插件：",
+		"namePrompt": "名称：",
 		"skillPrompt": "@skill:create-skill 帮我做一个技能："
 	},
 	"github": {
@@ -171,8 +174,8 @@
 		"sourceAdded": "已添加",
 		"releasesSkipped": "GitHub 暂时限制了访问次数，没能检查 Release 里的安装包，结果可能不全。可以过一会儿再检测。",
 		"notice": "这个插件来自 {{repository}}，Centfox 没有审核过。启用后，它的代码会直接在应用里运行，权限设置不能阻止恶意代码；请先查看它的仓库，只启用你信任的插件。",
-		"buildPrompt": "请帮我构建这个 Centfox 插件：{{name}}\n仓库：{{url}}\n\n先把仓库克隆到临时目录，看一遍源码和构建脚本，告诉我有没有可疑的地方，等我确认后再安装依赖和构建。最后用 `npx centfox-plugin pack` 打包成 .centfoxpkg，把文件路径告诉我，不要直接安装。",
-		"buildPromptDirectory": "请帮我构建这个 Centfox 插件：{{name}}\n仓库：{{url}}\n目录：{{directory}}\n\n先把仓库克隆到临时目录，看一遍这个目录的源码和构建脚本，告诉我有没有可疑的地方，等我确认后再安装依赖和构建。最后用 `npx centfox-plugin pack` 打包成 .centfoxpkg，把文件路径告诉我，不要直接安装。",
+		"buildPrompt": "请帮我构建这个 Centfox 插件：{{name}}\n仓库：{{url}}\n\n先把仓库克隆到临时目录，看一遍源码和构建脚本，告诉我有没有可疑的地方，等我确认后再安装依赖和构建。最后用 `npx vetta-plugin pack` 打包成 .centfoxpkg，把文件路径告诉我，不要直接安装。",
+		"buildPromptDirectory": "请帮我构建这个 Centfox 插件：{{name}}\n仓库：{{url}}\n目录：{{directory}}\n\n先把仓库克隆到临时目录，看一遍这个目录的源码和构建脚本，告诉我有没有可疑的地方，等我确认后再安装依赖和构建。最后用 `npx vetta-plugin pack` 打包成 .centfoxpkg，把文件路径告诉我，不要直接安装。",
 		"error": {
 			"invalid-address": "这不是 GitHub 仓库地址。可以粘贴网页地址，或写成 owner/repo。",
 			"not-found": "没有找到这个仓库、目录或版本。请检查地址；私有仓库暂不支持。",
@@ -230,8 +233,7 @@
 		"membersUnavailable": "以下成员暂不可用，未能安装：{{names}}",
 		"partial": "部分能力暂时无法加载：{{error}}",
 		"openMarketplaceSyncFailed": "开源能力同步失败，已保留上次可用内容",
-		"shareFailed": "导出 {{name}} 失败：{{error}}",
-		"updateUnavailable": "这个扩展的来源没有可安装的新版本"
+		"shareFailed": "导出 {{name}} 失败：{{error}}"
 	},
 	"message": {
 		"installed": "已安装 {{name}}",
@@ -356,38 +358,6 @@
 		"contributedSkills": "技能",
 		"expandList": "展开其余 {{count}} 项",
 		"collapseList": "收起",
-		"connections": {
-			"title": "已连接的账号",
-			"connected": "已连接",
-			"needsReauth": "需要重新登录",
-			"disconnect": "断开",
-			"disconnectLabel": "断开 {{name}}",
-			"disconnectFailed": "断开失败，请重试"
-		},
-		"schedules": {
-			"title": "后台定时任务",
-			"hint": "Centfox 运行时才会执行，关掉窗口不影响；完全退出后不运行。",
-			"running": "正在运行",
-			"off": "已关闭",
-			"next": "下次 {{time}}",
-			"last": {
-				"success": "上次 {{time}} 完成",
-				"failed": "上次 {{time}} 失败",
-				"cancelled": "上次 {{time}} 已取消",
-				"interrupted": "上次 {{time}} 未运行完"
-			},
-			"toggle": "自动运行「{{name}}」",
-			"updateFailed": "设置没有保存，请重试"
-		},
-		"fileGrants": {
-			"title": "你授权的文件夹与文件",
-			"read": "只读",
-			"write": "可读写",
-			"unavailable": "暂时找不到",
-			"revoke": "撤销",
-			"revokeLabel": "撤销对 {{name}} 的访问",
-			"revokeFailed": "撤销失败，请重试"
-		},
 		"package": {
 			"title": "安装插件",
 			"hint": "确认要授予的权限和可执行命令，点击安装后才会写入并生效。",
