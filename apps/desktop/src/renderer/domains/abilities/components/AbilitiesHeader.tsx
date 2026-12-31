@@ -1,4 +1,5 @@
 import { pageHeaderLeftSlotAtom, pageHeaderRightSlotAtom } from "@shared/store/ui-atoms";
+import { pageHeaderImmersiveAtom, pageHeaderLeftSlotAtom, pageHeaderRightSlotAtom } from "@shared/store/ui-atoms";
 import { useHeaderCrowded } from "@centfox-org/theme-ui/app-shell/header-crowding";
 import { SettingsAiAssistButtonView } from "@centfox-org/theme-ui/settings";
 import { SegmentedControl } from "@centfox-org/theme-ui/shared";
@@ -19,6 +20,7 @@ interface AbilitiesHeaderProps {
 export function AbilitiesHeader(props: AbilitiesHeaderProps): null {
 	const setLeftSlot = useSetAtom(pageHeaderLeftSlotAtom);
 	const setRightSlot = useSetAtom(pageHeaderRightSlotAtom);
+	const setImmersive = useSetAtom(pageHeaderImmersiveAtom);
 	const { categories, category, setCategory } = props.model;
 
 	useEffect(() => {
@@ -28,13 +30,15 @@ export function AbilitiesHeader(props: AbilitiesHeaderProps): null {
 	useEffect(() => {
 		setRightSlot(<AbilitiesHeaderActions {...props} />);
 	});
-	useEffect(
-		() => () => {
+	useEffect(() => {
+		// 列表滚到顶栏下面，由页面自己渐隐。
+		setImmersive(true);
+		return () => {
+			setImmersive(false);
 			setLeftSlot(null);
 			setRightSlot(null);
-		},
-		[setLeftSlot, setRightSlot],
-	);
+		};
+	}, [setImmersive, setLeftSlot, setRightSlot]);
 	return null;
 }
 
