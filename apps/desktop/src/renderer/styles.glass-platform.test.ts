@@ -74,15 +74,12 @@ function hairlineStroke(root: HTMLElement): string {
 afterEach(() => {
 	document.head.innerHTML = "";
 	document.body.innerHTML = "";
-=======
 	delete document.documentElement.dataset.platform;
 	delete document.documentElement.dataset.mode;
->>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 });
 
 describe("glass is only drawn on macOS", () => {
 	for (const platform of ["windows", "linux"] as const) {
-<<<<<<< HEAD
 		for (const slot of ["tooltip", "popover-bubble"] as const) {
 			it(`${slot} on ${platform} keeps its shadow, drops the sheen, and gets a light hairline in dark mode`, () => {
 				const root = mount(platform, slot);

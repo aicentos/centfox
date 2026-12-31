@@ -68,16 +68,13 @@ describe("ProjectService", () => {
 		for (const name of ["listed", "archived", "on-disk"]) {
 			await expect(fixture.service.createNew(name)).resolves.toEqual({ status: "exists" });
 		}
-=======
 		expect(fixture.createDirectory).not.toHaveBeenCalled();
->>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 		expect(fixture.getConfig().projects).toHaveLength(1);
 
 		await expect(fixture.service.createNew("  demo ")).resolves.toEqual({
 			status: "created",
 			project: { path: "C:\\workspace\\demo", name: "demo" },
 		});
-<<<<<<< HEAD
 		expect(fixture.getConfig().projects).toContainEqual({ path: "C:\\workspace\\demo", name: "demo" });
 	});
 

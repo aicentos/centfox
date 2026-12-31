@@ -20,10 +20,8 @@ export const PLUGIN_PERMISSION_LABEL_KEYS = {
 	"ui.slot.header-action": "permission.uiSlotHeaderAction",
 	"ui.shortcuts.register": "permission.uiShortcutsRegister",
 	"conversation.draft.read": "permission.conversationDraftRead",
-=======
 	"conversation.draft.write": "permission.conversationDraftWrite",
 	"conversation.embed": "permission.conversationEmbed",
->>>>>>> 338d43319d (feat(plugin-sdk): 插件可以把对话放进自己的任何界面)
 	"ui.file-explorer.decorations": "permission.uiFileExplorerDecorations",
 	"ui.file-explorer.context-menu": "permission.uiFileExplorerContextMenu",
 	"ui.file-explorer.toolbar": "permission.uiFileExplorerToolbar",

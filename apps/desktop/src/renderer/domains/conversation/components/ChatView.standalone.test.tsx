@@ -58,14 +58,12 @@ vi.mock("./chat-view/DefaultChatView", () => ({
 }));
 vi.mock("../session-conversation/SessionConversation", () => ({ SessionConversation: () => null }));
 vi.mock("./input-bar/DefaultInputBarConnector", () => ({ DefaultInputBarConnector: () => null }));
-=======
 vi.mock("@shared/app-shell/page-header", () => ({ usePageHeaderImmersive: () => undefined }));
 vi.mock("@shared/workspace/active-session-runtime", () => ({ useActiveSessionRuntimeIds: () => [] }));
 vi.mock("../hooks/useBoundAgentParticipants", () => ({ useBoundAgentParticipants: () => [] }));
 vi.mock("@domains/message/hooks/useNotificationHeaderAction", () => ({
 	useNotificationHeaderAction: () => undefined,
 }));
->>>>>>> 926cad7e25 (feat(activity): 对齐独立模式、活动面板与宽布局)
 
 import { ChatView } from "./ChatView";
 
@@ -86,7 +84,6 @@ function setup() {
 		tabs: [{ key: "file", label: "Files" }],
 		offBar: [],
 	});
-<<<<<<< HEAD
 	store.set(standaloneActivityByScopeAtom, new Map([["session-a", { enabled: true, keys: ["file" as const], active: "file" as const }]]));
 	const noop = vi.fn(async () => undefined);
 	render(

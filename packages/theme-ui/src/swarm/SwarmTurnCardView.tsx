@@ -67,10 +67,8 @@ export interface SwarmTurnCardViewProps {
 	readonly labels: SwarmLabels;
 	/** Open the swarm tab of the activity panel. */
 	readonly onOpen: () => void;
-=======
 	/** Open a worker's record (or focus the panel on it); omitted when the host cannot open a worker. */
 	readonly onSelectWorker?: (id: SwarmMemberId) => void;
->>>>>>> d0ec73c5c1 (feat(swarm): 对齐蜂巢运行时、交互与工具)
 	/** Freeze the bees while the card is scrolled out of view. */
 	readonly motionPaused?: boolean;
 	readonly className?: string;
@@ -79,7 +77,6 @@ export interface SwarmTurnCardViewProps {
 /**
  * The swarm's card at the end of the conversation: its goal, then its tasks, each with the worker that has it and what
  * that worker is doing, then workers without a listed task, and last its progress and spend. The whole card opens the
-<<<<<<< HEAD
  * swarm panel.
  */
 export const SwarmTurnCardView = memo(function SwarmTurnCardView({

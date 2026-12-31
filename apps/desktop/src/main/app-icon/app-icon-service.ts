@@ -13,9 +13,7 @@ import { existsSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
 import { app, BrowserWindow, type NativeImage, nativeImage, systemPreferences } from "electron";
 import {
-=======
 	APP_ICON_DEFAULT,
->>>>>>> 8d3a6486e9 (feat(appearance): 对齐主题搭配、会话排序与文件/Git 体验)
 	type AppIconChoice,
 	type AppIconId,
 	appIconAssetDir,
@@ -29,7 +27,6 @@ import {
 import { readAppIconIdSync, updateDesktopConfig } from "../config/desktop-config-store.js";
 import { getAppLogger } from "../logger.js";
 import { pluginAppIconAssetPath, removePluginAppIconAsset, writePluginAppIconAsset } from "./plugin-app-icon-asset.js";
-<<<<<<< HEAD
 import {
 	ensureStableAppIcon,
 	shortcutDirectories,

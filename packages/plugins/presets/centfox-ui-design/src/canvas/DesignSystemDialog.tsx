@@ -27,9 +27,7 @@ type PendingAction =
 	| { kind: "overwrite"; systemId: string }
 	| { kind: "restore" };
 
-=======
 
->>>>>>> e3d8b86247 (feat(plugins): 对齐插件 SDK、内置插件与桌面操控能力):packages/plugins/presets/centfox-ui-design/src/canvas/DesignSystemDialog.tsx
 /**
  * 画布工具栏的「设计资源」入口：直接复用会话里那张选择卡的模板 Dialog（宫格 +
  * 底部应用），只是多接了画布侧的执行链路——零 frame 直写 theme.css + DESIGN.md；
@@ -135,7 +133,6 @@ export function DesignSystemDialog({ session, open, onClose }: DesignSystemDialo
 
 	const pendingSystem = pending && pending.kind !== "restore" ? designSystemById(pending.systemId) : undefined;
 
-<<<<<<< HEAD:packages/plugins/presets/centfox-ui-design/src/canvas/DesignSystemDialog.tsx
 	return (
 		<>
 			<TemplateGalleryStage

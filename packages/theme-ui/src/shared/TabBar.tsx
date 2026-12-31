@@ -148,7 +148,6 @@ function sameKeys<T>(a: T[], b: T[]): boolean {
 	return a.length === b.length && a.every((k, i) => k === b[i]);
 }
 
-=======
 /**
  * 激活页签的轮廓：顶部两角圆、底部两角向外展开成凹形，与下方面板缝在一起。
  *
@@ -157,7 +156,6 @@ function sameKeys<T>(a: T[], b: T[]): boolean {
  * 几何由 `createConnectedTabOutlineGeometry` 给出，填充与描边共用一条路径，
  * 两侧不可能错开；描边再叠 `vector-effect`，缩放时线宽恒为 1px。
  */
->>>>>>> c5a5d87646 (feat(ui): 更新主题组件与基础控件)
 function ActiveTabIndicator({ suppressLayoutAnimation }: { suppressLayoutAnimation: boolean }): JSX.Element {
 	const indicatorRef = useRef<HTMLSpanElement>(null);
 	const [tabWidth, setTabWidth] = useState(0);
@@ -180,7 +178,6 @@ function ActiveTabIndicator({ suppressLayoutAnimation }: { suppressLayoutAnimati
 
 	const geometry = tabWidth > 0 ? createConnectedTabOutlineGeometry(tabWidth) : null;
 
-<<<<<<< HEAD
 	const content = (
 		<>
 			{/* 激活页签的轮廓延续内容卡片的描边，必须和卡片同一个分量（border-border/60），

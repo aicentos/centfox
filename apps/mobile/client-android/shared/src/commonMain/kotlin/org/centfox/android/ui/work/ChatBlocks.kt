@@ -95,37 +95,9 @@ import org.centfox.android.resources.copy
 import org.centfox.android.resources.plugin_view_retry
 import org.centfox.android.ui.i18n.relativeTimeLabel
 import org.centfox.android.ui.theme.centfoxExtra
-=======
-import org.centfox.android.domain.remote.AttachmentKind
-import org.centfox.android.domain.remote.ToolCard
-import org.centfox.android.domain.remote.ToolCardStatus
-import org.centfox.android.domain.remote.TranscriptAttachment
-import org.centfox.android.domain.work.AgentTurn
-import org.centfox.android.domain.work.SkillReference
-import org.centfox.android.domain.work.SkillTokens
 import org.centfox.android.domain.work.ToolArguments
-import org.centfox.android.domain.work.TurnSegment
 import org.centfox.android.domain.work.WorkStage
-import org.centfox.android.domain.work.WorkStep
-import org.centfox.android.resources.Res
-import org.centfox.android.resources.chat_duration_ms
 import org.centfox.android.resources.chat_process_done
-import org.centfox.android.resources.chat_steps_done
-import org.centfox.android.resources.chat_thinking
-import org.centfox.android.resources.chat_thinking_activity
-import org.centfox.android.resources.chat_thinking_live
-import org.centfox.android.resources.chat_tool_done
-import org.centfox.android.resources.chat_tool_failed
-import org.centfox.android.resources.chat_tool_generating
-import org.centfox.android.resources.chat_tool_running
-import org.centfox.android.resources.chat_waiting_model
-import org.centfox.android.resources.chat_working
-import org.centfox.android.resources.copied
-import org.centfox.android.resources.copy
-import org.centfox.android.resources.plugin_view_retry
-import org.centfox.android.ui.i18n.relativeTimeLabel
-import org.centfox.android.ui.theme.centfoxExtra
->>>>>>> 7f668c952d (feat(android): 会话里的执行过程像桌面端一样分阶段并折叠):apps/mobile/client-android/shared/src/commonMain/kotlin/org/centfox/android/ui/work/ChatBlocks.kt
 
 @Composable
 fun UserBubble(

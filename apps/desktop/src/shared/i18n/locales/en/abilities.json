@@ -340,7 +340,6 @@
 		"contributedSkills": "Skills",
 		"expandList": "Show {{count}} more",
 		"collapseList": "Show less",
-=======
 		"connections": {
 			"title": "Connected accounts",
 			"connected": "Connected",
@@ -373,7 +372,6 @@
 			"revokeLabel": "Revoke access to {{name}}",
 			"revokeFailed": "Could not revoke access. Try again."
 		},
->>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 		"package": {
 			"title": "Install plugin",
 			"hint": "Review the permissions and commands to grant. Nothing is installed until you confirm.",
@@ -784,7 +782,6 @@
 		},
 		"error": "Operation failed: {{error}}"
 	},
-<<<<<<< HEAD
 	"swarm": {
 		"expand": "Show {{count}} more",
 		"collapse": "Show less",

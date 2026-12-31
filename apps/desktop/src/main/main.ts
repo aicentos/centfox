@@ -9,7 +9,6 @@ import { resolveAppUserModelId } from "../shared/app-icon.js";
 import { APP_RUNTIME_NAME } from "../shared/app-identity.js";
 import { isCloudBuildEnabled } from "../shared/feature-flags.js";
 import { PLUGIN_PACKAGE_OPEN_EVENT } from "../shared/plugin-ipc.js";
-=======
 import { stopAllOpenMarketplaceMcpRuntimes } from "./abilities/open-marketplace/open-marketplace-mcp-runtime-host.js";
 import { prewarmDesktopApplicationMcp } from "./agent-runtime/composition.js";
 import { desktopSwarmActivity } from "./agent-swarm/swarm-activity.js";
@@ -18,10 +17,8 @@ import { createAppActionSystem } from "./app-actions/index.js";
 import { createActionRpcRuntime } from "./app-actions/rpc.js";
 import { createAppDebugRuntime } from "./app-debug/index.js";
 import { createDebugRpcRuntime } from "./app-debug/rpc.js";
->>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 import { configureRendererCdp } from "./app-debug/ui/renderer-cdp.js";
 import { registerAppLifecycleIpc } from "./app-lifecycle.js";
-<<<<<<< HEAD
 import { getAppVersion } from "./app-version.js";
 import { CENTFOX_HOME_ENV, getCentfoxHomePath } from "./centfox-home.js";
 import { detectCliMode } from "./cli/detect-cli-mode.js";
@@ -36,7 +33,6 @@ import { NOTIFICATION_NAVIGATE_CHANNEL } from "./notifications/notification-serv
 import { openExternalUrl } from "./open-external.js";
 import { pluginPackageOpenQueue } from "./plugins/plugin-package-open-queue.js";
 import {
-=======
 	discoverSystemPlugins,
 	listPlugins,
 	onPluginsChanged,
@@ -47,18 +43,15 @@ import { stopAllPluginDevWatches } from "./plugins/plugin-dev-watch.js";
 import { migrateLegacyPluginSettings } from "./plugins/plugin-legacy-settings-migration.js";
 import { pluginPackageOpenQueue } from "./plugins/plugin-package-open-queue.js";
 import {
->>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 	APP_ASSET_PROTOCOL_PRIVILEGE,
 	FILE_PROTOCOL_PRIVILEGE,
 	MEDIA_PROTOCOL_PRIVILEGE,
 	PLUGIN_PROTOCOL_PRIVILEGES,
 	THEME_PROTOCOL_PRIVILEGE,
 } from "./protocol-privileges.js";
-<<<<<<< HEAD
 import { createQuickPanelWindow } from "./quickpanel-window.js";
 import { executeBeforeQuit, setQuitCleanup } from "./quit-cleanup.js";
 import { configureRemoteVideoEncoding } from "./remote-control/remote-video-encoding.js";
-=======
 import { startRendererAfterSessionPreparation } from "./renderer-startup.js";
 import {
 	beginSharedRuntimeShutdown,
@@ -72,7 +65,6 @@ import { initializeSandboxCapability } from "./sandbox/capability.js";
 import { createDesktopSchedulerDependencies } from "./scheduler/desktop-scheduler-wiring.js";
 import { initScheduler, shutdownScheduler } from "./scheduler/scheduler.js";
 import { initializeDesktopSchedulerService } from "./scheduler/scheduler-service.js";
->>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 import { acquireSingleInstanceLockWithRetry } from "./single-instance-lock.js";
 import { createStartupTrace } from "./startup-trace.js";
 import { initializeMainTelemetry, shutdownMainTelemetry } from "./telemetry/index.js";
@@ -98,7 +90,6 @@ import {
 	setRendererSuspensionBlocked,
 	setRendererSuspensionBlocker,
 	showMainWindow,
-<<<<<<< HEAD
 	waitForMainWindowRendererReady,
 
 initializeMainTelemetry({ enabled: !isCliMode });
@@ -446,14 +437,12 @@ if (!gotSingleLock) {
 		}
 
 		if (cliMode === "agent-rpc") {
-=======
 			const { parseAgentRpcCommand, runAgentRpcCommand } = await import("./cli/agent-rpc-command.js");
 			const agentRpcArgs = parseAgentRpcCommand(process.argv);
 			if (agentRpcArgs === null) {
 				app.exit(1);
 				return;
 			}
->>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 			// agent-rpc 子进程会发出 LLM 网络请求；macOS 15 Local Network
 			// Privacy 会拦截 Node 默认 fetch 对私网地址的访问。改为直接使用
 			// electron.net.fetch（Chromium 网络栈），不在启动时发送探测连接，
@@ -501,7 +490,6 @@ if (!gotSingleLock) {
 			onRendererSuspensionBlocked: (blocked) => setRendererSuspensionBlocked(blocked),
 			onRendererBootPainted: () => markMainWindowBootPainted(),
 			onRendererIpcReady: () => markMainWindowRendererReady(),
-<<<<<<< HEAD
 		});
 
 import { ensureCentfoxCommandShim, ensureDevCentfoxCliShim, ensureDevCliShim } from "./dev-cli-shim.js";

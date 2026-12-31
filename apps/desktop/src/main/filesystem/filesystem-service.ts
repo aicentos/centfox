@@ -81,16 +81,13 @@ const RECURSIVE_IGNORED_DIRS = new Set([
 ]);
 const MAX_RECURSIVE_FILES = 10000;
 const allowedRoots = new Set<string>();
-=======
 /** 用户在系统对话框里同意预览的位置。只放宽预览读取，列目录、写入、删除仍只认 {@link allowedRoots}。 */
 const previewRoots = new Set<string>();
->>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 /**
  * 只对当前这一次调用有效的额外授权根：用户授给某个插件的目录与文件（ADR-0199）。
  * {@link allowedRoots} 由所有调用方共用，放进去就等于授权给了每个插件。
  */
 const callGrantRoots = new AsyncLocalStorage<readonly string[]>();
-<<<<<<< HEAD
 /** 用户在系统对话框里同意预览的位置。只放宽预览读取，列目录、写入、删除仍只认 {@link allowedRoots}。 */
 const previewRoots = new Set<string>();
 

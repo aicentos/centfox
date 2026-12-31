@@ -339,7 +339,6 @@
 		"contributedSkills": "技能",
 		"expandList": "展开其余 {{count}} 项",
 		"collapseList": "收起",
-=======
 		"connections": {
 			"title": "已连接的账号",
 			"connected": "已连接",
@@ -372,7 +371,6 @@
 			"revokeLabel": "撤销对 {{name}} 的访问",
 			"revokeFailed": "撤销失败，请重试"
 		},
->>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 		"package": {
 			"title": "安装插件",
 			"hint": "确认要授予的权限和可执行命令，点击安装后才会写入并生效。",
@@ -783,7 +781,6 @@
 		},
 		"error": "操作失败：{{error}}"
 	},
-<<<<<<< HEAD
 	"swarm": {
 		"expand": "展开其余 {{count}} 个",
 		"collapse": "收起",

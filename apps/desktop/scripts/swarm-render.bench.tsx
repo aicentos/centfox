@@ -1,5 +1,4 @@
 /** 蜂巢模式的渲染压测页，由 swarm-render.bench.mjs 构建并驱动；数据全部是合成的。 */
-=======
 import {
 	AGENT_SWARM_SCHEMA_VERSION,
 	type SwarmBoardPost,
@@ -11,12 +10,10 @@ import {
 	type SwarmWorkerTodo,
 } from "@centfox/agent-swarm";
 import type { SwarmPanelMode } from "@centfox-org/theme-ui/swarm";
->>>>>>> d0ec73c5c1 (feat(swarm): 对齐蜂巢运行时、交互与工具)
 import { ActivityPanel } from "@domains/activity-panel/components/ActivityPanel";
 import { SessionConversation } from "@domains/conversation/session-conversation/SessionConversation";
 import { bindConversationFeed, dispatchConversationFeed } from "@domains/conversation/services/conversation-feed-store";
 import { PluginMarkdownProvider } from "@domains/plugins/components/PluginMarkdownProvider";
-<<<<<<< HEAD
 import { modelPost, swarmMember, swarmView, systemPost } from "@domains/swarm/swarm-fixtures.test-support";
 import { swarmPanelModeAtom } from "@domains/swarm/swarm-hooks";
 import { createConversationAgentMessage, createConversationUserMessage } from "@shared/conversation";
@@ -177,16 +174,13 @@ function Page() {
 }
 
 export async function mount({ swarm }: { swarm: boolean }, component: () => ReactNode = Page): Promise<void> {
-=======
 	swarmEnabled = swarm;
 	if (swarm) current = documentAt(tick, seq, true);
->>>>>>> d0ec73c5c1 (feat(swarm): 对齐蜂巢运行时、交互与工具)
 	document.documentElement.dataset.platform = "mac";
 	await ensureI18nReady();
 	initI18n();
 	installLiveAnimations();
 	store.set(activityPanelOpenAtom, true);
-<<<<<<< HEAD
 	store.set(todoItemsBySessionAtom, new Map([[RUNTIME, [{ id: "1", content: "todo", status: "pending" }]]]) as never);
 	setTab(swarm ? "swarm" : "todo");
 	bindConversationFeed(RUNTIME, store);

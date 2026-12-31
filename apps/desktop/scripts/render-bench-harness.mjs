@@ -13,9 +13,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { build } from "vite";
 
 const desktop = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-=======
 const repository = resolve(desktop, "../..");
->>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 const localRequire = createRequire(join(desktop, "package.json"));
 const repoRequire = createRequire(join(desktop, "../../package.json"));
 const { chromium } = createRequire(repoRequire.resolve("@playwright/cli/package.json"))("playwright");
@@ -40,7 +38,6 @@ function stubHost() {
 				if (/^list|^get.*s$/.test(name)) return Promise.resolve([]);
 				if (path.join(".") === "models.get") return Promise.resolve({ providers: {} });
 				if (path.join(".") === "config.get") return Promise.resolve({});
-<<<<<<< HEAD
 				return new Promise(() => {});
 			},
 		});

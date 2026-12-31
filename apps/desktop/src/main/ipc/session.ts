@@ -48,11 +48,9 @@ import { SESSION_SEARCH_CHANNELS } from "../../shared/session-search.js";
 import { DEFAULT_AGENT_MODE, isAgentMode, MODE_PROMPTS } from "../agent-modes/index.js";
 import { hasSessionBackgroundWork } from "../agent-runtime/session-background-work.js";
 import { stopSessionBackgroundWork } from "../agent-runtime/stop-session-work.js";
-=======
 import { desktopSwarmActivity } from "../agent-swarm/swarm-activity.js";
 import { swarmSessionService } from "../agent-swarm/swarm-session-service-instance.js";
 import { agentTeamSessionService } from "../agent-teams/team-session-service.js";
->>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 import { stopMonitoringRuntimeSession } from "../app-monitor/app-monitor-service.js";
 import { withUserExecutionMode } from "../config/desktop-config-store.js";
 import { clearFinishedWork } from "../conversations/clear-finished-work";
@@ -86,7 +84,6 @@ import type { DesktopCodingAgentSessionConfig } from "../conversations/resolve-s
 import { getDesktopSandboxAuthorizationBroker } from "../conversations/sandbox-authorization-broker.js";
 import { SandboxGrantPendingRegistry } from "../conversations/sandbox-grant-pending.js";
 import { forgetInteractiveSessionOwned, markInteractiveSessionOwned } from "../conversations/session-activity.js";
-<<<<<<< HEAD
 import { openSessionHistoryViewer, type SessionHistoryViewer } from "../conversations/session-history-viewer.js";
 import { isConversationSubCwd, readSessionCwdFromHeader } from "../conversations/session-paths.js";
 import { listRuntimeSessionProjects, listSessionHistory } from "../conversations/session-query-service.js";
@@ -1687,7 +1684,6 @@ export function registerSessionIpc(webContents: WebContents): SessionIpcHandle {
 		);
 	});
 
-=======
 	const unsubscribeTeamRunning = agentTeamSessionService.onRunningChanged((sessionPath, running, sessionId) =>
 		broadcastRunningChanged({ sessionPath, running, sessionId }),
 	);
@@ -1702,7 +1698,6 @@ export function registerSessionIpc(webContents: WebContents): SessionIpcHandle {
 		scheduleIdleInteractiveSessionReconcile();
 	});
 
->>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 	ipcMain.handle(CHANNELS.QUESTION_LIST_PENDING, () => questionBroker.listPendingQuestions());
 	// 「正在等用户处理」的会话路径快照：与上面那份请求列表互补，这里只给路径且含计划复核 /
 	// MCP 询问（它们共用同一个集合），命令面板与 Dock 不需要知道具体是哪一类。
@@ -2098,7 +2093,6 @@ export function registerSessionIpc(webContents: WebContents): SessionIpcHandle {
 		}
 		subscriptionMap.clear();
 		subscriptionSessionMap.clear();
-<<<<<<< HEAD
 		for (const viewer of viewerSubs.values()) viewer.close();
 		viewerSubs.clear();
 		for (const resolve of questionMap.values()) {

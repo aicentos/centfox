@@ -35,14 +35,11 @@ function mount(platform: "mac" | "windows"): (id: string) => HTMLElement {
 afterEach(() => {
 	document.body.innerHTML = "";
 	document.documentElement.removeAttribute("data-window-resizing");
-=======
 	document.documentElement.removeAttribute("data-resizing");
->>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 	delete document.documentElement.dataset.platform;
 });
 
 describe("拖拽窗口外框期间的降载", () => {
-<<<<<<< HEAD
 	it("macOS 的侧边栏列表保留渐隐、玻璃按钮保留模糊，其余照常关掉", () => {
 		const get = mount("mac");
 		const mask = selectorsOf("mask-image: none");

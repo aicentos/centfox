@@ -19,10 +19,8 @@ async function launch() {
 			offBar: [],
 		});
 	return {
-=======
 		store,
 		atoms,
->>>>>>> 926cad7e25 (feat(activity): 对齐独立模式、活动面板与宽布局)
 		openSession,
 		enter: (key: "file" | "browser") => store.set(enterStandaloneModeAtom, key),
 		exit: () => store.set(exitStandaloneModeAtom),
@@ -63,7 +61,6 @@ describe("standalone layout across restarts", () => {
 			"[]",
 			JSON.stringify({ schemaVersion: 1, scopes: [null, { scope: "a", enabled: true }] }),
 		]) {
-<<<<<<< HEAD
 			localStorage.setItem("centfox-standalone-activity", stored);
 			const app = await launch();
 			app.openSession("a");

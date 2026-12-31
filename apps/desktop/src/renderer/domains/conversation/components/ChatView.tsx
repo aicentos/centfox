@@ -15,9 +15,7 @@ import {
 } from "@shared/store/standalone-activity-atoms";
 import { StandaloneMenu } from "@domains/activity-panel/components/StandaloneMenu";
 import { StandaloneTabs } from "@domains/activity-panel/components/StandaloneTabs";
-=======
 import { SessionHeaderCrumb } from "./SessionHeaderCrumb";
->>>>>>> 926cad7e25 (feat(activity): 对齐独立模式、活动面板与宽布局)
 import { useActiveSessionRuntimeIds } from "@shared/workspace/active-session-runtime";
 import { createActivityWorkspace } from "@shared/workspace/activity-workspace";
 import type { WorkSurfaceScope } from "@shared/workspace/work-surface";
@@ -149,7 +147,6 @@ export function ChatView(props: ChatViewProps): JSX.Element {
 			},
 			{
 				key: "builtin:bottom-panel",
-<<<<<<< HEAD
 				title: bottomPanel.open && !sessionCovered ? t("chatView.bottomPanelButton.open") : t("chatView.bottomPanelButton.closed"),
 				active: bottomPanel.open && !sessionCovered,
 				icon: <span className="icon-[solar--window-frame-linear]" />,

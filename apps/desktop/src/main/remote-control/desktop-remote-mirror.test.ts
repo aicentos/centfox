@@ -266,9 +266,7 @@ function harness(
 		};
 	};
 	const createdProjects: Array<{ cwd: string; name: string }> = [];
-=======
 	const assignedProjects: Array<{ path: string; spaceId: string }> = [];
->>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 	const skillScopes: Array<string | undefined> = [];
 	const fileCalls: Array<{ method: string; cwd: string; payload: unknown }> = [];
 	const mirror = new DesktopRemoteMirror({
@@ -364,7 +362,6 @@ function harness(
 						read: async () => spaceData ?? initialSpaces,
 						assignConversation: async (path: string, spaceId: string) => {
 							if (options.failAssign) throw new Error("disk full");
-<<<<<<< HEAD
 							assigned.push({ path, spaceId });
 							const current = spaceData ?? initialSpaces;
 							spaceData = { ...current, projects: { ...current.projects, [path]: spaceId } };
@@ -392,9 +389,7 @@ function harness(
 			spaceData = next;
 			for (const listener of spaceListeners) listener();
 		},
-=======
 		assignedProjects,
->>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 		skillScopes,
 		fileCalls,
 	};
@@ -1572,7 +1567,6 @@ describe("DesktopRemoteMirror", () => {
 		mirror.stop();
 	});
 
-<<<<<<< HEAD
 	it("tells the phone that a turn started on the desktop ended, then lets the session go", async () => {
 		const { mirror, request, runtime, emitted } = harness();
 		await mirror.start();

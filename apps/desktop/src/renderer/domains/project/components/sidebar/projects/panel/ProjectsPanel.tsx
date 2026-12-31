@@ -14,10 +14,8 @@ import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useConversationTagFilterModel } from "../../../../hooks/useConversationTagFilterModel";
 import { AddProjectMenu } from "../../add-project/AddProjectMenu";
-=======
 import { SIDEBAR_BOTTOM_INSET } from "../../bottom-bar-layout";
 import { SidebarSessionViewMenuButton } from "../../SidebarSessionViewMenuButton";
->>>>>>> d763f633b1 (feat(desktop): 对齐桌面端会话、工作树与插件能力)
 import { useConversationTagsSync } from "../../../../hooks/useConversationTagsSync";
 import { SIDEBAR_BOTTOM_INSET } from "../../bottom-bar-layout";
 import { ArchivedSessionsSection } from "./ArchivedSessionsSection";
@@ -167,7 +165,6 @@ export function ProjectsPanel(props: ProjectsPanelProps): JSX.Element {
 
 	return (
 		<ProjectsPanelView
-<<<<<<< HEAD
 			bottomInset={SIDEBAR_BOTTOM_INSET}
 			emptyState={<ProjectsPanelEmptyState onNewConversation={newConversation} />}
 			menus={<ProjectsPanelMenus model={model} />}
