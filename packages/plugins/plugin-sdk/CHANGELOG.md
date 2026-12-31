@@ -4,6 +4,8 @@ All notable changes to `@centfox-org/plugin-sdk` are documented in this file.
 
 ## [Unreleased]
 
+- 清单新增 `categories`：给插件选最多 2 个分类，例如 `["Design"]`，发布后用户可以在 Centfox 的能力页按分类找到它。能用的名称以社区索引的 [`categories.json`](https://github.com/aicentos/centfox-community/blob/main/plugins/categories.json) 为准，不在其中的会被忽略。不需要提高 `pluginApiVersion`。
+
 - `useActivityTab()` 新增 `setConversationDockVisible`，需要 Plugin API `^2.27.0`：面板切到不需要对话的模式时，传 `false` 临时隐藏用 `conversationDock` 声明的悬浮对话；agent 在等用户回答或授权时仍会露出来。旧宿主上是 `undefined`。
 
 ## [0.3.32] — 2026-12-30
