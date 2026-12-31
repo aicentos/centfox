@@ -32,6 +32,9 @@ export function resolveConversationDock(
 		throw new Error("Activity tab conversationDock must be a boolean or an options object");
 	}
 	const { align, width, composerWidth, height, inset, defaultMode, radius, background, bubble } = declared;
+	if (inset !== undefined && (typeof inset !== "object" || inset === null || Array.isArray(inset))) {
+		throw new Error("Activity tab conversationDock.inset must be an object");
+	}
 	assertOneOf("align", align, ALIGNS);
 	assertOneOf("defaultMode", defaultMode, MODES);
 	assertRange("width", width, 320, 1600);

@@ -1,5 +1,5 @@
-import { ActivityPanel } from "@domains/activity-panel/components/ActivityPanel";
-import { useAtomValue } from "jotai";
+import { CurrentScenarioActivityPanel } from "@domains/activity-panel/components/ActivityPanel";
+import type { ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@shared/lib/utils";
@@ -64,6 +64,12 @@ interface NewSessionPageViewProps {
 	/** 本页在独立模式里的标识，见 standalone-activity-atoms。 */
 	activityPanelScenario: ConversationScenario;
 	standaloneScope?: string | null;
+	/** 独立模式前台停在某个面板标签时藏起主列（保持挂载）。 */
+	covered?: boolean;
+	/** 该标签要求把会话输入框浮在底部时，只保留输入框，其余内容让位。 */
+	docked?: boolean;
+	/** 宿主可以给输入栏套一层悬浮对话外壳。 */
+	wrapInputBar?: (inputBar: ReactNode) => ReactNode;
 	subtitle: string;
 }
 
@@ -92,6 +98,9 @@ export function NewSessionPageView({
 	swarm,
 	activityPanelScenario,
 	standaloneScope,
+	covered = false,
+	docked = false,
+	wrapInputBar = (inputBar) => inputBar,
 	subtitle,
 }: NewSessionPageViewProps): JSX.Element {
 	const activeRuntimeIds = useActiveSessionRuntimeIds();
@@ -131,78 +140,107 @@ export function NewSessionPageView({
 
 	return (
 		<div className="new-session-layout relative flex h-full min-w-0 flex-1 flex-col bg-background">
-			<NewSessionBackground layer="page" />
+			{docked ? null : <NewSessionBackground layer="page" />}
 			{/* 沉浸式顶栏（main[data-header-overlay]）浮在内容上：整行先让出顶栏高度，活动面板从顶栏下方开始；
 			    主列再用负 margin 抵回去，让背景铺到顶栏下面，内容用同样高的 padding 避开顶栏。 */}
 			<div className="relative flex min-h-0 flex-1 [[data-header-overlay=true]_&]:pt-11">
 			<NewSessionPageLayoutView
 				isShort={isShort}
-				background={<NewSessionBackground layer="column" />}
-				themedBackground={<ThemedNewSessionBackground />}
+				docked={docked}
+				background={docked ? null : <NewSessionBackground layer="column" />}
+				themedBackground={docked ? null : <ThemedNewSessionBackground />}
 				dropZone={(children) => (
 					// 独立模式切到别的标签时本页只是看不见，仍保持挂载：草稿、附件和已选的项目、分支都不受影响。
+					// 标签要了对话时，本页只把输入框浮在标签内容上方，其余内容让位。
 					<div
 						data-new-session-column=""
-						inert={covered}
+						inert={covered && !docked}
+						style={docked ? { background: "transparent" } : undefined}
 						className={cn(
-							"relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background [[data-header-overlay=true]_&]:-mt-11 [[data-header-overlay=true]_&]:pt-11",
-							covered && "invisible",
+							"relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden [[data-header-overlay=true]_&]:-mt-11 [[data-header-overlay=true]_&]:pt-11",
+							!docked && "bg-background",
+							covered && (docked ? "pointer-events-none z-20" : "invisible"),
 							className,
 						)}
 					>
 						{children}
+						{/* 走全局提示，不占页面版面；放在这里是为了只在新会话页出现。 */}
+						{docked ? null : <SponsorWelcomeToast />}
 						</div>
 					)}
 					hero={
-						// 命令区向上生长会盖到 hero 上，模式切换与吉祥物会浮在面板前面挡住内容，
-						// 因此展开期间把 hero 整块淡出并禁用命中。
-						<motion.div
-							ref={optionsSlot.ref}
-							animate={{ opacity: commandPanelExpanded ? 0 : 1 }}
-							transition={heroTransition}
-							// hero 是渐变标题 + 吉祥物的大块区域，不提层的话这段 opacity 动画每帧都要
-							// 重绘整块。will-change 必须在动画开始前就位才有用，因此常驻。
-							style={{ willChange: "opacity" }}
-							className={cn(
-								// 横向 padding 必须与 InputBarView 根节点的 `px-2 sm:px-4` 一致：
-								// 两边都是「全宽容器 + 内层 mx-auto max-w-2xl」，窗口宽到放得下 2xl 时
-								// 两者自然对齐，窄到内层被压缩时只有这层 padding 决定左缘，缺了就会
-								// 出现 hero/选项行比输入框卡片更靠左的错位。
-								"relative z-20 flex w-full flex-col items-center px-2 sm:px-4",
-								commandPanelExpanded && "pointer-events-none",
-							)}
-						>
-							<NewSessionHero
-								avatarAutoplay={avatarAutoplay}
-								greetingTitle={greetingTitle}
-								mounted={mounted}
-								subtitle={subtitle}
-							/>
-							{/* 会话前置选项（项目 / 工作模式）与 hero 同淡出：命令区向上生长时会盖到这一行。 */}
-							<NewSessionOptionsRow
-								creatingProject={preparingProject}
-								onSelectPendingProject={onSelectPendingProject}
-								onSelectProject={onSelectProject}
-								options={projectOptions}
-								selection={projectSelection}
-								takenNames={projectTakenNames}
-								swarm={swarm}
-								showProjectSelector={!stackBelowInput}
-							/>
-						</motion.div>
-					}
-					inputBar={
-						<motion.div
-							className="relative"
-							animate={{ y: commandPanelShift ? PANEL_SHIFT_Y : 0 }}
-							transition={shiftTransition}
-						>
-							{/* Drop target is the input card; cwdOverride enables drop before a session exists. */}
+					docked ? null : (
+					// 命令区向上生长会盖到 hero 上，模式切换与吉祥物会浮在面板前面挡住内容，
+					// 因此展开期间把 hero 整块淡出并禁用命中。
+					<motion.div
+						ref={optionsSlot.ref}
+						animate={{ opacity: commandPanelExpanded ? 0 : 1 }}
+						transition={heroTransition}
+						// hero 是渐变标题 + 吉祥物的大块区域，不提层的话这段 opacity 动画每帧都要
+						// 重绘整块。will-change 必须在动画开始前就位才有用，因此常驻。
+						style={{ willChange: "opacity" }}
+						className={cn(
+							// 横向 padding 必须与 InputBarView 根节点的 `px-2 sm:px-4` 一致：
+							// 两边都是「全宽容器 + 内层 mx-auto max-w-2xl」，窗口宽到放得下 2xl 时
+							// 两者自然对齐，窄到内层被压缩时只有这层 padding 决定左缘，缺了就会
+							// 出现 hero/选项行比输入框卡片更靠左的错位。
+							"relative z-20 flex w-full flex-col items-center px-2 sm:px-4",
+							commandPanelExpanded && "pointer-events-none",
+						)}
+					>
+						<NewSessionHero
+							avatarAutoplay={avatarAutoplay}
+							greetingTitle={greetingTitle}
+							identity={heroIdentity}
+							mounted={mounted}
+							subtitle={subtitle}
+						/>
+						{/* 会话前置选项（项目 / 工作模式）与 hero 同淡出：命令区向上生长时会盖到这一行。 */}
+						<NewSessionOptionsRow
+							creatingProject={preparingProject}
+							onSelectPendingProject={onSelectPendingProject}
+							onSelectProject={onSelectProject}
+							options={projectOptions}
+							selection={projectSelection}
+							takenNames={projectTakenNames}
+							targetKey={targetKey}
+							onSelectTarget={onSelectTarget}
+							swarm={swarm}
+							showProjectSelector={!stackProjectSelector}
+						/>
+					</motion.div>
+					)
+				}
+				inputBar={wrapInputBar(
+					<motion.div
+						className="relative"
+						animate={{ y: commandPanelShift ? PANEL_SHIFT_Y : 0 }}
+						transition={shiftTransition}
+					>
+						{/* Drop target is the input card; cwdOverride enables drop before a session exists. */}
+						{isTeamTarget(targetKey) ? (
+							teamComposer.model && teamComposer.actions ? (
+								<TeamComposerConnector
+									model={teamComposer.model}
+									actions={teamComposer.actions}
+									workSurface={null}
+									onExpandedChange={onCommandPanelExpandedChange}
+								/>
+							) : (
+								<div
+									role="status"
+									aria-busy="true"
+									className="mx-auto flex h-[136px] w-full max-w-2xl items-center justify-center rounded-xl border border-border bg-card/80 px-4 text-sm text-muted-foreground shadow-sm"
+								>
+									{t("newSession.agentSelector.loading")}
+								</div>
+							)
+						) : (
 							<DefaultInputBarConnector
 								onSend={onSend}
 								onAbort={onAbort}
 								startNewSessionGoal={onStartGoal}
-								toolbarLeading={stackBelowInput ? undefined : worktreeSelector}
+								toolbarLeading={docked || stackProjectSelector ? undefined : worktreeSelector}
 								cwdOverride={cwd}
 								cardDecor={WinterComposerDecor}
 								onExpandedChange={onCommandPanelExpandedChange}
@@ -214,55 +252,54 @@ export function NewSessionPageView({
 											: undefined
 								}
 							/>
-							{/* 窄插槽下的项目与分支选择器：跟着输入栏一起位移，横向留白与输入框卡片对齐
-							    （`px-2 sm:px-4` + 内层 `max-w-2xl`），保证它的左缘压在卡片左缘上。 */}
-							{stackBelowInput && (
-								<div className="px-2 sm:px-4">
-									<div className="mx-auto mt-2 flex w-full min-w-0 max-w-2xl items-center gap-2">
-										<NewSessionProjectSelector
-											selection={projectSelection}
-											options={projectOptions}
-											takenNames={projectTakenNames}
-											creating={preparingProject}
-											onSelectProject={onSelectProject}
-											onSelectPendingProject={onSelectPendingProject}
-										/>
-										{worktreeSelector}
-									</div>
+						)}
+						{/* 窄插槽下的项目选择器：跟着输入栏一起位移，横向留白与输入框卡片对齐
+						    （`px-2 sm:px-4` + 内层 `max-w-2xl`），保证它的左缘压在卡片左缘上。 */}
+						{stackProjectSelector && !docked && (
+							<div className="px-2 sm:px-4">
+								<div className="mx-auto mt-2 flex w-full min-w-0 max-w-2xl items-center gap-2">
+									<NewSessionProjectSelector
+										selection={projectSelection}
+										options={projectOptions}
+										takenNames={projectTakenNames}
+										creating={preparingProject}
+										onSelectProject={onSelectProject}
+										onSelectPendingProject={onSelectPendingProject}
+									/>
+									{worktreeSelector}
 								</div>
-							)}
-						</motion.div>
-					}
-					landing={
-						/* 没有贡献上屏时连槽位都不给：空着也占一份下边距，输入栏会跟着挪一下。 */
-						contextBlock.contexts.length === 0 ? undefined : (
-						/* 插件上下文区走布局的落地槽：它跟着内容长高，留在输入栏那一格里会把
-						   输入框整体往上顶。窄屏下的项目选择器仍在输入栏那格，所以它天然排在
-						   「选项目」之后，不会把这一步挤到内容底下。
-						   命令区展开时整块让位：那是打断式交互。 */
-						<div className="px-2 sm:px-4">
-							{/* 宽度由当前选中的那个贡献决定，交给上下文区自己算：这一层看不到选中态。 */}
-							<NewSessionContextBlock
-								contexts={contextBlock.contexts}
-								renderContext={contextBlock.renderContext}
-								hidden={commandPanelExpanded}
-							/>
-						</div>
-						)
-					}
-				/>
-				{/* 会话尚未创建：选中项目时活动面板按项目根取上下文；「对话」与待创建项目没有
-				    可浏览目录，传 null 走空态（conversation 根是所有会话工作区的父目录，不展示）。
-				    场景按「即将建出的会话」下发，不继承全局 currentScenarioAtom。 */}
-				<ActivityPanel
-					pluginScenario={activityPanelScenario}
-					standaloneScope={standaloneScope}
-					workspace={createActivityWorkspace(
-						activityPanelCwd ?? "new-session:unbound",
-						activityPanelCwd,
-						activeRuntimeIds,
-					)}
-				/>
+							</div>
+						)}
+					</motion.div>
+				)}
+				landing={
+					/* 没有贡献上屏时连槽位都不给：空着也占一份下边距，输入栏会跟着挪一下。 */
+					docked || contextBlock.contexts.length === 0 ? undefined : (
+					/* 插件上下文区走布局的落地槽：它跟着内容长高，留在输入栏那一格里会把
+					   输入框整体往上顶。窄屏下的项目选择器仍在输入栏那格，所以它天然排在
+					   「选项目」之后，不会把这一步挤到内容底下。
+					   命令区展开时整块让位：那是打断式交互。 */
+					<div className="px-2 sm:px-4">
+						{/* 宽度由当前选中的那个贡献决定，交给上下文区自己算：这一层看不到选中态。 */}
+						<NewSessionContextBlock
+							contexts={contextBlock.contexts}
+							renderContext={contextBlock.renderContext}
+							hidden={commandPanelExpanded}
+						/>
+					</div>
+					)
+				}
+			/>
+			{/* 会话尚未创建：选中项目时活动面板按项目根取上下文；「对话」与待创建项目没有
+			    可浏览目录，传 null 走空态（conversation 根是所有会话工作区的父目录，不展示）。 */}
+			<CurrentScenarioActivityPanel
+				standaloneScope={standaloneScope}
+				workspace={createActivityWorkspace(
+					activityPanelCwd ?? "new-session:unbound",
+					activityPanelCwd,
+					activeRuntimeIds,
+				)}
+			/>
 			</div>
 		</div>
 	);

@@ -54,6 +54,11 @@ let mainWindow: BrowserWindow | null = null;
 /** 隐藏窗口闲置后释放渲染进程（下次显示时重新加载 renderer）。 */
 export const RENDERER_SUSPEND_DELAY_MS = 10 * 60_000;
 const RENDERER_SUSPEND_RETRY_MS = 30_000;
+/** 恢复已回收的窗口时，最多等首帧这么久；加载异常也不能让窗口一直看不见。 */
+const RESUME_PAINT_TIMEOUT_MS = 2_000;
+/** 恢复被回收 renderer 的加载失败重试：只重试一次，仍失败就上报错误，避免窗口停在空白。 */
+const SUSPENDED_RELOAD_MAX_ATTEMPTS = 2;
+export const SUSPENDED_RELOAD_RETRY_DELAY_MS = 500;
 /** 渲染进程意外崩溃自动重载的限流窗口与次数上限，防止坏页面陷入无限闪屏循环。 */
 export const RENDERER_CRASH_WINDOW_MS = 30_000;
 export const RENDERER_CRASH_MAX_RELOADS = 3;
@@ -349,8 +354,72 @@ export function createWindow(): BrowserWindow {
 	return mainWindow;
 }
 
-export async function loadMainWindow(win: BrowserWindow): Promise<void> {
-	if (win.isDestroyed()) return;
+function resumeCrashedRendererIfPending(win: BrowserWindow): boolean {
+	if (!pendingCrashReloads.delete(win)) return false;
+	if (win.isDestroyed() || win.webContents.isDestroyed()) return false;
+	getAppLogger("window").info("reloading renderer that crashed while hidden");
+	void loadMainWindow(win);
+	return true;
+}
+
+/**
+ * 重载期间在首帧画好前保持全透明：回收后的 renderer 已被杀掉，窗口先显示只会露出一块空底色，
+ * 不能改成先不显示——隐藏窗口不出帧，首帧永远等不到。
+ */
+function concealUntilBootPainted(win: BrowserWindow): void {
+	win.setOpacity(0);
+	void rendererBootPaintGate.wait(RESUME_PAINT_TIMEOUT_MS).then(() => {
+		if (!win.isDestroyed()) win.setOpacity(1);
+	});
+}
+
+function resumeSuspendedRenderer(win: BrowserWindow, keepHidden: boolean): boolean {
+	const suspension = rendererSuspensions.get(win);
+	if (!suspension?.takeSuspension()) return false;
+	resetRendererSuspensionBlocked();
+	getAppLogger("window").info(
+		keepHidden ? "waking suspended renderer for background work" : "resuming suspended renderer",
+	);
+	if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
+		rendererBootPaintGate.reset();
+		// 所有平台都在首帧画好前藏起来：回收后 renderer 已被杀掉，窗口先显示出来只会是
+		// 一整块空底色（Windows / Linux 深色下就是黑屏），等重载完成再露出真实界面。
+		if (!keepHidden) concealUntilBootPainted(win);
+		reloadSuspendedRenderer(win);
+	}
+	if (keepHidden) suspension.onHidden();
+	return true;
+}
+
+/** 重载被回收的 renderer；失败时有限重试，最终失败必须留日志，不能静默停在空白窗口。 */
+function reloadSuspendedRenderer(win: BrowserWindow, attempt = 1): void {
+	void loadMainWindow(win).then((loaded) => {
+		if (loaded || attempt >= SUSPENDED_RELOAD_MAX_ATTEMPTS) {
+			if (!loaded) {
+				getAppLogger("window").error("suspended renderer reload failed", {
+					attempts: attempt,
+					destroyed: win.isDestroyed(),
+				});
+			}
+			return;
+		}
+		getAppLogger("window").warn("suspended renderer reload failed; retrying", { attempt });
+		const timer = setTimeout(() => {
+			if (win.isDestroyed() || win.webContents.isDestroyed()) return;
+			reloadSuspendedRenderer(win, attempt + 1);
+		}, SUSPENDED_RELOAD_RETRY_DELAY_MS);
+		(timer as unknown as { unref?: () => void }).unref?.();
+	});
+}
+
+/** 后台工作开始时唤醒仍隐藏的已回收 renderer，恢复插件工具与主进程事件的接收能力。 */
+export function wakeSuspendedMainWindowRenderer(): boolean {
+	if (!mainWindow || mainWindow.isDestroyed()) return false;
+	return resumeSuspendedRenderer(mainWindow, true);
+}
+
+export async function loadMainWindow(win: BrowserWindow): Promise<boolean> {
+	if (win.isDestroyed()) return false;
 	const windowLog = getAppLogger("window");
 	const rendererPath = join(resDir, "renderer/index.html");
 	const startedAt = Date.now();
@@ -361,12 +430,14 @@ export async function loadMainWindow(win: BrowserWindow): Promise<void> {
 			await win.loadFile(rendererPath);
 		}
 		windowLog.info("main-renderer-ready", { durationMs: Date.now() - startedAt });
-		// E2E (CENTFOX_E2E=1): skip auto DevTools so extra windows do not steal WebdriverIO focus.
-		if (app.isPackaged || process.env.CENTFOX_E2E === "1" || win.isDestroyed()) return;
+		// E2E (ASTRAVIA_E2E=1): skip auto DevTools so extra windows do not steal WebdriverIO focus.
+		if (app.isPackaged || process.env.ASTRAVIA_E2E === "1" || win.isDestroyed()) return true;
 		win.webContents.openDevTools({ mode: "detach", activate: true });
 		windowLog.info("open-devtools", { opened: win.webContents.isDevToolsOpened() });
+		return true;
 	} catch (error) {
 		windowLog.error(devServerUrl ? "loadURL failed" : "loadFile failed", error);
+		return false;
 	}
 }
 

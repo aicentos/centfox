@@ -278,42 +278,43 @@ function handleRenameKeyDown(e: React.KeyboardEvent) {
 
 	return (
 		<>
-		<div
-			id={rowId}
-			role="treeitem"
-			aria-selected={isSelected}
-			data-file-path={entry.path}
-			draggable={!isRenaming}
-			onClick={handleClick}
-			onContextMenu={handleContextMenu}
-			onPointerDown={handlePointerDown}
-			onDragStart={handleDragStart}
-			onDragOver={handleDragOver}
-			onDrop={handleDrop}
-			className={cn(
-				// 左侧留白与右侧滚动条槽（10px）等宽，底色左右边距才对称。
-				"ml-2.5 flex items-center gap-1.5 rounded-md px-1.5 py-[3px] text-[12px] cursor-default select-none transition-colors",
-				isSelected && !isRenaming ? "bg-accent text-foreground" : "text-foreground hover:bg-accent/50",
-				isDropTarget && FILE_TREE_NODE_DROP_CLASS,
-			)}
-			style={{ paddingLeft: `${depth * 16 + 6}px` }}
-			title={decoration?.tooltip}
-			aria-description={decoration?.tooltip}
-		>
-			{entry.isDirectory ? (
-				<span
-					className={cn(
-						"h-3 w-3 shrink-0 transition-transform",
-						isLoading
-							? "icon-[solar--refresh-linear] animate-spin text-muted-foreground"
-							: isExpanded
-								? "icon-[solar--alt-arrow-down-linear]"
-								: "icon-[solar--alt-arrow-right-linear]",
-					)}
-				/>
-			) : (
-				<span className="h-3 w-3 shrink-0" />
-			)}
+			<div
+				id={rowId}
+				role="treeitem"
+				aria-selected={isSelected}
+				data-file-path={entry.path}
+				draggable={!isRenaming}
+				onClick={handleClick}
+				onContextMenu={handleContextMenu}
+				onPointerDown={handlePointerDown}
+				onDragStart={handleDragStart}
+				onDragOver={handleDragOver}
+				onDragLeave={handleDragLeave}
+				onDrop={handleDrop}
+				className={cn(
+					// 左侧留白与右侧滚动条槽（10px）等宽，底色左右边距才对称。
+					"ml-2.5 flex items-center gap-1.5 rounded-md px-1.5 py-[3px] text-[12px] cursor-default select-none transition-colors",
+					isSelected && !isRenaming ? "bg-accent text-foreground" : "text-foreground hover:bg-accent/50",
+					dragOver && FILE_TREE_NODE_DROP_CLASS,
+				)}
+				style={{ paddingLeft: `${depth * 16 + 6}px` }}
+				title={decoration?.tooltip ? `${entry.path}\n${decoration.tooltip}` : entry.path}
+				aria-description={decoration?.tooltip}
+			>
+				{entry.isDirectory ? (
+					<span
+						className={cn(
+							"h-3 w-3 shrink-0 transition-transform",
+							isLoading
+								? "icon-[solar--refresh-linear] animate-spin text-muted-foreground"
+								: isExpanded
+									? "icon-[solar--alt-arrow-down-linear]"
+									: "icon-[solar--alt-arrow-right-linear]",
+						)}
+					/>
+				) : (
+					<span className="h-3 w-3 shrink-0" />
+				)}
 
 			{decoration?.icon ? (
 					<span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center">{decoration.icon}</span>

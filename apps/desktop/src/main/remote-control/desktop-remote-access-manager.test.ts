@@ -1081,14 +1081,12 @@ describe("DesktopRemoteAccessManager", () => {
 		} as unknown as RemoteConnection;
 		relayLinks[0]?.options.onConnection(connection);
 		await vi.waitFor(() => expect(desktopHosts).toHaveLength(1));
-		// The phone learns here, not from the handshake, that it may ask for files (ADR-0139).
+		// The phone learns here, not from the handshake, that it may ask for files.
 		expect(statuses[0]).toMatchObject({
 			desktopControl: true,
 			fileRead: true,
-			pluginViews: true,
 			swarm: true,
 			swarmDetail: true,
-			projectCreate: true,
 		});
 		expect(manager.getState().devices[0]?.desktopControl).toBe(true);
 

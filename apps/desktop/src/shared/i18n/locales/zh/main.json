@@ -142,14 +142,31 @@
 			"write": "选择「{{plugin}}」可以读取和修改的文件"
 		}
 	},
-	"knowledgeBase": {
-		"invalidName": "非法名称: {{name}}",
-		"invalidPath": "非法路径: {{path}}",
-		"entryExists": "已存在同名: {{name}}",
-		"baseExists": "知识库已存在: {{name}}",
-		"defaultNotDeletable": "默认知识库不可删除",
-		"defaultNotRenamable": "默认知识库不可重命名",
-		"busy": "知识库正在整理中，请稍后再试"
+	"modelProvider": {
+		"notInModelsJson": "provider \"{{provider}}\" 不在本地 models.json",
+		"notInModelsJsonOrCloud": "provider \"{{provider}}\" 既不在本地 models.json 也不在云端 provider 列表",
+		"cloudLookupFailed": "provider \"{{provider}}\" 既不在本地 models.json 也无法查询云端 provider 列表（{{error}}）",
+		"reachableLocal": "provider 可达（本地）",
+		"reachableRemote": "provider 可达（云端）",
+		"missingBaseUrl": "provider \"{{provider}}\" 缺 baseUrl",
+		"invalidProviderBaseUrl": "provider \"{{provider}}\" 的 baseUrl 解析失败：{{baseUrl}}",
+		"invalidBaseUrl": "baseUrl 解析失败：{{baseUrl}}",
+		"reachable": "provider 可达（本地）",
+		"unreachable": "provider 不可达：{{detail}}",
+		"redactedTarget": "目标地址",
+		"httpError": "接口返回 {{status}} {{statusText}}",
+		"noModels": "接口未返回可识别的模型列表",
+		"fetchFailed": "拉取失败：{{detail}}",
+		"subscriptionTokenUnsupported": "服务商「{{provider}}」填的是 Anthropic 订阅令牌（sk-ant-oat…）。Centfox 不能使用订阅令牌，请在 Anthropic Console 创建 API Key 后替换。"
+	},
+	"skillImport": {
+		"emptyArchive": "压缩包内容为空或格式无效",
+		"unsupportedFormat": "仅支持 .zip 或 .tar.gz / .tgz 格式",
+		"skillMdNotFound": "压缩包中未找到 SKILL.md",
+		"missingName": "SKILL.md frontmatter 缺少 name 字段",
+		"missingDescription": "SKILL.md frontmatter 缺少 description 字段",
+		"invalidName": "name 仅允许小写字母、数字、连字符（1–64 字符）",
+		"alreadyExists": "已存在同名技能：{{name}}"
 	},
 	"projectTransfer": {
 		"exportTitle": "导出项目",
@@ -166,14 +183,6 @@
 	"gitClone": {
 		"exitCode": "git 退出码 {{code}}"
 	},
-	"skillImport": {
-		"emptyArchive": "压缩包内容为空或格式无效",
-		"unsupportedFormat": "仅支持 .zip 或 .tar.gz / .tgz 格式",
-		"skillMdNotFound": "压缩包中未找到 SKILL.md",
-		"missingName": "SKILL.md frontmatter 缺少 name 字段",
-		"missingDescription": "SKILL.md frontmatter 缺少 description 字段",
-		"invalidName": "name 仅允许小写字母、数字、连字符（1–64 字符）",
-		"alreadyExists": "已存在同名技能：{{name}}"	},
 	"previewConsent": {
 		"folderMessage": "允许预览这个文件夹里的文件？",
 		"fileMessage": "允许预览这个文件？",
@@ -206,23 +215,6 @@
 			"signalAccountRequired": "填写了服务地址时，账号不能为空",
 			"signalAccountFormat": "账号格式不正确（应为 E.164 格式，如 +8613800000000）"
 		}
-	},
-	"modelProvider": {
-		"notInModelsJson": "provider \"{{provider}}\" 不在本地 models.json",
-		"notInModelsJsonOrCloud": "provider \"{{provider}}\" 既不在本地 models.json 也不在云端 provider 列表",
-		"cloudLookupFailed": "provider \"{{provider}}\" 既不在本地 models.json 也无法查询云端 provider 列表（{{error}}）",
-		"reachableLocal": "provider 可达（本地）",
-		"reachableRemote": "provider 可达（云端）",
-		"missingBaseUrl": "provider \"{{provider}}\" 缺 baseUrl",
-		"invalidProviderBaseUrl": "provider \"{{provider}}\" 的 baseUrl 解析失败：{{baseUrl}}",
-		"invalidBaseUrl": "baseUrl 解析失败：{{baseUrl}}",
-		"reachable": "provider 可达（本地）",
-		"unreachable": "provider 不可达：{{detail}}",
-		"redactedTarget": "目标地址",
-		"httpError": "接口返回 {{status}} {{statusText}}",
-		"noModels": "接口未返回可识别的模型列表",
-		"fetchFailed": "拉取失败：{{detail}}",
-		"subscriptionTokenUnsupported": "服务商「{{provider}}」填的是 Anthropic 订阅令牌（sk-ant-oat…）。Centfox 不能使用订阅令牌，请在 Anthropic Console 创建 API Key 后替换。"
 	},
 	"webhook": {
 		"defaultTitle": "消息推送"
@@ -283,5 +275,14 @@
 			"project": "📁 项目：{{name}}"
 		},
 		"unknownError": "未知错误"
+	},
+	"knowledgeBase": {
+		"invalidName": "非法名称: {{name}}",
+		"invalidPath": "非法路径: {{path}}",
+		"entryExists": "已存在同名: {{name}}",
+		"baseExists": "知识库已存在: {{name}}",
+		"defaultNotDeletable": "默认知识库不可删除",
+		"defaultNotRenamable": "默认知识库不可重命名",
+		"busy": "知识库正在整理中，请稍后再试"
 	}
 }

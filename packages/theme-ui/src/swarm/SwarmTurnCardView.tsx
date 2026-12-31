@@ -116,21 +116,91 @@ export const SwarmTurnCardView = memo(function SwarmTurnCardView({
 					>
 						{model.goal ?? labels.cardTitle}
 					</span>
-				</span>
-				{listed.length > 0 ? (
-					<span className="flex w-full flex-col gap-1.5">
-						{listed.map((task) => {
-							const owner = task.worker ? workersById.get(task.worker) : undefined;
-							const color = owner ? swarmWorkerColor(owner.dispatchIndex) : SWARM_COORDINATOR_COLOR;
-							return (
-								<span key={task.id} data-card-task={task.id} className="flex w-full items-center gap-2">
-									<SwarmTaskCell
-										status={task.status}
-										color={color}
-										label={labels.overview.taskStatus[task.status]}
-										className="size-4 text-foreground/25"
-									/>
-									<span
+					{listed.length > 0 ? (
+						<span className="flex w-full flex-col gap-1.5">
+							{listed.map((task) => {
+								const owner = task.worker ? workersById.get(task.worker) : undefined;
+								const color = owner ? swarmWorkerColor(owner.dispatchIndex) : SWARM_COORDINATOR_COLOR;
+								return (
+									<span key={task.id} data-card-task={task.id} className="flex w-full items-center gap-2">
+										<SwarmTaskCell
+											status={task.status}
+											color={color}
+											label={labels.overview.taskStatus[task.status]}
+											className="size-4 text-foreground/25"
+										/>
+										<span
+											className={cn(
+												"min-w-0 flex-1 truncate text-[13px] leading-5",
+												task.status === "done" ? "text-muted-foreground" : "text-foreground",
+											)}
+										>
+											{task.title}
+										</span>
+										{owner ? (
+											<TaskOwner
+												worker={owner}
+												showStatus={
+													!model.ended &&
+													(statusTasks.has(task.id) ||
+														owner.status.kind === "idle" ||
+														owner.status.kind === "retired")
+												}
+												paused={model.paused}
+												labels={labels}
+												onSelect={onSelectWorker ? () => onSelectWorker(owner.id) : undefined}
+											/>
+										) : null}
+									</span>
+								);
+							})}
+							{tasks.length > listed.length ? (
+								<span data-more-tasks className="pl-6 text-[12px] text-muted-foreground">
+									{labels.cardMoreTasks(tasks.length - listed.length)}
+								</span>
+							) : null}
+						</span>
+					) : null}
+					{shown.length > 0 ? (
+						<span className="flex w-full flex-wrap items-center gap-x-4 gap-y-2">
+							{shown.map((worker) => {
+								const text = swarmStatusText(worker, model.paused, labels);
+								const state = visibleBeeState(worker, model.paused);
+								const color = swarmWorkerColor(worker.dispatchIndex);
+								const chip = (
+									<>
+										<SwarmBeeTile
+											kind="worker"
+											color={color}
+											state={state === "retired" ? undefined : state}
+											size={28}
+										/>
+										<span className="flex min-w-0 flex-col">
+											<span
+												className="truncate text-[12px] leading-4 font-medium"
+												style={{ color: beeTextColor(color) }}
+											>
+												{memberDisplayName(worker.name)}
+											</span>
+											{/* Once the swarm has ended every worker has left; the summary already says so. */}
+											{model.ended ? null : (
+												<span className="truncate text-[11px] leading-[14px] text-muted-foreground">
+													{text.detail ? `${text.state} · ${text.detail}` : text.state}
+												</span>
+											)}
+										</span>
+									</>
+								);
+								const chipClass = "flex min-w-0 max-w-48 items-center gap-2";
+								return onSelectWorker ? (
+									<button
+										key={worker.id}
+										type="button"
+										data-card-worker={worker.id}
+										onClick={(event) => {
+											event.stopPropagation();
+											onSelectWorker(worker.id);
+										}}
 										className={cn(
 											"min-w-0 flex-1 truncate text-[13px] leading-5",
 											task.status === "done" ? "text-muted-foreground" : "text-foreground",
@@ -225,10 +295,9 @@ function TaskOwner({
 	const state = visibleBeeState(worker, paused);
 	const text = swarmStatusText(worker, paused, labels);
 	const active = showStatus && state !== "retired";
-	return (
-		<span data-task-owner={worker.id} className="flex max-w-[50%] min-w-0 shrink-0 items-center gap-1.5 text-[12px]">
-			{/* Standing by is what the finished task already says. */}
-			{active && state !== "idle" ? (
+	const body = (
+		<>
+			{showStatus ? (
 				<span data-owner-status className="min-w-0 truncate text-muted-foreground">
 					{text.detail ? `${text.state} · ${text.detail}` : text.state}
 				</span>

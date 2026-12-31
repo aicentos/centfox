@@ -340,6 +340,56 @@ describe("SessionRowView", () => {
 		expect(view.container.querySelector('[data-session-leading-icon="true"]')).toBeNull();
 	});
 
+	it("renders the Agent Team icon before the task title and member avatars at the trailing edge", () => {
+		const view = render(
+			<SessionRowView
+				active={false}
+				iconClassName="icon-[solar--users-group-rounded-linear]"
+				label="Review deployment plan"
+				trailingAvatarUrls={["/master.webp", "/architect.webp", "/executor.webp"]}
+				onOpenContextMenu={vi.fn()}
+				onRename={vi.fn()}
+				onRenameDone={vi.fn()}
+				onSelect={vi.fn()}
+				renaming={false}
+				running={false}
+				scheduled={false}
+			/>,
+		);
+
+		expect(view.getByText("Review deployment plan")).toBeTruthy();
+		// 行首图标位是固定 34px 的网格列（0.6.7 起），不再靠内边距对齐。
+		expect(view.getAllByRole("button")[0]?.className).toContain("grid-cols-[34px_minmax(0,1fr)]");
+		expect(view.queryByText("Dev Team")).toBeNull();
+		expect(view.queryByText("now")).toBeNull();
+		expect(view.container.querySelector('[data-session-leading-icon="true"]')?.className).toContain(
+			"icon-[solar--users-group-rounded-linear]",
+		);
+		expect(view.container.querySelector('[data-avatar-stack="true"]')?.querySelectorAll("img")).toHaveLength(3);
+	});
+
+	it("replaces the Agent Team icon with the running spinner without moving member avatars", () => {
+		const view = render(
+			<SessionRowView
+				active={false}
+				iconClassName="icon-[solar--users-group-rounded-linear]"
+				label="Review deployment plan"
+				trailingAvatarUrls={["/master.webp", "/executor.webp"]}
+				onOpenContextMenu={vi.fn()}
+				onRename={vi.fn()}
+				onRenameDone={vi.fn()}
+				onSelect={vi.fn()}
+				renaming={false}
+				running={true}
+				scheduled={false}
+			/>,
+		);
+
+		expect(view.container.querySelector('[data-session-leading-icon="true"]')?.className).toContain(
+			"centfox-live-spin",
+		);
+		expect(view.container.querySelector('[data-avatar-stack="true"]')?.querySelectorAll("img")).toHaveLength(2);
+	});
 });
 
 describe("session row hover more trigger", () => {

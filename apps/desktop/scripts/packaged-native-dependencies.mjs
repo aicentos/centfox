@@ -103,8 +103,33 @@ export function isForeignPrebuild(name, relativePath, platformFamilies) {
  */
 export function resolveKoffiNativeTriplets(platformTags) {
 	return platformTags
-		.filter((platformTag) => platformTag.startsWith("win32-"))
-		.map((platformTag) => platformTag.replaceAll("-", "_"));
+		.map((platformTag) => /^(darwin|win32|linux)-(.+)$/.exec(platformTag))
+		.filter((match) => match !== null)
+		.map((match) => `${match[1]}_${match[2]}`);
+}
+
+/** 只区分 OS 的平台族，与 `resolvePlatformFamilies` 的语义一致。 */
+function platformFamiliesFromTags(platformTags) {
+	return new Set(
+		platformTags
+			.map((platformTag) => /^(darwin|win32|linux)-/.exec(platformTag)?.[1])
+			.filter((family) => family !== undefined),
+	);
+}
+
+/**
+ * Whether a file of a staged package (path relative to its root) is a prebuilt binary for a
+ * system the artifact does not target, and so stays out of it.
+ */
+export function isForeignPrebuild(name, relativePath, platformFamilies) {
+	const prebuilds = DEFINITIONS.find((definition) => definition.name === name)?.prebuilds;
+	if (!prebuilds) return false;
+	const path = relativePath.replaceAll("\\", "/");
+	if (!path.startsWith(`${prebuilds.directory}/`)) return false;
+	const target = path.slice(prebuilds.directory.length + 1);
+	return ![...platformFamilies].some((platform) =>
+		prebuilds.prefixes[platform]?.some((prefix) => target.startsWith(prefix)),
+	);
 }
 
 /**
@@ -112,8 +137,8 @@ export function resolveKoffiNativeTriplets(platformTags) {
  * 带上其他系统的原生模块。目标目录缺失时直接失败，不产出起不来的包。
  */
 export function pruneKoffiNativeBuilds(packageDir, platformTags) {
-	const keep = new Set(resolveKoffiNativeTriplets(platformTags));
-	if (keep.size === 0) return;
+	const keep = resolveKoffiNativeTriplets(platformTags);
+	if (keep.length === 0) return;
 	const buildDir = join(packageDir, "build", "koffi");
 	for (const triplet of keep) {
 		const nativeModule = join(buildDir, triplet, "koffi.node");
@@ -121,8 +146,12 @@ export function pruneKoffiNativeBuilds(packageDir, platformTags) {
 			throw new Error(`[prepare-pack] koffi native module missing for ${triplet}: ${nativeModule}`);
 		}
 	}
+	if (!existsSync(buildDir)) return;
+	const platformFamilies = platformFamiliesFromTags(platformTags);
 	for (const entry of readdirSync(buildDir, { withFileTypes: true })) {
-		if (!entry.isDirectory() || keep.has(entry.name)) continue;
+		if (!entry.isDirectory() || !isForeignPrebuild("koffi", `build/koffi/${entry.name}`, platformFamilies)) {
+			continue;
+		}
 		rmSync(join(buildDir, entry.name), { recursive: true, force: true });
 	}
 }

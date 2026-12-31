@@ -1,17 +1,16 @@
 import type { ActivityTabKey } from "@shared/lib/project-profile";
+import { withTabVisibility } from "@shared/lib/tab-visibility";
 import { atom, type Getter, type Setter } from "jotai";
-import { standaloneActivityViewAtom } from "./standalone-activity-atoms";
+import {
+	addStandaloneTab,
+	standaloneActivityHostAtom,
+	standaloneActivityViewAtom,
+	standaloneModeAtom,
+	updateStandaloneActivityAtom,
+} from "./standalone-activity-atoms";
 
 export const activityPanelOpenAtom = atom<boolean>(false);
 export const activityPanelResizingAtom = atom<boolean>(false);
-
-/**
- * 活动面板「铺满」：面板这一列占满内容行，同时宿主侧边栏与全局顶栏让位。
- *
- * 按钮在面板里、让位发生在根布局，两边必须读同一份状态，否则会出现
- * 「面板铺满了但侧边栏还在」这种半吊子形态。
- */
-export const activityPanelFocusAtom = atom<boolean>(false);
 
 export interface FloatingActivityTabPlacement {
 	height: number;
@@ -203,6 +202,7 @@ const activityPanelSidebarReserveBaseAtom = atom(0);
 export const activityPanelPreviewAvailableAtom = atom(
 	(get) =>
 		get(activityPanelPreviewAvailableBaseAtom) ||
+		// 独立模式没有右侧面板，舞台铺满内容行：文件页签始终有足够空间展示内嵌预览。
 		get(standaloneActivityViewAtom).tabs.some((tab) => tab.key === "file"),
 );
 
@@ -499,3 +499,65 @@ export const ACTIVITY_TAB_ORDER_STORAGE_KEY = "centfox-activity-tab-order";
  * 未出现在此列表中的 tab（如新出现的动态/插件 tab）按自然顺序追加到末尾。
  */
 export const activityTabOrderAtom = createPersistedCwdStringListAtom(ACTIVITY_TAB_ORDER_STORAGE_KEY);
+
+export interface OpenActivityTabInput {
+	readonly workspaceId: string;
+	readonly key: ActivityTabKey;
+	/** 分栏里打开时立刻按这张卡定面板宽度，与翻开面板落在同一帧。 */
+	readonly syncWidth?: boolean;
+	/** 独立模式下是否切到这张标签，默认是。非用户点击的打开可传 false。 */
+	readonly focus?: boolean;
+}
+
+/**
+ * 「打开某张标签卡」的统一入口。分栏时展开右侧面板并选中；独立模式下成为顶栏里的一张标签。
+ */
+export const openActivityTabAtom = atom(
+	null,
+	(get, set, { workspaceId, key, syncWidth, focus = true }: OpenActivityTabInput) => {
+		set(activityPanelTabByProjectAtom, (previous) => new Map(previous).set(workspaceId, key));
+		if (get(standaloneModeAtom) && get(standaloneActivityHostAtom)?.workspaceId === workspaceId) {
+			set(updateStandaloneActivityAtom, (state) => addStandaloneTab(state, key, focus));
+			return;
+		}
+		if (syncWidth) set(setActivityPanelWidthTabAtom, key);
+		set(activityPanelOpenAtom, true);
+	},
+);
+
+/** 标签卡 key 对应的显式可见性记录键：插件卡去掉 `plugin:` 前缀，内置卡就是自身 key。 */
+function activityTabVisibilityKey(key: ActivityTabKey): string {
+	return key.startsWith("plugin:") ? key.slice("plugin:".length) : key;
+}
+
+/**
+ * 「添加 / 恢复并打开」某张标签卡：分栏的「+」菜单与独立模式顶栏的「+」菜单共用。
+ *
+ * 把标签卡真正放回栏上，而不只是把它记成当前选中：写入显式上栏记录、清掉内置卡的隐藏记录，
+ * 再按分栏/独立模式走 {@link openActivityTabAtom}。`resolveStandaloneView` 只认上栏的 tabItems，
+ * 缺少这一步时在独立模式里加进来的内置卡不会出现在顶栏。
+ */
+export const openOrRestoreActivityTabAtom = atom(
+	null,
+	(get, set, { workspaceId, key, syncWidth, focus = true }: OpenActivityTabInput) => {
+		const nextAttached = withTabVisibility(
+			get(attachedPluginTabsAtom),
+			workspaceId,
+			activityTabVisibilityKey(key),
+			true,
+		);
+		if (nextAttached) set(attachedPluginTabsAtom, nextAttached);
+
+		const hidden = get(hiddenActivityTabsAtom);
+		const hiddenKeys = hidden.get(workspaceId) ?? [];
+		if (hiddenKeys.includes(key)) {
+			const nextHidden = new Map(hidden);
+			const remaining = hiddenKeys.filter((hiddenKey) => hiddenKey !== key);
+			if (remaining.length > 0) nextHidden.set(workspaceId, remaining);
+			else nextHidden.delete(workspaceId);
+			set(hiddenActivityTabsAtom, nextHidden);
+		}
+
+		set(openActivityTabAtom, { workspaceId, key, syncWidth, focus });
+	},
+);

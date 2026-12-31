@@ -45,10 +45,18 @@ function LandingRow({
 	colorIndexes,
 	onOpenFile,
 	...action
-}: { readonly landing: Landing } & Omit<SwarmLandingLogProps, "landings">): JSX.Element {
-	const { t, i18n } = useTranslation("swarm");
-	const color = swarmWorkerColor(colorIndexes.get(landing.member) ?? 0);
-	const verdict = landing.kind === "landed" ? swarmLandingVerdict(landing) : "none";
+}: {
+	readonly landing: SwarmLandingRecord;
+	readonly workersById: ReadonlyMap<string, { readonly worker: SwarmWorker; readonly index: number }>;
+} & Omit<SwarmLandingLogProps, "landings" | "workers">): JSX.Element {
+	const { t, i18n } = useTranslation("agent-swarm");
+	const entry = workersById.get(landing.workerId);
+	const byHandle = entry ? undefined : [...workersById.values()].find(({ worker }) => worker.handle === landing.workerId);
+	const resolved = entry ?? byHandle;
+	const color = swarmWorkerColor(resolved?.index ?? 0);
+	const handle = resolved?.worker.handle ?? landing.workerId;
+	const kind = landing.kind ?? "landed";
+	const verdict = kind === "landed" ? swarmLandingVerdict(landing) : "none";
 	return (
 		<li data-landing={landing.id} className="flex items-start gap-3">
 			<SwarmBeeTile kind="worker" color={color} size={32} />

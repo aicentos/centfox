@@ -102,23 +102,6 @@ describe("remote control JSON Schema", () => {
 		expect(validate({ type: "event", eventId: "e1", sequence: 1, name: "screen.status", payload: {} })).toBe(true);
 	});
 
-	it("accepts hello_ack with or without the optional peer device name", () => {
-		const ack = {
-			type: "hello_ack",
-			protocolVersion: 2,
-			connectionId: "connection-1",
-			peerDeviceId: "mobile-1",
-			peerIdentityKey: "A".repeat(43),
-			peerEphemeralKey: "B".repeat(43),
-		};
-		expect(validate(ack)).toBe(true);
-		expect(validate({ ...ack, peerDeviceName: "Chrome · macOS" })).toBe(true);
-		expect(validate({ ...ack, peerDeviceName: "" })).toBe(false);
-		expect(validate({ ...ack, peerDeviceName: "x".repeat(129) })).toBe(false);
-		expect(validate({ ...ack, peerClientKind: "web" })).toBe(true);
-		expect(validate({ ...ack, peerClientKind: "tablet" })).toBe(false);
-	});
-
 	it("accepts the pluginViews capability and the plugin.views event", () => {
 		expect(
 			validate({

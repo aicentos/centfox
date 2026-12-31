@@ -71,6 +71,7 @@
 		"dialogs": {
 			"deleteSessionTitle": "Delete session",
 			"deleteSessionMessage": "Permanently delete the session \"{{name}}\"? This cannot be undone.",
+			"deleteSessionFailed": "Could not delete the session: {{reason}}",
 			"deleteBatchTitle": "Delete batch project",
 			"deleteBatchMessage": "Delete batch project \"{{name}}\"? This cannot be undone.",
 			"deleteConfirm": "Delete",
@@ -175,21 +176,8 @@
 			"manage": "Manage tags…"
 		},
 		"createAutomation": "Create automation from this session",
-		"manageSessions": "Manage sessions",
-		"manageProjectSessions": "Manage this project's sessions",
-		"archive": "Archive",
-		"unarchive": "Unarchive",
 		"moveToWorktree": "Move to new worktree",
-		"moveToProject": "Move back to project directory",
-		"copySessionId": {
-			"project": "Copy project session ID",
-			"conversation": "Copy conversation ID",
-			"automation": "Copy automation session ID",
-			"batch": "Copy batch task session ID",
-			"claw": "Copy Claw session ID"
-		},
-		"sessionIdCopied": "Copied {{id}}",
-		"copySessionIdFailed": "Couldn't copy the session ID"
+		"moveToProject": "Move back to project directory"
 	},
 	"tagEditor": {
 		"createTitle": "New tag",
@@ -313,15 +301,15 @@
 		"close": "Close tab",
 		"sessionRunning": "Running",
 		"sessionWaiting": "Waiting for you",
-		"menu": "Session layout menu",
+		"menu": "Standalone mode",
 		"exit": "Back to split view",
 		"closeAll": "Close all panel tabs",
-		"enter": "Open in standalone mode"
+		"enter": "Standalone mode",
+		"pullHint": "Keep dragging left for standalone mode"
 	},
 	"tabPicker": {
 		"moreTabs": "More tabs",
 		"hiddenPanels": "Hidden panels",
-		"availablePanels": "Add panels",
 		"hideTab": "Hide tab",
 		"menu": "Tab menu",
 		"closeTab": "Close tab",
@@ -329,22 +317,10 @@
 		"closeRight": "Close tabs to the right",
 		"closeOthers": "Close other tabs",
 		"closeAll": "Close all tabs",
+		"availablePlugins": "Add plugin panels",
+		"availablePanels": "Add panels",
 		"enterFullScreen": "Enter full screen",
 		"exitFullScreen": "Exit full screen"
-	},
-	"standalone": {
-		"enter": "Standalone mode",
-		"pullHint": "Keep dragging left for standalone mode",
-		"tabList": "Session tabs",
-		"add": "Add tab",
-		"close": "Close tab",
-		"session": "Chat",
-		"newSession": "New session",
-		"menu": "Standalone mode",
-		"exit": "Back to split view",
-		"closeAll": "Close all panel tabs",
-		"sessionRunning": "Session is running",
-		"sessionWaiting": "Session is waiting for you"
 	},
 	"tour": {
 		"sidebar": {

@@ -21,11 +21,14 @@ function message(
 }
 function fixture(histories: Record<string, HistoryEntry[]> = {}, maxCacheCharacters?: number) {
 	const listSessions = vi.fn(async () => [session("title", "季度路线图", 20), session("messages", undefined, 10)]);
-	const readHistory = vi.fn(async (path: string) => ({ history: histories[path] ?? [] }));
+	const describeSession = vi.fn(async (path: string) =>
+		path === "gone" ? undefined : session(path, `title of ${path}`, 5),
+	);
+	const readHistory = vi.fn((path: string) => ({ history: histories[path] ?? [] }));
 	const readFingerprint = vi.fn(async (path: string) => path);
 	const engine = new SessionSearchService({
 		listSessions,
-		describeSession: async (path) => (path === "gone" ? undefined : session(path, `title of ${path}`, 5)),
+		describeSession,
 		readHistory,
 		readFingerprint,
 		maxCacheCharacters,
@@ -44,7 +47,7 @@ function fixture(histories: Record<string, HistoryEntry[]> = {}, maxCacheCharact
 		);
 		return { results, ...summary };
 	};
-	return { engine, search, listSessions, readHistory, readFingerprint };
+	return { engine, search, listSessions, describeSession, readHistory, readFingerprint };
 }
 
 describe("SessionSearchService", () => {
@@ -86,6 +89,18 @@ describe("SessionSearchService", () => {
 		).toEqual([{ role: "user", entryId: "user-1", normalizedText: "alpha beta", text: "Alpha Beta" }]);
 		expect(normalizeSearchText("  ＡＢＣ\n Test  ")).toBe("abc test");
 	});
+	it("keeps the other watched sessions when one cannot be described", async () => {
+		const f = fixture();
+		f.listSessions.mockRejectedValue(new Error("must not list"));
+		f.describeSession.mockImplementationOnce(async () => {
+			throw new Error("permission denied");
+		});
+		const { results } = await f.search({ query: "", activePaths: ["broken", "recent"] }, [
+			{ ...sources[0], sessionPaths: ["broken", "recent"] },
+		]);
+		expect(results.map((entry) => entry.session.name)).toEqual(["title of recent"]);
+	});
+
 	it("lists watched sessions one by one, without listing the directory they live in", async () => {
 		const f = fixture();
 		f.listSessions.mockRejectedValue(new Error("must not list"));
@@ -93,6 +108,7 @@ describe("SessionSearchService", () => {
 			{ ...sources[0], sessionPaths: ["recent", "gone"] },
 		]);
 		expect(results.map((entry) => entry.session.name)).toEqual(["title of recent"]);
+		expect(f.describeSession).toHaveBeenCalledWith("recent", expect.objectContaining({ cwd: "C:/workspace" }));
 		expect(skipped).toBe(0);
 	});
 	it("returns the matching section of a long title without reading its message history", async () => {

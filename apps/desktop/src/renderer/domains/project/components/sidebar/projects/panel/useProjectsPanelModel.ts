@@ -322,10 +322,28 @@ export function useProjectsPanelModel({
 					return;
 				}
 			}
-			void deleteSession(session.cwd, session.path);
+			void deleteSession(session.cwd, session.path).catch((error: unknown) => {
+				showToast({
+					variant: "error",
+					message: i18n.t("project:sidebar.dialogs.deleteSessionFailed", {
+						reason: error instanceof Error ? error.message : String(error),
+					}),
+				});
+				void loadSessions(session.cwd).catch(() => undefined);
+			});
 			goToProjectDetail(session.cwd);
 		},
-		[activeSessionPathValue, batchProjects, deleteBatchTask, deleteSession, setActiveSession, currentPath, navigate],
+		[
+			activeSessionPathValue,
+			activeTeamSessionId,
+			batchProjects,
+			deleteBatchTask,
+			deleteSession,
+			setActiveSession,
+			currentPath,
+			navigate,
+			loadSessions,
+		],
 	);
 
 	const renamePanelSession = useCallback(

@@ -139,10 +139,26 @@
 		"namePlaceholder": "Give it a name (optional)",
 		"examplesTitle": "Not sure yet? Start from an example",
 		"examples": {
-			"panel": { "name": "To-dos", "idea": "Keep a to-do list at the side that I can add to and check off", "place": "Side panel" },
-			"page": { "name": "Focus Timer", "idea": "Make a focus timer that records how long I focus each day", "place": "A full page with its own sidebar entry" },
-			"card": { "name": "Data Charts", "idea": "Turn data in the chat into charts I can switch between", "place": "A card in the chat" },
-			"preview": { "name": "Subtitle Preview", "idea": "Show subtitle files on a timeline when I open them", "place": "File preview" }
+			"panel": {
+				"name": "To-dos",
+				"idea": "Keep a to-do list at the side that I can add to and check off",
+				"place": "Side panel"
+			},
+			"page": {
+				"name": "Focus Timer",
+				"idea": "Make a focus timer that records how long I focus each day",
+				"place": "A full page with its own sidebar entry"
+			},
+			"card": {
+				"name": "Data Charts",
+				"idea": "Turn data in the chat into charts I can switch between",
+				"place": "A card in the chat"
+			},
+			"preview": {
+				"name": "Subtitle Preview",
+				"idea": "Show subtitle files on a timeline when I open them",
+				"place": "File preview"
+			}
 		},
 		"start": "Start making",
 		"docs": "Developer docs",
@@ -227,17 +243,17 @@
 		"filteredHint": "Nothing matches the current filters. Try clearing them"
 	},
 	"error": {
-		"updateUnavailable": "Its source has no installable new version",
-		"sourcesFailed": "GitHub sources failed to sync (cached content remains available): {{names}}",
-		"sourcesOutdated": "These sources need a newer Centfox before they can load: {{names}}",
-		"serverFailed": "Cloud marketplace failed to load; other sources remain available",
 		"loadFailed": "Failed to load abilities",
 		"downloadFailed": "Download failed: {{status}}",
 		"installSourceConflict": "The same ability identifier is installed from another source and will not be overwritten. Check the source on the details page.",
 		"membersUnavailable": "These members are unavailable and were not installed: {{names}}",
 		"partial": "Some abilities could not be loaded: {{error}}",
 		"openMarketplaceSyncFailed": "Open abilities could not be synced; the last usable snapshot was kept",
-		"shareFailed": "Could not export {{name}}: {{error}}"
+		"shareFailed": "Could not export {{name}}: {{error}}",
+		"updateUnavailable": "Its source has no installable new version",
+		"sourcesFailed": "GitHub sources failed to sync (cached content remains available): {{names}}",
+		"sourcesOutdated": "These sources need a newer Centfox before they can load: {{names}}",
+		"serverFailed": "Cloud marketplace failed to load; other sources remain available"
 	},
 	"message": {
 		"installed": "Installed {{name}}",

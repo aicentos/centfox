@@ -13,6 +13,7 @@ const container = document.createElement("div");
 afterEach(() => {
 	act(() => root?.unmount());
 	root = undefined;
+	container.textContent = "";
 });
 
 function show(props: Partial<BashTerminalRootProps>): void {
@@ -54,5 +55,12 @@ describe("BashTerminal", () => {
 	it("shows when a command without a duration started", () => {
 		show({ status: "cancelled", headerLabel: "Cancelled", startedAt: 1, startedAtLabel: "10:00:00" });
 		expect(container.textContent).toBe("Cancelled10:00:00bun test");
+	});
+
+	it("keeps ANSI-colored output rendered as styled spans instead of raw escape sequences", () => {
+		show({ result: "\u001b[31mred\u001b[0m plain" });
+		expect(container.textContent).toBe("Ran commandbun testred plain");
+		expect(container.querySelector("pre span")?.textContent).toBe("red");
+		expect(container.textContent).not.toContain("\u001b");
 	});
 });

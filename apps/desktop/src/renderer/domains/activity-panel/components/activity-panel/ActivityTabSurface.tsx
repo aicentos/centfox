@@ -56,19 +56,14 @@ export const ActivityTabSurface = memo(function ActivityTabSurface({
 	}, [actions.onFloatingTabFocus, contentHost, floatingKey]);
 
 	const Content = tab.definition.component;
-	// 标签、角标变化只该重画 tab 栏，不该带着已挂载的内容整棵重渲。
-	const content = useMemo(
-		() => (
-			<Suspense fallback={null}>
-				<Content />
-			</Suspense>
-		),
-		[Content],
-	);
-	const active = floating !== null || isSelected;
+	const active = floating !== null || (standalone ? standalone.isActive : isActiveDocked);
 	const contentPortal = createPortal(
-		<ActivityTabLayoutContextProvider value={floating ? "floating" : isStandaloneMode ? "standalone" : "docked"}>
-			<ActivityTabActivationContextProvider value={active}>{content}</ActivityTabActivationContextProvider>
+		<ActivityTabLayoutContextProvider value={floating ? "floating" : standalone ? "standalone" : "docked"}>
+			<ActivityTabActivationContextProvider value={active}>
+				<Suspense fallback={null}>
+					<Content />
+				</Suspense>
+			</ActivityTabActivationContextProvider>
 		</ActivityTabLayoutContextProvider>,
 		contentHost,
 		`activity-tab-content:${tab.id}`,

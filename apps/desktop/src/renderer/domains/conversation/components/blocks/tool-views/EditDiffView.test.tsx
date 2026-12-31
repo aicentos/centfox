@@ -26,6 +26,9 @@ describe("EditDiffView", () => {
 		expect(screen.getByText("a.ts")).toBeTruthy();
 		expect(screen.getByText("+2")).toBeTruthy();
 		expect(screen.getByText("-1")).toBeTruthy();
+		// 行底色铺满最长的一行，横向滚动时不会在行尾断开。
+		const removed = document.querySelector('[data-diff-line="removed"]');
+		expect(removed?.parentElement?.className).toContain("w-max min-w-full");
 
 		await user.click(screen.getByRole("button", { name: "editDiff.copyDiff" }));
 		expect(await navigator.clipboard.readText()).toBe(diff);

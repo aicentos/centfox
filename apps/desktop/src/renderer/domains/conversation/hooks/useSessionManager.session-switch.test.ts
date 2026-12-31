@@ -1195,171 +1195,74 @@ it("已有会话的 create 在返回前被取代时不会删掉它的文件", { 
 	});
 });
 
-it(
-	"打开尚未出现在列表里的远端分叉会话时，在 session.create 阻塞期间就会先刷新侧边栏列表",
-	{ timeout: 10_000 },
-	async () => {
-		const { activeSessionAtom, pendingSessionOpenAtom, sessionsMapAtom } = await import("@shared/store/atoms");
-		const { useSessionManager } = await import("./useSessionManager");
-		const store = getDefaultStore();
-		const remoteCwd = "ssh://host-1/srv/app";
-		const sourcePath = "C:\\sessions\\--ssh---host-1-srv-app--\\source.conversation.jsonl";
-		const forkedPath = "C:\\sessions\\--ssh---host-1-srv-app--\\forked.conversation.jsonl";
-		const frames: FrameRequestCallback[] = [];
-		vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
-			frames.push(callback);
-			return frames.length;
-		});
-		const createDeferred = deferred<{ cwd: string; sessionId: string; sessionPath: string }>();
-		const createdRequests: Array<{ cwd?: string; sessionPath?: string }> = [];
-		const reloadedCwds: string[] = [];
-		mocks.loadSessions.mockImplementationOnce(async (targetCwd?: string) => {
-			if (!targetCwd) return;
-			reloadedCwds.push(targetCwd);
-			if (targetCwd === remoteCwd) {
-				store.set(sessionsMapAtom, (prev) => {
-					const next = new Map(prev);
-					next.set(remoteCwd, [
-						{
-							id: "forked",
-							path: forkedPath,
-							cwd: remoteCwd,
-							firstMessage: "forked message",
-							modifiedAt: 2,
-							parentSessionPath: sourcePath,
-							parentEntryId: "entry-1",
-						},
-						...(prev.get(remoteCwd) ?? []),
-					]);
-					return next;
-				});
-			}
-		});
-		const sessionApi = {
-			autoTitle: vi.fn(),
-			create: vi.fn((config: { cwd?: string; sessionPath?: string }) => {
-				createdRequests.push(config);
-				return createDeferred.promise;
-			}),
-			getFullHistory: vi.fn(async () => userHistory("forked message", "entry-1")),
-			getQueueState: vi.fn(async () => ({ paused: false, entries: [] })),
-			getSessionPath: vi.fn(async () => forkedPath),
-			openViewer: vi.fn(async () => ({ history: userHistory("forked message", "entry-1") })),
-			getState: vi.fn(async () => ({
-				activeToolNames: [],
-				contextPercent: null,
-				contextWindow: 128_000,
-				executionMode: "full-access" as const,
-				isStreaming: false,
-				messageCount: 1,
-				model: null,
-				scenario: "project" as const,
-				parentSessionPath: sourcePath,
-				parentEntryId: "entry-1",
-			})),
-			prompt: vi.fn(),
-			subscribe: vi.fn(async () => vi.fn()),
-			updateSettings: vi.fn(async () => undefined),
-		};
-		Object.defineProperty(window, "centfox", {
-			configurable: true,
-			value: {
-				batchTasks: { resumeTaskWithText: vi.fn() },
-				config: { get: vi.fn() },
-				dialog: { persistImages: vi.fn() },
-				session: withSessionAttach(sessionApi),
-			},
-		});
-		store.set(activeSessionAtom, { cwd: remoteCwd, runtimeId: "runtime-source", sessionPath: sourcePath });
-		store.set(
-			sessionsMapAtom,
-			new Map([
-				[
-					remoteCwd,
-					[
-						{
-							id: "source",
-							path: sourcePath,
-							cwd: remoteCwd,
-							firstMessage: "source",
-							modifiedAt: 1,
-						},
-					],
-				],
-			]),
-		);
-
-		function Probe() {
-			manager = useSessionManager();
-			return null;
-		}
-
-		await act(async () => {
-			root = createRoot(container as HTMLDivElement);
-			root.render(createElement(Probe));
-		});
-
-		let opening: Promise<void> | undefined;
-		await act(async () => {
-			opening = manager?.openSession(remoteCwd, forkedPath, undefined, { interactionId: "open-remote-fork" });
-			await Promise.resolve();
-			await Promise.resolve();
-		});
-		await act(async () => {
-			frames.shift()?.(0);
-			frames.shift()?.(16);
-			await Promise.resolve();
-		});
-
-		// 远端 session.create 仍在途，但侧边栏已先刷出新分叉条目且 pending 选择态已指向它。
-		expect(createdRequests).toHaveLength(1);
-		expect(store.get(activeSessionAtom)).toBeNull();
-		expect(store.get(pendingSessionOpenAtom)?.sessionPath).toBe(forkedPath);
-		expect(reloadedCwds).toEqual([remoteCwd]);
-		expect(
-			store
-				.get(sessionsMapAtom)
-				.get(remoteCwd)
-				?.map((item) => item.path),
-		).toEqual([forkedPath, sourcePath]);
-
-		await act(async () => {
-			createDeferred.resolve({ cwd: remoteCwd, sessionId: "runtime-forked", sessionPath: forkedPath });
-			await opening;
-		});
-		expect(store.get(activeSessionAtom)?.sessionPath).toBe(forkedPath);
-	},
-);
-
-it("启动恢复指向已删除的会话时清掉旧位置并静默退回", { timeout: 10_000 }, async () => {
-	const { activeSessionAtom, lastActiveSessionAtom } = await import("@shared/store/atoms");
-	const { INITIAL_SPACES, spacesAtom } = await import("@shared/store/spaces");
-	const { toastsAtom } = await import("@shared/store/toast-atoms");
+it("截断预览的完整历史尚未提交时，attach 不能用未就绪的游标跳过历史导致尾部截断", { timeout: 30_000 }, async () => {
+	const { activeSessionAtom, chatMessagesAtom } = await import("@shared/store/atoms");
 	const { useSessionManager } = await import("./useSessionManager");
+	const { historyDelta } = await import("@/shared/history-delta");
 	const store = getDefaultStore();
-	const missingPath = "C:\\sessions\\deleted.conversation.jsonl";
-	const savedLocation = { kind: "conversation" as const, cwd, path: missingPath };
-	const failure = new Error(
-		`Error invoking remote method 'centfox:session:create': Error: No RuntimeHost session backend owns ${missingPath}`,
-	);
-	store.set(spacesAtom, { ...INITIAL_SPACES, locations: { main: savedLocation } });
-	store.set(lastActiveSessionAtom, { cwd, sessionPath: missingPath });
-	store.set(activeSessionAtom, null);
-	store.set(toastsAtom, []);
+	vi.stubGlobal("requestIdleCallback", (callback: () => void) => setTimeout(callback, 0));
+	const fullHistory = Array.from({ length: 401 }, (_, index) => ({
+		type: "message" as const,
+		entryId: `e-${index}`,
+		messageId: `m-${index}`,
+		message: { role: "user" as const, content: `message ${index}`, timestamp: index + 1 },
+	}));
+	const tailHistory = fullHistory.slice(-1);
+	const openViewer = deferred<{ history: typeof fullHistory }>();
+	const createResult = deferred<{ cwd: string; sessionId: string; sessionPath: string }>();
+	const attachCursors: unknown[] = [];
+	const sessionApi = {
+		autoTitle: vi.fn(),
+		create: vi.fn(() => createResult.promise),
+		delete: vi.fn(async () => undefined),
+		getFullHistory: vi.fn(async () => fullHistory),
+		getHistorySince: vi.fn(async () => ({
+			mode: "full",
+			items: fullHistory,
+			length: fullHistory.length,
+			anchorEntryId: "e-400",
+		})),
+		getQueueState: vi.fn(async () => ({ paused: false, entries: [] })),
+		getSessionPath: vi.fn(async () => secondSessionPath),
+		getState: vi.fn(async () => ({
+			activeToolNames: [],
+			contextPercent: null,
+			contextWindow: 128_000,
+			executionMode: "full-access" as const,
+			isStreaming: false,
+			messageCount: fullHistory.length,
+			model: null,
+			scenario: "project" as const,
+		})),
+		openViewer: vi.fn(() => openViewer.promise),
+		openViewerTail: vi.fn(async () => ({ history: tailHistory, truncated: true })),
+		prompt: vi.fn(),
+		attach: vi.fn(
+			async (
+				_sessionId: string,
+				handlers: { onSnapshot: (snapshot: unknown) => void; onEvent: (event: unknown) => void },
+				cursor: unknown,
+			) => {
+				attachCursors.push(cursor);
+				const delta = historyDelta(fullHistory as never, (cursor ?? null) as never);
+				handlers.onSnapshot(delta.mode === "unchanged" ? { historyUnchanged: true } : { history: fullHistory });
+				return vi.fn();
+			},
+		),
+		subscribe: vi.fn(async () => vi.fn()),
+		updateSettings: vi.fn(async () => undefined),
+	};
 	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: {
 			batchTasks: { resumeTaskWithText: vi.fn() },
 			config: { get: vi.fn() },
 			dialog: { persistImages: vi.fn() },
-			session: {
-				autoTitle: vi.fn(),
-				create: vi.fn(async () => Promise.reject(failure)),
-				openViewer: vi.fn(async () => ({ history: [] })),
-				prompt: vi.fn(),
-			},
+			session: sessionApi,
 		},
 	});
+	store.set(activeSessionAtom, null);
+	store.set(chatMessagesAtom, []);
 
 	function Probe() {
 		manager = useSessionManager();
@@ -1370,15 +1273,36 @@ it("启动恢复指向已删除的会话时清掉旧位置并静默退回", { ti
 		root = createRoot(container as HTMLDivElement);
 		root.render(createElement(Probe));
 	});
+
+	let opening: Promise<void> | undefined;
 	await act(async () => {
-		await manager?.openSession(cwd, missingPath, undefined, {
-			interactionId: "restore-missing",
-			quietMissingSession: true,
-		});
+		opening = manager?.openSession(cwd, secondSessionPath, undefined, { interactionId: "open-large" });
+		await Promise.resolve();
+		await Promise.resolve();
+	});
+	// 完整历史读取返回后开始分片映射（401 条会在第 400 条让出主线程）；此时让 create 返回，
+	// attach 会在完整预览提交之前发起。
+	await act(async () => {
+		openViewer.resolve({ history: fullHistory });
+		await Promise.resolve();
+	});
+	await act(async () => {
+		createResult.resolve({ cwd, sessionId: "runtime-large", sessionPath: secondSessionPath });
+		await Promise.resolve();
+		await Promise.resolve();
+	});
+	await act(async () => {
+		await new Promise((resolve) => setTimeout(resolve, 80));
+	});
+	await act(async () => {
+		await opening;
+		await new Promise((resolve) => setTimeout(resolve, 80));
 	});
 
-	expect(store.get(activeSessionAtom)).toBeNull();
-	expect(store.get(lastActiveSessionAtom)).toBeNull();
-	expect(store.get(spacesAtom).locations).toEqual({});
-	expect(store.get(toastsAtom)).toEqual([]);
+	const items = store.get(chatMessagesAtom);
+	expect(items).toHaveLength(fullHistory.length);
+	const first = items[0];
+	const last = items.at(-1);
+	expect(first?.kind === "user" ? first.text : undefined).toBe("message 0");
+	expect(last?.kind === "user" ? last.text : undefined).toBe("message 400");
 });

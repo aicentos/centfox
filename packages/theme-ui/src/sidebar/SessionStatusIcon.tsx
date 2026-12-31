@@ -32,7 +32,6 @@ export function SessionStatusIcon({
 		return (
 			<span
 				data-session-leading-icon="true"
-				data-animate-when-inactive=""
 				className={cn(
 					"project-running-icon centfox-live-spin h-3.5 w-3.5 shrink-0",
 					active ? "text-primary" : "text-muted-foreground",

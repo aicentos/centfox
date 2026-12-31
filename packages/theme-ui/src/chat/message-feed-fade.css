@@ -96,11 +96,6 @@
 	-webkit-mask-image: none;
 }
 
-/* 没有渐隐时，吸顶的行紧贴 44px 高的实心顶栏下沿（同样扣掉 16px 内边距，实际停在 52px）。 */
-:root:not([data-platform="mac"]) [data-header-overlay="true"] .message-feed-fade {
-	--message-feed-sticky-top: 36px;
-}
-
 /* 消息流嵌在浮动卡片里（[data-message-feed-embedded]）：头上没有顶栏要让，只留一小段渐隐，顶栏那段空白也换成刚好让过渐隐的一小段。
    `:root` 是为了压过上面非 mac 的吸顶位置。 */
 :root [data-message-feed-embedded] .message-feed-fade,

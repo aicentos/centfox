@@ -37,6 +37,10 @@ vi.mock("node:fs/promises", async (importOriginal) => ({
 	...(await importOriginal<typeof FsPromises>()),
 	readFile: async (path: string) => JSON.stringify({ type: path.includes("batch") ? "batch" : "project" }),
 }));
+vi.mock("../worktrees/worktree-state.js", () => ({
+	projectCwdForWorktreeSession: (cwd: string) =>
+		cwd.includes("/.worktrees/") ? cwd.slice(0, cwd.indexOf("/.worktrees/")) : undefined,
+}));
 
 import { listDesktopSessionSearchSources, narrowSessionSearchSources } from "./session-search-sources.js";
 
@@ -55,10 +59,9 @@ describe("desktop session search sources", () => {
 
 describe("narrowSessionSearchSources", () => {
 	const sources = [
-		{ cwd: "C:/conversation", kind: "conversation" as const },
-		{ cwd: "C:/im", kind: "claw" as const },
+		{ cwd: "C:/conversation", kind: "conversation" as const, name: "Conversation" },
+		{ cwd: "C:/im", kind: "claw" as const, name: "IM" },
 		{ cwd: "C:/project", kind: "project" as const, name: "Project" },
-		{ cwd: "C:/other", kind: "project" as const, name: "Other" },
 		{ cwd: "C:/batch", kind: "batch" as const, name: "Batch", sessions: [] },
 	];
 
@@ -66,7 +69,7 @@ describe("narrowSessionSearchSources", () => {
 		const narrowed = narrowSessionSearchSources(sources, [
 			{ path: "p1", cwd: "C:/project" },
 			{ path: "c1", cwd: "C:/conversation/chat-1" },
-			{ path: "p2", cwd: "C:/project" },
+			{ path: "p2", cwd: "C:/project/.worktrees/feature" },
 		]);
 		expect(narrowed.map(({ cwd, sessionPaths }) => [cwd, sessionPaths])).toEqual([
 			["C:/conversation", ["c1"]],

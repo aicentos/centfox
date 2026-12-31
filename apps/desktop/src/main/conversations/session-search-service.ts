@@ -30,7 +30,7 @@ export interface SessionSearchServiceDependencies {
 		path: string,
 		source: SessionSearchSource,
 	) => Promise<DesktopSessionHistoryInfo | undefined>;
-	readonly readHistory: (path: string) => Promise<{ history: HistoryEntry[] }>;
+	readonly readHistory: (path: string) => { history: HistoryEntry[] };
 	readonly readFingerprint: (path: string) => Promise<string>;
 	readonly now?: () => number;
 	readonly maxCacheCharacters?: number;
@@ -75,8 +75,10 @@ export class SessionSearchService {
 		);
 		let newest: DesktopSessionSearchResult[] = [];
 		let skipped = 0;
-		// 空查询只列逐个给出的会话（sessionPaths）；没有这类来源时无事可做。
-		if (!query && !sources.some((source) => source.sessionPaths?.length)) return { limited: false, skipped };
+		const activePaths = new Set((request.activePaths ?? []).map((path) => resolve(path)));
+		if (!query && activePaths.size === 0) return { limited: false, skipped };
+		// 空查询 + activePaths：只列出这些会话本身，不做任何文本匹配。
+		const listActiveOnly = !query;
 		const seen = new Set<string>();
 		const candidates: { session: DesktopSessionHistoryInfo; source: SessionSearchSource }[] = [];
 		const canEnterResults = (session: DesktopSessionHistoryInfo) =>
@@ -112,10 +114,15 @@ export class SessionSearchService {
 				const { sessionPaths } = source;
 				sessions =
 					source.sessions ??
-					(sessionPaths &&
-						(
-							await Promise.all(sessionPaths.map((path) => this.dependencies.describeSession(path, source)))
-						).filter((session) => session !== undefined)) ??
+					(sessionPaths
+						? (
+								await Promise.allSettled(
+									sessionPaths.map((path) => this.dependencies.describeSession(path, source)),
+								)
+							)
+								.map((result) => (result.status === "fulfilled" ? result.value : undefined))
+								.filter((session) => session !== undefined)
+						: null) ??
 					(cached && this.now() - cached.at < 1_000
 						? cached.sessions
 						: await this.dependencies.listSessions(source));
@@ -150,6 +157,10 @@ export class SessionSearchService {
 				)
 					continue;
 				const title = session.name?.trim() ?? "";
+				if (listActiveOnly) {
+					if (activePaths.has(path)) emit(session, source, { field: "title", snippet: title });
+					continue;
+				}
 				if (normalizeSearchText(title).includes(query)) {
 					emit(session, source, { field: "title", snippet: createSearchSnippet(title, query) });
 				} else candidates.push({ session, source });

@@ -1,16 +1,16 @@
 import { OrphanRemoteProjectGuard } from "@domains/project/components/orphan-remote/OrphanRemoteProjectGuard";
 import { StandaloneTabs } from "@domains/activity-panel/components/StandaloneTabs";
-import {
-	pageHeaderImmersiveAtom,
-	pageHeaderLeftSlotAtom,
-	pageHeaderRightSlotAtom,
-} from "@shared/store/atoms";
+import { pageHeaderLeftSlotAtom, pageHeaderRightSlotAtom } from "@shared/store/atoms";
+import { chatDockModeAtom } from "@shared/store/chat-dock-atoms";
+import { standaloneActivityActiveAtom } from "@shared/store/standalone-activity-atoms";
 import { decodeNewSessionCwd } from "@shared/app-shell/new-session-route";
 import { useSearch } from "@tanstack/react-router";
 import { useThemeSurface } from "@centfox-org/theme-sdk/appearance";
-import { useSetAtom } from "jotai";
-import { useEffect, useMemo } from "react";
+import { useAtomValue, useSetAtom } from "jotai";
+import { type ReactNode, useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { SessionHeaderCrumb } from "./SessionHeaderCrumb";
+import { ChatDock } from "./chat-view/ChatDock";
 import { NewSessionHeaderActions } from "./new-session/NewSessionHeaderActions";
 import { NewSessionPageView } from "./new-session/NewSessionPageView";
 import { useNewSessionPageModel } from "./new-session/useNewSessionPageModel";
@@ -31,10 +31,27 @@ export function NewSessionPage(): JSX.Element {
 function NewSessionPageContent(): JSX.Element {
 	const surface = useThemeSurface("chat.newSessionPage");
 	const { t } = useTranslation("project");
-	const { contextLabel, standaloneMode, ...model } = useNewSessionPageModel();
+	const { t: tChat } = useTranslation("chat");
+	const model = useNewSessionPageModel();
 	const setHeaderLeftSlot = useSetAtom(pageHeaderLeftSlotAtom);
 	const setHeaderRightSlot = useSetAtom(pageHeaderRightSlotAtom);
-	const setHeaderImmersive = useSetAtom(pageHeaderImmersiveAtom);
+	const covered = useAtomValue(standaloneActivityActiveAtom) !== null;
+	const docked = useAtomValue(chatDockModeAtom) !== null;
+	const wrapInputBar = useCallback(
+		(inputBar: ReactNode) => (
+			<ChatDock
+				composer={inputBar}
+				feed={
+					docked ? (
+						<div className="px-4 py-6 text-center text-xs text-muted-foreground">
+							{tChat("chatDock.newSessionHint")}
+						</div>
+					) : null
+				}
+			/>
+		),
+		[docked, tChat],
+	);
 
 	const headerActions = useMemo(
 		() => (
@@ -79,11 +96,13 @@ function NewSessionPageContent(): JSX.Element {
 		return () => setHeaderLeftSlot(null);
 	}, [crumbCwd, tabTitle, setHeaderLeftSlot, t]);
 
-	// 沉浸式顶栏：背景从窗口第一像素铺到边缘，与会话页一致。
-	useEffect(() => {
-		setHeaderImmersive(true);
-		return () => setHeaderImmersive(false);
-	}, [setHeaderImmersive]);
-
-	return <NewSessionPageView {...model} className={surface?.rootClassName} />;
+	return (
+		<NewSessionPageView
+			{...model}
+			covered={covered}
+			docked={docked}
+			wrapInputBar={wrapInputBar}
+			className={surface?.rootClassName}
+		/>
+	);
 }

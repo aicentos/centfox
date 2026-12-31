@@ -50,7 +50,7 @@ export function isConversationCwd(cwd: string): boolean {
 
 export function resolveSessionListCwd(cwd: string): string {
 	if (isConversationCwd(cwd)) return DEFAULT_CONVERSATION_CWD;
-	// ADR-0172：worktree 里运行的会话归它的项目。
+	// worktree 里运行的会话归它的项目。
 	const worktreeProject = projectCwdForWorktreeSession(cwd);
 	if (worktreeProject) return worktreeProject;
 	const absoluteCwd = resolve(cwd);

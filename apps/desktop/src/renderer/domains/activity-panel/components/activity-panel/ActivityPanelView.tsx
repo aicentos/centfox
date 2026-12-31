@@ -1,8 +1,9 @@
 import { TabBar } from "@shared/components/ui/tab-bar";
+import { ACTIVITY_PANEL_MIN_CHAT_AREA } from "@shared/store/atoms";
 import type { ActivityTabKey } from "@shared/lib/project-profile";
-import { ActivityStandaloneButton } from "@centfox-org/theme-ui/activity";
 import { ActivityPanel as ActivityPanelPrimitive } from "@centfox-org/theme-ui/activity/ActivityPanel";
-import { type ComponentType, useLayoutEffect, useRef, useState } from "react";
+import { ActivityStandaloneButton } from "@centfox-org/theme-ui/activity";
+import { type ComponentType, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDockedContentReady } from "../../hooks/useDockedContentReady";
 import { useDockedOutlet } from "../../hooks/useDockedOutlet";
@@ -28,8 +29,9 @@ export function ActivityPanelView({
 	// A closed docked panel must not keep its measurement-heavy visual tree alive.
 	// Floating tabs are independent windows and remain mounted below.
 	const renderDockedPanel = model.isOpen;
-	const [tabMenu, setTabMenu] = useState<{ key: ActivityTabKey; x: number; y: number } | null>(null);
-	// Let the dock's entrance finish before mounting expensive content such as lazy plugin tabs.
+	// 面板滑出是主线程上的 width 过渡，tab 内容的首次挂载（插件面板还要先取回并求值
+	// 懒加载 chunk）若与之同帧，长任务一来动画就卡在半路。壳与标签栏照常随开随挂，
+	// 内容等过渡结束再挂；浮出的标签不受影响。
 	const surfaceRef = useRef<HTMLDivElement>(null);
 	const dockedContentReady = useDockedContentReady(
 		// 独立模式切回分栏时内容已经在场，直接搬回来；等滑出过渡会先卸载，丢掉里面的状态。
@@ -82,26 +84,7 @@ export function ActivityPanelView({
 			onClick={() => actions.onEnterStandalone(model.activeTab)}
 		/>
 	) : null;
-	const stageRef = useRef<HTMLDivElement>(null);
-	/** 拖着进入独立模式时面板左缘的位置：内容从这里接着铺开，手上的动作不断。 */
-	const pulledFromRef = useRef<number | null>(null);
-	const enterByPull = () => {
-		pulledFromRef.current = surfaceRef.current?.getBoundingClientRect().left ?? null;
-		actions.onResizeCancel();
-		actions.onEnterStandalone(model.activeTab);
-	};
-	useLayoutEffect(() => {
-		const from = pulledFromRef.current;
-		pulledFromRef.current = null;
-		const stage = stageRef.current;
-		if (!standalone.enabled || from === null || !stage) return;
-		if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-		const inset = Math.max(0, from - stage.getBoundingClientRect().left);
-		stage.animate?.([{ clipPath: `inset(0 0 0 ${inset}px)` }, { clipPath: "inset(0)" }], {
-			duration: 280,
-			easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-		});
-	}, [standalone.enabled]);
+	const [dockedOutlet, registerDockedOutlet] = useDockedOutlet();
 
 	const panelBody = renderDockedPanel ? (
 		<>
@@ -140,13 +123,14 @@ export function ActivityPanelView({
 				<ActivityPanelPrimitive.Desktop
 					present={!model.narrowSheet}
 					data-activity-panel-dock={model.isOpen ? "open" : "closed"}
+					style={{
+						// JS 宽度只是意图，布局上再兜一层：即使窗口刚被分屏、宽度同步晚了一帧，
+						// 面板也不能把对话区压到最小阅读宽度以下。
+						maxWidth: `max(${model.minWidth}px, calc(100% - ${ACTIVITY_PANEL_MIN_CHAT_AREA}px))`,
+					}}
 				>
-					<ActivityPanelPrimitive.Surface ref={surfaceRef}>
-						{panelBody}
-						<ActivityPanelPrimitive.ResizeHandle
-							pullHint={canEnterStandalone ? t("standalone.pullHint") : undefined}
-						/>
-					</ActivityPanelPrimitive.Surface>
+					<ActivityPanelPrimitive.Surface ref={surfaceRef}>{panelBody}</ActivityPanelPrimitive.Surface>
+					<ActivityPanelPrimitive.ResizeHandle />
 				</ActivityPanelPrimitive.Desktop>
 				<ActivityPanelPrimitive.Sheet present={model.bottomSheet}>
 					{panelBody}

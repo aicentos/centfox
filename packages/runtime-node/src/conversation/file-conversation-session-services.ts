@@ -441,18 +441,19 @@ export class FileConversationRuntimeSessionCatalog implements RuntimeSessionCata
 		return Array.from(sessions.values()).sort((left, right) => right.modifiedAt - left.modifiedAt);
 	}
 
+	/**
+	 * 按路径只读一个会话的列表摘要，不扫描所在目录。
+	 *
+	 * 「最近打开 / 进行中」这类只关心几个已知路径的查询若走 listSessions，会把整个目录里每个
+	 * 会话文件都完整解析一遍；这里复用与列表相同的摘要实现与缓存，读不出来或不是会话文件时返回 undefined。
+	 */
 	async describeSession(sessionPath: string, fallbackCwd: string): Promise<SessionHistoryInfo | undefined> {
-		if (!sessionPath.endsWith(CONVERSATION_FILE_SUFFIX)) return undefined;
+		const path = resolve(sessionPath);
+		if (!path.endsWith(CONVERSATION_FILE_SUFFIX)) return undefined;
 		try {
-			return await readListedSessionHistoryInfo(sessionPath, fallbackCwd, this.sessionInfoIndex);
-		} catch (error) {
-			// 文件真的没了才是删除了。其它失败（比如另一写入者正在替换/追写，这一趟读不出完整文件）
-			// 只是暂时读不到：返回上一次的结果，否则会话会从侧栏凭空消失。
-			if (nodeErrorCode(error) === "ENOENT") return undefined;
-			const cached = sessionInfoCache.get(sessionInfoCacheKey(resolve(sessionPath), fallbackCwd))?.info;
-			if (cached) return cached;
-			// 冷启动时还没有缓存：退到“只读文件头”的降级结果，而不是把会话藏起来。
-			return readDegradedSessionHistoryInfo(sessionPath, fallbackCwd);
+			return await readListedSessionHistoryInfo(path, fallbackCwd, this.sessionInfoIndex);
+		} catch {
+			return undefined;
 		}
 	}
 
@@ -651,11 +652,14 @@ const HISTORY_WORKER_TIMEOUT_MS = 15_000;
  * 用户对首屏的期待是快，所以门槛放在 8 MB——到这一档，主线程被占住半秒以上
  * 已经会把别的窗口一起拖慢，值得用延迟换响应。
  */
-const HISTORY_WORKER_MIN_BYTES = 8_000_000;
-let historyWorker: Worker | undefined;
-let historyWorkerFailed = false;
-let historyRequestId = 0;
-const historyPending = new Map<number, (response: HistoryParseResponse | null) => void>();
+const HISTORY_WORKER_MIN_BYTES = 2_000_000;
+/**
+ * 列表摘要（侧栏 / 展开项目 / 切换工作空间）的门槛。
+ *
+ * 与整份历史不同，摘要回传只有几个字段，几乎没有搬运成本；而列表每次都要读一个项目的
+ * 全部会话，任何一份稍大的文件在调用线程解析都会把主线程按住。门槛因此低得多。
+ */
+const SESSION_INFO_WORKER_MIN_BYTES = 512_000;
 
 function historyWorkerPath(): string {
 	// 与编译产物同目录：dist/conversation/history-parse-worker.js 由 tsc 直接产出。

@@ -564,6 +564,23 @@
 		"retrying": "Retrying",
 		"failed": "Last reply failed"
 	},
+	"chatDock": {
+		"title": "Chat",
+		"newSessionHint": "Send your first message to start the conversation.",
+		"replying": "Replying",
+		"expand": "Show conversation",
+		"collapse": "Hide conversation",
+		"minimize": "Minimize",
+		"restore": "Show input",
+		"waiting": "Waiting for you",
+		"question": "Has a question for you",
+		"planReview": "Plan ready for review",
+		"mcpRequest": "Needs some details from you",
+		"permission": "Needs your permission",
+		"compacting": "Compacting context",
+		"retrying": "Retrying",
+		"failed": "Last reply failed"
+	},
 	"chatView": {
 		"headerActions": {
 			"customize": "Customize header",
@@ -683,7 +700,6 @@
 			"replaceRange": "Replace range",
 			"unknownTarget": "No target position"
 		},
-		"copyDiff": "Copy diff",
 		"newTextEmpty": "Empty replacement text",
 		"oldTextEmpty": "Empty match text",
 		"copyDiff": "Copy diff"

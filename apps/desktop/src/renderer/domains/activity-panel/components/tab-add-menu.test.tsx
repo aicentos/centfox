@@ -8,7 +8,7 @@ import { StandaloneTabsView } from "@centfox-org/theme-ui/activity";
 afterEach(cleanup);
 
 describe("标签卡菜单", () => {
-	it("分屏：添加插件标签后收起，恢复隐藏标签时保持打开", async () => {
+	it("分屏：添加面板标签后收起，恢复隐藏标签时保持打开", async () => {
 		const user = userEvent.setup();
 		const picked: string[] = [];
 		render(
@@ -17,8 +17,8 @@ describe("标签卡菜单", () => {
 				onRestore={(key) => picked.push(`restore:${key}`)}
 				overflowTabs={[]}
 				onSelectOverflow={() => {}}
-				availablePluginTabs={[{ key: "git", label: "Git", subtitle: "版本管理" }]}
-				onAttachPlugin={(key) => picked.push(`attach:${key}`)}
+				availableTabs={[{ key: "git", label: "Git", subtitle: "版本管理" }]}
+				onAttachTab={(key) => picked.push(`attach:${key}`)}
 				labels={{ menu: "菜单", moreTabs: "更多", hiddenPanels: "已隐藏", availablePlugins: "可添加" }}
 			/>,
 		);

@@ -59,6 +59,7 @@ const _HEADER_ACTION_SURFACES = new Set<PluginHeaderActionSurface>(["conversatio
 import { explicitTabVisibility, withPluginTabVisibility } from "./attached-tabs";
 import { assertActivityTabSessionId, classifyActivityTabRequest } from "./plugin-activity-tab-focus";
 import type { PluginAgentApiRegistration } from "./plugin-agent-context";
+import { resolveConversationDock } from "./plugin-conversation-dock";
 import { activateInputActionIds } from "./plugin-input-action-state";
 import type {
 	PluginLocalContributions,

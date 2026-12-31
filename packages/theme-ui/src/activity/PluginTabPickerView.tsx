@@ -5,8 +5,8 @@ import {
 	DropdownMenuLabel,
 	DropdownMenuTrigger,
 } from "@centfox-org/ui/dropdown-menu";
-import type { JSX, ReactNode } from "react";
 import { cn } from "@centfox-org/ui/utils";
+import type { JSX, ReactNode } from "react";
 
 export const DEFAULT_PLUGIN_TAB_ICON = "icon-[solar--widget-5-linear]";
 
@@ -26,7 +26,7 @@ function TabIcon({ icon, className }: { icon: ReactNode; className?: string }): 
 	);
 }
 
-/** "+"下拉中可恢复显示的已隐藏内置/动态 tab。 */
+/** "+"下拉里的一个条目：已隐藏的内置/动态 tab、宽度收纳的页签、可添加的面板。 */
 export interface HiddenTabEntryView {
 	readonly key: string;
 	readonly label: string;
@@ -34,6 +34,9 @@ export interface HiddenTabEntryView {
 	/** 可选副标题（如插件显示名）。 */
 	readonly subtitle?: string;
 }
+
+/** 本地沿用的旧名字，等同 `HiddenTabEntryView`。 */
+export type TabPickerEntryView = HiddenTabEntryView;
 
 /** 标签卡菜单里的一项；分屏的下拉和独立模式的「+」共用。`stacked` 时副标题在标题下方，否则贴右。 */
 export function TabMenuItem({
@@ -93,10 +96,10 @@ export interface PluginTabPickerViewProps {
 	readonly overflowTabs: readonly HiddenTabEntryView[];
 	/** 激活某个被收纳的页签 */
 	readonly onSelectOverflow: (key: string) => void;
-	/** 已注册但未 attach 的插件 tab（可添加池） */
-	readonly availablePluginTabs?: readonly HiddenTabEntryView[];
-	/** 从可添加池 attach 并激活 */
-	readonly onAttachPlugin?: (key: string) => void;
+	/** 已注册但未 attach 的插件 tab，以及内置的未添加面板（可添加池） */
+	readonly availableTabs?: readonly HiddenTabEntryView[];
+	/** 从可添加池挂上栏并激活 */
+	readonly onAttachTab?: (key: string) => void;
 	readonly labels: PluginTabPickerViewLabels;
 }
 
@@ -140,12 +143,13 @@ export function PluginTabPickerView({
 					/>
 				</button>
 			</DropdownMenuTrigger>
+			{/* 面板多了以后列表会超出视口；DropdownMenuContent 自带可用高度上限与纵向滚动。 */}
 			<DropdownMenuContent align="end" className="w-60">
-				{availablePluginTabs.length > 0 && onAttachPlugin && (
+				{availableTabs.length > 0 && onAttachTab && (
 					<>
 						<DropdownMenuLabel>{labels.availablePlugins}</DropdownMenuLabel>
-						{availablePluginTabs.map((tab) => (
-							<TabMenuItem key={tab.key} entry={tab} stacked addable onSelect={onAttachPlugin} />
+						{availableTabs.map((tab) => (
+							<TabMenuItem key={tab.key} entry={tab} stacked addable onSelect={onAttachTab} />
 						))}
 					</>
 				)}

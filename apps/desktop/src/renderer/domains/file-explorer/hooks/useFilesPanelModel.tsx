@@ -91,6 +91,7 @@ export function useFilesPanelModel(cwd?: string | null): FilesPanelViewProps {
 	const setGlobalPreview = useSetAtom(filePreviewAtom);
 	const narrow = useNarrowScreen();
 	const previewCtx = useAtomValue(inlineFilePreviewContextReadonlyAtom);
+	// 共享原子已包含独立模式下文件标签卡占满主内容区的判断。
 	const previewAvailable = useAtomValue(activityPanelPreviewAvailableAtom);
 	const [deleteTargets, setDeleteTargets] = useState<FsEntry[] | null>(null);
 	const [errorToast, setErrorToast] = useState<string | null>(null);

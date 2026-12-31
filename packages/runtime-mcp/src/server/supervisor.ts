@@ -397,16 +397,16 @@ export class McpServerSupervisor {
 	}
 
 	/** 把 idle 的 server 真正起来；并发调用合并成一次启动。 */
-	private ensureStarted(server: ManagedMcpServer): Promise<void> {
-		// lease 可能已经把 idle 推到 starting 并留下了在途启动：后来者必须等
-		// 同一个 promise，否则 lazy connect 会看到 client 仍是代理自己，
-		// 直接抛 is not connected，而不是等握手完成。
+	private ensureStarted(server: ManagedMcpServer): Promise<McpClientHandle | undefined> {
+		// 启动中的 server（status === "starting"）必须等同一个 promise；
+		// 直接返回尚未 attach 的 attachedClient() 会让并发调用误判为未连接。
 		if (server.startPromise) return server.startPromise;
-		if (server.status !== "idle" || !server.lazyClient) return Promise.resolve();
-		server.startPromise = this.startLazily(server).finally(() => {
-			server.startPromise = undefined;
+		if (server.status !== "idle" || !server.lazyClient) return Promise.resolve(server.lazyClient?.attachedClient());
+		const tracked = this.startLazily(server).finally(() => {
+			if (server.startPromise === tracked) server.startPromise = undefined;
 		});
-		return server.startPromise;
+		server.startPromise = tracked;
+		return tracked;
 	}
 
 	/**

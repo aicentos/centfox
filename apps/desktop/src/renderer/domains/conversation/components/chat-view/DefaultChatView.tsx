@@ -13,6 +13,9 @@ import type { WorkSurfaceScope } from "@shared/workspace/work-surface";
 import type { ConversationParticipantViewModel } from "@shared/conversation";
 import type { ActivityTabId } from "@domains/activity-panel/registry/types";
 import type { ConversationScenario } from "@centfox-org/plugin-sdk";
+import { chatMessagesAtom } from "@shared/store/atoms";
+import { chatDockModeAtom } from "@shared/store/chat-dock-atoms";
+import { standaloneActivityActiveAtom } from "@shared/store/standalone-activity-atoms";
 import { useAtomValue } from "jotai";
 import { memo, type ReactNode } from "react";
 import { ChatExportHost } from "../ChatExportHost";
@@ -168,7 +171,7 @@ export function DefaultChatView({
 						 */}
 						<div
 							aria-hidden
-							data-chat-column-scrim=""
+							data-feed-fade
 							hidden={covered}
 							className="pointer-events-none absolute inset-0 -z-10 bg-background/60"
 							style={{

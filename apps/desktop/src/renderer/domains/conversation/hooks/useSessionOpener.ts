@@ -18,6 +18,7 @@ import {
 	activeToolNamesAtom,
 	adoptExistingSessionInputDraft,
 	batchProjectsAtom,
+	type ChatConversationItem,
 	chatMessagesAtom,
 	claimExistingSessionInputDraft,
 	claimNewSessionInputDraft,
@@ -158,8 +159,14 @@ export function useSessionOpener(): SessionOpenerController {
 	const defaultConversationCwdRef = useRef(defaultConversationCwd);
 	defaultConversationCwdRef.current = defaultConversationCwd;
 	const activeSessionRef = useRef<{ cwd: string; sessionPath: string; runtimeId: string } | null>(null);
-	const { bumpSuggestionToken, createSessionEventHandler, resetEventBuffers, holdFeedWrites, releaseFeedWrites } =
-		useSessionEventController({ activeSessionRef });
+	const {
+		bumpSuggestionToken,
+		createSessionEventHandler,
+		resetEventBuffers,
+		holdFeedWrites,
+		releaseFeedWrites,
+		seedHistoryCursor,
+	} = useSessionEventController({ activeSessionRef });
 	const openSessionRef = useRef<
 		| ((
 				cwd: string,
@@ -308,7 +315,11 @@ export function useSessionOpener(): SessionOpenerController {
 			// rows from the items it starts with, and history inserted above shown rows later
 			// cannot be placed without visible corrections while scrolling up.
 			let previewPresentation: Promise<void> | undefined;
+			// 只有完整历史的预览已经提交到 feed 之后，游标才能授权 attach 省略整份历史：
+			// 截断的尾部片段先出首屏时，游标若提前就绪，attach 会被告知「历史未变」，
+			// 渲染端却只有尾部片段，最终整段早期历史被当成已显示而永远缺失。
 			let previewHistoryCursor: HistoryCursor | null = null;
+			let previewCommittedItems: ChatConversationItem[] | null = null;
 			let resolvePreviewFirstScreen: (() => void) | undefined;
 			const previewFirstScreen = new Promise<void>((resolve) => {
 				resolvePreviewFirstScreen = resolve;
@@ -349,7 +360,6 @@ export function useSessionOpener(): SessionOpenerController {
 					},
 					onFull: async (history) => {
 						markSessionSwitch("session-preview-history-loaded");
-						previewHistoryCursor = historyCursorOf(history);
 						const items = await fullHistoryToChatAsync(history);
 						if (myOpenToken !== getOpenSessionToken()) return;
 						dispatchConversationFeed({
@@ -357,6 +367,9 @@ export function useSessionOpener(): SessionOpenerController {
 							items,
 							revision: fullRevision,
 						});
+						// 与完整历史同一次提交一起生效：此后 attach 才能用游标跳过重复回传。
+						previewCommittedItems = items;
+						previewHistoryCursor = historyCursorOf(history);
 						markSessionSwitch("session-preview-history-committed");
 						const paintBarrierResult = await waitForCommittedPaint();
 						if (myOpenToken === getOpenSessionToken()) {
@@ -681,34 +694,51 @@ export function useSessionOpener(): SessionOpenerController {
 				const attach = async (): Promise<void> => {
 					const store = getDefaultStore();
 					const shown = store.get(conversationFeedAtom).items;
-					try {
-						let items: ReturnType<typeof fullHistoryToChat> | typeof shown;
-						if (snapshot.historyUnchanged) {
-							// 主进程确认历史与预览游标一致：整份历史没有再过一次 IPC，直接沿用当前画面。
-							items = shown;
-						} else {
-							// 没有可沿用的预览时分片映射，避免上万条记录把渲染主线程按住。
-							items = await fullHistoryToChatAsync(snapshot.history ?? []);
+					let items: ReturnType<typeof fullHistoryToChat> | typeof shown;
+					let historyCursor: HistoryCursor | null = null;
+					if (snapshot.historyUnchanged && previewHistoryCursor && previewCommittedItems) {
+						// 主进程确认历史与预览游标一致：整份历史没有再过一次 IPC，直接沿用已提交的完整预览。
+						// 不能用当前 feed：它可能混有本地乐观消息，或在完整预览提交前只有尾部片段。
+						items = previewCommittedItems;
+						historyCursor = previewHistoryCursor;
+					} else if (snapshot.historyUnchanged) {
+						// 防御：游标未与已提交的完整预览配套时，绝不把当前画面当完整历史，重新取规范历史。
+						const history = await window.centfox.session.getFullHistory(sessionId);
+						if (myOpenToken !== getOpenSessionToken()) {
+							releaseFeedWrites(sessionId);
+							return;
 						}
-						if (myOpenToken !== getOpenSessionToken()) return;
-						markSessionSwitch("session-history-mapped");
-						startTransition(() => {
-							dispatchConversationFeed(
-								{
-									type: "feed.attached",
-									runtimeId: sessionId,
-									items,
-									revision,
-									...(snapshot.runningTurnId ? { runningTurnId: snapshot.runningTurnId } : {}),
-								},
-								store,
-							);
-						});
-						// The feed keeps its items when the canonical history equals the preview.
-						markSessionSwitch(
-							store.get(conversationFeedAtom).items === shown
-								? "session-history-commit-skipped-equivalent"
-								: "session-history-committed",
+						items = await fullHistoryToChatAsync(history);
+						historyCursor = historyCursorOf(history);
+					} else {
+						const history = snapshot.history ?? [];
+						historyCursor = historyCursorOf(history);
+						// 预览已把同一份完整历史映射过时（会话文件没变），直接复用它，
+						// 不再在渲染主线程上把上万条记录映射第二遍。
+						const reusable =
+							!snapshot.runningTurnId && sessionPath
+								? takeReusablePreviewMapping(sessionPath, history)
+								: undefined;
+						// 没有可复用的预览映射时分片映射，避免上万条记录把渲染主线程按住。
+						items = reusable ?? (await fullHistoryToChatAsync(history));
+					}
+					if (myOpenToken !== getOpenSessionToken()) {
+						releaseFeedWrites(sessionId);
+						return;
+					}
+					// 让本轮结束后的历史同步直接走增量，而不是再整份重传一次。
+					if (historyCursor) seedHistoryCursor(sessionId, historyCursor);
+					markSessionSwitch("session-history-mapped");
+					startTransition(() => {
+						dispatchConversationFeed(
+							{
+								type: "feed.attached",
+								runtimeId: sessionId,
+								items,
+								revision,
+								...(snapshot.runningTurnId ? { runningTurnId: snapshot.runningTurnId } : {}),
+							},
+							store,
 						);
 					} finally {
 						// 历史映射失败也不能让后续实时事件永远停留在暂扣队列里。
@@ -968,6 +998,7 @@ export function useSessionOpener(): SessionOpenerController {
 			resetEventBuffers,
 			holdFeedWrites,
 			releaseFeedWrites,
+			seedHistoryCursor,
 		],
 	);
 

@@ -98,6 +98,7 @@ export { KnowledgeHistoryPanelView } from "./KnowledgeHistoryPanelView";
 export type { MarkdownPreviewViewProps } from "./MarkdownPreviewView";
 export { MarkdownPreviewView } from "./MarkdownPreviewView";
 export type {
+	HiddenTabEntryView,
 	PluginTabPickerViewLabels,
 	PluginTabPickerViewProps,
 	TabPickerEntryView,
@@ -105,6 +106,7 @@ export type {
 export {
 	DEFAULT_PLUGIN_TAB_ICON,
 	PluginTabPickerView,
+	TabMenuItem,
 } from "./PluginTabPickerView";
 export type { PortsSplitViewLabels, PortsSplitViewProps } from "./PortsSplitView";
 export { PortsSplitView } from "./PortsSplitView";

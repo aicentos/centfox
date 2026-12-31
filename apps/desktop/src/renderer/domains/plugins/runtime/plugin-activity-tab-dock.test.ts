@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-
 import type { PluginActivityTabContribution, PluginPermission } from "@centfox-org/plugin-sdk";
 import type { InstalledPlugin } from "@preload/api";
 import { expect, it, vi } from "vitest";
@@ -40,6 +39,7 @@ it("only floats the conversation over tabs that asked for it, the way they asked
 it.each([
 	["width", { width: 100 }],
 	["height", { height: 2 }],
+	["inset", { inset: "x" as never }],
 	["inset.right", { inset: { right: -1 } }],
 	["align", { align: "top" as never }],
 	["bubble.foreground", { bubble: { background: "red" } as never }],

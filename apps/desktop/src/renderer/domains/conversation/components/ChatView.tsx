@@ -231,6 +231,7 @@ export function ChatView(props: ChatViewProps): JSX.Element {
 						workspace={workspace}
 						pendingLabel={model.pendingLabel}
 						sessionId={model.sessionId}
+						participants={participants}
 						onSend={props.onSend}
 						onAbort={onAbort}
 					/>

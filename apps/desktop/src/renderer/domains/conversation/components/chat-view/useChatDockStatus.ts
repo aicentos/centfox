@@ -1,4 +1,3 @@
-import { toolPhaseText } from "@shared/conversation/tool-phase";
 import {
 	activeSessionPathAtom,
 	activeSessionRuntimeIdAtom,
@@ -65,7 +64,7 @@ export function useChatDockStatus(): ChatDockStatus {
 	if (activity?.type !== "tool") return running(t("messageList.progressGroup.thinking"));
 	const { args, currentPhase } = activity.block;
 	return running(
-		compactWorkActivityText(toolPhaseText(currentPhase ?? "", t)) ||
+		compactWorkActivityText(currentPhase ?? "") ||
 			(typeof args.description === "string" && compactWorkActivityText(args.description)) ||
 			toolLabel(activity.block, true).name,
 	);

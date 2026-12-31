@@ -93,8 +93,18 @@ function ChatDockCapsule({ className, style,
 	const minimized = mode === "minimized";
 	const shown = mode !== "expanded";
 	return (
-		<div inert={!shown} className={cn("relative z-10 h-0 shrink-0", className)} style={style}>
-			<div className={cn("absolute inset-x-0 flex justify-center gap-1.5 px-4", minimized ? "bottom-3" : "bottom-1.5")}>
+		<div
+			inert={!shown}
+			className={cn("relative z-10 h-0 shrink-0", shown && "pointer-events-auto", className)}
+			style={style}
+		>
+			<div
+				className={cn(
+					"absolute inset-x-0 flex justify-center gap-1.5 px-4",
+					shown && "pointer-events-auto",
+					minimized ? "bottom-3" : "bottom-1.5",
+				)}
+			>
 				<GlassButton
 					data-message-feed-floating=""
 					className={cn("max-w-80 shrink", shown && "pointer-events-auto")}
@@ -140,7 +150,7 @@ function sheetStyle({ width = 800, height = 0.8, background, bubble }: PluginCon
  * 会话列里的消息流与输入框。会话在前台时照常铺满；独立模式切到要了对话的标签时，同一份输入框浮在标签内容底部，
  * 展开后与消息流合成一整块面板。两者始终挂在原处、只换样式，草稿、附件、滚动位置和流式输出都不中断。
  */
-export function ChatDock({ feed, composer }: { readonly feed: ReactNode; readonly composer: ReactNode }): JSX.Element {
+export function ChatDock({ feed, composer }: { readonly feed?: ReactNode; readonly composer: ReactNode }): JSX.Element {
 	const [mode, setMode] = useAtom(chatDockModeAtom);
 	const options = useAtomValue(chatDockOptionsAtom) ?? {};
 	const docked = mode !== null;

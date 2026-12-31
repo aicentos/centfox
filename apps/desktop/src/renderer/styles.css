@@ -638,6 +638,34 @@ textarea:disabled,
 	content: "";
 	position: absolute;
 	inset: 0 calc(-1px - var(--window-corner-radius)) 0 0;
+	background-color: inherit;
+	pointer-events: none;
+	mask:
+		linear-gradient(#000, #000) left / calc(100% - var(--window-corner-radius) + 1px) 100% no-repeat,
+		radial-gradient(circle at 100% 100%, var(--corner-cutout)) right 0 top -1px / var(--window-corner-radius)
+			calc(var(--window-corner-radius) + 1px) no-repeat,
+		radial-gradient(circle at 100% 0, var(--corner-cutout)) right 0 bottom -1px / var(--window-corner-radius)
+			calc(var(--window-corner-radius) + 1px) no-repeat;
+}
+
+.app-frame[data-standalone="true"] .sidebar-dock:not([inert]) .sidebar-surface::after {
+	content: "";
+	position: absolute;
+	inset-block: 0;
+	/* 骑在交界上，各占半像素：缩放取整后线与内容之间不会空出一列。 */
+	left: calc(100% + 0.5px);
+	width: var(--window-corner-radius);
+	border-left: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+	border-radius: var(--window-corner-radius) 0 0 var(--window-corner-radius);
+	pointer-events: none;
+}
+
+/* 页头右上角：活动面板开关与窗口控制器同一组，与左边的操作栏都是幽灵态，连成一排分不出组。
+   在两组之间的 8px 空隙正中画一条与按钮组分隔线同款的竖线；用伪元素，不改变布局。 */
+:root:not([data-platform="mac"]) [data-header-action-pinned][data-header-action-divided]::before {
+	content: "";
+	position: absolute;
+	inset: 0 calc(-1px - var(--window-corner-radius)) 0 0;
 	pointer-events: none;
 	mask:
 		linear-gradient(#000, #000) left / calc(100% - var(--window-corner-radius) + 1px) 100% no-repeat,
@@ -1763,7 +1791,6 @@ a {
 	content: "";
 }
 
-/* `[data-chat-dock-bubble]`：独立模式里浮在标签卡上的对话，气泡颜色由那张卡的插件指定，变量写在同一个元素上。 */
 :is(:root[data-user-bubble-color]:not([data-user-bubble-color="default"]), [data-chat-dock-bubble]) [data-message-visual="outgoingbubble"] {
 	background-color: var(--user-bubble-bg);
 	color: var(--user-bubble-fg);

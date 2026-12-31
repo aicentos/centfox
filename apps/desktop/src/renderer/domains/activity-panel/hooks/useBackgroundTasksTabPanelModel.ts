@@ -294,12 +294,16 @@ export function useBackgroundTasksTabPanelModel({
 	const [besideTarget, setBesideTarget] = useState<SelectedWorkTarget | null>(null);
 	const [bashOutputCache, setBashOutputCache] = useState<BashOutputCache | null>(null);
 
-	let selectedItem = findTarget(items, beside ? besideTarget : stageTarget);
-	if (beside && !selectedItem) {
-		// Pinned once chosen: a task that starts or finishes later must not replace the output being read.
-		selectedItem = items.find(isBackgroundWorkActive) ?? items[0] ?? null;
-		if (selectedItem) setBesideTarget(toTarget(selectedItem));
-	}
+	// Pinned once chosen: a task that starts or finishes later must not replace the output being read.
+	const selectedItem = beside
+		? (findTarget(items, besideTarget) ?? items.find(isBackgroundWorkActive) ?? items[0] ?? null)
+		: findTarget(items, stageTarget);
+
+	useEffect(() => {
+		if (!beside || findTarget(items, besideTarget)) return;
+		const fallback = items.find(isBackgroundWorkActive) ?? items[0] ?? null;
+		if (fallback) setBesideTarget(toTarget(fallback));
+	}, [beside, besideTarget, items]);
 
 	const selectedBashItem =
 		selectedItem && selectedItem.kind !== "subagent" && selectedItem.kind !== "mcp" ? selectedItem : null;

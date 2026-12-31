@@ -122,7 +122,9 @@ export function BashTerminalResult(): JSX.Element | null {
 	if (status === "pending" || !result) return null;
 	return (
 		<div className={`max-h-[300px] overflow-auto ${TOOL_PANEL_DIVIDER} px-4 py-3 font-mono text-[12px] leading-[1.6]`}>
-			<pre className="m-0 min-w-0 whitespace-pre-wrap break-words text-muted-foreground">{result}</pre>
+			<pre className="m-0 min-w-0 whitespace-pre-wrap break-words text-muted-foreground">
+				<AnsiText text={result} />
+			</pre>
 		</div>
 	);
 }
@@ -172,7 +174,9 @@ export function BashTerminalBackgroundTaskTail({
 					ref={tailRef}
 					className={`max-h-[180px] overflow-auto ${TOOL_PANEL_DIVIDER} px-4 py-3 font-mono text-[12px] leading-[1.6]`}
 				>
-					<pre className="m-0 min-w-0 whitespace-pre-wrap break-words text-muted-foreground">{tail}</pre>
+					<pre className="m-0 min-w-0 whitespace-pre-wrap break-words text-muted-foreground">
+						<AnsiText text={tail} />
+					</pre>
 				</div>
 			) : null}
 			<div className={`flex items-center gap-1.5 ${TOOL_PANEL_DIVIDER} px-4 py-2 text-[11px] text-muted-foreground/70`}>

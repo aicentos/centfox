@@ -142,14 +142,31 @@
 			"write": "Choose a file {{plugin}} can read and change"
 		}
 	},
-	"knowledgeBase": {
-		"invalidName": "Invalid name: {{name}}",
-		"invalidPath": "Invalid path: {{path}}",
-		"entryExists": "An item with this name already exists: {{name}}",
-		"baseExists": "A knowledge base with this name already exists: {{name}}",
-		"defaultNotDeletable": "The default knowledge base cannot be deleted",
-		"defaultNotRenamable": "The default knowledge base cannot be renamed",
-		"busy": "The knowledge base is being organized. Try again in a moment"
+	"modelProvider": {
+		"notInModelsJson": "provider \"{{provider}}\" is not in the local models.json",
+		"notInModelsJsonOrCloud": "provider \"{{provider}}\" is in neither the local models.json nor the cloud provider list",
+		"cloudLookupFailed": "provider \"{{provider}}\" is not in the local models.json and the cloud provider list could not be queried ({{error}})",
+		"reachableLocal": "provider is reachable (local)",
+		"reachableRemote": "provider is reachable (cloud)",
+		"missingBaseUrl": "provider \"{{provider}}\" has no baseUrl",
+		"invalidProviderBaseUrl": "Could not parse the baseUrl of provider \"{{provider}}\": {{baseUrl}}",
+		"invalidBaseUrl": "Could not parse baseUrl: {{baseUrl}}",
+		"reachable": "provider is reachable (local)",
+		"unreachable": "provider is unreachable: {{detail}}",
+		"redactedTarget": "target address",
+		"httpError": "The API returned {{status}} {{statusText}}",
+		"noModels": "The API did not return a recognizable model list",
+		"fetchFailed": "Fetch failed: {{detail}}",
+		"subscriptionTokenUnsupported": "Provider \"{{provider}}\" uses an Anthropic subscription token (sk-ant-oat…). Centfox can't use subscription tokens; create an API key in the Anthropic Console and paste it here."
+	},
+	"skillImport": {
+		"emptyArchive": "The archive is empty or not a valid archive",
+		"unsupportedFormat": "Only .zip and .tar.gz / .tgz archives are supported",
+		"skillMdNotFound": "SKILL.md was not found in the archive",
+		"missingName": "The SKILL.md frontmatter is missing the name field",
+		"missingDescription": "The SKILL.md frontmatter is missing the description field",
+		"invalidName": "name can only contain lowercase letters, numbers and hyphens (1–64 characters)",
+		"alreadyExists": "A skill named {{name}} already exists"
 	},
 	"projectTransfer": {
 		"exportTitle": "Export project",
@@ -165,15 +182,6 @@
 	},
 	"gitClone": {
 		"exitCode": "git exited with code {{code}}"
-	},
-	"skillImport": {
-		"emptyArchive": "The archive is empty or not a valid archive",
-		"unsupportedFormat": "Only .zip and .tar.gz / .tgz archives are supported",
-		"skillMdNotFound": "SKILL.md was not found in the archive",
-		"missingName": "The SKILL.md frontmatter is missing the name field",
-		"missingDescription": "The SKILL.md frontmatter is missing the description field",
-		"invalidName": "name can only contain lowercase letters, numbers and hyphens (1–64 characters)",
-		"alreadyExists": "A skill named {{name}} already exists"
 	},
 	"previewConsent": {
 		"folderMessage": "Allow previewing files in this folder?",
@@ -207,23 +215,6 @@
 			"signalAccountRequired": "Account is required when a service address is set",
 			"signalAccountFormat": "Account format is invalid (expected E.164, for example +8613800000000)"
 		}
-	},
-	"modelProvider": {
-		"notInModelsJson": "provider \"{{provider}}\" is not in the local models.json",
-		"notInModelsJsonOrCloud": "provider \"{{provider}}\" is in neither the local models.json nor the cloud provider list",
-		"cloudLookupFailed": "provider \"{{provider}}\" is not in the local models.json and the cloud provider list could not be queried ({{error}})",
-		"reachableLocal": "provider is reachable (local)",
-		"reachableRemote": "provider is reachable (cloud)",
-		"missingBaseUrl": "provider \"{{provider}}\" has no baseUrl",
-		"invalidProviderBaseUrl": "Could not parse the baseUrl of provider \"{{provider}}\": {{baseUrl}}",
-		"invalidBaseUrl": "Could not parse baseUrl: {{baseUrl}}",
-		"reachable": "provider is reachable (local)",
-		"unreachable": "provider is unreachable: {{detail}}",
-		"redactedTarget": "target address",
-		"httpError": "The API returned {{status}} {{statusText}}",
-		"noModels": "The API did not return a recognizable model list",
-		"fetchFailed": "Fetch failed: {{detail}}",
-		"subscriptionTokenUnsupported": "Provider \"{{provider}}\" uses an Anthropic subscription token (sk-ant-oat…). Centfox can't use subscription tokens; create an API key in the Anthropic Console and paste it here."
 	},
 	"webhook": {
 		"defaultTitle": "Notification"
@@ -284,5 +275,14 @@
 			"project": "📁 Project: {{name}}"
 		},
 		"unknownError": "Unknown error"
+	},
+	"knowledgeBase": {
+		"invalidName": "Invalid name: {{name}}",
+		"invalidPath": "Invalid path: {{path}}",
+		"entryExists": "An item with this name already exists: {{name}}",
+		"baseExists": "A knowledge base with this name already exists: {{name}}",
+		"defaultNotDeletable": "The default knowledge base cannot be deleted",
+		"defaultNotRenamable": "The default knowledge base cannot be renamed",
+		"busy": "The knowledge base is being organized. Try again in a moment"
 	}
 }

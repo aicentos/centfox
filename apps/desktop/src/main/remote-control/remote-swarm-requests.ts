@@ -1,14 +1,9 @@
 import {
-	CODING_AGENT_SWARM_BOARD_PAGE,
-	CODING_AGENT_SWARM_END,
-	CODING_AGENT_SWARM_READ_EARLIER,
-	CODING_AGENT_SWARM_READ_VIEW,
-	CODING_AGENT_SWARM_RESTORE_DISCARD,
-	CODING_AGENT_SWARM_RESUME_AFTER_RESTART,
-	CODING_AGENT_SWARM_UNDO_LANDING,
-	type CodingAgentSwarmActionResult,
-	type CodingAgentSwarmView,
-} from "@centfox/coding-agent/session-extensions";
+	isTerminalStatus,
+	type SwarmBoardPost,
+	type SwarmEndChoice,
+	type SwarmSessionDocument,
+} from "@centfox/agent-swarm";
 import type {
 	RemoteSwarmActionResult,
 	RemoteSwarmBoardPage,
@@ -16,22 +11,37 @@ import type {
 	RemoteSwarmRecord,
 	RemoteSwarmUpdate,
 } from "@centfox/remote-control";
-import type { HistoryEntry, RuntimeHost } from "@centfox/runtime-core";
-import { BOARD_READ_MAX_LIMIT, type BoardPage, type BoardQuery, type Post, queryBoard } from "@centfox/runtime-swarm";
+import type { HistoryEntry } from "@centfox/runtime-core";
 import { RemoteOperationError } from "./remote-error-mapping.js";
 import { toRemotePost, toRemoteSwarmDetail } from "./remote-swarm.js";
 import { PAGE_BUDGET_BYTES, pageTranscript, toTranscript } from "./remote-transcript.js";
 
-export type RemoteSwarmRuntime = Pick<RuntimeHost, "hasSessionExtension" | "invokeSessionExtension"> & {
-	readSessionHistoryFromFile(path: string): Promise<{ history: HistoryEntry[] }>;
-};
+/** The old `SwarmSessionService` surface the remote mirror drives. */
+export interface RemoteSwarmHost {
+	/** Latest swarm recorded on a coordinator runtime session, in memory or read back from its document. */
+	findByCoordinator(coordinatorSessionId: string): SwarmSessionDocument | undefined;
+	/** Sibling swarms recorded on the same coordinator session, oldest first. */
+	listEarlierSwarms(coordinatorSessionId: string, excludeSwarmId?: string): readonly SwarmSessionDocument[];
+	subscribe(swarmId: string, listener: (session: SwarmSessionDocument) => void): () => void;
+	resolveWorkerRecordPath?(swarmId: string, workerId: string): Promise<string | null>;
+	pauseIfRunningForCoordinator?(coordinatorSessionId: string): Promise<void>;
+	resumeAfterRestart(swarmId: string, decision: "continue" | "end"): Promise<SwarmSessionDocument>;
+	resume(swarmId: string): Promise<SwarmSessionDocument>;
+	endSwarm(swarmId: string, summary?: string, choice?: SwarmEndChoice): Promise<SwarmSessionDocument>;
+	undoLand(swarmId: string, landingId: string): Promise<SwarmSessionDocument>;
+	restoreDiscard(swarmId: string, landingId: string): Promise<SwarmSessionDocument>;
+}
+
+export interface RemoteSwarmRuntime {
+	readSessionHistoryFromFile(path: string): { history: HistoryEntry[] } | Promise<{ history: HistoryEntry[] }>;
+	readSessionHistoryFromFileAsync?(path: string): Promise<{ history: HistoryEntry[] }>;
+}
 
 const DEFAULT_BOARD_LIMIT = 40;
+const BOARD_READ_MAX_LIMIT = 100;
 const MAX_ID_CHARS = 200;
 /** What one post keeps when it alone is past a page's budget. */
 const OVERSIZED_POST_CHARS = 40_000;
-
-const EMPTY_BOARD: BoardPage = { posts: [], hasMore: false };
 
 function invalid(field: string): never {
 	throw new RemoteOperationError("invalid_frame", `${field} is invalid`);
@@ -48,71 +58,160 @@ function seqOf(value: unknown, field: string): number | undefined {
 	return value;
 }
 
-/** One swarm of a session: the current one, or an earlier one read from its own record. */
-interface SwarmSource {
-	readonly view: CodingAgentSwarmView;
-	readonly board: (query: BoardQuery) => Promise<BoardPage>;
+/** Reads a session history file, preferring the runtime's async reader when it has one. */
+export async function readSessionHistoryFile(
+	runtime: RemoteSwarmRuntime,
+	path: string,
+): Promise<{ history: HistoryEntry[] }> {
+	if (runtime.readSessionHistoryFromFileAsync) return runtime.readSessionHistoryFromFileAsync(path);
+	return await runtime.readSessionHistoryFromFile(path);
 }
 
-async function openSwarm(runtime: RemoteSwarmRuntime, sessionId: string, swarmId: unknown): Promise<SwarmSource> {
-	const wanted = swarmId === undefined ? undefined : idOf(swarmId, "swarmId");
-	const view = runtime.hasSessionExtension(sessionId, CODING_AGENT_SWARM_READ_VIEW)
-		? await runtime.invokeSessionExtension(sessionId, CODING_AGENT_SWARM_READ_VIEW, undefined)
-		: null;
-	if (view && (wanted === undefined || wanted === view.swarmId)) {
-		return {
-			view,
-			board: async (query) =>
-				runtime.hasSessionExtension(sessionId, CODING_AGENT_SWARM_BOARD_PAGE)
-					? await runtime.invokeSessionExtension(sessionId, CODING_AGENT_SWARM_BOARD_PAGE, query)
-					: EMPTY_BOARD,
-		};
+interface BoardEntry {
+	/** Stable wire sequence: old records may omit `seq`, so fall back to their order (1-based). */
+	readonly seq: number;
+	readonly post: SwarmBoardPost;
+}
+
+function boardEntries(session: SwarmSessionDocument): BoardEntry[] {
+	return session.board
+		.map(
+			(post, index): BoardEntry => ({
+				seq: typeof post.seq === "number" && Number.isSafeInteger(post.seq) && post.seq >= 0 ? post.seq : index + 1,
+				post,
+			}),
+		)
+		.sort((left, right) => left.seq - right.seq);
+}
+
+function lowerBound(entries: readonly BoardEntry[], seq: number): number {
+	let low = 0;
+	let high = entries.length;
+	while (low < high) {
+		const mid = (low + high) >>> 1;
+		if ((entries[mid] as BoardEntry).seq < seq) low = mid + 1;
+		else high = mid;
 	}
-	const record =
-		wanted !== undefined && runtime.hasSessionExtension(sessionId, CODING_AGENT_SWARM_READ_EARLIER)
-			? await runtime.invokeSessionExtension(sessionId, CODING_AGENT_SWARM_READ_EARLIER, { swarmId: wanted })
-			: null;
-	if (!record) throw new RemoteOperationError("not_found", "Swarm was not found");
-	return { view: record.view, board: async (query) => queryBoard({ posts: record.posts }, query) };
+	return low;
+}
+
+interface RawBoardPage {
+	readonly entries: BoardEntry[];
+	readonly hasMore: boolean;
+}
+
+/** Takes one page in the direction the phone is reading, like the old desktop board query. */
+function queryBoard(
+	session: SwarmSessionDocument,
+	query: { afterSeq?: number; beforeSeq?: number; limit: number },
+): RawBoardPage {
+	const entries = boardEntries(session);
+	if (query.afterSeq !== undefined) {
+		const kept: BoardEntry[] = [];
+		for (let index = lowerBound(entries, query.afterSeq + 1); index < entries.length; index += 1) {
+			if (kept.length === query.limit) return { entries: kept, hasMore: true };
+			kept.push(entries[index] as BoardEntry);
+		}
+		return { entries: kept, hasMore: false };
+	}
+	const end = query.beforeSeq === undefined ? entries.length : lowerBound(entries, query.beforeSeq);
+	const kept: BoardEntry[] = [];
+	for (let index = end - 1; index >= 0; index -= 1) {
+		if (kept.length === query.limit) return { entries: kept.reverse(), hasMore: true };
+		kept.push(entries[index] as BoardEntry);
+	}
+	return { entries: kept.reverse(), hasMore: false };
+}
+
+export function earlierSwarmsOf(
+	host: RemoteSwarmHost,
+	coordinatorSessionId: string,
+	session: SwarmSessionDocument,
+): readonly SwarmSessionDocument[] {
+	try {
+		return host
+			.listEarlierSwarms(coordinatorSessionId, session.id)
+			.filter((candidate) => candidate.id !== session.id && candidate.createdAt <= session.createdAt)
+			.sort((left, right) => left.createdAt - right.createdAt);
+	} catch {
+		return [];
+	}
+}
+
+function findSwarm(
+	host: RemoteSwarmHost,
+	coordinatorSessionId: string,
+	wanted: string | undefined,
+): SwarmSessionDocument {
+	const current = host.findByCoordinator(coordinatorSessionId);
+	if (wanted === undefined) {
+		if (!current) throw new RemoteOperationError("not_found", "Swarm was not found");
+		return current;
+	}
+	if (current?.id === wanted) return current;
+	let earlier: readonly SwarmSessionDocument[] = [];
+	try {
+		earlier = host.listEarlierSwarms(coordinatorSessionId, current?.id);
+	} catch {
+		earlier = [];
+	}
+	let found = earlier.find((candidate) => candidate.id === wanted);
+	if (!found) {
+		try {
+			found = host.listEarlierSwarms(coordinatorSessionId).find((candidate) => candidate.id === wanted);
+		} catch {
+			found = undefined;
+		}
+	}
+	if (!found) throw new RemoteOperationError("not_found", "Swarm was not found");
+	return found;
 }
 
 export async function readEarlierSwarm(
-	runtime: RemoteSwarmRuntime,
-	sessionId: string,
+	host: RemoteSwarmHost | undefined,
+	coordinatorSessionId: string,
 	payload: Record<string, unknown>,
 ): Promise<RemoteSwarmUpdate> {
-	const { view } = await openSwarm(runtime, sessionId, idOf(payload.swarmId, "swarmId"));
-	return { swarm: toRemoteSwarmDetail(view) };
+	const swarmId = idOf(payload.swarmId, "swarmId");
+	if (!host) throw new RemoteOperationError("not_found", "Swarm was not found");
+	const session = findSwarm(host, coordinatorSessionId, swarmId);
+	return { swarm: toRemoteSwarmDetail(session, earlierSwarmsOf(host, coordinatorSessionId, session)) };
 }
 
 export async function readSwarmBoard(
-	runtime: RemoteSwarmRuntime,
-	sessionId: string,
+	host: RemoteSwarmHost | undefined,
+	coordinatorSessionId: string,
 	payload: Record<string, unknown>,
 ): Promise<RemoteSwarmBoardPage> {
 	const afterSeq = seqOf(payload.afterSeq, "afterSeq");
 	const beforeSeq = seqOf(payload.beforeSeq, "beforeSeq");
 	const limit = Math.min(BOARD_READ_MAX_LIMIT, Math.max(1, seqOf(payload.limit, "limit") ?? DEFAULT_BOARD_LIMIT));
-	const { board } = await openSwarm(runtime, sessionId, payload.swarmId);
-	const page = await board({
+	if (!host) throw new RemoteOperationError("not_found", "Swarm was not found");
+	const wanted = payload.swarmId === undefined ? undefined : idOf(payload.swarmId, "swarmId");
+	const session = findSwarm(host, coordinatorSessionId, wanted);
+	const page = queryBoard(session, {
 		limit,
 		...(afterSeq === undefined ? {} : { afterSeq }),
 		...(beforeSeq === undefined ? {} : { beforeSeq }),
 	});
-	return fitBoardPage(page, afterSeq === undefined ? "older" : "newer");
+	return fitBoardPage(session, page, afterSeq === undefined ? "older" : "newer");
 }
 
 /** Cuts a page to one frame from the end it is read towards, so the next request carries on from there. */
-function fitBoardPage(page: BoardPage, direction: "older" | "newer"): RemoteSwarmBoardPage {
-	const kept: Post[] = [];
+function fitBoardPage(
+	session: SwarmSessionDocument,
+	page: RawBoardPage,
+	direction: "older" | "newer",
+): RemoteSwarmBoardPage {
+	const kept: BoardEntry[] = [];
 	const posts: RemoteSwarmPost[] = [];
 	let bytes = 0;
-	const inReadingOrder = direction === "newer" ? page.posts : [...page.posts].reverse();
-	for (const post of inReadingOrder) {
-		const remote = fitPost(toRemotePost(post));
+	const inReadingOrder = direction === "newer" ? page.entries : [...page.entries].reverse();
+	for (const entry of inReadingOrder) {
+		const remote = fitPost(toRemotePost(session, entry.post, entry.seq));
 		const size = remote ? Buffer.byteLength(JSON.stringify(remote)) : 0;
 		if (kept.length > 0 && bytes + size > PAGE_BUDGET_BYTES) break;
-		kept.push(post);
+		kept.push(entry);
 		if (remote) posts.push(remote);
 		bytes += size;
 	}
@@ -125,7 +224,7 @@ function fitBoardPage(page: BoardPage, direction: "older" | "newer"): RemoteSwar
 	return {
 		posts,
 		range: first && last ? { first: first.seq, last: last.seq } : null,
-		hasMore: page.hasMore || kept.length < page.posts.length,
+		hasMore: page.hasMore || kept.length < page.entries.length,
 	};
 }
 
@@ -134,21 +233,42 @@ function fitPost(post: RemoteSwarmPost | null): RemoteSwarmPost | null {
 	return { ...post, text: `${post.text.slice(0, OVERSIZED_POST_CHARS)}…` };
 }
 
+function firstBrief(session: SwarmSessionDocument, worker: string): string | null {
+	const wanted = worker.toLowerCase();
+	for (const entry of boardEntries(session)) {
+		const post = entry.post;
+		if (post.authorWorkerId !== session.coordinator.id) continue;
+		if (post.source === "system" || post.source === "user-directive") continue;
+		const recipients = post.to ?? post.deliveries?.map((delivery) => delivery.recipient) ?? [];
+		if (!recipients.some((name) => name.toLowerCase() === wanted)) continue;
+		return post.text;
+	}
+	return null;
+}
+
 export async function readSwarmRecord(
+	host: RemoteSwarmHost | undefined,
 	runtime: RemoteSwarmRuntime,
-	sessionId: string,
+	coordinatorSessionId: string,
 	payload: Record<string, unknown>,
 ): Promise<RemoteSwarmRecord> {
 	const worker = idOf(payload.worker, "worker");
-	const { view, board } = await openSwarm(runtime, sessionId, payload.swarmId);
-	const member = view.members.find((candidate) => candidate.name === worker);
+	const wanted = payload.swarmId === undefined ? undefined : idOf(payload.swarmId, "swarmId");
+	if (!host) throw new RemoteOperationError("not_found", "Swarm was not found");
+	const session = findSwarm(host, coordinatorSessionId, wanted);
+	const member = session.workers.find((candidate) => candidate.handle === worker);
 	if (!member) throw new RemoteOperationError("not_found", "Worker was not found");
-	// The queen's first message to a worker is what it was sent out with.
-	const { posts } = await board({ from: "coordinator", mentions: worker, afterSeq: 0, limit: 1 });
-	const first = fitPost(posts[0] ? toRemotePost(posts[0]) : null);
-	const brief = first?.kind === "message" ? first.text : null;
-	if (!member.sessionFile) return { brief, entries: [], hasMore: false };
-	const { history } = await runtime.readSessionHistoryFromFile(member.sessionFile);
+	const brief = firstBrief(session, member.handle);
+	let sessionPath = member.sessionPath ?? null;
+	if (!sessionPath && host.resolveWorkerRecordPath) {
+		try {
+			sessionPath = await host.resolveWorkerRecordPath(session.id, member.id);
+		} catch {
+			sessionPath = null;
+		}
+	}
+	if (!sessionPath) return { brief, entries: [], hasMore: false };
+	const { history } = await readSessionHistoryFile(runtime, sessionPath);
 	const page = pageTranscript(toTranscript(history), {
 		limit: typeof payload.limit === "number" ? payload.limit : DEFAULT_BOARD_LIMIT,
 		before: payload.before,
@@ -157,55 +277,72 @@ export async function readSwarmRecord(
 }
 
 /**
- * The user's own decisions, as the desktop's panel and stages take them. The kernel still refuses what the
- * swarm's state does not allow; its reason stays here, since the phone only has to say it did not happen.
+ * The user's own decisions, as the desktop's panel and stages take them. The backend still refuses what
+ * the swarm's state does not allow; its reason stays here, since the phone only has to say it did not happen.
  */
 export async function runSwarmAction(
-	runtime: RemoteSwarmRuntime,
-	sessionId: string,
+	host: RemoteSwarmHost | undefined,
+	coordinatorSessionId: string,
 	payload: Record<string, unknown>,
 ): Promise<RemoteSwarmActionResult> {
 	switch (payload.kind) {
-		case "continue":
-			if (!runtime.hasSessionExtension(sessionId, CODING_AGENT_SWARM_RESUME_AFTER_RESTART)) break;
-			return outcomeOf(
-				await runtime.invokeSessionExtension(sessionId, CODING_AGENT_SWARM_RESUME_AFTER_RESTART, {
-					decision: "continue",
-				}),
-			);
+		case "continue": {
+			if (!host) break;
+			const session = host.findByCoordinator(coordinatorSessionId);
+			if (!session || session.status !== "paused") break;
+			try {
+				const next =
+					session.pauseReason === "app-restart"
+						? await host.resumeAfterRestart(session.id, "continue")
+						: await host.resume(session.id);
+				return { outcome: next.status === "paused" ? "refused" : "done" };
+			} catch {
+				return { outcome: "refused" };
+			}
+		}
 		case "end": {
 			const unlanded = payload.unlanded;
 			if (unlanded !== undefined && unlanded !== "land" && unlanded !== "discard") invalid("unlanded");
-			if (!runtime.hasSessionExtension(sessionId, CODING_AGENT_SWARM_END)) break;
-			return outcomeOf(
-				await runtime.invokeSessionExtension(
-					sessionId,
-					CODING_AGENT_SWARM_END,
-					unlanded === undefined ? {} : { choice: { kind: unlanded === "land" ? "land-all" : "discard-all" } },
-				),
-			);
+			if (!host) break;
+			const session = host.findByCoordinator(coordinatorSessionId);
+			if (!session || isTerminalStatus(session.status)) break;
+			const choice: SwarmEndChoice | undefined =
+				unlanded === undefined ? undefined : { kind: unlanded === "land" ? "land-all" : "discard-all" };
+			try {
+				const next = await host.endSwarm(session.id, undefined, choice);
+				if (choice) return { outcome: isTerminalStatus(next.status) ? "done" : "refused" };
+				if (next.status === "ending") return { outcome: "needs_choice" };
+				return { outcome: isTerminalStatus(next.status) ? "done" : "refused" };
+			} catch {
+				return { outcome: "refused" };
+			}
 		}
 		case "undo_landing": {
 			const landingId = idOf(payload.landingId, "landingId");
-			if (!runtime.hasSessionExtension(sessionId, CODING_AGENT_SWARM_UNDO_LANDING)) break;
-			return outcomeOf(
-				await runtime.invokeSessionExtension(sessionId, CODING_AGENT_SWARM_UNDO_LANDING, { landingId }),
-			);
+			if (!host) break;
+			const session = host.findByCoordinator(coordinatorSessionId);
+			if (!session) break;
+			try {
+				await host.undoLand(session.id, landingId);
+				return { outcome: "done" };
+			} catch {
+				return { outcome: "refused" };
+			}
 		}
 		case "restore_discard": {
 			const landingId = idOf(payload.landingId, "landingId");
-			if (!runtime.hasSessionExtension(sessionId, CODING_AGENT_SWARM_RESTORE_DISCARD)) break;
-			return outcomeOf(
-				await runtime.invokeSessionExtension(sessionId, CODING_AGENT_SWARM_RESTORE_DISCARD, { landingId }),
-			);
+			if (!host) break;
+			const session = host.findByCoordinator(coordinatorSessionId);
+			if (!session) break;
+			try {
+				await host.restoreDiscard(session.id, landingId);
+				return { outcome: "done" };
+			} catch {
+				return { outcome: "refused" };
+			}
 		}
 		default:
 			invalid("kind");
 	}
 	return { outcome: "refused" };
-}
-
-function outcomeOf(result: CodingAgentSwarmActionResult): RemoteSwarmActionResult {
-	if (result.ok) return { outcome: "done" };
-	return { outcome: result.error === "needs-user-choice" ? "needs_choice" : "refused" };
 }

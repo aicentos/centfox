@@ -151,3 +151,84 @@ describe("OpenCode Go 按模型分协议", () => {
 		});
 	});
 });
+
+describe("远程追加的服务商", () => {
+	beforeEach(() => {
+		vi.resetModules();
+		vi.clearAllMocks();
+		mocks.readFile.mockRejectedValue(Object.assign(new Error("missing cache"), { code: "ENOENT" }));
+		mocks.snapshot.providers = {};
+		mocks.snapshot.modelEndpoints = {};
+		mocks.snapshot.lookup = {
+			anthropic: { "claude-x": { name: "Claude X", contextWindow: 200_000, vision: true } },
+		};
+		mocks.sponsors = [
+			{
+				provider: {
+					id: "acme",
+					name: "Acme",
+					api: "openai-completions",
+					baseUrl: "https://api.acme.test/v1",
+					url: "https://acme.test",
+					icon: "data:image/png;base64,AA==",
+				},
+			},
+		];
+		mocks.fetch.mockImplementation(async (url: string) => {
+			if (url !== "https://api.acme.test/v1/models") throw new Error("network unavailable");
+			return { ok: true, json: async () => ({ data: [{ id: "claude-x" }, { id: "text-embedding-1" }] }) };
+		});
+	});
+	afterEach(() => {
+		mocks.sponsors = [];
+		mocks.snapshot.lookup = {};
+	});
+
+	it("排在内置服务商之后，填 key 后能拉到对话模型并补齐参数", async () => {
+		const { listPresetProviders, refreshPresetModels } = await import("./sync.js");
+
+		expect((await listPresetProviders()).providers.at(-1)).toMatchObject({
+			id: "acme",
+			displayName: "Acme",
+			websiteUrl: "https://acme.test",
+		});
+		const { models, error } = await refreshPresetModels("acme", "sk_test");
+		expect(error).toBeUndefined();
+		expect(models).toEqual([
+			expect.objectContaining({
+				id: "claude-x",
+				name: "Claude X",
+				contextWindow: 200_000,
+				input: ["text", "image"],
+			}),
+		]);
+	});
+
+	it("线上 ModelGo 赞助商出现在预置列表里，带名称、官网与图标", async () => {
+		const icon = "data:image/svg+xml;base64,PHN2Zy8+";
+		mocks.sponsors = [
+			{
+				id: "modelgo",
+				name: "ModelGo",
+				provider: {
+					id: "modelgo",
+					name: "ModelGo",
+					api: "openai-completions",
+					baseUrl: "https://api.modelgo.ai/v1",
+					url: "https://modelgo.ai/?utm_source=opencentfox&utm_medium=sponsorship&utm_adgroup=provider",
+					icon,
+				},
+			},
+		];
+		const { listPresetProviders } = await import("./sync.js");
+
+		expect((await listPresetProviders()).providers.at(-1)).toMatchObject({
+			id: "modelgo",
+			displayName: "ModelGo",
+			api: "openai-completions",
+			baseUrl: "https://api.modelgo.ai/v1",
+			icon,
+			websiteUrl: "https://modelgo.ai/?utm_source=opencentfox&utm_medium=sponsorship&utm_adgroup=provider",
+		});
+	});
+});

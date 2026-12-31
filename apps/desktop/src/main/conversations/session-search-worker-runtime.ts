@@ -26,17 +26,34 @@ export function startSessionSearchWorker(port: Pick<MessagePort, "on" | "postMes
 		historical.sessionFileHistoryReader,
 		new FileConversationRuntimeSessionFileHistoryReader(),
 	]);
+	const ownership = new ConversationOwnershipCatalog();
+	const legacyOwnedPaths = listLegacyTeamSessionDocuments().then(
+		(sessions) =>
+			new Set(
+				sessions
+					.flatMap(agentTeamConversationOwnershipRecords)
+					.map((record) => conversationOwnershipPathKey(record.sessionPath)),
+			),
+	);
 	const summarize = (session: SessionHistoryInfo): DesktopSessionHistoryInfo => ({
 		...session,
 		firstMessage: session.firstMessage.slice(0, 200),
 		lastMessagePreview: undefined,
 		access: UNAVAILABLE_RUNTIME_SESSION_ACCESS,
 	});
+	const visibleSessions = async (sessions: readonly SessionHistoryInfo[]): Promise<DesktopSessionHistoryInfo[]> => {
+		const legacyOwned = await legacyOwnedPaths;
+		const filtered = (await ownership.filterUserSessions(sessions)).filter(
+			(session) => !legacyOwned.has(conversationOwnershipPathKey(session.path)),
+		);
+		return filtered.map(summarize);
+	};
 	const search = new SessionSearchService({
-		listSessions: async (source) => (await catalog.listSessions(source.cwd, source.sessionDir)).map(summarize),
+		listSessions: async (source) => visibleSessions(await catalog.listSessions(source.cwd, source.sessionDir)),
 		describeSession: async (path, source) => {
-			const session = await catalog.describeSession(path, source.cwd);
-			return session && summarize(session);
+			const session = await catalog.describeSession?.(path, source.cwd);
+			if (!session) return undefined;
+			return (await visibleSessions([session]))[0];
 		},
 		readHistory: (path) => reader.read(path),
 		readFingerprint: async (path) => {
