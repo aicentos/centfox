@@ -7,6 +7,8 @@ All notable changes to `@centfox-org/theme-ui` are documented in this file.
 - 桌宠大小滑块在外部值变化（如滚轮缩放）时清掉拖动草稿，滑块与真实值保持一致。
 - 「运行中」的转圈统一为八辐逐格转动的 `.centfox-live-spin`（环形用 `.centfox-live-orbit`），CSS 只给静止外观，由宿主挂步进动画；移除 `@keyframes context-ring-spin`。自行宿主的应用需要像呼吸点一样为这两个类挂动画，否则转圈保持静止。
 - 文件编辑器与只读源码视图改用与文件树相同的滚动条：指针移进来才显示，靠近时变粗。`ScrollArea`、`ScrollFade` 的 `edges` 新增 `"none"`，不加渐隐遮罩。
+- 文件编辑器与只读源码视图改用与文件树相同的滚动条：指针移进来才显示，靠近时变粗。`ScrollArea`、`ScrollFade` 的 `edges` 新增 `"none"`，不加渐隐遮罩；`ScrollArea` 新增 `revealOnHover`，指针移进来才显示滚动条。
+- `./plugin-ui` 新增 `ScrollArea` 与 `attachScrollbarPresence`，插件面板可以用与宿主相同的滚动条。运行时随 Desktop 0.6.83 起提供。
 - `MarkdownPreviewView` 新增可选的 `documentHtml`：按文档渲染安全的 HTML 子集，图片随文字排列、点击放大；新增可选的 `onOpenFile`，接收文档里的相对链接。`#锚点` 链接会滚动到对应标题，链接不再导航宿主窗口。不传 `documentHtml` 时排版不变。
 - 新增 `BackgroundTasksSplitView` 与 `PortsSplitView`：后台任务、端口映射在宽屏下的左右布局。`BackgroundTasksTabPanelView` 新增可选的 `selectedItemKey`，并导出 `backgroundWorkItemKey`。原有视图外观不变。
 - 活动面板拖到最宽后先停住，继续拉可以触发宿主的动作：`ActivityPanelRoot` 新增可选的 `onPullPastMax`，`ActivityPanelResizeHandle` 新增可选的 `pullHint`。`ResizeHandle` 的 `onResize` 可以返回 `false` 提前结束拖拽。不传时行为不变。
