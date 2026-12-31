@@ -421,6 +421,33 @@ export function useActivityPanelModel({
 			floating.actions.clearFloatingTab,
 		],
 	);
+	const onCloseTabs = useCallback(
+		(keys: readonly ActivityTabKey[]) => {
+			const targets = keys.filter((key) => removableById.get(key) !== false);
+			if (targets.length === 0) return;
+			const targetSet = new Set<ActivityTabKey>(targets);
+			for (const key of targets) floating.actions.clearFloatingTab(key);
+			let nextAttached = attachedPluginTabsMap;
+			for (const key of targets) {
+				if (!key.startsWith("plugin:")) continue;
+				const updated = withPluginTabVisibility(nextAttached, workspaceId, key.slice("plugin:".length), false);
+				if (updated) nextAttached = updated;
+			}
+			if (nextAttached !== attachedPluginTabsMap) setAttachedPluginTabsMap(nextAttached);
+			const nativeKeys = targets.filter((key) => !key.startsWith("plugin:"));
+			if (nativeKeys.length > 0) {
+				const next = new Map(hiddenTabsMap);
+				const merged = [...(next.get(workspaceId) ?? [])];
+				for (const key of nativeKeys) if (!merged.includes(key)) merged.push(key);
+				next.set(workspaceId, merged);
+				setHiddenTabsMap(next);
+			}
+			if (targetSet.has(activeTab)) {
+				onTabChange(dockedTabItems.find((item) => !targetSet.has(item.key))?.key ?? "file");
+			}
+		},
+		[workspaceId, removableById, attachedPluginTabsMap, setAttachedPluginTabsMap, hiddenTabsMap, setHiddenTabsMap, activeTab, dockedTabItems, onTabChange, floating.actions.clearFloatingTab],
+	);
 	const onRestoreTab = useCallback(
 		(key: string) => {
 			const next = new Map(hiddenTabsMap);
@@ -476,6 +503,7 @@ export function useActivityPanelModel({
 			onFloatingTabFocus: floating.actions.onFloatingTabFocus,
 			onOverflowChange: setOverflowKeys,
 			onRemoveTab,
+			onCloseTabs,
 			onReorderTabs,
 			onResizeStart,
 			onResize,
@@ -501,6 +529,7 @@ export function useActivityPanelModel({
 			floating.actions.onFloatingTabDragStart,
 			floating.actions.onFloatingTabFocus,
 			onRemoveTab,
+			onCloseTabs,
 			onReorderTabs,
 			onResizeStart,
 			onResize,

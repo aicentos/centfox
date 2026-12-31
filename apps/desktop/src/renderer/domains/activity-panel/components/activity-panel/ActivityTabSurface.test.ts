@@ -28,6 +28,7 @@ function actions(): ActivityPanelActions {
 		onFloatingTabFocus: vi.fn(),
 		onOverflowChange: vi.fn(),
 		onRemoveTab: vi.fn(),
+		onCloseTabs: vi.fn(),
 		onReorderTabs: vi.fn(),
 		onResizeStart: vi.fn(),
 		onResize: vi.fn(),

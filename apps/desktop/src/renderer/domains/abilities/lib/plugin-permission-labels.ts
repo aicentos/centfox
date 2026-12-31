@@ -214,7 +214,6 @@ export const PLUGIN_PERMISSION_PRESENTATIONS = {
 		risk: "high",
 		visual: "data",
 	},
-<<<<<<< HEAD
 	"conversation.draft.write": {
 		descriptionKey: "permission.description.conversationDraftWrite",
 		group: "projectData",

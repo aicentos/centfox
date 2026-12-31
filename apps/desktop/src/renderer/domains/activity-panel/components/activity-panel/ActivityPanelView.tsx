@@ -2,11 +2,12 @@ import { TabBar } from "@shared/components/ui/tab-bar";
 import type { ActivityTabKey } from "@shared/lib/project-profile";
 import { ActivityStandaloneButton } from "@centfox-org/theme-ui/activity";
 import { ActivityPanel as ActivityPanelPrimitive } from "@centfox-org/theme-ui/activity/ActivityPanel";
-import { type ComponentType, useLayoutEffect, useRef } from "react";
+import { type ComponentType, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDockedContentReady } from "../../hooks/useDockedContentReady";
 import { useDockedOutlet } from "../../hooks/useDockedOutlet";
 import { PluginTabPicker } from "../PluginTabPicker";
+import { ActivityTabContextMenu } from "./ActivityTabContextMenu";
 import { ActivityTabSurface } from "./ActivityTabSurface";
 import type { ActivityPanelFrameProps } from "./ActivityPanelFrame";
 import type { ActivityPanelActions, ActivityPanelModel } from "./types";
@@ -27,6 +28,7 @@ export function ActivityPanelView({
 	// A closed docked panel must not keep its measurement-heavy visual tree alive.
 	// Floating tabs are independent windows and remain mounted below.
 	const renderDockedPanel = model.isOpen;
+	const [tabMenu, setTabMenu] = useState<{ key: ActivityTabKey; x: number; y: number } | null>(null);
 	// Let the dock's entrance finish before mounting expensive content such as lazy plugin tabs.
 	const surfaceRef = useRef<HTMLDivElement>(null);
 	const dockedContentReady = useDockedContentReady(
@@ -52,6 +54,11 @@ export function ActivityPanelView({
 					removeLabel={removeLabel}
 					onReorder={model.knowledgeHistory ? undefined : actions.onReorderTabs}
 					onOverflowChange={model.knowledgeHistory ? undefined : actions.onOverflowChange}
+					onTabContextMenu={
+						model.knowledgeHistory
+							? undefined
+							: (key, point) => setTabMenu({ key: key as ActivityTabKey, x: point.x, y: point.y })
+					}
 				/>
 			) : null;
 
@@ -195,6 +202,23 @@ export function ActivityPanelView({
 					/>
 				);
 			})}
+			{tabMenu && (
+				<ActivityTabContextMenu
+					items={model.tabItems}
+					labels={{
+						closeTab: t("tabPicker.closeTab"),
+						closeLeft: t("tabPicker.closeLeft"),
+						closeRight: t("tabPicker.closeRight"),
+						closeOthers: t("tabPicker.closeOthers"),
+						closeAll: t("tabPicker.closeAll"),
+					}}
+					tabKey={tabMenu.key}
+					x={tabMenu.x}
+					y={tabMenu.y}
+					onClose={() => setTabMenu(null)}
+					onCloseTabs={actions.onCloseTabs}
+				/>
+			)}
 		</>
 	);
 }

@@ -63,6 +63,7 @@ export interface ActivityPanelActions {
 	onFloatingTabFocus: (key: ActivityTabKey) => void;
 	onOverflowChange: (keys: ActivityTabKey[]) => void;
 	onRemoveTab: (key: ActivityTabKey) => void;
+	onCloseTabs: (keys: readonly ActivityTabKey[]) => void;
 	onReorderTabs: (keys: ActivityTabKey[]) => void;
 	onResizeStart: () => void;
 	onResize: (width: number) => void;
