@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNotesHandoff } from "../notes/handoff";
 import type { NotesStore } from "../notes/notes-store";
 import { type DesignNote, pendingNotes, resolvedNotes } from "../notes/types";
-import type { DesignSession } from "../vetd/design-session";
+import type { DesignSession } from "../centfox-design/design-session";
 import { NotePin } from "./NoteAvatar";
 
 /** 面板宽度（px）。 */

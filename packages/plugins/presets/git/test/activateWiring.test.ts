@@ -44,7 +44,7 @@ function createHostContext(): { ctx: PluginContext; emit: (event: unknown) => vo
 			}),
 		},
 		fs: {},
-		official: { sessions: { onRunningChanged: () => disposable } },
+		official: { sessions: { onRunningChanged: () => () => {} } },
 		storage: { get: async () => null, set: async () => {}, delete: async () => {} },
 		ai: {},
 		agent: { registerHook: () => disposable },

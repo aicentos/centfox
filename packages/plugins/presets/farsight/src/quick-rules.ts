@@ -1,5 +1,7 @@
 import type { PluginDesktopElement as DesktopElement } from "@centfox-org/plugin-sdk";
-import type { FarsightCommand } from "./commands";
+import { type FarsightCommand, GUIDE_SAFE_VERBS } from "./commands";
+import { matchInstantCommand } from "./instant-commands";
+import type { FarsightMode } from "./model";
 
 export interface QuickRuleMatch {
 	commands: FarsightCommand[];
@@ -47,12 +49,34 @@ function clickElement(element: DesktopElement, zh: boolean, mode: FarsightMode):
 	return { verb: "el_click", elementId: element.n, raw: `press #${element.n}`, label };
 }
 
-/**
- * 快速规则（0ms、正则）：把高频动作词汇映射到 Centfox 的自有元素。
- * 只在自有窗口元素表里命中；找不到目标时返回 null 交给规划器。
- */
-export function matchQuickRule(
-	rawText: string,
+const CLICK_RULES: Array<{ pattern: RegExp; names: readonly string[]; replyZh: string; replyEn: string }> = [
+	{ pattern: /^(?:发送|发送消息|发送出去)$/i, names: ["发送", "Send"], replyZh: "已发送。", replyEn: "Sent." },
+	{ pattern: /^(?:停止|中止|停止生成|stop)$/i, names: ["停止", "Stop"], replyZh: "已停止。", replyEn: "Stopped." },
+	{ pattern: /^(?:打开设置|设置|settings)$/i, names: ["设置", "Settings"], replyZh: "已打开设置。", replyEn: "Opened settings." },
+	{
+		pattern: /^(?:新建会话|新建对话|新会话|新对话|新聊天|new\s+chat)$/i,
+		names: ["新建会话", "新建对话", "新会话", "新对话", "New chat", "新建"],
+		replyZh: "已新建会话。",
+		replyEn: "Started a new chat.",
+	},
+	{ pattern: /^(?:重新生成|重新执行|再生成一次|regenerate)$/i, names: ["重新生成", "Regenerate"], replyZh: "已重新生成。", replyEn: "Regenerated." },
+	{ pattern: /^(?:项目|项目列表|全部项目|projects)$/i, names: ["项目", "全部项目", "项目列表", "Projects"], replyZh: "已打开项目列表。", replyEn: "Opened projects." },
+	{ pattern: /^(?:回到首页|主页|首页|home)$/i, names: ["首页", "Home"], replyZh: "已回到首页。", replyEn: "Opened Home." },
+	{ pattern: /^(?:收起|收起胶囊|collapse)$/i, names: ["收起", "Collapse"], replyZh: "已收起。", replyEn: "Collapsed." },
+	{ pattern: /^(?:展开|展开胶囊|expand)$/i, names: ["展开", "Expand"], replyZh: "已展开。", replyEn: "Expanded." },
+	{ pattern: /^(?:返回|回去|back)$/i, names: ["返回", "Back"], replyZh: "已返回。", replyEn: "Went back." },
+	{ pattern: /^(?:重试|再试一次|retry)$/i, names: ["重试", "Retry"], replyZh: "已重试。", replyEn: "Retried." },
+	{ pattern: /^(?:关闭|关掉|close)$/i, names: ["关闭", "Close"], replyZh: "已关闭。", replyEn: "Closed." },
+	{
+		pattern: /^(?:本地模型库|模型库|models?)$/i,
+		names: ["模型库", "本地模型库", "Models"],
+		replyZh: "已打开本地模型库。",
+		replyEn: "Opened the local model library.",
+	},
+];
+
+function matchClause(
+	text: string,
 	elements: readonly DesktopElement[],
 	locale: string,
 	mode: FarsightMode,

@@ -1,5 +1,13 @@
 import { useActivityTab, useTranslation } from "@centfox-org/plugin-sdk";
-import { ButtonGroup, ButtonGroupItem } from "@centfox-org/ui";
+import {
+	ButtonGroup,
+	ButtonGroupItem,
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@centfox-org/ui";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
 	type EngineProgress,

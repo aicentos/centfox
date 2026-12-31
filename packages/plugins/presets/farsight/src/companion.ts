@@ -3,6 +3,8 @@ import type {
 	PluginDesktopAction as DesktopAction,
 	PluginDesktopControlApi,
 	PluginDesktopElement as DesktopElement,
+	PluginDesktopOverlayAnnotation,
+	PluginDesktopTarget as DesktopTarget,
 } from "@centfox-org/plugin-sdk";
 import type { FarsightActivityStore } from "./activity-store";
 import {
@@ -70,6 +72,208 @@ interface ActiveRun {
 	failedActions: Map<string, { command: FarsightCommand; action: DesktopAction | null }>;
 	/** 已确认/已跳过后是否还有在途流程。 */
 	active: boolean;
+	/** 本轮规划器要求重新截图继续下一轮（跨页多步任务）。 */
+	needsNextRound: boolean;
+	/** 看屏链路被系统权限拒绝时的明确原因，避免误报成「模型不可用」。 */
+	planError?: string;
+}
+
+const MAX_COMMANDS = 12;
+const MAX_PLAN_ROUNDS = 4;
+
+function errorMessage(error: unknown): string {
+	return error instanceof Error ? error.message : String(error);
+}
+
+function stopReasonText(mode: FarsightMode, locale: string): string {
+	const zh = !locale || locale.toLowerCase().startsWith("zh");
+	if (mode === "guide") return zh ? "已给出引导标注。" : "Guide annotations ready.";
+	return zh ? "已执行。" : "Done.";
+}
+
+/**
+ * 千里眼执行编排：即时指令 → 快速规则 → 本地规划器，动作经 ctx.desktopControl 执行，
+ * 每一步做安全门评估与执行后复核，结果落执行记录并推到活动流。
+ */
+export class FarsightCompanion {
+	private run: ActiveRun | null = null;
+	private stepCounter = 0;
+	private history: PlannerHistoryMessage[] = [];
+	private frontmostOverlayVisible = false;
+
+	constructor(private readonly deps: FarsightCompanionDeps) {}
+
+	private rememberHistory(message: PlannerHistoryMessage): void {
+		this.history = [...this.history, message].slice(-6);
+	}
+
+	private buildFrontmostAnnotations(run: ActiveRun): PluginDesktopOverlayAnnotation[] {
+		const annotations: PluginDesktopOverlayAnnotation[] = [];
+		for (const step of run.steps) {
+			if (step.guide === "target") {
+				if (step.status !== "confirm") continue;
+			} else if (!step.guide || step.status !== "done") {
+				continue;
+			}
+			if (!step.point && !step.box) continue;
+			annotations.push({
+				kind: step.guide,
+				...(step.point ? { point: { x: step.point.x, y: step.point.y } } : {}),
+				...(step.box ? { box: { x: step.box.x, y: step.box.y, w: step.box.w, h: step.box.h } } : {}),
+				...(step.text ? { label: step.text } : {}),
+				...(step.stepNum !== undefined ? { step: step.stepNum } : {}),
+			});
+			if (annotations.length >= 32) break;
+		}
+		return annotations;
+	}
+
+	private clearFrontmostOverlay(): void {
+		const overlay = this.deps.desktopControl.overlay;
+		if (!overlay || !this.frontmostOverlayVisible) return;
+		this.frontmostOverlayVisible = false;
+		void Promise.resolve(
+			overlay.call(this.deps.desktopControl, { target: "frontmost", annotations: [] }),
+		).catch(() => undefined);
+	}
+
+	private syncFrontmostOverlay(run: ActiveRun | null): void {
+		const overlay = this.deps.desktopControl.overlay;
+		if (!overlay) return;
+		if (!run || run.target !== "frontmost") {
+			this.clearFrontmostOverlay();
+			return;
+		}
+		const annotations = this.buildFrontmostAnnotations(run);
+		const answer = run.mode === "guide" && run.agentReply ? run.agentReply : undefined;
+		if (annotations.length === 0 && !answer) {
+			this.clearFrontmostOverlay();
+			return;
+		}
+		this.frontmostOverlayVisible = true;
+		void Promise.resolve(
+			overlay.call(this.deps.desktopControl, {
+				target: "frontmost",
+				annotations,
+				...(answer ? { answer } : {}),
+			}),
+		).catch(() => undefined);
+	}
+
+	private get locale(): string {
+		return this.deps.locale();
+	}
+
+	private get zh(): boolean {
+		return !this.locale || this.locale.toLowerCase().startsWith("zh");
+	}
+
+	isBusy(): boolean {
+		return this.run?.active === true;
+	}
+
+	/** 读取当前系统权限快照（麦克风 / 辅助功能 / 屏幕录制），供概览状态卡展示。 */
+	async getPermissionStatus(): Promise<{
+		microphone: boolean;
+		accessibility: boolean;
+		screenRecording: boolean;
+		supported: boolean;
+	} | null> {
+		try {
+			return await this.deps.desktopControl.permissionStatus();
+		} catch {
+			return null;
+		}
+	}
+
+	/** 接收一条转写文本（来自流式 ASR / 本地精修 / 全双工任一档）。 */
+	async handleTranscript(
+		text: string,
+		source: "stream" | "local" | "duplex" = "stream",
+	): Promise<FarsightExecutionRecord | null> {
+		const goal = text.trim();
+		if (!goal) return null;
+		this.deps.store.pushEvent({ type: "transcript", source, text: goal });
+		this.rememberHistory({ role: "user", text: goal });
+
+		const prefs = readFarsightPrefs();
+		const run: ActiveRun = {
+			goal,
+			mode: prefs.mode,
+			target: prefs.controlTarget,
+			round: 1,
+			startedAt: this.deps.now?.() ?? Date.now(),
+			steps: [],
+			commands: [],
+			pending: new Map(),
+			queue: [],
+			elements: new Map(),
+			failedActions: new Map(),
+			active: true,
+			needsNextRound: false,
+		};
+		this.run = run;
+		this.clearFrontmostOverlay();
+		this.deps.store.beginExecution({ goal, mode: run.mode, target: run.target, steps: [] });
+
+		// 1. 即时指令（零模型）
+		const instant = matchInstantCommand(goal, run.mode, this.locale);
+		if (instant) {
+			this.deps.store.pushEvent({ type: "command", via: "instant", text: instant.reply });
+			run.agentReply = instant.reply;
+			await this.runCommands(instant.commands, "instant");
+			return this.finalize();
+		}
+
+		// 2. 读取目标元素表（自有窗口免权限；前台应用需要辅助功能）
+		let elements: DesktopElement[] = [];
+		try {
+			const snapshot = await this.deps.desktopControl.elementSnapshot({ target: run.target });
+			elements = [...snapshot.elements];
+			run.snapshotRevision = snapshot.revision;
+			for (const element of elements) run.elements.set(element.n, element);
+		} catch (error) {
+			const message = errorMessage(error);
+			if (run.target === "frontmost" && classifyStepFailure(message) === "permission") {
+				this.deps.store.pushEvent({
+					type: "service",
+					text: this.zh
+						? "读取前台应用需要辅助功能权限，请先在系统设置中授权"
+						: "Reading the frontmost app needs Accessibility permission; grant it in system settings first",
+				});
+				run.steps.push({
+					id: this.nextStepId(),
+					text: this.zh ? "读取前台应用元素" : "Read frontmost app elements",
+					target: "frontmost",
+					status: "failed",
+					kind: "observe",
+					note: message,
+					round: 1,
+				});
+				run.agentReply = this.zh
+					? "无法读取前台应用：请先授予辅助功能权限（macOS），或切回「自有窗口」。"
+					: "Cannot read the frontmost app: grant Accessibility permission first, or switch back to own window.";
+				return this.finalize();
+			}
+			// 其他读取失败继续走规划器；动作执行会各自报告失败。
+		}
+
+		// 3. 快速规则（正则）
+		const quick = matchQuickRule(goal, elements, this.locale, run.mode);
+		if (quick) {
+			this.deps.store.pushEvent({ type: "command", via: "quick", text: quick.reply });
+			run.agentReply = quick.reply;
+			if (quick.openUrl) this.deps.openExternal(quick.openUrl);
+			await this.runCommands(quick.commands, "quick");
+			return this.finalize();
+		}
+
+		// 4. 本地规划器（Agent 模型）；屏幕操控关闭时降级为快捷直控
+		if (!prefs.screenControl) {
+			this.deps.store.pushEvent({ type: "service", text: this.zh ? "屏幕操控已关闭，未调用看屏规划器" : "Screen control is off; planner skipped" });
+			run.agentReply = this.zh ? "屏幕操控已关闭，请打开「操控屏幕」后再试。" : "Screen control is off.";
+			return this.finalize();
+		}
 		const outcome = await this.runPlannerRounds(run, prefs);
 		if (outcome === "unavailable" && run.steps.length === 0) {
 			if (run.planError) {

@@ -11,6 +11,17 @@ import { refreshDesignCatalog } from "../design-systems/catalog-sync";
 import { matchDesignSystem } from "../design-systems/match";
 import { designSystems } from "../design-systems/registry";
 import type { DesignTarget } from "../centfox-design/design-target";
+import { DirectionError } from "./record";
+
+const REFERENCE_DIR = ".snapshots/style-reference";
+
+const CONTINUE_NOTE =
+	"Continue with the normal direction step, carrying the user's words as `intent.mood`. Do not pick another library style in its place.";
+
+export async function applyNamedStyle(
+	ctx: PluginContext,
+	fs: PluginFsApi,
+	target: Pick<DesignTarget, "centfoxDesignPath" | "dirPath">,
 	style: unknown,
 ): Promise<Record<string, unknown>> {
 	if (typeof style !== "string" || !style.trim()) {

@@ -9,6 +9,7 @@ import { readMergeMessage } from "../git/mergeMsg";
 import { gitCommit, gitPush, headCommitMessage } from "../git/run";
 import { emitRefreshSignal, notifyError, onCommitRequest } from "../git/runtime";
 import type { StatusGroups } from "../git/types";
+import { CommitActionRow } from "./CommitActionRow";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { SparkleIcon } from "./icons";
 import { MessageComposer } from "./MessageComposer";

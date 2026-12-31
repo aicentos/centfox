@@ -2,7 +2,7 @@ import { usePromptAttachment, useTranslation } from "@centfox-org/plugin-sdk";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getPluginCtx } from "../plugin-context";
 import type { DesignSession } from "../centfox-design/design-session";
-import type { VetdFrameEntry } from "../centfox-design/manifest-types";
+import type { CentfoxDesignFrameEntry } from "../centfox-design/manifest-types";
 import type { CanvasSelection } from "./DesignCanvas";
 import {
 	buildDesignSelectionLabels,
@@ -17,7 +17,7 @@ interface Options {
 	cwd: string | null;
 	selection: CanvasSelection;
 	/** Selected frames in canvas order. */
-	frames: readonly VetdFrameEntry[];
+	frames: readonly CentfoxDesignFrameEntry[];
 	/** False when the canvas is hidden (other tab / interaction mode) or read-only peeking history. */
 	active: boolean;
 	/** Called when the user removes the canvas selection capsule from the chat input bar. */
@@ -82,8 +82,8 @@ export function useSelectionPromptAttachment({
 					Math.round(element.payload.rect.height),
 				].join("\u0001")
 			: "";
-		return `${session.vetdPath}\u0000${session.dirPath}\u0000${framesPart}\u0000${elementPart}`;
-	}, [element, frames, session.dirPath, session.vetdPath, signature]);
+		return `${session.centfoxDesignPath}\u0000${session.dirPath}\u0000${framesPart}\u0000${elementPart}`;
+	}, [element, frames, session.dirPath, session.centfoxDesignPath, signature]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: contentKey 完整覆盖 session、frames 与 element 的全部内容字段
 	const desiredAttachment = useMemo(() => {
@@ -95,7 +95,7 @@ export function useSelectionPromptAttachment({
 			formatFrames: (count) => t("canvas.attach.frames", { count }),
 		});
 		return createDesignSelectionPromptAttachment({
-			vetdPath: session.vetdPath,
+			centfoxDesignPath: session.centfoxDesignPath,
 			dirPath: session.dirPath,
 			frames,
 			element,

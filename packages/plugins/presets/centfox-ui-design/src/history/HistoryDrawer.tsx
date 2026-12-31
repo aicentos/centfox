@@ -8,7 +8,7 @@ import { useTranslation } from "@centfox-org/plugin-sdk";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "../canvas/ConfirmDialog";
 import { getPluginCtx } from "../plugin-context";
-import type { DesignSession } from "../vetd/design-session";
+import type { DesignSession } from "../centfox-design/design-session";
 import { type HistoryCommit, listHistory } from "./history-client";
 import { onHistoryChanged } from "./history-events";
 import { restoreDesign } from "./restore";

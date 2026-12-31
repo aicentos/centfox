@@ -1,5 +1,5 @@
 import { definePluginPromptContext, type PluginPromptAttachment } from "@centfox-org/plugin-sdk";
-import type { VetdFrameEntry } from "../centfox-design/manifest-types";
+import type { CentfoxDesignFrameEntry } from "../centfox-design/manifest-types";
 import type { SelectedElementPayload } from "./bridge-client";
 
 export const DESIGN_SELECTION_PROMPT_ATTACHMENT_ID = "centfox-ui-design:canvas-selection";
@@ -60,11 +60,11 @@ export interface DesignSelectionPromptPayload {
 
 export interface DesignSelectionAttachmentInput {
 	/** Absolute `.vetd` path. */
-	vetdPath: string;
+	centfoxDesignPath: string;
 	/** Absolute sidecar / design directory; frame `file` is resolved under it. */
 	dirPath: string;
 	/** Selected frames in canvas order. */
-	frames: readonly VetdFrameEntry[];
+	frames: readonly CentfoxDesignFrameEntry[];
 	/** Set when the user selected a DOM element inside one of `frames`. */
 	element: { frameId: string; payload: SelectedElementPayload } | null;
 	label: string;
@@ -92,7 +92,7 @@ function resolveFrameFilePath(dirPath: string, relativeFile: string): string {
  * - 多选画框：逐个展示画框名，重名画框追加 `(${id})` 防止渲染 key 冲突。
  */
 export function buildDesignSelectionLabels(options: {
-	frames: readonly VetdFrameEntry[];
+	frames: readonly CentfoxDesignFrameEntry[];
 	element: { frameId: string; payload: SelectedElementPayload } | null;
 	formatElement(tag: string, frameName: string): string;
 	formatFrames(count: number): string;
@@ -170,7 +170,7 @@ export function createDesignSelectionPromptAttachment(
 		format: "centfox.ui-design.canvas-selection",
 		schemaVersion: 1,
 		design: {
-			document: input.vetdPath,
+			document: input.centfoxDesignPath,
 			sourcesDir: input.dirPath,
 		},
 		selection: {

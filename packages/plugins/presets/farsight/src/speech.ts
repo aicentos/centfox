@@ -12,13 +12,23 @@ export interface HostSpeechInputApi {
 	onEvent(handler: (event: HostSpeechInputEvent) => void): () => void;
 }
 
-interface CentfoxHostWindow {
-	centfox?: {
-		speechInput?: HostSpeechInputApi;
-	};
+let hostSpeech: PluginSpeechApi | null = null;
+
+export function setHostSpeechInput(api: PluginSpeechApi | null): void {
+	hostSpeech = api;
 }
 
 export function getHostSpeechInput(): HostSpeechInputApi | null {
-	const host = (window as unknown as CentfoxHostWindow).centfox;
-	return host?.speechInput ?? null;
+	const api = hostSpeech;
+	if (!api) return null;
+	return {
+		getStatus: () => api.getStatus(),
+		start: () => api.start(),
+		stop: (sessionId) => api.stop(sessionId),
+		cancel: (sessionId) => api.cancel(sessionId),
+		onEvent: (handler) => {
+			const disposable = api.onEvent(handler);
+			return () => disposable.dispose();
+		},
+	};
 }

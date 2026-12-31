@@ -25,8 +25,6 @@ import { awaitCommandsIdle, gitAsync, gitOk } from "./git-run";
 
 /** 一个不受 git 管理的项目目录（SVN 检出，或普通文件夹）。 */
 let root: string;
-/** The review the conversation `id` sees in the fixture directory. */
-const reviewOf = (id = "s1") => getTurnReview({ id, cwd: root });
 /** Stands in for the user's home: shadow repositories go to `<home>/.centfox/turn-snapshots`. */
 let home: string;
 const storageFiles = new Map<string, string>();

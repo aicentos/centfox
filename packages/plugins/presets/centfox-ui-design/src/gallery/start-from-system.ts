@@ -1,6 +1,5 @@
 import type { PluginContext } from "@centfox-org/plugin-sdk";
 import { designMdWithFrontmatter } from "../design-systems/apply";
-import type { PluginContext } from "@centfox-org/plugin-sdk";
 import type { DesignResource, DesignResourceRole, DesignSystem } from "../design-systems/types";
 import { getPluginCtx } from "../plugin-context";
 import { createDesignProject } from "./gallery-actions";

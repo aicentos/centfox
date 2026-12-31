@@ -1,5 +1,11 @@
 import type { PluginAiApi, PluginDesktopElement as DesktopElement } from "@centfox-org/plugin-sdk";
-import { buildPlannerSystemPrompt, formatElementTable, parseCommandLine, type FarsightCommand } from "./commands";
+import {
+	buildPlannerSystemPrompt,
+	formatElementTable,
+	formatPlannerRoundContext,
+	parseCommandLine,
+	type FarsightCommand,
+} from "./commands";
 import type { FarsightMode } from "./model";
 import type { PlannerHistoryMessage } from "./vision-planner";
 
