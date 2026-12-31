@@ -1,9 +1,9 @@
 import { cn } from "@centfox-org/ui/utils";
 import { useEffect, useRef, useState, type JSX } from "react";
 import { useImeCompositionGuard } from "../shared/useImeCompositionGuard";
-import { FILE_TREE_NODE_DROP_CLASS, isDragLeavingElement } from "./drag-target";
+import { FILE_TREE_NODE_DROP_CLASS } from "./drag-target";
 import { getFileIcon } from "./fileIcons";
-import { detectFileTreeDropKind, parseInternalDragPaths, readDroppedFilePaths } from "./drop-payload";
+import { detectFileTreeDropKind, readDroppedFilePaths } from "./drop-payload";
 import { useFileIconThemeId } from "../shared/FileIconThemeContext";
 import { beginNativeFileDrag } from "./nativeFileDrag";
 import type {
@@ -47,7 +47,11 @@ export interface FileTreeNodeViewProps {
 	onContextMenu: (entry: FileExplorerEntry, x: number, y: number) => void;
 	onRenameSubmit: (oldPath: string, newName: string) => void;
 	onRenameCancel: () => void;
-	/** Called when path(s) are dropped onto this directory node. */
+	/** This directory is where a drop would land right now. */
+	isDropTarget?: boolean;
+	/** Reports the directory a drop on this row lands in: the row itself, or a file's parent. */
+	onDropTargetChange?: (directory: string | null) => void;
+	/** Called when path(s) are dropped onto this row; `destDir` is a file row's parent directory. */
 	onFileMove: (srcPaths: readonly string[], destDir: string) => void;
 	onExternalDrop: (files: readonly File[], destDir: string) => void;
 	onNativeDragStart: (paths: readonly string[]) => void;
@@ -104,6 +108,8 @@ export function FileTreeNodeView({
 	onRenameValueChange,
 	decoration,
 	dragEntries,
+	isDropTarget = false,
+	onDropTargetChange,
 	onToggleDir,
 	onSelectEntry,
 	onContextMenu,
@@ -115,7 +121,9 @@ export function FileTreeNodeView({
 	rootDir,
 	onPrefetchNativeDragIcons,
 }: FileTreeNodeViewProps): JSX.Element {
-	const [dragOver, setDragOver] = useState(false);
+	// A file row stands for its folder. Letting the drop bubble to the tree would send the file to
+	// the project root, even when it was released on its own row.
+	const dropDirectory = entry.isDirectory ? entry.path : pathDirname(entry.path);
 	const [localRenameValue, setLocalRenameValue] = useState(entry.name);
 	const renameValue = draftValue ?? localRenameValue;
 	const inputRef = useRef<HTMLInputElement>(null);
@@ -218,43 +226,33 @@ function handleRenameKeyDown(e: React.KeyboardEvent) {
 	}
 
 	function handleDragOver(e: React.DragEvent) {
-		// 非目录行不接落点，也不能把事件放给树根——否则拖到文件名上松手会被当成「拖到项目根」。
+		// 落点是本行所在的文件夹：拖到文件名上也接，不放给树根变成「拖到项目根」。
+		// Windows 原生拖拽只报 text/plain / 空 types，detectFileTreeDropKind 会乐观接受。
 		const kind = detectFileTreeDropKind(e);
-		if (!entry.isDirectory || kind === null) {
-			e.stopPropagation();
-			return;
-		}
+		if (kind === null) return;
 		e.preventDefault();
 		e.stopPropagation();
 		e.dataTransfer.dropEffect = kind === "internal" ? "move" : "copy";
-		setDragOver(true);
-	}
-
-	function handleDragLeave(e: React.DragEvent) {
-		// Icon / label children fire leave when the pointer crosses them.
-		if (!isDragLeavingElement(e)) return;
-		setDragOver(false);
+		onDropTargetChange?.(dropDirectory);
 	}
 
 	function handleDrop(e: React.DragEvent) {
-		setDragOver(false);
-		// 落点永远由本行决定：冒泡到树根会让「拖到文件名上」变成移动到项目根目录。
+		onDropTargetChange?.(null);
 		e.preventDefault();
 		e.stopPropagation();
-		if (!entry.isDirectory) return;
 		const paths = readDroppedFilePaths(e.dataTransfer);
-		const moved = paths.filter((srcPath) => {
-			if (rootDir && !isSubPath(srcPath, rootDir)) return false;
-			if (isSubPath(entry.path, srcPath)) return false;
-			const srcParent = pathDirname(srcPath);
-			return srcParent !== entry.path;
-		});
-		if (moved.length > 0) {
-			onFileMove(moved, entry.path);
+		if (paths.length > 0) {
+			const valid = paths.filter((srcPath) => {
+				if (rootDir && !isSubPath(srcPath, rootDir)) return false;
+				if (isSubPath(dropDirectory, srcPath)) return false;
+				const srcParent = pathDirname(srcPath);
+				return srcParent !== dropDirectory;
+			});
+			if (valid.length > 0) onFileMove(valid, dropDirectory);
 			return;
 		}
 		const files = Array.from(e.dataTransfer.files);
-		if (files.length > 0) onExternalDrop(files, entry.path);
+		if (files.length > 0) onExternalDrop(files, dropDirectory);
 	}
 
 	return (
@@ -270,13 +268,12 @@ function handleRenameKeyDown(e: React.KeyboardEvent) {
 			onPointerDown={handlePointerDown}
 			onDragStart={handleDragStart}
 			onDragOver={handleDragOver}
-			onDragLeave={handleDragLeave}
 			onDrop={handleDrop}
 			className={cn(
 				// 左侧留白与右侧滚动条槽（10px）等宽，底色左右边距才对称。
 				"ml-2.5 flex items-center gap-1.5 rounded-md px-1.5 py-[3px] text-[12px] cursor-default select-none transition-colors",
 				isSelected && !isRenaming ? "bg-accent text-foreground" : "text-foreground hover:bg-accent/50",
-				dragOver && FILE_TREE_NODE_DROP_CLASS,
+				isDropTarget && FILE_TREE_NODE_DROP_CLASS,
 			)}
 			style={{ paddingLeft: `${depth * 16 + 6}px` }}
 			title={decoration?.tooltip}
