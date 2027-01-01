@@ -9,8 +9,9 @@
 		"test": "bun ../../../../scripts/quality/run-vitest.mjs --run"
 	},
 	"devDependencies": {
-		"@astravia-org/plugin-sdk": "workspace:*",
-		"@astravia-org/plugin-vite": "workspace:*",
+		"@centfox-org/plugin-sdk": "workspace:*",
+		"@centfox-org/plugin-vite": "workspace:*",
+		"@centfox-org/ui": "workspace:*",
 		"@iconify-json/solar": "^1.2.5",
 		"@iconify-json/tabler": "1.2.54",
 		"@iconify/tailwind4": "^1.0.6",
