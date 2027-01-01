@@ -22,6 +22,7 @@ import {
 	sessionDisplayLabel,
 	sessionsMapAtom,
 } from "@shared/store/atoms";
+import { revealNewSessionTab, revealSessionTab } from "@shared/store/standalone-activity-atoms";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -369,6 +370,7 @@ export function useProjectDetailPageModel(
 			if (resolveSessionOpenTarget(sessions, path) === "viewer") {
 				void navigate({ to: "/viewer/$path", params: { path: encodeURIComponent(path) } });
 			} else {
+				revealSessionTab(path);
 				void onOpenSession(decodedCwd, path);
 			}
 		},
@@ -382,6 +384,11 @@ export function useProjectDetailPageModel(
 		onContentChange: setContent,
 		onEditorBlur: () => setEditorFocused(false),
 		onEditorFocus: () => setEditorFocused(true),
+		onExport: handleExportProject,
+		onNewSession: () => {
+			revealNewSessionTab(decodedCwd);
+			void navigate(newSessionTarget(decodedCwd));
+		},
 		onSave: () => {
 			void save();
 		},

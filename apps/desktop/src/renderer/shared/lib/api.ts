@@ -50,6 +50,11 @@ interface ApiResponse<T> {
 	data?: T;
 }
 
+/** Background cloud polls treat offline/network failures as routine and retry later. */
+export function isTransientNetworkError(error: unknown): boolean {
+	return error instanceof Error && error.message === "网络异常，请稍后重试";
+}
+
 /**
  * 单飞：并发 401 只触发一次 refresh。
  * 实现：委托主进程做唯一权威 refresh，避免主/渲染两端同时拿同一个

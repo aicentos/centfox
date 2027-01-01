@@ -25,6 +25,7 @@ import {
 } from "@shared/store/sidebar-sections";
 import { sidebarSessionGroupingAtom } from "@shared/store/sidebar-session-view-atoms";
 import { MAIN_SPACE, spacesAtom } from "@shared/store/spaces";
+import { revealNewSessionTab, revealSessionTab } from "@shared/store/standalone-activity-atoms";
 import { showToast } from "@shared/store/toast-atoms";
 import { assignmentKey, groupOf, workspaceStateAtom } from "@shared/workspace/workspace-atoms";
 import { useMatches, useNavigate } from "@tanstack/react-router";
@@ -225,6 +226,7 @@ export function useProjectsPanelModel({
 
 	const newSession = useCallback(
 		(cwd: string) => {
+			revealNewSessionTab(cwd);
 			void navigate(newSessionTarget(cwd));
 		},
 		[navigate],
@@ -246,6 +248,8 @@ export function useProjectsPanelModel({
 	const openInteractiveSession = useCallback(
 		async (cwd: string, path: string, executionMode?: Parameters<ProjectsPanelProps["onOpenSession"]>[2]) => {
 			const previousPath = store.get(activeSessionAtom)?.sessionPath;
+			// 从侧栏打开会话先回到它的对话标签；已打开的面板标签和独立模式布局照旧保留。
+			revealSessionTab(path, store);
 			if (executionMode === undefined) await onOpenSession(cwd, path);
 			else await onOpenSession(cwd, path, executionMode);
 			const activePath = store.get(activeSessionAtom)?.sessionPath;

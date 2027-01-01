@@ -7,7 +7,8 @@ import type { ChatConversationItem } from "./types";
 import type { ConversationParticipantViewModel } from "@shared/conversation";
 import { AssistantMessage } from "./AssistantMessage";
 import { ReadonlyUserMessage } from "./ReadonlyUserMessage";
-import { CompactionBoundary } from "./TimelineEventViews";
+import { CompactionBoundary, DelegationNotice } from "./TimelineEventViews";
+import { PluginTurnCard } from "./PluginTurnCard";
 
 export const ModelSwitchBoundary = memo(function ModelSwitchBoundary({ from, to }: { from: string; to: string }) {
 	const { t } = useTranslation("chat");
@@ -37,7 +38,12 @@ export const MessageItem = memo(function MessageItem({
 	exportMode = false,
 }: MessageItemProps) {
 	if (message.kind === "event") {
-		return <CompactionBoundary />;
+		if (message.event.kind === "compaction") return <CompactionBoundary />;
+		if (message.event.kind === "plugin-turn") return <PluginTurnCard turn={message.event.turn} />;
+		if (message.event.kind === "team-member-summary") {
+			return <TeamMemberReplyCard event={message.event} onOpen={onTeamMemberOpen} />;
+		}
+		return <DelegationNotice label={message.event.label} />;
 	}
 	if (message.kind === "user") {
 		return <ReadonlyUserMessage message={message} participants={participants} />;

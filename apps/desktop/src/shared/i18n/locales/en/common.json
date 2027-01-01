@@ -1467,40 +1467,8 @@
 		"label": "Centfox Docs",
 		"title": "Open Centfox documentation"
 	},
-	"updateCenter": {
-		"title": "Update Center",
-		"subtitle": "Client and official plugin updates in one place",
-		"client": "Centfox client",
-		"currentVersion": "Current version {{version}}",
-		"clientUpToDate": "You're on the latest version",
-		"clientAvailable": "Version {{version}} is available",
-		"clientDownloading": "Downloading {{version}} ({{pct}}%)",
-		"clientReady": "{{version}} downloaded — restart to finish",
-		"clientError": "Update failed. View details and retry",
-		"clientChecking": "Checking…",
-		"viewClientUpdate": "View update",
-		"checkAll": "Check for updates",
-		"checking": "Checking…",
-		"plugins": "Official plugins",
-		"pluginsUpToDate": "All official plugins are up to date",
-		"pluginUpdate": "Update",
-		"pluginUpdating": "Updating…",
-		"updateAllPlugins": "Update all ({{count}})",
-		"installedToLatest": "{{installed}} → {{latest}}",
-		"loadFailed": "Couldn't load plugin updates. Try again later",
-		"close": "Close",
-		"badgeLabel": "{{count}} updates available. Open the Update Center"
-	},
-	"launchTips": {
-		"ariaLabel": "What's new in this update",
-		"skip": "Skip",
-		"next": "Next",
-		"back": "Back",
-		"done": "Done",
-		"skipConfirmTitle": "Skip this introduction?",
-		"skipConfirmMessage": "This update has a few changes worth knowing first. You can replay it later in Settings → About Centfox.",
-		"skipConfirmAction": "Skip anyway",
-		"skipConfirmCancel": "Keep reading",
-		"description": "This version brings a few changes. Step through them, or skip anytime."
+	"sponsor": {
+		"badge": "Ad slot",
+		"learnMore": "Learn more"
 	}
 }

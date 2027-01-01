@@ -1,4 +1,5 @@
 import type { ContextCompactionEligibility, ContextCompositionReport } from "@centfox/runtime-core";
+import type { PluginConversationTurn } from "@centfox-org/plugin-sdk";
 import type { DesktopMcpElicitationRequest } from "@preload/api";
 import type {
 	AppshotAttachment,
@@ -27,7 +28,26 @@ export type ChatTimelineEventViewModel = {
 	readonly tokensBefore?: number;
 };
 
-export type ChatAgentMessageViewModel = ConversationAgentMessageViewModel;
+export type ChatTimelineEventViewModel =
+	| {
+			readonly kind: "compaction";
+			readonly summary: string;
+			/** 压缩前的上下文 token 数（历史投影可得；账目行展示用）。 */
+			readonly tokensBefore?: number;
+	  }
+	| { readonly kind: "delegation"; readonly label: string; readonly requestId: string; readonly timestamp: number }
+	| { readonly kind: "plugin-turn"; readonly turn: PluginConversationTurn }
+	| TeamMemberSummaryEventViewModel;
+
+/** Display-only content kept beside a specific tool row and rendered independently while the process is expanded. */
+export interface ChatToolCallPresentationViewModel {
+	readonly toolCallId: string;
+	readonly activities: readonly TeamMemberSummaryEventViewModel[];
+}
+
+export type ChatAgentMessageViewModel = ConversationAgentMessageViewModel & {
+	readonly toolCallPresentations?: readonly ChatToolCallPresentationViewModel[];
+};
 
 type BaseChatConversationItem = ConversationTimelineItemViewModel<ChatTimelineEventViewModel>;
 export type ChatConversationItem = BaseChatConversationItem;

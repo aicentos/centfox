@@ -1467,40 +1467,8 @@
 		"label": "Centfox 文档",
 		"title": "打开 Centfox 使用文档"
 	},
-	"updateCenter": {
-		"title": "更新中心",
-		"subtitle": "客户端与官方插件的更新都在这里",
-		"client": "Centfox 客户端",
-		"currentVersion": "当前版本 {{version}}",
-		"clientUpToDate": "已是最新版本",
-		"clientAvailable": "新版本 {{version}} 可用",
-		"clientDownloading": "正在下载 {{version}}（{{pct}}%）",
-		"clientReady": "{{version}} 已下载，重启即可完成",
-		"clientError": "更新失败，点击查看原因并重试",
-		"clientChecking": "正在检查…",
-		"viewClientUpdate": "查看并更新",
-		"checkAll": "检查全部更新",
-		"checking": "检查中…",
-		"plugins": "官方插件",
-		"pluginsUpToDate": "官方插件均为最新",
-		"pluginUpdate": "更新",
-		"pluginUpdating": "更新中…",
-		"updateAllPlugins": "全部更新（{{count}}）",
-		"installedToLatest": "{{installed}} → {{latest}}",
-		"loadFailed": "插件更新信息加载失败，稍后重试",
-		"close": "关闭",
-		"badgeLabel": "有 {{count}} 项更新，点击打开更新中心"
-	},
-	"launchTips": {
-		"ariaLabel": "新版本启动提示",
-		"skip": "跳过",
-		"next": "下一步",
-		"back": "上一步",
-		"done": "完成",
-		"skipConfirmTitle": "确定跳过这次介绍吗？",
-		"skipConfirmMessage": "这次更新有几项值得先了解的变化。跳过后仍可在「设置 → 关于 Centfox」里重播。",
-		"skipConfirmAction": "仍然跳过",
-		"skipConfirmCancel": "继续查看",
-		"description": "这一版带来了几项新变化，可以一步步看完，也可以跳过。"
+	"sponsor": {
+		"badge": "广告位",
+		"learnMore": "了解详情"
 	}
 }

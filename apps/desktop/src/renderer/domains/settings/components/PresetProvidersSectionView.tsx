@@ -45,6 +45,14 @@ export function PresetProvidersSectionView({ model }: { model: PresetProvidersSe
 		}
 	}
 
+export function PresetProvidersSectionView({
+	model,
+	rows = model.rows,
+}: {
+	model: PresetProvidersSectionModel;
+	/** 要在这一节列出的行；赞助期内的服务商列在「广告位」里，不重复出现。 */
+	rows?: readonly PresetProviderRowModel[];
+}): JSX.Element {
 	return (
 		<ThemePresetProvidersSectionView
 			section={SETTINGS_SECTION["models-preset-providers"]}

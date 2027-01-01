@@ -29,7 +29,11 @@ import { atom, getDefaultStore } from "jotai";
 import { BROWSER_CAPTURE_CONTEXT, parseBrowserCaptureContext } from "../../../../shared/browser-capture";
 import { MESSAGE_NOTES_CONTEXT, parseMessageNotesContext } from "../../../../shared/message-notes";
 import { parseCodemodeDetails } from "../../../shared/conversation/codemode-details";
-import { parseToolSearchDetails } from "../../../shared/conversation/tool-search-details";
+import {
+	asPluginConversationTurn,
+	PLUGIN_TURN_CUSTOM_TYPE,
+	pluginTurnFeedItemId,
+} from "../../../shared/conversation/plugin-turn";
 import { classifyChatError } from "./classifyChatError";
 import { conversationAssistantMessageId } from "./conversation-message-identity";
 
@@ -791,6 +795,21 @@ export function createHistoryChatFold(): HistoryChatFold {
 			return;
 		}
 		if (entry.type === "custom_marker") {
+			if (entry.customType === PLUGIN_TURN_CUSTOM_TYPE) {
+				const turn = asPluginConversationTurn(entry.details);
+				if (turn) {
+					const item: ChatConversationItem = {
+						kind: "event",
+						id: pluginTurnFeedItemId(turn),
+						timestamp: turn.startedAt,
+						event: { kind: "plugin-turn", turn },
+					};
+					const existingIndex = messages.findIndex((candidate) => candidate.id === item.id);
+					if (existingIndex >= 0) messages[existingIndex] = item;
+					else messages.push(item);
+					continue;
+				}
+			}
 			if (entry.displayText)
 				pendingWakeReasons.push(readConversationWakeReason(entry.customType, entry.displayText));
 			return;
