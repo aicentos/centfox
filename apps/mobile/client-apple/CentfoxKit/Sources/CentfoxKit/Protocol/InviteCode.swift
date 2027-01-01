@@ -13,8 +13,8 @@ public enum InviteCode {
 	nonisolated static let kdfIterations = 200_000
 	static let associatedData = "centfox-invite-v1"
 
-	/// The relay a desktop uses unless it was set up with its own: a project domain, pointed
-	/// wherever the relay is hosted, so moving the relay needs no app update.
+	/// The relay the desktop uses unless it was set up with its own. Keep this equal to the
+	/// desktop build's default so a scanned connection code is looked up on the same host.
 	public static let defaultRelayBaseUrl = "wss://relay.centfox.aicentos.com"
 	/// Earlier defaults: a desktop not yet updated still leaves its connection codes there.
 	public static let legacyRelayBaseUrls = ["wss://relay.aicentos.com"]

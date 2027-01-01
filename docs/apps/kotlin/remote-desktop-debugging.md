@@ -161,7 +161,7 @@ remote desktop host negotiation already pending
 
 ```powershell
 Invoke-WebRequest -UseBasicParsing `
-  "https://relay.aicentos.com/health" |
+  "https://relay.centfox.aicentos.com/health" |
   Select-Object -ExpandProperty Content
 ```
 

@@ -352,7 +352,10 @@ class NativeRemoteDesktopSession(private val context: Context, private val targe
                         withTimeoutOrNull(SIGNALING_OPEN_TIMEOUT_MS) {
                             client.webSocketSession {
                                 url.takeFrom(socketUrl)
-                                headers.append(HttpHeaders.SecWebSocketProtocol, listOf("centfox.desktop.v1", "centfox.pairing.$token").joinToString(", "))
+                                headers.append(
+                                    HttpHeaders.SecWebSocketProtocol,
+                                    listOf("centfox.desktop.v1", "centfox.pairing.$token").joinToString(", "),
+                                )
                             }
                         } ?: throw SignalingTimeoutException(SIGNALING_OPEN_TIMEOUT_MS)
                     signaling = socket
