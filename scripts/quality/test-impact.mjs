@@ -885,7 +885,7 @@ export function impactBuildDependencies(plan) {
 
 export function runImpactTestPlan(plan) {
 	if (plan.selectionErrors.length > 0) return 1;
-	const buildDependencies = impactBuildDependencies(plan);
+	const buildDependencies = buildableTestDependencies(plan.targets.map((target) => target.key));
 	if (buildDependencies.length > 0) {
 		ok(`[test:impact] building workspace dependencies: ${buildDependencies.join(", ")}`);
 		const buildCode = runBun([

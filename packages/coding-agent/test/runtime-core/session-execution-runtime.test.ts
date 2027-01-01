@@ -348,7 +348,7 @@ function createRuntimeFixture(
 				createToolSet: () =>
 					createNodeSandboxCodingToolEnvironment({
 						cwd: process.cwd(),
-						platform: "linux",
+						platform: process.platform,
 						commandOperations: sandboxCommandOperations,
 						unsandboxedCommandOperations: sandboxCommandOperations,
 						editPathPolicy: { getRejectionReason: () => undefined },
