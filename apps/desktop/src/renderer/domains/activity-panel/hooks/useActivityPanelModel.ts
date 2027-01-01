@@ -56,6 +56,8 @@ export interface UseActivityPanelModelInput {
 	workspaceId: string;
 	/** 会话标识；为 null 时不提供独立模式。 */
 	standaloneScope?: string | null;
+	/** 宿主是否展示插件标签；禁用时不能沿用记住的插件标签作为激活项。 */
+	enablePluginTabs?: boolean;
 }
 
 export function useActivityPanelModel({
@@ -65,6 +67,7 @@ export function useActivityPanelModel({
 	metaById,
 	knowledgeHistory = false,
 	standaloneScope = null,
+	enablePluginTabs = true,
 }: UseActivityPanelModelInput): { actions: ActivityPanelActions; model: ActivityPanelModel } {
 	const [dockOpen, setOpen] = useAtom(activityPanelOpenAtom);
 	const narrow = useNarrowScreen();
@@ -315,14 +318,26 @@ export function useActivityPanelModel({
 			if (remembered && dockedTabItems.some((item) => item.key === remembered)) return remembered;
 			// Keep plugin tab sticky while contributions briefly disappear (reload / hot reload).
 			// Falling back to "file" mounts FileTabContent and its unmount cleanup can reset width.
-			if (remembered?.startsWith("plugin:") && !tabItems.some((item) => item.key === remembered)) {
+			// When the host explicitly disables plugin tabs (e.g. the read-only session viewer),
+			// the remembered plugin key can never render, so it must not win over builtin tabs.
+			if (
+				enablePluginTabs &&
+				remembered?.startsWith("plugin:") &&
+				!tabItems.some((item) => item.key === remembered)
+			) {
 				return remembered;
 			}
 		}
 		const fallback = profile?.defaultActivityTab ?? "file";
 		if (dockedTabItems.some((item) => item.key === fallback)) return fallback;
 		return dockedTabItems[0]?.key ?? fallback;
-	}, [knowledgeHistory, workspaceId, tabByProject, profile, dockedTabItems, tabItems]);
+	}, [knowledgeHistory, workspaceId, tabByProject, profile, dockedTabItems, tabItems, enablePluginTabs]);
+	// closeTabs 是 actions 的一部分；若直接闭包 activeTab，每切一次标签都会重建 actions，
+	// 进而让所有常驻标签的包装层与内容一起重渲。事件触发时读 ref 取最新值即可。
+	const activeTabRef = useRef(activeTab);
+	activeTabRef.current = activeTab;
+	const dockedTabItemsRef = useRef(dockedTabItems);
+	dockedTabItemsRef.current = dockedTabItems;
 	// 面板宽度跟着选中的停靠标签卡走（各卡各记各的，见 activity-atoms）。布局前上报，
 	// 避免先按上一张卡的宽度画一帧再跳。
 	const setWidthTab = useSetAtom(setActivityPanelWidthTabAtom);
@@ -455,8 +470,9 @@ export function useActivityPanelModel({
 				next.set(workspaceId, merged);
 				setHiddenTabsMap(next);
 			}
-			if (targetSet.has(activeTab)) {
-				onTabChange(dockedTabItems.find((item) => !targetSet.has(item.key))?.key ?? "file");
+
+			if (targetSet.has(activeTabRef.current)) {
+				onTabChange(dockedTabItemsRef.current.find((item) => !targetSet.has(item.key))?.key ?? "file");
 			}
 		},
 		[
@@ -466,8 +482,7 @@ export function useActivityPanelModel({
 			setAttachedPluginTabsMap,
 			hiddenTabsMap,
 			setHiddenTabsMap,
-			activeTab,
-			dockedTabItems,
+			setFilePreviewTabsByWorkspace,
 			onTabChange,
 			floating.actions.clearFloatingTab,
 		],

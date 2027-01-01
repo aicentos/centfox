@@ -23,11 +23,12 @@ import {
 	fileTreeCacheAtom,
 	filePreviewAtom,
 	getProjectDisplayName,
-	inlineFilePreviewAtom,
 	inlineFilePreviewContextReadonlyAtom,
 	openInlineFilePreviewAtom,
 	type FilePreviewItem,
 	type FsEntry,
+	openDefaultInlineFilePreviewAtom,
+	openInlineFilePreviewAtom,
 	pluginFileExplorerToolbarActionsAtom,
 	renamingPathAtom,
 } from "@shared/store/atoms";
@@ -86,7 +87,11 @@ export function useFilesPanelModel(cwd?: string | null): FilesPanelViewProps {
 	const selection = useFileExplorerSelection({ rootDir, cache, expandedDirs });
 
 	const [contextMenu, setContextMenu] = useAtom(fileContextMenuAtom);
-	const setPreview = useSetAtom(inlineFilePreviewAtom);
+	const openDefaultPreview = useSetAtom(openDefaultInlineFilePreviewAtom);
+	const globalRevealRequest = useAtomValue(fileExplorerRevealRequestAtom);
+	const clearRevealRequest = useSetAtom(clearFileExplorerRevealRequestAtom);
+	const [treeRevealNonce, setTreeRevealNonce] = useState(0);
+	const [focusNonce, setFocusNonce] = useState(0);
 	const openInlinePreview = useSetAtom(openInlineFilePreviewAtom);
 	const setGlobalPreview = useSetAtom(filePreviewAtom);
 	const narrow = useNarrowScreen();
@@ -305,8 +310,46 @@ export function useFilesPanelModel(cwd?: string | null): FilesPanelViewProps {
 		const files = (cache.get(rootDir) ?? []).filter((e) => !e.isDirectory);
 		if (files.length === 0) return;
 		const items: FilePreviewItem[] = files.map((e) => ({ name: e.name, path: e.path, size: e.size }));
-		setPreview({ items, index: 0 });
-	}, [narrow, previewCtx, rootDir, previewAvailable, cache, setPreview]);
+		// 交给 store 用实时预览状态再判一次：渲染闭包里的 previewCtx 可能是恢复前的旧值。
+		openDefaultPreview({ cwd: rootDir, ctx: { items, index: 0 } });
+	}, [openFileOverride, narrow, previewCtx, rootDir, previewAvailable, cache, openDefaultPreview, selection.focusedPath]);
+
+	const appliedFocusKeyRef = useRef<string | null>(null);
+	const startedRevealKeyRef = useRef<string | null>(null);
+	// 文件预览标签页各有一份树：先展开祖先目录，等目标行进入可见列表（flatPaths）后
+	// 再选中并聚焦它。用 layout effect 在绘制前完成，避免新开标签时右侧预览已经出现、
+	// 左侧树还要等一帧才选中并滚到目标行。直接等 loadDir 返回就 replaceWith 会被下一帧的
+	// 可见性裁剪清掉。
+	useLayoutEffect(() => {
+		if (!focusPath || !rootDir || !isSubPath(focusPath, rootDir)) {
+			startedRevealKeyRef.current = null;
+			appliedFocusKeyRef.current = null;
+			return;
+		}
+		const key = `${rootDir}\u0000${focusPath}`;
+		if (startedRevealKeyRef.current === key) return;
+		startedRevealKeyRef.current = key;
+		void revealPath(focusPath).catch((error: unknown) => {
+			console.warn("[file-explorer] focus path failed", error);
+		});
+	}, [focusPath, rootDir, revealPath]);
+
+	useLayoutEffect(() => {
+		if (!focusPath || !rootDir || !isSubPath(focusPath, rootDir)) return;
+		const key = `${rootDir}\u0000${focusPath}`;
+		if (appliedFocusKeyRef.current === key) return;
+		if (!selection.flatPaths.includes(focusPath)) return;
+		const entry = selection.entryByPath(focusPath);
+		if (!entry) return;
+		appliedFocusKeyRef.current = key;
+		selection.replaceWith(entry);
+	}, [
+		focusPath,
+		rootDir,
+		selection.flatPaths,
+		selection.entryByPath,
+		selection.replaceWith,
+	]);
 
 	useEffect(() => {
 		function handleMove(e: Event) {

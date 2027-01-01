@@ -1025,8 +1025,6 @@ if (!gotSingleLock) {
 				.catch((error: unknown) => {
 					mainLog.error("failed to start configured plugin development sessions", error);
 				});
-		}
-
 		app.on("activate", () => {
 			showMainWindow();
 		});
@@ -1116,6 +1114,34 @@ if (!gotSingleLock) {
 				void import("./agent-runtime/composition.js").then(({ prewarmDesktopApplicationMcp }) =>
 					prewarmDesktopApplicationMcp(),
 				);
+
+				// 插件开发服务器会启动多份 Vite，冷启动转换很吃 CPU。等首屏绘制后再延迟启动，
+				// 避免和渲染层首次加载抢占线程导致窗口短暂无响应。
+				if (!app.isPackaged) {
+					const pluginDevWatchTimer = setTimeout(() => {
+						void startConfiguredPluginDevWatches(appRoot)
+							.then(({ ready, failures }) => {
+								if (ready.length > 0) {
+									mainLog.info("plugin development sessions ready", {
+										plugins: ready.map((project) => project.id),
+									});
+								}
+								if (failures.length > 0) {
+									mainLog.error("some configured plugin development sessions failed", {
+										failures: failures.map(({ project, error }) => ({
+											pluginId: project.id,
+											projectDir: project.projectDir,
+											error: error.message,
+										})),
+									});
+								}
+							})
+							.catch((error: unknown) => {
+								mainLog.error("failed to start configured plugin development sessions", error);
+							});
+					}, 2_000);
+					pluginDevWatchTimer.unref?.();
+				}
 
 				// 预设服务商模型列表每 12 小时自动同步一次，延后到首屏内容绘制后启动。
 				if (!stopPresetAutoSync) {

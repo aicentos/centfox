@@ -97,7 +97,11 @@ export function ActivityPanelView({
 			) : null}
 			<Frame>
 				<ActivityPanelPrimitive.Body ref={model.panelRef}>
-					<div ref={registerDockedOutlet} className="flex min-h-0 flex-1 flex-col" data-resize-pin="start" />
+					<div
+						ref={registerDockedOutlet}
+						className="relative flex min-h-0 flex-1 flex-col"
+						data-resize-pin="start"
+					/>
 				</ActivityPanelPrimitive.Body>
 			</Frame>
 		</>
@@ -136,21 +140,25 @@ export function ActivityPanelView({
 					{panelBody}
 				</ActivityPanelPrimitive.Sheet>
 			</ActivityPanelPrimitive.Root>
-			{standalone.enabled && (
-				// 盖住会话列，由 DefaultChatView 的内容行定位；会话在前台时藏起但不卸载。
-				// 顶栏的胶囊下缘在 44px，内容从 52px（顶栏底边）开始，中间留 8px，不贴在一起。
+			{model.standalone.enabled && (
+				// 盖住会话列，由外层内容行定位；会话在前台时藏起但不卸载。
+				// 隐藏时不用 display:none：保持内部布局与测量结果，切回标签只改可见性，避免整棵重内容重新布局。
 				<div
 					ref={stageRef}
 					data-activity-standalone-stage=""
+					// 顶栏浮在内容上方时独立舞台从顶栏下缘开始（44px 顶栏 + 8px 间隙），否则内容会被页头压住。
 					className={
-						standalone.active !== null
+						model.standalone.active !== null
 							? "absolute inset-0 z-10 flex min-w-0 flex-col [[data-header-overlay=true]_&]:top-13"
-							: "hidden"
+							: "pointer-events-none invisible absolute inset-0 z-10 flex min-w-0 flex-col [[data-header-overlay=true]_&]:top-13"
 					}
+					inert={model.standalone.active === null}
+					aria-hidden={model.standalone.active === null ? true : undefined}
+					data-activity-tab-inactive={model.standalone.active === null ? "" : undefined}
 				>
-					{/* 与顶栏标签连成一整块：不画边线，底色取页面底色而不是面板色。 */}
+					{/* 与顶栏标签连成一整块：不画边线与圆角，底色取页面底色。 */}
 					<Frame className="rounded-none border-0 bg-background [--activity-surface:var(--background)]">
-						<div ref={registerStandaloneOutlet} className="flex min-h-0 flex-1 flex-col" />
+						<div ref={registerStandaloneOutlet} className="relative flex min-h-0 flex-1 flex-col" />
 					</Frame>
 				</div>
 			)}

@@ -151,10 +151,8 @@ export function BrowserPanelView({
 					ref={webviewRef}
 					src="about:blank"
 					partition={partition}
-					allowpopups={true}
-					// 空状态是透明的，空白页自己的底色不能透出来。用透明度而不是 display：
-					// 隐藏掉的 webview 不会触发 dom-ready，之后就打不开网址。
-					className={cn("h-full w-full", !hasPage && "opacity-0")}
+					allowpopups={"true" as unknown as boolean}
+					className="h-full w-full"
 				/>
 				{children}
 				{!hasPage && (
