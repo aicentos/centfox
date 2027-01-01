@@ -58,8 +58,8 @@ function LandingRow({
 	const kind = landing.kind ?? "landed";
 	const verdict = kind === "landed" ? swarmLandingVerdict(landing) : "none";
 	return (
-		<li data-landing={landing.id} className="flex items-start gap-3">
-			<SwarmBeeTile kind="worker" color={color} size={32} />
+		<li data-landing={landing.id} data-landing-kind={kind} className="flex items-start gap-3">
+			<SwarmBeeTile kind="worker" color={color} size={32} label={memberDisplayName(handle)} />
 			<div className="min-w-0 flex-1">
 				<div className="flex min-h-5 items-baseline gap-2">
 					<span className="min-w-0 truncate text-[13px] font-semibold" style={{ color: beeTextColor(color) }}>

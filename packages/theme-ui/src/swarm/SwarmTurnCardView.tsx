@@ -174,6 +174,7 @@ export const SwarmTurnCardView = memo(function SwarmTurnCardView({
 											color={color}
 											state={state === "retired" ? undefined : state}
 											size={28}
+											label={labels.beeName(memberDisplayName(worker.name), text.state, text.detail)}
 										/>
 										<span className="flex min-w-0 flex-col">
 											<span
@@ -305,7 +306,34 @@ function TaskOwner({
 			<span className="max-w-36 shrink-0 truncate text-foreground">
 				{memberDisplayName(worker.name)}
 			</span>
-			<PixelBee kind="worker" color={color} state={active ? state : undefined} size={22} />
+			<SwarmBeeTile
+				kind="worker"
+				color={color}
+				state={active ? state : undefined}
+				size={24}
+				label={labels.beeName(memberDisplayName(worker.name), text.state, text.detail)}
+			/>
+		</>
+	);
+	const className = "flex max-w-[50%] min-w-0 shrink-0 items-center gap-1.5 text-[12px]";
+	return onSelect ? (
+		<button
+			type="button"
+			data-task-owner={worker.id}
+			onClick={(event) => {
+				event.stopPropagation();
+				onSelect();
+			}}
+			className={cn(
+				className,
+				"rounded-md outline-none transition-colors hover:bg-foreground/[0.06] focus-visible:ring-2 focus-visible:ring-ring",
+			)}
+		>
+			{body}
+		</button>
+	) : (
+		<span data-task-owner={worker.id} className={className}>
+			{body}
 		</span>
 	);
 }
