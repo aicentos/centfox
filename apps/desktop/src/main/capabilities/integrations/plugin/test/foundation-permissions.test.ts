@@ -36,24 +36,24 @@ describe("PluginCapabilityAdapter foundation permissions", () => {
 		);
 	});
 
-	it("asks for write grants only when the plugin changes files", async () => {
-		const requested: string[] = [];
-		const adapter = new PluginCapabilityAdapter(new RecordingAccessFactory(), {
+	it("requires fs.read before previewing or copying a path into plugin storage", async () => {
+		const access = new RecordingAccessFactory();
+		const adapter = new PluginCapabilityAdapter(access, {
 			isOfficialPlugin: () => false,
-			resolvePermissions: () => [
-				PLUGIN_CAPABILITY_PERMISSIONS.FILESYSTEM_READ,
-				PLUGIN_CAPABILITY_PERMISSIONS.FILESYSTEM_WRITE,
-			],
-			resolveFileGrantRoots: (pluginId, access) => {
-				requested.push(`${pluginId}:${access}`);
-				return [];
-			},
+			resolvePermissions: () => [PLUGIN_CAPABILITY_PERMISSIONS.STORAGE_WRITE],
 		});
-		const sessionId = adapter.openSession("editor");
-		await adapter.readFile(sessionId, "/repo/a.txt");
-		await adapter.writeFile(sessionId, "/repo/a.txt", "data");
-		await adapter.delete(sessionId, "/repo/a.txt");
-		expect(requested).toEqual(["editor:read", "editor:write", "editor:write"]);
+		const sessionId = adapter.openSession("storage-only");
+
+		await expect(
+			adapter.putStorageBlobFromPath(sessionId, {
+				path: "C:/media/large.mp4",
+				mimeType: "video/mp4",
+			}),
+		).rejects.toMatchObject({ code: CAPABILITY_ERROR_CODES.ACCESS_DENIED });
+		await expect(adapter.getPreviewUrl(sessionId, "C:/media/large.mp4")).rejects.toMatchObject({
+			code: CAPABILITY_ERROR_CODES.ACCESS_DENIED,
+		});
+		expect(access.invocations).toEqual([]);
 	});
 
 	it("maps network and namespaced storage permissions to exact capability grants", async () => {

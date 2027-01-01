@@ -15,6 +15,8 @@ import type {
 	DefaultExecutionModeSettingInput,
 	DesktopActInput,
 	DesktopActionResult,
+	DesktopCloseAppInput,
+	DesktopCloseAppResult,
 	DesktopElementSnapshot,
 	DesktopElementSnapshotInput,
 	DesktopLaunchAppInput,
@@ -557,6 +559,11 @@ export interface DesktopPluginCapabilityFilesystemApi {
 	readDirectory(sessionId: string, path: string): Promise<FsEntry[]>;
 	readFile(sessionId: string, path: string): Promise<{ content: string; encoding: "utf8" | "base64" }>;
 	readBinaryFile(sessionId: string, path: string): Promise<{ data: string; mimeType: string; size: number }>;
+	getPreviewUrl(
+		sessionId: string,
+		path: string,
+		options?: { readonly mimeType?: string; readonly kind?: "image" | "video" | "audio" },
+	): Promise<string | null>;
 	writeFile(sessionId: string, path: string, content: string, encoding?: "utf8" | "base64"): Promise<void>;
 	stat(sessionId: string, path: string): Promise<FsStatResult | null>;
 	rename(sessionId: string, oldPath: string, newPath: string): Promise<void>;
@@ -831,7 +838,7 @@ export interface DesktopPluginCapabilityBrowserApi {
 		sessionId: string,
 		browserSessionId: string,
 		action: PluginBrowserAction,
-		options?: { snapshotRevision?: number },
+		options?: { snapshotRevision?: number; cursorLabel?: string },
 	): Promise<PluginBrowserActionResult>;
 }
 
@@ -840,6 +847,7 @@ export interface DesktopPluginCapabilityDesktopControlApi {
 	screenSnapshot(sessionId: string, input: DesktopScreenSnapshotInput): Promise<DesktopScreenSnapshot>;
 	act(sessionId: string, input: DesktopActInput): Promise<DesktopActionResult>;
 	launchApp(sessionId: string, input: DesktopLaunchAppInput): Promise<DesktopLaunchAppResult>;
+	closeApp(sessionId: string, input: DesktopCloseAppInput): Promise<DesktopCloseAppResult>;
 	overlay(sessionId: string, input: DesktopOverlayInput): Promise<void>;
 	permissionStatus(sessionId: string): Promise<DesktopPermissionStatus>;
 	permissionRequest(sessionId: string, input: DesktopPermissionRequestInput): Promise<DesktopPermissionRequestResult>;
@@ -1157,6 +1165,10 @@ export interface DesktopPluginsApi {
 	): Promise<{ revision: string; changedPaths: string[] }>;
 	storagePutBlob(sessionId: string, input: PluginPutBlobInput): Promise<PluginStoredBlobRef>;
 	storagePutBlobFromFile(sessionId: string, input: PluginPutBlobFromFileInput): Promise<PluginStoredBlobRef>;
+	storagePutBlobFromPath(
+		sessionId: string,
+		input: { id?: string; path: string; mimeType: string },
+	): Promise<PluginStoredBlobRef>;
 	storageReadBlob(sessionId: string, id: string): Promise<PluginStoredBlob | null>;
 	storageGetBlobRef(sessionId: string, id: string): Promise<PluginStoredBlobRef | null>;
 	storageDeleteBlob(sessionId: string, id: string): Promise<void>;

@@ -30,6 +30,7 @@ function loadedPlugin(id: string, dispose: () => Promise<void>): LoadedPlugin {
 		cardRenderers: [],
 		toolCallSlots: [],
 		turnCards: [],
+		recordViews: [],
 		workspaceViews: [],
 		authority: { grantedPermissions: [], trustLevel: "community" },
 		dispose,

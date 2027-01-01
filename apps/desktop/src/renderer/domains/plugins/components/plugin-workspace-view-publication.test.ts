@@ -26,6 +26,7 @@ function loadedPlugin(): LoadedPlugin {
 		cardRenderers: [],
 		toolCallSlots: [],
 		turnCards: [],
+		recordViews: [],
 		workspaceViews: [
 			{
 				id: "accounts",

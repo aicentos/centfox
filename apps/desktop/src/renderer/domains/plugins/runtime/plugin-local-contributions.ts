@@ -15,6 +15,7 @@ import type {
 	PluginInputActionContribution,
 	PluginLocales,
 	PluginNewSessionContextContribution,
+	PluginRecordViewContribution,
 	PluginToolCallSlotContribution,
 	PluginTurnCardContribution,
 	PluginWorkspaceViewContribution,
@@ -64,6 +65,7 @@ export interface LoadedPlugin {
 	cardRenderers: PluginCardRendererContribution[];
 	toolCallSlots: PluginToolCallSlotContribution[];
 	turnCards: PluginTurnCardContribution[];
+	recordViews: PluginRecordViewContribution[];
 	workspaceViews: ResolvedPluginWorkspaceViewContribution[];
 	/** Permissions this activation's capability session was opened with. */
 	authority: PluginSessionAuthority;
@@ -98,6 +100,7 @@ export class PluginLocalContributions {
 	readonly cardRenderers: PluginCardRendererContribution[] = [];
 	readonly toolCallSlots: PluginToolCallSlotContribution[] = [];
 	readonly turnCards: PluginTurnCardContribution[] = [];
+	readonly recordViews: PluginRecordViewContribution[] = [];
 	readonly workspaceViews: ResolvedPluginWorkspaceViewContribution[] = [];
 
 	clear(): void {
@@ -117,6 +120,7 @@ export class PluginLocalContributions {
 		this.cardRenderers.length = 0;
 		this.toolCallSlots.length = 0;
 		this.turnCards.length = 0;
+		this.recordViews.length = 0;
 		this.workspaceViews.length = 0;
 	}
 
@@ -144,6 +148,7 @@ export class PluginLocalContributions {
 			cardRenderers: this.cardRenderers,
 			toolCallSlots: this.toolCallSlots,
 			turnCards: this.turnCards,
+			recordViews: this.recordViews,
 			workspaceViews: this.workspaceViews,
 			authority: {
 				grantedPermissions: [...(plugin.grantedPermissions ?? [])],

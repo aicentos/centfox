@@ -16,8 +16,10 @@ import type {
 	PluginNavBadge,
 	PluginNewSessionContextContribution,
 	PluginOpenActivityTabOptions,
+	PluginOpenRecordViewOptions,
 	PluginPreviewFileRef,
 	PluginPromptAttachment,
+	PluginRecordViewContribution,
 	PluginShortcutScopeContribution,
 	PluginToolCallSlotContribution,
 	PluginTurnCardContribution,
@@ -31,14 +33,12 @@ import type { ActivityTabKey } from "@shared/lib/project-profile";
 import {
 	activeInputActionIdsAtom,
 	activeSessionAtom,
-	activityPanelOpenAtom,
-	activityPanelTabByProjectAtom,
 	activityPanelWidthTabAtom,
 	attachedPluginTabsAtom,
 	type FilePreviewItem,
 	filePreviewAtom,
 	mountedActivityWorkspacesAtom,
-	openActivityTabAtom,
+	openActivityTabAtom as openActivityTabActionAtom,
 	persistCurrentInputActionState,
 	pluginInputActionsAtom,
 	pluginWorkspaceViewHeadersAtom,
@@ -51,11 +51,7 @@ import {
 import { getDefaultStore } from "jotai";
 import QRCode from "qrcode";
 import type { ComponentType } from "react";
-import { resolveConversationDock } from "./plugin-conversation-dock";
-
-/** 顶栏动作能声明的页面；其余页面即使声明了也不会渲染。 */
-const _HEADER_ACTION_SURFACES = new Set<PluginHeaderActionSurface>(["conversation", "new-session"]);
-
+import { router } from "../../../router";
 import { explicitTabVisibility, withPluginTabVisibility } from "./attached-tabs";
 import { assertActivityTabSessionId, classifyActivityTabRequest } from "./plugin-activity-tab-focus";
 import type { PluginAgentApiRegistration } from "./plugin-agent-context";
@@ -202,34 +198,14 @@ function openPluginActivityTab(
 	const recordsBefore = store.get(attachedPluginTabsAtom).get(scopeKey) ?? [];
 	const alreadyAttached = explicitTabVisibility(recordsBefore, key) === true;
 	writePluginTabVisibility(scopeKey, pluginId, tabId, true);
-	const activeBefore = store.get(activityPanelTabByProjectAtom).get(scopeKey) ?? null;
 	registerOpenWidth(pluginId, tabId, options?.width);
-	// 宽度必须和 open 写在同一次同步调用里：面板宽度是瞬间到位、靠 transform 滑出的，
-	// 等面板挂载后再按选中卡重算，就是滑完之后再猛地一拉。
-	store.set(openActivityTabAtom, {
+	// 走宿主统一入口：分栏时展开面板并选中，独立模式下则把这张标签加入顶栏并切到前台。
+	// 宽度与打开写在同一次同步调用里，避免面板先滑出再被重新拉宽。
+	store.set(openActivityTabActionAtom, {
 		workspaceId: scopeKey,
 		key: `plugin:${key}` as ActivityTabKey,
 		syncWidth: isForegroundActivityScope(scopeKey),
-		// 插件调用分不清是用户点的还是回合里自己打开的，用浏览器记录的「刚有过用户操作」判断。
-		focus: navigator.userActivation?.isActive ?? true,
 	});
-	console.debug(
-		`[activity-tab-debug] open ${JSON.stringify({
-			pluginId,
-			tabId,
-			key,
-			scopeKey,
-			width: options?.width ?? null,
-			requestedCwd: options?.cwd ?? null,
-			alreadyAttached,
-			activating: true,
-			recordsBefore,
-			recordsAfter: store.get(attachedPluginTabsAtom).get(scopeKey) ?? [],
-			activeBefore,
-			activeAfter: store.get(activityPanelTabByProjectAtom).get(scopeKey) ?? null,
-			panelOpen: store.get(activityPanelOpenAtom),
-		})}`,
-	);
 	console.info(
 		`[activity-tab] opened ${JSON.stringify({
 			pluginId,
@@ -295,6 +271,7 @@ export function createPluginUiApi({
 		cardRenderers,
 		toolCallSlots,
 		turnCards,
+		recordViews,
 		workspaceViews,
 	} = contributions;
 	const registerGlobalSlot = (contribution: PluginGlobalSlotContribution): Disposable => {
@@ -832,6 +809,68 @@ export function createPluginUiApi({
 			);
 		});
 	};
+	const registerRecordView = (contribution: PluginRecordViewContribution): Disposable => {
+		if (!hasPluginPermission(plugin, "ui.slot.activity-tab")) {
+			warnSkippedPluginContribution(plugin, "ui.slot.activity-tab", "record view");
+			return noopDisposable;
+		}
+		const recordType = typeof contribution.recordType === "string" ? contribution.recordType.trim() : "";
+		if (!/^[a-zA-Z0-9_-]{1,64}$/.test(recordType)) {
+			throw new Error(`Record view type is invalid: ${JSON.stringify(contribution.recordType)}`);
+		}
+		if (typeof contribution.component !== "function" && typeof contribution.component !== "object") {
+			throw new Error("Record view component is invalid");
+		}
+		if (recordViews.some((view) => view.recordType === recordType)) {
+			throw new Error(`Record view type already registered: ${recordType}`);
+		}
+		const normalized: PluginRecordViewContribution = { recordType, component: contribution.component };
+		recordViews.push(normalized);
+		onChanged();
+		return {
+			dispose: () => {
+				const index = recordViews.indexOf(normalized);
+				if (index >= 0) recordViews.splice(index, 1);
+				onChanged();
+			},
+		};
+	};
+	const openRecordView: PluginContext["ui"]["openRecordView"] = (
+		recordType: string,
+		recordId: string,
+		options?: PluginOpenRecordViewOptions,
+	) => {
+		if (!hasPluginPermission(plugin, "ui.slot.activity-tab")) {
+			warnSkippedPluginContribution(plugin, "ui.slot.activity-tab", "record view");
+			return;
+		}
+		const type = typeof recordType === "string" ? recordType.trim() : "";
+		const id = typeof recordId === "string" ? recordId.trim() : "";
+		if (!recordViews.some((view) => view.recordType === type) || !id) {
+			logPluginRuntimeWarn("record view open skipped", {
+				pluginId: plugin.id,
+				pluginVersion: plugin.activeVersion,
+				capabilitySessionId,
+				stage: "open-record-view",
+				recordType: type || "(invalid)",
+				reason: !id ? "empty-record-id" : "unknown-record-type",
+			});
+			return;
+		}
+		const title = typeof options?.title === "string" ? options.title.trim().slice(0, 200) : "";
+		const params = options?.params;
+		if (params !== undefined && !isWorkspaceViewParams(params)) {
+			throw new Error("openRecordView() params must be a flat object of strings");
+		}
+		void router.navigate({
+			to: "/record/$pluginId/$recordType/$recordId",
+			params: { pluginId: plugin.id, recordType: type, recordId: id },
+			search: {
+				...(title ? { title } : {}),
+				...(params ? { params } : {}),
+			},
+		});
+	};
 	const setWorkspaceViewBadge = (viewId: string, badge: PluginNavBadge | null): void => {
 		createPluginPermissionApi(plugin).require("ui.slot.workspace-view");
 		const id = typeof viewId === "string" ? viewId.trim() : "";
@@ -1112,6 +1151,8 @@ export function createPluginUiApi({
 		registerCardRenderer,
 		registerToolCallSlot,
 		registerTurnCard,
+		registerRecordView,
+		openRecordView,
 		registerWorkspaceView,
 		openWorkspaceView,
 		setWorkspaceViewBadge,

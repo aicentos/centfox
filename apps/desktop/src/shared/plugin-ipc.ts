@@ -65,6 +65,7 @@ export const PLUGIN_EXECUTION_CHANNELS = {
 	STORAGE_COMMIT: "centfox:plugins:storage:commit",
 	STORAGE_PUT_BLOB: "centfox:plugins:storage:put-blob",
 	STORAGE_PUT_BLOB_FROM_FILE: "centfox:plugins:storage:put-blob-from-file",
+	STORAGE_PUT_BLOB_FROM_PATH: "centfox:plugins:storage:put-blob-from-path",
 	STORAGE_READ_BLOB: "centfox:plugins:storage:read-blob",
 	STORAGE_GET_BLOB_REF: "centfox:plugins:storage:get-blob-ref",
 	STORAGE_DELETE_BLOB: "centfox:plugins:storage:delete-blob",
