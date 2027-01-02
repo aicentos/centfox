@@ -24,7 +24,7 @@ import { fetchMarketAbilities } from "@shared/lib/api";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getOpenMarketplaceLoadState, shouldReportAbilityLoadFailure } from "../lib/ability-load-policy";
-import { type LocalAbilities, loadLocalAbilities } from "../lib/load-local-abilities";
+import { loadLocalAbilities } from "../lib/load-local-abilities";
 import { mergeAbilityCatalogs } from "../lib/merge-ability-catalogs";
 import { useOpenMarketplaceData } from "./useOpenMarketplaceData";
 
@@ -113,7 +113,7 @@ export function useAbilityData(): AbilityData {
 	}, []);
 
 	const applyLocalState = useCallback((value: Awaited<ReturnType<typeof loadLocalState>>) => {
-		const [nextLedger, presentations, manifest, skills, installedPlugins, setupStatus] = value;
+		const [_nextLedger, _presentations, _manifest, _skills, _installedPlugins, _setupStatus] = value;
 		setLocalFailed(false);
 		setLedger(value.ledger);
 		setLocalPresentations(value.localPresentations);

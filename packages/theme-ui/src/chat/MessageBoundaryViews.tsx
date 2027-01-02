@@ -18,6 +18,22 @@ export function CompactionBoundaryView({ label }: CompactionBoundaryViewProps): 
 }
 
 
+export interface DelegationNoticeViewProps {
+	label: string;
+}
+
+/** A task handed to another agent, as a centered notice in the timeline. */
+export function DelegationNoticeView({ label }: DelegationNoticeViewProps): JSX.Element {
+	return (
+		<div className="flex items-center justify-center py-1">
+			<span className="flex max-w-full items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-[11px] text-muted-foreground">
+				<span className="icon-[solar--forward-linear] h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+				<span className="truncate">{label}</span>
+			</span>
+		</div>
+	);
+}
+
 export interface ModelSwitchBoundaryViewProps {
 	prefix: string;
 	label: string;

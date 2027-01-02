@@ -1,7 +1,7 @@
 import { useReadableBoardPosts } from "@domains/swarm/swarm-board-post-display";
 import { ActivityPanel } from "@domains/activity-panel/components/ActivityPanel";
 import { useActivityPluginScenario } from "@domains/activity-panel/hooks/useActivityPluginScenario";
-import { useReadableBoardPosts } from "@domains/agent-swarm/swarm-board-post-display";
+import { useReadableBoardPosts } from "@domains/swarm/swarm-board-post-display";
 import { Button } from "@shared/components/ui/button";
 import { cn } from "@shared/lib/utils";
 import {
@@ -42,7 +42,6 @@ export function SessionViewerPage(): JSX.Element {
 	const messages = useReadableBoardPosts(model.messages);
 	const setHeaderRight = useSetAtom(pageHeaderRightSlotAtom);
 	const setHeaderLeft = useSetAtom(pageHeaderLeftSlotAtom);
-	const setHeaderTitle = useSetAtom(pageHeaderTitleAtom);
 	const workspace = useMemo(() => {
 		// A child session keeps the parent's activity panel, on the tab it was left on.
 		const cwd = (isSubagent && parentCwd) || model.kbCwd || model.imCwd || null;

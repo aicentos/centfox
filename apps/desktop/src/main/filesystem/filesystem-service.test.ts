@@ -40,13 +40,7 @@ describe("deleteFilesystemPath", () => {
 	});
 });
 
-describe("renameFilesystemPath", () => {
-	let projectRoot = "";
-
-	beforeEach(async () => {
-		projectRoot = await mkdtemp(join(tmpdir(), "centfox-rename-path-"));
-		allowProjectRoot(projectRoot);
-describe("moveFilesystemPath", () => {
+describe("renameFilesystemPath / moveFilesystemPath", () => {
 	let projectRoot = "";
 
 	beforeEach(async () => {
@@ -103,6 +97,8 @@ describe("moveFilesystemPath", () => {
 		await renameFilesystemPath(file, file);
 
 		await expect(readFile(file, "utf8")).resolves.toBe("keep");
+	});
+
 	it("moves a file into the target folder", async () => {
 		await moveFilesystemPath(join(projectRoot, "src", "index.ts"), projectRoot);
 		expect(await readFile(join(projectRoot, "index.ts"), "utf8")).toBe("nested");

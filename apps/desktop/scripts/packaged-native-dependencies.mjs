@@ -83,21 +83,6 @@ export function resolvePackagedNativeDependencies(platformFamilies, { speechInpu
 }
 
 /**
- * Whether a file of a staged package (path relative to its root) is a prebuilt binary for a
- * system the artifact does not target, and so stays out of it.
- */
-export function isForeignPrebuild(name, relativePath, platformFamilies) {
-	const prebuilds = DEFINITIONS.find((definition) => definition.name === name)?.prebuilds;
-	if (!prebuilds) return false;
-	const path = relativePath.replaceAll("\\", "/");
-	if (!path.startsWith(`${prebuilds.directory}/`)) return false;
-	const target = path.slice(prebuilds.directory.length + 1);
-	return ![...platformFamilies].some((platform) =>
-		prebuilds.prefixes[platform]?.some((prefix) => target.startsWith(prefix)),
-	);
-}
-
-/**
  * koffi 的包把各平台预编译模块都放在 build/koffi/<triplet>/ 下，
  * 但 index.js 只 require 当前进程平台对应的那一个目录。返回目标平台需要的目录名。
  */

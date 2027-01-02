@@ -43,8 +43,8 @@ describe("Legacy session format boundary", () => {
 			parentEntryId: "parent-entry",
 			modifiedAt: 300,
 		});
-		expect(await catalog.describeSession(sessionPath)).toEqual(sessions[0]);
-		expect(await catalog.describeSession(join(directory, "native.conversation.jsonl"))).toBeUndefined();
+		expect(await catalog.describeSession(sessionPath, directory)).toEqual(sessions[0]);
+		expect(await catalog.describeSession(join(directory, "native.conversation.jsonl"), directory)).toBeUndefined();
 
 		expect(await catalog.describeSession(sessionPath, "C:\\workspace")).toEqual(sessions[0]);
 		expect(await catalog.describeSession(join(directory, "missing.jsonl"), "C:\\workspace")).toBeUndefined();

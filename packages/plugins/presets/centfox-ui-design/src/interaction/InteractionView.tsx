@@ -132,21 +132,6 @@ export function InteractionView({ port, session, active, entry = null, trailingS
 		if (nav.frameId !== pending.frameId) navigateTo(pathOfFrame(pending.frameId));
 	}, [entry, nav, navigateTo]);
 
-	/**
-	 * 视图常驻，再次从某帧进来时 iframe 早已加载好，靠客户端路由换过去。首次进入由 src 直接带到；
-	 * iframe 还没回报过地址时先记着，等它就绪再核对，否则消息会发进空窗口丢掉。
-	 */
-	const pendingEntryRef = useRef<InteractionEntry | null>(null);
-	useEffect(() => {
-		pendingEntryRef.current = entry;
-	}, [entry]);
-	// biome-ignore lint/correctness/useExhaustiveDependencies: entry 是触发器，值读 ref
-	useEffect(() => {
-		const pending = pendingEntryRef.current;
-		if (!pending || !nav) return;
-		pendingEntryRef.current = null;
-		if (nav.frameId !== pending.frameId) navigateTo(pathOfFrame(pending.frameId));
-	}, [entry, nav, navigateTo]);
 
 	// 移动端按设备走（可能与稿子尺寸不同）；桌面端和其他就是稿子本身的尺寸。
 	// 选的预设与当前设备类型对不上（用户手动切了类型）就先忽略，切回来还在。

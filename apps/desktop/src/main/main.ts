@@ -34,6 +34,7 @@ import { parseMarketplaceDeepLink } from "./marketplace-deep-link.js";
 import { createMemorySampler } from "./memory/memory-sampler.js";
 import { NOTIFICATION_NAVIGATE_CHANNEL } from "./notifications/notification-service.js";
 import { openExternalUrl } from "./open-external.js";
+import { startConfiguredPluginDevWatches } from "./plugins/plugin-dev-bootstrap.js";
 import { pluginPackageOpenQueue } from "./plugins/plugin-package-open-queue.js";
 import {
 	APP_ASSET_PROTOCOL_PRIVILEGE,
@@ -1003,28 +1004,6 @@ if (!gotSingleLock) {
 		});
 		// 睡眠醒来时，之前的中继连接多半已经断了却不自知；立即重连，不等静默超时。
 		powerMonitor.on("resume", () => remoteAccessManager.reconnectRelays());
-		if (!app.isPackaged) {
-			void import("./plugins/plugin-dev-bootstrap.js")
-				.then(({ startConfiguredPluginDevWatches }) => startConfiguredPluginDevWatches(appRoot))
-				.then(({ ready, failures }) => {
-					if (ready.length > 0) {
-						mainLog.info("plugin development sessions ready", {
-							plugins: ready.map((project) => project.id),
-						});
-					}
-					if (failures.length > 0) {
-						mainLog.error("some configured plugin development sessions failed", {
-							failures: failures.map(({ project, error }) => ({
-								pluginId: project.id,
-								projectDir: project.projectDir,
-								error: error.message,
-							})),
-						});
-					}
-				})
-				.catch((error: unknown) => {
-					mainLog.error("failed to start configured plugin development sessions", error);
-				});
 		app.on("activate", () => {
 			showMainWindow();
 		});

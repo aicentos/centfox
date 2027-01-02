@@ -176,31 +176,6 @@ export function useSpaceNavigation() {
 						}
 						const bucketCwd = conversationBucketCwd(location.cwd, defaultCwd);
 						const cached = cachedSessionFor(store.get(sessionsMapAtom).get(bucketCwd), location.path);
-						let attemptedDirectOpen = false;
-						if (
-							cached === null &&
-							!location.viewer &&
-							location.path &&
-							location.cwd &&
-							openSessionFnRef.current
-						) {
-							attemptedDirectOpen = true;
-							perfSessionSwitchMark("space-session-open-start", interactionId);
-							try {
-								await openSessionFnRef.current?.(location.cwd, location.path);
-							} catch (error) {
-								console.warn("[space] direct session restore failed, falling back to listSessions", error);
-							}
-							if (!current()) {
-								perfSessionSwitchComplete("cancelled", interactionId);
-								return;
-							}
-							if (store.get(activeSessionAtom)?.sessionPath) {
-								perfSessionSwitchMark("space-session-open-done", interactionId);
-								perfSessionSwitchComplete("completed", interactionId);
-								return;
-							}
-						}
 						const session =
 							cached !== null
 								? cached
@@ -225,7 +200,6 @@ export function useSpaceNavigation() {
 							revealSessionTab(location.path, store);
 							const bucketCwd = conversationBucketCwd(location.cwd, defaultCwd);
 							const cached = cachedSessionFor(store.get(sessionsMapAtom).get(bucketCwd), location.path);
-							let attemptedDirectOpen = false;
 							if (
 								cached === null &&
 								!location.viewer &&
@@ -233,7 +207,6 @@ export function useSpaceNavigation() {
 								location.cwd &&
 								openSessionFnRef.current
 							) {
-								attemptedDirectOpen = true;
 								perfSessionSwitchMark("space-session-open-start", interactionId);
 								try {
 									await openSessionFnRef.current?.(location.cwd, location.path, undefined, {

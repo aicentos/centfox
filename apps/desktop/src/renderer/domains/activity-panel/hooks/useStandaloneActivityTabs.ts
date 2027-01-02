@@ -40,8 +40,8 @@ export function useStandaloneActivityTabs({
 	const unregisterHost = useSetAtom(unregisterStandaloneActivityHostAtom);
 	const state = scope ? stateOf(scope) : undefined;
 	const host = useMemo<StandaloneActivityHost | null>(
-		() => (scope ? { scope, workspaceId, tabs: tabItems, offBar: [...restorableTabs, ...availableTabs] } : null),
-		[availableTabs, restorableTabs, scope, tabItems, workspaceId],
+		() => (scope ? { scope, workspaceId, tabs: tabItems, offBar: [...restorableTabs, ...availablePluginTabs] } : null),
+		[availablePluginTabs, restorableTabs, scope, tabItems, workspaceId],
 	);
 	const hostRef = useRef(host);
 	hostRef.current = host;

@@ -9,6 +9,7 @@ import { AssistantMessage } from "./AssistantMessage";
 import { ReadonlyUserMessage } from "./ReadonlyUserMessage";
 import { CompactionBoundary, DelegationNotice } from "./TimelineEventViews";
 import { PluginTurnCard } from "./PluginTurnCard";
+import { TeamMemberReplyCard } from "./TeamMemberReplyCard";
 
 export const ModelSwitchBoundary = memo(function ModelSwitchBoundary({ from, to }: { from: string; to: string }) {
 	const { t } = useTranslation("chat");

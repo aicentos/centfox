@@ -84,7 +84,6 @@ export function ActivityPanelView({
 			onClick={() => actions.onEnterStandalone(model.activeTab)}
 		/>
 	) : null;
-	const [dockedOutlet, registerDockedOutlet] = useDockedOutlet();
 
 	const panelBody = renderDockedPanel ? (
 		<>

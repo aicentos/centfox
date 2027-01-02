@@ -22,12 +22,6 @@ import type { RegisteredPromptAttachment } from "./plugin-atoms";
 import { runningSessionPathsAtom } from "./running-sessions-atoms";
 import { readSelectedModel } from "./selected-model-storage";
 
-export type ChatTimelineEventViewModel = {
-	readonly kind: "compaction";
-	readonly summary: string;
-	readonly tokensBefore?: number;
-};
-
 export type ChatTimelineEventViewModel =
 	| {
 			readonly kind: "compaction";

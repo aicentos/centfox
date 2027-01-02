@@ -1,4 +1,3 @@
-import { useSSEEvent } from "@shared/hooks/useSSEEvent";
 import { fetchCurrentUser, isTransientNetworkError, onUnauthorized } from "@shared/lib/api";
 import {
 	authTokenAtom,

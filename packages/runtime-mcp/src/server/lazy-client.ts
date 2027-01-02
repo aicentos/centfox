@@ -90,11 +90,6 @@ export class LazyMcpClient implements McpClientHandle {
 		return this.withClient(async () => (await this.resolve()).listPrompts(...args));
 	}
 
-	private async withClient<T>(run: () => Promise<T>): Promise<T> {
-		this.called = true;
-		return run();
-	}
-
 	async close(): Promise<void> {
 		this.closed = true;
 		await this.suspending?.catch(() => undefined);
@@ -117,6 +112,7 @@ export class LazyMcpClient implements McpClientHandle {
 	}
 
 	private async withClient<T>(run: (client: McpClientHandle) => Promise<T>): Promise<T> {
+		this.called = true;
 		return run(await this.resolve());
 	}
 

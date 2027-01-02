@@ -339,7 +339,6 @@ export function useProjectsPanelModel({
 		},
 		[
 			activeSessionPathValue,
-			activeTeamSessionId,
 			batchProjects,
 			deleteBatchTask,
 			deleteSession,

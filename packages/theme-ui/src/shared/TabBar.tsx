@@ -170,15 +170,8 @@ function ActiveTabIndicator({ suppressLayoutAnimation }: { suppressLayoutAnimati
 
 	const geometry = tabWidth > 0 ? createConnectedTabOutlineGeometry(tabWidth) : null;
 
-	// 切换页签时轮廓随新页签挂载，用 CSS 淡入；拖动面板宽度时不加动画，免得轮廓闪烁。
-	return (
-		<span
-			ref={indicatorRef}
-			aria-hidden
-			className="pointer-events-none absolute -inset-x-px -top-px -bottom-px"
-			data-active-tab-indicator
-			data-suppress-layout-animation={suppressLayoutAnimation ? "" : undefined}
-		>
+	const content = (
+		<>
 			{/* 激活页签的轮廓延续内容卡片的描边，必须和卡片同一个分量（border-border/60），
 			    否则上方的页签边比下方的卡片边亮，接缝处就断开了。 */}
 			{geometry && (

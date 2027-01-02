@@ -4,8 +4,6 @@ import type {
 	PluginActivityTabContribution,
 	PluginBottomPanelContribution,
 	PluginCardRendererContribution,
-	PluginComposerActionContribution,
-	PluginComposerActionSurface,
 	PluginConversationDockOptions,
 	PluginFileExplorerContextMenuContribution,
 	PluginFileExplorerDecorationProvider,

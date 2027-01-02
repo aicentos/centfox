@@ -104,7 +104,8 @@ export function NewSessionPageView({
 	subtitle,
 }: NewSessionPageViewProps): JSX.Element {
 	const activeRuntimeIds = useActiveSessionRuntimeIds();
-	const covered = useAtomValue(standaloneActivityActiveAtom) !== null;
+	const standaloneCovered = useAtomValue(standaloneActivityActiveAtom) !== null;
+	const isCovered = covered || standaloneCovered;
 	const ThemedNewSessionBackground = useThemeComponent(
 		"chat.newSessionBackground",
 		EmptyNewSessionBackground,
@@ -154,12 +155,12 @@ export function NewSessionPageView({
 					// 标签要了对话时，本页只把输入框浮在标签内容上方，其余内容让位。
 					<div
 						data-new-session-column=""
-						inert={covered && !docked}
+						inert={isCovered && !docked}
 						style={docked ? { background: "transparent" } : undefined}
 						className={cn(
 							"relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden [[data-header-overlay=true]_&]:-mt-11 [[data-header-overlay=true]_&]:pt-11",
 							!docked && "bg-background",
-							covered && (docked ? "pointer-events-none z-20" : "invisible"),
+							isCovered && (docked ? "pointer-events-none z-20" : "invisible"),
 							className,
 						)}
 					>

@@ -116,6 +116,7 @@ export const SwarmTurnCardView = memo(function SwarmTurnCardView({
 					>
 						{model.goal ?? labels.cardTitle}
 					</span>
+				</span>
 					{listed.length > 0 ? (
 						<span className="flex w-full flex-col gap-1.5">
 							{listed.map((task) => {
@@ -202,23 +203,15 @@ export const SwarmTurnCardView = memo(function SwarmTurnCardView({
 											event.stopPropagation();
 											onSelectWorker(worker.id);
 										}}
-										className={cn(
-											"min-w-0 flex-1 truncate text-[13px] leading-5",
-											task.status === "done" ? "text-muted-foreground" : "text-foreground",
-										)}
+										className={chipClass}
 									>
-										{task.title}
+										{chip}
+									</button>
+								) : (
+									<span key={worker.id} data-card-worker={worker.id} className={chipClass}>
+										{chip}
 									</span>
-									{owner ? (
-										<TaskOwner
-											worker={owner}
-											showStatus={!model.ended && statusTasks.has(task.id)}
-											paused={model.paused}
-											labels={labels}
-										/>
-									) : null}
-								</span>
-							);
+								);
 						})}
 						{tasks.length > listed.length ? (
 							<span data-more-tasks className="pl-6 text-[12px] text-muted-foreground">

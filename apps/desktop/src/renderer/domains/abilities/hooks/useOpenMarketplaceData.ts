@@ -1,13 +1,12 @@
 import type { AddMarketplaceSourceInput, OpenMarketplaceCatalog, UpdateMarketplaceSourceInput } from "@preload/api";
 import { i18n } from "@shared/i18n";
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { installDevCommunityPreview, withDevCommunityPreview } from "../lib/dev-community-preview";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const EMPTY_CATALOG: OpenMarketplaceCatalog = { sources: [], snapshots: [], abilities: [], failedSourceIds: [] };
 
 /** Owns GitHub catalog reads and mutations; all entry points share the same request ordering. */
 export function useOpenMarketplaceData() {
-	const [loadedCatalog, setCatalog] = useState<OpenMarketplaceCatalog>(EMPTY_CATALOG);
+	const [_loadedCatalog, setCatalog] = useState<OpenMarketplaceCatalog>(EMPTY_CATALOG);
 	const [refreshing, setRefreshing] = useState(false);
 	const [loadFailed, setLoadFailed] = useState(false);
 	const generation = useRef(0);

@@ -8,7 +8,6 @@ import {
 	activityPanelTabByProjectAtom,
 	activityPanelWidthAtom,
 	activityPanelWidthTabAtom,
-	openActivityTabAtom,
 	setActivityTabTransientWidthAtom,
 	widenActivityTabForPreviewAtom,
 } from "./activity-atoms";

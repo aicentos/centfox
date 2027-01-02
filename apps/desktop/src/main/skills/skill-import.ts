@@ -8,7 +8,6 @@ import AdmZip from "adm-zip";
 import type { AbilityInstallOrigin } from "../../preload/api-types/abilities.js";
 import { recordAbilityInstall } from "../abilities/ability-ledger.js";
 import { mainT } from "../i18n/index.js";
-import { parseCentfoxPkgManifest, verifyCentfoxPkg } from "./centfoxpkg.js";
 import { parseFrontmatter, rewriteFrontmatterDescription } from "./skill-frontmatter.js";
 import { getSkillBaseDir, readSkillsManifest, recordSkillResourceEvent, writeSkillsManifest } from "./skill-service.js";
 

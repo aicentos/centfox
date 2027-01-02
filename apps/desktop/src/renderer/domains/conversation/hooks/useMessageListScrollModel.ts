@@ -55,7 +55,6 @@ export function useMessageListScrollModel({
 			restoreStateFrom: feed.restoreStateFrom,
 		}),
 		[
-			feed.toggleInPlace,
 			feed.followOutput,
 			feed.initialTopMostItemIndex,
 			feed.onAtBottomChange,

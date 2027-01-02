@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { MessageAppendedEvent, TurnCompletedEvent, TurnStartedEvent } from "@astravia/runtime-core/kernel";
+import type { MessageAppendedEvent, TurnCompletedEvent, TurnStartedEvent } from "@centfox/runtime-core/kernel";
 import { describe, expect, it } from "vitest";
 import { FileConversationRepository } from "../../src/conversation/index.js";
 import { parseHistoryTailText, readSessionHistoryTail } from "../../src/conversation/session-history-tail.js";

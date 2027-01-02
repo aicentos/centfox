@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { SETTINGS_SECTION } from "../registry";
 import { partitionPresetRows } from "./preset-row-visibility";
 import { PresetProviderRow } from "./PresetProviderRow";
-import type { PresetProvidersSectionModel } from "./usePresetProvidersSectionModel";
+import type { PresetProviderRow, PresetProvidersSectionModel } from "./usePresetProvidersSectionModel";
 
 const VISIBILITY_KEY = "centfox.settings.visibleExtraPresets";
 
@@ -18,18 +18,25 @@ function readVisibleExtras(): Set<string> {
 	return new Set();
 }
 
-export function PresetProvidersSectionView({ model }: { model: PresetProvidersSectionModel }): JSX.Element {
+export function PresetProvidersSectionView({
+	model,
+	rows = model.rows,
+}: {
+	model: PresetProvidersSectionModel;
+	/** 要在这一节列出的行；赞助期内的服务商列在「广告位」里，不重复出现。 */
+	rows?: readonly PresetProviderRow[];
+}): JSX.Element {
 	const { t } = useTranslation("settings");
 	const [visibleExtras, setVisibleExtras] = useState(readVisibleExtras);
 	// Aicentos 占位条目已有导入/已配置条目时折叠进「更多服务商」，不再与导入条目并排；
 	// 勾选后仍可显示并手动填 Key。划分口径见 preset-row-visibility。
-	const { alwaysVisible, foldable: extras, supersededPlaceholderIds } = partitionPresetRows(model.rows);
+	const { alwaysVisible, foldable: extras, supersededPlaceholderIds } = partitionPresetRows(rows);
 	const alwaysVisibleIds = new Set(alwaysVisible.map((row) => row.id));
 	// 已配置（已采纳/有 Key）置顶，其余保持原序。
 	const configuredFirst = <T extends { adopted: boolean; hasApiKey: boolean }>(rows: readonly T[]): T[] =>
 		[...rows].sort((a, b) => Number(b.adopted || b.hasApiKey) - Number(a.adopted || a.hasApiKey));
 	const visibleRows = configuredFirst(
-		model.rows.filter((row) => alwaysVisibleIds.has(row.id) || visibleExtras.has(row.id)),
+		rows.filter((row) => alwaysVisibleIds.has(row.id) || visibleExtras.has(row.id)),
 	);
 	const sortedExtras = configuredFirst(extras);
 
@@ -45,20 +52,12 @@ export function PresetProvidersSectionView({ model }: { model: PresetProvidersSe
 		}
 	}
 
-export function PresetProvidersSectionView({
-	model,
-	rows = model.rows,
-}: {
-	model: PresetProvidersSectionModel;
-	/** 要在这一节列出的行；赞助期内的服务商列在「广告位」里，不重复出现。 */
-	rows?: readonly PresetProviderRowModel[];
-}): JSX.Element {
 	return (
 		<ThemePresetProvidersSectionView
 			section={SETTINGS_SECTION["models-preset-providers"]}
 			labels={model.labels}
 			error={model.error}
-			hasRows={model.rows.length > 0}
+			hasRows={rows.length > 0}
 			loading={model.loading}
 			refreshingCatalog={model.refreshingCatalog}
 			onRefreshCatalog={() => void model.onRefreshCatalog()}

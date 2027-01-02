@@ -1611,7 +1611,7 @@
       "version": 1
     },
     {
-      "id": "cap.foundation.centfox.desktop-control.close-app",
+      "id": "cap.foundation.astravia.desktop-control.close-app",
       "inputSchema": {
         "type": "object",
         "required": [

@@ -240,6 +240,14 @@ export function StandaloneTabsView({
 								)}
 								style={drag && drag.key !== tab.key ? { transform: `translateX(${tabShift(drag, index)}px)` } : undefined}
 							>
+								<button
+								type="button"
+								role="tab"
+								aria-selected={active === tab.key}
+								title={tab.label}
+								onClick={() => onSelect(tab.key)}
+								className={cn(TAB_BUTTON_CLASS, "pr-6")}
+							>
 								{tab.icon != null ? <TabIcon icon={tab.icon} /> : null}
 								<TabLabel>{tab.label}</TabLabel>
 								{tab.badge && tab.badge > 0 ? (
@@ -257,8 +265,9 @@ export function StandaloneTabsView({
 							>
 								<span aria-hidden className="icon-[mdi--close] h-3.5 w-3.5" />
 							</button>
-						</div>
-					))}
+							</div>
+						);
+					})}
 				</div>
 			</ButtonGroup>
 			{/* 悬浮标签栏、键盘聚焦或菜单打开时才出现；始终占位，出现时标签不挪动。 */}

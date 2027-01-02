@@ -453,7 +453,7 @@ export class FileConversationRuntimeSessionCatalog implements RuntimeSessionCata
 		try {
 			return await readListedSessionHistoryInfo(path, fallbackCwd, this.sessionInfoIndex);
 		} catch {
-			return undefined;
+			return await readDegradedSessionHistoryInfo(path, fallbackCwd);
 		}
 	}
 
@@ -660,6 +660,11 @@ const HISTORY_WORKER_MIN_BYTES = 2_000_000;
  * 全部会话，任何一份稍大的文件在调用线程解析都会把主线程按住。门槛因此低得多。
  */
 const SESSION_INFO_WORKER_MIN_BYTES = 512_000;
+
+let historyWorker: Worker | undefined;
+let historyWorkerFailed = false;
+let historyRequestId = 0;
+const historyPending = new Map<number, (response: HistoryParseResponse | null) => void>();
 
 function historyWorkerPath(): string {
 	// 与编译产物同目录：dist/conversation/history-parse-worker.js 由 tsc 直接产出。
@@ -875,7 +880,7 @@ async function readListedSessionHistoryInfo(
 		);
 	}
 	// 大会话整份解析要一秒以上：把它留在工作线程，否则侧栏每重列一次就把所有窗口卡一次。
-	if (stats.size >= HISTORY_WORKER_MIN_BYTES) {
+	if (stats.size >= SESSION_INFO_WORKER_MIN_BYTES) {
 		const offThread = await readSessionInfoOffThread(path, fallbackCwd);
 		if (offThread) return remember(offThread);
 	}

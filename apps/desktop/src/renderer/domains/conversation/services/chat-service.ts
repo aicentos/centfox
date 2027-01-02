@@ -618,7 +618,7 @@ export function historyToChat(
 export function fullHistoryToChat(entries: readonly HistoryEntry[]): ChatConversationItem[] {
 	const fold = createHistoryChatFold();
 	for (const entry of entries) fold.push(entry);
-	return fold.view();
+	return registerHistoryMapping(fold.view(), [...entries]);
 }
 
 /** 长历史映射的分片大小：每映射这么多条让出一次主线程。 */
@@ -807,7 +807,7 @@ export function createHistoryChatFold(): HistoryChatFold {
 					const existingIndex = messages.findIndex((candidate) => candidate.id === item.id);
 					if (existingIndex >= 0) messages[existingIndex] = item;
 					else messages.push(item);
-					continue;
+					return;
 				}
 			}
 			if (entry.displayText)
@@ -1017,6 +1017,52 @@ export function createHistoryChatFold(): HistoryChatFold {
 		}
 	}
 
+	/**
+	 * 历史结尾的收尾（落下仍未恢复的错误、给还没有回复的压缩补一条回复）做在副本上，
+	 * 折叠状态原样保留，之后推入的条目接着按没有结尾处理。
+	 */
+	function view(): ChatConversationItem[] {
+		const items = messages.slice();
+		// 计时补写会把回复换成浅拷贝，暂存的错误仍指向旧对象，两者共用同一个 blocks 数组；
+		// 按 blocks 找到当前展示的那条回复，在它的副本上落错误卡。
+		const copies = new Map<ContentBlock[], ConversationAgentMessageViewModel>();
+		for (const { target, message, details } of historyErrors.pending()) {
+			let copy = copies.get(target.blocks);
+			if (!copy) {
+				const index = items.findIndex((item) => item.kind === "agent" && item.blocks === target.blocks);
+				const shown = items[index];
+				if (shown?.kind !== "agent") continue;
+				copy = { ...shown, blocks: shown.blocks.map((block) => ({ ...block })) };
+				items[index] = copy;
+				copies.set(target.blocks, copy);
+			}
+			pushHistoryError(target.id, copy.blocks, message, undefined, details);
+			if (messages.includes(target) && !copy.text) copy.text = message;
+		}
+		// The running Turn may not have produced a reply yet; it opens with the compaction step.
+		let wakeReasons = pendingWakeReasons;
+		for (const [turnId, blocks] of pendingCompactions) {
+			const reasons = wakeReasons;
+			wakeReasons = [];
+			const last = items.at(-1);
+			const id = conversationAssistantMessageId(turnId, turnSegments.get(turnId) ?? 0);
+			if (last?.kind === "agent" && last.id === id) continue;
+			items.push(
+				createConversationAgentMessage({
+					id,
+					turnId,
+					text: "",
+					blocks: [...blocks],
+					...(reasons.length > 0 ? { wakeReasons: reasons } : {}),
+				}),
+			);
+		}
+		return items;
+	}
+
+	return { push, view };
+}
+
 /**
  * 映射结果对应的原始历史条目。
  *
@@ -1033,66 +1079,6 @@ export function historyEntriesOfChatItems(items: readonly ChatConversationItem[]
 function registerHistoryMapping(items: ChatConversationItem[], entries: HistoryEntry[]): ChatConversationItem[] {
 	historyEntriesByChatItems.set(items, entries);
 	return items;
-}
-
-/** 同步映射一份完整历史；调用方需自行确认它不会在渲染主线程上造成长任务。 */
-export function fullHistoryToChat(entries: HistoryEntry[]): ChatConversationItem[] {
-	const steps = fullHistoryToChatGenerator(entries);
-	let next = steps.next();
-	while (!next.done) next = steps.next();
-	return registerHistoryMapping(next.value, entries);
-}
-
-/** 长历史映射的分片大小：每映射这么多条让出一次主线程。 */
-const FULL_HISTORY_MAP_CHUNK = 400;
-/** 单次连续映射的时间预算（毫秒）；条目越大越早让出，避免单个长任务卡住输入。 */
-const FULL_HISTORY_MAP_BUDGET_MS = 12;
-
-interface RendererYield {
-	readonly yield: () => Promise<void>;
-	readonly dispose: () => void;
-}
-
-/**
- * 让出渲染主线程。
- *
- * 不能用 requestAnimationFrame：窗口被遮挡或后台时它会被节流到秒级，上万条历史会被
- * 拖成几十秒都不显示；setTimeout(0) 在各类测试环境和渲染进程里都能可靠推进。
- */
-function createRendererYield(): RendererYield {
-	return {
-		yield: () => new Promise((resolve) => setTimeout(resolve, 0)),
-		dispose: () => undefined,
-	};
-}
-
-/**
- * 分片把完整历史映射成消息。
- *
- * 上万条历史同步映射是一次几百毫秒到秒级的主线程长任务，期间点击、输入与滚动都会卡住。
- * 这里每映射一段就让出一次事件循环，让界面继续响应；结果与同步版逐条一致。
- */
-export async function fullHistoryToChatAsync(entries: HistoryEntry[]): Promise<ChatConversationItem[]> {
-	if (entries.length <= FULL_HISTORY_MAP_CHUNK) return fullHistoryToChat(entries);
-	const steps = fullHistoryToChatGenerator(entries);
-	const scheduler = createRendererYield();
-	try {
-		let next = steps.next();
-		let processed = 0;
-		let chunkStartedAt = typeof performance !== "undefined" ? performance.now() : 0;
-		while (!next.done) {
-			next = steps.next();
-			processed += 1;
-			const now = typeof performance !== "undefined" ? performance.now() : 0;
-			if (processed % FULL_HISTORY_MAP_CHUNK === 0 || now - chunkStartedAt >= FULL_HISTORY_MAP_BUDGET_MS) {
-				await scheduler.yield();
-				chunkStartedAt = typeof performance !== "undefined" ? performance.now() : 0;
-			}
-		}
-		return registerHistoryMapping(next.value, entries);
-	} finally {
-		scheduler.dispose();
-	}
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════

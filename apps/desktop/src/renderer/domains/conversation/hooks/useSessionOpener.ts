@@ -789,10 +789,7 @@ export function useSessionOpener(): SessionOpenerController {
 							},
 							store,
 						);
-					} finally {
-						// 历史映射失败也不能让后续实时事件永远停留在暂扣队列里。
-						releaseFeedWrites(sessionId);
-					}
+					});
 				};
 				const runAttach = (): void => {
 					void attach()

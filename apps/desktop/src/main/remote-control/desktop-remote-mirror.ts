@@ -1,7 +1,11 @@
 import { randomUUID } from "node:crypto";
-import type { SwarmSessionDocument } from "@centfox/agent-swarm";
 import { type Api, getModelReasoningPreset, type Message, type Model } from "@centfox/ai";
 import type { CodingAgentQuestionFunctionRequest } from "@centfox/coding-agent/function-extensions";
+import {
+	CODING_AGENT_SWARM_READ_VIEW,
+	type CodingAgentSwarmView,
+	readCodingAgentSwarmViewObservation,
+} from "@centfox/coding-agent/session-extensions";
 import type {
 	RemoteDeviceStatus,
 	RemoteDiagnosticsSnapshot,
@@ -48,15 +52,7 @@ import { RemoteOperationError } from "./remote-error-mapping.js";
 import type { RemoteFiles } from "./remote-files.js";
 import type { RemotePluginViewsHost } from "./remote-plugin-views.js";
 import { toRemoteSwarm, toRemoteSwarmDetail } from "./remote-swarm.js";
-import {
-	earlierSwarmsOf,
-	type RemoteSwarmHost,
-	readEarlierSwarm,
-	readSessionHistoryFile,
-	readSwarmBoard,
-	readSwarmRecord,
-	runSwarmAction,
-} from "./remote-swarm-requests.js";
+import { readEarlierSwarm, readSwarmBoard, readSwarmRecord, runSwarmAction } from "./remote-swarm-requests.js";
 import {
 	describe,
 	findToolCall,
@@ -79,8 +75,7 @@ export interface RemoteMirrorRuntime extends Pick<RuntimeHost, "hasSessionExtens
 	subscribe(sessionId: string, handler: (event: SessionEvent) => void): () => void;
 	getMessages(sessionId: string): Message[];
 	getFullHistory(sessionId: string): HistoryEntry[];
-	readSessionHistoryFromFile(path: string): { history: HistoryEntry[] } | Promise<{ history: HistoryEntry[] }>;
-	readSessionHistoryFromFileAsync?(path: string): Promise<{ history: HistoryEntry[] }>;
+	readSessionHistoryFromFile(path: string): Promise<{ history: HistoryEntry[] }>;
 	getRunningSessionPaths(): string[];
 	onRunningChanged(handler: (sessionPath: string, running: boolean, sessionId?: string) => void): () => void;
 	onSessionDisposed(handler: (sessionId: string) => void): () => void;
@@ -118,9 +113,6 @@ export interface RemoteMirrorArchives {
 	list(): ReadonlyMap<string, unknown>;
 	onChanged(listener: () => void): () => void;
 }
-
-/** How much of a swarm a phone draws: the card, or the whole panel. */
-type SwarmReach = "card" | "panel";
 
 export interface RemoteMirrorProject {
 	readonly cwd: string;
@@ -167,8 +159,6 @@ export interface DesktopRemoteMirrorOptions {
 	readonly actions?: RemoteActionHost;
 	/** Plugin tool-call views for phones (ADR-0173); absent where the plugin runtime is not up. */
 	readonly pluginViews?: Pick<RemotePluginViewsHost, "snapshot" | "asset" | "call" | "onChanged">;
-	/** Desktop swarm backend; absent where the session runs no swarm. */
-	readonly swarm?: RemoteSwarmHost;
 	/** Streamed text is batched at this interval so a long answer costs tens of frames, not thousands. */
 	readonly coalesceMs?: number;
 	/** A swarm's view is pushed at most once per this window; each push is the whole view. */
@@ -225,14 +215,11 @@ interface TrackedSession {
 	lastUserTimestamp: number;
 	/** Keep tracking after the turn ends because a phone explicitly opened it. */
 	pinned: boolean;
-	/** The latest swarm document not yet pushed, held while a burst of changes settles. */
-	pendingSwarm?: { readonly session: SwarmSessionDocument | null };
+	/** The latest swarm view not yet pushed, held while a burst of changes settles. */
+	pendingSwarm?: { readonly view: CodingAgentSwarmView | null };
 	swarmTimer?: ReturnType<typeof setTimeout>;
 	/** The last swarm view pushed to each kind of phone, serialized, so a change it cannot see is not sent. */
 	pushedSwarm: Partial<Record<SwarmReach, string>>;
-	/** Swarm whose updates the phone is watching, and the subscription that receives them. */
-	swarmWatchedId?: string;
-	unsubscribeSwarm?: () => void;
 }
 
 /** How much of a swarm a phone draws: the card, or the whole panel. */
@@ -459,8 +446,7 @@ export class DesktopRemoteMirror {
 				if (sessionId) {
 					await Promise.allSettled([
 						this.options.runtime.abort(sessionId),
-						stopSessionBackgroundWork(this.options.runtime as unknown as RuntimeHost, sessionId),
-						this.options.swarm?.pauseIfRunningForCoordinator?.(sessionId) ?? Promise.resolve(),
+						stopSessionBackgroundWork(this.options.runtime, sessionId),
 					]);
 				}
 				return { aborted: true };
@@ -500,31 +486,29 @@ export class DesktopRemoteMirror {
 				const tracked = await this.ensureOpen(handle, true);
 				const reach: SwarmReach = asRecord(request.payload).detail === true ? "panel" : "card";
 				if (deviceId) this.swarmDevices.set(deviceId, reach);
-				const session = this.bindSwarm(tracked, false);
-				return { swarm: this.swarmViewFor(tracked, session, reach) };
+				return { swarm: await this.readSwarm(tracked.sessionId, reach) };
 			}
 			case "swarm.board":
 				return await readSwarmBoard(
-					this.options.swarm,
+					this.options.runtime,
 					await this.openSessionId(request.sessionId),
 					asRecord(request.payload),
 				);
 			case "swarm.earlier":
 				return await readEarlierSwarm(
-					this.options.swarm,
+					this.options.runtime,
 					await this.openSessionId(request.sessionId),
 					asRecord(request.payload),
 				);
 			case "swarm.record":
 				return await readSwarmRecord(
-					this.options.swarm,
 					this.options.runtime,
 					await this.openSessionId(request.sessionId),
 					asRecord(request.payload),
 				);
 			case "swarm.action":
 				return await runSwarmAction(
-					this.options.swarm,
+					this.options.runtime,
 					await this.openSessionId(request.sessionId),
 					asRecord(request.payload),
 				);
@@ -549,65 +533,37 @@ export class DesktopRemoteMirror {
 		return (await this.ensureOpen(this.requireHandle(key), true)).sessionId;
 	}
 
-	/** Finds the coordinator session's current swarm and keeps one subscription on its updates. */
-	private bindSwarm(tracked: TrackedSession, announce: boolean): SwarmSessionDocument | undefined {
-		const host = this.options.swarm;
-		if (!host) return undefined;
-		let session: SwarmSessionDocument | undefined;
+	private async readSwarm(sessionId: string, reach: SwarmReach): Promise<RemoteSwarmView | null> {
+		const runtime = this.options.runtime;
+		if (!runtime.hasSessionExtension(sessionId, CODING_AGENT_SWARM_READ_VIEW)) return null;
 		try {
-			session = host.findByCoordinator(tracked.sessionId);
-		} catch {
-			session = undefined;
+			const view = await runtime.invokeSessionExtension(sessionId, CODING_AGENT_SWARM_READ_VIEW, undefined);
+			return SWARM_VIEW_FOR[reach](view);
+		} catch (error) {
+			log.debug("remote mirror could not read the swarm", { error: describe(error) });
+			return null;
 		}
-		const watchedId = session?.id;
-		if (watchedId !== tracked.swarmWatchedId) {
-			tracked.unsubscribeSwarm?.();
-			tracked.unsubscribeSwarm = undefined;
-			tracked.swarmWatchedId = watchedId;
-			if (watchedId) {
-				try {
-					tracked.unsubscribeSwarm = host.subscribe(watchedId, (next) => {
-						if (tracked.swarmWatchedId === watchedId) this.queueSwarm(tracked, next);
-					});
-				} catch {
-					tracked.unsubscribeSwarm = undefined;
-				}
-			}
-			if (announce) this.queueSwarm(tracked, session ?? null);
-		}
-		return session;
-	}
-
-	private swarmViewFor(
-		tracked: TrackedSession,
-		session: SwarmSessionDocument | null | undefined,
-		reach: SwarmReach,
-	): RemoteSwarmView | null {
-		if (!session) return null;
-		if (reach === "card") return toRemoteSwarm(session);
-		const host = this.options.swarm;
-		return toRemoteSwarmDetail(session, host ? earlierSwarmsOf(host, tracked.sessionId, session) : []);
 	}
 
 	/** A swarm pushes its whole view on every change; the phone gets the latest one per window. */
-	private queueSwarm(tracked: TrackedSession, session: SwarmSessionDocument | null): void {
+	private queueSwarm(tracked: TrackedSession, view: CodingAgentSwarmView | null): void {
 		if (this.swarmDevices.size === 0) return;
-		tracked.pendingSwarm = { session };
+		tracked.pendingSwarm = { view };
 		if (tracked.swarmTimer) return;
 		tracked.swarmTimer = setTimeout(() => {
 			tracked.swarmTimer = undefined;
 			const pending = tracked.pendingSwarm;
 			tracked.pendingSwarm = undefined;
-			if (pending) void this.pushSwarm(tracked, pending.session);
+			if (pending) void this.pushSwarm(tracked, pending.view);
 		}, this.swarmCoalesceMs);
 	}
 
-	private async pushSwarm(tracked: TrackedSession, session: SwarmSessionDocument | null): Promise<void> {
+	private async pushSwarm(tracked: TrackedSession, view: CodingAgentSwarmView | null): Promise<void> {
 		const devices = [...this.swarmDevices];
 		for (const reach of ["card", "panel"] as const) {
 			const targets = devices.filter(([, wanted]) => wanted === reach);
 			if (targets.length === 0) continue;
-			const update = { swarm: this.swarmViewFor(tracked, session, reach) };
+			const update = { swarm: SWARM_VIEW_FOR[reach](view) };
 			const serialized = JSON.stringify(update);
 			if (serialized === tracked.pushedSwarm[reach]) continue;
 			tracked.pushedSwarm[reach] = serialized;
@@ -992,8 +948,6 @@ export class DesktopRemoteMirror {
 		if (tracked.swarmTimer) clearTimeout(tracked.swarmTimer);
 		tracked.swarmTimer = undefined;
 		tracked.pendingSwarm = undefined;
-		tracked.unsubscribeSwarm?.();
-		tracked.unsubscribeSwarm = undefined;
 		tracked.pendingToolUpdates.clear();
 		tracked.unsubscribe();
 		if (forget) this.tracked.delete(tracked.sessionId);
@@ -1155,10 +1109,6 @@ export class DesktopRemoteMirror {
 
 	private handleRuntimeEvent(tracked: TrackedSession, event: SessionEvent): void {
 		const key = tracked.handle.key;
-		// A swarm is created during a coordinator turn; its first event lets the mirror pick up and watch it.
-		if (this.swarmDevices.size > 0 && event.channel !== "assistant" && isSwarmCheckEvent(event)) {
-			this.bindSwarm(tracked, true);
-		}
 		if (event.channel === "assistant") {
 			if (event.type === "text_delta") {
 				this.bufferDelta(tracked, "assistant", event.delta);
@@ -1476,17 +1426,29 @@ export class DesktopRemoteMirror {
 	}
 
 	private async historyFor(handle: SessionHandle): Promise<RemoteTranscriptEntry[]> {
-		return toTranscript(await this.readHistory(handle));
+		const history = await this.readHistory(handle);
+		// Converting the whole transcript is the expensive part of a history
+		// page; paging older entries re-asks with the same history, so reuse
+		// the conversion until the history grows or its tail changes.
+		const tail = history[history.length - 1];
+		// A streaming tail grows in place under the same id and length, so the
+		// fingerprint includes its content size, not just its identity.
+		const tailId = tail ? `${"entryId" in tail ? (tail.entryId ?? "") : ""}:${historyTailSize(tail)}` : "";
+		const cached = this.transcriptCache.get(handle.key);
+		if (cached && cached.length === history.length && cached.tailId === tailId) return cached.entries;
+		const entries = toTranscript(history);
+		this.transcriptCache.set(handle.key, { length: history.length, tailId, entries });
+		return entries;
 	}
 
 	private async readHistory(handle: SessionHandle): Promise<HistoryEntry[]> {
 		try {
 			return handle.sessionId
 				? this.options.runtime.getFullHistory(handle.sessionId)
-				: (await readSessionHistoryFile(this.options.runtime, handle.path)).history;
+				: (await this.options.runtime.readSessionHistoryFromFile(handle.path)).history;
 		} catch (error) {
 			log.debug("remote history read failed", { error: describe(error) });
-			return (await readSessionHistoryFile(this.options.runtime, handle.path)).history;
+			return (await this.options.runtime.readSessionHistoryFromFile(handle.path)).history;
 		}
 	}
 
@@ -1556,9 +1518,4 @@ function asRecord(value: unknown): Record<string, unknown> {
 
 function toolUpdateKey(toolCallId: string, phase: RemoteToolEvent["phase"]): string {
 	return `${toolCallId}\0${phase}`;
-}
-
-function isSwarmCheckEvent(event: SessionEvent): boolean {
-	if (event.type === "tool.start" || event.type === "tool.end") return true;
-	return event.type === "session.lifecycle" && (event.phase === "agent_start" || event.phase === "agent_end");
 }

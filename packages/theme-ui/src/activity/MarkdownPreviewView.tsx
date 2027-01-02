@@ -21,9 +21,11 @@ import {
 import { useMarkdownDefinition } from "../markdown/definition";
 import { BuiltinCodeBlock, Formula } from "../markdown/builtin-renderers";
 import { splitMarkdownForProgressiveRender } from "../markdown/progressive-chunks";
-import { documentRemarkPlugins, richRemarkPlugins } from "../markdown/rich-syntax";
+import { createRichRemarkPlugins, documentRemarkPlugins, richRemarkPlugins } from "../markdown/rich-syntax";
 import { DocumentImage, InsideDocumentLink } from "../markdown/DocumentImage";
 import { documentLinkPath, findDocumentAnchor, mayContainHtml, rehypeDocumentHtml } from "../markdown/document-html";
+import rehypeRaw from "rehype-raw";
+import { sanitizeInlineHtml } from "../markdown/raw-html";
 import { SvgPreview } from "../markdown/SvgPreview";
 import { WebsiteIcon } from "../markdown/WebsiteIcon";
 import { defaultRichContentLabels } from "../markdown/rich-labels";
@@ -121,11 +123,14 @@ function Frontmatter({ entries }: { entries: FrontmatterEntry[] }): JSX.Element 
 const EXTERNAL_LINK_PROTOCOLS = new Set(["http:", "https:", "mailto:", "tel:"]);
 const MARKDOWN_REMARK_PLUGINS = [remarkGfm, ...richRemarkPlugins];
 const DOCUMENT_REMARK_PLUGINS = [remarkGfm, ...documentRemarkPlugins];
+/** Same pipeline, but ordinary inline elements stay markup for the sanitizer instead of becoming source blocks. */
+const INLINE_HTML_REMARK_PLUGINS = [remarkGfm, ...createRichRemarkPlugins({ inlineHtml: true })];
 /** Sanitizing prefixes every id once; without this, footnote ids would be prefixed twice. */
 const DOCUMENT_REHYPE_OPTIONS = { clobberPrefix: "" };
 const DEFAULT_LABELS: MarkdownLabels = { copy: "Copy code", copied: "Copied" };
 
-function isExternalLink(href: string): boolean {
+function isExternalLink(href: string | undefined): href is string {
+	if (!href) return false;
 	try {
 		return EXTERNAL_LINK_PROTOCOLS.has(new URL(href).protocol);
 	} catch {
@@ -215,19 +220,6 @@ interface MediaNode {
 	tagName?: string;
 	value?: string;
 	children?: MediaNode[];
-}
-const MARKDOWN_REMARK_PLUGINS = [remarkGfm, ...richRemarkPlugins];
-/** Same pipeline, but ordinary inline elements stay markup for the sanitizer instead of becoming source blocks. */
-const INLINE_HTML_REMARK_PLUGINS = [remarkGfm, ...createRichRemarkPlugins({ inlineHtml: true })];
-const DEFAULT_LABELS: MarkdownLabels = { copy: "Copy code", copied: "Copied" };
-
-function isExternalLink(href: string | undefined): href is string {
-	if (!href) return false;
-	try {
-		return EXTERNAL_LINK_PROTOCOLS.has(new URL(href).protocol);
-	} catch {
-		return false;
-	}
 }
 
 /**
@@ -325,8 +317,8 @@ export const MarkdownPreviewView = memo(function MarkdownPreviewView({
 		};
 
 		return {
-			h1: ({ children, id, align }: AlignedBlockProps) => (
-				<h1 id={id} style={alignStyle(align)} className="mb-3 mt-4 text-[18px] font-bold leading-tight text-foreground">{children}</h1>
+			h1: ({ children, id, align, className }: AlignedBlockProps & { className?: string }) => (
+				<h1 id={id} style={alignStyle(align)} className={cn("mb-3 mt-4 text-[18px] font-bold leading-tight text-foreground", className)}>{children}</h1>
 			),
 			h2: ({ children, id, align }: AlignedBlockProps) => (
 				<h2 id={id} style={alignStyle(align)} className="mb-2 mt-3.5 text-[16px] font-bold leading-tight text-foreground">{children}</h2>
@@ -337,13 +329,18 @@ export const MarkdownPreviewView = memo(function MarkdownPreviewView({
 			h4: ({ children, id, align }: AlignedBlockProps) => <h4 id={id} style={alignStyle(align)} className="mb-1.5 mt-2.5 text-[13px] font-semibold text-foreground">{children}</h4>,
 			h5: ({ children, id, align }: AlignedBlockProps) => <h5 id={id} style={alignStyle(align)} className="mb-1.5 mt-2 text-[12px] font-semibold text-foreground">{children}</h5>,
 		h6: ({ children, id, align }: AlignedBlockProps) => <h6 id={id} style={alignStyle(align)} className="mb-1.5 mt-2 text-[12px] font-semibold text-muted-foreground">{children}</h6>,
-		p: ({ children, id, align, node }: AlignedBlockProps & { node?: unknown }) => {
-			const mediaRow = imageLayout === "document" && !documentHtml && isMediaRow(node);
+		p: ({ children, id, align, className, node }: AlignedBlockProps & { className?: string; node?: unknown }) => {
+			const mediaRow = imageLayout === "document" && !documentHtmlProp && isMediaRow(node);
 			return (
 				<p
 					id={id}
 					style={alignStyle(align)}
-					className={cn("my-1.5 text-[13px] leading-[1.6] text-foreground", mediaRow && "flex flex-wrap items-center gap-3")}
+					className={cn(
+						"my-1.5 text-[13px] leading-[1.6] text-foreground",
+						mediaRow && "flex flex-wrap items-center gap-3",
+						mediaRow && justifyFor(className),
+						className,
+					)}
 					{...(mediaRow ? { "data-md-media-row": "" } : {})}
 				>
 					{children}
@@ -363,7 +360,7 @@ export const MarkdownPreviewView = memo(function MarkdownPreviewView({
 				</ol>
 			),
 			li: ({ children, id }) => <li id={id}>{children}</li>,
-			img: documentHtml
+			img: documentHtmlProp
 				? ({ src, alt, title, width, height }) => (
 						<PictureSource.Consumer>
 							{(themed) => (
@@ -475,10 +472,10 @@ export const MarkdownPreviewView = memo(function MarkdownPreviewView({
 
 	const remarkPlugins = useMemo(
 		() => [
-			...(documentHtml ? DOCUMENT_REMARK_PLUGINS : MARKDOWN_REMARK_PLUGINS),
+			...(documentHtmlProp ? DOCUMENT_REMARK_PLUGINS : allowInlineHtml ? INLINE_HTML_REMARK_PLUGINS : MARKDOWN_REMARK_PLUGINS),
 			...(definition.remarkPlugins ?? []),
 		],
-		[definition.remarkPlugins, documentHtml],
+		[definition.remarkPlugins, documentHtmlProp, allowInlineHtml],
 	);
 	const htmlRehypePlugins = useMemo<ReactMarkdownOptions["rehypePlugins"]>(
 		() => [
@@ -486,6 +483,10 @@ export const MarkdownPreviewView = memo(function MarkdownPreviewView({
 			...(definition.rehypePlugins ?? []),
 		],
 		[definition.elements, definition.rehypePlugins],
+	);
+	const inlineRehypePlugins = useMemo<ReactMarkdownOptions["rehypePlugins"]>(
+		() => [rehypeRaw, sanitizeInlineHtml, ...(definition.rehypePlugins ?? [])],
+		[definition.rehypePlugins],
 	);
 	const progressive = chunks.length > 1;
 
@@ -498,7 +499,7 @@ export const MarkdownPreviewView = memo(function MarkdownPreviewView({
 					<MarkdownChunk
 						markdown={chunk}
 						remarkPlugins={remarkPlugins}
-						rehypePlugins={html ? htmlRehypePlugins : definition.rehypePlugins}
+						rehypePlugins={html ? (documentHtmlProp ? htmlRehypePlugins : inlineRehypePlugins) : definition.rehypePlugins}
 						remarkRehypeOptions={html ? DOCUMENT_REHYPE_OPTIONS : undefined}
 						components={components}
 					/>

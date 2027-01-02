@@ -15,11 +15,7 @@ import type { DesktopSessionHistoryInfo } from "../../shared/session-access.js";
 import type { SharedSpaceData } from "../../shared/spaces-ipc.js";
 import type { DesktopConversationSession } from "../conversations/desktop-conversation-service.js";
 import { DesktopUserQuestionBroker } from "../conversations/user-question-broker.js";
-import {
-	DesktopRemoteMirror,
-	type DesktopRemoteMirrorOptions,
-	type RemoteMirrorRuntime,
-} from "./desktop-remote-mirror.js";
+import { DesktopRemoteMirror, type RemoteMirrorRuntime } from "./desktop-remote-mirror.js";
 import { RemoteOperationError } from "./remote-error-mapping.js";
 import { createSwarmHost, swarmDocument, swarmPost, swarmTask, swarmWorker } from "./remote-swarm.testing.js";
 import type { RemoteSwarmHost } from "./remote-swarm-requests.js";
@@ -263,9 +259,6 @@ function harness(initialSpaces?: SharedSpaceData, options: { failAssign?: boolea
 		conversationCwd: CONVERSATION_CWD,
 		conversationLabel: "对话",
 		isConversationCwd: (cwd) => cwd.startsWith(CONVERSATION_CWD),
-		emitTo: async (deviceId, name, payload, sessionId) => {
-			emittedTo.push({ deviceId, name, payload, sessionId });
-		},
 		emit: async (name, payload, sessionId) => {
 			emitted.push({ name, payload, sessionId });
 		},

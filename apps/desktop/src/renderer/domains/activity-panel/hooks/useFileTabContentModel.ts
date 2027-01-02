@@ -91,7 +91,6 @@ export function useFileTabContentModel(cwd: string | null): FileTabContentModel 
 	}, []);
 
 	const previewPath = showPreview ? (previewCtx?.items[previewCtx.index]?.path ?? null) : null;
-	const toggleTree = useCallback(() => setTreeCollapsed((collapsed) => !collapsed), []);
 	const locateSequenceRef = useRef(0);
 	const [locateRequest, setLocateRequest] = useState<FileExplorerRevealRequest | null>(null);
 	const [treeCollapsed, setTreeCollapsed] = useAtom(inlineFilePreviewTreeCollapsedAtom);

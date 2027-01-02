@@ -109,15 +109,6 @@ export function CanvasTab() {
 		[session],
 	);
 	const hasFrames = useSyncExternalStore(subscribeSession, () => (session?.manifest.frames.length ?? 0) > 0);
-	/** 从画布某个 frame 进交互时的目标帧；走右上角开关则不动它，回到上次离开的页面。 */
-	const [interactionEntry, setInteractionEntry] = useState<InteractionEntry | null>(null);
-	const runInteraction = useCallback(
-		(frameId: string): void => {
-			setInteractionEntry({ frameId });
-			enterInteraction();
-		},
-		[enterInteraction],
-	);
 	/** 同 captureRef：centfox_design_notes 的锚点保鲜入口，画布挂载后填入。 */
 	const resolveNoteElementsRef = useRef<
 		((frameId: string, queries: ElementQuery[]) => Promise<(SelectedElementPayload | null)[]>) | null

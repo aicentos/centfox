@@ -1,8 +1,8 @@
+import type { SshConnectionStatus } from "@centfox/ssh-transport";
+import type { ProjectDetailRemoteHost } from "@centfox-org/theme-ui/project";
 import { useRemoteSessionHost } from "@shared/hooks/useRemoteSessionHost";
 import { useSshHostStatus } from "@shared/hooks/useSshHost";
 import { useNavigate } from "@tanstack/react-router";
-import type { SshConnectionStatus } from "@centfox/ssh-transport";
-import type { ProjectDetailRemoteHost } from "@centfox-org/theme-ui/project";
 import { useTranslation } from "react-i18next";
 
 const STATUS = {
