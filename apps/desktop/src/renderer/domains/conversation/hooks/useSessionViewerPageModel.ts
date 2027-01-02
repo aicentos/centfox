@@ -8,7 +8,7 @@ import {
 } from "@shared/store/atoms";
 import { useParams } from "@tanstack/react-router";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSessionHistoryViewer } from "./useSessionHistoryViewer";
 
@@ -74,68 +74,16 @@ export function useSessionViewerPageModel(): SessionViewerPageModel {
 		setPanelOpen((o) => !o);
 	}, [inlinePreviewActive, closeInlinePreview, setPanelOpen]);
 
-	useEffect(() => {
-		if (!path) return;
-		let cancelled = false;
-		let unsubscribe: (() => void) | undefined;
-		setMessages(getViewerPreview(path) ?? []);
-		setError(null);
-
-		(async () => {
-			// 先用缓存或文件尾部快速出首屏，再用完整历史替换；大文件打开不再长时间空白。
-			if (!getViewerPreview(path)) {
-				await prefetchViewerPreview(path);
-			}
-			if (cancelled) return;
-			const preview = getViewerPreview(path);
-			if (preview) setMessages(preview);
-
-			const subscribe = async (): Promise<void> => {
-				unsubscribe = await window.centfox.session.subscribeViewer(path, (delta) => {
-					setMessages((prev) => applyViewerHistoryDelta(prev, delta));
-				});
-				if (cancelled) unsubscribe?.();
-			};
-
-			// 尾部预览已经覆盖整份文件：跳过整份重读，直接订阅增量。
-			if (isViewerPreviewComplete(path)) {
-				try {
-					await subscribe();
-				} catch {
-					// 订阅失败不影响已加载的首屏内容。
-				}
-				return;
-			}
-
-			try {
-				const initial = await window.centfox.session.openViewer(path);
-				if (cancelled) return;
-				const next = fullHistoryToChat(initial.history);
-				setViewerPreview(path, next, { complete: true });
-				setMessages(next);
-				await subscribe();
-			} catch (err) {
-				if (!cancelled) {
-					const message = (err as Error).message ?? "";
-					// 旧任务引用的子会话可能已被清理；不要向用户直接抛底层 reader/ENOENT 错误。
-					setError(
-						/No runtime session history reader supports|ENOENT|no such file|not found/i.test(message)
-							? tRef.current("sessionViewer.error.missingRecord")
-							: message,
-					);
-				}
-			}
-		})();
-
-		return () => {
-			cancelled = true;
-			unsubscribe?.();
-		};
-	}, [path]);
+	// 旧任务引用的子会话可能已被清理；不要向用户直接抛底层 reader/ENOENT 错误。
+	const displayError = error
+		? /No runtime session history reader supports|ENOENT|no such file|not found/i.test(error)
+			? t("sessionViewer.error.missingRecord")
+			: error
+		: null;
 
 	return {
 		path,
-		error: error ?? null,
+		error: displayError,
 		messages,
 		exporting,
 		exportTitle,

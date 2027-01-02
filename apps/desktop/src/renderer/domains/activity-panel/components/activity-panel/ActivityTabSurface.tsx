@@ -54,17 +54,8 @@ function floatingEqual(
 	);
 }
 
-function standaloneEqual(
-	left: ActivityTabSurfaceProps["standalone"],
-	right: ActivityTabSurfaceProps["standalone"],
-): boolean {
-	if (left === right) return true;
-	if (!left || !right) return false;
-	return left.outlet === right.outlet && left.isActive === right.isActive;
-}
-
 /**
- * 父级每次切换标签都会新建 `standalone` 对象与模型引用；按实际字段比较，
+ * 父级每次切换标签都会新建模型引用；按实际字段比较，
  * 让未受影响的标签跳过重渲（否则每个常驻标签的整棵内容树都会跟着切换重渲）。
  * 停靠/独立模式的包装层不使用 actions，因此那两种模式下 actions 变化不影响结果。
  */
@@ -72,11 +63,11 @@ function sameSurfaceProps(previous: ActivityTabSurfaceProps, next: ActivityTabSu
 	if (
 		previous.tab !== next.tab ||
 		previous.Frame !== next.Frame ||
-		previous.dockedOutlet !== next.dockedOutlet ||
+		previous.outlet !== next.outlet ||
 		previous.removeLabel !== next.removeLabel ||
-		previous.isActiveDocked !== next.isActiveDocked ||
-		!floatingEqual(previous.floating, next.floating) ||
-		!standaloneEqual(previous.standalone, next.standalone)
+		previous.isSelected !== next.isSelected ||
+		previous.isStandaloneMode !== next.isStandaloneMode ||
+		!floatingEqual(previous.floating, next.floating)
 	) {
 		return false;
 	}
@@ -138,8 +129,9 @@ export const ActivityTabSurface = memo(function ActivityTabSurface({
 		),
 		[MemoizedContent],
 	);
-	const layout = floating ? "floating" : standalone ? "standalone" : "docked";
-	const active = floating !== null || (standalone ? standalone.isActive : isActiveDocked);
+	const layout = floating ? "floating" : isStandaloneMode ? "standalone" : "docked";
+	const active = floating !== null || isSelected;
+	const visible = isSelected;
 	const contentPortal = createPortal(
 		<ActivityTabLayoutContextProvider value={layout}>
 			<ActivityTabActivationContextProvider value={active}>{content}</ActivityTabActivationContextProvider>

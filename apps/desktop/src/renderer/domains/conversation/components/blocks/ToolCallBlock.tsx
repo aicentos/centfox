@@ -2,6 +2,7 @@ import { CODEMODE_TOOL } from "@shared/conversation/codemode-details";
 import { toCodemodeRun } from "@shared/conversation/codemode-runs";
 import { toolPhaseText } from "@shared/conversation/tool-phase";
 import type { ToolCallBlock } from "@shared/store/atoms";
+import { AnsiText } from "@centfox-org/theme-ui/chat/ansi";
 import { ToolCall } from "@centfox-org/theme-ui/chat/ToolCallBlockView";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -146,6 +147,7 @@ function ToolCallContent({
 			{projection.audioPreviews.length > 0 ? (
 				<div className="mt-2 grid gap-2">
 					{projection.audioPreviews.map((audio, index) => (
+						// biome-ignore lint/a11y/useMediaCaption: 工具返回的音频预览没有字幕轨来源
 						<audio
 							key={`${audio.mimeType}-${index}`}
 							controls

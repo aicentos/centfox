@@ -6,6 +6,13 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const headerCalls: { title: string; description?: string }[] = [];
+const navigateCalls: unknown[] = [];
+
+vi.mock("@tanstack/react-router", () => ({
+	useNavigate: () => (options: unknown) => {
+		navigateCalls.push(options);
+	},
+}));
 
 vi.mock("./useSettingsPageHeader.js", () => ({
 	useSettingsPageHeader: (input: { title: string; description?: string }) => {
@@ -73,6 +80,7 @@ vi.mock("@centfox-org/ui", () => ({
 		<input
 			type="checkbox"
 			role="switch"
+			aria-checked={checked}
 			aria-label={ariaLabel}
 			checked={checked}
 			onChange={(event) => onCheckedChange(event.currentTarget.checked)}
@@ -85,6 +93,14 @@ const { FarsightSettings } = await import("./FarsightSettings.js");
 function installCentfoxStub(): void {
 	Object.assign(window, {
 		centfox: {
+			speechInput: {
+				getStatus: vi.fn().mockResolvedValue({ supported: true, phase: "ready", modelId: "zipformer" }),
+				start: vi.fn(),
+				pushAudio: vi.fn(),
+				stop: vi.fn(),
+				cancel: vi.fn(),
+				onEvent: vi.fn(() => () => undefined),
+			},
 			permissions: {
 				checkAll: vi.fn().mockResolvedValue({
 					microphone: "granted",
@@ -121,6 +137,7 @@ function installCentfoxStub(): void {
 
 beforeEach(() => {
 	headerCalls.length = 0;
+	navigateCalls.length = 0;
 	window.localStorage.clear();
 	Object.defineProperty(navigator, "platform", { configurable: true, value: "MacIntel" });
 	Object.defineProperty(navigator, "userAgent", { configurable: true, value: "Mozilla/5.0 (Macintosh)" });
@@ -129,6 +146,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+	cleanup();
 	vi.unstubAllGlobals();
 });
 
@@ -457,7 +475,8 @@ describe("FarsightSettings", () => {
 		downloads.resolveModelSources.mockRejectedValueOnce(new Error("模型文件清单读取失败（HTTP 403）"));
 		render(<FarsightSettings />);
 		const download = (await screen.findAllByRole("button", { name: "farsight.models.download" }))[0];
-		fireEvent.click(download!);
+		if (!download) throw new Error("download button missing");
+		fireEvent.click(download);
 		expect(await screen.findByText("模型文件清单读取失败（HTTP 403）")).toBeTruthy();
 		expect(downloads.start).not.toHaveBeenCalled();
 	});

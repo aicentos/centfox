@@ -34,6 +34,7 @@ function cardActions(): AbilityCardActions {
 		edit: vi.fn(),
 		revokeAuthorization: vi.fn(),
 		makeSwarmSkill: vi.fn(),
+		sharePlugin: vi.fn(),
 	};
 }
 
@@ -195,17 +196,14 @@ describe("AbilityCard context menu", () => {
 	}
 
 	it("shares a personal plugin from the right-click menu without opening its details", () => {
-		const shared: string[] = [];
-		const sharePlugin = async (target: PluginAbility, name: string): Promise<void> => {
-			shared.push(`${target.id} ${name}`);
-		};
+		const sharePlugin = vi.fn();
 		const item = plugin("archive");
-		render(<AbilityCard item={item} model={{ ...model, sharePlugin } as unknown as AbilitiesModel} />);
+		render(<AbilityCard item={item} actions={{ ...actions, sharePlugin }} />);
 
 		fireEvent.contextMenu(screen.getByText("Demo ability"), { clientX: 40, clientY: 60 });
 		fireEvent.click(screen.getByRole("menuitem", { name: "actions.share" }));
 
-		expect(shared).toEqual(["plugin:demo Demo ability"]);
+		expect(sharePlugin).toHaveBeenCalledWith(item, "Demo ability");
 		expect(screen.queryByRole("menu")).toBeNull();
 	});
 
@@ -214,7 +212,7 @@ describe("AbilityCard context menu", () => {
 			plugin("system", { isBuiltin: true }),
 			ability({ isCustom: true, installed: true, enabled: true }),
 		]) {
-			render(<AbilityCard item={item} model={model} />);
+			render(<AbilityCard item={item} actions={actions} />);
 			fireEvent.contextMenu(screen.getByText("Demo ability"));
 			expect(screen.getByRole("menuitem", { name: "actions.viewDetails" })).toBeTruthy();
 			expect(screen.queryByRole("menuitem", { name: "actions.share" })).toBeNull();
@@ -223,7 +221,7 @@ describe("AbilityCard context menu", () => {
 	});
 
 	it("has no menu for abilities that are not installed", () => {
-		render(<AbilityCard item={ability()} model={model} />);
+		render(<AbilityCard item={ability()} actions={actions} />);
 		fireEvent.contextMenu(screen.getByText("Demo ability"));
 		expect(screen.queryByRole("menu")).toBeNull();
 	});

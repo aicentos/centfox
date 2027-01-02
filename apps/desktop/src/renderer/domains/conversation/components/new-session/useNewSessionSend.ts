@@ -54,6 +54,7 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 		defaultConversationCwd,
 		spaceId,
 		draftKey,
+		newSessionDraftKey,
 		executionMode,
 		prepareCwd,
 		prepareWorktree,
@@ -61,6 +62,8 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 		openSession,
 		sendMessage,
 	} = options;
+	// 本地 draftKey（带空间隔离）优先；只传上游 newSessionDraftKey 时用它，两者同为 openSession 的草稿 key。
+	const effectiveDraftKey = draftKey ?? newSessionDraftKey;
 
 	const send = useCallback(
 		async (overrideText?: string, context?: SendInteractionContext): Promise<void> => {
@@ -91,7 +94,7 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 							? { prepareWorktree: (onProgress) => prepareWorktree(targetCwd, onProgress) }
 							: {}),
 						...(withoutSwarm ? { withoutSwarm } : {}),
-						newSessionDraftKey: draftKey,
+						newSessionDraftKey: effectiveDraftKey,
 						newConversationSpace: targetCwd === defaultConversationCwd ? spaceId : undefined,
 						navigateBeforeCreate: true,
 						preserveMessagesBeforeCreate: true,
@@ -128,7 +131,7 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 		[
 			cwd,
 			defaultConversationCwd,
-			draftKey,
+			effectiveDraftKey,
 			spaceId,
 			executionMode,
 			prepareCwd,
@@ -152,11 +155,10 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 				let startPromise: ReturnType<StartNewSessionGoal> | undefined;
 				await openSession(targetCwd, undefined, executionMode, {
 					interactionId,
-					...(newSessionDraftKey ? { newSessionDraftKey } : {}),
 					...(modelKey ? { initialGoalModelKey: modelKey } : {}),
 					...(prepareWorktree ? { prepareWorktree: (onProgress) => prepareWorktree(targetCwd, onProgress) } : {}),
 					...(withoutSwarm ? { withoutSwarm } : {}),
-					newSessionDraftKey: draftKey,
+					newSessionDraftKey: effectiveDraftKey,
 					newConversationSpace: targetCwd === defaultConversationCwd ? spaceId : undefined,
 					navigateBeforeCreate: true,
 					onPromptReady: (sessionId) => {
@@ -176,7 +178,7 @@ export function useNewSessionSend(options: NewSessionSendOptions): {
 		[
 			cwd,
 			defaultConversationCwd,
-			draftKey,
+			effectiveDraftKey,
 			spaceId,
 			executionMode,
 			openSession,

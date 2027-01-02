@@ -53,6 +53,7 @@ import {
 import { getDefaultStore, useAtomValue } from "jotai";
 import { useMemo, useSyncExternalStore } from "react";
 import { reduceConversationFeed } from "../../conversation/services/conversation-feed";
+import { PluginConversation, PluginConversationComposer, PluginConversationMessages } from "./PluginConversationLazy";
 import { PluginModelPicker } from "./PluginModelPicker";
 import { GenerationMetricsHub } from "./plugin-generation-metrics.js";
 import { pluginHandlerGenerationKey as handlerKey } from "./plugin-handler-generation-key.js";

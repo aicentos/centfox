@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render } from "@testing-library/react";
+import { act, fireEvent, render, within } from "@testing-library/react";
 import { QuickScrollOverlay } from "@centfox-org/theme-ui/project";
 import { ScrollFade } from "@centfox-org/theme-ui/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -75,7 +75,11 @@ describe("ScrollFade", () => {
 	it("连续多次 scroll 事件合并为一次 rAF 内的布局读取", () => {
 		let el: HTMLDivElement | null = null;
 		render(
-			<ScrollFade onScrollRef={(node) => (el = node)}>
+			<ScrollFade
+				onScrollRef={(node) => {
+					el = node;
+				}}
+			>
 				<div>内容</div>
 			</ScrollFade>,
 		);
@@ -130,8 +134,8 @@ describe("QuickScrollOverlay", () => {
 		expect(frameQueue.size).toBe(1);
 		flushFrames();
 
-		const topButton = getByLabelText("回到顶部");
-		const bottomButton = getByLabelText("去底部");
+		const topButton = within(container).getByLabelText("回到顶部");
+		const bottomButton = within(container).getByLabelText("去底部");
 		expect(topButton.hasAttribute("disabled")).toBe(false);
 		expect(bottomButton.hasAttribute("disabled")).toBe(false);
 		scrollElement.remove();

@@ -15,7 +15,6 @@ import { NewSessionHeaderActions } from "./new-session/NewSessionHeaderActions";
 import { NewSessionPageView } from "./new-session/NewSessionPageView";
 import { useNewSessionPageModel } from "./new-session/useNewSessionPageModel";
 import { useSessionTabTitle } from "@shared/hooks/useRemoteSessionHost";
-import { SessionHeaderCrumb } from "./SessionHeaderCrumb";
 
 export function NewSessionPage(): JSX.Element {
 	const search = useSearch({ strict: false }) as { cwd?: string };
@@ -63,7 +62,7 @@ function NewSessionPageContent(): JSX.Element {
 				pinTitle={model.pinTitle}
 				pinned={model.pinned}
 				cwd={model.cwd}
-				standalone={standaloneMode}
+				standalone={model.standaloneMode}
 			/>
 		),
 		[
@@ -74,7 +73,7 @@ function NewSessionPageContent(): JSX.Element {
 			model.pinTitle,
 			model.pinned,
 			model.cwd,
-			standaloneMode,
+			model.standaloneMode,
 		],
 	);
 
@@ -84,7 +83,7 @@ function NewSessionPageContent(): JSX.Element {
 	}, [headerActions, setHeaderRightSlot]);
 
 	const crumbCwd = model.activityPanelCwd;
-	const tabTitle = useSessionTabTitle(contextLabel, crumbCwd);
+	const tabTitle = useSessionTabTitle(model.contextLabel, crumbCwd);
 	useEffect(() => {
 		setHeaderLeftSlot(
 			<StandaloneTabs

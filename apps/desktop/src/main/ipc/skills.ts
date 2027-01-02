@@ -2,6 +2,11 @@ import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, sep } from "node:path";
 import { DOMAIN_SKILL_CAPABILITIES } from "@centfox-org/capability-sdk";
+import { ipcMain } from "electron";
+import { getBuiltinSkillPaths } from "../builtin-skills.js";
+import { mainT } from "../i18n/index.js";
+import { pluginAgentContributionService } from "../plugins/plugin-catalog.js";
+import { importSkillArchive } from "../skills/skill-import.js";
 import { getDesktopSkillService, getSkillBaseDir } from "../skills/skill-service.js";
 import {
 	convertRegularSkillToSwarm,

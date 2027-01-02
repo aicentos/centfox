@@ -9,6 +9,7 @@ import { SwarmMotionScope } from "./swarm-motion";
 import {
 	coordinatorBeeState,
 	formatSwarmCost,
+	type SwarmMemberId,
 	type SwarmTaskView,
 	type SwarmViewModel,
 	type SwarmWorkerView,
@@ -77,12 +78,13 @@ export interface SwarmTurnCardViewProps {
 /**
  * The swarm's card at the end of the conversation: its goal, then its tasks, each with the worker that has it and what
  * that worker is doing, then workers without a listed task, and last its progress and spend. The whole card opens the
- * swarm panel.
+ * swarm panel; a worker hands its id to `onSelectWorker`.
  */
 export const SwarmTurnCardView = memo(function SwarmTurnCardView({
 	model,
 	labels,
 	onOpen,
+	onSelectWorker,
 	motionPaused = false,
 	className,
 }: SwarmTurnCardViewProps): JSX.Element {
@@ -279,11 +281,13 @@ function TaskOwner({
 	showStatus,
 	paused,
 	labels,
+	onSelect,
 }: {
 	readonly worker: SwarmWorkerView;
 	readonly showStatus: boolean;
 	readonly paused: boolean;
 	readonly labels: SwarmLabels;
+	readonly onSelect?: () => void;
 }): JSX.Element {
 	const color = swarmWorkerColor(worker.dispatchIndex);
 	const state = visibleBeeState(worker, paused);

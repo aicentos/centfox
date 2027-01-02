@@ -23,7 +23,8 @@ interface ActivityPanelContextValue {
 	readonly close: () => void;
 	readonly registerDesktop: (element: HTMLElement | null) => void;
 	readonly registerSurface: (element: HTMLDivElement | null) => void;
-	readonly resize: (delta: number) => void;
+	readonly registerPullHint: (element: HTMLDivElement | null) => void;
+	readonly resize: (delta: number) => void | false;
 	readonly resizeEnd: () => void;
 	readonly resizeStart: () => void;
 	readonly resizeReset?: () => void;
@@ -74,11 +75,17 @@ export function ActivityPanelRoot({
 }: ActivityPanelRootProps): JSX.Element {
 	const clampWidth = (value: number): number => Math.min(maxWidth, Math.max(minWidth, value));
 	const resolvedWidth = clampWidth(width);
-	const liveWidthRef = useRef(resolvedWidth);
+	const dragRef = useRef(startEdgePull(resolvedWidth));
+	const locallyResizingRef = useRef(false);
 	const desktopRef = useRef<HTMLElement | null>(null);
 	const surfaceRef = useRef<HTMLDivElement | null>(null);
-	const resizeBoundsRef = useRef({ minWidth, maxWidth });
-	resizeBoundsRef.current = { minWidth, maxWidth };
+	const pullHintRef = useRef<HTMLDivElement | null>(null);
+	const resizeBoundsRef = useRef({ minWidth, maxWidth, enabled: false });
+	resizeBoundsRef.current = { minWidth, maxWidth, enabled: onPullPastMax !== undefined };
+
+	useLayoutEffect(() => {
+		if (!locallyResizingRef.current) dragRef.current = startEdgePull(resolvedWidth);
+	}, [resolvedWidth]);
 
 	const registerDesktop = useCallback((element: HTMLElement | null) => {
 		desktopRef.current = element;
@@ -86,39 +93,80 @@ export function ActivityPanelRoot({
 	const registerSurface = useCallback((element: HTMLDivElement | null) => {
 		surfaceRef.current = element;
 	}, []);
+	const registerPullHint = useCallback((element: HTMLDivElement | null) => {
+		pullHintRef.current = element;
+	}, []);
+	/** 多拉的部分只让面板往会话上伸一点，会话列本身不动。 */
+	const showPull = useCallback((stretch: number, progress: number): void => {
+		const surface = surfaceRef.current;
+		if (surface) {
+			surface.style.left = `${-stretch}px`;
+			surface.style.width = `${dragRef.current.width + stretch}px`;
+		}
+		const hint = pullHintRef.current;
+		if (hint) {
+			hint.dataset.visible = String(progress > 0);
+			hint.style.setProperty("--pull-progress", String(progress));
+		}
+	}, []);
+
 	const resizeStart = useCallback((): void => {
-		liveWidthRef.current = resolvedWidth;
+		dragRef.current = startEdgePull(resolvedWidth);
+		locallyResizingRef.current = true;
 		surfaceRef.current?.style.setProperty("transition", "none");
 		onResizeStart?.();
-	}, [onResizeStart, width]);
+	}, [onResizeStart, resolvedWidth]);
 	const resize = useCallback(
-		(delta: number): void => {
-			const bounds = resizeBoundsRef.current;
-			const nextWidth = Math.min(
-				bounds.maxWidth,
-				Math.max(bounds.minWidth, liveWidthRef.current + delta),
-			);
-			if (nextWidth === liveWidthRef.current) return;
-			liveWidthRef.current = nextWidth;
-			// Write the live width straight to the two sizing nodes: a React state update per
-			// pointer move re-renders the whole panel tree while the user is dragging.
-			const widthCss = `${nextWidth}px`;
-			if (desktopRef.current) desktopRef.current.style.width = widthCss;
-			if (surfaceRef.current) surfaceRef.current.style.width = widthCss;
-			onResize?.(nextWidth);
+		(delta: number): void | false => {
+			const previous = dragRef.current;
+			const next = moveEdgePull(previous, delta, resizeBoundsRef.current, performance.now());
+			dragRef.current = next;
+			if (next.width !== previous.width) {
+				// Write the live width straight to the two sizing nodes: a React state update per
+				// pointer move re-renders the whole panel tree while the user is dragging.
+				const widthCss = `${next.width}px`;
+				if (desktopRef.current) desktopRef.current.style.width = widthCss;
+				if (surfaceRef.current) surfaceRef.current.style.width = widthCss;
+				onResize?.(next.width);
+			}
+			if (next.pull !== previous.pull) showPull(edgePullStretch(next), edgePullProgress(next));
+			if (edgePullProgress(next) >= 1) return false;
 		},
 		[onResize, showPull],
 	);
 	const resizeEnd = useCallback((): void => {
-		onResizeEnd?.(liveWidthRef.current);
-		surfaceRef.current?.style.removeProperty("transition");
-	}, [onResizeEnd]);
+		const { width: finalWidth, pull } = dragRef.current;
+		const committed = edgePullProgress(dragRef.current) >= 1;
+		const surface = surfaceRef.current;
+		if (committed) {
+			// 先通知，宿主还能量到面板此刻的位置；之后手动还原宽度，React 的 width 没变，不会替我们写回去。
+			onPullPastMax?.();
+			dragRef.current = startEdgePull(resolvedWidth);
+			if (desktopRef.current) desktopRef.current.style.width = `${resolvedWidth}px`;
+		}
+		if (pull > 0) {
+			const stretch = edgePullStretch({ ...dragRef.current, pull });
+			showPull(0, 0);
+			if (!committed && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+				surface?.animate?.(
+					[
+						{ left: `${-stretch}px`, width: `${finalWidth + stretch}px` },
+						{ left: "0px", width: `${finalWidth}px` },
+					],
+					{ duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+				);
+			}
+		}
+		locallyResizingRef.current = false;
+		surface?.style.removeProperty("transition");
+		if (!committed) onResizeEnd?.(finalWidth);
+	}, [onPullPastMax, onResizeEnd, showPull, resolvedWidth]);
 	const close = useCallback(() => onOpenChange(false), [onOpenChange]);
 
 	const contextValue = useMemo<ActivityPanelContextValue>(
 		() => ({
 			close,
-			displayedWidth: width,
+			displayedWidth: resolvedWidth,
 			isOpen,
 			isResizing,
 			registerDesktop,
@@ -129,24 +177,11 @@ export function ActivityPanelRoot({
 			resizeReset: onResizeReset,
 			resizeStart,
 		}),
-		[close, isOpen, isResizing, onResizeReset, registerDesktop, registerPullHint, registerSurface, resize, resizeEnd, resizeStart, width],
+		[close, isOpen, isResizing, onResizeReset, registerDesktop, registerPullHint, registerSurface, resize, resizeEnd, resizeStart, resolvedWidth],
 	);
 
 	return (
-		<ActivityPanelContext.Provider
-			value={{
-				close,
-				displayedWidth: resolvedWidth,
-				isOpen,
-				isResizing,
-				registerDesktop,
-				registerSurface,
-				resize,
-				resizeEnd,
-				resizeReset: onResizeReset,
-				resizeStart,
-			}}
-		>
+		<ActivityPanelContext.Provider value={contextValue}>
 			{children}
 		</ActivityPanelContext.Provider>
 	);

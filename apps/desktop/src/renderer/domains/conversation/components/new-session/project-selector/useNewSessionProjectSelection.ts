@@ -1,6 +1,11 @@
-import { defaultConversationCwdAtom, newSessionContextCwdAtom, projectsAtom } from "@shared/store/atoms";
-import { useAtomValue, useSetAtom } from "jotai";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+	defaultConversationCwdAtom,
+	newSessionContextCwdAtom,
+	newSessionProjectRequestAtom,
+	projectsAtom,
+} from "@shared/store/atoms";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import {
 	type ProjectOption,
 	type ProjectSelection,

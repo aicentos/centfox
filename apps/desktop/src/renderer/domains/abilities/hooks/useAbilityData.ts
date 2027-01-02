@@ -59,6 +59,8 @@ export interface AbilityData {
 }
 
 export function useAbilityData(): AbilityData {
+	// 市场浏览无需登录（见 load 内注释）：云市场只看构建是否带云服务，lite 构建关闭。
+	const cloudMarketplaceEnabled = cloudEnabled;
 	const [serverMarket, setServerMarket] = useState<MarketAbility[]>([]);
 	const open = useOpenMarketplaceData();
 	const loadOpen = open.load;
@@ -141,7 +143,7 @@ export function useAbilityData(): AbilityData {
 			const local = loadLocalAbilities();
 			// 市场浏览无需登录；主进程有会话时会自动带上凭证。lite 构建无 centfox 官方市场，
 			// 只保留 github 开放市场（openMarketplaces）与本地来源。
-			const remote = cloudEnabled ? fetchMarketAbilities() : Promise.resolve([]);
+			const remote = cloudMarketplaceEnabled ? fetchMarketAbilities() : Promise.resolve([]);
 			const openResultPromise = loadOpen(forceOpenMarketplaceRefresh);
 
 			// 本地态先落地并结束列表转圈；市场两条在后台合并。
@@ -177,7 +179,7 @@ export function useAbilityData(): AbilityData {
 				setRefreshing(false);
 			});
 		},
-		[applyLocalState, checkGitHubUpdates, loadOpen],
+		[applyLocalState, checkGitHubUpdates, cloudMarketplaceEnabled, loadOpen],
 	);
 
 	const refresh = useCallback(() => load(true), [load]);

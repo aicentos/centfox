@@ -238,7 +238,7 @@ export const FOUNDATION_DESKTOP_CONTROL_CAPABILITIES = {
 		output: launchAppOutput,
 	}),
 	CLOSE_APP: defineCapability<DesktopCloseAppInput, DesktopCloseAppResult>({
-		id: "cap.foundation.astravia.desktop-control.close-app",
+		id: "cap.foundation.centfox.desktop-control.close-app",
 		kind: "command",
 		layer: CAPABILITY_LAYERS.FOUNDATION,
 		version: 1,

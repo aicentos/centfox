@@ -1,10 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
 	atomicWriteJSON: vi.fn(),
 	fetch: vi.fn(),
 	readFile: vi.fn(),
 	send: vi.fn(),
+	sponsors: [] as unknown[],
 	snapshot: {
 		version: 8,
 		fetchedAt: "2020-01-01T00:00:00.000Z",

@@ -6,7 +6,7 @@ const EMPTY_CATALOG: OpenMarketplaceCatalog = { sources: [], snapshots: [], abil
 
 /** Owns GitHub catalog reads and mutations; all entry points share the same request ordering. */
 export function useOpenMarketplaceData() {
-	const [_loadedCatalog, setCatalog] = useState<OpenMarketplaceCatalog>(EMPTY_CATALOG);
+	const [catalog, setCatalog] = useState<OpenMarketplaceCatalog>(EMPTY_CATALOG);
 	const [refreshing, setRefreshing] = useState(false);
 	const [loadFailed, setLoadFailed] = useState(false);
 	const generation = useRef(0);

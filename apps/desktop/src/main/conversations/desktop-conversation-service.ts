@@ -1,5 +1,6 @@
 import { stat } from "node:fs/promises";
 import { extname, isAbsolute, resolve } from "node:path";
+import { codingAgentSessionShardPath } from "@centfox/coding-agent/bootstrap";
 import { CodingAgentSandboxUnavailableError } from "@centfox/coding-agent/host-services";
 import {
 	CODING_AGENT_BRANCH_NAME_GENERATE,
@@ -26,6 +27,7 @@ import { getAppLogger } from "../logger.js";
 import { getSharedRuntime } from "../runtime.js";
 import { assertSandboxAvailableForMode, SandboxUnavailableError } from "../sandbox/capability.js";
 import { nameWorktreeBranchFromPrompt } from "../worktrees/worktree-service.js";
+import { worktreeSessionCwdsOf } from "../worktrees/worktree-state.js";
 import { emitConversationListChanged } from "./conversation-list-events.js";
 import {
 	type DesktopCodingAgentSessionConfig,
@@ -208,25 +210,6 @@ export class DesktopConversationService {
 				}
 				throw error;
 			}
-			// 绑定的 Agent：新建取渲染层传入的身份，恢复取会话目录旁挂的记录。
-			// 能力白名单在这里由主进程查表折算，渲染层始终只经手身份。
-			const _agentProfile = await trace.measure("resolve-agent-profile", () =>
-				this.resolveBoundAgentProfile(config),
-			);
-			// 「不用蜂巢」是会话身份：新建时由调用方传入，恢复时从会话目录旁的记录读回，重启后仍生效。
-			const existingSessionPath =
-				config?.sessionPath && isAbsolute(config.sessionPath) ? resolve(config.sessionPath) : undefined;
-			const withoutSwarm =
-				config?.withoutSwarm === true ||
-				(existingSessionPath
-					? await trace.measure("read-swarm-opt-out", () => readSessionSwarmOptOut(existingSessionPath))
-					: false);
-			// 默认启用蜂巢时把蜂巢工具交给模型，由模型按任务自行决定是否开巢；设置里关闭后不再注入。
-			const swarmEnabled = swarmSessionService.isSwarmEnabled?.() !== false;
-			const _swarmTools =
-				source !== "automation" && !withoutSwarm && swarmEnabled
-					? swarmSessionService.toolRegistrations()
-					: undefined;
 			const resolvedConfig = await trace.measure("resolve-config", () =>
 				resolveDesktopSessionConfig({ ...config, offerSwarm: source === "interactive" }, kind, source),
 			);
@@ -269,10 +252,6 @@ export class DesktopConversationService {
 				listCwd: resolveSessionListCwd(config?.cwd ?? resolvedConfig.cwd),
 				source,
 			};
-			// 重启后蜂巢状态的内存缓存为空；会话打开时从会话文档恢复，对话页卡片与活动面板才能立刻显示。
-			if (source !== "automation" && !withoutSwarm && swarmEnabled) {
-				swarmSessionService.findByCoordinator(result.sessionId);
-			}
 			trace.complete({ sessionId: result.sessionId, kind, source });
 			return session;
 		} catch (error) {
@@ -393,18 +372,38 @@ export class DesktopConversationService {
 		}
 		const absoluteCwd = normalizeProjectCwd(cwd, resolve);
 		allowProjectRoot(absoluteCwd);
-		// 旧版团队会话回填可能要扫很大的目录；列表先用当前归属目录过滤，回填在后台继续。
-		void this.ensureOwnershipReady?.().catch(() => undefined);
-		const catalogSessions = await this.runtime.listSessions(absoluteCwd, resolveSessionDirForCwd(absoluteCwd));
-		const sessions = this.ownershipCatalog
-			? await this.ownershipCatalog.filterUserSessions(catalogSessions)
-			: catalogSessions;
+		await this.whenReady();
+		const sessions = await this.listProjectSessions(absoluteCwd);
 		return Promise.all(
 			sessions.map(async (session) => ({
 				...session,
 				access: (await this.runtime.resolveSessionAccess(session.path)) ?? UNAVAILABLE_RUNTIME_SESSION_ACCESS,
 			})),
 		);
+	}
+
+	/**
+	 * 会话记录按运行目录分片存放；worktree 会话（ADR-0172）跑在 worktree 里，记录也就在 worktree 那一片，
+	 * 而它在侧边栏归项目，所以项目的会话列表要把它名下各个 worktree 的那几片一起读进来。会话目录表只登记了
+	 * 项目，worktree 的分片要显式给出，不给就什么也列不出来。
+	 */
+	private async listProjectSessions(cwd: string) {
+		const own = await this.runtime.listSessions(cwd, resolveSessionDirForCwd(cwd));
+		const worktreeCwds = isSshProjectUri(cwd) ? [] : worktreeSessionCwdsOf(cwd);
+		if (worktreeCwds.length === 0) return own;
+		const inWorktrees = await Promise.all(
+			worktreeCwds.map((worktreeCwd) =>
+				this.runtime.listSessions(worktreeCwd, codingAgentSessionShardPath(worktreeCwd)).catch(() => []),
+			),
+		);
+		const seen = new Set(own.map((session) => session.path));
+		const merged = [...own];
+		for (const session of inWorktrees.flat()) {
+			if (seen.has(session.path)) continue;
+			seen.add(session.path);
+			merged.push(session);
+		}
+		return merged.sort((a, b) => b.modifiedAt - a.modifiedAt);
 	}
 
 	async forkSession(sessionId: string, entryId: string, cwd?: string): Promise<{ path: string; text: string }> {

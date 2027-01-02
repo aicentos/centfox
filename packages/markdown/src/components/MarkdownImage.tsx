@@ -5,6 +5,6 @@ import type { ComponentPropsWithoutRef } from "react";
  * alt 缺省给空串，读屏器会跳过装饰图而不是念出文件名。
  */
 export function MarkdownImage({ alt, ...rest }: ComponentPropsWithoutRef<"img">) {
-	// biome-ignore lint/nursery/noImgElement: 共享包不依赖 Next，正文图片尺寸不可预知
+	// biome-ignore lint/performance/noImgElement: 共享包不依赖 Next，正文图片尺寸不可预知
 	return <img alt={alt ?? ""} loading="lazy" decoding="async" {...rest} />;
 }

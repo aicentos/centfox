@@ -762,14 +762,8 @@ export function useSessionOpener(): SessionOpenerController {
 					} else {
 						const history = snapshot.history ?? [];
 						historyCursor = historyCursorOf(history);
-						// 预览已把同一份完整历史映射过时（会话文件没变），直接复用它，
-						// 不再在渲染主线程上把上万条记录映射第二遍。
-						const reusable =
-							!snapshot.runningTurnId && sessionPath
-								? takeReusablePreviewMapping(sessionPath, history)
-								: undefined;
-						// 没有可复用的预览映射时分片映射，避免上万条记录把渲染主线程按住。
-						items = reusable ?? (await fullHistoryToChatAsync(history));
+						// 分片映射，避免上万条记录把渲染主线程按住。
+						items = await fullHistoryToChatAsync(history);
 					}
 					if (myOpenToken !== getOpenSessionToken()) {
 						releaseFeedWrites(sessionId);

@@ -74,7 +74,7 @@ export function useRootLayoutModel(): RootLayoutModel {
 	const setCommandMenuOpen = useSetAtom(commandMenuOpenAtom);
 	const recordRecentSessionVisit = useSetAtom(recordRecentSessionVisitAtom);
 	const stepWorkspace = useSetAtom(stepWorkspaceAtom);
-	const _switchSpace = useSpaceNavigation();
+	const switchSpace = useSpaceNavigation();
 	const defaultConversationCwd = useAtomValue(defaultConversationCwdAtom);
 	const activeSession = useAtomValue(activeSessionAtom);
 	const pendingSessionCreation = useAtomValue(pendingSessionCreationAtom);
@@ -559,7 +559,7 @@ export function useRootLayoutModel(): RootLayoutModel {
 					}
 				}
 			},
-			[openProject, navigate, setCommandMenuOpen, stepWorkspace],
+			[openProject, navigate, setCommandMenuOpen, stepWorkspace, switchSpace],
 		),
 	);
 	return {

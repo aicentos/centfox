@@ -1,4 +1,5 @@
-import { fetchCurrentUser, isTransientNetworkError, onUnauthorized } from "@shared/lib/api";
+import { fetchCurrentUser, isTransientNetworkError, onTokenRefreshed, onUnauthorized } from "@shared/lib/api";
+import { cancelProactiveRefresh, scheduleProactiveRefresh } from "@shared/lib/token-scheduler";
 import {
 	authTokenAtom,
 	authUserAtom,

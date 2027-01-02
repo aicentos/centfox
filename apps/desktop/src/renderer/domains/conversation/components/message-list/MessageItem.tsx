@@ -25,6 +25,7 @@ export interface MessageItemProps {
 	onAbortEdit?: () => void;
 	pendingLabel?: string;
 	participants?: readonly ConversationParticipantViewModel[];
+	onTeamMemberOpen?: (memberId: string) => void;
 	sessionUsages?: readonly Usage[];
 }
 
@@ -35,6 +36,7 @@ export const MessageItem = memo(function MessageItem({
 	isStreaming,
 	pendingLabel,
 	participants,
+	onTeamMemberOpen,
 	sessionUsages,
 	exportMode = false,
 }: MessageItemProps) {

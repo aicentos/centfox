@@ -5,30 +5,35 @@
  * 分支选择器（ADR-0172）住进输入框工具栏左侧的 command 按钮右边：
  * 选项行只留模式、项目与智能体，分支不再和它们竞争宽度。
  */
-import { cleanup, render } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { cleanup, render, screen } from "@testing-library/react";
+import { createStore, Provider } from "jotai";
+import { createElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NewSessionContextBlockModel } from "./useNewSessionContextBlock";
 import type { NewSessionWorktreeModel } from "./worktree/useNewSessionWorktree";
 import { OPTIONS_ROW_STACK_WIDTH } from "./constants";
+import type * as StandaloneActivityAtoms from "@shared/store/standalone-activity-atoms";
 
 vi.mock("@centfox-org/theme-ui/chat/NewSessionPageLayoutView", () => ({
 	NewSessionPageLayoutView: ({
 		background,
 		hero,
-		inputBar,
 		dropZone,
 		inputBar,
 	}: {
 		background?: ReactNode;
 		hero?: ReactNode;
-		inputBar?: ReactNode;
 		dropZone?: (children: ReactNode) => ReactNode;
 		inputBar?: ReactNode;
 	}) => (
 		<>
 			<div data-testid="background-slot">{background}</div>
-			{dropZone?.(<div data-testid="layout-children">{inputBar}</div>)}
+			{dropZone?.(
+				<div data-testid="layout-children">
+					{hero}
+					{inputBar}
+				</div>,
+			)}
 		</>
 	),
 }));
@@ -116,47 +121,57 @@ vi.mock("./NewSessionBackground", () => ({
 const TEXTURE_KEY = "centfox-new-session-texture";
 const CHAT_BACKGROUND_KEY = "centfox-chat-background";
 
-/** atom 的初值在模块加载时就读走了 localStorage，所以每次都要先写值再重新 import。 */
+interface RenderPageOverrides {
+	covered?: boolean;
+	docked?: boolean;
+	wrapInputBar?: (inputBar: ReactNode) => ReactNode;
+}
+
+/**
+ * atom 的初值在模块加载时就读走了 localStorage，所以每次都要先写值再重新 import；
+ * 独立模式的 atom 也要在 resetModules 之后再写，setup 因此拿到重新 import 的模块。
+ * 第一个参数既可传布局覆盖项，也可传分支选择器模型（带 projectCwd 即后者）。
+ */
 async function renderPage(
-	overrides: {
-		covered?: boolean;
-		docked?: boolean;
-		wrapInputBar?: (inputBar: ReactNode) => ReactNode;
-	} = {},
+	worktreeOrOverrides: NewSessionWorktreeModel | RenderPageOverrides = {},
+	store: ReturnType<typeof createStore> = createStore(),
+	setup?: (atoms: typeof StandaloneActivityAtoms) => void,
 ) {
+	const worktree = "projectCwd" in worktreeOrOverrides ? worktreeOrOverrides : undefined;
+	const overrides: RenderPageOverrides = worktree ? {} : (worktreeOrOverrides as RenderPageOverrides);
 	cleanup();
 	vi.resetModules();
 	if (setup) setup(await import("@shared/store/standalone-activity-atoms"));
 	const { NewSessionPageView } = await import("./NewSessionPageView");
 	return render(
 		<Provider store={store}>
-		<NewSessionPageView
-			covered={overrides.covered}
-			docked={overrides.docked}
-			wrapInputBar={overrides.wrapInputBar}
-			activityPanelCwd={null}
-			activityPanelScenario="conversation"
-			avatarAutoplay={false}
-			commandPanelExpanded={false}
-			commandPanelShift={false}
-			cwd="/repo"
-			greetingTitle="Hi"
-			isShort={false}
-			mounted
-			onAbort={async () => undefined}
-			onCommandPanelExpandedChange={() => undefined}
-			onSelectPendingProject={() => undefined}
-			onSelectProject={() => undefined}
-			onSend={async () => undefined}
-			onStartGoal={async () => null}
-			preparingProject={false}
-			projectOptions={[]}
-			projectSelection={null}
-			projectTakenNames={[]}
-			contextBlock={{ contexts: [], renderContext: () => null } as unknown as NewSessionContextBlockModel}
-			subtitle="hello"
-			worktree={worktree}
-		/>
+			<NewSessionPageView
+				covered={overrides.covered}
+				docked={overrides.docked}
+				wrapInputBar={overrides.wrapInputBar}
+				activityPanelCwd={null}
+				activityPanelScenario="conversation"
+				avatarAutoplay={false}
+				commandPanelExpanded={false}
+				commandPanelShift={false}
+				cwd="/repo"
+				greetingTitle="Hi"
+				isShort={false}
+				mounted
+				onAbort={async () => undefined}
+				onCommandPanelExpandedChange={() => undefined}
+				onSelectPendingProject={() => undefined}
+				onSelectProject={() => undefined}
+				onSend={async () => undefined}
+				onStartGoal={async () => null}
+				preparingProject={false}
+				projectOptions={[]}
+				projectSelection={null}
+				projectTakenNames={[]}
+				contextBlock={{ contexts: [], renderContext: () => null } as unknown as NewSessionContextBlockModel}
+				subtitle="hello"
+				worktree={worktree}
+			/>
 		</Provider>,
 	);
 }

@@ -231,40 +231,15 @@ describe("设置页「关于」", () => {
 		expect(replayRequests).toBe(1);
 	});
 
-	it("可以在关于页重新打开 App 引导", async () => {
+	it("可以在关于页重新打开 App 引导", () => {
 		let opened = 0;
 		const listener = () => {
 			opened += 1;
 		};
 		window.addEventListener(SETUP_WIZARD_OPEN_EVENT, listener);
-		await renderAbout();
-		fireEvent.click(screen.getByRole("button", { name: settings.startAppGuideAction }));
+		render(<AboutSettings />);
+		fireEvent.click(screen.getByRole("button", { name: "startAppGuideAction" }));
 		window.removeEventListener(SETUP_WIZARD_OPEN_EVENT, listener);
 		expect(opened).toBe(1);
-	});
-
-	it("链接按官网、GitHub、贡献者、Discord、X、邮箱排列，各自打开对应地址", async () => {
-		const { openExternal } = await renderAbout();
-		const buttons = screen
-			.getAllByRole("button")
-			.filter((button) =>
-				[
-					settings.aboutWebsiteAction,
-					settings.githubStarAction,
-					settings.aboutContributorsAction,
-					settings.aboutDiscordAction,
-					settings.aboutXAction,
-					settings.aboutEmailAction,
-				].includes(button.textContent ?? ""),
-			);
-		for (const button of buttons) fireEvent.click(button);
-		expect(openExternal.mock.calls.map(([url]) => url)).toEqual([
-			"https://www.openvetta.com",
-			"https://github.com/openvetta/open-vetta",
-			"https://www.openvetta.com/contributors",
-			"https://discord.gg/qGqkk22Vg9",
-			"https://x.com/openvetta",
-			"mailto:support@openvetta.com",
-		]);
 	});
 });

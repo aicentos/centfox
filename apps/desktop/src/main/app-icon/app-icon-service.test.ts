@@ -73,6 +73,17 @@ vi.mock("../config/desktop-config-store.js", () => ({
 }));
 
 let cacheRoot = "";
+/** 与 electron mock 共用同一份 userDefaults，避免两套状态互不可见。 */
+const userDefaults = electron.userDefaults;
+/** cache.root 与 cacheRoot 是同一状态的两种写法（拼接后两组用例各用一种）。 */
+const cache = {
+	get root(): string {
+		return cacheRoot;
+	},
+	set root(value: string) {
+		cacheRoot = value;
+	},
+};
 
 /** 不透明的方图；内容不重要，只看尺寸是否对得上。 */
 function fakeImage(path: string, size: number) {

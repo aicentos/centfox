@@ -1,4 +1,5 @@
 import type { DesktopApi } from "@preload/api";
+import { wrapHostApiConfigCache } from "./lib/config-cache";
 
 const rawApi = window.centfox;
 const hostAccessToken = rawApi.hostAccess?.claim();

@@ -29,7 +29,6 @@ import { ConversationHeaderActions } from "@domains/header-actions/ConversationH
 import type { HeaderActionBarItem } from "@centfox-org/theme-ui/chat";
 import { BackgroundTasksBadge } from "./BackgroundTasksBadge";
 import { SandboxGrantsBadge } from "./SandboxGrantsBadge";
-import { SessionHeaderCrumb } from "./SessionHeaderCrumb";
 import { ChatHeaderNewSessionButton } from "./chat-view/ChatHeaderNewSessionButton";
 import { ChatDock } from "./chat-view/ChatDock";
 import { DefaultChatView, ChatComposer } from "./chat-view/DefaultChatView";
@@ -231,7 +230,6 @@ export function ChatView(props: ChatViewProps): JSX.Element {
 						workspace={workspace}
 						pendingLabel={model.pendingLabel}
 						sessionId={model.sessionId}
-						participants={participants}
 						onSend={props.onSend}
 						onAbort={onAbort}
 					/>

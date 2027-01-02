@@ -13,6 +13,7 @@ const FULL_STEPS = Object.freeze([
 	["conflict-markers", "scripts/quality/check-conflict-markers.mjs"],
 	["css-syntax", "scripts/quality/check-css-syntax.mjs"],
 	["source-syntax", "scripts/quality/check-source-syntax.mjs"],
+	["undeclared-variables", "scripts/quality/check-undeclared-variables.mjs"],
 	["renderer-reachable-imports", "scripts/quality/check-renderer-reachable-imports.mjs"],
 	["adr-numbering", "scripts/quality/check-adr-numbering.mjs"],
 	["package-boundaries", "scripts/quality/check-package-boundaries.mjs"],
@@ -172,7 +173,10 @@ export function createQuickGuardPlan(inputFiles) {
 	}
 	const tsFiles = files.filter((file) => /\.(?:ts|tsx|mts)$/u.test(file) && !file.endsWith(".d.ts"));
 	if (tsFiles.length > 0) {
-		steps.push(...selectedSteps("source-syntax", "scripts/quality/check-source-syntax.mjs", tsFiles));
+		steps.push(
+			...selectedSteps("source-syntax", "scripts/quality/check-source-syntax.mjs", tsFiles),
+			...selectedSteps("undeclared-variables", "scripts/quality/check-undeclared-variables.mjs", tsFiles),
+		);
 	}
 	return steps;
 }

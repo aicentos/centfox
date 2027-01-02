@@ -1,10 +1,6 @@
 import type { SkillInfo } from "@preload/api";
-import { useShortcutScope, type ShortcutBinding } from "@shared/shortcuts";
-import { activeSessionAtom, contextCompactionEligibilityAtom } from "@shared/store/atoms";
-import { getQueueForSession, messageQueueBySessionAtom } from "@shared/store/message-queue-atoms";
-import { showToast } from "@shared/store/toast-atoms";
-import { useAtomValue, useStore } from "jotai";
-import { type RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useAtomValue } from "jotai";
+import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
 	ADD_PANEL_CATEGORY_ORDER,
@@ -33,7 +29,6 @@ import { skillIconOf, useSkillIconMap } from "./useSkillIconMap";
 import { useSkillList } from "./useSkillList";
 import { SWARM_UNAVAILABLE_REASON_KEYS, useSwarmAvailability } from "./useSwarmAvailability";
 import { activeSessionRuntimeIdAtom } from "@shared/store/atoms";
-import { useAtomValue } from "jotai";
 import { swarmSkillIconUrl } from "@shared/lib/swarm-skill-bee";
 import { ADD_PANEL_CATEGORY_ICONS, addPanelEntryKey } from "../components/command-panel/add-panel-catalog";
 
@@ -76,7 +71,6 @@ export function useCommandPanelModel({
 	allowCompaction = true,
 	onOpenAbilityPlaza,
 }: CommandPanelModelInput): CommandPanelModel {
-	const store = useStore();
 	const { t } = useTranslation("chat");
 	const normalizedFilter = filter.startsWith("/") ? filter.slice(1) : filter;
 
@@ -245,7 +239,6 @@ export function useCommandPanelModel({
 
 	// 数据变化（切分类、改搜索词、收藏增删）后清掉高亮：那些条目可能已经不在列表里，
 	// 而且用户此刻还没按方向键。
-	// biome-ignore lint/correctness/useExhaustiveDependencies: 依赖是「重置时机」而非读取值
 	useEffect(() => {
 		setActiveIndex(-1);
 	}, [tab, query, normalizedFilter, searching, previewKey]);
@@ -266,22 +259,6 @@ export function useCommandPanelModel({
 				: (activeEntry?.key ?? null);
 
 	const labels = useMemo(() => buildCommandPanelLabels(t), [t]);
-	const selectCompaction = useCallback(() => {
-		if (!activeSession || queueingCompaction || queuedCompaction || contextRing?.isCompacting) return;
-		setQueueingCompaction(true);
-		removeInputTrigger(store);
-		onClose();
-		focusInputEditor(store);
-		void window.centfox.session.queueContextCompaction(activeSession.runtimeId).catch((error) => {
-			console.warn("[useCommandPanelModel] queue context compaction failed", error);
-			showToast({
-				variant: "error",
-				title: t("slashPanel.compaction.errorTitle"),
-				message: error instanceof Error ? error.message : t("slashPanel.compaction.errorMessage"),
-			});
-		}).finally(() => setQueueingCompaction(false));
-	}, [activeSession, contextRing?.isCompacting, onClose, queuedCompaction, queueingCompaction, t]);
-
 	const activateEntry = useCallback(
 		(entry: AddPanelEntry) => {
 			if (entry.disabled) return;

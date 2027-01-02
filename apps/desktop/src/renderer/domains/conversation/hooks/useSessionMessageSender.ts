@@ -1,4 +1,4 @@
-import type { PromptRequest } from "@centfox/runtime-core";
+import type { PromptAttachmentRef, PromptRequest } from "@centfox/runtime-core";
 import type { PluginPromptContext } from "@centfox-org/plugin-sdk";
 import { waitForPluginHostFirstReady } from "@domains/plugins/runtime/plugin-events";
 import { useProjectActions } from "@domains/project/hooks/useProjects";
@@ -9,9 +9,13 @@ import {
 	createConversationUserMessage,
 } from "@shared/conversation";
 import { i18n } from "@shared/i18n";
-import { BUILTIN_KNOWLEDGE_RETRIEVAL_ACTION_ID, recordInputActionsUsed } from "@shared/lib/app-monitor-events";
+import {
+	BUILTIN_KNOWLEDGE_RETRIEVAL_ACTION_ID,
+	recordInputActionsUsed,
+	recordInputContextUsed,
+} from "@shared/lib/app-monitor-events";
 import { loadBrowserCaptureImages } from "@shared/lib/browser-capture-input";
-import { prepareInputPrompt } from "@shared/lib/input-tokens";
+import { deriveAttachments, deriveSkillNames, prepareInputPrompt, toTokenPath } from "@shared/lib/input-tokens";
 import { perfSendComplete, perfSendMark } from "@shared/lib/perf-send";
 import {
 	activeInputActionIdsAtom,
@@ -40,7 +44,9 @@ import {
 	pluginInputActionsAtom,
 	promptAttachmentAtom,
 	promptSuggestionsAtom,
+	pushSessionInputHistory,
 	reasoningByModelAtom,
+	recordSentInputAndClearDraft,
 	retryProgressAtom,
 	type SendMessageOptions,
 	type SendMessageResult,
@@ -51,9 +57,10 @@ import { useAtom, useAtomValue, useSetAtom, useStore } from "jotai";
 import { useCallback, useRef } from "react";
 import { buildBrowserCaptureContext } from "../../../../shared/browser-capture";
 import { buildMessageNotesContext, messageNotesToMarkdown } from "../../../../shared/message-notes";
-import { fullHistoryToChat, nextId, toChatErrorDetails } from "../services/chat-service";
+import { fullHistoryToChat, isUserImageFile, nextId, toChatErrorDetails } from "../services/chat-service";
 import { claimUnboundConversationFeed, dispatchConversationFeed } from "../services/conversation-feed-store";
 import { planFailedResendRollback } from "../services/failed-resend-rollback";
+import { rewindForMessageEdit } from "../services/message-edit";
 import { applyDraftPlanMode } from "../services/plan-mode-draft";
 import { getSessionRuntimeWhenReady } from "../services/session-runtime-readiness";
 import {
@@ -278,6 +285,70 @@ export function useSessionMessageSender({ bumpSuggestionToken }: SessionMessageS
 					releaseCapturePreparation();
 					return;
 				}
+			}
+			const attachmentsByPath = new Map<string, PromptAttachmentRef>();
+			if (!hasOverride) {
+				for (const attachment of deriveAttachments(preparedInput.segments)) {
+					attachmentsByPath.set(toTokenPath(attachment.path), attachment);
+				}
+				for (const file of mentionedFiles) {
+					const key = toTokenPath(file.path);
+					if (attachmentsByPath.has(key)) continue;
+					attachmentsByPath.set(key, {
+						kind: file.isDirectory ? "directory" : isUserImageFile(file.path) ? "image" : "file",
+						path: file.path,
+					});
+				}
+				if (appshot?.imagePath) {
+					attachmentsByPath.set(toTokenPath(appshot.imagePath), { kind: "image", path: appshot.imagePath });
+				}
+				if (appshot?.textPath) {
+					attachmentsByPath.set(toTokenPath(appshot.textPath), { kind: "file", path: appshot.textPath });
+				}
+				for (const path of imagePaths) {
+					attachmentsByPath.set(toTokenPath(path), { kind: "image", path });
+				}
+			}
+			for (const capture of hasOverride ? [] : browserCaptures)
+				attachmentsByPath.set(toTokenPath(capture.imagePath), { kind: "image", path: capture.imagePath });
+			const attachments = [...attachmentsByPath.values()];
+			const text = hasOverride ? rawText : preparedInput.text;
+			if (stagedInput) {
+				// The staged bubble is already on screen; it gains the final attachment references.
+				dispatchConversationFeed(
+					{
+						type: "user.updated",
+						runtimeId: session.runtimeId,
+						id: stagedInput.optimisticMessage.id,
+						patch: { attachments, ...(imagePaths.length > 0 ? { images: undefined } : {}) },
+					},
+					store,
+				);
+			}
+			recordInputContextUsed({
+				files: hasOverride ? [] : mentionedFiles,
+				images: hasOverride ? [] : persistedImages,
+			});
+			// 行内 skill 是软引用，不进 promptRef，但调用次数仍要计入 app-monitor
+			// （命令面板按使用频次排序依赖这份统计）。每个被引用的 skill 记一次。
+			if (!hasOverride) {
+				for (const name of deriveSkillNames(preparedInput.segments)) {
+					recordInputContextUsed({ promptRef: { kind: "skill", name } });
+				}
+			}
+			if (!hasOverride) {
+				// 普通发送清理当前草稿；提前上屏的新会话首条只补记历史。
+				perfSendMark("clear-draft-start", interactionId);
+				if (stagedInput) {
+					// 用户可能已在 Runtime 创建期间输入下一条消息。首条只补记历史，
+					// 不得清掉当前编辑器中后来产生的新草稿与附件。
+					pushSessionInputHistory(store.get(activeInputDraftKeyAtom), rawText, store);
+				} else {
+					recordSentInputAndClearDraft(rawText, store);
+					setAttachedImages([]);
+					setMentionedFiles([]);
+				}
+				perfSendMark("clear-draft-end", interactionId);
 			}
 			const pendingEdit = store.get(pendingMessageEditAtom);
 			if (pendingEdit) {

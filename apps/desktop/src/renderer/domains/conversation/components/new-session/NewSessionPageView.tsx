@@ -1,4 +1,5 @@
-import { CurrentScenarioActivityPanel } from "@domains/activity-panel/components/ActivityPanel";
+import { ActivityPanel } from "@domains/activity-panel/components/ActivityPanel";
+import { useAtomValue } from "jotai";
 import type { ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
@@ -165,8 +166,6 @@ export function NewSessionPageView({
 						)}
 					>
 						{children}
-						{/* 走全局提示，不占页面版面；放在这里是为了只在新会话页出现。 */}
-						{docked ? null : <SponsorWelcomeToast />}
 						</div>
 					)}
 					hero={
@@ -192,7 +191,6 @@ export function NewSessionPageView({
 						<NewSessionHero
 							avatarAutoplay={avatarAutoplay}
 							greetingTitle={greetingTitle}
-							identity={heroIdentity}
 							mounted={mounted}
 							subtitle={subtitle}
 						/>
@@ -204,10 +202,8 @@ export function NewSessionPageView({
 							options={projectOptions}
 							selection={projectSelection}
 							takenNames={projectTakenNames}
-							targetKey={targetKey}
-							onSelectTarget={onSelectTarget}
 							swarm={swarm}
-							showProjectSelector={!stackProjectSelector}
+							showProjectSelector={!stackBelowInput}
 						/>
 					</motion.div>
 					)
@@ -219,44 +215,25 @@ export function NewSessionPageView({
 						transition={shiftTransition}
 					>
 						{/* Drop target is the input card; cwdOverride enables drop before a session exists. */}
-						{isTeamTarget(targetKey) ? (
-							teamComposer.model && teamComposer.actions ? (
-								<TeamComposerConnector
-									model={teamComposer.model}
-									actions={teamComposer.actions}
-									workSurface={null}
-									onExpandedChange={onCommandPanelExpandedChange}
-								/>
-							) : (
-								<div
-									role="status"
-									aria-busy="true"
-									className="mx-auto flex h-[136px] w-full max-w-2xl items-center justify-center rounded-xl border border-border bg-card/80 px-4 text-sm text-muted-foreground shadow-sm"
-								>
-									{t("newSession.agentSelector.loading")}
-								</div>
-							)
-						) : (
-							<DefaultInputBarConnector
-								onSend={onSend}
-								onAbort={onAbort}
-								startNewSessionGoal={onStartGoal}
-								toolbarLeading={docked || stackProjectSelector ? undefined : worktreeSelector}
-								cwdOverride={cwd}
-								cardDecor={WinterComposerDecor}
-								onExpandedChange={onCommandPanelExpandedChange}
-								sendPending={
-									worktree?.progressLabel
-										? { label: worktree.progressLabel }
-										: preparingProject
-											? { label: preparingLabel }
-											: undefined
-								}
-							/>
-						)}
+						<DefaultInputBarConnector
+							onSend={onSend}
+							onAbort={onAbort}
+							startNewSessionGoal={onStartGoal}
+							toolbarLeading={docked || stackBelowInput ? undefined : worktreeSelector}
+							cwdOverride={cwd}
+							cardDecor={WinterComposerDecor}
+							onExpandedChange={onCommandPanelExpandedChange}
+							sendPending={
+								worktree?.progressLabel
+									? { label: worktree.progressLabel }
+									: preparingProject
+										? { label: preparingLabel }
+										: undefined
+							}
+						/>
 						{/* 窄插槽下的项目选择器：跟着输入栏一起位移，横向留白与输入框卡片对齐
 						    （`px-2 sm:px-4` + 内层 `max-w-2xl`），保证它的左缘压在卡片左缘上。 */}
-						{stackProjectSelector && !docked && (
+						{stackBelowInput && !docked && (
 							<div className="px-2 sm:px-4">
 								<div className="mx-auto mt-2 flex w-full min-w-0 max-w-2xl items-center gap-2">
 									<NewSessionProjectSelector
@@ -293,7 +270,8 @@ export function NewSessionPageView({
 			/>
 			{/* 会话尚未创建：选中项目时活动面板按项目根取上下文；「对话」与待创建项目没有
 			    可浏览目录，传 null 走空态（conversation 根是所有会话工作区的父目录，不展示）。 */}
-			<CurrentScenarioActivityPanel
+			<ActivityPanel
+				pluginScenario={activityPanelScenario}
 				standaloneScope={standaloneScope}
 				workspace={createActivityWorkspace(
 					activityPanelCwd ?? "new-session:unbound",

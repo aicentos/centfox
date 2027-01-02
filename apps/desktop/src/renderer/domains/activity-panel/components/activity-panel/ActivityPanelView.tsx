@@ -3,7 +3,7 @@ import { ACTIVITY_PANEL_MIN_CHAT_AREA } from "@shared/store/atoms";
 import type { ActivityTabKey } from "@shared/lib/project-profile";
 import { ActivityPanel as ActivityPanelPrimitive } from "@centfox-org/theme-ui/activity/ActivityPanel";
 import { ActivityStandaloneButton } from "@centfox-org/theme-ui/activity";
-import { type ComponentType, useRef, useState } from "react";
+import { type ComponentType, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDockedContentReady } from "../../hooks/useDockedContentReady";
 import { useDockedOutlet } from "../../hooks/useDockedOutlet";
@@ -26,6 +26,7 @@ export function ActivityPanelView({
 }: ActivityPanelViewProps): JSX.Element {
 	const { t } = useTranslation("project");
 	const removeLabel = t("tabPicker.hideTab");
+	const [tabMenu, setTabMenu] = useState<{ key: ActivityTabKey; x: number; y: number } | null>(null);
 	// A closed docked panel must not keep its measurement-heavy visual tree alive.
 	// Floating tabs are independent windows and remain mounted below.
 	const renderDockedPanel = model.isOpen;
@@ -84,6 +85,26 @@ export function ActivityPanelView({
 			onClick={() => actions.onEnterStandalone(model.activeTab)}
 		/>
 	) : null;
+	const stageRef = useRef<HTMLDivElement>(null);
+	/** 拖着进入独立模式时面板左缘的位置：内容从这里接着铺开，手上的动作不断。 */
+	const pulledFromRef = useRef<number | null>(null);
+	const enterByPull = () => {
+		pulledFromRef.current = surfaceRef.current?.getBoundingClientRect().left ?? null;
+		actions.onResizeCancel();
+		actions.onEnterStandalone(model.activeTab);
+	};
+	useLayoutEffect(() => {
+		const from = pulledFromRef.current;
+		pulledFromRef.current = null;
+		const stage = stageRef.current;
+		if (!standalone.enabled || from === null || !stage) return;
+		if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+		const inset = Math.max(0, from - stage.getBoundingClientRect().left);
+		stage.animate?.([{ clipPath: `inset(0 0 0 ${inset}px)` }, { clipPath: "inset(0)" }], {
+			duration: 280,
+			easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+		});
+	}, [standalone.enabled]);
 
 	const panelBody = renderDockedPanel ? (
 		<>
@@ -133,7 +154,9 @@ export function ActivityPanelView({
 					}}
 				>
 					<ActivityPanelPrimitive.Surface ref={surfaceRef}>{panelBody}</ActivityPanelPrimitive.Surface>
-					<ActivityPanelPrimitive.ResizeHandle />
+					<ActivityPanelPrimitive.ResizeHandle
+						pullHint={canEnterStandalone ? t("standalone.pullHint") : undefined}
+					/>
 				</ActivityPanelPrimitive.Desktop>
 				<ActivityPanelPrimitive.Sheet present={model.bottomSheet}>
 					{panelBody}

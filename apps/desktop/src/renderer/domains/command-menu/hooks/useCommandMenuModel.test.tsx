@@ -15,6 +15,7 @@ const sessionSearchState = vi.hoisted(() => ({
 }));
 const scopeBindings = vi.hoisted(() => ({ current: [] as { key: string; run: () => void }[] }));
 const projectSessions = vi.hoisted(() => ({ current: [] as unknown[] }));
+const teamConversations = vi.hoisted(() => ({ current: [] as unknown[] }));
 const prefetchCommandMenuAction = vi.hoisted(() => vi.fn());
 const sessionSearchCalls = vi.hoisted(() => [] as { open: boolean; request: { query: string; activePaths?: readonly string[] } }[]);
 
@@ -91,12 +92,14 @@ beforeEach(() => {
 	store.set(recentSessionVisitsAtom, []);
 	store.set(sessionsMapAtom, new Map());
 	projectSessions.current = [];
+	teamConversations.current = [];
 	Object.defineProperty(window, "centfox", {
 		configurable: true,
 		value: {
 			skills: { list: async () => [] },
 			plugins: { listAll: async () => [] },
 			session: { listSessions: async () => projectSessions.current },
+			agentTeams: { listSidebarConversations: async () => teamConversations.current },
 			// 面板打开后会去读生效的开关键；默认绑定即 mod+t。
 			config: { get: async () => ({}), onShortcutsChanged: () => () => undefined },
 		},

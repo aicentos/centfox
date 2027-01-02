@@ -1,7 +1,7 @@
 import { cn } from "@centfox-org/ui/utils";
 import { useEffect, useRef, useState, type JSX } from "react";
 import { useImeCompositionGuard } from "../shared/useImeCompositionGuard";
-import { FILE_TREE_NODE_DROP_CLASS } from "./drag-target";
+import { FILE_TREE_NODE_DROP_CLASS, isDragLeavingElement } from "./drag-target";
 import { getFileIcon } from "./fileIcons";
 import { detectFileTreeDropKind, readDroppedFilePaths } from "./drop-payload";
 import { useFileIconThemeId } from "../shared/FileIconThemeContext";
@@ -257,6 +257,12 @@ function handleRenameKeyDown(e: React.KeyboardEvent) {
 		onDropTargetChange?.(dropDirectory);
 	}
 
+	function handleDragLeave(e: React.DragEvent) {
+		// Icon / label children fire leave when the pointer crosses them.
+		if (!isDragLeavingElement(e)) return;
+		onDropTargetChange?.(null);
+	}
+
 	function handleDrop(e: React.DragEvent) {
 		onDropTargetChange?.(null);
 		e.preventDefault();
@@ -295,7 +301,7 @@ function handleRenameKeyDown(e: React.KeyboardEvent) {
 					// 左侧留白与右侧滚动条槽（10px）等宽，底色左右边距才对称。
 					"ml-2.5 flex items-center gap-1.5 rounded-md px-1.5 py-[3px] text-[12px] cursor-default select-none transition-colors",
 					isSelected && !isRenaming ? "bg-accent text-foreground" : "text-foreground hover:bg-accent/50",
-					dragOver && FILE_TREE_NODE_DROP_CLASS,
+					isDropTarget && FILE_TREE_NODE_DROP_CLASS,
 				)}
 				style={{ paddingLeft: `${depth * 16 + 6}px` }}
 				title={decoration?.tooltip ? `${entry.path}\n${decoration.tooltip}` : entry.path}

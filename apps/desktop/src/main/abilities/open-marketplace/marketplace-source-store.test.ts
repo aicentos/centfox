@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MarketplaceSource } from "../../../preload/api-types/abilities";
-import { MarketplaceSourceStore } from "./marketplace-source-store";
+import { isOfficialDistribution, MarketplaceSourceStore } from "./marketplace-source-store";
 import {
 	COMMUNITY_MARKETPLACE_SOURCE_ID,
 	OFFICIAL_MARKETPLACE_REF,

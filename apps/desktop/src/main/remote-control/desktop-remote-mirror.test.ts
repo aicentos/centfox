@@ -1,6 +1,21 @@
 import type { Message } from "@centfox/ai";
-import { CODING_AGENT_WORK_STOP_ALL } from "@centfox/coding-agent/session-extensions";
-import type { RemoteEventName, RemoteRequest } from "@centfox/remote-control";
+import {
+	CODING_AGENT_SWARM_BOARD_PAGE,
+	CODING_AGENT_SWARM_END,
+	CODING_AGENT_SWARM_EXTENSION_ID,
+	CODING_AGENT_SWARM_READ_EARLIER,
+	CODING_AGENT_SWARM_READ_VIEW,
+	CODING_AGENT_SWARM_RESUME_AFTER_RESTART,
+	CODING_AGENT_SWARM_UNDO_LANDING,
+	CODING_AGENT_WORK_STOP_ALL,
+	type CodingAgentSwarmView,
+} from "@centfox/coding-agent/session-extensions";
+import type {
+	RemoteEventName,
+	RemoteRequest,
+	RemoteSessionSummary,
+	RemoteSessionWorktree,
+} from "@centfox/remote-control";
 import type {
 	HistoryEntry,
 	PromptAttachmentRef,
@@ -15,9 +30,21 @@ import type { DesktopSessionHistoryInfo } from "../../shared/session-access.js";
 import type { SharedSpaceData } from "../../shared/spaces-ipc.js";
 import type { DesktopConversationSession } from "../conversations/desktop-conversation-service.js";
 import { DesktopUserQuestionBroker } from "../conversations/user-question-broker.js";
-import { DesktopRemoteMirror, type RemoteMirrorRuntime } from "./desktop-remote-mirror.js";
+import {
+	DesktopRemoteMirror,
+	type DesktopRemoteMirrorOptions,
+	type RemoteMirrorRuntime,
+} from "./desktop-remote-mirror.js";
 import { RemoteOperationError } from "./remote-error-mapping.js";
-import { createSwarmHost, swarmDocument, swarmPost, swarmTask, swarmWorker } from "./remote-swarm.testing.js";
+import {
+	createSwarmHost,
+	swarmDocument,
+	swarmMember,
+	swarmPost,
+	swarmTask,
+	swarmView,
+	swarmWorker,
+} from "./remote-swarm.testing.js";
 import type { RemoteSwarmHost } from "./remote-swarm-requests.js";
 import { keyForPath } from "./remote-transcript.js";
 
@@ -152,7 +179,16 @@ class FakeRuntime implements RemoteMirrorRuntime {
 	}
 }
 
-function harness(initialSpaces?: SharedSpaceData, options: { failAssign?: boolean; swarm?: RemoteSwarmHost } = {}) {
+function harness(
+	initialSpaces?: SharedSpaceData,
+	options: {
+		failAssign?: boolean;
+		swarm?: RemoteSwarmHost;
+		worktreeLabel?: (cwd: string) => RemoteSessionWorktree | undefined;
+		pluginViews?: DesktopRemoteMirrorOptions["pluginViews"];
+	} = {},
+) {
+	const worktreeListeners = new Set<() => void>();
 	let spaceData = initialSpaces;
 	const spaceListeners = new Set<() => void>();
 	const assigned: Array<{ path: string; spaceId: string }> = [];
@@ -334,6 +370,18 @@ function harness(initialSpaces?: SharedSpaceData, options: { failAssign?: boolea
 				}
 			: {}),
 		...(options.swarm ? { swarm: options.swarm } : {}),
+		...(options.worktreeLabel
+			? {
+					worktrees: {
+						label: (cwd: string) => options.worktreeLabel?.(cwd),
+						onChanged: (listener: () => void) => {
+							worktreeListeners.add(listener);
+							return () => worktreeListeners.delete(listener);
+						},
+					},
+				}
+			: {}),
+		...(options.pluginViews ? { pluginViews: options.pluginViews } : {}),
 		coalesceMs: 5,
 		swarmCoalesceMs: 5,
 		listRefreshMs: 5,

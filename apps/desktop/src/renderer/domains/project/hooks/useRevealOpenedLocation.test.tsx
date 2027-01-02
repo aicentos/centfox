@@ -30,6 +30,19 @@ const PROJECT_CWD = "/test/work-project";
 const PROJECT_SESSION = "/test/sessions/project.jsonl";
 const CHAT_SESSION = "/test/sessions/chat.jsonl";
 const WORK_CHAT_SESSION = "/test/sessions/work-chat.jsonl";
+
+interface Page {
+	currentPath: string;
+	routeCwd?: string;
+	restoring?: boolean;
+}
+
+function Harness({ currentPath, routeCwd = "", restoring = false }: Page): null {
+	useRevealOpenedLocation({ currentPath, routeCwd, restoring });
+	return null;
+}
+
+/** 当前在主工作空间，项目在 Work 空间，项目区收起。 */
 function setup(initial: Page) {
 	const store = createStore();
 	store.set(defaultConversationCwdAtom, DEFAULT_CWD);

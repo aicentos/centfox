@@ -1,5 +1,5 @@
 import type { DesktopAction, DesktopElement, DesktopPermissionStatus } from "@centfox-org/capability-sdk";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { DesktopControlEngine } from "./contracts.js";
 import { DesktopControlService } from "./desktop-control-service.js";
 

@@ -36,6 +36,7 @@ import {
 	isSessionInputDraftEmpty,
 	newSessionInputDraftKey as newSessionInputDraftKeyImpl,
 } from "./session-input-draft-logic";
+import { selectedSpaceAtom } from "./spaces";
 
 export {
 	appendInputHistoryEntry,

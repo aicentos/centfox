@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import type { OpenMarketplaceCatalog, OpenMarketplaceSourceSnapshot } from "@preload/api";
 import type { MarketAbility } from "@shared/lib/api";
+import { authSignedInAtom } from "@shared/store/auth-atoms";
 import { act, renderHook, waitFor } from "@testing-library/react";
+import { getDefaultStore } from "jotai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ cloud: true, fetchMarket: vi.fn(), language: { language: "en" } }));
@@ -96,6 +98,7 @@ const api = {
 beforeEach(() => {
 	vi.clearAllMocks();
 	mocks.cloud = true;
+	getDefaultStore().set(authSignedInAtom, true);
 	mocks.fetchMarket.mockResolvedValue([]);
 	api.listOpenMarketplaces.mockResolvedValue(catalog());
 	api.refreshOpenMarketplaces.mockResolvedValue(catalog("x-api-mcp"));
@@ -248,7 +251,9 @@ describe("useAbilityData independent markets", () => {
 		await waitFor(() => expect(result.current.refreshing).toBe(false));
 		const ledger = result.current.ledger;
 		const disabled = catalog();
-		disabled.sources[0]!.enabled = false;
+		const disabledSource = disabled.sources[0];
+		if (!disabledSource) throw new Error("catalog source missing");
+		disabledSource.enabled = false;
 		api.listOpenMarketplaces.mockResolvedValue({ ...disabled, snapshots: [], abilities: [] });
 		await act(() => result.current.updateMarketplaceSource("official", { enabled: false }));
 		expect(api.updateMarketplaceSource).toHaveBeenCalledWith("official", { enabled: false });

@@ -1,4 +1,5 @@
 import { withPluginTabVisibility } from "@domains/plugins/runtime/attached-tabs";
+import { useSidebarState } from "@shared/app-shell/sidebar-state";
 import type { TabBarItem } from "@shared/components/ui/tab-bar";
 import { useNarrowScreen, useWindowWidth } from "@shared/hooks/useNarrowScreen";
 import { type ActivityTabKey, useProjectProfile } from "@shared/lib/project-profile";
@@ -19,11 +20,14 @@ import {
 	openOrRestoreActivityTabAtom,
 	resetActivityPanelWidthAtom,
 	resolveActivityPanelWidth,
+	setActivityPanelSidebarReserveAtom,
 	setActivityPanelWidthTabAtom,
+	sidebarCollapsedAtom,
+	sidebarWidthAtom,
 	syncActivityPanelPreviewAvailabilityAtom,
 	syncActivityPanelWidthToWindowAtom,
 } from "@shared/store/atoms";
-import { useAtom, useSetAtom } from "jotai";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ActivityPanelActions, ActivityPanelModel } from "../components/activity-panel/types";
 import { resolveActivityTabs } from "../registry/resolve-activity-tabs";
@@ -74,12 +78,19 @@ export function useActivityPanelModel({
 	const [isResizing, setIsResizing] = useAtom(activityPanelResizingAtom);
 	const syncPreviewAvailability = useSetAtom(syncActivityPanelPreviewAvailabilityAtom);
 	const syncWidthToWindow = useSetAtom(syncActivityPanelWidthToWindowAtom);
+	const setSidebarReserve = useSetAtom(setActivityPanelSidebarReserveAtom);
 	const widthMode = useAtomValue(activityPanelWidthModeAtom);
 	const [overflowKeys, setOverflowKeys] = useState<ActivityTabKey[]>([]);
 	const [tabByProject, setTabByProject] = useAtom(activityPanelTabByProjectAtom);
 	const windowWidth = useWindowWidth();
 	const sidebar = useSidebarState();
 	const sidebarReserve = sidebar.width;
+	// 宽度联动要用侧栏的固有宽度而非占位宽度：收起后占位变 0，用占位算上限会立刻判定
+	// 「不再过宽」把刚收起的侧栏展开，来回抖动。
+	const sidebarWidth = useAtomValue(sidebarWidthAtom);
+	const [sidebarCollapsed, setSidebarCollapsed] = useAtom(sidebarCollapsedAtom);
+	const widthCollapsedSidebarRef = useRef<boolean | null>(null);
+	const prevSidebarCollapsedRef = useRef(sidebarCollapsed);
 	const maxWidth = activityPanelMaxWidth(windowWidth, sidebarReserve);
 	/**
 	 * 面板何时不再占内容行、改为从底部抽屉滑出。
@@ -147,6 +158,11 @@ export function useActivityPanelModel({
 	const isOpen = dockOpen && !standalone.enabled;
 	const _panelAsSheet = !standalone.enabled && (narrow || windowWidth < panelSheetThreshold);
 
+	const definitionById = useMemo(() => {
+		const map = new Map<string, ActivityTabDefinition>();
+		for (const def of definitions) map.set(def.id, def);
+		return map;
+	}, [definitions]);
 	/** 解析后的可移除性（定义声明 ∪ 插件按工作空间声明的 pinned）。 */
 	const removableById = useMemo(() => {
 		const map = new Map<ActivityTabId, boolean>();
@@ -217,7 +233,7 @@ export function useActivityPanelModel({
 				setSidebarCollapsed(restore);
 			}
 		},
-		[isOpen, windowWidth],
+		[isOpen, setSidebarCollapsed, sidebarCollapsed, sidebarWidth, windowWidth],
 	);
 	const resizeStartWidthRef = useRef(width);
 	const onResizeStart = useCallback(() => {
@@ -255,7 +271,7 @@ export function useActivityPanelModel({
 	// 侧栏可见性变化时把占位宽度写进宽度原子：面板上限要扣除它，侧栏本身不动。
 	useEffect(() => {
 		setSidebarReserve(sidebarReserve);
-	}, [sidebarReserve]);
+	}, [setSidebarReserve, sidebarReserve]);
 
 	// 窗口尺寸变化时按宽度意图重解析：拉满态跟着窗口一起变宽，固定像素则夹紧/回弹。
 	useEffect(() => {
@@ -305,7 +321,7 @@ export function useActivityPanelModel({
 			widthCollapsedSidebarRef.current = null;
 			setSidebarCollapsed(restore);
 		}
-	}, [effectiveWidth, windowWidth, isOpen, isResizing, setWidth]);
+	}, [effectiveWidth, windowWidth, sidebarWidth, isOpen, isResizing, sidebarCollapsed, setSidebarCollapsed, setWidth]);
 
 	const activeTab = useMemo<ActivityTabKey>(() => {
 		if (knowledgeHistory && dockedTabItems.some((item) => item.key === "knowledge-history")) {
@@ -411,43 +427,7 @@ export function useActivityPanelModel({
 		warmEligibleTabs: resolved.onBar,
 	});
 
-	const _onRemoveTab = useCallback(
-		(key: ActivityTabKey) => {
-			if (removableById.get(key) === false) return;
-			floating.actions.clearFloatingTab(key);
-
-			// 插件 tab：写显式下栏，回到「+」可添加池（不进 hidden 列表）。
-			if (key.startsWith("plugin:")) {
-				const attachKey = key.slice("plugin:".length);
-				const nextAttached = withPluginTabVisibility(attachedPluginTabsMap, workspaceId, attachKey, false);
-				if (nextAttached) setAttachedPluginTabsMap(nextAttached);
-				if (activeTab === key) {
-					onTabChange(dockedTabItems.find((item) => item.key !== key)?.key ?? "file");
-				}
-				return;
-			}
-			const next = new Map(hiddenTabsMap);
-			const current = next.get(workspaceId) ?? [];
-			if (!current.includes(key)) next.set(workspaceId, [...current, key]);
-			setHiddenTabsMap(next);
-			if (activeTab === key) {
-				onTabChange(dockedTabItems.find((item) => item.key !== key)?.key ?? "file");
-			}
-		},
-		[
-			workspaceId,
-			removableById,
-			attachedPluginTabsMap,
-			setAttachedPluginTabsMap,
-			hiddenTabsMap,
-			setHiddenTabsMap,
-			activeTab,
-			dockedTabItems,
-			onTabChange,
-			floating.actions.clearFloatingTab,
-		],
-	);
-	const _onCloseTabs = useCallback(
+	const closeTabs = useCallback(
 		(keys: readonly ActivityTabKey[]) => {
 			const targets = keys.filter((key) => removableById.get(key) !== false);
 			if (targets.length === 0) return;
@@ -484,7 +464,7 @@ export function useActivityPanelModel({
 			floating.actions.clearFloatingTab,
 		],
 	);
-	const onRemoveTab = useCallback((key: ActivityTabKey) => closeTabs([key]), []);
+	const onRemoveTab = useCallback((key: ActivityTabKey) => closeTabs([key]), [closeTabs]);
 	const onCloseTabs = closeTabs;
 	const openOrRestoreTab = useSetAtom(openOrRestoreActivityTabAtom);
 	/**
@@ -497,12 +477,12 @@ export function useActivityPanelModel({
 		},
 		[workspaceId, openOrRestoreTab],
 	);
-	const _onAttachTab = useCallback(
+	const onAttachPluginTab = useCallback(
 		(key: string) => {
 			if (!definitionById.has(key)) return;
 			openOrRestoreTab({ workspaceId, key: key as ActivityTabKey });
 		},
-		[workspaceId, openOrRestoreTab],
+		[workspaceId, definitionById, openOrRestoreTab],
 	);
 	const onReorderTabs = useCallback(
 		(keys: ActivityTabKey[]) => {
@@ -549,6 +529,7 @@ export function useActivityPanelModel({
 			onTabDragStart,
 		}),
 		[
+			onAttachPluginTab,
 			onClose,
 			onEnterStandalone,
 			floating.actions.onDockedTabDragEnd,

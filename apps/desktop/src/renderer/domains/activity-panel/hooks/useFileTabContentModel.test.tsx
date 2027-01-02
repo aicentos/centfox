@@ -4,6 +4,7 @@ import {
 	activityPanelWidthAtom,
 	inlineFilePreviewAtom,
 	openInlineFilePreviewAtom,
+	openInlineFilePreviewFromChatAtom,
 	setActivityPanelWidthTabAtom,
 } from "@shared/store/atoms";
 import { act, cleanup, render, renderHook } from "@testing-library/react";

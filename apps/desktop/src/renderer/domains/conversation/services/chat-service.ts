@@ -10,6 +10,7 @@ import {
 	readConversationWakeReason,
 	withRequestedAt,
 } from "@shared/conversation";
+import { parseToolSearchDetails } from "@shared/conversation/tool-search-details";
 import { isAttachmentPath, isImagePath } from "@shared/lib/input-tokens";
 import { pathBasename } from "@shared/lib/utils";
 import type {
@@ -263,7 +264,8 @@ export function extractToolUiDetails(result: unknown, details: unknown): ToolCal
 	const askUserQuestion = extractAskUserQuestion(detailsRecord);
 	const knowledge = extractKnowledge(detailsRecord);
 	const planReview = extractPlanReview(detailsRecord);
-	const toolSearch = parseToolSearchDetails(detailsRecord);
+	// parseToolSearchDetails 无细节时返回 null；这里与其余字段一致用 undefined 表示缺失。
+	const toolSearch = parseToolSearchDetails(detailsRecord) ?? undefined;
 	const codemode = parseCodemodeDetails(detailsRecord);
 	if (
 		diff === undefined &&

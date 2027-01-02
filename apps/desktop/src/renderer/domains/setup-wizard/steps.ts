@@ -1,3 +1,4 @@
+import { isMac } from "@shared/lib/platform";
 import { isCloudBuildEnabled } from "@/shared/feature-flags";
 
 export type SetupWizardStepId =

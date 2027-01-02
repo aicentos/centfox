@@ -11,6 +11,7 @@ import {
 	forgetInlineFilePreviewAtom,
 	inlineFilePreviewAtom,
 	inlineFilePreviewContextReadonlyAtom,
+	inlineFilePreviewTreeCollapsedAtom,
 	releaseFileTabPreviewAtom,
 	retainFileTabPreviewAtom,
 } from "@shared/store/atoms";

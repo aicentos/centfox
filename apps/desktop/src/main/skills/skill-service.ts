@@ -26,6 +26,7 @@ import { readDesktopConfig } from "../config/desktop-config-store.js";
 import { getAppLanguage } from "../i18n/index.js";
 import { getAppLogger } from "../logger.js";
 import { listPlugins, onPluginsChanged, pluginAgentContributionService } from "../plugins/plugin-catalog.js";
+import { pluginDisplayName } from "../plugins/plugin-display-name.js";
 import { classifyListedSkill } from "./skill-list-policy.js";
 import { buildPluginSkillSources, findPluginSkillSource, resolvePluginSkillPresentation } from "./skill-provenance.js";
 

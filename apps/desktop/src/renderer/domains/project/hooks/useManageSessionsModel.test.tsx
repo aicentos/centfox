@@ -45,6 +45,9 @@ function session(path: string, firstMessage: string, modifiedAt: number): Sideba
 	return { kind: "conversation", id: path, path, cwd: PROJECT.cwd, firstMessage, modifiedAt };
 }
 
+const clawChat = session("/claw.jsonl", "claw-chat", 1);
+const clawProject: Project = { cwd: "/im", name: "Claw", isDefault: true } as Project;
+
 /**
  * 面板用到的 panel model 只有这几项，显式写出来比整块 `as unknown as` 更能暴露依赖范围的变化。
  *
@@ -53,8 +56,6 @@ function session(path: string, firstMessage: string, modifiedAt: number): Sideba
  */
 function buildPanel(sessions: SidebarConversationInfo[]) {
 	const list = [...sessions];
-const clawChat = session("/claw.jsonl", "claw-chat", 1);
-const clawProject: Project = { cwd: "/im", name: "Claw", isDefault: true } as Project;
 	const actions = {
 		deleteSession: vi.fn((target: SidebarConversationInfo) => {
 			const index = list.findIndex((entry) => entry.path === target.path);
@@ -143,7 +144,8 @@ describe("管理会话面板模型", () => {
 		// 删除：清空搜索回到全量，从「更多」里删当前行，删完选中项落到相邻一行。
 		act(() => result.current.onQueryChange(""));
 		const first = result.current.rows[0];
-		act(() => result.current.onMoreRow(first!.id));
+		if (!first) throw new Error("first row missing");
+		act(() => result.current.onMoreRow(first.id));
 		expect(result.current.step).toBe("menu");
 		act(() => result.current.onSelectMenuItem("delete"));
 		expect(actions.deleteSession).toHaveBeenCalledTimes(1);
@@ -155,10 +157,11 @@ describe("管理会话面板模型", () => {
 
 		// 改名：菜单里切到输入步骤，提交走侧栏同一个重命名接口。
 		const target = result.current.rows[0];
-		act(() => result.current.onMoreRow(target!.id));
+		if (!target) throw new Error("rename target row missing");
+		act(() => result.current.onMoreRow(target.id));
 		act(() => result.current.onSelectMenuItem("rename"));
 		expect(result.current.step).toBe("rename");
-		expect(result.current.renameValue).toBe(target!.title);
+		expect(result.current.renameValue).toBe(target.title);
 		act(() => result.current.onRenameChange("新名字"));
 		act(() => result.current.onRenameSubmit());
 		expect(actions.renameSession).toHaveBeenCalledWith(PROJECT.cwd, "/b.jsonl", "新名字");

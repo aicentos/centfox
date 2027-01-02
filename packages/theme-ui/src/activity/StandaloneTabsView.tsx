@@ -3,6 +3,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@centfox
 import { cn } from "@centfox-org/ui/utils";
 import { type JSX, type ReactNode, useRef } from "react";
 import { useHeaderCrowded } from "../app-shell/header-crowding";
+import { tabStripFade } from "../shared/header-tab-style";
 import { type HiddenTabEntryView, TabMenuItem } from "./PluginTabPickerView";
 import { tabShift, useTabStripReorder, useTabStripScroll } from "./use-tab-strip";
 

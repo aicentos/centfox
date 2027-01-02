@@ -74,6 +74,7 @@ import {
 	waitForMainWindowRendererReady,
 	wakeSuspendedMainWindowRenderer,
 } from "./window-manager.js";
+import { initWindowsTaskbarIdentity } from "./windows-taskbar-identity.js";
 
 configureRemoteVideoEncoding(app.commandLine, process.platform, process.versions.chrome ?? "");
 
@@ -317,6 +318,14 @@ function registerProtocolClient(): void {
 	if (!app.isDefaultProtocolClient(PROTOCOL)) {
 		app.setAsDefaultProtocolClient(PROTOCOL);
 	}
+}
+
+const windowsTaskbarIdentity = isCliMode ? undefined : initWindowsTaskbarIdentity();
+
+function syncWindowsTaskbarIdentity(): void {
+	windowsTaskbarIdentity?.sync().catch((err) => {
+		mainLog.warn("failed to sync Windows shortcuts", err);
+	});
 }
 
 // 云服务模块句柄：lite 构建（CENTFOX_CLOUD_ENABLED=false）恒为 null。
@@ -1073,6 +1082,7 @@ if (!gotSingleLock) {
 				// 协议注册、系统托盘与图片缓存清理均放到首屏内容绘制后，
 				// 避免在 cold start 关键路径上产生注册表/文件系统 I/O 与原生 UI 创建开销。
 				registerProtocolClient();
+				syncWindowsTaskbarIdentity();
 				createTray();
 				void Promise.all([
 					import("./app-icon/app-icon-service.js"),

@@ -14,7 +14,6 @@ export function registerPluginsIpc(
 		registerPluginExecutionIpc(),
 		registerPluginHostIpc(),
 		registerPluginContributionIpc(pluginActionService),
-		registerPluginHostIpc(),
 		registerRemotePluginViewsIpc(remotePluginViews),
 	];
 

@@ -137,9 +137,9 @@ export function useMessageFeedScrollModel<T>({
 	const resetKeyChanged = previousSelection !== null && previousSelection.resetKey !== resetKey;
 	let selection = previousSelection;
 	if (selection === null || resetKeyChanged) {
-		// Virtuoso 的 restoreStateFrom 是初始化输入。会话先以空列表挂载、随后再补齐历史时，
+		// 打开会话固定落在最新一条，不缓存/恢复上次阅读位置（本地适配，勿恢复上游 feedStateCache）：
+		// restoreStateFrom 恒为 undefined。会话先以空列表挂载、随后再补齐历史时，
 		// 不应在中途注入旧快照或改写初始索引，否则会覆盖正在进行的底部定位。
-		const snapshot = readCachedFeedState(resetKey, items.length, itemIdentity);
 		selection = {
 			resetKey,
 			initialTopMostItemIndex: initialTargetKey ? undefined : INITIAL_TAIL_LOCATION,
@@ -147,10 +147,9 @@ export function useMessageFeedScrollModel<T>({
 		initialViewportSelectionRef.current = selection;
 		// initialTopMostItemIndex 只在挂载那一刻生效：切换会话时列表可能仍是上一会话的 items，
 		// 新会话历史随后替换进来时不会再次挂载 Virtuoso，必须补一次尾部落地。
-		pendingInitialTailRef.current =
-			snapshot === undefined && !initialTargetKey && (items.length === 0 || resetKeyChanged);
+		pendingInitialTailRef.current = !initialTargetKey && (items.length === 0 || resetKeyChanged);
 	}
-	const { initialTopMostItemIndex, snapshot: restoreStateFrom } = selection;
+	const { initialTopMostItemIndex } = selection;
 	const scrollerElementRef = useRef<HTMLElement | null>(null);
 	const [scrollerElement, setScrollerElement] = useState<HTMLElement | null>(null);
 	const [scrollToBottomVisibilityState, setScrollToBottomVisibilityState] = useState(() => ({
@@ -856,7 +855,7 @@ export function useMessageFeedScrollModel<T>({
 		initialTopMostItemIndex,
 		onAtBottomChange,
 		onTotalListHeightChange,
-		restoreStateFrom,
+		restoreStateFrom: undefined,
 		scrollerElement,
 		scrollerRef,
 		scrollToBottom,

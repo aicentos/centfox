@@ -112,12 +112,12 @@ export function PluginTabPickerView({
 	onRestore,
 	overflowTabs,
 	onSelectOverflow,
-	availablePluginTabs = [],
-	onAttachPlugin,
+	availableTabs = [],
+	onAttachTab,
 	labels,
 }: PluginTabPickerViewProps): JSX.Element {
 	const hasOverflow = overflowTabs.length > 0;
-	const hasAvailable = availablePluginTabs.length > 0;
+	const hasAvailable = availableTabs.length > 0;
 
 	return (
 		<DropdownMenu>

@@ -1,9 +1,10 @@
-import type { ConversationUserMessageViewModel } from "@shared/conversation";
+import { type ConversationUserMessageViewModel, userAuthoredText } from "@shared/conversation";
 import { type InputSegment, parseInputSegments, segmentsToText } from "@shared/lib/input-tokens";
 import {
 	type ActiveSession,
 	activeSessionAtom,
 	appshotAttachmentAtom,
+	browserCapturesAtom,
 	confirmDialogAtom,
 	inputValueAtom,
 	isStreamingAtom,

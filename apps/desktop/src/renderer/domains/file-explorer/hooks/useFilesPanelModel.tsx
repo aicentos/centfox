@@ -18,13 +18,15 @@ import {
 	confirmDialogAtom,
 	defaultConversationCwdAtom,
 	defaultImConversationCwdAtom,
+	clearFileExplorerRevealRequestAtom,
 	fileContextMenuAtom,
 	fileExplorerPreferencesAtom,
+	fileExplorerRevealRequestAtom,
 	fileTreeCacheAtom,
 	filePreviewAtom,
 	getProjectDisplayName,
 	inlineFilePreviewContextReadonlyAtom,
-	openInlineFilePreviewAtom,
+	type FileExplorerRevealRequest,
 	type FilePreviewItem,
 	type FsEntry,
 	openDefaultInlineFilePreviewAtom,
@@ -38,9 +40,8 @@ import type {
 	FileExplorerSelectOptions,
 	FilesPanelViewProps,
 } from "@centfox-org/theme-ui/file-explorer";
-import { findFileTreeElement } from "@centfox-org/theme-ui/file-explorer/file-tree-dom";
 import { getDefaultStore, useAtom, useAtomValue, useSetAtom } from "jotai";
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
 	bindPluginFileExplorerHost,
@@ -55,6 +56,7 @@ import { FileExplorerSettings } from "../components/FileExplorerSettings";
 import { type FileExplorerClipboard, resolvePasteDirectory } from "../services/clipboard";
 import { resolveCreateParentDirectory } from "../services/create-entry";
 import { isProjectInternalDrop } from "../services/file-drop";
+import { findCachedEntry } from "../services/file-tree-cache-lookup";
 import { sortFileExplorerActions } from "../services/plugin-contributions";
 import { cacheAppFileDragIcons } from "../services/rasterize-app-file-icon";
 import { useFileExplorerSelection } from "./useFileExplorerSelection";
@@ -67,7 +69,32 @@ function isEditableEventTarget(target: EventTarget | null): boolean {
 	return tag === "INPUT" || tag === "TEXTAREA" || target.isContentEditable;
 }
 
-export function useFilesPanelModel(cwd?: string | null): FilesPanelViewProps {
+export interface FilesPanelModelOptions {
+	/** 展开到该文件并选中/聚焦（每个文件预览标签页各用自己的一份）。 */
+	readonly focusPath?: string | null;
+	/** 本面板实例的一次性定位请求，不依赖全局单例宿主。 */
+	readonly revealRequest?: FileExplorerRevealRequest | null;
+	/** 是否消费全局定位请求；同根目录并存的独立树（预览标签）应关掉，避免抢消费。 */
+	readonly consumeGlobalRevealRequests?: boolean;
+	/** 点击文件时的打开方式；缺省在默认文件树标签内嵌打开预览。 */
+	readonly onOpenFile?: (entry: FsEntry) => void;
+	/** 文件右键菜单里的「在标签页打开」回调；不传则不显示该菜单项。 */
+	readonly onOpenInNewTab?: (entry: FsEntry) => void;
+}
+
+export interface FilesPanelModel extends FilesPanelViewProps {
+	/** 每次显式聚焦请求递增，FilesPanel 据此在树可用后聚焦当前树实例。 */
+	readonly focusNonce: number;
+}
+
+export function useFilesPanelModel(
+	cwd?: string | null,
+	options: FilesPanelModelOptions = {},
+): FilesPanelModel {
+	const focusPath = options.focusPath ?? null;
+	const localRevealRequest = options.revealRequest ?? null;
+	const consumeGlobalRevealRequests = options.consumeGlobalRevealRequests ?? true;
+	const openFileOverride = options.onOpenFile;
 	const { t } = useTranslation("chat");
 	const {
 		cache,
@@ -90,7 +117,6 @@ export function useFilesPanelModel(cwd?: string | null): FilesPanelViewProps {
 	const openDefaultPreview = useSetAtom(openDefaultInlineFilePreviewAtom);
 	const globalRevealRequest = useAtomValue(fileExplorerRevealRequestAtom);
 	const clearRevealRequest = useSetAtom(clearFileExplorerRevealRequestAtom);
-	const [treeRevealNonce, setTreeRevealNonce] = useState(0);
 	const [focusNonce, setFocusNonce] = useState(0);
 	const openInlinePreview = useSetAtom(openInlineFilePreviewAtom);
 	const setGlobalPreview = useSetAtom(filePreviewAtom);
@@ -145,6 +171,10 @@ export function useFilesPanelModel(cwd?: string | null): FilesPanelViewProps {
 	const openPreviewForEntry = useCallback(
 		(entry: FsEntry) => {
 			if (entry.isDirectory) return;
+			if (openFileOverride) {
+				openFileOverride(entry);
+				return;
+			}
 			const dir = pathDirname(entry.path);
 			let siblings: FsEntry[] = (cache.get(dir) ?? []).filter((e) => !e.isDirectory);
 
@@ -174,7 +204,7 @@ export function useFilesPanelModel(cwd?: string | null): FilesPanelViewProps {
 				openInlinePreview(ctx);
 			}
 		},
-		[cache, narrow, openInlinePreview, setGlobalPreview],
+		[cache, narrow, openFileOverride, openInlinePreview, setGlobalPreview],
 	);
 
 	const handleSelectEntry = useCallback(
@@ -268,30 +298,31 @@ export function useFilesPanelModel(cwd?: string | null): FilesPanelViewProps {
 		[creatingEntry, getCreateNameError, refreshDir, selection, t],
 	);
 
+	/** 展开到目标文件并把它选中/聚焦：FilesPanel 跟着 focusNonce 把树容器聚焦，虚拟列表随之滚动。 */
+	const revealEntry = useCallback(
+		async (path: string, options?: { select?: boolean; focus?: boolean }) => {
+			if (!rootDir) throw new Error("File explorer has no active workspace");
+			await revealPath(path);
+			// 只查父目录：以前把整个缓存摊平再线性找，目录一多每次 reveal 都要扫全部条目。
+			const entry = findCachedEntry(getDefaultStore().get(fileTreeCacheAtom), path);
+			if (!entry) throw new Error(`Path is not visible in the active workspace: ${path}`);
+			const shouldSelect = options?.select !== false;
+			if (shouldSelect) {
+				selection.replaceWith(entry);
+			} else if (options?.focus) {
+				selection.focusEntry(entry);
+			}
+			if (options?.focus) setFocusNonce((nonce) => nonce + 1);
+		},
+		[rootDir, revealPath, selection],
+	);
+
 	useEffect(() => {
 		const handle = bindPluginFileExplorerHost({
 			getWorkspaceRoot: () =>
 				rootDir ? { name: getProjectDisplayName(rootDir, defaultCwd), path: rootDir } : null,
 			getSelection: () => selection.selectedEntries.map((entry) => ({ ...entry })),
-			reveal: async (path, options) => {
-				if (!rootDir) throw new Error("File explorer has no active workspace");
-				await revealPath(path);
-				const entries = [...getDefaultStore().get(fileTreeCacheAtom).values()].flat();
-				const entry = entries.find((candidate) => candidate.path === path);
-				if (!entry) throw new Error(`Path is not visible in the active workspace: ${path}`);
-				if (options?.select !== false) {
-					selection.replaceWith(entry);
-				} else if (options?.focus) {
-					selection.focusEntry(entry);
-				}
-				if (options?.focus) {
-					// Rows are virtualized and not focusable: focus the tree container, which keeps
-					// the focused row as aria-activedescendant and scrolls it into view on focus.
-					requestAnimationFrame(() => {
-						findFileTreeElement(rootDir)?.focus({ preventScroll: true });
-					});
-				}
-			},
+			reveal: revealEntry,
 			refresh: async (path) => {
 				const target = path ?? rootDir;
 				if (!target) throw new Error("File explorer has no active workspace");
@@ -302,11 +333,60 @@ export function useFilesPanelModel(cwd?: string | null): FilesPanelViewProps {
 			},
 		});
 		return () => handle.dispose();
-	}, [defaultCwd, refreshDir, revealPath, rootDir, selection]);
+	}, [defaultCwd, refreshDir, revealEntry, rootDir, selection]);
+
+	const handledLocalRevealKeyRef = useRef<string | null>(null);
+	useEffect(() => {
+		if (!localRevealRequest) {
+			handledLocalRevealKeyRef.current = null;
+			return;
+		}
+		const { id, path } = localRevealRequest;
+		if (!rootDir || !isSubPath(path, rootDir)) return;
+		const key = `${rootDir}\u0000${id}`;
+		if (handledLocalRevealKeyRef.current === key) return;
+		handledLocalRevealKeyRef.current = key;
+		void revealEntry(path, { select: true, focus: true }).catch((error: unknown) => {
+			console.warn("[file-explorer] reveal requested path failed", error);
+		});
+	}, [localRevealRequest, rootDir, revealEntry]);
+
+	const handledRevealIdRef = useRef<number | null>(null);
+	// 聊天里的文件链接在文件 tab 挂载前就写好了预览，树这边只能靠这条一次性请求补位：
+	// 展开祖先目录 → 选中并聚焦，虚拟列表随后自己滚动到该行。路径不在本面板工作区
+	// 根下时留着不动，交给真正的宿主面板消费。
+	//
+	// 去重与清空都按请求 id 而不是路径：reveal 过程中选中态变化会让本 effect 重跑，
+	// 若把「清空」也挂在这次重跑上就会漏清；漏清会让同一路径的下一次点击变成 no-op。
+	useEffect(() => {
+		if (!consumeGlobalRevealRequests) return;
+		if (!globalRevealRequest) {
+			handledRevealIdRef.current = null;
+			return;
+		}
+		const { id, path } = globalRevealRequest;
+		if (handledRevealIdRef.current === id || !rootDir || !isSubPath(path, rootDir)) return;
+		handledRevealIdRef.current = id;
+		void revealEntry(path, { select: true, focus: true })
+			.catch((error: unknown) => {
+				// 被排除规则藏起来的文件（.git 内部等）没有对应的树行，静默跳过即可。
+				console.warn("[file-explorer] reveal requested path failed", error);
+			})
+			.finally(() => {
+				// 无条件按 id 清空：期间来了新请求时，清空 action 自己会保留新那条。
+				clearRevealRequest(id);
+			});
+	}, [consumeGlobalRevealRequests, globalRevealRequest, rootDir, revealEntry, clearRevealRequest]);
 
 	useEffect(() => {
+		// 文件预览标签页自己的树只负责定位/切换右侧预览，不能去改默认文件树标签的全局内嵌预览；
+		// 否则新开预览标签时默认文件树标签会突然打开预览、宽度收窄，看起来像整棵树跳了一下。
+		if (openFileOverride) return;
 		if (narrow || previewCtx != null || !rootDir) return;
 		if (!previewAvailable) return;
+		// 用户已经在树里选了文件（刚点过）：不自动抢选第一个文件。自动预览只属于真正
+		// 的空态；否则「宽度驱动默认预览」会在点击落定前以 index:0 覆盖刚点的目标。
+		if (selection.focusedPath) return;
 		const files = (cache.get(rootDir) ?? []).filter((e) => !e.isDirectory);
 		if (files.length === 0) return;
 		const items: FilePreviewItem[] = files.map((e) => ({ name: e.name, path: e.path, size: e.size }));
@@ -646,6 +726,7 @@ export function useFilesPanelModel(cwd?: string | null): FilesPanelViewProps {
 			},
 			refreshButton: null,
 			loadingRoot: false,
+			focusNonce: 0,
 			tree: null,
 			contextMenu: null,
 			deleteDialog: null,
@@ -780,6 +861,7 @@ export function useFilesPanelModel(cwd?: string | null): FilesPanelViewProps {
 			onCopy={copyEntriesToClipboard}
 			onPaste={() => beginPaste(contextMenu.isRoot ? rootDir : undefined)}
 			onCopyPath={copyPathsToSystemClipboard}
+			onOpenInNewTab={options.onOpenInNewTab}
 		/>
 	) : null;
 
@@ -817,5 +899,6 @@ export function useFilesPanelModel(cwd?: string | null): FilesPanelViewProps {
 		deleteDialog,
 		transferDialog,
 		errorToast,
+		focusNonce,
 	};
 }
