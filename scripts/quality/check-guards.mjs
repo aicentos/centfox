@@ -12,6 +12,7 @@ const FULL_STEPS = Object.freeze([
 	["vendor-identity", "scripts/quality/check-vendor-identity.mjs"],
 	["conflict-markers", "scripts/quality/check-conflict-markers.mjs"],
 	["css-syntax", "scripts/quality/check-css-syntax.mjs"],
+	["json-syntax", "scripts/quality/check-json-syntax.mjs"],
 	["source-syntax", "scripts/quality/check-source-syntax.mjs"],
 	["undeclared-variables", "scripts/quality/check-undeclared-variables.mjs"],
 	["renderer-reachable-imports", "scripts/quality/check-renderer-reachable-imports.mjs"],
@@ -170,6 +171,10 @@ export function createQuickGuardPlan(inputFiles) {
 	const cssFiles = files.filter((file) => file.endsWith(".css"));
 	if (cssFiles.length > 0) {
 		steps.push(...selectedSteps("css-syntax", "scripts/quality/check-css-syntax.mjs", cssFiles));
+	}
+	const jsonFiles = files.filter((file) => file.endsWith(".json"));
+	if (jsonFiles.length > 0) {
+		steps.push(...selectedSteps("json-syntax", "scripts/quality/check-json-syntax.mjs", jsonFiles));
 	}
 	const tsFiles = files.filter((file) => /\.(?:ts|tsx|mts)$/u.test(file) && !file.endsWith(".d.ts"));
 	if (tsFiles.length > 0) {

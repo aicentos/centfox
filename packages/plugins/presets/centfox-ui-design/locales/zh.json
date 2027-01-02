@@ -86,6 +86,7 @@
 	"canvas.frameMenu.expandHint": "展开显示完整内容",
 	"canvas.frameMenu.collapseHint": "收起回设计尺寸",
 	"canvas.frameMenu.askCaption": "改「{{name}}」",
+	"canvas.frameMenu.runHint": "以交互模式打开这个画框",
 	"canvas.frameMenu.sizeHint": "改变这个画框的尺寸（打开尺寸预设面板）",
 	"canvas.size.panelLabel": "新建 Frame 的预设尺寸",
 	"canvas.size.panelHint": "选一个尺寸，在画布中间新建",
@@ -392,7 +393,7 @@
 	"tool.vetd_restore": "恢复设计版本",
 	"tool.vetd_export": "导出设计产物",
 	"tool.vetd_direction": "设计方向",
-	"tool.vetd_assets": "设计配图"
+	"tool.vetd_assets": "设计配图",
 	"toolCall.create.creating": "正在新建设计…",
 	"toolCall.create.failed": "新建设计失败",
 	"toolCall.create.cancelled": "已取消",

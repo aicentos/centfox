@@ -393,7 +393,7 @@
 	"tool.vetd_restore": "Restore design version",
 	"tool.vetd_export": "Export design",
 	"tool.vetd_direction": "Design direction",
-	"tool.vetd_assets": "Design pictures"
+	"tool.vetd_assets": "Design pictures",
 	"toolCall.create.creating": "Creating…",
 	"toolCall.create.failed": "Couldn’t create the design",
 	"toolCall.create.cancelled": "Cancelled",
