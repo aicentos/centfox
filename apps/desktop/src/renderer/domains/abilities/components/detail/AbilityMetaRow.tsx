@@ -1,5 +1,5 @@
-import { settingRowDividerClass } from "@vetta-org/theme-ui/settings";
-import { cn } from "@vetta-org/ui";
+import { settingRowDividerClass } from "@centfox-org/theme-ui/settings";
+import { cn } from "@centfox-org/ui";
 import type { JSX, ReactNode } from "react";
 
 /** 元信息行：沿用设置分组的卡片行，标签在上、值在下，统一左对齐；末行自动收线。 */

@@ -1,4 +1,3 @@
-import type { SshHost } from "@centfox/ssh-transport";
 import type { SshConnectionStatus, SshHost } from "@centfox/ssh-transport";
 import { useEffect, useState } from "react";
 
@@ -50,12 +49,12 @@ export function useSshHostStatus(hostId: string | null | undefined): SshConnecti
 	useEffect(() => {
 		if (!hostId) return;
 		let settled = false;
-		const off = window.vetta.ssh.onHostStatusChanged((event) => {
+		const off = window.centfox.ssh.onHostStatusChanged((event) => {
 			if (event.hostId !== hostId) return;
 			settled = true;
 			setState(event);
 		});
-		void window.vetta.ssh.getHostStatus(hostId).then((status) => {
+		void window.centfox.ssh.getHostStatus(hostId).then((status) => {
 			// 查询期间已收到更新的广播时，以广播为准。
 			if (!settled) setState({ hostId, status });
 		});

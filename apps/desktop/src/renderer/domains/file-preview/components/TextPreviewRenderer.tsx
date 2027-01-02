@@ -1,5 +1,5 @@
 import { resolvedThemeAtom } from "@shared/store/atoms";
-import { ScrollArea } from "@vetta-org/theme-ui/shared/ScrollArea";
+import { ScrollArea } from "@centfox-org/theme-ui/shared/ScrollArea";
 import { useAtomValue } from "jotai";
 import { type ReactNode, useMemo } from "react";
 import { CodePreview } from "../../activity-panel/components/previews/CodePreview";

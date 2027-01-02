@@ -1,4 +1,4 @@
-import { glassButtonSurfaceClass } from "@vetta-org/ui/glass-button";
+import { glassButtonSurfaceClass } from "@centfox-org/ui/glass-button";
 
 /** 顶栏标签的共用外观：活动面板独立模式与 `HeaderTabsView` 画成同一种标签。 */
 

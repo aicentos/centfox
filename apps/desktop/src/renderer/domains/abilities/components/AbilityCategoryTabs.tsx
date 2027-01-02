@@ -1,6 +1,4 @@
 import type { MarketplaceCategory } from "@preload/api";
-import { cn } from "@centfox-org/ui";
-import { type KeyboardEvent, useRef } from "react";
 import { HeaderTabsView } from "@centfox-org/theme-ui/app-shell/HeaderTabsView";
 import { useTranslation } from "react-i18next";
 import { resolveCategoryLabel } from "../lib/ability-presentation";

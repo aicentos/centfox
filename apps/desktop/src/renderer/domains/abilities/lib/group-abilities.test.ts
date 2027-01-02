@@ -146,7 +146,7 @@ describe("community plugins", () => {
 			groups.map(({ category, categoryI18n, hiddenCount }) => ({ category, categoryI18n, hiddenCount })),
 		).toEqual([
 			{ category: "Design", categoryI18n: design.i18n, hiddenCount: undefined },
-			{ category: ABILITY_CATEGORY_VETTA_BUILTIN, categoryI18n: undefined, hiddenCount: undefined },
+			{ category: ABILITY_CATEGORY_CENTFOX_BUILTIN, categoryI18n: undefined, hiddenCount: undefined },
 			{ category: ABILITY_GROUP_COMMUNITY, categoryI18n: undefined, hiddenCount: 7 },
 		]);
 	});

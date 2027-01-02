@@ -1,4 +1,3 @@
-import { pageHeaderLeftSlotAtom, pageHeaderRightSlotAtom } from "@shared/store/ui-atoms";
 import { pageHeaderImmersiveAtom, pageHeaderLeftSlotAtom, pageHeaderRightSlotAtom } from "@shared/store/ui-atoms";
 import { useHeaderCrowded } from "@centfox-org/theme-ui/app-shell/header-crowding";
 import { SettingsAiAssistButtonView } from "@centfox-org/theme-ui/settings";

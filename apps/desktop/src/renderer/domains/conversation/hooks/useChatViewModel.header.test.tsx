@@ -254,7 +254,7 @@ describe("useChatViewModel 引用稳定性", () => {
 
 describe("远程会话的主机提示", () => {
 	it("分屏时标题旁有主机徽标；独立模式收起徽标，主机写进标签的悬停提示", async () => {
-		stubVettaWindow();
+		stubCentfoxWindow();
 		const store = getDefaultStore();
 		const cwd = "ssh://host-1/srv/app";
 		store.set(atoms.activeSessionAtom, makeActiveSession({ cwd }) as never);

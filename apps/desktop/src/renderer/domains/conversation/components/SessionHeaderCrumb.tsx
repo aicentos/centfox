@@ -9,7 +9,7 @@ import {
 	projectsAtom,
 } from "@shared/store/atoms";
 import { useNavigate } from "@tanstack/react-router";
-import { Tooltip } from "@vetta-org/ui/tooltip";
+import { Tooltip } from "@centfox-org/ui/tooltip";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useTranslation } from "react-i18next";
 import { useRemoteSessionHost } from "@shared/hooks/useRemoteSessionHost";
